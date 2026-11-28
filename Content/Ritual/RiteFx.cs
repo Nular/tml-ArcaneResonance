@@ -47,6 +47,17 @@ namespace ArcaneResonance.Content.Ritual
 			.Polygon(6, 40f, 2f, spin: 0.4f, alpha: 0.9f)
 			.Ring(20f, 2.5f);
 
+		// 重山印 (domain form): a round, heavy circle: thick outer ring, square and mountain triangle, few runes.
+		private static readonly MagicCircle MountainCircle = new MagicCircle()
+			.Ring(CircleRadius, 4f)
+			.Ring(CircleRadius - 6f, 1.5f, alpha: 0.7f)
+			.Ticks(36, CircleRadius - 18f, CircleRadius - 8f, 2.5f, spin: 0.08f)
+			.Runes(8, CircleRadius - 30f, 1.2f, spin: -0.1f)
+			.Polygon(4, CircleRadius - 42f, 2.5f, spin: 0.12f)
+			.Polygon(3, 70f, 3f, spin: -0.2f)
+			.Polygon(3, 70f, 1.5f, spin: -0.2f, phase: MathHelper.Pi, alpha: 0.6f)
+			.Ring(24f, 3f);
+
 		// Small warning ring of a flare event.
 		private static readonly MagicCircle FlareRing = new MagicCircle()
 			.Ring(RiteCoreTE.FlareRadius, 2.5f)
@@ -138,6 +149,7 @@ namespace ArcaneResonance.Content.Ritual
 					continue;
 				Lighting.AddLight(r.Center, RecipeColor(r.RecipeDef).ToVector3() * (0.4f + 0.6f * r.ProgressFraction));
 				SpawnRiteParticles(r);
+				SpawnMountainParticles(r, 0.4f + 0.6f * r.ProgressFraction);
 				SpawnEventParticles(r);
 			}
 		}
@@ -229,6 +241,26 @@ namespace ArcaneResonance.Content.Ritual
 			}
 		}
 
+		/// <summary>重山印 build: grit lifted off the floor ring and dropped again (lit, not glowing: earth). Fixed spawn points, short life.</summary>
+		private static void SpawnMountainParticles(RiteCoreTE r, float k)
+		{
+			if (r.Recipe != RiteKind.MountainSeal || Main.rand.NextFloat() >= FxQuality.Particles(6) / 10f * k)
+				return;
+			float a = Main.rand.NextFloat(MathHelper.TwoPi);
+			Vector2 at = r.Center + new Vector2(0f, 16f) + new Vector2(MathF.Cos(a) * CircleRadius, MathF.Sin(a) * CircleRadius * Squash.Y);
+			FxParticles.Spawn(new FxParticle {
+				Position = at,
+				Velocity = new Vector2(Main.rand.NextFloat(-0.4f, 0.4f), -2.2f),
+				Drag = 0.95f,
+				Scale = 0.22f,
+				ScaleEnd = 0.08f,
+				Color = Color.Lerp(AspectRegistry.Get(AspectRegistry.Earth).Color, Color.Gray, 0.3f),
+				Glow = false,
+				MaxLife = 34,
+				Motion = FxMotion.Drift,
+			});
+		}
+
 		private static void SpawnEventParticles(RiteCoreTE r)
 		{
 			switch (r.EventKind) {
@@ -283,7 +315,7 @@ namespace ArcaneResonance.Content.Ritual
 				Color col = RecipeColor(r.RecipeDef);
 				if (flicker.TryGetValue(r.ID, out int f) && f % 10 < 5)
 					col = Red;
-				MagicCircle circle = r.Recipe == RiteKind.Rain ? RainCircle : MirrorCircle;
+				MagicCircle circle = r.Recipe switch { RiteKind.Rain => RainCircle, RiteKind.MountainSeal => MountainCircle, _ => MirrorCircle };
 				Color c = FxColor.Glow(col, k * 0.7f);
 				float progress = Math.Clamp(r.ProgressFraction * 3f, 0f, 1f); // fully formed after a third of the build
 				circle.DrawLines(floor, time, 1f, progress, c, Squash);

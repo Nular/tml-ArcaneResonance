@@ -207,6 +207,7 @@ Ritual: {
 	MirrorVeil.CounterLine: Mirror light - your charge can't see!
 	Sigil.AlreadyUsed: You have already released a sigil in this boss fight.
 	Node.BossNode: Where the boss fell, the aura gathers into a new node.
+	MountainSeal.CounterLine: The mountain presses - no high jumps, no slipping away!
 
 	Hud: {
 		Line: Aura {0}{1}  |  Dissonance {2}  |  Tendency {3}  |  {4}
@@ -219,6 +220,11 @@ Ritual: {
 	Recipes: {
 		MirrorVeil.Name: Mirror Veil
 
+		MountainSeal: {
+			Name: Mountain Seal
+			Success: The rite is complete. A Mountain Seal sigil appears.
+		}
+
 		Rain: {
 			Name: Rain Calling
 			Success: "The rite is done. Clouds gather: rain is coming."
@@ -226,7 +232,7 @@ Ritual: {
 	}
 
 	Rite: {
-		ResidualWarning: "The time or place is wrong (needs night, on the surface): this will only make a residual sigil."
+		ResidualWarning: "The time or place is wrong (see the preview above): this will only make a residual sigil."
 		Ok: yes
 		No: NO
 		Preview: "{0}: {1} L{2} R{3} (>= {4} each) | chalk {5}/{6} | candles {7} | instability {8} | time {9} | site {10}"
@@ -395,6 +401,24 @@ Items: {
 		Tooltip: Place in mirrored pairs on both sides of a rite core
 	}
 
+	StonePedestalItem: {
+		DisplayName: Heavy Stone Pedestal
+		Tooltip: Pedestal of domain-form arcana (Mountain Seal); place them in mirrored pairs
+	}
+
+	MountainSealSigil: {
+		DisplayName: Mountain Seal
+		Tooltip:
+			'''
+			Presses a heavy mountain domain of 25 tiles around your feet for 10 seconds
+			Enemies inside fall twice as hard and are hurt when they land
+			Some great foes may fear it
+			One per boss fight
+			'''
+		CoreLine: "Core: {0}"
+		ResidualLine: "Residual sigil: no counter effect"
+	}
+
 	RainBasinItem: {
 		DisplayName: Rain Basin
 		Tooltip: Pedestal of the rain-calling rite; place them in mirrored pairs
@@ -445,9 +469,10 @@ Items: {
 			Aura600: Set this cell's aura to 600
 			Night: Toggle day / night
 			Rain: Toggle rain
-			Sigil: Give a Mirror Veil sigil
+			Sigil: Give a Mirror Veil and a Mountain Seal sigil
 			Kit: Give the M1 kit
 			Dissonance400: Dissonance +400 in this cell
+			MountainKit: Give the Mountain Seal rite kit
 		}
 	}
 }
@@ -462,6 +487,7 @@ Tiles: {
 	RiteCoreTile.MapEntry: Rite Core
 	MirrorPedestalTile.MapEntry: Mirror Pedestal
 	RainBasinTile.MapEntry: Rain Basin
+	StonePedestalTile.MapEntry: Heavy Stone Pedestal
 	RiteCandleTile.MapEntry: Steadying Candle
 }
 
@@ -471,6 +497,11 @@ Buffs: {
 	MirrorGlareDebuff: {
 		DisplayName: Mirror Glare
 		Description: "Dazzled by mirror light: charges are slower"
+	}
+
+	MountainPressDebuff: {
+		DisplayName: Mountain Press
+		Description: "Pinned by the mountain: low jumps, slow teleports"
 	}
 
 	GlyphChill: {
@@ -483,6 +514,7 @@ Projectiles: {
 	FxSampleCircleProj.DisplayName: Sample Magic Circle
 	MirrorVeilProj.DisplayName: Mirror Veil
 	RiteFlareProj.DisplayName: Rite Flare
+	MountainSealProj.DisplayName: Mountain Domain
 	GlyphBoltProj.DisplayName: Glyph Bolt
 	GlyphTouchProj.DisplayName: Glyph Touch
 	GlyphSelfProj.DisplayName: Glyph Aura

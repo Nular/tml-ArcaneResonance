@@ -109,7 +109,7 @@ namespace ArcaneResonance.Content.Ritual
 				return;
 			RiteRecipe r = c.Recipe;
 			string ok = Text("Rite.Ok", "yes").Value, no = Text("Rite.No", "NO").Value;
-			int pedItem = r.Kind == RiteKind.Rain ? ModContent.ItemType<RainBasinItem>() : ModContent.ItemType<MirrorPedestalItem>();
+			int pedItem = r.PedestalItem();
 			string line = Text("Rite.Preview", "{0}: {1} L{2} R{3} (>= {4} each) | chalk {5}/{6} | candles {7} | instability {8} | time {9} | site {10}")
 				.Format(RecipeName(r), Lang.GetItemNameValue(pedItem), c.LeftPedestals, c.RightPedestals, r.MinPerSide,
 					c.Chalk, r.MinChalk, c.Candles, c.Instability, c.TimeOk ? ok : no, c.SiteOk ? ok : no);
@@ -139,7 +139,7 @@ namespace ArcaneResonance.Content.Ritual
 			string text = block switch {
 				RiteBlock.NeedPedestals when recipe != null =>
 					Text("Rite.NeedPedestalsOf", "{0}: left {1}, right {2}; at least {3} on each side, mirrored around the core.")
-						.Format(Lang.GetItemNameValue(recipe.Kind == RiteKind.Rain ? ModContent.ItemType<RainBasinItem>() : ModContent.ItemType<MirrorPedestalItem>()),
+						.Format(Lang.GetItemNameValue(recipe.PedestalItem()),
 							check.LeftPedestals, check.RightPedestals, recipe.MinPerSide),
 				RiteBlock.NoOfferings when recipe != null =>
 					Text("Rite.Block.NoOfferingsList", "Offerings needed in your inventory: {0}.")
@@ -170,6 +170,7 @@ namespace ArcaneResonance.Content.Ritual
 				RiteResult.Imbalance => Text("Rite.ImbalanceLevel", "Imbalance! ({0}/{1})").Format(LevelAt(x, y), RiteCoreTE.MaxImbalance),
 				RiteResult.Steadied => Text("Rite.Steadied", "The circle steadies.").Value,
 				RiteResult.Success when kind == RiteKind.Rain => Text("Recipes.Rain.Success", "The rite is done. Clouds gather: rain is coming.").Value,
+				RiteResult.Success when kind == RiteKind.MountainSeal => Text("Recipes.MountainSeal.Success", "The rite is complete. A Mountain Seal sigil appears.").Value,
 				_ => Text("Rite.Result." + result).Value,
 			};
 			Color col = result switch {

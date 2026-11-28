@@ -207,6 +207,7 @@ Ritual: {
 	MirrorVeil.CounterLine: 镜光——你的冲锋看不清了！
 	Sigil.AlreadyUsed: 这场 Boss 战你已经放过一枚秘印了。
 	Node.BossNode: Boss 倒下的地方，灵气汇聚成了一个新节点。
+	MountainSeal.CounterLine: 重山——你跳不高，也溜不走！
 
 	Hud: {
 		Line: 灵气 {0}{1}  |  不谐 {2}  |  倾向 {3}  |  {4}
@@ -219,6 +220,11 @@ Ritual: {
 	Recipes: {
 		MirrorVeil.Name: 镜光帷幕
 
+		MountainSeal: {
+			Name: 重山印
+			Success: 秘仪完成，重山印秘印出现了。
+		}
+
 		Rain: {
 			Name: 祈雨
 			Success: 仪式完成。云聚起来了：要下雨了。
@@ -226,7 +232,7 @@ Ritual: {
 	}
 
 	Rite: {
-		ResidualWarning: 天时或地利不对（要夜晚、在地表）：这次只能铸出残印。
+		ResidualWarning: 天时或地利不对（看上面的预览）：这次只能铸出残印。
 		Ok: 有
 		No: 缺
 		Preview: "{0}：{1} 左 {2} 右 {3}（每边 ≥ {4}） | 粉笔 {5}/{6} | 烛台 {7} | 不稳定 {8} | 天时 {9} | 地利 {10}"
@@ -395,6 +401,24 @@ Items: {
 		Tooltip: 在阵心左右两侧成对镜像摆放
 	}
 
+	StonePedestalItem: {
+		DisplayName: 重岩基座
+		Tooltip: 领域形秘仪（重山印）的基座，左右成对镜像摆放
+	}
+
+	MountainSealSigil: {
+		DisplayName: 重山印
+		Tooltip:
+			'''
+			在脚下压下一片半径 25 格的重山领域，持续 10 秒
+			领域里的敌人下落加倍，重重落地时受伤
+			某些强敌也许怕它
+			每场 Boss 战只能放一枚
+			'''
+		CoreLine: 阵核：{0}
+		ResidualLine: 残印：没有克制效果
+	}
+
 	RainBasinItem: {
 		DisplayName: 雨盆基座
 		Tooltip: 祈雨仪式的基座，左右成对镜像摆放
@@ -445,9 +469,10 @@ Items: {
 			Aura600: 把当前格灵气设为 600
 			Night: 切换白天 / 夜晚
 			Rain: 切换下雨
-			Sigil: 给一枚镜光帷幕秘印
+			Sigil: 给镜光帷幕、重山印秘印各一枚
 			Kit: 给 M1 全套物品
 			Dissonance400: 当前格不谐 +400
+			MountainKit: 给重山印秘仪全套材料
 		}
 	}
 }
@@ -462,6 +487,7 @@ Tiles: {
 	RiteCoreTile.MapEntry: 阵心
 	MirrorPedestalTile.MapEntry: 镜面基座
 	RainBasinTile.MapEntry: 雨盆基座
+	StonePedestalTile.MapEntry: 重岩基座
 	RiteCandleTile.MapEntry: 稳定烛台
 }
 
@@ -471,6 +497,11 @@ Buffs: {
 	MirrorGlareDebuff: {
 		DisplayName: 镜光眩目
 		Description: 被镜光晃到了：冲锋变慢
+	}
+
+	MountainPressDebuff: {
+		DisplayName: 重山压顶
+		Description: 被重山压住了：跳不高，瞬移变慢
 	}
 
 	GlyphChill: {
@@ -483,6 +514,7 @@ Projectiles: {
 	FxSampleCircleProj.DisplayName: 样本法阵
 	MirrorVeilProj.DisplayName: 镜光帷幕
 	RiteFlareProj.DisplayName: 跳火
+	MountainSealProj.DisplayName: 重山领域
 	GlyphBoltProj.DisplayName: 字形飞弹
 	GlyphTouchProj.DisplayName: 字形触击
 	GlyphSelfProj.DisplayName: 字形光环

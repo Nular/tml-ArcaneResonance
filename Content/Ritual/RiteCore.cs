@@ -484,7 +484,8 @@ namespace ArcaneResonance.Content.Ritual
 				.AddIngredient(ItemID.StoneBlock, 20)
 				.AddIngredient(ItemID.FallenStar, 2)
 				.AddTile(TileID.Anvils)
-				.AddCondition(Common.Research.ResearchConditions.Unlocked(Common.Research.ResearchIds.DiagramMirror))
+				// Either arcanum diagram opens the core: the Mountain note (重山印) is the tutorial rite and has no prerequisite.
+				.AddCondition(Common.Research.ResearchConditions.UnlockedAny(Common.Research.ResearchIds.DiagramMirror, Common.Research.ResearchIds.DiagramDomain))
 				.Register();
 		}
 	}

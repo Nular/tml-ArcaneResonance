@@ -89,6 +89,36 @@ namespace ArcaneResonance.Content.Ritual
 		}
 	}
 
+	/// <summary>重岩基座: the pedestal of domain-form arcana (重山印).</summary>
+	public sealed class StonePedestalTile : PedestalTileBase
+	{
+		protected override Color MapColor => new(150, 120, 90);
+
+		protected override int ItemType => ModContent.ItemType<StonePedestalItem>();
+	}
+
+	public sealed class StonePedestalItem : ModItem
+	{
+		public override void SetDefaults()
+		{
+			Item.DefaultToPlaceableTile(ModContent.TileType<StonePedestalTile>());
+			Item.width = 16;
+			Item.height = 30;
+			Item.maxStack = Item.CommonMaxStack;
+			Item.value = Item.sellPrice(silver: 5);
+		}
+
+		public override void AddRecipes()
+		{
+			CreateRecipe()
+				.AddIngredient(ItemID.StoneBlock, 10)
+				.AddIngredient(ItemID.MudBlock, 5)
+				.AddTile(TileID.WorkBenches)
+				.AddCondition(ResearchConditions.Unlocked(ResearchIds.DiagramDomain))
+				.Register();
+		}
+	}
+
 	/// <summary>雨盆基座: the pedestal of the rain-calling rite (祈雨).</summary>
 	public sealed class RainBasinTile : PedestalTileBase
 	{

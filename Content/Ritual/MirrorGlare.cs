@@ -28,7 +28,8 @@ namespace ArcaneResonance.Content.Ritual
 	///   -30% dash speed: when ai[1] goes 1 -> 2 or 3 -> 4, the new velocity is scaled by 0.7 once (never per tick).
 	///   +0.4 s between dashes: while a dash is armed, PreAI returns false for 24 ticks (the eye drifts and slows),
 	///   so vanilla AI and its ai[] values are untouched; it only runs later.
-	/// Also tracks adaptation on the server: once the debuff ends, the same counter will not apply again this fight.
+	/// Also tracks adaptation on the server for every boss in Signatures (Eye of Cthulhu, King Slime): once its counter debuff ends,
+	/// the same counter will not apply again this fight. King Slime's own counter lives in MountainSeal.cs.
 	/// </summary>
 	public sealed class CounterGlobalNPC : GlobalNPC
 	{
@@ -37,7 +38,7 @@ namespace ArcaneResonance.Content.Ritual
 
 		public override bool InstancePerEntity => true;
 
-		public override bool AppliesToEntity(NPC npc, bool lateInstantiation) => npc.type == NPCID.EyeofCthulhu;
+		public override bool AppliesToEntity(NPC npc, bool lateInstantiation) => npc.type == NPCID.EyeofCthulhu || npc.type == NPCID.KingSlime;
 
 		private float prevState = -1f;
 		private int holdTicks;
@@ -52,6 +53,8 @@ namespace ArcaneResonance.Content.Ritual
 
 		public override bool PreAI(NPC npc)
 		{
+			if (npc.type != NPCID.EyeofCthulhu)
+				return true;
 			if (npc.HasBuff(Buff) && npc.ai[0] == 3f && (npc.ai[1] == 1f || npc.ai[1] == 3f) && holdTicks < ExtraPauseTicks) {
 				holdTicks++;
 				npc.velocity *= 0.9f;
@@ -67,17 +70,19 @@ namespace ArcaneResonance.Content.Ritual
 		public override void PostAI(NPC npc)
 		{
 			bool has = npc.HasBuff(Buff);
+			bool isEye = npc.type == NPCID.EyeofCthulhu;
 			// 1 -> 2: every side runs this vanilla step itself, so every side scales its own dash.
 			// 3 -> 4: vanilla computes the rapid dash only on the server / single player and syncs the velocity,
 			// so only the authority scales it (a client scaling again would make it x0.49 and desync).
-			if (has && npc.ai[0] == 3f && ((prevState == 1f && npc.ai[1] == 2f)
+			if (isEye && has && npc.ai[0] == 3f && ((prevState == 1f && npc.ai[1] == 2f)
 				|| (prevState == 3f && npc.ai[1] == 4f && Main.netMode != NetmodeID.MultiplayerClient)))
 				npc.velocity *= DashScale;
 
-			if (Main.netMode != NetmodeID.MultiplayerClient) {
-				if (hadCounter && !has)
-					Adapted.Add(Buff);
-				hadCounter = has;
+			if (Main.netMode != NetmodeID.MultiplayerClient && Signatures.Get(npc.type) is Signature sig) {
+				bool hasCounter = npc.HasBuff(sig.CounterBuff);
+				if (hadCounter && !hasCounter)
+					Adapted.Add(sig.CounterBuff);
+				hadCounter = hasCounter;
 			}
 		}
 

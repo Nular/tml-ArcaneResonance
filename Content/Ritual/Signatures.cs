@@ -4,6 +4,8 @@ using System.IO;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Data;
 using Terraria.ID;
+using Terraria.Localization;
+using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
 
 namespace ArcaneResonance.Content.Ritual
@@ -56,19 +58,23 @@ namespace ArcaneResonance.Content.Ritual
 	}
 
 	/// <summary>A boss's hidden aspect signature and the form that counters it (chosen-design 4.5 / 5.1).</summary>
-	public sealed record Signature(int[] Aspects, RiteForm Form, int CounterBuff, int BaseTicks);
+	/// <param name="Line">The boss's line shown above its head when the counter lands (chosen-design 4.5).</param>
+	public sealed record Signature(int[] Aspects, RiteForm Form, int CounterBuff, int BaseTicks, LocalizedText Line);
 
 	/// <summary>
-	/// Boss signatures. Slice: only the Eye of Cthulhu (律·火, mirror form, 15 s).
+	/// Boss signatures (chosen-design 5.1): Eye of Cthulhu (律·火, mirror form, 15 s), King Slime (土·水, domain form, 20 s).
 	/// shortcut: fixed default signature; the per-world random part (config RandomSignatures) is not done yet.
 	/// </summary>
 	public static class Signatures
 	{
 		private static readonly Dictionary<int, Signature> table = new();
 
-		internal static void Load(int mirrorGlareBuff)
+		internal static void Load(Mod mod)
 		{
-			table[NPCID.EyeofCthulhu] = new Signature(new[] { AspectRegistry.Order, AspectRegistry.Fire }, RiteForm.Mirror, mirrorGlareBuff, 15 * 60);
+			table[NPCID.EyeofCthulhu] = new Signature(new[] { AspectRegistry.Order, AspectRegistry.Fire }, RiteForm.Mirror,
+				ModContent.BuffType<MirrorGlareDebuff>(), 15 * 60, mod.GetLocalization("Ritual.MirrorVeil.CounterLine"));
+			table[NPCID.KingSlime] = new Signature(new[] { AspectRegistry.Earth, AspectRegistry.Water }, RiteForm.Domain,
+				ModContent.BuffType<MountainPressDebuff>(), 20 * 60, mod.GetLocalization("Ritual.MountainSeal.CounterLine"));
 		}
 
 		internal static void Unload() => table.Clear();

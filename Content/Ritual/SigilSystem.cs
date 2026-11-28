@@ -56,7 +56,7 @@ namespace ArcaneResonance.Content.Ritual
 		{
 			CounterLine = Mod.GetLocalization("Ritual.MirrorVeil.CounterLine");
 			AlreadyUsed = Mod.GetLocalization("Ritual.Sigil.AlreadyUsed");
-			Signatures.Load(ModContent.BuffType<MirrorGlareDebuff>());
+			Signatures.Load(Mod);
 		}
 
 		public override void Unload() => Signatures.Unload();
@@ -164,13 +164,14 @@ namespace ArcaneResonance.Content.Ritual
 				CounterFx(Main.npc[who]);
 		}
 
-		/// <summary>Client: the boss's line above its head and a gold burst.</summary>
+		/// <summary>Client: the boss's line above its head and a burst in its signature's first aspect colour.</summary>
 		private static void CounterFx(NPC npc)
 		{
 			if (Main.dedServ)
 				return;
-			Color gold = AspectRegistry.Get(AspectRegistry.Order).Color;
-			CombatText.NewText(npc.Hitbox, gold, CounterLine.Value, dramatic: true);
+			Signature sig = Signatures.Get(npc.type);
+			Color gold = AspectRegistry.Get(sig?.Aspects[0] ?? AspectRegistry.Order).Color;
+			CombatText.NewText(npc.Hitbox, gold, (sig?.Line ?? CounterLine).Value, dramatic: true);
 			FxParticles.Burst(npc.Center, 60, 6f, gold, 0.4f, 40, layer: FxLayer.BehindProjectiles);
 			Terraria.Audio.SoundEngine.PlaySound(SoundID.Item29, npc.Center);
 		}

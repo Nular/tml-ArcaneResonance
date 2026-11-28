@@ -35,6 +35,7 @@ namespace ArcaneResonance.Content.Ritual
 		RainBasin,
 		Chalk,
 		Candle,
+		StonePedestal,
 	}
 
 	/// <summary>Result of checking a rite core against its diagram and conditions.</summary>
@@ -78,6 +79,7 @@ namespace ArcaneResonance.Content.Ritual
 			int basin = ModContent.TileType<RainBasinTile>();
 			int chalk = ModContent.TileType<ChalkTile>();
 			int candle = ModContent.TileType<RiteCandleTile>();
+			int stone = ModContent.TileType<StonePedestalTile>();
 			var parts = new Dictionary<RitePartKind, List<Point>>();
 			foreach (RitePartKind k in Enum.GetValues<RitePartKind>())
 				parts[k] = new List<Point>();
@@ -97,6 +99,8 @@ namespace ArcaneResonance.Content.Ritual
 						parts[RitePartKind.Chalk].Add(new Point(x, y));
 					else if (type == candle)
 						parts[RitePartKind.Candle].Add(new Point(x, y));
+					else if (type == stone && t.TileFrameY == 0)
+						parts[RitePartKind.StonePedestal].Add(new Point(x, y));
 				}
 			}
 			return parts;
@@ -108,13 +112,18 @@ namespace ArcaneResonance.Content.Ritual
 			var parts = ScanParts(left, top);
 			into.AddRange(parts[RitePartKind.MirrorPedestal]);
 			into.AddRange(parts[RitePartKind.RainBasin]);
+			into.AddRange(parts[RitePartKind.StonePedestal]);
 		}
 
 		/// <summary>The recipe the diagram asks for: the pedestal type with the most pieces (ties: the first recipe).</summary>
-		public static RiteRecipe PickRecipe(Dictionary<RitePartKind, List<Point>> parts) =>
-			parts[RitePartKind.RainBasin].Count > parts[RitePartKind.MirrorPedestal].Count
-				? RiteRecipes.Get(RiteKind.Rain)
-				: RiteRecipes.Get(RiteKind.MirrorVeil);
+		public static RiteRecipe PickRecipe(Dictionary<RitePartKind, List<Point>> parts)
+		{
+			RiteRecipe best = RiteRecipes.All[0];
+			foreach (RiteRecipe r in RiteRecipes.All)
+				if (parts[r.Part].Count > parts[best.Part].Count)
+					best = r;
+			return best;
+		}
 
 		/// <summary>Checks everything except the offerings (the server cannot see inventories).</summary>
 		public static RiteCheck Evaluate(RiteCoreTE te, Player starter)
@@ -129,8 +138,7 @@ namespace ArcaneResonance.Content.Ritual
 			var parts = ScanParts(left, top);
 			RiteRecipe recipe = te.Running ? RiteRecipes.Get(te.Recipe) : PickRecipe(parts);
 			check.Recipe = recipe;
-			RitePartKind pedKind = recipe.Kind == RiteKind.Rain ? RitePartKind.RainBasin : RitePartKind.MirrorPedestal;
-			check.Pedestals.AddRange(parts[pedKind]);
+			check.Pedestals.AddRange(parts[recipe.Part]);
 			foreach (Point p in check.Pedestals) {
 				if (p.X <= left)
 					check.LeftPedestals++;

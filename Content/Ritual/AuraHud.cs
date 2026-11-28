@@ -34,7 +34,7 @@ namespace ArcaneResonance.Content.Ritual
 		{
 			int t = p.HeldItem.type;
 			return t == ModContent.ItemType<ChalkItem>() || t == ModContent.ItemType<RiteCoreItem>() || t == ModContent.ItemType<MirrorPedestalItem>()
-				|| t == ModContent.ItemType<RainBasinItem>() || t == ModContent.ItemType<RiteCandleItem>()
+				|| t == ModContent.ItemType<RainBasinItem>() || t == ModContent.ItemType<RiteCandleItem>() || t == ModContent.ItemType<StonePedestalItem>()
 				|| t == ModContent.ItemType<Debug.ArcaneDebugger>();
 		}
 

@@ -21,6 +21,34 @@ namespace ArcaneResonance.Common.Research
 			return new Condition(text, () => Main.LocalPlayer.Arcane().IsUnlocked(id));
 		}
 
+		/// <summary>"Requires research: A / B": met when any one of the ids is unlocked.</summary>
+		public static Condition UnlockedAny(params string[] ids)
+		{
+			Mod mod = ModContent.GetInstance<ArcaneResonance>();
+			var names = new LocalizedText[ids.Length];
+			for (int i = 0; i < ids.Length; i++) {
+				string id = ids[i];
+				names[i] = mod.GetLocalization($"Research.Names.{id.Replace('.', '_')}", () => id);
+			}
+			LocalizedText text = mod.GetLocalization("Conditions.NeedsResearch").WithFormatArgs(new JoinedNames(names));
+			return new Condition(text, () => {
+				foreach (string id in ids)
+					if (Main.LocalPlayer.Arcane().IsUnlocked(id))
+						return true;
+				return false;
+			});
+		}
+
+		/// <summary>Formats as "A / B" at display time, so a language switch is picked up.</summary>
+		private sealed class JoinedNames
+		{
+			private readonly LocalizedText[] names;
+
+			public JoinedNames(LocalizedText[] names) => this.names = names;
+
+			public override string ToString() => string.Join(" / ", System.Array.ConvertAll(names, n => n.Value));
+		}
+
 		/// <summary>Only while the server config's DebugTools is on.</summary>
 		public static Condition DebugTools =>
 			new(ModContent.GetInstance<ArcaneResonance>().GetLocalization("Conditions.DebugTools"), () => ArcaneServerConfig.Instance.DebugTools);

@@ -36,9 +36,10 @@ namespace ArcaneResonance.Content.Debug
 			Sigil,
 			Kit,
 			Dissonance400,
+			MountainKit,
 		}
 
-		private const int ModeCount = 9;
+		private const int ModeCount = 10;
 
 		public Mode Current;
 
@@ -60,12 +61,16 @@ namespace ArcaneResonance.Content.Debug
 		public override bool CanUseItem(Player player)
 		{
 			if (!ArcaneServerConfig.Instance.DebugTools) {
-				if (player.whoAmI == Main.myPlayer)
+				// CanUseItem is asked every tick while a refused use is held (M1-2): say it once per press.
+				if (player.whoAmI == Main.myPlayer && Main.GameUpdateCount > lastRefusalTick + 1)
 					Main.NewText(Text("Disabled").Value, Color.IndianRed);
+				lastRefusalTick = Main.GameUpdateCount;
 				return false;
 			}
 			return true;
 		}
+
+		private static uint lastRefusalTick;
 
 		public override bool? UseItem(Player player)
 		{
@@ -108,6 +113,9 @@ namespace ArcaneResonance.Content.Debug
 					var item = new Item(ModContent.ItemType<MirrorVeilSigil>());
 					((MirrorVeilSigil)item.ModItem).SetData(MirrorVeilSigil.Perfect);
 					player.QuickSpawnItem(src, item);
+					var seal = new Item(ModContent.ItemType<MountainSealSigil>());
+					((MountainSealSigil)seal.ModItem).SetData(MountainSealSigil.Perfect);
+					player.QuickSpawnItem(src, seal);
 					break;
 				}
 				case Mode.Kit:
@@ -137,6 +145,21 @@ namespace ArcaneResonance.Content.Debug
 					player.QuickSpawnItem(src, ItemID.BottledWater, 5);
 					player.QuickSpawnItem(src, ItemID.Waterleaf, 2);
 					break;
+				case Mode.MountainKit: {
+					// 重山印 rite: Water·Earth core, 4 stone pedestals, core, chalk for the round diagram, offerings, and a crown to test on King Slime.
+					var item = new Item(ModContent.ItemType<ArcaneCrystal>());
+					((ArcaneCrystal)item.ModItem).SetData(new CrystalData(AspectRegistry.Water, AspectRegistry.Earth, 80, 3));
+					player.QuickSpawnItem(src, item);
+					player.QuickSpawnItem(src, ModContent.ItemType<StonePedestalItem>(), 4);
+					player.QuickSpawnItem(src, ModContent.ItemType<RiteCoreItem>());
+					player.QuickSpawnItem(src, ModContent.ItemType<ChalkItem>(), 10);
+					player.QuickSpawnItem(src, ModContent.ItemType<RiteCandleItem>(), 2);
+					player.QuickSpawnItem(src, ItemID.Gel, 30);
+					player.QuickSpawnItem(src, ItemID.MudBlock, 20);
+					player.QuickSpawnItem(src, ModContent.ItemType<MossTonic>());
+					player.QuickSpawnItem(src, ItemID.SlimeCrown);
+					break;
+				}
 				default:
 					if (Main.netMode == NetmodeID.SinglePlayer)
 						DebugNet.Apply(player, mode);

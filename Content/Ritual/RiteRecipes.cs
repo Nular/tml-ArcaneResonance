@@ -14,6 +14,7 @@ namespace ArcaneResonance.Content.Ritual
 	{
 		MirrorVeil,
 		Rain,
+		MountainSeal,
 	}
 
 	/// <summary>
@@ -28,6 +29,9 @@ namespace ArcaneResonance.Content.Ritual
 		public string[] Research;
 		public RiteForm Form;
 		public Func<int> PedestalTile;
+		/// <summary>Which scanned part counts as this recipe's pedestal (the diagram picks the recipe by it).</summary>
+		public RitePartKind Part;
+		public Func<int> PedestalItem;
 		public int MinPerSide;
 		public int MinChalk;
 		public bool NeedsCore;
@@ -63,6 +67,8 @@ namespace ArcaneResonance.Content.Ritual
 				Research = new[] { ResearchIds.DiagramMirror, ResearchIds.ArcanumMirrorVeil },
 				Form = RiteForm.Mirror,
 				PedestalTile = ModContent.TileType<MirrorPedestalTile>,
+				Part = RitePartKind.MirrorPedestal,
+				PedestalItem = ModContent.ItemType<MirrorPedestalItem>,
 				MinPerSide = 2,
 				MinChalk = 4,
 				NeedsCore = true,
@@ -88,6 +94,8 @@ namespace ArcaneResonance.Content.Ritual
 				Research = new[] { ResearchIds.RiteRain },
 				Form = RiteForm.Summon,
 				PedestalTile = ModContent.TileType<RainBasinTile>,
+				Part = RitePartKind.RainBasin,
+				PedestalItem = ModContent.ItemType<RainBasinItem>,
 				MinPerSide = 1,
 				MinChalk = 4,
 				NeedsCore = false,
@@ -106,6 +114,35 @@ namespace ArcaneResonance.Content.Ritual
 					return RainRiteSystem.Cooldown > 0 ? RiteBlock.Cooldown : RiteBlock.None;
 				},
 				Complete = (te, p, residual) => RainRiteSystem.CallRain(),
+			},
+			// 重山印 (chosen-design 5.3, 史莱姆王): Water·Earth core, domain form (round diagram: more chalk), rain, surface.
+			// Offerings (M1-5): gel x30 and mud x20 as in the design; the design's "sunflower in a pot" is replaced by B's
+			// Mossbell Tonic (earth + life), so the rite uses the alchemy line like the Mirror Veil does.
+			new RiteRecipe {
+				Kind = RiteKind.MountainSeal,
+				Key = "MountainSeal",
+				Research = new[] { ResearchIds.DiagramDomain, ResearchIds.ArcanumMountainSeal },
+				Form = RiteForm.Domain,
+				PedestalTile = ModContent.TileType<StonePedestalTile>,
+				Part = RitePartKind.StonePedestal,
+				PedestalItem = ModContent.ItemType<StonePedestalItem>,
+				MinPerSide = 2,
+				MinChalk = 6,
+				NeedsCore = true,
+				ResidualAllowed = true,
+				Offerings = () => new (int, int)[] { (ItemID.Gel, 30), (ItemID.MudBlock, 20), (ModContent.ItemType<MossTonic>(), 1) },
+				Time = () => Main.raining,
+				Site = te => te.Position.Y < Main.worldSurface,
+				DurationTicks = 30 * 60,
+				Aspect = AspectRegistry.Earth,
+				Complete = (te, p, residual) => {
+					if (p != null && p.active) {
+						var item = new Item(ModContent.ItemType<MountainSealSigil>());
+						((MountainSealSigil)item.ModItem).SetData(new SigilData(te.Core, RiteForm.Domain, residual));
+						p.QuickSpawnItem(p.GetSource_Misc("ArcaneRite"), item);
+					}
+					te.Core = default;
+				},
 			},
 		};
 	}
