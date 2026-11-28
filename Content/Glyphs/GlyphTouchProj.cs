@@ -144,9 +144,9 @@ namespace ArcaneResonance.Content.Glyphs
 			FxDraw.PrimsInsideProjectileDraw(() => {
 				float a0 = MathF.Min(tail, sweep), a1 = MathF.Max(tail, sweep);
 				// Thin, sharp, tapered arcs at the outer edge (melee rule: no filled area).
-				GlyphFx.DrawArc(c, reach, a0, a1, 5f, look.Glows ? look.Body(c, k) : look.AccentGlow(k * 0.7f));
-				GlyphFx.DrawArc(c, reach - 6f, a0, a1, 2f, look.Core(k * 0.8f));
-				GlyphFx.DrawArc(c, reach * 0.7f, a0 + 0.2f, a1, 1.5f, look.AccentGlow(k * 0.5f));
+				FxShapes.Arc(c, reach, a0, a1, 5f, look.Glows ? look.Body(c, k) : look.AccentGlow(k * 0.7f));
+				FxShapes.Arc(c, reach - 6f, a0, a1, 2f, look.Core(k * 0.8f));
+				FxShapes.Arc(c, reach * 0.7f, a0 + 0.2f, a1, 1.5f, look.AccentGlow(k * 0.5f));
 				HandCircle.DrawLines(hand, time, 0.8f + 0.1f * code.Stage, 1f, look.AccentGlow(k * 0.7f), new Vector2(0.45f, 1f));
 			});
 

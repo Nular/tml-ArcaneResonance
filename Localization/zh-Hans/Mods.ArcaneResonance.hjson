@@ -20,40 +20,243 @@ Conditions: {
 
 Research: {
 	Names: {
+		A_Note_Mirror: 笔记：镜
+		A_Note_Mountain: 笔记：山
+		A_Note_GlyphsFirst: 笔记：初阶字形
+		A_Note_GlyphsForms: 笔记：字形之形
+		A_Note_GlyphsWorld: 笔记：世界字形
+		A_Note_Herbs: 笔记：草木
+		A_Note_Crystals: 笔记：晶体
+		A_Note_Rain: 笔记：祈雨
+		A_Tool_GlyphBook: 字形书
+		A_Glyph_Bolt: 投射
+		A_Glyph_Touch: 触碰
+		A_Glyph_Self: 自身
+		A_Glyph_Strike: 落雷
+		A_Glyph_Ignite: 点燃
+		A_Glyph_Freeze: 冰冻
+		A_Glyph_Dig: 挖掘
+		A_Glyph_Push: 推开
 		B_Herb_Emberbloom: 夜焰花
+		B_Herb_Mossbell: 苔铃
+		B_Herb_Rainlily: 雨百合
 		B_Crystal_Seed: 晶种
+		B_Crystal_BookCore: 书芯
+		B_Crucible_Clay: 陶锅
 		C_Diagram_Mirror: 镜像法阵图
+		C_Diagram_Domain: 领域法阵图
+		C_Arcanum_MirrorVeil: 秘仪：镜光帷幕
+		C_Arcanum_MountainSeal: 秘仪：重山印
+		C_Rite_Rain: 仪式：祈雨
+		C_Tool_Chalk: 粉笔
+	}
+
+	Scan: {
+		Gain: 扫描 {0}：{1}
+		Diminished: 再次扫描 {0}：{1}（一次比一次少）
+		Exhausted: "{0} 能教你的你都学会了。"
+		Nothing: 那里没什么可读的。
+		Clue: "{0} 的签名线索：{1}"
 	}
 
 	Table: {
-		Title: 研究桌 - 笔记：镜
-		MirrorNote.Body: 睁得太大的眼睛，就怕镜子。把火纳入秩序，夜里置于两面镜之间，或许能晃瞎它。
+		Title: 研究桌
+		Notes: 笔记
 		Cost: 花费：
-		Research: 研究
-		Unlocks: 解锁：夜焰花种子、晶种、阵心、镜面基座、镜光帷幕秘仪
+		Complete: 完成研究
+		Assist: 辅助完成（花费 ×2）
+		Clear: 清空
+		Help: 把所有锚点连起来。相邻两格是同一魔素、在魔素环上相邻、或是复合魔素和它的一个母魔素时相连。左键放下选中的魔素，右键拿掉。完成时每个放下的格花 1 点该魔素。
+		Linked: 锚点全部连通了。
+		NotLinked: 锚点还没连通。
 		Done: 已学会。去合成栏看看。
+		Locked: 要先研究：{0}
+		Unlocks: 解锁：{0}
 		NotEnough: 魔素点不够。用观测棱镜多扫描一些东西。
-		Learned: 研究完成：镜。新配方已解锁。
+		Learned: 研究完成：{0}。新配方已解锁。
+		InUse: "{0} 正在使用这张研究桌。"
+		Pick: 在左边选一张笔记。
+	}
+
+	Codex: {
+		Title: 图录
+		Next: 下一步：{0}
+		TabScans: 已扫描
+		TabResearch: 研究
+		TabArcana: 秘仪
+		ScanCount: 已扫描 {0} 种
+		ScanRow: "{0}  （{1}/{2}）"
+		NoteDone: "[已完成] {0}"
+		NoteOpen: "[可研究] {0}"
+		NoteLocked: "[未开放] {0} - 要先研究 {1}"
+		KnownArcana: 已知秘仪
+		None: （还没有）
+		Clues: 签名线索
+		Counters: 见过的克制
+		CounterRow: "{0}：{1} 生效（×{2}）"
+		Attempts: 尝试记录
+		AttemptNone: "{0}：{1} - 无共鸣"
+		AttemptWeak: "{0}：{1} - 有微弱共鸣"
+		AttemptWorked: "{0}：{1} - 生效"
+
+		Hint: {
+			Scan: 用观测棱镜再扫描 {0} 种东西（按住左键 1 秒）。
+			Table: 做一张研究桌，连通你的第一张笔记。
+			Mirror: 在研究桌上研究笔记“镜”。
+			Crystal: 在岩浆边、灵气浓的地方培育一颗火·律晶体。
+			Rite: 夜里在地表，围着阵心成对摆好镜面基座、画好粉笔印；用陶锅熬一瓶火·律药剂，带上玻璃 20、紫晶 3。
+			Eye: 克苏鲁之眼开始冲锋时，放出镜光帷幕秘印。
+			Mountain: 研究笔记“山”：粘的东西怕泥。
+			Done: M1 的笔记都研究完了。等研究树的下一层。
+		}
+	}
+
+	Notes: {
+		Mirror: {
+			Name: 镜
+			Body: 睁得太大的眼睛，就怕镜子。把火纳入秩序，夜里置于两面镜之间，或许能晃瞎它。
+		}
+
+		Mountain: {
+			Name: 山
+			Body: 粘的东西怕泥。土和水，在雨里压下去。
+		}
+
+		GlyphsFirst: {
+			Name: 初阶字形
+			Body: 一个法术，就是一个会飞、会烧、会推的形状。
+		}
+
+		GlyphsForms: {
+			Name: 字形之形
+			Body: 同一团火，可以扔出去，可以握在手里，也可以从天上叫下来。
+		}
+
+		GlyphsWorld: {
+			Name: 世界字形
+			Body: 每个法术也作用于世界：冷能架桥，力能挖掘。
+		}
+
+		Herbs: {
+			Name: 草木
+			Body: 草木喝的是灵气。一口陶锅能把它们存下的东西熬出来。
+		}
+
+		Crystals: {
+			Name: 晶体
+			Body: 石头记得它身边流过的东西。一颗玻璃的种子，会慢慢学会。
+		}
+
+		Rain: {
+			Name: 祈雨
+			Body: 用粉笔画一个圈，向天空开口。
+		}
+	}
+}
+
+Alchemy: {
+	Herb: {
+		Growing: 第 {0}/{1} 阶，生长 ×{2}
+		Mature: 可以采了
+	}
+
+	Crystal.BookCoreLine: 作书芯：{0}系字形耗蓝 −10%，本体 +{1}%
+
+	Crucible: {
+		Empty: 空锅
+		WaterOnly: 清水
+		Contents: 清水：{0}
+		NeedWater: 先用水桶给锅装水。
+		Full: 锅满了（最多 {0} 点魔素）。
+		NoAspects: 这东西里没有锅能熬出的魔素。
+		NoRecipe: 锅里的东西还配不成药。配方：{0}
+		Spoiled: 第三种魔素！锅炸了，里面的都没了。
+		Brewed: 熬成了：{0}
+		HasWater: 锅里已经有水了。
+		TooFar: 离锅太远了。
+	}
+}
+
+Glyphs: {
+	Book: {
+		SlotLine: "{0}槽 {1}：{2}"
+		SlotLocked: "{0}槽 {1}：{2}（未研究）"
+		ActiveMark: "▶ "
+		StatsLine: "蓄力 1/2/3 段：{0} / {1} / {2} 魔力，最多 {3} 个弹幕"
+		CoreLine: "书芯：{0}（品质 {1}），本体区 {2}"
+		NoCore: 没有书芯。鼠标拿着晶体，右键这本书放入
+		Controls:
+			'''
+			按住左键蓄力，松开施放。右键换书槽
+			背包里：右键换本槽的字形链；Shift + 右键取出书芯
+			'''
+		SlotSwitched: "槽 {0}：{1}"
+		PresetChanged: "槽 {0} 换成 {1}"
+		Locked: 这条链里有还没研究的字形。
+		TooMany: 你放出的法术太多了，等一会儿。
+		StarterLearned: "你学会了最初的字形：{0}"
+		CoreInserted: "书芯已放入：{0}"
+		CoreRemoved: 书芯已取出。
+		CoreNeedsResearch: 你还没研究书芯。
+		StageUp: "蓄力 {0} 段"
+		StageLost: 蓄力被打断！
 	}
 }
 
 Ritual: {
 	MirrorVeil.CounterLine: 镜光——你的冲锋看不清了！
 	Sigil.AlreadyUsed: 这场 Boss 战你已经放过一枚秘印了。
+	Node.BossNode: Boss 倒下的地方，灵气汇聚成了一个新节点。
+
+	Hud: {
+		Line: 灵气 {0}{1}  |  不谐 {2}  |  倾向 {3}  |  {4}
+		Drained: "（灵枯）"
+		Dense: "（浓）"
+		NoNode: 附近没有节点
+		Node: "节点：{0}，{1} 格"
+	}
+
+	Recipes: {
+		MirrorVeil.Name: 镜光帷幕
+
+		Rain: {
+			Name: 祈雨
+			Success: 仪式完成。云聚起来了：要下雨了。
+		}
+	}
 
 	Rite: {
 		ResidualWarning: 天时或地利不对（要夜晚、在地表）：这次只能铸出残印。
-		Unstable: 法阵不对称（{0} 个基座没有镜像）：失衡可能让仪式失败。
-		NeedPedestals: 镜面基座：左 {0}、右 {1}；每边至少 {2} 个，并以阵心为轴左右镜像。
+		Ok: 有
+		No: 缺
+		Preview: "{0}：{1} 左 {2} 右 {3}（每边 ≥ {4}） | 粉笔 {5}/{6} | 烛台 {7} | 不稳定 {8} | 天时 {9} | 地利 {10}"
+		UnstableParts: 法阵不稳（不稳定度 {0}）：可能出失衡事件，处理不好仪式会失败。
+		NeedPedestalsOf: "{0}：左 {1}、右 {2}；每边至少 {3} 个，以阵心为轴左右镜像。"
+		TendNoMana: 魔力不够，稳不住基座（要 {0}）。
+		ImbalanceLevel: 失衡！（{0}/{1}）
+		Steadied: 法阵稳住了。
+
+		Event: {
+			Pedestal: 一个基座闪红了！10 秒内右键它（{0} 魔力）。
+			Mobs: 不谐小怪从法阵里冒出来了！12 秒内打掉。
+			Flare: 法阵一角要跳火了！离开红圈。
+		}
 
 		Block: {
 			NotResearched: 你还没研究这个秘仪。
 			NoCore: 先放入阵核晶体（手持晶体右键阵心）。
-			NeedPedestals: 镜面基座不够。
+			NeedPedestals: 基座不够。
 			BossNearby: 附近有 Boss 或入侵事件。
 			Running: 仪式已经在进行了。
-			NoOfferings: 背包里要有祭品：玻璃 20、夜焰花 3。
+			NoOfferings: 背包里的祭品不够。
+			NoOfferingsList: 背包里要有祭品：{0}。
 			Invalid: 这里无法开始仪式。
+			NoChalkCount: 先用粉笔画好法阵：{0}/{1} 个粉笔印（要镜像）。
+			NoChalk: 粉笔印不够。
+			WrongConditions: 这个仪式时间或地点不对。
+			Cooldown: 天象还没平息。约 {0} 分钟后再试。
+			Disabled: 服务器设置关掉了天象仪式。
+			HostOnly: 只有房主能开始这个仪式。
 			None: ""
 		}
 
@@ -81,23 +284,34 @@ Items: {
 		DisplayName: 观测棱镜
 		Tooltip:
 			'''
-			对准 15 格内的东西使用，读出它的魔素
-			每种东西第一次扫描给魔素点
-			试试放好的火把
+			对准 15 格内的东西按住左键 1 秒，读出它的魔素
+			物块、液体、地上的物品、生物和天空都能读
+			同一种东西每次读到的都更少
 			'''
-		ScanGain: 扫描：{0}
-		ScanKnown: 这个你已经认识了。
-		ScanNothing: 那里没什么可读的。
 	}
 
 	ResearchTableItem: {
 		DisplayName: 研究桌
-		Tooltip: 右键用魔素点研究笔记
+		Tooltip: 右键在研究笔记上连通魔素
+	}
+
+	ArcaneCodex: {
+		DisplayName: 奥术图录
+		Tooltip:
+			'''
+			记下你扫过的、研究过的，以及哪枚秘印对谁生效
+			告诉你下一步做什么
+			'''
+	}
+
+	GlyphBook: {
+		DisplayName: 字形书
+		Tooltip: 装着字形链的书，随研究成长
 	}
 
 	EmberbloomSeeds: {
 		DisplayName: 夜焰花种子
-		Tooltip: 种在草、土或黏土盆里
+		Tooltip: 种在草、土或黏土盆里。夜里长得快一倍
 	}
 
 	EmberbloomHerb: {
@@ -105,12 +319,58 @@ Items: {
 		Tooltip: 一朵暖暖的花，里面留着一点火
 	}
 
+	MossbellSeeds: {
+		DisplayName: 苔铃种子
+		Tooltip: 种在石头、土或黏土盆里。在地下长得快一倍
+	}
+
+	MossbellHerb: {
+		DisplayName: 苔铃
+		Tooltip: 一只潮湿的小苔藓铃铛
+	}
+
+	RainlilySeeds: {
+		DisplayName: 雨百合种子
+		Tooltip: 种在草、沙或黏土盆里。喜欢下雨和满月
+	}
+
+	RainlilyHerb: {
+		DisplayName: 雨百合
+		Tooltip: 花瓣里总留着一滴雨
+	}
+
+	ClayCrucibleItem: {
+		DisplayName: 陶锅
+		Tooltip:
+			'''
+			手持水桶右键装水，手持草药右键投料，手持玻璃瓶右键出药
+			最多装两种魔素，第三种会炸锅
+			Shift + 右键倒空
+			'''
+	}
+
+	FireOrderDraught: {
+		DisplayName: 火·律药剂
+		Tooltip: 秘仪祭品。太烫了，不能喝
+	}
+
+	MossTonic: {
+		DisplayName: 苔铃滋补剂
+		Tooltip: 皮肤变得像石头一样硬
+	}
+
+	RainDraught: {
+		DisplayName: 雨露药剂
+		Tooltip: 恢复 70 生命
+	}
+
 	CrystalSeed: {
 		DisplayName: 晶种
 		Tooltip:
 			'''
 			放在实心方块上，随当地灵气生长
-			靠近岩浆会带火；灵气 400 以上还会带律
+			靠近岩浆带火，靠近水带水；脚下的方块会加上它的魔素
+			灵气 400 以上改带律
 			'''
 	}
 
@@ -126,13 +386,32 @@ Items: {
 		Tooltip:
 			'''
 			秘仪的中心
-			手持晶体右键放入阵核；再右键开始仪式；Shift + 右键取回晶体
+			手持晶体右键放入阵核；右键查看法阵并开始仪式；Shift + 右键取回晶体
 			'''
 	}
 
 	MirrorPedestalItem: {
 		DisplayName: 镜面基座
 		Tooltip: 在阵心左右两侧成对镜像摆放
+	}
+
+	RainBasinItem: {
+		DisplayName: 雨盆基座
+		Tooltip: 祈雨仪式的基座，左右成对镜像摆放
+	}
+
+	ChalkItem: {
+		DisplayName: 粉笔
+		Tooltip:
+			'''
+			在地上画秘仪法阵图
+			每个粉笔印都要在阵心另一侧有镜像
+			'''
+	}
+
+	RiteCandleItem: {
+		DisplayName: 稳定烛台
+		Tooltip: 左右镜像成对摆放，让仪式更稳
 	}
 
 	MirrorVeilSigil: {
@@ -167,7 +446,8 @@ Items: {
 			Night: 切换白天 / 夜晚
 			Rain: 切换下雨
 			Sigil: 给一枚镜光帷幕秘印
-			Kit: 给竖切全套物品
+			Kit: 给 M1 全套物品
+			Dissonance400: 当前格不谐 +400
 		}
 	}
 }
@@ -175,21 +455,39 @@ Items: {
 Tiles: {
 	ResearchTableTile.MapEntry: 研究桌
 	EmberbloomTile.MapEntry: 夜焰花
+	MossbellTile.MapEntry: 苔铃
+	RainlilyTile.MapEntry: 雨百合
+	ClayCrucibleTile.MapEntry: 陶锅
 	CrystalClusterTile.MapEntry: 晶体
 	RiteCoreTile.MapEntry: 阵心
 	MirrorPedestalTile.MapEntry: 镜面基座
+	RainBasinTile.MapEntry: 雨盆基座
+	RiteCandleTile.MapEntry: 稳定烛台
 }
+
+NPCs.DiscordWisp.DisplayName: 不谐小怪
 
 Buffs: {
 	MirrorGlareDebuff: {
 		DisplayName: 镜光眩目
 		Description: 被镜光晃到了：冲锋变慢
 	}
+
+	GlyphChill: {
+		DisplayName: 字形霜冻
+		Description: 被寒霜拖慢
+	}
 }
 
 Projectiles: {
 	FxSampleCircleProj.DisplayName: 样本法阵
 	MirrorVeilProj.DisplayName: 镜光帷幕
+	RiteFlareProj.DisplayName: 跳火
+	GlyphBoltProj.DisplayName: 字形飞弹
+	GlyphTouchProj.DisplayName: 字形触击
+	GlyphSelfProj.DisplayName: 字形光环
+	GlyphStrikeProj.DisplayName: 字形落雷
+	GlyphChargeProj.DisplayName: 字形蓄力
 }
 
 Configs: {
@@ -275,6 +573,11 @@ Configs: {
 		AllowWorldChanges: {
 			Label: 允许改造世界
 			Tooltip: 本 mod 所有方块、天象、群系改动的总开关。
+		}
+
+		Dissonance: {
+			Label: 不谐
+			Tooltip: 仪式和失败的仪式会留下不谐，会慢慢散去。不谐高的地方会冒不谐小怪、法术变弱。关：完全没有不谐。
 		}
 
 		DiscordLand: {

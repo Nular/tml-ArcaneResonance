@@ -20,46 +20,249 @@ Conditions: {
 
 Research: {
 	Names: {
+		A_Note_Mirror: "Note: Mirror"
+		A_Note_Mountain: "Note: Mountain"
+		A_Note_GlyphsFirst: "Note: First Glyphs"
+		A_Note_GlyphsForms: "Note: Glyph Forms"
+		A_Note_GlyphsWorld: "Note: Glyphs of the World"
+		A_Note_Herbs: "Note: Herbalism"
+		A_Note_Crystals: "Note: Crystals"
+		A_Note_Rain: "Note: Rain Calling"
+		A_Tool_GlyphBook: Glyph Book
+		A_Glyph_Bolt: Bolt
+		A_Glyph_Touch: Touch
+		A_Glyph_Self: Self
+		A_Glyph_Strike: Strike
+		A_Glyph_Ignite: Ignite
+		A_Glyph_Freeze: Freeze
+		A_Glyph_Dig: Dig
+		A_Glyph_Push: Push
 		B_Herb_Emberbloom: Emberbloom
+		B_Herb_Mossbell: Mossbell
+		B_Herb_Rainlily: Rainlily
 		B_Crystal_Seed: Crystal Seeds
+		B_Crystal_BookCore: Book Core
+		B_Crucible_Clay: Clay Crucible
 		C_Diagram_Mirror: Mirror Diagram
+		C_Diagram_Domain: Domain Diagram
+		C_Arcanum_MirrorVeil: "Arcanum: Mirror Veil"
+		C_Arcanum_MountainSeal: "Arcanum: Mountain Seal"
+		C_Rite_Rain: "Rite: Rain Calling"
+		C_Tool_Chalk: Chalk
+	}
+
+	Scan: {
+		Gain: "Scanned {0}: {1}"
+		Diminished: "Scanned {0} again: {1} (less each time)"
+		Exhausted: "You have learned all {0} can teach."
+		Nothing: Nothing to read there.
+		Clue: "Signature clue for {0}: {1}"
 	}
 
 	Table: {
-		Title: Research Table - Note: The Mirror
-		MirrorNote.Body: An eye opened too wide fears the mirror. Fire held in order, set between mirrors at night, could blind it.
-		Cost: Cost:
-		Research: Research
-		Unlocks: Unlocks: Emberbloom seeds, crystal seeds, rite core, mirror pedestals, the Mirror Veil rite
-		Done: Learned. Check your crafting menu.
-		NotEnough: Not enough aspect points. Scan more with the Observation Prism.
-		Learned: Research complete: The Mirror. New recipes are open.
+		Title: Research Table
+		Notes: Notes
+		Cost: "Cost:"
+		Complete: Complete
+		Assist: Assist (x2 cost)
+		Clear: Clear board
+		Help: Link every anchor. Neighbours link when they are the same aspect, next on the ring, or a composite and its part. Left-click places the chosen aspect, right-click removes it. Each placed hex costs 1 point when you complete.
+		Linked: All anchors linked.
+		NotLinked: Anchors not linked yet.
+		Done: Already researched.
+		Locked: "Needs first: {0}"
+		Unlocks: "Unlocks: {0}"
+		NotEnough: Not enough aspect points. Scan more things with the Observation Prism.
+		Learned: "Research complete: {0}. New recipes unlocked."
+		InUse: "{0} is using this table."
+		Pick: Pick a note on the left.
+	}
+
+	Codex: {
+		Title: Codex
+		Next: "Next: {0}"
+		TabScans: Scanned
+		TabResearch: Research
+		TabArcana: Arcana
+		ScanCount: "{0} kinds scanned"
+		ScanRow: "{0}  ({1}/{2})"
+		NoteDone: "[done] {0}"
+		NoteOpen: "[open] {0}"
+		NoteLocked: "[locked] {0} - needs {1}"
+		KnownArcana: Known arcana
+		None: (none yet)
+		Clues: Signature clues
+		Counters: Counters seen
+		CounterRow: "{0}: {1} worked (x{2})"
+		Attempts: Tries
+		AttemptNone: "{0}: {1} - no resonance"
+		AttemptWeak: "{0}: {1} - faint resonance"
+		AttemptWorked: "{0}: {1} - it worked"
+
+		Hint: {
+			Scan: Scan {0} more kinds of things with the Observation Prism (hold left mouse for 1 second).
+			Table: Build a Research Table and link your first note.
+			Mirror: Research the note 'Mirror' at the Research Table.
+			Crystal: Grow a Fire-Order crystal next to lava where the aura is strong.
+			Rite: At night on the surface, set mirror pedestals in pairs around a rite core and draw chalk marks. Brew a Fire-Order Draught in a clay crucible and bring 20 glass and 3 amethyst.
+			Eye: Release the Mirror Veil sigil when the Eye of Cthulhu starts dashing.
+			Mountain: "Research the note 'Mountain': the slime king fears mud."
+			Done: Every M1 note is done. Wait for the next layer of the research tree.
+		}
+	}
+
+	Notes: {
+		Mirror: {
+			Name: Mirror
+			Body: An eye opened too wide fears mirrors. Bind fire into order, set it between two mirrors at night.
+		}
+
+		Mountain: {
+			Name: Mountain
+			Body: What is sticky fears mud. Earth and water, pressed down under rain.
+		}
+
+		GlyphsFirst: {
+			Name: First Glyphs
+			Body: A spell is a shape that flies, burns and pushes.
+		}
+
+		GlyphsForms: {
+			Name: Glyph Forms
+			Body: The same fire can be thrown, held in the hand, or called from the sky.
+		}
+
+		GlyphsWorld: {
+			Name: Glyphs of the World
+			Body: "Every spell also works on the world: cold makes bridges, force digs."
+		}
+
+		Herbs: {
+			Name: Herbalism
+			Body: Plants drink the aura. A clay pot cooks what they hold.
+		}
+
+		Crystals: {
+			Name: Crystals
+			Body: Stone remembers what flows around it. A seed of glass learns it slowly.
+		}
+
+		Rain: {
+			Name: Rain Calling
+			Body: Draw a circle in chalk and ask the sky.
+		}
+	}
+}
+
+Alchemy: {
+	Herb: {
+		Growing: Stage {0}/{1}, growth x{2}
+		Mature: Ready to pick
+	}
+
+	Crystal.BookCoreLine: "As a book core: {0} glyphs cost 10% less mana, body +{1}%"
+
+	Crucible: {
+		Empty: Empty pot
+		WaterOnly: Water
+		Contents: "Water: {0}"
+		NeedWater: Fill the pot with a water bucket first.
+		Full: The pot is full ({0} aspect points at most).
+		NoAspects: That holds no aspects the pot can draw out.
+		NoRecipe: "Nothing in the pot makes a brew yet. Recipes: {0}"
+		Spoiled: A third aspect! The brew boils over and is lost.
+		Brewed: "Brewed: {0}"
+		HasWater: The pot already has water.
+		TooFar: Too far from the pot.
+	}
+}
+
+Glyphs: {
+	Book: {
+		SlotLine: "{0}Slot {1}: {2}"
+		SlotLocked: "{0}Slot {1}: {2} (not researched)"
+		ActiveMark: "> "
+		StatsLine: "Charge 1/2/3: {0} / {1} / {2} mana, up to {3} projectiles"
+		CoreLine: "Book core: {0} (quality {1}), body zone {2}"
+		NoCore: No book core. Right-click this book with a crystal on the cursor
+		Controls:
+			'''
+			Hold left to charge, release to cast. Right-click to switch slot
+			In the inventory: right-click to change this slot's chain; Shift + right-click takes the core out
+			'''
+		SlotSwitched: "Slot {0}: {1}"
+		PresetChanged: Slot {0} now holds {1}
+		Locked: A glyph of this chain is not researched yet.
+		TooMany: Too many of your spells are in the air.
+		StarterLearned: "You learn the first glyphs: {0}"
+		CoreInserted: "Book core set: {0}"
+		CoreRemoved: Book core taken out.
+		CoreNeedsResearch: You have not researched book cores yet.
+		StageUp: Charge {0}
+		StageLost: Charge broken!
 	}
 }
 
 Ritual: {
 	MirrorVeil.CounterLine: Mirror light - your charge can't see!
 	Sigil.AlreadyUsed: You have already released a sigil in this boss fight.
+	Node.BossNode: Where the boss fell, the aura gathers into a new node.
+
+	Hud: {
+		Line: Aura {0}{1}  |  Dissonance {2}  |  Tendency {3}  |  {4}
+		Drained: " (drained)"
+		Dense: " (dense)"
+		NoNode: no node nearby
+		Node: "node: {0}, {1} tiles"
+	}
+
+	Recipes: {
+		MirrorVeil.Name: Mirror Veil
+
+		Rain: {
+			Name: Rain Calling
+			Success: "The rite is done. Clouds gather: rain is coming."
+		}
+	}
 
 	Rite: {
-		ResidualWarning: The time or place is wrong (needs night, on the surface): this will only make a residual sigil.
-		Unstable: The diagram is not symmetric ({0} unmatched pedestals): imbalance may break the rite.
-		NeedPedestals: Mirror pedestals: {0} left, {1} right; need at least {2} on each side, mirrored across the core.
+		ResidualWarning: "The time or place is wrong (needs night, on the surface): this will only make a residual sigil."
+		Ok: yes
+		No: NO
+		Preview: "{0}: {1} L{2} R{3} (>= {4} each) | chalk {5}/{6} | candles {7} | instability {8} | time {9} | site {10}"
+		UnstableParts: "Unstable diagram (instability {0}): imbalance events may break the rite."
+		NeedPedestalsOf: "{0}: left {1}, right {2}; at least {3} on each side, mirrored around the core."
+		TendNoMana: Not enough mana to steady the pedestal ({0}).
+		ImbalanceLevel: Imbalance! ({0}/{1})
+		Steadied: The circle steadies.
+
+		Event: {
+			Pedestal: A pedestal flashes red! Right-click it within 10 s ({0} mana).
+			Mobs: Discord wisps break out of the circle! Kill them within 12 s.
+			Flare: A corner of the circle is about to flare! Step out of the red ring.
+		}
 
 		Block: {
 			NotResearched: You have not researched this rite.
 			NoCore: Place a crystal in the core first (right-click while holding it).
-			NeedPedestals: Not enough mirror pedestals.
+			NeedPedestals: Not enough pedestals.
 			BossNearby: A boss or an invasion is too close.
 			Running: The rite is already running.
-			NoOfferings: Offerings needed in your inventory: 20 Glass, 3 Emberbloom.
+			NoOfferings: Not enough offerings in your inventory.
+			NoOfferingsList: "Offerings needed in your inventory: {0}."
 			Invalid: The rite could not start here.
+			NoChalkCount: "Draw the diagram first: {0} of {1} chalk marks (mirrored)."
+			NoChalk: Not enough chalk marks.
+			WrongConditions: Wrong time or place for this rite.
+			Cooldown: The sky is still settling. Try again in about {0} min.
+			Disabled: Weather rites are turned off in the server settings.
+			HostOnly: Only the host may start this rite.
 			None: ""
 		}
 
 		Result: {
 			Success: The rite is complete. A Mirror Veil sigil appears.
-			Residual: The rite is complete, but the conditions were wrong: a residual sigil appears.
+			Residual: "The rite is complete, but the conditions were wrong: a residual sigil appears."
 			Failed: The rite collapsed. Half the offerings came back; the core is safe.
 			Cancelled: The rite was cancelled.
 			Imbalance: ""
@@ -81,23 +284,34 @@ Items: {
 		DisplayName: Observation Prism
 		Tooltip:
 			'''
-			Use while pointing at something within 15 tiles to read its aspects
-			The first scan of a kind gives aspect points
-			Try a placed torch
+			Hold the use button on something within 15 tiles for 1 second to read its aspects
+			Tiles, liquids, dropped items, creatures and the open sky all work
+			Each kind gives less every time you read it
 			'''
-		ScanGain: Scanned: {0}
-		ScanKnown: You already know this one.
-		ScanNothing: Nothing to read there.
 	}
 
 	ResearchTableItem: {
 		DisplayName: Research Table
-		Tooltip: Right-click to study notes with your aspect points
+		Tooltip: Right-click to link aspects on research notes
+	}
+
+	ArcaneCodex: {
+		DisplayName: Arcane Codex
+		Tooltip:
+			'''
+			Records what you scanned, researched and which sigils worked on whom
+			Shows the next step
+			'''
+	}
+
+	GlyphBook: {
+		DisplayName: Glyph Book
+		Tooltip: A book of glyph chains. It grows with your research
 	}
 
 	EmberbloomSeeds: {
 		DisplayName: Emberbloom Seeds
-		Tooltip: Plant on grass, dirt or in a clay pot
+		Tooltip: Plant on grass, dirt or in a clay pot. Grows twice as fast at night
 	}
 
 	EmberbloomHerb: {
@@ -105,19 +319,65 @@ Items: {
 		Tooltip: A warm flower that keeps a little fire in it
 	}
 
+	MossbellSeeds: {
+		DisplayName: Mossbell Seeds
+		Tooltip: Plant on stone, dirt or a clay pot. Grows twice as fast underground
+	}
+
+	MossbellHerb: {
+		DisplayName: Mossbell
+		Tooltip: A damp little bell of moss
+	}
+
+	RainlilySeeds: {
+		DisplayName: Rainlily Seeds
+		Tooltip: Plant on grass, sand or a clay pot. Loves rain and the full moon
+	}
+
+	RainlilyHerb: {
+		DisplayName: Rainlily
+		Tooltip: Petals that always hold a drop of rain
+	}
+
+	ClayCrucibleItem: {
+		DisplayName: Clay Crucible
+		Tooltip:
+			'''
+			Right-click with a water bucket to fill, with herbs to add, with a bottle to brew
+			Holds two aspects at most; a third boils the pot over
+			Shift + right-click to pour it out
+			'''
+	}
+
+	FireOrderDraught: {
+		DisplayName: Fire-Order Draught
+		Tooltip: A rite offering. Too hot to drink
+	}
+
+	MossTonic: {
+		DisplayName: Mossbell Tonic
+		Tooltip: Your skin hardens like stone
+	}
+
+	RainDraught: {
+		DisplayName: Rain Draught
+		Tooltip: Restores 70 life
+	}
+
 	CrystalSeed: {
 		DisplayName: Crystal Seed
 		Tooltip:
 			'''
-			Place on a solid block. Grows with the local aura
-			Next to lava it takes Fire; with aura 400 or more it also takes Order
+			Place on a solid block; grows with the local aura
+			Lava nearby gives Fire, water gives Water; the block below adds its own aspect
+			Aura 400 or more adds Order instead
 			'''
 	}
 
 	ArcaneCrystal: {
 		DisplayName: Arcane Crystal
 		Tooltip: ""
-		AspectLine: Aspects: {0}
+		AspectLine: "Aspects: {0}"
 		GradeLine: Tier {0}, quality {1}
 	}
 
@@ -125,14 +385,33 @@ Items: {
 		DisplayName: Rite Core
 		Tooltip:
 			'''
-			The center of a rite
-			Right-click with a crystal to set it; right-click again to start; Shift + right-click to take it back
+			The heart of a rite
+			Right-click with a crystal to set the core; right-click to check the diagram and start; Shift + right-click to take the crystal back
 			'''
 	}
 
 	MirrorPedestalItem: {
 		DisplayName: Mirror Pedestal
 		Tooltip: Place in mirrored pairs on both sides of a rite core
+	}
+
+	RainBasinItem: {
+		DisplayName: Rain Basin
+		Tooltip: Pedestal of the rain-calling rite; place them in mirrored pairs
+	}
+
+	ChalkItem: {
+		DisplayName: Chalk
+		Tooltip:
+			'''
+			Draws a rite diagram on the floor
+			Each mark needs a mirrored partner across the rite core
+			'''
+	}
+
+	RiteCandleItem: {
+		DisplayName: Steadying Candle
+		Tooltip: A mirrored pair of candles makes a rite more stable
 	}
 
 	MirrorVeilSigil: {
@@ -144,8 +423,8 @@ Items: {
 			Some great foes may fear it
 			One per boss fight
 			'''
-		CoreLine: Core: {0}
-		ResidualLine: Residual sigil: no counter effect
+		CoreLine: "Core: {0}"
+		ResidualLine: "Residual sigil: no counter effect"
 	}
 
 	ArcaneDebugger: {
@@ -156,8 +435,8 @@ Items: {
 			Needs the DebugTools server setting
 			'''
 		Disabled: The debugger needs the DebugTools server setting.
-		Mode: Mode: {0}
-		Done: Done: {0}
+		Mode: "Mode: {0}"
+		Done: "Done: {0}"
 
 		Modes: {
 			AspectPoints: +20 of every aspect point
@@ -167,7 +446,8 @@ Items: {
 			Night: Toggle day / night
 			Rain: Toggle rain
 			Sigil: Give a Mirror Veil sigil
-			Kit: Give the slice kit
+			Kit: Give the M1 kit
+			Dissonance400: Dissonance +400 in this cell
 		}
 	}
 }
@@ -175,21 +455,39 @@ Items: {
 Tiles: {
 	ResearchTableTile.MapEntry: Research Table
 	EmberbloomTile.MapEntry: Emberbloom
+	MossbellTile.MapEntry: Mossbell
+	RainlilyTile.MapEntry: Rainlily
+	ClayCrucibleTile.MapEntry: Clay Crucible
 	CrystalClusterTile.MapEntry: Crystal
 	RiteCoreTile.MapEntry: Rite Core
 	MirrorPedestalTile.MapEntry: Mirror Pedestal
+	RainBasinTile.MapEntry: Rain Basin
+	RiteCandleTile.MapEntry: Steadying Candle
 }
+
+NPCs.DiscordWisp.DisplayName: Discord Wisp
 
 Buffs: {
 	MirrorGlareDebuff: {
 		DisplayName: Mirror Glare
-		Description: Dazzled by mirror light: charges are slower
+		Description: "Dazzled by mirror light: charges are slower"
+	}
+
+	GlyphChill: {
+		DisplayName: Glyph Chill
+		Description: Slowed by frost
 	}
 }
 
 Projectiles: {
 	FxSampleCircleProj.DisplayName: Sample Magic Circle
 	MirrorVeilProj.DisplayName: Mirror Veil
+	RiteFlareProj.DisplayName: Rite Flare
+	GlyphBoltProj.DisplayName: Glyph Bolt
+	GlyphTouchProj.DisplayName: Glyph Touch
+	GlyphSelfProj.DisplayName: Glyph Aura
+	GlyphStrikeProj.DisplayName: Glyph Strike
+	GlyphChargeProj.DisplayName: Glyph Charge
 }
 
 Configs: {
@@ -275,6 +573,11 @@ Configs: {
 		AllowWorldChanges: {
 			Label: Allow world changes
 			Tooltip: Master switch for every block, weather and biome change made by this mod.
+		}
+
+		Dissonance: {
+			Label: Dissonance
+			Tooltip: "Rites and failed rites leave dissonance that slowly fades. Where it is high, discord wisps appear and spells weaken. Off: no dissonance at all."
 		}
 
 		DiscordLand: {

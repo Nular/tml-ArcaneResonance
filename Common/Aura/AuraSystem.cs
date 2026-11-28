@@ -84,10 +84,10 @@ namespace ArcaneResonance.Common.Aura
 		public static ushort GetDissonance(int cx, int cy) => Grid != null && Grid.InBounds(cx, cy) ? Grid.Dissonance[Grid.Index(cx, cy)] : (ushort)0;
 
 		/// <summary>
-		/// Dissonance (不谐) is on unless the server config turns it off. While off, nothing adds dissonance and what is left fades.
-		/// shortcut: reads DiscordLand == Off until the integration adds a dedicated switch (see docs/dev/m1/m1-c-ritual.md).
+		/// Dissonance (不谐) is on unless the server config <see cref="ArcaneServerConfig.Dissonance"/> turns it off.
+		/// While off, nothing adds dissonance and what is left fades.
 		/// </summary>
-		public static bool DissonanceEnabled => ArcaneServerConfig.Instance.DiscordLand != DiscordLandMode.Off;
+		public static bool DissonanceEnabled => ArcaneServerConfig.Instance.Dissonance;
 
 		/// <summary>Server / single player only. Positive values are ignored while dissonance is off.</summary>
 		public static void AddDissonance(int cx, int cy, int delta)

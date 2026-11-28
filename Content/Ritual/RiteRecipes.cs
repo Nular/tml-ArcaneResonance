@@ -56,7 +56,7 @@ namespace ArcaneResonance.Content.Ritual
 		internal static void Unload() => all = null;
 
 		private static RiteRecipe[] Build() => new[] {
-			// 镜光帷幕 (chosen-design 5.3). Offerings simplified (no crucible in M1-C): glass x20 + Emberbloom x3.
+			// 镜光帷幕 (chosen-design 5.3): glass x20, gem x3 (fixed to amethyst for M1), one Fire-Order Draught from the clay crucible.
 			new RiteRecipe {
 				Kind = RiteKind.MirrorVeil,
 				Key = "MirrorVeil",
@@ -67,7 +67,7 @@ namespace ArcaneResonance.Content.Ritual
 				MinChalk = 4,
 				NeedsCore = true,
 				ResidualAllowed = true,
-				Offerings = () => new (int, int)[] { (ItemID.Glass, 20), (ModContent.ItemType<EmberbloomHerb>(), 3) },
+				Offerings = () => new (int, int)[] { (ItemID.Glass, 20), (ItemID.Amethyst, 3), (ModContent.ItemType<FireOrderDraught>(), 1) },
 				Time = () => !Main.dayTime,
 				Site = te => te.Position.Y < Main.worldSurface,
 				DurationTicks = 30 * 60,

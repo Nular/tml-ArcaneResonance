@@ -56,18 +56,17 @@ namespace ArcaneResonance.Common.Casting
 		public static int DigTiles(int stage) => stage switch { 1 => 6, 2 => 12, _ => 20 };
 		public static int FreezeTiles(int stage) => 4 * stage;
 
-		// ---- body zone (chosen-design 7.3): research level + book core quality, capped at x1.25 ----
+		// ---- body zone (chosen-design 7.3): research level + book core, capped at x1.25 ----
+		// The book core numbers live in Common/Data/BookCore (M1-4: one source, same value as the crystal tooltip).
 		public const float BodyZoneCap = 1.25f;
 		public const float PerGlyphResearched = 0.01f;   // 8 glyphs -> +8%
-		public const float CoreMatchBonusAtQ100 = 0.10f;  // core shares an aspect with the chain
-		public const float CoreOtherBonusAtQ100 = 0.04f;  // any core
-		public const float CoreManaCut = 0.10f;           // design 9: same-aspect glyph -10% mana
+		public const float CoreManaCut = 1f - Common.Data.BookCore.SameAspectManaMultiplier; // design 9: same-aspect glyph -10% mana
 		public const float MaxManaCut = 0.35f;            // design 7.4
 
-		public static float BodyZone(int glyphsResearched, int coreQuality, bool coreMatches)
+		/// <param name="coreBonus">From <see cref="Common.Data.BookCore.BodyBonus"/> (0 without a core).</param>
+		public static float BodyZone(int glyphsResearched, float coreBonus)
 		{
-			float core = Math.Clamp(coreQuality, 0, 100) / 100f * (coreMatches ? CoreMatchBonusAtQ100 : CoreOtherBonusAtQ100);
-			float body = 1f + Math.Clamp(glyphsResearched, 0, GlyphTable.Count) * PerGlyphResearched + core;
+			float body = 1f + Math.Clamp(glyphsResearched, 0, GlyphTable.Count) * PerGlyphResearched + coreBonus;
 			return Math.Min(body, BodyZoneCap);
 		}
 

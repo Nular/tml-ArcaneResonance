@@ -20,6 +20,8 @@
 | `Content/Research/` | **A 组** | 棱镜、图录、研究桌、字形书、A 组自己的 ModPlayer / ModSystem / UI |
 | `Content/Alchemy/` | **B 组** | 草药、晶体、坩埚、B 组自己的 ModPlayer / ModSystem / TE / UI |
 | `Content/Ritual/` | **C 组** | 粉笔、秘仪框架、节点、HUD、小仪式、C 组自己的 ModSystem / TE |
+| `Content/World/` | **C 组** | 灵气节点、不谐小怪、以后的不谐地 |
+| `Content/Glyphs/`、`Common/Casting/` | **A 组（字形）** | 字形书、字形弹幕、施法解释器、数值表 |
 | `Assets/Fx/` | 集成 | 共享特效贴图（以后的 `.fx` / `.fxc` 也放这里） |
 | `docs/dev/<期>/` | 各组 | 各组报告，文件名 `m1-a-xxx.md` 这样带组号 |
 
@@ -156,6 +158,18 @@ CrystalData c = ((ArcaneCrystal)item.ModItem).Data;  // 魔素 1-2 个、品质 
 
 新 ID 加进 `ResearchIds` 并放进 `ResearchIds.M1`（调试器的"解锁全部"靠它）。
 
+- A 读书芯用 `BookCore.TryGet(item, out core)`（`Common/Data/BookCore.cs`），不要引用 `ArcaneCrystal`。
+- 灵气：正常玩法改灵气用 `AuraSystem.AddAura`（会慢慢恢复）。`SetAura` 会同时改自然灵气（Base），只给调试器用。
+
+### 6.5 已占用的编号和存档键（M1-4 集成时）
+
+| 类 | 已用 |
+|---|---|
+| 消息 | 底座 0-4；A 32-39（`ResearchMsg`）；B 80-85（`AlchemyMsg`）；C 128-136（`RitualMsg`）；A2 字形书没有自己的消息 |
+| 世界存档键 | `core.aura` v2；`c.nodes`、`c.weather`；TE 都用 `data`（研究桌、晶簇、陶锅、阵心 v2） |
+| 玩家存档键 | `core.player`；`a.research` v1 |
+| 物品存档键 | `data`（字形书等） |
+
 ### 6.3 新的本地化键
 
 - 物品、方块、弹幕、Buff、配置项：tML 加载时会自动补键。各组在报告里给出中英两份文本，集成填进 `Localization/en-US/Mods.ArcaneResonance.hjson` 和 `Localization/zh-Hans/Mods.ArcaneResonance.hjson`。
@@ -175,6 +189,8 @@ Research: { Codex: { PageTitle: 图录 } }        // zh-Hans
 ## 7. 特效
 
 - 用 `Common/Fx` 的 API，不用原版 Dust（原版 Dust 和别的 mod 共用上限）。用法见底座报告第 5 节。
+- 椭圆、两头尖的弧、定种子的锯齿闪电：`FxShapes.Ellipse` / `Arc` / `Lightning`（在 `FxPrim.Begin` 和 `Flush` 之间调）。
+- `MagicCircle` 的线宽和符文大小跟 `scale` 一起放大：大圆按真实像素半径建，用 `scale = 半径 / 参考半径` 画，不要建单位圆再放大。
 - 粒子数、拖尾长度按"高"档写，交给 `FxQuality.Particles(n)` / `FxQuality.TrailLength(n)` 缩放。
 - 发光 / 受光（设计第 6.3 节）：发光用 `FxColor.Glow(color, k)`（A=0，叠加），并 `Lighting.AddLight`；受光用 `FxColor.Lit(color, pos)`。魔素的 `AspectDef.Glows` 已经标好。
 - 亮度：每个效果的发光强度乘 `FxSafety.Intensity(owner, center, radius)`，它管 85% 顶格、敌人身上 60%、队友亮度。

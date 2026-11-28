@@ -7,6 +7,7 @@ using ArcaneResonance.Common.Net;
 using ArcaneResonance.Common.Players;
 using ArcaneResonance.Common.Research;
 using ArcaneResonance.Content.Alchemy;
+using ArcaneResonance.Content.Glyphs;
 using ArcaneResonance.Content.Research;
 using ArcaneResonance.Content.Ritual;
 using Microsoft.Xna.Framework;
@@ -34,9 +35,10 @@ namespace ArcaneResonance.Content.Debug
 			Rain,
 			Sigil,
 			Kit,
+			Dissonance400,
 		}
 
-		private const int ModeCount = 8;
+		private const int ModeCount = 9;
 
 		public Mode Current;
 
@@ -118,6 +120,22 @@ namespace ArcaneResonance.Content.Debug
 					player.QuickSpawnItem(src, ModContent.ItemType<MirrorPedestalItem>(), 4);
 					player.QuickSpawnItem(src, ItemID.Glass, 20);
 					player.QuickSpawnItem(src, ItemID.SuspiciousLookingEye);
+					// M1-4: A1 codex, A2 glyph book, B herbs / crucible / offerings, C chalk / candles / rain rite.
+					player.QuickSpawnItem(src, ModContent.ItemType<ArcaneCodex>());
+					player.QuickSpawnItem(src, ModContent.ItemType<GlyphBook>());
+					player.QuickSpawnItem(src, ModContent.ItemType<MossbellSeeds>(), 5);
+					player.QuickSpawnItem(src, ModContent.ItemType<RainlilySeeds>(), 5);
+					player.QuickSpawnItem(src, ModContent.ItemType<ClayCrucibleItem>());
+					player.QuickSpawnItem(src, ItemID.WaterBucket);
+					player.QuickSpawnItem(src, ItemID.Bottle, 5);
+					player.QuickSpawnItem(src, ItemID.Torch, 5);
+					player.QuickSpawnItem(src, ItemID.Amethyst, 3);
+					player.QuickSpawnItem(src, ModContent.ItemType<FireOrderDraught>());
+					player.QuickSpawnItem(src, ModContent.ItemType<ChalkItem>(), 20);
+					player.QuickSpawnItem(src, ModContent.ItemType<RiteCandleItem>(), 2);
+					player.QuickSpawnItem(src, ModContent.ItemType<RainBasinItem>(), 2);
+					player.QuickSpawnItem(src, ItemID.BottledWater, 5);
+					player.QuickSpawnItem(src, ItemID.Waterleaf, 2);
 					break;
 				default:
 					if (Main.netMode == NetmodeID.SinglePlayer)
@@ -163,6 +181,11 @@ namespace ArcaneResonance.Content.Debug
 				case ArcaneDebugger.Mode.Aura600: {
 					Point c = AuraGrid.CellOfWorld(player.Center);
 					AuraSystem.SetAura(c.X, c.Y, 600);
+					break;
+				}
+				case ArcaneDebugger.Mode.Dissonance400: {
+					Point c = AuraGrid.CellOfWorld(player.Center);
+					AuraSystem.AddDissonance(c.X, c.Y, 400);
 					break;
 				}
 				case ArcaneDebugger.Mode.Night:

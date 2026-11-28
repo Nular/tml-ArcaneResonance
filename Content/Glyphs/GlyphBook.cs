@@ -135,13 +135,14 @@ namespace ArcaneResonance.Content.Glyphs
 			if (player.whoAmI != Main.myPlayer)
 				return;
 			Item cursor = Main.mouseItem;
-			if (cursor?.ModItem is ArcaneCrystal crystal && !crystal.Data.IsEmpty) {
-				if (!player.Arcane().IsUnlocked(ResearchIds.CrystalBookCore)) {
+			// Book core rules (research, lowest tier) come from the shared BookCore interface (M1-B report 2.4).
+			if (BookCore.TryGet(cursor, out CrystalData picked)) {
+				if (!BookCore.CanUse(player)) {
 					Main.NewText(GlyphText.CoreNeedsResearch.Value, Color.Orange);
 					return;
 				}
 				CrystalData old = Core;
-				Core = crystal.Data;
+				Core = picked;
 				cursor.stack--;
 				if (cursor.stack <= 0)
 					cursor.TurnToAir();

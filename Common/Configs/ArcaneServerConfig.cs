@@ -41,6 +41,10 @@ namespace ArcaneResonance.Common.Configs
 		[DefaultValue(true)]
 		public bool AllowWorldChanges { get; set; } = true;
 
+		/// <summary>Dissonance (不谐) layer: rites and failures pollute, wisps spawn where it is high. Off = none is added, what is left fades.</summary>
+		[DefaultValue(true)]
+		public bool Dissonance { get; set; } = true;
+
 		[DefaultValue(DiscordLandMode.Mild)]
 		[DrawTicks]
 		public DiscordLandMode DiscordLand { get; set; } = DiscordLandMode.Mild;

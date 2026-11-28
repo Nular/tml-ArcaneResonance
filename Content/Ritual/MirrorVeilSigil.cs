@@ -63,6 +63,12 @@ namespace ArcaneResonance.Content.Ritual
 		{
 			Projectile.NewProjectile(source, player.Center, Vector2.Zero, type, damage, knockback, player.whoAmI, (Main.MouseWorld - player.Center).ToRotation());
 			SigilSystem.RequestCast(Data);
+			// Codex "tries" page (A1 report 3.3): how well this sigil matched each boss in range.
+			foreach (NPC npc in Main.ActiveNPCs) {
+				if (!npc.boss || npc.Distance(player.Center) > SigilSystem.CounterRange || Signatures.Get(npc.type) is not Signature sig)
+					continue;
+				Research.CodexSystem.RecordAttempt(npc.type, Common.Research.ResearchIds.ArcanumMirrorVeil, Signatures.Match(sig, Data));
+			}
 			return false;
 		}
 

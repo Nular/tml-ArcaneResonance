@@ -19,6 +19,8 @@ namespace ArcaneResonance.Common.Fx
 	/// squash = (1, 0.4) lays the circle flat on the ground; (1, 1) stands it up.
 	/// progress 0..1 reveals layers one after another (cast-in); use 1 when fully formed.
 	/// Spins are radians per second; radii and widths are pixels at scale 1.
+	/// Line widths and rune size grow with scale too, so build a large circle at its real pixel radius and draw it with
+	/// scale = radius / reference radius; do not build a unit circle and scale it up (M1-A2 report 6.4).
 	/// </summary>
 	public sealed class MagicCircle
 	{

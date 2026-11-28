@@ -49,7 +49,7 @@ namespace ArcaneResonance.Content.Glyphs
 				if (ap.IsUnlocked(GlyphTable.Get((GlyphId)i).ResearchId))
 					known++;
 			}
-			float body = SpellBalance.BodyZone(known, core.IsEmpty ? 0 : core.Quality, CoreMatches(chain, core));
+			float body = SpellBalance.BodyZone(known, BookCore.BodyBonus(core));
 			return Math.Min(body, SpellBalance.StageCap());
 		}
 

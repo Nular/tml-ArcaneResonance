@@ -223,11 +223,11 @@ namespace ArcaneResonance.Content.Glyphs
 				if (f1 > 0f)
 					StageCircles[1].DrawLines(foot, -time, 1f, f1, look.Glows ? look.Body(foot, k * 0.7f) : look.AccentGlow(k * 0.6f), squash);
 				else
-					GlyphFx.DrawEllipse(foot, 58f, squash, 1f, look.Core(k * 0.15f * pre2));
+					FxShapes.Ellipse(foot, 58f, squash, 1f, look.Core(k * 0.15f * pre2));
 				if (f2 > 0f)
 					StageCircles[2].DrawLines(foot, time, 1f, f2, look.Core(k * 0.6f), squash);
 				else if (stage >= 2)
-					GlyphFx.DrawEllipse(foot, 82f, squash, 1f, look.Core(k * 0.15f * pre3));
+					FxShapes.Ellipse(foot, 82f, squash, 1f, look.Core(k * 0.15f * pre3));
 				HandCircle.DrawLines(hand, time, 0.8f + 0.25f * stage, 1f, look.AccentGlow(k * 0.7f), new Vector2(0.5f, 1f));
 				// Rays climbing from the outer ring at stage 3.
 				if (stage == 3) {

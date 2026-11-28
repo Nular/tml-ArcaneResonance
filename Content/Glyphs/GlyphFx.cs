@@ -46,8 +46,8 @@ namespace ArcaneResonance.Content.Glyphs
 	/// <summary>
 	/// Client-only glyph effects that outlive their projectile: hit marks (a small magic circle that flashes for
 	/// 0.3 s, chosen-design A.1), the glyph-chain flash at the caster's hand, and shock rings.
-	/// Drawn behind NPCs through <see cref="FxSystem.DrawWorldBehindNPCs"/>. Extension of Common/Fx for A2;
-	/// suggested for merging into the library as a generic "world mark" pool.
+	/// Drawn behind NPCs through <see cref="FxSystem.DrawWorldBehindNPCs"/>. The shape helpers it used now live in
+	/// <see cref="FxShapes"/>; the mark pool stays here because it is keyed on <see cref="SpellCode"/>.
 	/// </summary>
 	public sealed class GlyphFx : ModSystem
 	{
@@ -161,8 +161,8 @@ namespace ArcaneResonance.Content.Glyphs
 					case MarkKind.Ring: {
 						float k = FxSafety.Intensity(m.Owner, m.Pos, m.Radius) * fade;
 						float r = m.Radius * (0.3f + 0.7f * t);
-						DrawEllipse(m.Pos, r, new Vector2(1f, 0.38f), 3f * fade + 1f, look.AccentGlow(k * 0.8f));
-						DrawEllipse(m.Pos, r * 0.8f, new Vector2(1f, 0.38f), 1.5f, look.Core(k * 0.5f));
+						FxShapes.Ellipse(m.Pos, r, new Vector2(1f, 0.38f), 3f * fade + 1f, look.AccentGlow(k * 0.8f));
+						FxShapes.Ellipse(m.Pos, r * 0.8f, new Vector2(1f, 0.38f), 1.5f, look.Core(k * 0.5f));
 						break;
 					}
 					case MarkKind.Chain: {
@@ -201,52 +201,6 @@ namespace ArcaneResonance.Content.Glyphs
 				}
 			}
 			sb.End();
-		}
-
-		/// <summary>Ellipse outline through FxPrim (between Begin and Flush), segments from the tier.</summary>
-		public static void DrawEllipse(Vector2 c, float radius, Vector2 squash, float width, Color color, float phase = 0f)
-		{
-			int n = FxQuality.Segments(radius);
-			Span<Vector2> pts = n <= 256 ? stackalloc Vector2[n] : new Vector2[n];
-			for (int i = 0; i < n; i++) {
-				float a = phase + MathHelper.TwoPi * i / n;
-				pts[i] = c + new Vector2(MathF.Cos(a) * radius * squash.X, MathF.Sin(a) * radius * squash.Y);
-			}
-			FxPrim.Polyline(pts, true, _ => width, _ => color);
-		}
-
-		/// <summary>Arc from angle a0 to a1 (radians) with a tapered width, for sweeps.</summary>
-		public static void DrawArc(Vector2 c, float radius, float a0, float a1, float width, Color color)
-		{
-			int n = Math.Max(6, (int)(FxQuality.Segments(radius) * MathF.Abs(a1 - a0) / MathHelper.TwoPi) + 2);
-			Span<Vector2> pts = n <= 256 ? stackalloc Vector2[n] : new Vector2[n];
-			for (int i = 0; i < n; i++) {
-				float a = MathHelper.Lerp(a0, a1, i / (float)(n - 1));
-				pts[i] = c + a.ToRotationVector2() * radius;
-			}
-			FxPrim.Polyline(pts, false, t => width * MathF.Sin(t * MathHelper.Pi), t => color * MathF.Sin(t * MathHelper.Pi));
-		}
-
-		/// <summary>
-		/// Jagged lightning from a to b with a fixed seed (same bolt on every client and every frame of one strike).
-		/// Writes into pts (length = segments + 1) and returns it.
-		/// </summary>
-		public static Span<Vector2> Lightning(Span<Vector2> pts, Vector2 a, Vector2 b, float jitter, int seed)
-		{
-			int n = pts.Length - 1;
-			Vector2 d = b - a;
-			Vector2 nrm = new Vector2(-d.Y, d.X).SafeNormalize(Vector2.UnitX);
-			uint s = (uint)seed * 2654435761u + 1u;
-			for (int i = 0; i <= n; i++) {
-				float t = i / (float)n;
-				s ^= s << 13;
-				s ^= s >> 17;
-				s ^= s << 5;
-				float r = (s % 2001u) / 1000f - 1f;
-				float env = MathF.Sin(t * MathHelper.Pi);
-				pts[i] = a + d * t + nrm * r * jitter * env;
-			}
-			return pts;
 		}
 	}
 }

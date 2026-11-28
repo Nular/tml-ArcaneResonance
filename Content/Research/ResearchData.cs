@@ -40,7 +40,8 @@ namespace ArcaneResonance.Content.Research
 		public static readonly ResearchNote[] Notes = {
 			new(ResearchIds.NoteMirror, "Mirror",
 				new[] { (Fire, 3), (Order, 3) },
-				new[] { ResearchIds.HerbEmberbloom, ResearchIds.CrystalSeed, ResearchIds.DiagramMirror, ResearchIds.ArcanumMirrorVeil },
+				// The Mirror Veil offering is a Fire-Order Draught, so this note also opens the clay crucible (M1-B report 3.3).
+				new[] { ResearchIds.HerbEmberbloom, ResearchIds.CrystalSeed, ResearchIds.CrucibleClay, ResearchIds.DiagramMirror, ResearchIds.ArcanumMirrorVeil },
 				new string[0],
 				new[] { (C(-3, 1), Fire), (C(3, -2), Order), (C(0, -3), Void) },
 				new[] { C(0, 0), C(1, 0), C(-1, 1) }),

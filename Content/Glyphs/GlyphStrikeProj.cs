@@ -139,14 +139,14 @@ namespace ArcaneResonance.Content.Glyphs
 					float flicker = 0.75f + 0.25f * MathF.Sin(phase * 2.7f);
 					Vector2 top = c - new Vector2(0f, SkyHeight);
 					Span<Vector2> pts = stackalloc Vector2[17];
-					GlyphFx.Lightning(pts, top, c, 26f, seed + (int)(phase / 3f));
+					FxShapes.Lightning(pts, top, c, 26f, seed + (int)(phase / 3f));
 					FxPrim.Polyline(pts, false, t => 10f * (0.4f + 0.6f * t), _ => look.Glows ? look.Body(c, k * 0.8f * flicker) : look.AccentGlow(k * 0.7f * flicker));
 					FxPrim.Polyline(pts, false, t => 3f, _ => look.Core(k * flicker));
 					Span<Vector2> br = stackalloc Vector2[7];
 					for (int b = 0; b < 2; b++) {
 						Vector2 from = pts[6 + b * 5];
 						Vector2 to = from + new Vector2((b == 0 ? -1 : 1) * 60f, 70f);
-						GlyphFx.Lightning(br, from, to, 12f, seed + 7 * b);
+						FxShapes.Lightning(br, from, to, 12f, seed + 7 * b);
 						FxPrim.Polyline(br, false, t => 3f * (1f - t), _ => look.AccentGlow(k * 0.6f * flicker));
 					}
 				}
