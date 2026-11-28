@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using ArcaneResonance.Common.Data;
 using ArcaneResonance.Common.Net;
 using ArcaneResonance.Content.Alchemy;
@@ -26,16 +27,25 @@ namespace ArcaneResonance.Content.Ritual
 			});
 			ArcaneNet.Register(RitualMsg.TakeCore, NetReceiver.Server, (r, from) => ServerTake(from, r.ReadInt16(), r.ReadInt16()));
 			ArcaneNet.Register(RitualMsg.StartRequest, NetReceiver.Server, (r, from) => ServerStart(from, r.ReadInt16(), r.ReadInt16()));
-			ArcaneNet.Register(RitualMsg.StartRejected, NetReceiver.Client, (r, from) => ShowBlock((RiteBlock)r.ReadByte()));
+			ArcaneNet.Register(RitualMsg.StartRejected, NetReceiver.Client, (r, from) => ShowBlock((RiteBlock)r.ReadByte(), null));
 			ArcaneNet.Register(RitualMsg.RiteResult, NetReceiver.Client, (r, from) => {
 				int x = r.ReadInt16(), y = r.ReadInt16();
-				ShowResult(new Vector2(x * 16 + 16, y * 16 + 16), (RiteResult)r.ReadByte());
+				var result = (RiteResult)r.ReadByte();
+				RiteKind kind = (RiteKind)System.Math.Min(r.ReadByte(), (byte)(RiteRecipes.All.Length - 1));
+				ShowResult(x, y, result, kind);
 			});
+			ArcaneNet.Register(RitualMsg.TendPedestal, NetReceiver.Server, (r, from) => ServerTend(from, r.ReadInt16(), r.ReadInt16()));
 		}
+
+		public override void Unload() => RiteRecipes.Unload();
 
 		private static Mod ModRef => ModContent.GetInstance<ArcaneResonance>();
 
-		private static LocalizedText Text(string key) => ModRef.GetLocalization($"Ritual.Rite.{key}");
+		/// <summary>Mods.ArcaneResonance.Ritual.{key}; english is the default written to the hjson if the key is missing.</summary>
+		internal static LocalizedText Text(string key, string english = null) =>
+			english == null ? ModRef.GetLocalization($"Ritual.{key}") : ModRef.GetLocalization($"Ritual.{key}", () => english);
+
+		internal static string RecipeName(RiteRecipe r) => Text($"Recipes.{r.Key}.Name", r.Key).Value;
 
 		// ---------- client ----------
 
@@ -47,7 +57,7 @@ namespace ArcaneResonance.Content.Ritual
 			if (Main.keyState.PressingShift()) {
 				if (te.Running || te.Core.IsEmpty)
 					return;
-				Send(RitualMsg.TakeCore, x, y, null);
+				Send(RitualMsg.TakeCore, x, y, null, () => ServerTake(player.whoAmI, x, y));
 				return;
 			}
 
@@ -61,30 +71,56 @@ namespace ArcaneResonance.Content.Ritual
 			}
 
 			RiteCheck check = RiteDiagram.Evaluate(te, player);
+			if (!te.Running)
+				ShowPreview(check);
 			if (check.Block != RiteBlock.None) {
-				ShowBlock(check.Block, check);
+				ShowBlock(check.Block, check.Recipe, check);
 				return;
 			}
-			if (!RiteDiagram.HasOfferings(player)) {
-				ShowBlock(RiteBlock.NoOfferings);
+			if (!RiteDiagram.HasOfferings(player, check.Recipe)) {
+				ShowBlock(RiteBlock.NoOfferings, check.Recipe);
 				return;
 			}
-			RiteDiagram.ConsumeOfferings(player);
+			RiteDiagram.ConsumeOfferings(player, check.Recipe);
 			if (check.Residual)
-				Main.NewText(Text("ResidualWarning").Value, Color.Gray);
+				Main.NewText(Text("Rite.ResidualWarning").Value, Color.Gray);
 			if (check.Instability > 0)
-				Main.NewText(Text("Unstable").Format(check.Instability), Color.Orange);
+				Main.NewText(Text("Rite.UnstableParts", "Unstable diagram (instability {0}): imbalance events may break the rite.").Format(check.Instability), Color.Orange);
 			Send(RitualMsg.StartRequest, x, y, null, () => ServerStart(player.whoAmI, x, y));
 		}
 
+		/// <summary>Client: right-click on a flashing pedestal. Pays the mana here (vanilla style), the server checks the rest.</summary>
+		public static void ClientTend(RiteCoreTE te, int x, int y, Player player)
+		{
+			if (player.Distance(new Vector2(x * 16 + 8, y * 16 + 16)) > 10 * 16)
+				return;
+			if (!player.CheckMana(RiteCoreTE.TendMana, true)) {
+				Main.NewText(Text("Rite.TendNoMana", "Not enough mana to steady the pedestal ({0}).").Format(RiteCoreTE.TendMana), Color.IndianRed);
+				return;
+			}
+			player.manaRegenDelay = (int)player.maxRegenDelay;
+			Send(RitualMsg.TendPedestal, x, y, null, () => ServerTend(player.whoAmI, x, y));
+		}
+
+		/// <summary>One chat line with every part of the recipe (chosen-design 4.4 "法阵预览").</summary>
+		private static void ShowPreview(RiteCheck c)
+		{
+			if (Main.dedServ)
+				return;
+			RiteRecipe r = c.Recipe;
+			string ok = Text("Rite.Ok", "yes").Value, no = Text("Rite.No", "NO").Value;
+			int pedItem = r.Kind == RiteKind.Rain ? ModContent.ItemType<RainBasinItem>() : ModContent.ItemType<MirrorPedestalItem>();
+			string line = Text("Rite.Preview", "{0}: {1} L{2} R{3} (>= {4} each) | chalk {5}/{6} | candles {7} | instability {8} | time {9} | site {10}")
+				.Format(RecipeName(r), Lang.GetItemNameValue(pedItem), c.LeftPedestals, c.RightPedestals, r.MinPerSide,
+					c.Chalk, r.MinChalk, c.Candles, c.Instability, c.TimeOk ? ok : no, c.SiteOk ? ok : no);
+			Main.NewText(line, new Color(200, 220, 255));
+		}
+
 		/// <summary>Sends a request in multiplayer, or runs <paramref name="local"/> in single player.</summary>
-		private static void Send(RitualMsg msg, int x, int y, System.Action<BinaryWriter> payload, System.Action local = null)
+		private static void Send(RitualMsg msg, int x, int y, System.Action<BinaryWriter> payload, System.Action local)
 		{
 			if (Main.netMode == NetmodeID.SinglePlayer) {
-				if (local != null)
-					local();
-				else if (msg == RitualMsg.TakeCore)
-					ServerTake(Main.myPlayer, x, y);
+				local?.Invoke();
 				return;
 			}
 			ModPacket p = ArcaneNet.Start(msg);
@@ -94,26 +130,58 @@ namespace ArcaneResonance.Content.Ritual
 			p.Send();
 		}
 
-		private static void ShowBlock(RiteBlock block) => ShowBlock(block, default);
+		private static void ShowBlock(RiteBlock block, RiteRecipe recipe) => ShowBlock(block, recipe, default);
 
-		private static void ShowBlock(RiteBlock block, RiteCheck check)
+		private static void ShowBlock(RiteBlock block, RiteRecipe recipe, RiteCheck check)
 		{
-			if (Main.dedServ)
+			if (Main.dedServ || block == RiteBlock.None)
 				return;
-			string text = block == RiteBlock.NeedPedestals
-				? Text("NeedPedestals").Format(check.LeftPedestals, check.RightPedestals, RiteDiagram.MinPerSide)
-				: Text("Block." + block).Value;
+			string text = block switch {
+				RiteBlock.NeedPedestals when recipe != null =>
+					Text("Rite.NeedPedestalsOf", "{0}: left {1}, right {2}; at least {3} on each side, mirrored around the core.")
+						.Format(Lang.GetItemNameValue(recipe.Kind == RiteKind.Rain ? ModContent.ItemType<RainBasinItem>() : ModContent.ItemType<MirrorPedestalItem>()),
+							check.LeftPedestals, check.RightPedestals, recipe.MinPerSide),
+				RiteBlock.NoOfferings when recipe != null =>
+					Text("Rite.Block.NoOfferingsList", "Offerings needed in your inventory: {0}.")
+						.Format(string.Join(", ", recipe.Offerings().Select(o => $"{Lang.GetItemNameValue(o.type)} {o.stack}"))),
+				RiteBlock.NoChalk when recipe != null =>
+					Text("Rite.Block.NoChalkCount", "Draw the diagram first: {0} of {1} chalk marks (mirrored).").Format(check.Chalk, recipe.MinChalk),
+				RiteBlock.Cooldown =>
+					Text("Rite.Block.Cooldown", "The sky is still settling. Try again in about {0} min.").Format(System.Math.Max(1, RainRiteSystem.Cooldown / 3600)),
+				RiteBlock.NoChalk => Text("Rite.Block.NoChalk", "Not enough chalk marks.").Value,
+				RiteBlock.WrongConditions => Text("Rite.Block.WrongConditions", "Wrong time or place for this rite.").Value,
+				RiteBlock.Disabled => Text("Rite.Block.Disabled", "Weather rites are turned off in the server settings.").Value,
+				RiteBlock.HostOnly => Text("Rite.Block.HostOnly", "Only the host may start this rite.").Value,
+				_ => Text("Rite.Block." + block).Value,
+			};
 			Main.NewText(text, Color.IndianRed);
 		}
 
-		private static void ShowResult(Vector2 center, RiteResult result)
+		private static void ShowResult(int x, int y, RiteResult result, RiteKind kind)
 		{
 			if (Main.dedServ)
 				return;
-			RiteFx.OnResult(center, result);
-			if (result != RiteResult.Imbalance && Main.LocalPlayer.Distance(center) < 100 * 16)
-				Main.NewText(Text("Result." + result).Value, result is RiteResult.Success ? Color.Gold : Color.Orange);
+			var center = new Vector2(x * 16 + 16, y * 16 + 16);
+			RiteRecipe recipe = RiteRecipes.Get(kind);
+			RiteFx.OnResult(center, result, recipe);
+			if (Main.LocalPlayer.Distance(center) > 100 * 16)
+				return;
+			string text = result switch {
+				RiteResult.Imbalance => Text("Rite.ImbalanceLevel", "Imbalance! ({0}/{1})").Format(LevelAt(x, y), RiteCoreTE.MaxImbalance),
+				RiteResult.Steadied => Text("Rite.Steadied", "The circle steadies.").Value,
+				RiteResult.Success when kind == RiteKind.Rain => Text("Recipes.Rain.Success", "The rite is done. Clouds gather: rain is coming.").Value,
+				_ => Text("Rite.Result." + result).Value,
+			};
+			Color col = result switch {
+				RiteResult.Success or RiteResult.Steadied => Color.Gold,
+				RiteResult.Imbalance => new Color(255, 90, 90),
+				_ => Color.Orange,
+			};
+			Main.NewText(text, col);
 		}
+
+		private static int LevelAt(int x, int y) =>
+			TileEntity.ByPosition.TryGetValue(new Point16(x, y), out TileEntity te) && te is RiteCoreTE r ? r.Imbalance : 0;
 
 		// ---------- server / single player ----------
 
@@ -161,20 +229,31 @@ namespace ArcaneResonance.Content.Ritual
 			if (check.Block == RiteBlock.None && !InReach(p, te))
 				check.Block = RiteBlock.Invalid;
 			if (check.Block != RiteBlock.None) {
-				RiteDiagram.Refund(p, 1f); // the client already paid
+				RiteDiagram.Refund(p, check.Recipe, 1f); // the client already paid
 				if (Main.netMode == NetmodeID.Server) {
 					ModPacket pk = ArcaneNet.Start(RitualMsg.StartRejected);
 					pk.Write((byte)check.Block);
 					pk.Send(toClient: from);
 				}
 				else
-					ShowBlock(check.Block, check);
+					ShowBlock(check.Block, check.Recipe, check);
 				return;
 			}
 			te.Begin(from, check);
 		}
 
-		/// <summary>Server / single player: tells clients near and far how a rite ended (or that it wobbled).</summary>
+		private static void ServerTend(int from, int x, int y)
+		{
+			if (from < 0 || from >= Main.maxPlayers || !WorldGen.InWorld(x, y))
+				return;
+			Player p = Main.player[from];
+			RiteCoreTE te = RiteCoreTE.FindEventAt(RiteEventKind.Pedestal, x, y);
+			if (te == null || !p.active || p.dead || p.Distance(new Vector2(x * 16 + 8, y * 16 + 16)) > 12 * 16)
+				return;
+			te.Tend();
+		}
+
+		/// <summary>Server / single player: tells clients how a rite ended, wobbled or steadied.</summary>
 		public static void BroadcastResult(RiteCoreTE te, RiteResult result)
 		{
 			if (Main.netMode == NetmodeID.Server) {
@@ -182,10 +261,11 @@ namespace ArcaneResonance.Content.Ritual
 				p.Write((short)te.Position.X);
 				p.Write((short)te.Position.Y);
 				p.Write((byte)result);
+				p.Write((byte)te.Recipe);
 				p.Send();
 			}
 			else
-				ShowResult(te.Center, result);
+				ShowResult(te.Position.X, te.Position.Y, result, te.Recipe);
 		}
 	}
 }

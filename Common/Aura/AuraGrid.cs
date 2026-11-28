@@ -30,6 +30,12 @@ namespace ArcaneResonance.Common.Aura
 		/// <summary>魔素倾向: an aspect id, or <see cref="AspectRegistry.None"/>.</summary>
 		public byte[] Tendency { get; }
 
+		/// <summary>
+		/// Natural aura 0..1000 that <see cref="Aura"/> recovers toward (seeding + nodes). Server / single player only:
+		/// not part of the network layout, saved separately.
+		/// </summary>
+		public ushort[] Base { get; }
+
 		public AuraGrid(int width, int height)
 		{
 			Width = width;
@@ -37,6 +43,7 @@ namespace ArcaneResonance.Common.Aura
 			Aura = new ushort[width * height];
 			Dissonance = new ushort[width * height];
 			Tendency = new byte[width * height];
+			Base = new ushort[width * height];
 			Array.Fill(Tendency, AspectRegistry.None);
 		}
 
@@ -54,8 +61,30 @@ namespace ArcaneResonance.Common.Aura
 		public void Fill(ushort aura, ushort dissonance, byte tendency)
 		{
 			Array.Fill(Aura, aura);
+			Array.Fill(Base, aura);
 			Array.Fill(Dissonance, dissonance);
 			Array.Fill(Tendency, tendency);
+		}
+
+		/// <summary>Base layer as gzip bytes (u16 per cell).</summary>
+		public byte[] BaseToCompressed()
+		{
+			using var ms = new MemoryStream();
+			using (var gz = new GZipStream(ms, CompressionLevel.Fastest, leaveOpen: true))
+			using (var w = new BinaryWriter(gz)) {
+				foreach (ushort v in Base)
+					w.Write(v);
+			}
+			return ms.ToArray();
+		}
+
+		public void BaseFromCompressed(byte[] data)
+		{
+			using var ms = new MemoryStream(data);
+			using var gz = new GZipStream(ms, CompressionMode.Decompress);
+			using var r = new BinaryReader(gz);
+			for (int i = 0; i < Base.Length; i++)
+				Base[i] = Math.Min(r.ReadUInt16(), MaxValue);
 		}
 
 		public void WriteCell(BinaryWriter w, int index)

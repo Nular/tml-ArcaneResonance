@@ -20,7 +20,11 @@ namespace ArcaneResonance.Common.Aura
 	/// </summary>
 	public sealed class AuraSystem : ModSystem
 	{
-		public const int SaveVersion = 1;
+		/// <summary>2: adds the "base" layer (natural aura). Version 1 saves get Base = current aura.</summary>
+		public const int SaveVersion = 2;
+
+		/// <summary>Ticks between two <see cref="AuraFlow"/> steps (5 s).</summary>
+		public const int FlowInterval = 300;
 
 		/// <summary>Aura of a cell before seeding, and everywhere when backfill is off.</summary>
 		public const ushort DefaultAura = 200;
@@ -42,29 +46,86 @@ namespace ArcaneResonance.Common.Aura
 
 		public static byte GetTendency(int cx, int cy) => Grid != null && Grid.InBounds(cx, cy) ? Grid.Tendency[Grid.Index(cx, cy)] : AspectRegistry.None;
 
-		/// <summary>Server / single player only. Clients must send a request message instead.</summary>
+		/// <summary>
+		/// Server / single player only. Sets the cell's aura AND its natural level (Base), so the value stays:
+		/// for the debugger and admin tools. Gameplay drains and surges use <see cref="AddAura"/>, which heals back.
+		/// </summary>
 		public static void SetAura(int cx, int cy, int value)
 		{
 			if (!CanWrite(cx, cy))
 				return;
 			int idx = Grid.Index(cx, cy);
 			Grid.Aura[idx] = (ushort)Math.Clamp(value, 0, AuraGrid.MaxValue);
+			Grid.Base[idx] = Grid.Aura[idx];
 			dirty.Add(idx);
 		}
 
-		public static void AddAura(int cx, int cy, int delta) => SetAura(cx, cy, GetAura(cx, cy) + delta);
+		/// <summary>Server / single player only. A temporary drain (negative) or surge; it spreads and heals back to Base (<see cref="AuraFlow"/>).</summary>
+		public static void AddAura(int cx, int cy, int delta)
+		{
+			if (!CanWrite(cx, cy))
+				return;
+			int idx = Grid.Index(cx, cy);
+			Grid.Aura[idx] = (ushort)Math.Clamp(Grid.Aura[idx] + delta, 0, AuraGrid.MaxValue);
+			dirty.Add(idx);
+		}
+
+		/// <summary>Server / single player only. Raises (or lowers) the natural level and the current aura together, e.g. for a node.</summary>
+		public static void AddBase(int cx, int cy, int delta)
+		{
+			if (!CanWrite(cx, cy))
+				return;
+			int idx = Grid.Index(cx, cy);
+			Grid.Base[idx] = (ushort)Math.Clamp(Grid.Base[idx] + delta, 0, AuraGrid.MaxValue);
+			Grid.Aura[idx] = (ushort)Math.Clamp(Grid.Aura[idx] + delta, 0, AuraGrid.MaxValue);
+			dirty.Add(idx);
+		}
 
 		public static ushort GetDissonance(int cx, int cy) => Grid != null && Grid.InBounds(cx, cy) ? Grid.Dissonance[Grid.Index(cx, cy)] : (ushort)0;
 
-		/// <summary>Server / single player only.</summary>
+		/// <summary>
+		/// Dissonance (不谐) is on unless the server config turns it off. While off, nothing adds dissonance and what is left fades.
+		/// shortcut: reads DiscordLand == Off until the integration adds a dedicated switch (see docs/dev/m1/m1-c-ritual.md).
+		/// </summary>
+		public static bool DissonanceEnabled => ArcaneServerConfig.Instance.DiscordLand != DiscordLandMode.Off;
+
+		/// <summary>Server / single player only. Positive values are ignored while dissonance is off.</summary>
 		public static void AddDissonance(int cx, int cy, int delta)
 		{
-			if (!CanWrite(cx, cy))
+			if (!CanWrite(cx, cy) || delta > 0 && !DissonanceEnabled)
 				return;
 			int idx = Grid.Index(cx, cy);
 			Grid.Dissonance[idx] = (ushort)Math.Clamp(Grid.Dissonance[idx] + delta, 0, AuraGrid.MaxValue);
 			dirty.Add(idx);
 		}
+
+		/// <summary>Aura below this is 灵枯 (drained).</summary>
+		public const int DrainedBelow = 100;
+
+		/// <summary>Dissonance at or above this is "high": discord wisps appear, spells weaken.</summary>
+		public const int HighDissonance = 300;
+
+		/// <summary>
+		/// Spell power multiplier of a cell for this mod's spells (chosen-design 8.3): drained -10%, dense up to +12%,
+		/// high dissonance -10%. Scaled by the server config AuraAffectsSpells (Off = 1, Weak = half).
+		/// </summary>
+		public static float SpellFactor(int cx, int cy)
+		{
+			AuraSpellMode mode = ArcaneServerConfig.Instance.AuraAffectsSpells;
+			if (mode == AuraSpellMode.Off || Grid == null)
+				return 1f;
+			int aura = GetAura(cx, cy);
+			float f = aura < DrainedBelow ? -0.10f : Math.Clamp((aura - 400) / 600f, 0f, 1f) * 0.12f;
+			if (GetDissonance(cx, cy) >= HighDissonance)
+				f -= 0.10f;
+			return 1f + (mode == AuraSpellMode.Weak ? f * 0.5f : f);
+		}
+
+		/// <summary>Server / single player: true once the grid is loaded or seeded for this world.</summary>
+		public static bool IsReady => Grid != null && !needsSeed;
+
+		/// <summary>Server / single player: raised right after the grid was (re)seeded from tiles; nodes re-apply their bonus here.</summary>
+		public static event Action Seeded;
 
 		/// <summary>Server / single player only.</summary>
 		public static void SetTendency(int cx, int cy, byte aspect)
@@ -93,11 +154,15 @@ namespace ArcaneResonance.Common.Aura
 			ArcaneNet.Register(ArcaneMessageType.AuraCellDelta, NetReceiver.Client, HandleCellDelta);
 		}
 
+		public override void Unload() => Seeded = null;
+
 		public override void ClearWorld()
 		{
 			Grid = null;
 			dirty.Clear();
 			deltaTimer = 0;
+			flowTimer = 0;
+			refreshTimer = 0;
 			needsSeed = true;
 			lastRequestCell = new Point(-9999, -9999);
 		}
@@ -121,6 +186,7 @@ namespace ArcaneResonance.Common.Aura
 				t["w"] = Grid.Width;
 				t["h"] = Grid.Height;
 				t["cells"] = Grid.ToCompressed();
+				t["base"] = Grid.BaseToCompressed();
 				// Tendency stores runtime ids; the palette maps them back to names if composite ids move.
 				t["palette"] = AspectRegistry.All.Select(a => a.Name).ToList();
 			});
@@ -130,7 +196,8 @@ namespace ArcaneResonance.Common.Aura
 		{
 			EnsureGrid();
 			// legacyRoot: M1-0 wrote the fields straight into the system tag.
-			ArcaneSave.Read(tag, SaveKey, SaveVersion, ReadGrid, legacyRoot: true);
+			// Version 1 has no "base" layer; ReadGrid then takes Base = current aura.
+			ArcaneSave.Read(tag, SaveKey, SaveVersion, ReadGrid, migrate: (t, from) => from >= 1, legacyRoot: true);
 		}
 
 		private void ReadGrid(TagCompound t)
@@ -148,20 +215,39 @@ namespace ArcaneResonance.Common.Aura
 				return;
 			}
 			RemapTendency(t.GetList<string>("palette"));
+			bool baseOk = false;
+			if (t.ContainsKey("base")) {
+				try {
+					Grid.BaseFromCompressed(t.GetByteArray("base"));
+					baseOk = true;
+				}
+				catch (Exception e) when (e is InvalidDataException or EndOfStreamException) {
+					Mod.Logger.Warn($"Aura base layer corrupt ({e.Message}); natural level = current aura.");
+				}
+			}
+			if (!baseOk)
+				Array.Copy(Grid.Aura, Grid.Base, Grid.Aura.Length);
 			needsSeed = false;
 		}
 
 		public override void PreUpdateWorld()
 		{
 			// Runs on server / single player only. Tiles are certainly loaded here, unlike in OnWorldLoad.
-			if (!needsSeed)
-				return;
-			needsSeed = false;
-			EnsureGrid();
-			if (ArcaneServerConfig.Instance.BackfillOldWorlds)
-				AuraSeeder.Seed(Grid);
-			Mod.Logger.Info($"Aura grid {Grid.Width}x{Grid.Height} seeded (backfill {ArcaneServerConfig.Instance.BackfillOldWorlds}).");
+			if (needsSeed) {
+				needsSeed = false;
+				EnsureGrid();
+				if (ArcaneServerConfig.Instance.BackfillOldWorlds)
+					AuraSeeder.Seed(Grid);
+				Mod.Logger.Info($"Aura grid {Grid.Width}x{Grid.Height} seeded (backfill {ArcaneServerConfig.Instance.BackfillOldWorlds}).");
+				Seeded?.Invoke();
+			}
+			if (++flowTimer >= FlowInterval && Grid != null) {
+				flowTimer = 0;
+				AuraFlow.Step(Grid, i => dirty.Add(i));
+			}
 		}
+
+		private static int flowTimer;
 
 		private static void RemapTendency(IList<string> palette)
 		{
@@ -206,15 +292,21 @@ namespace ArcaneResonance.Common.Aura
 		private static Point lastRequestCell;
 		private static int followTimer;
 
+		private static int refreshTimer;
+
 		public override void PostUpdateEverything()
 		{
-			// Client: keep the cells around the local player fresh as they travel (deltas cover changes nearby).
+			// Client: keep the cells around the local player fresh as they travel. Deltas only cover each player's
+			// own window, so a full refresh every 10 s also catches cells that changed just outside it.
 			if (Main.netMode != NetmodeID.MultiplayerClient || ++followTimer < 120)
 				return;
 			followTimer = 0;
 			Point c = AuraGrid.CellOfWorld(Main.LocalPlayer.Center);
-			if (Math.Abs(c.X - lastRequestCell.X) >= MaxRegionW / 4 || Math.Abs(c.Y - lastRequestCell.Y) >= MaxRegionH / 4)
+			refreshTimer += 120;
+			if (refreshTimer >= 600 || Math.Abs(c.X - lastRequestCell.X) >= MaxRegionW / 4 || Math.Abs(c.Y - lastRequestCell.Y) >= MaxRegionH / 4) {
+				refreshTimer = 0;
 				RequestRegionAround(Main.LocalPlayer.Center);
+			}
 		}
 
 		/// <summary>Client: asks for the cells around a world position.</summary>
@@ -269,19 +361,38 @@ namespace ArcaneResonance.Common.Aura
 			}
 		}
 
+		private static readonly List<int> sendBuffer = new();
+
+		/// <summary>
+		/// Server: each player gets only the changed cells inside the window it would request (MaxRegionW x MaxRegionH
+		/// around it), conventions.md 5. Changes elsewhere reach a client by its next region request.
+		/// </summary>
 		private static void BroadcastDelta()
 		{
 			int[] cells = dirty.ToArray();
 			dirty.Clear();
-			for (int start = 0; start < cells.Length; start += MaxDeltaPerPacket) {
-				int n = Math.Min(MaxDeltaPerPacket, cells.Length - start);
-				ModPacket p = ArcaneNet.Start(ArcaneMessageType.AuraCellDelta);
-				p.Write((ushort)n);
-				for (int i = start; i < start + n; i++) {
-					p.Write(cells[i]);
-					Grid.WriteCell(p, cells[i]);
+			for (int who = 0; who < Main.maxPlayers; who++) {
+				Player pl = Main.player[who];
+				if (!pl.active || Netplay.Clients[who].State < 10)
+					continue;
+				Point c = AuraGrid.CellOfWorld(pl.Center);
+				int x0 = c.X - MaxRegionW / 2, y0 = c.Y - MaxRegionH / 2;
+				sendBuffer.Clear();
+				foreach (int idx in cells) {
+					int x = idx % Grid.Width, y = idx / Grid.Width;
+					if (x >= x0 && x < x0 + MaxRegionW && y >= y0 && y < y0 + MaxRegionH)
+						sendBuffer.Add(idx);
 				}
-				p.Send();
+				for (int start = 0; start < sendBuffer.Count; start += MaxDeltaPerPacket) {
+					int n = Math.Min(MaxDeltaPerPacket, sendBuffer.Count - start);
+					ModPacket p = ArcaneNet.Start(ArcaneMessageType.AuraCellDelta);
+					p.Write((ushort)n);
+					for (int i = start; i < start + n; i++) {
+						p.Write(sendBuffer[i]);
+						Grid.WriteCell(p, sendBuffer[i]);
+					}
+					p.Send(toClient: who);
+				}
 			}
 		}
 

@@ -1,9 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using ArcaneResonance.Common.Aura;
 using ArcaneResonance.Common.Data;
 using ArcaneResonance.Common.Save;
 using ArcaneResonance.Content.Alchemy;
+using ArcaneResonance.Content.World;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
@@ -14,6 +16,7 @@ using Terraria.ObjectData;
 
 namespace ArcaneResonance.Content.Ritual
 {
+	/// <summary>Sent over the network; append only.</summary>
 	public enum RiteResult : byte
 	{
 		Success,
@@ -21,34 +24,73 @@ namespace ArcaneResonance.Content.Ritual
 		Failed,
 		Cancelled,
 		Imbalance,
+		/// <summary>An imbalance event was handled in time.</summary>
+		Steadied,
+	}
+
+	/// <summary>失衡事件 (chosen-design 4.4). Sent over the network; append only.</summary>
+	public enum RiteEventKind : byte
+	{
+		None,
+		/// <summary>A pedestal flashes red: right-click it within 10 s (20 mana).</summary>
+		Pedestal,
+		/// <summary>Two discord wisps appear: kill them within 12 s.</summary>
+		Mobs,
+		/// <summary>A corner of the circle is marked, then flares after 1.5 s: be out of it.</summary>
+		Flare,
 	}
 
 	/// <summary>
-	/// 阵心 tile entity. Build progress, instability and imbalance run only on the server / single player (chosen-design 4.4 / 4.8).
-	///   every 15 s: chance = instability x 20% to add one imbalance level; 3 levels = failure
+	/// 阵心 tile entity. Build progress, instability and imbalance events run only on the server / single player (chosen-design 4.4 / 4.8).
+	///   start:     drains 100 aura from the cell and adds 20 + 20 x instability dissonance (it heals over time, AuraFlow);
+	///   every 15 s with no event running: chance = min(90%, instability x 20%) to start an imbalance event;
+	///   an event not handled in time = +1 imbalance level; 3 levels = failure
 	///     (half the offerings back, core kept, +150 dissonance in the cell; nothing is destroyed);
-	///   the starter must stay within 30 tiles, else progress pauses;
-	///   success: the starter receives the sigil; the core crystal is used up.
-	/// shortcut: imbalance has no events to handle yet (pedestal flash, discord mobs); it is only a dice roll.
-	/// A rite in progress is not saved: after a reload the core is idle again (offerings are lost).
+	///   the starter must stay within 30 tiles, else progress (and event timers) pause;
+	///   success: the recipe's result (a sigil, or rain); a residual run when time or site is missed.
+	/// Save: a rite in progress is not resumed. Its offerings are kept in the save and dropped at the core on the next load.
 	/// </summary>
 	public sealed class RiteCoreTE : ModTileEntity
 	{
-		public const int SaveVersion = 1;
+		public const int SaveVersion = 2;
 		public const int ImbalanceRollTicks = 15 * 60;
 		public const int MaxImbalance = 3;
+		public const int StartDrain = 100;
+		public const int FailDissonance = 150;
+		public const int PedestalEventTicks = 10 * 60;
+		public const int MobEventTicks = 12 * 60;
+		public const int FlareWarnTicks = 90;
+		public const float FlareRadius = 40f;
+		public const int TendMana = 20;
 
 		public CrystalData Core;
 		public bool Running;
+		public RiteKind Recipe;
 		public int Progress;
 		public int Instability;
 		public int Imbalance;
 		public int Starter = -1;
 		public bool Residual;
 
+		public RiteEventKind EventKind;
+		public int EventTimer;
+		/// <summary>Pedestal event: the pedestal's top tile. Flare event: the flare centre tile.</summary>
+		public int EventX, EventY;
+
+		/// <summary>Server only: the wisps of a Mobs event.</summary>
+		private readonly List<int> eventMobs = new();
+
+		/// <summary>Set by LoadData when the world was saved mid-rite: the offerings drop at the core on the first update.</summary>
+		private bool pendingRefund;
+		private RiteKind pendingKind;
+
 		public Vector2 Center => new(Position.X * 16 + 16, Position.Y * 16 + 16);
 
-		public float ProgressFraction => Progress / (float)RiteDiagram.DurationTicks;
+		public RiteRecipe RecipeDef => RiteRecipes.Get(Recipe);
+
+		public float ProgressFraction => Progress / (float)RecipeDef.DurationTicks;
+
+		public Vector2 EventWorld => new(EventX * 16 + 8, EventY * 16 + 8);
 
 		public override bool IsTileValidForEntity(int x, int y)
 		{
@@ -56,20 +98,38 @@ namespace ArcaneResonance.Content.Ritual
 			return t.HasTile && t.TileType == ModContent.TileType<RiteCoreTile>() && t.TileFrameX == 0 && t.TileFrameY == 0;
 		}
 
+		/// <summary>Client and server: the running rite whose current event of this kind sits at tile (x, y).</summary>
+		public static RiteCoreTE FindEventAt(RiteEventKind kind, int x, int y)
+		{
+			foreach (TileEntity te in TileEntity.ByID.Values)
+				if (te is RiteCoreTE r && r.Running && r.EventKind == kind && r.EventX == x && r.EventY == y)
+					return r;
+			return null;
+		}
+
 		/// <summary>Server / single player.</summary>
 		public void Begin(int starter, RiteCheck check)
 		{
 			Running = true;
+			Recipe = check.Recipe.Kind;
 			Progress = 0;
 			Imbalance = 0;
 			Instability = check.Instability;
 			Residual = check.Residual;
 			Starter = starter;
+			ClearEvent();
+			Point cell = AuraGrid.CellOfTile(Position.X, Position.Y);
+			AuraSystem.AddAura(cell.X, cell.Y, -StartDrain);
+			AuraSystem.AddDissonance(cell.X, cell.Y, 20 + 20 * Instability);
 			Sync();
 		}
 
 		public override void Update()
 		{
+			if (pendingRefund) {
+				pendingRefund = false;
+				DropOfferings(RiteRecipes.Get(pendingKind), 1f);
+			}
 			if (!Running)
 				return;
 			Player p = Starter >= 0 && Starter < Main.maxPlayers ? Main.player[Starter] : null;
@@ -81,47 +141,185 @@ namespace ArcaneResonance.Content.Ritual
 				return; // paused
 
 			Progress++;
-			if (Progress % ImbalanceRollTicks == 0 && Main.rand.NextFloat() < Instability * 0.2f) {
-				Imbalance++;
-				RitualNet.BroadcastResult(this, RiteResult.Imbalance);
-				if (Imbalance >= MaxImbalance) {
-					Finish(RiteResult.Failed);
-					return;
-				}
+			bool changed = UpdateEvent();
+			if (EventKind == RiteEventKind.None && Progress % ImbalanceRollTicks == 0
+				&& Main.rand.NextFloat() < Math.Min(0.9f, Instability * 0.2f)) {
+				StartEvent();
+				changed = true;
 			}
-			if (Progress >= RiteDiagram.DurationTicks) {
+			if (Imbalance >= MaxImbalance) {
+				Finish(RiteResult.Failed);
+				return;
+			}
+			if (Progress >= RecipeDef.DurationTicks) {
 				Finish(Residual ? RiteResult.Residual : RiteResult.Success);
 				return;
 			}
-			if (Progress % 30 == 0)
+			if (changed || Progress % 30 == 0)
 				Sync();
 		}
+
+		// ---------- imbalance events (server / single player) ----------
+
+		private void StartEvent()
+		{
+			RiteCheck check = RiteDiagram.Evaluate(this, Main.player[Starter]);
+			var kinds = new List<RiteEventKind> { RiteEventKind.Mobs, RiteEventKind.Flare };
+			if (check.Pedestals.Count > 0)
+				kinds.Add(RiteEventKind.Pedestal);
+			EventKind = kinds[Main.rand.Next(kinds.Count)];
+			switch (EventKind) {
+				case RiteEventKind.Pedestal: {
+					Point ped = check.Pedestals[Main.rand.Next(check.Pedestals.Count)];
+					EventX = ped.X;
+					EventY = ped.Y;
+					EventTimer = PedestalEventTicks;
+					break;
+				}
+				case RiteEventKind.Mobs: {
+					eventMobs.Clear();
+					int type = ModContent.NPCType<DiscordWisp>();
+					var src = new EntitySource_TileEntity(this);
+					for (int side = -1; side <= 1; side += 2) {
+						int n = NPC.NewNPC(src, (int)Center.X + side * 9 * 16, (int)Center.Y - 4 * 16, type);
+						if (n < Main.maxNPCs) {
+							eventMobs.Add(n);
+							if (Main.netMode == NetmodeID.Server)
+								NetMessage.SendData(MessageID.SyncNPC, -1, -1, null, n);
+						}
+					}
+					EventX = Position.X;
+					EventY = Position.Y;
+					EventTimer = MobEventTicks;
+					break;
+				}
+				case RiteEventKind.Flare:
+					EventX = Position.X + 1 + Main.rand.Next(-10, 11);
+					EventY = Position.Y + 1;
+					EventTimer = FlareWarnTicks;
+					break;
+			}
+		}
+
+		/// <summary>Ticks the running event. Returns true when its state changed (needs a sync).</summary>
+		private bool UpdateEvent()
+		{
+			if (EventKind == RiteEventKind.None)
+				return false;
+			EventTimer--;
+			switch (EventKind) {
+				case RiteEventKind.Pedestal:
+					if (EventTimer <= 0) {
+						EventMissed();
+						return true;
+					}
+					break;
+				case RiteEventKind.Mobs: {
+					int type = ModContent.NPCType<DiscordWisp>();
+					eventMobs.RemoveAll(n => !Main.npc[n].active || Main.npc[n].type != type);
+					if (eventMobs.Count == 0) {
+						EventHandled();
+						return true;
+					}
+					if (EventTimer <= 0) {
+						eventMobs.Clear(); // the wisps stay; they just no longer count
+						EventMissed();
+						return true;
+					}
+					break;
+				}
+				case RiteEventKind.Flare:
+					if (EventTimer <= 0) {
+						Vector2 at = EventWorld;
+						Projectile.NewProjectile(new EntitySource_TileEntity(this), at, Vector2.Zero,
+							ModContent.ProjectileType<RiteFlareProj>(), RiteFlareProj.Damage, 0f, Main.myPlayer);
+						bool caught = false;
+						foreach (Player pl in Main.ActivePlayers)
+							caught |= !pl.dead && pl.Hitbox.Distance(at) < FlareRadius;
+						if (caught)
+							EventMissed();
+						else
+							EventHandled();
+						return true;
+					}
+					break;
+			}
+			return false;
+		}
+
+		private void EventMissed()
+		{
+			Imbalance++;
+			ClearEvent();
+			RitualNet.BroadcastResult(this, RiteResult.Imbalance);
+		}
+
+		private void EventHandled()
+		{
+			ClearEvent();
+			RitualNet.BroadcastResult(this, RiteResult.Steadied);
+		}
+
+		private void ClearEvent()
+		{
+			EventKind = RiteEventKind.None;
+			EventTimer = 0;
+			eventMobs.Clear();
+		}
+
+		/// <summary>Server / single player: someone paid mana at the flashing pedestal.</summary>
+		public void Tend()
+		{
+			if (EventKind != RiteEventKind.Pedestal)
+				return;
+			EventHandled();
+			Sync();
+		}
+
+		// ---------- end ----------
 
 		private void Finish(RiteResult result)
 		{
 			Player p = Starter >= 0 && Starter < Main.maxPlayers ? Main.player[Starter] : null;
+			bool present = p != null && p.active;
+			RiteRecipe recipe = RecipeDef;
 			switch (result) {
 				case RiteResult.Success:
 				case RiteResult.Residual:
-					if (p != null && p.active) {
-						var item = new Item(ModContent.ItemType<MirrorVeilSigil>());
-						((MirrorVeilSigil)item.ModItem).SetData(new SigilData(Core, RiteForm.Mirror, result == RiteResult.Residual));
-						p.QuickSpawnItem(p.GetSource_Misc("ArcaneRite"), item);
-					}
-					Core = default;
+					recipe.Complete(this, present ? p : null, result == RiteResult.Residual);
 					break;
-				case RiteResult.Failed:
-					if (p != null && p.active)
-						RiteDiagram.Refund(p, 0.5f);
+				case RiteResult.Failed: {
+					if (present)
+						RiteDiagram.Refund(p, recipe, 0.5f);
+					else
+						DropOfferings(recipe, 0.5f);
 					Point cell = AuraGrid.CellOfTile(Position.X, Position.Y);
-					AuraSystem.AddDissonance(cell.X, cell.Y, 150);
+					AuraSystem.AddDissonance(cell.X, cell.Y, FailDissonance);
+					break;
+				}
+				case RiteResult.Cancelled:
+					DropOfferings(recipe, 1f); // the starter left the world: nothing is lost
 					break;
 			}
 			Running = false;
 			Progress = 0;
 			Starter = -1;
+			ClearEvent();
 			RitualNet.BroadcastResult(this, result);
 			Sync();
+		}
+
+		/// <summary>Server / single player: offerings fall out at the core.</summary>
+		private void DropOfferings(RiteRecipe recipe, float fraction)
+		{
+			if (Main.netMode == NetmodeID.MultiplayerClient)
+				return;
+			var src = new EntitySource_TileEntity(this);
+			foreach ((int type, int stack) in recipe.Offerings()) {
+				int n = (int)(stack * fraction);
+				if (n > 0)
+					Item.NewItem(src, Center, type, n);
+			}
 		}
 
 		public void Sync()
@@ -133,49 +331,79 @@ namespace ArcaneResonance.Content.Ritual
 		public override void OnKill()
 		{
 			// Breaking the core gives the crystal back (server / single player drops it in the world).
-			if (Main.netMode != NetmodeID.MultiplayerClient && !Core.IsEmpty) {
+			if (Main.netMode == NetmodeID.MultiplayerClient)
+				return;
+			if (!Core.IsEmpty) {
 				var item = new Item(ModContent.ItemType<ArcaneCrystal>());
 				((ArcaneCrystal)item.ModItem).SetData(Core);
 				Item.NewItem(new EntitySource_TileBreak(Position.X, Position.Y), Center, item);
 			}
+			if (Running)
+				DropOfferings(RecipeDef, 0.5f);
+			if (pendingRefund)
+				DropOfferings(RiteRecipes.Get(pendingKind), 1f);
 		}
 
 		public override void SaveData(TagCompound tag)
 		{
-			ArcaneSave.Write(tag, "data", SaveVersion, t => t["core"] = Core.Save());
+			ArcaneSave.Write(tag, "data", SaveVersion, t => {
+				t["core"] = Core.Save();
+				// A rite in progress: remember which offerings were paid so the next load gives them back.
+				if (Running)
+					t["pending"] = (byte)Recipe;
+				else if (pendingRefund)
+					t["pending"] = (byte)pendingKind;
+			});
 		}
 
 		public override void LoadData(TagCompound tag)
 		{
-			ArcaneSave.Read(tag, "data", SaveVersion, t => Core = CrystalData.Load(t.GetCompound("core")));
+			ArcaneSave.Read(tag, "data", SaveVersion, t => {
+				Core = CrystalData.Load(t.GetCompound("core"));
+				if (t.ContainsKey("pending")) {
+					pendingRefund = true;
+					pendingKind = (RiteKind)Math.Min(t.GetByte("pending"), (byte)(RiteRecipes.All.Length - 1));
+				}
+			}, migrate: (t, from) => from >= 1); // v1 had only "core"
 		}
 
 		public override void NetSend(BinaryWriter writer)
 		{
 			Core.Write(writer);
 			writer.Write(Running);
+			writer.Write((byte)Recipe);
 			writer.Write((ushort)Math.Clamp(Progress, 0, ushort.MaxValue));
 			writer.Write((byte)Imbalance);
 			writer.Write((byte)Math.Clamp(Instability, 0, 255));
 			writer.Write(Residual);
 			writer.Write((short)Starter);
+			writer.Write((byte)EventKind);
+			writer.Write((ushort)Math.Clamp(EventTimer, 0, ushort.MaxValue));
+			writer.Write((short)EventX);
+			writer.Write((short)EventY);
 		}
 
 		public override void NetReceive(BinaryReader reader)
 		{
 			Core = CrystalData.Read(reader);
 			Running = reader.ReadBoolean();
+			Recipe = (RiteKind)Math.Min(reader.ReadByte(), (byte)(RiteRecipes.All.Length - 1));
 			Progress = reader.ReadUInt16();
 			Imbalance = reader.ReadByte();
 			Instability = reader.ReadByte();
 			Residual = reader.ReadBoolean();
 			Starter = reader.ReadInt16();
+			byte ev = reader.ReadByte();
+			EventKind = ev <= (byte)RiteEventKind.Flare ? (RiteEventKind)ev : RiteEventKind.None;
+			EventTimer = reader.ReadUInt16();
+			EventX = reader.ReadInt16();
+			EventY = reader.ReadInt16();
 		}
 	}
 
 	/// <summary>
 	/// 阵心 (2x2). Right-click: holding a crystal and the core is empty = set it as the rite core;
-	/// otherwise = start the rite (shows what is missing). Shift + right-click = take the crystal back.
+	/// otherwise = show the diagram check and start the rite. Shift + right-click = take the crystal back.
 	/// </summary>
 	public sealed class RiteCoreTile : ModTile
 	{
@@ -223,15 +451,16 @@ namespace ArcaneResonance.Content.Ritual
 			if (te == null)
 				return;
 			string core = te.Core.IsEmpty ? "-" : te.Core.AspectText;
-			player.cursorItemIconText = te.Running ? $"{core} {(int)(te.ProgressFraction * 100)}%" : core;
+			player.cursorItemIconText = te.Running ? $"{core} {(int)(te.ProgressFraction * 100)}% {new string('!', te.Imbalance)}" : core;
 		}
 
 		public override void ModifyLight(int i, int j, ref float r, ref float g, ref float b)
 		{
 			RiteCoreTE te = Find(i, j);
-			if (te == null || te.Core.IsEmpty)
+			if (te == null || te.Core.IsEmpty && !te.Running)
 				return;
-			Vector3 c = te.Core.Color.ToVector3() * (te.Running ? 0.8f : 0.3f);
+			Color col = te.Core.IsEmpty ? Common.Aspects.AspectRegistry.Get(te.RecipeDef.Aspect).Color : te.Core.Color;
+			Vector3 c = col.ToVector3() * (te.Running ? 0.8f : 0.3f);
 			r = c.X;
 			g = c.Y;
 			b = c.Z;
@@ -255,44 +484,6 @@ namespace ArcaneResonance.Content.Ritual
 				.AddIngredient(ItemID.StoneBlock, 20)
 				.AddIngredient(ItemID.FallenStar, 2)
 				.AddTile(TileID.Anvils)
-				.AddCondition(Common.Research.ResearchConditions.Unlocked(Common.Research.ResearchIds.DiagramMirror))
-				.Register();
-		}
-	}
-
-	/// <summary>镜面基座 (1x2). No logic; the rite core scans for it.</summary>
-	public sealed class MirrorPedestalTile : ModTile
-	{
-		public override void SetStaticDefaults()
-		{
-			Main.tileFrameImportant[Type] = true;
-			Main.tileNoAttach[Type] = true;
-			Main.tileLavaDeath[Type] = false;
-			TileObjectData.newTile.CopyFrom(TileObjectData.Style1x2);
-			TileObjectData.newTile.CoordinateHeights = new[] { 16, 16 };
-			TileObjectData.addTile(Type);
-			AddMapEntry(new Color(190, 235, 255), CreateMapEntryName());
-			DustType = DustID.Glass;
-		}
-	}
-
-	public sealed class MirrorPedestalItem : ModItem
-	{
-		public override void SetDefaults()
-		{
-			Item.DefaultToPlaceableTile(ModContent.TileType<MirrorPedestalTile>());
-			Item.width = 16;
-			Item.height = 30;
-			Item.maxStack = Item.CommonMaxStack;
-			Item.value = Item.sellPrice(silver: 5);
-		}
-
-		public override void AddRecipes()
-		{
-			CreateRecipe()
-				.AddIngredient(ItemID.Glass, 5)
-				.AddIngredient(ItemID.StoneBlock, 5)
-				.AddTile(TileID.WorkBenches)
 				.AddCondition(Common.Research.ResearchConditions.Unlocked(Common.Research.ResearchIds.DiagramMirror))
 				.Register();
 		}
