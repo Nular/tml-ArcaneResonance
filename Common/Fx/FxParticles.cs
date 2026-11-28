@@ -51,6 +51,12 @@ namespace ArcaneResonance.Common.Fx
 		public FxMotion Motion;
 		public FxSprite Sprite;
 		public FxLayer Layer;
+		/// <summary>
+		/// 0 (default) = stays in the world. Otherwise player whoAmI + 1: every tick the particle (Position and Anchor) moves by
+		/// that player's movement, so rings and sparks spawned around a running caster stay with them (no trail; M1 review 3.1).
+		/// Use <see cref="FxParticles.FollowPlayer"/>.
+		/// </summary>
+		public byte Follow;
 	}
 
 	/// <summary>
@@ -110,8 +116,20 @@ namespace ArcaneResonance.Common.Fx
 			}
 		}
 
+		/// <summary>Value for <see cref="FxParticle.Follow"/>: the particle moves with this player.</summary>
+		public static byte FollowPlayer(int whoAmI) => (byte)(whoAmI + 1);
+
 		private static bool Step(ref FxParticle p)
 		{
+			if (p.Follow != 0) {
+				Player owner = Main.player[p.Follow - 1];
+				if (!owner.active || owner.dead)
+					return false;
+				// Runs after the players' update (PostUpdateDusts), so position - oldPosition is this tick's movement.
+				Vector2 moved = owner.position - owner.oldPosition;
+				p.Position += moved;
+				p.Anchor += moved;
+			}
 			p.Rotation += p.Spin;
 			switch (p.Motion) {
 				case FxMotion.Drift:

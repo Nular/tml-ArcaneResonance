@@ -127,6 +127,7 @@ namespace ArcaneResonance.Content.Ritual
 				int k = Main.rand.Next(ArcPoints);
 				FxParticles.Spawn(new FxParticle {
 					Position = arc[k],
+					Follow = FxParticles.FollowPlayer(Projectile.owner),
 					Velocity = (arc[k] - Projectile.Center).SafeNormalize(Vector2.Zero) * 0.8f + new Vector2(0f, -0.4f),
 					Drag = 0.96f,
 					Scale = 0.3f,

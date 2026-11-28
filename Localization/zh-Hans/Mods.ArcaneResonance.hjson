@@ -684,12 +684,12 @@ Configs: {
 
 		MaxProjectilesPerCast: {
 			Label: 每次施法弹幕上限
-			Tooltip: 分裂、连锁类字形的上限。
+			Tooltip: 一次施法最多生成几个弹幕（多发飞弹、多道落雷）。取它和字形书自身数量里小的那个。
 		}
 
 		MaxProjectilesPerPlayer: {
 			Label: 每玩家弹幕上限
-			Tooltip: 一名玩家同时存在的本 mod 弹幕数量。
+			Tooltip: 一名玩家同时存在的本 mod 弹幕数量。到上限时提示"你放出的法术太多了"。
 		}
 	}
 

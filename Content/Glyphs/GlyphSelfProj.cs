@@ -107,6 +107,7 @@ namespace ArcaneResonance.Content.Glyphs
 			for (int i = 0; i < n; i++) {
 				FxParticles.Spawn(new FxParticle {
 					Anchor = foot,
+					Follow = FxParticles.FollowPlayer(owner.whoAmI),
 					Squash = new Vector2(1f, Squash),
 					Angle = Main.rand.NextFloat(MathHelper.TwoPi),
 					AngularSpeed = 0.035f,
@@ -125,6 +126,7 @@ namespace ArcaneResonance.Content.Glyphs
 			if (Main.rand.NextFloat() < FxQuality.Particles(10) / 10f * budget * 0.8f) {
 				FxParticles.Spawn(new FxParticle {
 					Anchor = foot,
+					Follow = FxParticles.FollowPlayer(owner.whoAmI),
 					Squash = new Vector2(1f, Squash),
 					Velocity = new Vector2(0f, -1.4f),
 					Angle = Main.rand.NextFloat(MathHelper.TwoPi),

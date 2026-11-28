@@ -156,6 +156,7 @@ namespace ArcaneResonance.Content.Glyphs
 				FxParticles.Spawn(new FxParticle {
 					Position = hand + Main.rand.NextVector2CircularEdge(70f, 70f) * Main.rand.NextFloat(0.6f, 1f),
 					Anchor = hand,
+					Follow = FxParticles.FollowPlayer(owner.whoAmI),
 					Scale = Main.rand.NextFloat(0.1f, 0.18f),
 					ScaleEnd = 0.04f,
 					Color = Main.rand.NextBool(3) ? look.Accent : look.Main,
@@ -171,6 +172,7 @@ namespace ArcaneResonance.Content.Glyphs
 			if (Main.rand.NextFloat() < FxQuality.Particles(10) / 10f * budget * (0.4f + 0.3f * stage)) {
 				FxParticles.Spawn(new FxParticle {
 					Anchor = owner.Bottom,
+					Follow = FxParticles.FollowPlayer(owner.whoAmI),
 					Squash = new Vector2(1f, Squash),
 					Angle = Main.rand.NextFloat(MathHelper.TwoPi),
 					AngularSpeed = 0.04f * (stage % 2 == 0 ? -1f : 1f),

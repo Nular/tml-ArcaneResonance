@@ -95,15 +95,14 @@ namespace ArcaneResonance.Common.Configs
 		[DefaultValue(false)]
 		public bool ShareResearchWithTeam { get; set; } = false;
 
-		/// <summary>Projectiles one cast may create (design cap 12).</summary>
+		/// <summary>Projectiles one cast may create (design cap 12). Read by SpellCaster as min(this, the book's own count).</summary>
 		[Header("Limits")]
 		[Range(1, 12)]
 		[DefaultValue(12)]
 		public int MaxProjectilesPerCast { get; set; } = 12;
 
-		/// <summary>This mod's projectiles alive per player (design cap 60).</summary>
-		[Range(10, 60)]
-		[Increment(5)]
+		/// <summary>This mod's projectiles alive per player (design cap 60). Read by SpellCaster as min(this, 60).</summary>
+		[Range(1, 60)]
 		[DefaultValue(60)]
 		public int MaxProjectilesPerPlayer { get; set; } = 60;
 

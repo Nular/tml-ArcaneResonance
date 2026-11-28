@@ -1,6 +1,7 @@
 using System;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Casting;
+using ArcaneResonance.Common.Configs;
 using ArcaneResonance.Common.Data;
 using ArcaneResonance.Common.Players;
 using Microsoft.Xna.Framework;
@@ -82,8 +83,13 @@ namespace ArcaneResonance.Content.Glyphs
 				stage--;
 			int mana = ManaCost(chain, stage, core);
 
-			int planned = Math.Min(SpellBalance.ProjectileCount(chain.Form, stage), SpellBalance.MaxProjectilesPerCast);
-			int room = SpellBalance.MaxLiveProjectilesPerPlayer - player.Casting().LiveModProjectiles();
+			// Caps: the book's own design caps and the server settings, whichever is lower (M1 review 2.2).
+			// ArcaneServerConfig is server-side, so this client reads the server's synced copy.
+			var cfg = ArcaneServerConfig.Instance;
+			int design = Math.Min(SpellBalance.ProjectileCount(chain.Form, stage), SpellBalance.MaxProjectilesPerCast);
+			int planned = Math.Min(design, Math.Max(1, cfg.MaxProjectilesPerCast));
+			int livePerPlayer = Math.Min(SpellBalance.MaxLiveProjectilesPerPlayer, Math.Max(1, cfg.MaxProjectilesPerPlayer));
+			int room = livePerPlayer - player.Casting().LiveModProjectiles();
 			int count = Math.Min(planned, room);
 			if (count <= 0) {
 				Main.NewText(GlyphText.TooMany.Value, Color.Orange);
@@ -93,9 +99,10 @@ namespace ArcaneResonance.Content.Glyphs
 				return false;
 			player.manaRegenDelay = (int)player.maxRegenDelay;
 
-			// Damage per projectile uses the planned count, so a capped cast never deals more per projectile.
+			// Damage per projectile uses the design count (before any setting or live cap),
+			// so a lower cap only removes projectiles and never makes the remaining ones hit harder.
 			float total = CastDamage(player, book, chain, stage, core);
-			int damage = Math.Max(1, (int)(total / planned));
+			int damage = Math.Max(1, (int)(total / design));
 			float kb = player.GetWeaponKnockback(book);
 			var code = new SpellCode(chain, stage, ColorAspect(chain, core), lead: false);
 			IEntitySource src = player.GetSource_ItemUse(book);

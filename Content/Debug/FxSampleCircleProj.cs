@@ -88,6 +88,7 @@ namespace ArcaneResonance.Content.Debug
 			for (int i = 0; i < motes; i++) {
 				FxParticles.Spawn(new FxParticle {
 					Anchor = c,
+					Follow = FxParticles.FollowPlayer(Projectile.owner),
 					Squash = Squash,
 					Angle = Main.rand.NextFloat(MathHelper.TwoPi),
 					AngularSpeed = 0.03f,
@@ -107,6 +108,7 @@ namespace ArcaneResonance.Content.Debug
 			if (Main.rand.NextFloat() < FxQuality.Particles(10) / 10f * budget) {
 				FxParticles.Spawn(new FxParticle {
 					Anchor = c,
+					Follow = FxParticles.FollowPlayer(Projectile.owner),
 					Squash = Squash,
 					Velocity = new Vector2(0f, -1.2f),
 					Angle = Main.rand.NextFloat(MathHelper.TwoPi),
@@ -129,6 +131,7 @@ namespace ArcaneResonance.Content.Debug
 				FxParticles.Spawn(new FxParticle {
 					Position = from,
 					Anchor = c,
+					Follow = FxParticles.FollowPlayer(Projectile.owner),
 					Scale = 0.12f,
 					ScaleEnd = 0.04f,
 					Color = gold,

@@ -684,12 +684,12 @@ Configs: {
 
 		MaxProjectilesPerCast: {
 			Label: Max projectiles per cast
-			Tooltip: Upper limit for split and chain glyphs.
+			Tooltip: Most projectiles one cast may create (multi-bolts, multi-strikes). The lower of this and the book's own count is used.
 		}
 
 		MaxProjectilesPerPlayer: {
 			Label: Max projectiles per player
-			Tooltip: This mod's projectiles alive at once for one player.
+			Tooltip: This mod's projectiles alive at once for one player. At the limit you see 'Too many of your spells are in the air.'
 		}
 	}
 
