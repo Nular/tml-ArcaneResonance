@@ -13,8 +13,9 @@ namespace ArcaneResonance.Content.Alchemy
 	/// 晶体: one item type for every grown crystal; what it is lives in <see cref="CrystalData"/>.
 	/// Stacks only with an identical crystal. Saved by aspect name, synced by id.
 	/// The white placeholder sprite is tinted with the crystal's colour through Item.color.
+	/// Also the book core (书芯) of A's glyph book: A reads it through <see cref="ICrystalCarrier"/> and <see cref="BookCore"/>.
 	/// </summary>
-	public sealed class ArcaneCrystal : ModItem
+	public sealed class ArcaneCrystal : ModItem, ICrystalCarrier
 	{
 		public CrystalData Data { get; private set; }
 
@@ -33,6 +34,14 @@ namespace ArcaneResonance.Content.Alchemy
 			Item.color = data.IsEmpty ? default : data.Color;
 		}
 
+		/// <summary>New crystal item with the given data.</summary>
+		public static Item Make(CrystalData data, int stack = 1)
+		{
+			var item = new Item(ModContent.ItemType<ArcaneCrystal>(), stack);
+			((ArcaneCrystal)item.ModItem).SetData(data);
+			return item;
+		}
+
 		public override bool CanStack(Item source) => source.ModItem is ArcaneCrystal o && o.Data == Data;
 
 		public override bool CanStackInWorld(Item source) => CanStack(source);
@@ -43,6 +52,11 @@ namespace ArcaneResonance.Content.Alchemy
 				return;
 			tooltips.Add(new TooltipLine(Mod, "CrystalAspects", Mod.GetLocalization("Items.ArcaneCrystal.AspectLine").Format(Data.AspectText)) { OverrideColor = Data.Color });
 			tooltips.Add(new TooltipLine(Mod, "CrystalGrade", Mod.GetLocalization("Items.ArcaneCrystal.GradeLine").Format(Data.Tier, Data.Quality)));
+			if (BookCore.CanUse(Main.LocalPlayer) && BookCore.TryGet(Item, out CrystalData core)) {
+				string pct = (BookCore.BodyBonus(core) * 100f).ToString("0.#");
+				tooltips.Add(new TooltipLine(Mod, "CrystalBookCore",
+					AlchemyText.Get("Crystal.BookCoreLine").Format(core.AspectText, pct)) { OverrideColor = Color.LightSkyBlue });
+			}
 		}
 
 		public override void SaveData(TagCompound tag) => tag["data"] = Data.Save();

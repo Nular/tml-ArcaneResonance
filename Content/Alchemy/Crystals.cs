@@ -21,11 +21,15 @@ namespace ArcaneResonance.Content.Alchemy
 	/// Rules (slice, chosen-design 3.2 simplified):
 	///   speed     progress += cell aura / 10 per second; 6000 per tier, tiers 1 -> 3 (aura 600: about 100 s per tier).
 	///             cell aura below 50 (灵枯) stops growth.
-	///   aspect A  lava within 4 tiles = Fire, water = Water, honey = Life; else the cell's tendency; else Earth.
-	///   aspect B  Order when the cell aura is 400 or more ("dense aura settles into order").
+	///   aspect A  lava within 4 tiles = Fire, water = Water, honey = Life; else the cell's tendency; else the block below; else Earth.
+	///   aspect B  Order when the cell aura is 400 or more ("dense aura settles into order");
+	///             otherwise the aspect of the block below (<see cref="SoilAspect"/>) when it differs from A.
 	///   quality   mean cell aura over the tier-ups / 10.
-	/// Aspects are re-read at every tier-up, so the last tier decides. Example: a seed on stone next to lava,
-	/// in a cell with aura >= 400, becomes a Fire·Order crystal (镜光帷幕's rite core).
+	/// Aspects are re-read at every tier-up, so the last tier decides. The three M1 crystals:
+	///   Fire·Order  next to lava, aura >= 400              (镜光帷幕 rite core)
+	///   Water·Earth next to water, on stone or dirt, aura < 400 (重山印 rite core)
+	///   Fire·Earth  next to lava, on stone, aura < 400
+	/// Any other mix also grows; those three are the ones rites and notes ask for.
 	/// </summary>
 	public sealed class CrystalTE : ModTileEntity
 	{
@@ -64,8 +68,8 @@ namespace ArcaneResonance.Content.Alchemy
 			Tier++;
 			AuraSum += aura;
 			AuraSamples++;
-			Data = new CrystalData(ReadMainAspect(cell), aura >= OrderAura ? AspectRegistry.Order : AspectRegistry.None,
-				AuraSum / AuraSamples / 10, Tier);
+			int main = ReadMainAspect(cell);
+			Data = new CrystalData(main, ReadSecondAspect(main, aura), AuraSum / AuraSamples / 10, Tier);
 
 			Tile t = Main.tile[Position.X, Position.Y];
 			t.TileFrameX = (short)((Tier - 1) * 18);
@@ -92,7 +96,70 @@ namespace ArcaneResonance.Content.Alchemy
 				}
 			}
 			byte tendency = AuraSystem.GetTendency(cell.X, cell.Y);
-			return tendency != AspectRegistry.None ? tendency : AspectRegistry.Earth;
+			if (tendency != AspectRegistry.None)
+				return tendency;
+			int soil = SoilAspect(Position.X, Position.Y + 1);
+			return soil != AspectRegistry.None ? soil : AspectRegistry.Earth;
+		}
+
+		/// <summary>Order in dense aura; otherwise the block under the seed, when it differs from the main aspect.</summary>
+		private int ReadSecondAspect(int main, int aura)
+		{
+			if (aura >= OrderAura)
+				return AspectRegistry.Order;
+			int soil = SoilAspect(Position.X, Position.Y + 1);
+			return soil == main ? AspectRegistry.None : soil;
+		}
+
+		/// <summary>Aspect of the block a seed sits on ("培养基"), or None.</summary>
+		public static int SoilAspect(int x, int y)
+		{
+			if (!WorldGen.InWorld(x, y))
+				return AspectRegistry.None;
+			Tile t = Main.tile[x, y];
+			if (!t.HasTile)
+				return AspectRegistry.None;
+			int type = t.TileType;
+			switch (type) {
+				case TileID.Mud:
+				case TileID.JungleGrass:
+				case TileID.MushroomGrass:
+				case TileID.LivingWood:
+					return AspectRegistry.Life;
+				case TileID.Sand:
+				case TileID.Sandstone:
+				case TileID.HardenedSand:
+				case TileID.Cloud:
+					return AspectRegistry.Air;
+				case TileID.SnowBlock:
+				case TileID.IceBlock:
+					return AspectRegistry.Water;
+				case TileID.Ash:
+				case TileID.Hellstone:
+				case TileID.Obsidian:
+				case TileID.Meteorite:
+					return AspectRegistry.Fire;
+				case TileID.Marble:
+				case TileID.Glass:
+					return AspectRegistry.Order;
+				case TileID.Ebonstone:
+				case TileID.Crimstone:
+				case TileID.Ebonsand:
+				case TileID.Crimsand:
+					return AspectRegistry.Void;
+				case TileID.Pearlstone:
+				case TileID.Pearlsand:
+					return AspectRegistry.Chaos;
+				case TileID.Stone:
+				case TileID.Granite:
+				case TileID.Dirt:
+				case TileID.Grass:
+				case TileID.ClayBlock:
+				case TileID.Silt:
+					return AspectRegistry.Earth;
+				default:
+					return TileID.Sets.Conversion.Stone[type] ? AspectRegistry.Earth : AspectRegistry.None;
+			}
 		}
 
 		/// <summary>The item this crystal drops now, or null when it is still a seedling (tier 1).</summary>
