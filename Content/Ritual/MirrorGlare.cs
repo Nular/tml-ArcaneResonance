@@ -1,7 +1,9 @@
+using System;
 using System.Collections.Generic;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Fx;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -65,7 +67,11 @@ namespace ArcaneResonance.Content.Ritual
 		public override void PostAI(NPC npc)
 		{
 			bool has = npc.HasBuff(Buff);
-			if (has && npc.ai[0] == 3f && ((prevState == 1f && npc.ai[1] == 2f) || (prevState == 3f && npc.ai[1] == 4f)))
+			// 1 -> 2: every side runs this vanilla step itself, so every side scales its own dash.
+			// 3 -> 4: vanilla computes the rapid dash only on the server / single player and syncs the velocity,
+			// so only the authority scales it (a client scaling again would make it x0.49 and desync).
+			if (has && npc.ai[0] == 3f && ((prevState == 1f && npc.ai[1] == 2f)
+				|| (prevState == 3f && npc.ai[1] == 4f && Main.netMode != NetmodeID.MultiplayerClient)))
 				npc.velocity *= DashScale;
 
 			if (Main.netMode != NetmodeID.MultiplayerClient) {
@@ -73,23 +79,29 @@ namespace ArcaneResonance.Content.Ritual
 					Adapted.Add(Buff);
 				hadCounter = has;
 			}
-
-			if (has && !Main.dedServ && Main.rand.NextBool(3)) {
-				// A few gold glints on the eye; glow, few particles, drawn over NPCs but under projectiles.
-				FxParticles.Spawn(new FxParticle {
-					Position = npc.Center + Main.rand.NextVector2Circular(npc.width * 0.5f, npc.height * 0.5f),
-					Velocity = new Vector2(0f, -0.6f),
-					Drag = 0.97f,
-					Scale = 0.3f,
-					ScaleEnd = 0f,
-					Spin = 0.1f,
-					Color = AspectRegistry.Get(AspectRegistry.Order).Color,
-					Glow = true,
-					MaxLife = 30,
-					Sprite = FxSprite.Spark,
-					Layer = FxLayer.BehindProjectiles,
-				});
-			}
 		}
+
+		/// <summary>
+		/// Gold glints around the rim of the eye, drawn with the eye (not world particles), so they move with it
+		/// and leave no trail. Drawn before the body, so the eye itself is never covered.
+		/// </summary>
+		public override bool PreDraw(NPC npc, SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
+		{
+			if (!npc.HasBuff(Buff) || FxTextures.Spark == null)
+				return true;
+			float time = Main.GlobalTimeWrappedHourly;
+			float k = FxSafety.MaxGlowOnEnemy * 0.5f;
+			Color gold = FxColor.Glow(AspectRegistry.Get(AspectRegistry.Order).Color, k);
+			float radius = npc.width * 0.6f;
+			for (int s = 0; s < GlintCount; s++) {
+				float a = time * 1.5f + MathHelper.TwoPi * s / GlintCount;
+				float pulse = 0.6f + 0.4f * MathF.Sin(time * 6f + s * 2.1f);
+				Vector2 p = npc.Center + a.ToRotationVector2() * radius - screenPos;
+				spriteBatch.Draw(FxTextures.Spark, p, null, gold * pulse, time * 3f + s, FxTextures.Spark.Size() / 2f, 0.7f * pulse, SpriteEffects.None, 0f);
+			}
+			return true;
+		}
+
+		private const int GlintCount = 4;
 	}
 }

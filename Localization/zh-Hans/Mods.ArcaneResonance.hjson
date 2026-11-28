@@ -11,9 +11,7 @@ Aspects: {
 	Growth.DisplayName: 育
 }
 
-Common: {
-	ConfigHostOnly: 只有房主可以修改奥术共鸣的世界设置。
-}
+Common.ConfigHostOnly: 只有房主可以修改奥术共鸣的世界设置。
 
 Conditions: {
 	NeedsResearch: 需要研究：{0}
@@ -236,14 +234,32 @@ Configs: {
 	}
 
 	FxTier: {
-		Low.Label: 低
-		Medium.Label: 中
-		High.Label: 高
-		Ultra.Label: 极致
+		Low: {
+			Label: 低
+			// Tooltip: ""
+		}
+
+		Medium: {
+			Label: 中
+			// Tooltip: ""
+		}
+
+		High: {
+			Label: 高
+			// Tooltip: ""
+		}
+
+		Ultra: {
+			Label: 极致
+			// Tooltip: ""
+		}
+
+		// Tooltip: ""
 	}
 
 	ArcaneServerConfig: {
 		DisplayName: 奥术共鸣 - 世界与平衡
+
 		Headers: {
 			World: 世界
 			Balance: 平衡
@@ -343,14 +359,40 @@ Configs: {
 	}
 
 	DiscordLandMode: {
-		Off.Label: 关
-		Mild.Label: 温和
-		Standard.Label: 标准
+		Off: {
+			Label: 关
+			// Tooltip: ""
+		}
+
+		Mild: {
+			Label: 温和
+			// Tooltip: ""
+		}
+
+		Standard: {
+			Label: 标准
+			// Tooltip: ""
+		}
+
+		// Tooltip: ""
 	}
 
 	AuraSpellMode: {
-		Off.Label: 关
-		Weak.Label: 弱
-		Standard.Label: 标准
+		Off: {
+			Label: 关
+			// Tooltip: ""
+		}
+
+		Weak: {
+			Label: 弱
+			// Tooltip: ""
+		}
+
+		Standard: {
+			Label: 标准
+			// Tooltip: ""
+		}
+
+		// Tooltip: ""
 	}
 }

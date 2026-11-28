@@ -46,11 +46,18 @@ namespace ArcaneResonance.Content.Ritual
 		public override bool CanUseItem(Player player)
 		{
 			if (player.whoAmI == Main.myPlayer && SigilSystem.LocalUsedThisFight) {
-				Main.NewText(SigilSystem.AlreadyUsed.Value, Color.IndianRed);
+				// Vanilla asks CanUseItem every tick while the button is held and the use is refused
+				// (Player.ItemCheck: controlUseItem && releaseUseItem stays true), so one click asked ~4 times.
+				// Say it once per press: only when the previous refusal was not on the tick before.
+				if (Main.GameUpdateCount > lastRefusalTick + 1)
+					Main.NewText(SigilSystem.AlreadyUsed.Value, Color.IndianRed);
+				lastRefusalTick = Main.GameUpdateCount;
 				return false;
 			}
 			return true;
 		}
+
+		private static uint lastRefusalTick;
 
 		public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
 		{

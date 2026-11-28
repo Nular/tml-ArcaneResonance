@@ -11,9 +11,7 @@ Aspects: {
 	Growth.DisplayName: Growth
 }
 
-Common: {
-	ConfigHostOnly: Only the host can change Arcane Resonance world settings.
-}
+Common.ConfigHostOnly: Only the host can change Arcane Resonance world settings.
 
 Conditions: {
 	NeedsResearch: Requires research: {0}
@@ -87,7 +85,7 @@ Items: {
 			The first scan of a kind gives aspect points
 			Try a placed torch
 			'''
-		ScanGain: "Scanned: {0}"
+		ScanGain: Scanned: {0}
 		ScanKnown: You already know this one.
 		ScanNothing: Nothing to read there.
 	}
@@ -119,8 +117,8 @@ Items: {
 	ArcaneCrystal: {
 		DisplayName: Arcane Crystal
 		Tooltip: ""
-		AspectLine: "Aspects: {0}"
-		GradeLine: "Tier {0}, quality {1}"
+		AspectLine: Aspects: {0}
+		GradeLine: Tier {0}, quality {1}
 	}
 
 	RiteCoreItem: {
@@ -146,7 +144,7 @@ Items: {
 			Some great foes may fear it
 			One per boss fight
 			'''
-		CoreLine: "Core: {0}"
+		CoreLine: Core: {0}
 		ResidualLine: Residual sigil: no counter effect
 	}
 
@@ -158,8 +156,8 @@ Items: {
 			Needs the DebugTools server setting
 			'''
 		Disabled: The debugger needs the DebugTools server setting.
-		Mode: "Mode: {0}"
-		Done: "Done: {0}"
+		Mode: Mode: {0}
+		Done: Done: {0}
 
 		Modes: {
 			AspectPoints: +20 of every aspect point
@@ -236,14 +234,32 @@ Configs: {
 	}
 
 	FxTier: {
-		Low.Label: Low
-		Medium.Label: Medium
-		High.Label: High
-		Ultra.Label: Ultra
+		Low: {
+			Label: Low
+			Tooltip: ""
+		}
+
+		Medium: {
+			Label: Medium
+			Tooltip: ""
+		}
+
+		High: {
+			Label: High
+			Tooltip: ""
+		}
+
+		Ultra: {
+			Label: Ultra
+			Tooltip: ""
+		}
+
+		Tooltip: ""
 	}
 
 	ArcaneServerConfig: {
 		DisplayName: Arcane Resonance - World and Balance
+
 		Headers: {
 			World: World
 			Balance: Balance
@@ -343,14 +359,40 @@ Configs: {
 	}
 
 	DiscordLandMode: {
-		Off.Label: Off
-		Mild.Label: Mild
-		Standard.Label: Standard
+		Off: {
+			Label: Off
+			Tooltip: ""
+		}
+
+		Mild: {
+			Label: Mild
+			Tooltip: ""
+		}
+
+		Standard: {
+			Label: Standard
+			Tooltip: ""
+		}
+
+		Tooltip: ""
 	}
 
 	AuraSpellMode: {
-		Off.Label: Off
-		Weak.Label: Weak
-		Standard.Label: Standard
+		Off: {
+			Label: Off
+			Tooltip: ""
+		}
+
+		Weak: {
+			Label: Weak
+			Tooltip: ""
+		}
+
+		Standard: {
+			Label: Standard
+			Tooltip: ""
+		}
+
+		Tooltip: ""
 	}
 }
