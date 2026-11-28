@@ -17,8 +17,9 @@ UA = {"User-Agent": "Mozilla/5.0 (ArcaneResonance art reference fetch)"}
 
 
 def main():
+    import sys
     OUT.mkdir(parents=True, exist_ok=True)
-    for n in NAMES:
+    for n in sys.argv[1:] or NAMES:  # extra names on the command line replace the default list
         url = f"https://terraria.wiki.gg/wiki/Special:FilePath/{urllib.parse.quote(n)}.png"
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=20) as r:
