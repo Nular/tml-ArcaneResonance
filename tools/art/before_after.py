@@ -3,6 +3,7 @@
 Run from the repo root after tools/art/sprites*.py:
   python tools/art/before_after.py      round 1 (M1-3): tools/art/before/  -> docs/art/preview/before-after.png
   python tools/art/before_after.py 2    round 2 (M1-6): tools/art/before2/ -> docs/art/preview/before-after-2.png
+  python tools/art/before_after.py 3    round 3 (M1-7): tools/art/before3/ -> docs/art/preview/before-after-3.png
 The before folders hold copies of the placeholder textures; only textures with a before copy are shown.
 """
 import sys
@@ -17,6 +18,7 @@ TINTS = [(255, 120, 50), (120, 200, 255), (150, 230, 110), (200, 120, 255)]
 ROUNDS = {
     "1": ("before", "before-after.png", ["Content/Alchemy/ArcaneCrystal.png", "Content/Alchemy/CrystalClusterTile.png"], True),
     "2": ("before2", "before-after-2.png", ["Content/Glyphs/GlyphBoltProj.png", "Content/Research/HexCell.png"], False),
+    "3": ("before3", "before-after-3.png", [], False),
 }
 
 
@@ -40,7 +42,7 @@ def main(rnd):
     rows = (len(pairs) + cols - 1) // cols
     cellw = cw * 2 + 30
     crys = [Image.open(ROOT / t).convert("RGBA") for t in tinted]
-    th = max(c.height for c in crys) * Z + 24
+    th = max(c.height for c in crys) * Z + 24 if crys else 0
     ih = 0
     if with_icon:
         ib, ia = Image.open(before / "icon.png").convert("RGBA"), Image.open(ROOT / "icon.png").convert("RGBA")
@@ -55,7 +57,8 @@ def main(rnd):
             s.alpha_composite(big, (x0 + 10 + j * (cw + 10), y0 + 18))
         d.text((x0 + 10, y0 + 4), f"{n}   before | after", fill=(230, 230, 230, 255))
     y = rows * rh + 10
-    d.text((10, y), "tinted in game by code (" + ", ".join(Path(t).stem for t in tinted) + "):", fill=(230, 230, 230, 255))
+    if crys:
+        d.text((10, y), "tinted in game by code (" + ", ".join(Path(t).stem for t in tinted) + "):", fill=(230, 230, 230, 255))
     x = 10
     for c in TINTS:
         for im in crys:
