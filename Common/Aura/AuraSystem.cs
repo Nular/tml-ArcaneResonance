@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using ArcaneResonance.Common.Aspects;
+using ArcaneResonance.Common.Configs;
 using ArcaneResonance.Common.Net;
+using ArcaneResonance.Common.Save;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -20,7 +22,7 @@ namespace ArcaneResonance.Common.Aura
 	{
 		public const int SaveVersion = 1;
 
-		/// <summary>Starting aura of a fresh cell. shortcut: flat value, real worldgen (nodes, biomes) comes with group C.</summary>
+		/// <summary>Aura of a cell before seeding, and everywhere when backfill is off.</summary>
 		public const ushort DefaultAura = 200;
 
 		/// <summary>Largest region one request may ask for, in cells (64*40*5 B = 12.8 KB per packet).</summary>
@@ -52,6 +54,18 @@ namespace ArcaneResonance.Common.Aura
 
 		public static void AddAura(int cx, int cy, int delta) => SetAura(cx, cy, GetAura(cx, cy) + delta);
 
+		public static ushort GetDissonance(int cx, int cy) => Grid != null && Grid.InBounds(cx, cy) ? Grid.Dissonance[Grid.Index(cx, cy)] : (ushort)0;
+
+		/// <summary>Server / single player only.</summary>
+		public static void AddDissonance(int cx, int cy, int delta)
+		{
+			if (!CanWrite(cx, cy))
+				return;
+			int idx = Grid.Index(cx, cy);
+			Grid.Dissonance[idx] = (ushort)Math.Clamp(Grid.Dissonance[idx] + delta, 0, AuraGrid.MaxValue);
+			dirty.Add(idx);
+		}
+
 		/// <summary>Server / single player only.</summary>
 		public static void SetTendency(int cx, int cy, byte aspect)
 		{
@@ -67,21 +81,35 @@ namespace ArcaneResonance.Common.Aura
 
 		// ---------- lifecycle ----------
 
+		public const string SaveKey = "core.aura";
+
+		/// <summary>True until a saved grid is loaded; the first world tick then seeds the grid from the tiles.</summary>
+		private static bool needsSeed;
+
+		public override void OnModLoad()
+		{
+			ArcaneNet.Register(ArcaneMessageType.AuraRegionRequest, NetReceiver.Server, HandleRegionRequest);
+			ArcaneNet.Register(ArcaneMessageType.AuraRegionSync, NetReceiver.Client, HandleRegionSync);
+			ArcaneNet.Register(ArcaneMessageType.AuraCellDelta, NetReceiver.Client, HandleCellDelta);
+		}
+
 		public override void ClearWorld()
 		{
 			Grid = null;
 			dirty.Clear();
 			deltaTimer = 0;
+			needsSeed = true;
+			lastRequestCell = new Point(-9999, -9999);
 		}
 
 		public override void OnWorldLoad() => EnsureGrid();
 
 		private static void EnsureGrid()
 		{
-			if (Grid != null && Grid.Width == AuraGrid.ForWorldSize(Main.maxTilesX, Main.maxTilesY).Width
-				&& Grid.Height == AuraGrid.ForWorldSize(Main.maxTilesX, Main.maxTilesY).Height)
+			AuraGrid want = AuraGrid.ForWorldSize(Main.maxTilesX, Main.maxTilesY);
+			if (Grid != null && Grid.Width == want.Width && Grid.Height == want.Height)
 				return;
-			Grid = AuraGrid.ForWorldSize(Main.maxTilesX, Main.maxTilesY);
+			Grid = want;
 			Grid.Fill(DefaultAura, 0, AspectRegistry.None);
 		}
 
@@ -89,35 +117,50 @@ namespace ArcaneResonance.Common.Aura
 		{
 			if (Grid == null)
 				return;
-			tag["ver"] = SaveVersion;
-			tag["w"] = Grid.Width;
-			tag["h"] = Grid.Height;
-			tag["cells"] = Grid.ToCompressed();
-			// Tendency stores runtime ids; the palette maps them back to names if composite ids move.
-			tag["palette"] = AspectRegistry.All.Select(a => a.Name).ToList();
+			ArcaneSave.Write(tag, SaveKey, SaveVersion, t => {
+				t["w"] = Grid.Width;
+				t["h"] = Grid.Height;
+				t["cells"] = Grid.ToCompressed();
+				// Tendency stores runtime ids; the palette maps them back to names if composite ids move.
+				t["palette"] = AspectRegistry.All.Select(a => a.Name).ToList();
+			});
 		}
 
 		public override void LoadWorldData(TagCompound tag)
 		{
 			EnsureGrid();
-			int ver = tag.ContainsKey("ver") ? tag.GetInt("ver") : 0;
-			if (ver == 0 || ver > SaveVersion) {
-				Mod.Logger.Warn($"Aura save version {ver} not readable (current {SaveVersion}); grid rebuilt.");
-				return;
-			}
-			if (tag.GetInt("w") != Grid.Width || tag.GetInt("h") != Grid.Height) {
+			// legacyRoot: M1-0 wrote the fields straight into the system tag.
+			ArcaneSave.Read(tag, SaveKey, SaveVersion, ReadGrid, legacyRoot: true);
+		}
+
+		private void ReadGrid(TagCompound t)
+		{
+			if (t.GetInt("w") != Grid.Width || t.GetInt("h") != Grid.Height) {
 				Mod.Logger.Warn("Aura grid size changed; grid rebuilt.");
 				return;
 			}
 			try {
-				Grid.FromCompressed(tag.GetByteArray("cells"));
+				Grid.FromCompressed(t.GetByteArray("cells"));
 			}
 			catch (Exception e) when (e is InvalidDataException or EndOfStreamException) {
 				Mod.Logger.Warn($"Aura grid data corrupt ({e.Message}); grid rebuilt.");
 				Grid.Fill(DefaultAura, 0, AspectRegistry.None);
 				return;
 			}
-			RemapTendency(tag.GetList<string>("palette"));
+			RemapTendency(t.GetList<string>("palette"));
+			needsSeed = false;
+		}
+
+		public override void PreUpdateWorld()
+		{
+			// Runs on server / single player only. Tiles are certainly loaded here, unlike in OnWorldLoad.
+			if (!needsSeed)
+				return;
+			needsSeed = false;
+			EnsureGrid();
+			if (ArcaneServerConfig.Instance.BackfillOldWorlds)
+				AuraSeeder.Seed(Grid);
+			Mod.Logger.Info($"Aura grid {Grid.Width}x{Grid.Height} seeded (backfill {ArcaneServerConfig.Instance.BackfillOldWorlds}).");
 		}
 
 		private static void RemapTendency(IList<string> palette)
@@ -160,10 +203,25 @@ namespace ArcaneResonance.Common.Aura
 			BroadcastDelta();
 		}
 
+		private static Point lastRequestCell;
+		private static int followTimer;
+
+		public override void PostUpdateEverything()
+		{
+			// Client: keep the cells around the local player fresh as they travel (deltas cover changes nearby).
+			if (Main.netMode != NetmodeID.MultiplayerClient || ++followTimer < 120)
+				return;
+			followTimer = 0;
+			Point c = AuraGrid.CellOfWorld(Main.LocalPlayer.Center);
+			if (Math.Abs(c.X - lastRequestCell.X) >= MaxRegionW / 4 || Math.Abs(c.Y - lastRequestCell.Y) >= MaxRegionH / 4)
+				RequestRegionAround(Main.LocalPlayer.Center);
+		}
+
 		/// <summary>Client: asks for the cells around a world position.</summary>
 		public static void RequestRegionAround(Vector2 worldPos)
 		{
 			Point c = AuraGrid.CellOfWorld(worldPos);
+			lastRequestCell = c;
 			ModPacket p = ArcaneNet.Start(ArcaneMessageType.AuraRegionRequest);
 			p.Write((short)(c.X - MaxRegionW / 2));
 			p.Write((short)(c.Y - MaxRegionH / 2));

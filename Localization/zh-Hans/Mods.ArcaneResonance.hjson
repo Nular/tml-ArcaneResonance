@@ -15,6 +15,60 @@ Common: {
 	ConfigHostOnly: 只有房主可以修改奥术共鸣的世界设置。
 }
 
+Conditions: {
+	NeedsResearch: 需要研究：{0}
+	DebugTools: 需要打开服务器设置“调试工具”
+}
+
+Research: {
+	Names: {
+		B_Herb_Emberbloom: 夜焰花
+		B_Crystal_Seed: 晶种
+		C_Diagram_Mirror: 镜像法阵图
+	}
+
+	Table: {
+		Title: 研究桌 - 笔记：镜
+		MirrorNote.Body: 睁得太大的眼睛，就怕镜子。把火纳入秩序，夜里置于两面镜之间，或许能晃瞎它。
+		Cost: 花费：
+		Research: 研究
+		Unlocks: 解锁：夜焰花种子、晶种、阵心、镜面基座、镜光帷幕秘仪
+		Done: 已学会。去合成栏看看。
+		NotEnough: 魔素点不够。用观测棱镜多扫描一些东西。
+		Learned: 研究完成：镜。新配方已解锁。
+	}
+}
+
+Ritual: {
+	MirrorVeil.CounterLine: 镜光——你的冲锋看不清了！
+	Sigil.AlreadyUsed: 这场 Boss 战你已经放过一枚秘印了。
+
+	Rite: {
+		ResidualWarning: 天时或地利不对（要夜晚、在地表）：这次只能铸出残印。
+		Unstable: 法阵不对称（{0} 个基座没有镜像）：失衡可能让仪式失败。
+		NeedPedestals: 镜面基座：左 {0}、右 {1}；每边至少 {2} 个，并以阵心为轴左右镜像。
+
+		Block: {
+			NotResearched: 你还没研究这个秘仪。
+			NoCore: 先放入阵核晶体（手持晶体右键阵心）。
+			NeedPedestals: 镜面基座不够。
+			BossNearby: 附近有 Boss 或入侵事件。
+			Running: 仪式已经在进行了。
+			NoOfferings: 背包里要有祭品：玻璃 20、夜焰花 3。
+			Invalid: 这里无法开始仪式。
+			None: ""
+		}
+
+		Result: {
+			Success: 秘仪完成，镜光帷幕秘印出现了。
+			Residual: 秘仪完成，但天时地利不对：得到一枚残印。
+			Failed: 仪式失衡崩溃了。祭品返还一半，阵核保住了。
+			Cancelled: 仪式中断了。
+			Imbalance: ""
+		}
+	}
+}
+
 Items: {
 	FxSampleWand: {
 		DisplayName: 特效样本法杖
@@ -24,10 +78,120 @@ Items: {
 			用来测试特效库和特效档位
 			'''
 	}
+
+	ObservationPrism: {
+		DisplayName: 观测棱镜
+		Tooltip:
+			'''
+			对准 15 格内的东西使用，读出它的魔素
+			每种东西第一次扫描给魔素点
+			试试放好的火把
+			'''
+		ScanGain: 扫描：{0}
+		ScanKnown: 这个你已经认识了。
+		ScanNothing: 那里没什么可读的。
+	}
+
+	ResearchTableItem: {
+		DisplayName: 研究桌
+		Tooltip: 右键用魔素点研究笔记
+	}
+
+	EmberbloomSeeds: {
+		DisplayName: 夜焰花种子
+		Tooltip: 种在草、土或黏土盆里
+	}
+
+	EmberbloomHerb: {
+		DisplayName: 夜焰花
+		Tooltip: 一朵暖暖的花，里面留着一点火
+	}
+
+	CrystalSeed: {
+		DisplayName: 晶种
+		Tooltip:
+			'''
+			放在实心方块上，随当地灵气生长
+			靠近岩浆会带火；灵气 400 以上还会带律
+			'''
+	}
+
+	ArcaneCrystal: {
+		DisplayName: 奥术晶体
+		Tooltip: ""
+		AspectLine: 魔素：{0}
+		GradeLine: "{0} 阶，品质 {1}"
+	}
+
+	RiteCoreItem: {
+		DisplayName: 阵心
+		Tooltip:
+			'''
+			秘仪的中心
+			手持晶体右键放入阵核；再右键开始仪式；Shift + 右键取回晶体
+			'''
+	}
+
+	MirrorPedestalItem: {
+		DisplayName: 镜面基座
+		Tooltip: 在阵心左右两侧成对镜像摆放
+	}
+
+	MirrorVeilSigil: {
+		DisplayName: 镜光帷幕
+		Tooltip:
+			'''
+			在身前展开一面旋转的镜幕，持续 12 秒
+			吞掉碰到它的敌方弹幕，灼烧碰到它的敌人
+			某些强敌也许怕它
+			每场 Boss 战只能放一枚
+			'''
+		CoreLine: 阵核：{0}
+		ResidualLine: 残印：没有克制效果
+	}
+
+	ArcaneDebugger: {
+		DisplayName: 奥术调试器
+		Tooltip:
+			'''
+			【调试】右键切换模式，左键使用
+			需要打开服务器设置“调试工具”
+			'''
+		Disabled: 调试器需要打开服务器设置“调试工具”。
+		Mode: 模式：{0}
+		Done: 完成：{0}
+
+		Modes: {
+			AspectPoints: 每种魔素点 +20
+			UnlockAll: 解锁全部 M1 研究
+			Crystal: 给一颗火·律晶体
+			Aura600: 把当前格灵气设为 600
+			Night: 切换白天 / 夜晚
+			Rain: 切换下雨
+			Sigil: 给一枚镜光帷幕秘印
+			Kit: 给竖切全套物品
+		}
+	}
+}
+
+Tiles: {
+	ResearchTableTile.MapEntry: 研究桌
+	EmberbloomTile.MapEntry: 夜焰花
+	CrystalClusterTile.MapEntry: 晶体
+	RiteCoreTile.MapEntry: 阵心
+	MirrorPedestalTile.MapEntry: 镜面基座
+}
+
+Buffs: {
+	MirrorGlareDebuff: {
+		DisplayName: 镜光眩目
+		Description: 被镜光晃到了：冲锋变慢
+	}
 }
 
 Projectiles: {
 	FxSampleCircleProj.DisplayName: 样本法阵
+	MirrorVeilProj.DisplayName: 镜光帷幕
 }
 
 Configs: {
@@ -84,6 +248,12 @@ Configs: {
 			World: 世界
 			Balance: 平衡
 			Limits: 上限
+			Debug: 调试
+		}
+
+		DebugTools: {
+			Label: 调试工具
+			Tooltip: 打开奥术调试器（配方和功能）。正常游玩请保持关闭。
 		}
 
 		AllowWorldChanges: {

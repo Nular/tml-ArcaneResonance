@@ -1,0 +1,246 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using ArcaneResonance.Common.Aspects;
+using ArcaneResonance.Common.Aura;
+using ArcaneResonance.Common.Data;
+using ArcaneResonance.Common.Research;
+using ArcaneResonance.Common.Save;
+using Microsoft.Xna.Framework;
+using Terraria;
+using Terraria.DataStructures;
+using Terraria.ID;
+using Terraria.ModLoader;
+using Terraria.ModLoader.IO;
+using Terraria.ObjectData;
+
+namespace ArcaneResonance.Content.Alchemy
+{
+	/// <summary>
+	/// A growing crystal (1x1 tile + tile entity). Growth runs on the server / single player only.
+	/// Rules (slice, chosen-design 3.2 simplified):
+	///   speed     progress += cell aura / 10 per second; 6000 per tier, tiers 1 -> 3 (aura 600: about 100 s per tier).
+	///             cell aura below 50 (灵枯) stops growth.
+	///   aspect A  lava within 4 tiles = Fire, water = Water, honey = Life; else the cell's tendency; else Earth.
+	///   aspect B  Order when the cell aura is 400 or more ("dense aura settles into order").
+	///   quality   mean cell aura over the tier-ups / 10.
+	/// Aspects are re-read at every tier-up, so the last tier decides. Example: a seed on stone next to lava,
+	/// in a cell with aura >= 400, becomes a Fire·Order crystal (镜光帷幕's rite core).
+	/// </summary>
+	public sealed class CrystalTE : ModTileEntity
+	{
+		public const int SaveVersion = 1;
+		public const int ProgressPerTier = 6000;
+		public const int OrderAura = 400;
+		public const int DrainedAura = 50;
+
+		public int Tier = 1;
+		public int Progress;
+		public int AuraSum, AuraSamples;
+		public CrystalData Data;
+		private int tick;
+
+		public override bool IsTileValidForEntity(int x, int y)
+		{
+			Tile t = Main.tile[x, y];
+			return t.HasTile && t.TileType == ModContent.TileType<CrystalClusterTile>();
+		}
+
+		public override void Update()
+		{
+			// TileEntity.Update only runs on the server / single player.
+			if (++tick < 60 || Tier >= CrystalData.MaxTier)
+				return;
+			tick = 0;
+			Point cell = AuraGrid.CellOfTile(Position.X, Position.Y);
+			int aura = AuraSystem.GetAura(cell.X, cell.Y);
+			if (aura < DrainedAura)
+				return;
+			Progress += aura / 10;
+			if (Progress < ProgressPerTier)
+				return;
+
+			Progress = 0;
+			Tier++;
+			AuraSum += aura;
+			AuraSamples++;
+			Data = new CrystalData(ReadMainAspect(cell), aura >= OrderAura ? AspectRegistry.Order : AspectRegistry.None,
+				AuraSum / AuraSamples / 10, Tier);
+
+			Tile t = Main.tile[Position.X, Position.Y];
+			t.TileFrameX = (short)((Tier - 1) * 18);
+			if (Main.netMode == NetmodeID.Server) {
+				NetMessage.SendTileSquare(-1, Position.X, Position.Y, 1);
+				NetMessage.SendData(MessageID.TileEntitySharing, -1, -1, null, ID, Position.X, Position.Y);
+			}
+		}
+
+		private int ReadMainAspect(Point cell)
+		{
+			for (int x = Position.X - 4; x <= Position.X + 4; x++) {
+				for (int y = Position.Y - 4; y <= Position.Y + 4; y++) {
+					if (!WorldGen.InWorld(x, y))
+						continue;
+					Tile t = Main.tile[x, y];
+					if (t.LiquidAmount == 0)
+						continue;
+					return t.LiquidType switch {
+						LiquidID.Lava => AspectRegistry.Fire,
+						LiquidID.Honey => AspectRegistry.Life,
+						_ => AspectRegistry.Water,
+					};
+				}
+			}
+			byte tendency = AuraSystem.GetTendency(cell.X, cell.Y);
+			return tendency != AspectRegistry.None ? tendency : AspectRegistry.Earth;
+		}
+
+		/// <summary>The item this crystal drops now, or null when it is still a seedling (tier 1).</summary>
+		public Item MakeDrop()
+		{
+			if (Tier < 2 || Data.IsEmpty)
+				return null;
+			var item = new Item(ModContent.ItemType<ArcaneCrystal>());
+			((ArcaneCrystal)item.ModItem).SetData(Data);
+			return item;
+		}
+
+		public override void SaveData(TagCompound tag)
+		{
+			ArcaneSave.Write(tag, "data", SaveVersion, t => {
+				t["tier"] = Tier;
+				t["progress"] = Progress;
+				t["auraSum"] = AuraSum;
+				t["auraN"] = AuraSamples;
+				t["crystal"] = Data.Save();
+			});
+		}
+
+		public override void LoadData(TagCompound tag)
+		{
+			ArcaneSave.Read(tag, "data", SaveVersion, t => {
+				Tier = Math.Clamp(t.GetInt("tier"), 1, CrystalData.MaxTier);
+				Progress = t.GetInt("progress");
+				AuraSum = t.GetInt("auraSum");
+				AuraSamples = t.GetInt("auraN");
+				Data = CrystalData.Load(t.GetCompound("crystal"));
+			});
+		}
+
+		public override void NetSend(BinaryWriter writer)
+		{
+			writer.Write((byte)Tier);
+			writer.Write((ushort)Math.Clamp(Progress, 0, ushort.MaxValue));
+			Data.Write(writer);
+		}
+
+		public override void NetReceive(BinaryReader reader)
+		{
+			Tier = Math.Clamp((int)reader.ReadByte(), 1, CrystalData.MaxTier);
+			Progress = reader.ReadUInt16();
+			Data = CrystalData.Read(reader);
+		}
+	}
+
+	public sealed class CrystalClusterTile : ModTile
+	{
+		public override void SetStaticDefaults()
+		{
+			Main.tileFrameImportant[Type] = true;
+			Main.tileNoAttach[Type] = true;
+			Main.tileLighted[Type] = true;
+			TileObjectData.newTile.CopyFrom(TileObjectData.Style1x1);
+			TileObjectData.newTile.CoordinateHeights = new[] { 16 };
+			TileObjectData.newTile.DrawYOffset = 2;
+			TileObjectData.newTile.AnchorBottom = new AnchorData(Terraria.Enums.AnchorType.SolidTile, 1, 0);
+			TileObjectData.newTile.LavaDeath = false;
+			TileObjectData.newTile.HookPostPlaceMyPlayer = ModContent.GetInstance<CrystalTE>().Generic_HookPostPlaceMyPlayer;
+			TileObjectData.addTile(Type);
+			AddMapEntry(new Color(200, 200, 230), CreateMapEntryName());
+			HitSound = SoundID.Shatter;
+			DustType = DustID.Glass;
+		}
+
+		private static CrystalTE TE(int i, int j) =>
+			TileEntity.ByPosition.TryGetValue(new Point16(i, j), out TileEntity te) ? te as CrystalTE : null;
+
+		public override IEnumerable<Item> GetItemDrops(int i, int j)
+		{
+			// The crystal itself is dropped in KillTile, where the tile entity is still readable.
+			yield break;
+		}
+
+		public override void KillTile(int i, int j, ref bool fail, ref bool effectOnly, ref bool noItem)
+		{
+			if (fail || effectOnly)
+				return;
+			CrystalTE te = TE(i, j);
+			if (Main.netMode != NetmodeID.MultiplayerClient && !noItem) {
+				Item drop = te?.MakeDrop() ?? new Item(ModContent.ItemType<CrystalSeed>());
+				Item.NewItem(new EntitySource_TileBreak(i, j), new Rectangle(i * 16, j * 16, 16, 16), drop);
+			}
+			ModContent.GetInstance<CrystalTE>().Kill(i, j);
+		}
+
+		public override void MouseOver(int i, int j)
+		{
+			Player player = Main.LocalPlayer;
+			CrystalTE te = TE(i, j);
+			player.cursorItemIconEnabled = true;
+			player.cursorItemIconID = ModContent.ItemType<CrystalSeed>();
+			if (te == null)
+				return;
+			string aspects = te.Data.IsEmpty ? "?" : te.Data.AspectText;
+			player.cursorItemIconText = te.Tier >= CrystalData.MaxTier
+				? $"{aspects} T{te.Tier} Q{te.Data.Quality}"
+				: $"{aspects} T{te.Tier} {te.Progress * 100 / CrystalTE.ProgressPerTier}%";
+		}
+
+		public override void ModifyLight(int i, int j, ref float r, ref float g, ref float b)
+		{
+			CrystalTE te = TE(i, j);
+			if (te == null || te.Data.IsEmpty)
+				return;
+			Vector3 c = te.Data.Color.ToVector3() * 0.15f * te.Tier;
+			r = c.X;
+			g = c.Y;
+			b = c.Z;
+		}
+
+		public override bool PreDraw(int i, int j, Microsoft.Xna.Framework.Graphics.SpriteBatch spriteBatch)
+		{
+			// Tint the white placeholder sheet with the crystal's colour.
+			CrystalTE te = TE(i, j);
+			Tile t = Main.tile[i, j];
+			Color light = Lighting.GetColor(i, j);
+			Color tint = te == null || te.Data.IsEmpty ? light : light.MultiplyRGB(te.Data.Color);
+			Vector2 zero = Main.drawToScreen ? Vector2.Zero : new Vector2(Main.offScreenRange);
+			Vector2 pos = new Vector2(i * 16, j * 16 + 2) - Main.screenPosition + zero;
+			spriteBatch.Draw(Terraria.GameContent.TextureAssets.Tile[Type].Value, pos, new Rectangle(t.TileFrameX, t.TileFrameY, 16, 16), tint);
+			return false;
+		}
+	}
+
+	/// <summary>晶种: places a crystal cluster on a solid block.</summary>
+	public sealed class CrystalSeed : ModItem
+	{
+		public override void SetDefaults()
+		{
+			Item.DefaultToPlaceableTile(ModContent.TileType<CrystalClusterTile>());
+			Item.width = 20;
+			Item.height = 20;
+			Item.maxStack = Item.CommonMaxStack;
+			Item.value = Item.sellPrice(silver: 1);
+		}
+
+		public override void AddRecipes()
+		{
+			CreateRecipe(3)
+				.AddIngredient(ItemID.Glass, 5)
+				.AddRecipeGroup(RecipeGroupID.IronBar)
+				.AddTile(TileID.Furnaces)
+				.AddCondition(ResearchConditions.Unlocked(ResearchIds.CrystalSeed))
+				.Register();
+		}
+	}
+}

@@ -15,6 +15,60 @@ Common: {
 	ConfigHostOnly: Only the host can change Arcane Resonance world settings.
 }
 
+Conditions: {
+	NeedsResearch: Requires research: {0}
+	DebugTools: Requires the DebugTools server setting
+}
+
+Research: {
+	Names: {
+		B_Herb_Emberbloom: Emberbloom
+		B_Crystal_Seed: Crystal Seeds
+		C_Diagram_Mirror: Mirror Diagram
+	}
+
+	Table: {
+		Title: Research Table - Note: The Mirror
+		MirrorNote.Body: An eye opened too wide fears the mirror. Fire held in order, set between mirrors at night, could blind it.
+		Cost: Cost:
+		Research: Research
+		Unlocks: Unlocks: Emberbloom seeds, crystal seeds, rite core, mirror pedestals, the Mirror Veil rite
+		Done: Learned. Check your crafting menu.
+		NotEnough: Not enough aspect points. Scan more with the Observation Prism.
+		Learned: Research complete: The Mirror. New recipes are open.
+	}
+}
+
+Ritual: {
+	MirrorVeil.CounterLine: Mirror light - your charge can't see!
+	Sigil.AlreadyUsed: You have already released a sigil in this boss fight.
+
+	Rite: {
+		ResidualWarning: The time or place is wrong (needs night, on the surface): this will only make a residual sigil.
+		Unstable: The diagram is not symmetric ({0} unmatched pedestals): imbalance may break the rite.
+		NeedPedestals: Mirror pedestals: {0} left, {1} right; need at least {2} on each side, mirrored across the core.
+
+		Block: {
+			NotResearched: You have not researched this rite.
+			NoCore: Place a crystal in the core first (right-click while holding it).
+			NeedPedestals: Not enough mirror pedestals.
+			BossNearby: A boss or an invasion is too close.
+			Running: The rite is already running.
+			NoOfferings: Offerings needed in your inventory: 20 Glass, 3 Emberbloom.
+			Invalid: The rite could not start here.
+			None: ""
+		}
+
+		Result: {
+			Success: The rite is complete. A Mirror Veil sigil appears.
+			Residual: The rite is complete, but the conditions were wrong: a residual sigil appears.
+			Failed: The rite collapsed. Half the offerings came back; the core is safe.
+			Cancelled: The rite was cancelled.
+			Imbalance: ""
+		}
+	}
+}
+
 Items: {
 	FxSampleWand: {
 		DisplayName: FX Sample Wand
@@ -24,10 +78,120 @@ Items: {
 			Tests the effect library and the effect quality setting
 			'''
 	}
+
+	ObservationPrism: {
+		DisplayName: Observation Prism
+		Tooltip:
+			'''
+			Use while pointing at something within 15 tiles to read its aspects
+			The first scan of a kind gives aspect points
+			Try a placed torch
+			'''
+		ScanGain: "Scanned: {0}"
+		ScanKnown: You already know this one.
+		ScanNothing: Nothing to read there.
+	}
+
+	ResearchTableItem: {
+		DisplayName: Research Table
+		Tooltip: Right-click to study notes with your aspect points
+	}
+
+	EmberbloomSeeds: {
+		DisplayName: Emberbloom Seeds
+		Tooltip: Plant on grass, dirt or in a clay pot
+	}
+
+	EmberbloomHerb: {
+		DisplayName: Emberbloom
+		Tooltip: A warm flower that keeps a little fire in it
+	}
+
+	CrystalSeed: {
+		DisplayName: Crystal Seed
+		Tooltip:
+			'''
+			Place on a solid block. Grows with the local aura
+			Next to lava it takes Fire; with aura 400 or more it also takes Order
+			'''
+	}
+
+	ArcaneCrystal: {
+		DisplayName: Arcane Crystal
+		Tooltip: ""
+		AspectLine: "Aspects: {0}"
+		GradeLine: "Tier {0}, quality {1}"
+	}
+
+	RiteCoreItem: {
+		DisplayName: Rite Core
+		Tooltip:
+			'''
+			The center of a rite
+			Right-click with a crystal to set it; right-click again to start; Shift + right-click to take it back
+			'''
+	}
+
+	MirrorPedestalItem: {
+		DisplayName: Mirror Pedestal
+		Tooltip: Place in mirrored pairs on both sides of a rite core
+	}
+
+	MirrorVeilSigil: {
+		DisplayName: Mirror Veil
+		Tooltip:
+			'''
+			Raises a turning mirror veil in front of you for 12 seconds
+			It swallows enemy shots and burns enemies that touch it
+			Some great foes may fear it
+			One per boss fight
+			'''
+		CoreLine: "Core: {0}"
+		ResidualLine: Residual sigil: no counter effect
+	}
+
+	ArcaneDebugger: {
+		DisplayName: Arcane Debugger
+		Tooltip:
+			'''
+			[Debug] Right-click to change mode, left-click to use
+			Needs the DebugTools server setting
+			'''
+		Disabled: The debugger needs the DebugTools server setting.
+		Mode: "Mode: {0}"
+		Done: "Done: {0}"
+
+		Modes: {
+			AspectPoints: +20 of every aspect point
+			UnlockAll: Unlock all M1 research
+			Crystal: Give a Fire·Order crystal
+			Aura600: Set this cell's aura to 600
+			Night: Toggle day / night
+			Rain: Toggle rain
+			Sigil: Give a Mirror Veil sigil
+			Kit: Give the slice kit
+		}
+	}
+}
+
+Tiles: {
+	ResearchTableTile.MapEntry: Research Table
+	EmberbloomTile.MapEntry: Emberbloom
+	CrystalClusterTile.MapEntry: Crystal
+	RiteCoreTile.MapEntry: Rite Core
+	MirrorPedestalTile.MapEntry: Mirror Pedestal
+}
+
+Buffs: {
+	MirrorGlareDebuff: {
+		DisplayName: Mirror Glare
+		Description: Dazzled by mirror light: charges are slower
+	}
 }
 
 Projectiles: {
 	FxSampleCircleProj.DisplayName: Sample Magic Circle
+	MirrorVeilProj.DisplayName: Mirror Veil
 }
 
 Configs: {
@@ -84,6 +248,12 @@ Configs: {
 			World: World
 			Balance: Balance
 			Limits: Limits
+			Debug: Debug
+		}
+
+		DebugTools: {
+			Label: Debug tools
+			Tooltip: Enables the Arcane Debugger (recipe and actions). Leave off for normal play.
 		}
 
 		AllowWorldChanges: {

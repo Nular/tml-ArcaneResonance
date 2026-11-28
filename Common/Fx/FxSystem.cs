@@ -1,3 +1,4 @@
+using System;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.ModLoader;
@@ -63,8 +64,21 @@ namespace ArcaneResonance.Common.Fx
 			Main.spriteBatch.End();
 		}
 
+		/// <summary>
+		/// World-anchored effects with no projectile (e.g. a running rite) draw here, behind NPCs.
+		/// Called on clients only, with Main.spriteBatch ended: use FxPrim directly, or FxDraw.BeginWorld for sprites.
+		/// Subscribe in a ModSystem.Load (if !Main.dedServ), unsubscribe in Unload.
+		/// </summary>
+		public static event Action DrawWorldBehindNPCs;
+
 		private static void DrawBehindNPCs(On_Main.orig_DoDraw_DrawNPCsOverTiles orig, Main self)
 		{
+			try {
+				DrawWorldBehindNPCs?.Invoke();
+			}
+			catch (Exception e) {
+				ModContent.GetInstance<ArcaneResonance>().Logger.Warn($"FX draw failed: {e.Message}");
+			}
 			if (FxParticles.Count > 0) {
 				FxDraw.BeginWorld(Main.spriteBatch);
 				FxParticles.Draw(Main.spriteBatch, FxLayer.BehindNPCs);

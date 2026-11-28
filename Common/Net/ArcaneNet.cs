@@ -16,35 +16,51 @@ namespace ArcaneResonance.Common.Net
 	}
 
 	/// <summary>
-	/// ModPacket dispatch. Every packet starts with one <see cref="ArcaneMessageType"/> byte.
-	/// Handlers are registered once, in <see cref="MessageTable.RegisterAll"/>.
+	/// ModPacket dispatch. Every packet starts with one id byte. Each module owns an id range and its own
+	/// byte enum, and registers its handlers from its own ModSystem.OnModLoad (plan-review 1.4), so no
+	/// shared table is edited:
+	///   0-31 core (<see cref="ArcaneMessageType"/>), 32-79 A research, 80-127 B alchemy, 128-191 C ritual, 192-254 later.
 	/// Server rule (chosen-design 10.2): a server handler treats every field as untrusted, clamps it,
 	/// and checks that <c>from</c> may do the action; the server then applies and broadcasts the result.
 	/// </summary>
 	public static class ArcaneNet
 	{
-		/// <param name="reader">Positioned after the type byte.</param>
+		/// <param name="reader">Positioned after the id byte.</param>
 		/// <param name="from">Sender's whoAmI on the server; 256 (the server) on a client.</param>
 		public delegate void Handler(BinaryReader reader, int from);
 
+		public const byte CoreFirst = 0, CoreLast = 31;
+		public const byte ResearchFirst = 32, ResearchLast = 79;
+		public const byte AlchemyFirst = 80, AlchemyLast = 127;
+		public const byte RitualFirst = 128, RitualLast = 191;
+
 		private static readonly Handler[] handlers = new Handler[256];
 		private static readonly NetReceiver[] receivers = new NetReceiver[256];
+		private static readonly string[] names = new string[256];
 
-		public static void Register(ArcaneMessageType type, NetReceiver receiver, Handler handler)
+		/// <summary>Registers a handler for a message id. Any byte-backed enum works: Register(RitualMsg.Start, ...).</summary>
+		public static void Register<T>(T id, NetReceiver receiver, Handler handler) where T : struct, Enum
 		{
-			if (handlers[(byte)type] != null)
-				throw new InvalidOperationException($"Message {type} registered twice.");
-			handlers[(byte)type] = handler ?? throw new ArgumentNullException(nameof(handler));
-			receivers[(byte)type] = receiver;
+			byte b = Convert.ToByte(id);
+			if (b == byte.MaxValue)
+				throw new ArgumentException("Message id 255 is reserved.");
+			if (handlers[b] != null)
+				throw new InvalidOperationException($"Message id {b} ({id}) already registered as {names[b]}.");
+			handlers[b] = handler ?? throw new ArgumentNullException(nameof(handler));
+			receivers[b] = receiver;
+			names[b] = $"{typeof(T).Name}.{id}";
 		}
 
-		/// <summary>New packet with the type byte already written. Write the payload, then Send().</summary>
-		public static ModPacket Start(ArcaneMessageType type)
+		/// <summary>New packet with the id byte already written. Write the payload, then Send().</summary>
+		public static ModPacket Start<T>(T id) where T : struct, Enum
 		{
 			ModPacket p = ModContent.GetInstance<ArcaneResonance>().GetPacket();
-			p.Write((byte)type);
+			p.Write(Convert.ToByte(id));
 			return p;
 		}
+
+		/// <summary>True in single player and on the server: the side that owns world state.</summary>
+		public static bool IsAuthority => Main.netMode != NetmodeID.MultiplayerClient;
 
 		internal static void Handle(BinaryReader reader, int from)
 		{
@@ -52,19 +68,19 @@ namespace ArcaneResonance.Common.Net
 			Handler handler = handlers[type];
 			var log = ModContent.GetInstance<ArcaneResonance>().Logger;
 			if (handler == null) {
-				log.Warn($"Unknown message type {type} from {from}, ignored.");
+				log.Warn($"Unknown message id {type} from {from}, ignored.");
 				return;
 			}
 			NetReceiver side = Main.netMode == NetmodeID.Server ? NetReceiver.Server : NetReceiver.Client;
 			if ((receivers[type] & side) == 0) {
-				log.Warn($"Message {(ArcaneMessageType)type} not allowed on {side} (from {from}), ignored.");
+				log.Warn($"Message {names[type]} not allowed on {side} (from {from}), ignored.");
 				return;
 			}
 			try {
 				handler(reader, from);
 			}
 			catch (EndOfStreamException) {
-				log.Warn($"Message {(ArcaneMessageType)type} from {from} was too short, ignored.");
+				log.Warn($"Message {names[type]} from {from} was too short, ignored.");
 			}
 		}
 
@@ -72,6 +88,7 @@ namespace ArcaneResonance.Common.Net
 		{
 			Array.Clear(handlers);
 			Array.Clear(receivers);
+			Array.Clear(names);
 		}
 	}
 }

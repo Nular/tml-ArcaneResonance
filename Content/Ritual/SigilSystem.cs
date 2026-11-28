@@ -1,0 +1,206 @@
+using System;
+using System.IO;
+using ArcaneResonance.Common.Aspects;
+using ArcaneResonance.Common.Fx;
+using ArcaneResonance.Common.Net;
+using Microsoft.Xna.Framework;
+using Terraria;
+using Terraria.ID;
+using Terraria.Localization;
+using Terraria.ModLoader;
+
+namespace ArcaneResonance.Content.Ritual
+{
+	/// <summary>
+	/// Server-side sigil rules (chosen-design 4.7 / 4.8, plan-review 6.10):
+	///   a boss fight = any boss NPC alive; it ends when none is;
+	///   each player releases at most 1 sigil per fight (clients see the server's mask and refuse earlier);
+	///   counters per fight for the whole team &lt;= 1 + players / 2, at most 3;
+	///   one counter at a time per boss; after a counter ends the boss adapts: same counter no longer applies,
+	///   others last half as long;
+	///   duration x0.8 in expert, x0.65 in master, x1.3 when 3 aspects match.
+	/// Clients only send SigilCast; the server decides and broadcasts.
+	/// </summary>
+	public sealed class SigilSystem : ModSystem
+	{
+		public const float CounterRange = 150 * 16f;
+
+		// Server truth, mirrored on clients by SigilFightState.
+		private static bool fightActive;
+		private static readonly bool[] usedThisFight = new bool[256]; // 4 x 64-bit masks on the wire
+		private static int teamCounters;
+
+		public static LocalizedText CounterLine { get; private set; }
+		public static LocalizedText AlreadyUsed { get; private set; }
+
+		public static bool LocalUsedThisFight => fightActive && usedThisFight[Main.myPlayer];
+
+		public static int TeamCounterCap
+		{
+			get {
+				int players = 0;
+				foreach (Player p in Main.ActivePlayers)
+					players++;
+				return Math.Min(3, 1 + Math.Max(1, players) / 2);
+			}
+		}
+
+		public override void OnModLoad()
+		{
+			ArcaneNet.Register(RitualMsg.SigilCast, NetReceiver.Server, (r, from) => ServerCast(from, SigilData.Read(r)));
+			ArcaneNet.Register(RitualMsg.SigilCounter, NetReceiver.Client, HandleCounter);
+			ArcaneNet.Register(RitualMsg.SigilFightState, NetReceiver.Client, HandleFightState);
+		}
+
+		public override void SetStaticDefaults()
+		{
+			CounterLine = Mod.GetLocalization("Ritual.MirrorVeil.CounterLine");
+			AlreadyUsed = Mod.GetLocalization("Ritual.Sigil.AlreadyUsed");
+			Signatures.Load(ModContent.BuffType<MirrorGlareDebuff>());
+		}
+
+		public override void Unload() => Signatures.Unload();
+
+		public override void ClearWorld()
+		{
+			fightActive = false;
+			Array.Clear(usedThisFight);
+			teamCounters = 0;
+		}
+
+		public override void PostUpdateWorld()
+		{
+			// Server / single player.
+			bool any = false;
+			foreach (NPC n in Main.ActiveNPCs) {
+				if (n.boss) {
+					any = true;
+					break;
+				}
+			}
+			if (any == fightActive)
+				return;
+			fightActive = any;
+			Array.Clear(usedThisFight);
+			teamCounters = 0;
+			BroadcastState();
+		}
+
+		/// <summary>Client entry: called by the sigil item on the owner's client after the base effect is spawned.</summary>
+		public static void RequestCast(SigilData sigil)
+		{
+			if (Main.netMode == NetmodeID.SinglePlayer) {
+				ServerCast(Main.myPlayer, sigil);
+				return;
+			}
+			ModPacket p = ArcaneNet.Start(RitualMsg.SigilCast);
+			sigil.Write(p);
+			p.Send();
+		}
+
+		private static void ServerCast(int from, SigilData sigil)
+		{
+			if (from < 0 || from >= Main.maxPlayers || !Main.player[from].active)
+				return;
+			if (!fightActive)
+				return; // outside boss fights a sigil is just its base effect
+			if (usedThisFight[from])
+				return;
+			usedThisFight[from] = true;
+			BroadcastState();
+			if (teamCounters >= TeamCounterCap)
+				return;
+
+			Player player = Main.player[from];
+			foreach (NPC npc in Main.ActiveNPCs) {
+				if (!npc.boss || npc.Distance(player.Center) > CounterRange)
+					continue;
+				Signature sig = Signatures.Get(npc.type);
+				int matches = Signatures.Match(sig, sigil);
+				if (matches < 2)
+					continue;
+				if (TryApply(npc, sig, matches)) {
+					teamCounters++;
+					BroadcastState();
+					break; // one counter per sigil
+				}
+			}
+		}
+
+		private static bool TryApply(NPC npc, Signature sig, int matches)
+		{
+			if (!npc.TryGetGlobalNPC(out CounterGlobalNPC g))
+				return false;
+			if (npc.HasBuff(sig.CounterBuff) || g.Adapted.Contains(sig.CounterBuff))
+				return false; // no stacking; adapted
+			float ticks = sig.BaseTicks;
+			if (Main.masterMode)
+				ticks *= 0.65f;
+			else if (Main.expertMode)
+				ticks *= 0.8f;
+			if (matches >= 3)
+				ticks *= 1.3f;
+			if (g.AnyAdapted)
+				ticks *= 0.5f;
+			int duration = Math.Max(60, (int)ticks);
+			npc.AddBuff(sig.CounterBuff, duration); // the server's AddBuff syncs the NPC's buffs
+
+			if (Main.netMode == NetmodeID.Server) {
+				ModPacket p = ArcaneNet.Start(RitualMsg.SigilCounter);
+				p.Write((byte)npc.whoAmI);
+				p.Write((ushort)duration);
+				p.Send();
+			}
+			else
+				CounterFx(npc);
+			return true;
+		}
+
+		private static void HandleCounter(BinaryReader r, int from)
+		{
+			int who = r.ReadByte();
+			r.ReadUInt16();
+			if (who < Main.maxNPCs && Main.npc[who].active)
+				CounterFx(Main.npc[who]);
+		}
+
+		/// <summary>Client: the boss's line above its head and a gold burst.</summary>
+		private static void CounterFx(NPC npc)
+		{
+			if (Main.dedServ)
+				return;
+			Color gold = AspectRegistry.Get(AspectRegistry.Order).Color;
+			CombatText.NewText(npc.Hitbox, gold, CounterLine.Value, dramatic: true);
+			FxParticles.Burst(npc.Center, 60, 6f, gold, 0.4f, 40, layer: FxLayer.BehindProjectiles);
+			Terraria.Audio.SoundEngine.PlaySound(SoundID.Item29, npc.Center);
+		}
+
+		private static void BroadcastState()
+		{
+			if (Main.netMode != NetmodeID.Server)
+				return;
+			ModPacket p = ArcaneNet.Start(RitualMsg.SigilFightState);
+			p.Write(fightActive);
+			for (int word = 0; word < 4; word++) {
+				ulong mask = 0;
+				for (int b = 0; b < 64; b++)
+					if (usedThisFight[word * 64 + b])
+						mask |= 1UL << b;
+				p.Write(mask);
+			}
+			p.Write((byte)teamCounters);
+			p.Send();
+		}
+
+		private static void HandleFightState(BinaryReader r, int from)
+		{
+			fightActive = r.ReadBoolean();
+			for (int word = 0; word < 4; word++) {
+				ulong mask = r.ReadUInt64();
+				for (int b = 0; b < 64; b++)
+					usedThisFight[word * 64 + b] = (mask & (1UL << b)) != 0;
+			}
+			teamCounters = r.ReadByte();
+		}
+	}
+}

@@ -4,14 +4,9 @@ using Terraria.ModLoader;
 
 namespace ArcaneResonance
 {
-	// Integration-only file (docs/dev/conventions.md). Groups add content through their own ModSystem / ModType classes.
+	// Integration-only file (docs/dev/conventions.md). Modules register their messages in their own ModSystem.OnModLoad.
 	public partial class ArcaneResonance : Mod
 	{
-		public override void Load()
-		{
-			MessageTable.RegisterAll();
-		}
-
 		public override void Unload()
 		{
 			ArcaneNet.Unload();

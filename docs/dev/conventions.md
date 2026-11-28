@@ -11,9 +11,12 @@
 | `Common/Aura/` | 集成（C 组可提需求） | 灵气网格 `AuraGrid`、`AuraSystem`（存档、同步） |
 | `Common/Players/` | 集成 | `ArcanePlayer`（跨线共用的个人数据：魔素点、研究完成表、扫描表） |
 | `Common/Configs/` | 集成 | 两个 ModConfig |
-| `Common/Net/` | 集成 | 消息枚举、分发器、分发表 |
+| `Common/Net/` | 集成 | 核心消息枚举、分发器（各组自注册，见 6.2） |
+| `Common/Save/` | 集成 | 存档小工具 `ArcaneSave` |
+| `Common/Data/` | 集成 | 跨组数据结构：`CrystalData`（带数据的晶体） |
+| `Common/Research/` | 集成 | 解锁 ID 表 `ResearchIds`、配方条件 `ResearchConditions` |
 | `Common/Fx/` | 集成 | 特效库 |
-| `Content/Debug/` | 集成 | 调试物品（特效样本法杖） |
+| `Content/Debug/` | 集成 | 调试物品（特效样本法杖、奥术调试器） |
 | `Content/Research/` | **A 组** | 棱镜、图录、研究桌、字形书、A 组自己的 ModPlayer / ModSystem / UI |
 | `Content/Alchemy/` | **B 组** | 草药、晶体、坩埚、B 组自己的 ModPlayer / ModSystem / TE / UI |
 | `Content/Ritual/` | **C 组** | 粉笔、秘仪框架、节点、HUD、小仪式、C 组自己的 ModSystem / TE |
@@ -31,7 +34,8 @@
 | `ArcaneResonance.cs` | Mod 主类，`Load` / `HandlePacket` |
 | `build.txt`、`ArcaneResonance.csproj`、`.gitignore` | 打包与编译 |
 | `Localization/**/*.hjson` | 两种语言的唯一来源，tML 加载时会自动改写，多人同改必冲突 |
-| `Common/Net/ArcaneMessageType.cs`、`Common/Net/MessageTable.cs` | 消息编号与分发表 |
+| `Common/Net/*` | 核心消息编号（0-31）与分发器；各组的消息不用改它 |
+| `Common/Research/ResearchIds.cs`、`Common/Data/*`、`Common/Save/*` | 跨组接口 |
 | `Common/Aspects/AspectRegistry.cs` | 基础魔素和内置复合魔素 |
 | `Common/Configs/*` | 配置项与默认值 |
 | `Common/Fx/*` | 特效库 API；各组要新功能写需求，不直接改 |
@@ -46,12 +50,22 @@
 | ModSystem / ModPlayer | 以 `System` / `Player` 结尾，前面带组的词 | `ResearchPlayer`、`CrystalSystem`、`RitualSystem` |
 | 魔素代码名 | 英文单词，PascalCase，永不改名（存档按名字存） | `Fire`、`Magma` |
 | 研究 id、扫描 key 等字符串 | `组.类别.名字` | `A.Glyph.Bolt` |
-| 本地化键 | `Mods.ArcaneResonance.<组>.<类>.<名>`，自定义键不要放到 `Items`、`Tiles` 这些 tML 自动段里 | `Mods.ArcaneResonance.Research.Codex.PageTitle` |
+| 本地化键 | 系统文本放 `Mods.ArcaneResonance.<组>.<类>.<名>`；某个物品自己的附加文本用 `this.GetLocalization("X")`，落在 `Items.<物品>.X` | `Research.Table.Title`、`Items.ArcaneCrystal.AspectLine` |
 
 ## 4. 存档
 
-- 每个 `SaveData` / `SaveWorldData` / TE 的 `TagCompound` 都写 `tag["ver"] = SaveVersion`。
-- 读到旧版本走迁移函数；读到更新的版本只读能读的，并打日志。
+- 一律用 `Common/Save/ArcaneSave`：每个模块写一个子标签，键名带模块前缀（`core.` / `a.` / `b.` / `c.`），子标签里自带 `ver`。物品和 TE 只有一个模块，键名用 `data`。
+
+```csharp
+public override void SaveWorldData(TagCompound tag) =>
+	ArcaneSave.Write(tag, "c.rites", 1, t => t["wards"] = wards);
+public override void LoadWorldData(TagCompound tag) =>
+	ArcaneSave.Read(tag, "c.rites", 1, t => wards = t.GetList<TagCompound>("wards").ToList(),
+		migrate: (t, from) => { /* 把 from 版本改写到 1，返回 false 表示丢弃 */ return true; });
+```
+
+- 读到旧版本走迁移函数；读到更新的版本只读能读的，并打日志（`ArcaneSave.Read` 已经做了）。
+- 旧世界：`AuraSystem` 在第一个世界 tick（`PreUpdateWorld`）发现没有存档数据就按方块补生成灵气格。各组的世界数据同理：没读到就在第一 tick 补。
 - 魔素按**名字**存（`AspectList.Save()` 已经这样做），不按 id 存。id 只在一次加载内有效。
 - 各组自己的数据放各组自己的 `ModPlayer` / `ModSystem`，不要往 `ArcanePlayer` 里加字段。
 
@@ -98,35 +112,49 @@ Aspects: { Radiance.DisplayName: 辉 }
 AspectSystem.SetItemAspects(ItemID.Fireblossom, (AspectRegistry.Fire, 2), (AspectRegistry.Life, 1));
 ```
 
-### 6.2 新的网络消息
+### 6.2 新的网络消息（各组自注册，不碰共享文件）
 
-1. 在自己组的代码里写处理函数（服务器端要校验）：
+每组在自己的目录里放一个 `byte` 枚举，值落在自己的号段；在自己的 `ModSystem.OnModLoad` 里注册。号段：0-31 底座（`ArcaneMessageType`），32-79 A，80-127 B，128-191 C，192-254 以后。两组撞号时加载就会抛异常并报出两个名字。发布过的编号永不改。现成样板：`Content/Ritual/RitualMsg.cs` + `RitualNet.cs`。
 
 ```csharp
-// Content/Ritual/Systems/RitualSystem.cs
-internal static void HandleStartRequest(BinaryReader r, int from)
+// Content/Alchemy/AlchemyMsg.cs
+public enum AlchemyMsg : byte { CrucibleBrew = 80 }
+
+// Content/Alchemy/CrucibleSystem.cs
+public sealed class CrucibleSystem : ModSystem
 {
-	int x = r.ReadInt16(), y = r.ReadInt16();
-	if (!WorldGen.InWorld(x, y) || !Main.player[from].active)
-		return; // 不可信输入直接丢
-	// ……服务器执行，然后广播结果
+	public override void OnModLoad() =>
+		ArcaneNet.Register(AlchemyMsg.CrucibleBrew, NetReceiver.Server, HandleBrew);
+
+	private static void HandleBrew(BinaryReader r, int from)
+	{
+		int x = r.ReadInt16(), y = r.ReadInt16();
+		if (!WorldGen.InWorld(x, y) || !Main.player[from].active)
+			return; // 不可信输入直接丢
+		// ……服务器执行，然后广播结果
+	}
+
+	// 发送端（单机直接调用服务器函数，两条路走同一段代码）
+	public static void RequestBrew(int x, int y)
+	{
+		ModPacket p = ArcaneNet.Start(AlchemyMsg.CrucibleBrew);
+		p.Write((short)x);
+		p.Write((short)y);
+		p.Send();
+	}
 }
-
-// 发送端
-ModPacket p = ArcaneNet.Start(ArcaneMessageType.RitualStartRequest);
-p.Write((short)x);
-p.Write((short)y);
-p.Send();
 ```
 
-2. 在报告的"需要集成改"里写：
+### 6.4 研究解锁、晶体数据
 
-```
-ArcaneMessageType：C 段（128-191）加 RitualStartRequest = 128
-MessageTable：ArcaneNet.Register(ArcaneMessageType.RitualStartRequest, NetReceiver.Server, RitualSystem.HandleStartRequest);
+```csharp
+bool ok = player.Arcane().IsUnlocked(ResearchIds.HerbEmberbloom);          // B、C 只读
+player.Arcane().Unlock(ResearchIds.GlyphBolt);                               // A 写；会自动同步给服务器
+CreateRecipe().AddCondition(ResearchConditions.Unlocked(ResearchIds.CrystalSeed));
+CrystalData c = ((ArcaneCrystal)item.ModItem).Data;  // 魔素 1-2 个、品质 0-100、阶 1-3；数据全等才堆叠
 ```
 
-编号段：0-31 底座，32-79 A，80-127 B，128-191 C，192-254 以后。发布过的编号永不改。
+新 ID 加进 `ResearchIds` 并放进 `ResearchIds.M1`（调试器的"解锁全部"靠它）。
 
 ### 6.3 新的本地化键
 
@@ -151,6 +179,7 @@ Research: { Codex: { PageTitle: 图录 } }        // zh-Hans
 - 发光 / 受光（设计第 6.3 节）：发光用 `FxColor.Glow(color, k)`（A=0，叠加），并 `Lighting.AddLight`；受光用 `FxColor.Lit(color, pos)`。魔素的 `AspectDef.Glows` 已经标好。
 - 亮度：每个效果的发光强度乘 `FxSafety.Intensity(owner, center, radius)`，它管 85% 顶格、敌人身上 60%、队友亮度。
 - 地面法阵、领域：弹幕 `hide = true` + `DrawBehind` 放进 `behindNPCs`。粒子默认 `FxLayer.BehindNPCs`。
+- 没有弹幕的世界特效（比如进行中的秘仪）：订阅 `FxSystem.DrawWorldBehindNPCs`（客户端，`Load` 里 `if (!Main.dedServ)`），样板 `Content/Ritual/RiteFx.cs`。
 - 着色器：tML 1.4.4.9 **不会编译 `.fx`**。它能读 `.xnb` 和 `.fxc`（`Terraria.ModLoader.Assets.FxcReader`，扩展名 `.fxc`，内容是 fx_2_0 效果字节码）。要用就本机预编译：
   `"C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\fxc.exe" /nologo /T fx_2_0 /Fo Assets\Fx\X.fxc Assets\Fx\X.fx`
   源 `.fx` 和 `.fxc` 一起提交，`build.txt` 的 `buildIgnore` 加 `*.fx`（由集成改）。加载：`Mod.Assets.Request<Effect>("Assets/Fx/X", AssetRequestMode.ImmediateLoad)`，只在客户端。

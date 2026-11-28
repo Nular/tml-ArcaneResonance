@@ -102,5 +102,10 @@ namespace ArcaneResonance.Common.Configs
 		[Increment(5)]
 		[DefaultValue(60)]
 		public int MaxProjectilesPerPlayer { get; set; } = 60;
+
+		/// <summary>Arcane Debugger recipe and actions (give points, unlock research, set aura, time, weather). Off by default.</summary>
+		[Header("Debug")]
+		[DefaultValue(false)]
+		public bool DebugTools { get; set; } = false;
 	}
 }
