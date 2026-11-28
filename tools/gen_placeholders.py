@@ -13,6 +13,10 @@ OUTLINE = (30, 24, 40, 255)
 
 def save(img, rel):
     p = ROOT / rel
+    if p.exists():
+        # Never overwrite: real art (M1-3) replaces these placeholders in place.
+        print(rel, "exists, skipped")
+        return
     p.parent.mkdir(parents=True, exist_ok=True)
     img.save(p)
     print(rel, img.size)
