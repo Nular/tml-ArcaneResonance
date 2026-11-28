@@ -1,0 +1,186 @@
+Aspects: {
+	Fire.DisplayName: Fire
+	Water.DisplayName: Water
+	Earth.DisplayName: Earth
+	Air.DisplayName: Air
+	Life.DisplayName: Life
+	Void.DisplayName: Void
+	Order.DisplayName: Order
+	Chaos.DisplayName: Chaos
+	Magma.DisplayName: Magma
+	Growth.DisplayName: Growth
+}
+
+Common: {
+	ConfigHostOnly: Only the host can change Arcane Resonance world settings.
+}
+
+Items: {
+	FxSampleWand: {
+		DisplayName: FX Sample Wand
+		Tooltip:
+			'''
+			[Debug] Draws a sample magic circle at your feet for 5 seconds
+			Tests the effect library and the effect quality setting
+			'''
+	}
+}
+
+Projectiles: {
+	FxSampleCircleProj.DisplayName: Sample Magic Circle
+}
+
+Configs: {
+	ArcaneClientConfig: {
+		DisplayName: Arcane Resonance - Visuals
+		Headers.Effects: Effects
+
+		EffectQuality: {
+			Label: Effect quality
+			Tooltip: Particle cap, circle detail, distortion and trail length. Default High.
+		}
+
+		AutoDowngrade: {
+			Label: Auto downgrade
+			Tooltip: Drop one quality level after 3 seconds below 50 FPS.
+		}
+
+		ScreenShake: {
+			Label: Screen shake (%)
+			Tooltip: Only sigils and ultimates shake the screen, at most 0.3 seconds.
+		}
+
+		FlashIntensity: {
+			Label: Flash intensity (%)
+			Tooltip: Full-screen flashes are always short (0.15 s) and dim (30%).
+		}
+
+		TeammateEffectBrightness: {
+			Label: Teammate effect brightness (%)
+			Tooltip: Brightness of other players' Arcane Resonance effects.
+		}
+
+		EnemyProjectileOutline: {
+			Label: Enemy projectile outline
+			Tooltip: Adds a thin outline to enemy projectiles so glow never hides them.
+		}
+
+		Distortion: {
+			Label: Distortion effects
+			Tooltip: Screen ripples and heat haze for sigils and rituals. Always off on Low.
+		}
+	}
+
+	FxTier: {
+		Low.Label: Low
+		Medium.Label: Medium
+		High.Label: High
+		Ultra.Label: Ultra
+	}
+
+	ArcaneServerConfig: {
+		DisplayName: Arcane Resonance - World and Balance
+		Headers: {
+			World: World
+			Balance: Balance
+			Limits: Limits
+		}
+
+		AllowWorldChanges: {
+			Label: Allow world changes
+			Tooltip: Master switch for every block, weather and biome change made by this mod.
+		}
+
+		DiscordLand: {
+			Label: Discord land
+			Tooltip:
+				'''
+				Off: dissonance is only a number.
+				Mild: converts natural blocks only in cells with dissonance 800+, no spreading.
+				Standard: spreads between cells at half the speed of vanilla evil biomes.
+				'''
+		}
+
+		DiscordTide: {
+			Label: Discord tide event
+			Tooltip: Invasion triggered by high world dissonance, at most once per 5 days.
+		}
+
+		OreRegrowth: {
+			Label: Ore regrowth
+			Tooltip: Tuning towers slowly regrow ore in natural stone.
+		}
+
+		WeatherRituals: {
+			Label: Weather rituals
+			Tooltip: Allow rituals that change rain, wind, time of day and moon phase.
+		}
+
+		PurifyHallow: {
+			Label: Purify the Hallow
+			Tooltip: Purification altars also convert hallowed blocks.
+		}
+
+		ArcaneGroveRadius: {
+			Label: Arcane grove radius
+			Tooltip: Largest radius in tiles of one arcane grove altar.
+		}
+
+		BackfillOldWorlds: {
+			Label: Backfill old worlds
+			Tooltip: Generate nodes and the aura grid in worlds made before this mod was enabled.
+		}
+
+		HostOnlyRituals: {
+			Label: Host-only large rituals
+			Tooltip: Only the host can start large rituals, weather rituals and biome changes.
+		}
+
+		Backlash: {
+			Label: Backlash
+			Tooltip: Forcing a large spell in a drained cell hurts the caster (never fatal).
+		}
+
+		AuraAffectsSpells: {
+			Label: Aura affects spells
+			Tooltip: How much local aura changes the power of this mod's spells.
+		}
+
+		AuraAffectsAllMagic: {
+			Label: Aura affects all magic weapons
+			Tooltip: Also apply aura to vanilla and other mods' magic weapons.
+		}
+
+		RandomSignatures: {
+			Label: Random boss signatures
+			Tooltip: Each world shuffles part of every boss's aspect signature (one aspect stays fixed).
+		}
+
+		ShareResearchWithTeam: {
+			Label: Share research with team
+			Tooltip: Players on the same team share research progress.
+		}
+
+		MaxProjectilesPerCast: {
+			Label: Max projectiles per cast
+			Tooltip: Upper limit for split and chain glyphs.
+		}
+
+		MaxProjectilesPerPlayer: {
+			Label: Max projectiles per player
+			Tooltip: This mod's projectiles alive at once for one player.
+		}
+	}
+
+	DiscordLandMode: {
+		Off.Label: Off
+		Mild.Label: Mild
+		Standard.Label: Standard
+	}
+
+	AuraSpellMode: {
+		Off.Label: Off
+		Weak.Label: Weak
+		Standard.Label: Standard
+	}
+}

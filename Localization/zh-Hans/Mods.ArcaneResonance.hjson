@@ -1,0 +1,186 @@
+Aspects: {
+	Fire.DisplayName: 火
+	Water.DisplayName: 水
+	Earth.DisplayName: 土
+	Air.DisplayName: 风
+	Life.DisplayName: 生
+	Void.DisplayName: 虚
+	Order.DisplayName: 律
+	Chaos.DisplayName: 混
+	Magma.DisplayName: 熔
+	Growth.DisplayName: 育
+}
+
+Common: {
+	ConfigHostOnly: 只有房主可以修改奥术共鸣的世界设置。
+}
+
+Items: {
+	FxSampleWand: {
+		DisplayName: 特效样本法杖
+		Tooltip:
+			'''
+			【调试】在脚下画一个样本法阵，持续 5 秒
+			用来测试特效库和特效档位
+			'''
+	}
+}
+
+Projectiles: {
+	FxSampleCircleProj.DisplayName: 样本法阵
+}
+
+Configs: {
+	ArcaneClientConfig: {
+		DisplayName: 奥术共鸣 - 画面
+		Headers.Effects: 特效
+
+		EffectQuality: {
+			Label: 特效档位
+			Tooltip: 粒子上限、法阵精细度、扭曲和拖尾长度。默认“高”。
+		}
+
+		AutoDowngrade: {
+			Label: 自动降档
+			Tooltip: 连续 3 秒低于 50 帧时降一档。
+		}
+
+		ScreenShake: {
+			Label: 屏幕震动（%）
+			Tooltip: 只有秘印和大招会震屏，每次不超过 0.3 秒。
+		}
+
+		FlashIntensity: {
+			Label: 闪光强度（%）
+			Tooltip: 全屏闪光始终很短（0.15 秒）且不超过 30% 亮度。
+		}
+
+		TeammateEffectBrightness: {
+			Label: 队友特效亮度（%）
+			Tooltip: 其他玩家的奥术共鸣特效亮度。
+		}
+
+		EnemyProjectileOutline: {
+			Label: 敌弹描边
+			Tooltip: 给敌方弹幕加一圈细描边，保证光效不挡住它们。
+		}
+
+		Distortion: {
+			Label: 扭曲效果
+			Tooltip: 秘印和仪式的屏幕波纹、热浪。“低”档始终关闭。
+		}
+	}
+
+	FxTier: {
+		Low.Label: 低
+		Medium.Label: 中
+		High.Label: 高
+		Ultra.Label: 极致
+	}
+
+	ArcaneServerConfig: {
+		DisplayName: 奥术共鸣 - 世界与平衡
+		Headers: {
+			World: 世界
+			Balance: 平衡
+			Limits: 上限
+		}
+
+		AllowWorldChanges: {
+			Label: 允许改造世界
+			Tooltip: 本 mod 所有方块、天象、群系改动的总开关。
+		}
+
+		DiscordLand: {
+			Label: 不谐地
+			Tooltip:
+				'''
+				关：不谐只是数值。
+				温和：只在不谐 ≥ 800 的格内转化天然方块，不扩散。
+				标准：可跨格扩散，速度为原版蔓延的一半。
+				'''
+		}
+
+		DiscordTide: {
+			Label: 不谐潮事件
+			Tooltip: 世界不谐过高时触发的入侵，每 5 个游戏日最多一次。
+		}
+
+		OreRegrowth: {
+			Label: 矿石再生
+			Tooltip: 调律塔让天然石块里缓慢长出矿石。
+		}
+
+		WeatherRituals: {
+			Label: 天象仪式
+			Tooltip: 允许改变下雨、风、昼夜和月相的仪式。
+		}
+
+		PurifyHallow: {
+			Label: 净化神圣
+			Tooltip: 净化祭坛也会转化神圣方块。
+		}
+
+		ArcaneGroveRadius: {
+			Label: 奥术林地半径
+			Tooltip: 一座奥术林地祭坛的最大半径（格）。
+		}
+
+		BackfillOldWorlds: {
+			Label: 旧存档补生成
+			Tooltip: 在启用本 mod 之前创建的世界里补生成节点和灵气网格。
+		}
+
+		HostOnlyRituals: {
+			Label: 大仪式仅限房主
+			Tooltip: 只有房主能开始大仪式、天象仪式和群系转化。
+		}
+
+		Backlash: {
+			Label: 反噬
+			Tooltip: 在灵枯的格里硬施大法术会伤到施法者（不致死）。
+		}
+
+		AuraAffectsSpells: {
+			Label: 灵气影响法术
+			Tooltip: 当地灵气对本 mod 法术威力的影响程度。
+		}
+
+		AuraAffectsAllMagic: {
+			Label: 灵气调制全部魔法武器
+			Tooltip: 原版和其他 mod 的魔法武器也受灵气影响。
+		}
+
+		RandomSignatures: {
+			Label: Boss 签名随机
+			Tooltip: 每个世界打乱每个 Boss 魔素签名的一部分（保留 1 个固定魔素）。
+		}
+
+		ShareResearchWithTeam: {
+			Label: 队伍共享研究
+			Tooltip: 同队玩家共享研究进度。
+		}
+
+		MaxProjectilesPerCast: {
+			Label: 每次施法弹幕上限
+			Tooltip: 分裂、连锁类字形的上限。
+		}
+
+		MaxProjectilesPerPlayer: {
+			Label: 每玩家弹幕上限
+			Tooltip: 一名玩家同时存在的本 mod 弹幕数量。
+		}
+	}
+
+	DiscordLandMode: {
+		Off.Label: 关
+		Mild.Label: 温和
+		Standard.Label: 标准
+	}
+
+	AuraSpellMode: {
+		Off.Label: 关
+		Weak.Label: 弱
+		Standard.Label: 标准
+	}
+}
