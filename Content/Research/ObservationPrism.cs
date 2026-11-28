@@ -1,84 +1,139 @@
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Fx;
-using ArcaneResonance.Common.Players;
 using Microsoft.Xna.Framework;
 using Terraria;
+using Terraria.Audio;
 using Terraria.ID;
-using Terraria.Localization;
 using Terraria.ModLoader;
 
 namespace ArcaneResonance.Content.Research
 {
 	/// <summary>
-	/// 观测棱镜: point at a scannable tile (slice: a placed torch) within 15 tiles and use it.
-	/// The first scan of a kind adds its aspect points. Personal data, local client only.
+	/// 观测棱镜 (chosen-design 3.1): hold the use button on a tile, liquid, dropped item, NPC or the open sky within
+	/// 15 tiles for 1 second. First scan of a pool gives the full aspect points, then 50%, 25%, then nothing.
+	/// Boss bodies and summon items also reveal one aspect of the boss signature into the codex.
+	/// Personal data, local client only; nothing is synced.
 	/// </summary>
 	public sealed class ObservationPrism : ModItem
 	{
-		private const float Range = 15 * 16f;
+		public const int ReadTicks = 60;
 
-		public static LocalizedText ScanGain { get; private set; }
-		public static LocalizedText ScanKnown { get; private set; }
-		public static LocalizedText ScanNothing { get; private set; }
-
-		public override void SetStaticDefaults()
-		{
-			ScanGain = this.GetLocalization("ScanGain");
-			ScanKnown = this.GetLocalization("ScanKnown");
-			ScanNothing = this.GetLocalization("ScanNothing");
-		}
+		private int progress, idle;
+		private long anchor = -1;
 
 		public override void SetDefaults()
 		{
 			Item.width = 32;
 			Item.height = 32;
 			Item.useStyle = ItemUseStyleID.HoldUp;
-			Item.useTime = 40;
-			Item.useAnimation = 40;
+			Item.useTime = 12;
+			Item.useAnimation = 12;
+			Item.autoReuse = true;
+			Item.channel = true;
+			Item.noMelee = true;
+			Item.useTurn = true;
 			Item.rare = ItemRarityID.Blue;
-			Item.UseSound = SoundID.Item4;
 			Item.value = Item.sellPrice(silver: 20);
 		}
 
-		public override bool? UseItem(Player player)
+		public override bool? UseItem(Player player) => true;
+
+		public override void HoldItem(Player player)
 		{
-			if (player.whoAmI != Main.myPlayer || !player.ItemAnimationJustStarted)
-				return null;
+			if (player.whoAmI != Main.myPlayer || Main.dedServ)
+				return;
+			bool using_ = player.itemAnimation > 0 && (player.channel || player.controlUseItem) && !player.mouseInterface;
+			if (!using_) {
+				if (++idle > 3)
+					Reset();
+				return;
+			}
+			idle = 0;
+			if (!ScanTargets.Find(player, Main.MouseWorld, out ScanTarget t)) {
+				if (progress > 0 || anchor != -2)
+					Main.NewText(ResearchText.Get("Scan.Nothing").Value, Color.Gray);
+				progress = 0;
+				anchor = -2; // say "nothing" once per press
+				return;
+			}
+			if (t.Anchor != anchor) {
+				anchor = t.Anchor;
+				progress = 0;
+			}
+			if (progress < 0)
+				return; // this target is done; release or move to another one
+			progress++;
+			ReadFx(player.Center, t.Where, progress / (float)ReadTicks);
+			if (progress < ReadTicks)
+				return;
+			progress = -1;
+			Complete(player, t);
+		}
 
-			Vector2 target = Main.MouseWorld;
-			if (Vector2.Distance(player.Center, target) > Range) {
-				Main.NewText(ScanNothing.Value, Color.Gray);
-				return true;
-			}
-			int i = (int)(target.X / 16f), j = (int)(target.Y / 16f);
-			if (!WorldGen.InWorld(i, j) || !Main.tile[i, j].HasTile || !ResearchData.TileTargets.TryGetValue(Main.tile[i, j].TileType, out ScanTarget scan)) {
-				Main.NewText(ScanNothing.Value, Color.Gray);
-				return true;
-			}
+		private void Reset()
+		{
+			progress = 0;
+			anchor = -1;
+		}
 
-			Vector2 tileCenter = new(i * 16 + 8, j * 16 + 8);
-			ArcanePlayer ap = player.Arcane();
-			if (!ap.Scanned.Add(scan.Key)) {
-				Main.NewText(ScanKnown.Value, Color.Gray);
-				ScanFx(player.Center, tileCenter, 0.4f);
-				return true;
+		private static void Complete(Player player, in ScanTarget t)
+		{
+			ResearchPlayer rp = player.Research();
+			string name = ScanTargets.DisplayName(t.Key);
+			(int aspect, int amount)[] given = rp.RecordScan(t, out int before);
+			Color gold = AspectRegistry.Get(AspectRegistry.Order).Color;
+			if (given.Length == 0)
+				Main.NewText(ResearchText.Format("Scan.Exhausted", name), Color.Gray);
+			else {
+				string text = ScanTargets.PointsText(given);
+				Main.NewText(ResearchText.Format(before == 0 ? "Scan.Gain" : "Scan.Diminished", name, text), before == 0 ? gold : Color.LightGray);
+				CombatText.NewText(new Rectangle((int)t.Where.X - 8, (int)t.Where.Y - 8, 16, 16), gold, text);
 			}
-			string text = "";
-			foreach ((int aspect, int amount) in scan.Points) {
-				ap.AspectPoints.Add(aspect, amount);
-				text += $" {AspectRegistry.Get(aspect).DisplayName.Value}+{amount}";
+			if (t.ClueBoss >= 0 && t.ClueAspect >= 0 && rp.AddClue(t.ClueBoss, t.ClueAspect))
+				Main.NewText(ResearchText.Format("Scan.Clue", Lang.GetNPCNameValue(t.ClueBoss), AspectRegistry.Get(t.ClueAspect).DisplayName.Value), gold);
+			SoundEngine.PlaySound(given.Length > 0 ? SoundID.Item4 : SoundID.MenuTick, t.Where);
+			DoneFx(player.Center, t.Where, given.Length > 0 ? (before == 0 ? 1f : 0.6f) : 0.3f);
+		}
+
+		/// <summary>While reading: a ring of motes closes around the target; a thin line of light from the prism. Client only.</summary>
+		private static void ReadFx(Vector2 from, Vector2 to, float k)
+		{
+			Color c = AspectRegistry.Get(AspectRegistry.Order).Color;
+			float angle = k * MathHelper.TwoPi - MathHelper.PiOver2;
+			for (int s = 0; s < 2; s++) {
+				FxParticles.Spawn(new FxParticle {
+					Position = to + angle.ToRotationVector2() * 18f,
+					Velocity = Vector2.Zero,
+					Scale = 0.14f,
+					ScaleEnd = 0.04f,
+					Color = c,
+					Glow = true,
+					MaxLife = 18,
+					Sprite = FxSprite.Glow,
+					Layer = FxLayer.BehindProjectiles,
+				});
+				angle += MathHelper.Pi; // two arms
 			}
-			Main.NewText(ScanGain.Format(text.Trim()), AspectRegistry.Get(AspectRegistry.Order).Color);
-			CombatText.NewText(new Rectangle(i * 16, j * 16, 16, 16), AspectRegistry.Get(AspectRegistry.Order).Color, text.Trim());
-			ScanFx(player.Center, tileCenter, 1f);
-			return true;
+			if (Main.GameUpdateCount % 4 == 0) {
+				FxParticles.Spawn(new FxParticle {
+					Position = Vector2.Lerp(from, to, Main.rand.NextFloat()),
+					Velocity = (to - from).SafeNormalize(Vector2.Zero) * 2f,
+					Drag = 0.92f,
+					Scale = 0.1f,
+					ScaleEnd = 0f,
+					Color = c,
+					Glow = true,
+					MaxLife = 14,
+					Sprite = FxSprite.Glow,
+					Layer = FxLayer.BehindProjectiles,
+				});
+			}
+			Lighting.AddLight(to, c.ToVector3() * 0.3f * k);
 		}
 
 		/// <summary>A line of motes from the prism to the target and a small burst there. Client only.</summary>
-		private static void ScanFx(Vector2 from, Vector2 to, float strength)
+		private static void DoneFx(Vector2 from, Vector2 to, float strength)
 		{
-			if (Main.dedServ)
-				return;
 			Color c = AspectRegistry.Get(AspectRegistry.Order).Color;
 			int n = FxQuality.Particles((int)(16 * strength));
 			for (int k = 0; k < n; k++) {
