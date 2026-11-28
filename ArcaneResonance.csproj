@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TMLTargets>$(USERPROFILE)\Documents\My Games\Terraria\tModLoader\ModSources\tModLoader.targets</TMLTargets>
+		<AssemblyName>ArcaneResonance</AssemblyName>
+		<RootNamespace>ArcaneResonance</RootNamespace>
+		<LangVersion>latest</LangVersion>
+		<Nullable>disable</Nullable>
+	</PropertyGroup>
+	<ItemGroup>
+		<!-- Docs, tools and spikes are not part of the mod build -->
+		<Compile Remove="docs\**" />
+		<None Remove="docs\**" />
+		<AdditionalFiles Remove="docs\**" />
+		<Compile Remove="tools\**" />
+		<None Remove="tools\**" />
+		<Compile Remove="obj\**" />
+		<Compile Remove="bin\**" />
+	</ItemGroup>
+	<Import Project="$(TMLTargets)" Condition="Exists('$(TMLTargets)')" />
+	<Import Project="..\tModLoader.targets" Condition="!Exists('$(TMLTargets)') And Exists('..\tModLoader.targets')" />
+</Project>

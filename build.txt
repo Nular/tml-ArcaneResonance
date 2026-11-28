@@ -1,0 +1,8 @@
+displayName = Arcane Resonance
+author = ArcaneResonance Team
+version = 0.0.1
+side = Both
+hideCode = false
+hideResources = false
+includeSource = true
+buildIgnore = docs\*, tools\*, .git\*, *.md, *.csproj, *.user, *.sln, obj\*, bin\*, .vs\*, .gitignore, *.py, *.pyc, *.ps1
