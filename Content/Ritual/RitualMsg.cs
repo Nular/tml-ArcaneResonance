@@ -11,7 +11,7 @@ namespace ArcaneResonance.Content.Ritual
 		StartRequest = 130,
 		/// <summary>Server -> client: reason u8. The server refunded the offerings.</summary>
 		StartRejected = 131,
-		/// <summary>Server -> clients: x i16, y i16, result u8 (RiteResult).</summary>
+		/// <summary>Server -> clients: x i16, y i16, result u8 (RiteResult), recipe u8 (RiteKind).</summary>
 		RiteResult = 132,
 		/// <summary>Client -> server: form u8, crystal (4 B), residual bool.</summary>
 		SigilCast = 133,
@@ -19,5 +19,7 @@ namespace ArcaneResonance.Content.Ritual
 		SigilCounter = 134,
 		/// <summary>Server -> clients: fight active bool, used mask (4 x u64), team counters u8.</summary>
 		SigilFightState = 135,
+		/// <summary>Client -> server: pedestal top x i16, y i16. The client already paid the mana.</summary>
+		TendPedestal = 136,
 	}
 }

@@ -72,6 +72,7 @@ namespace ArcaneResonance.Common.Aura
 
 					int idx = grid.Index(cx, cy);
 					grid.Aura[idx] = (ushort)Math.Clamp(aura, 0, AuraGrid.MaxValue);
+					grid.Base[idx] = grid.Aura[idx];
 					grid.Dissonance[idx] = 0;
 					grid.Tendency[idx] = (byte)best;
 				}
