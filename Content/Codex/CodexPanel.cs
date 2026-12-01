@@ -23,7 +23,7 @@ namespace ArcaneResonance.Content.Codex
 	{
 		private enum Kind { Title, Crumb, Heading, Para, Lore, Warn, Link, Icons, Step, Gap }
 
-		private sealed record Block(Kind Kind, string Text = null, Color? Color = null, string Link = null, int[] Items = null);
+		private sealed record Block(Kind Kind, string Text = null, Color? Color = null, string Link = null, int[] Items = null, bool Done = false);
 
 		private static readonly Color Gold = new(255, 225, 130);
 		private static readonly Color Lore = new(185, 175, 215);
@@ -72,7 +72,7 @@ namespace ArcaneResonance.Content.Codex
 			search.Left.Set(-54f, 0f);
 			root.Append(search);
 
-			nextLine = new UIText("", 0.85f) { TextOriginX = 0f, IsWrapped = false };
+			nextLine = new UIText("", 0.85f) { TextOriginX = 0f, DynamicallyScaleDownToWidth = true };
 			nextLine.Left.Set(16f, 0f);
 			nextLine.Top.Set(46f, 0f);
 			nextLine.Width.Set(-32f, 1f);
@@ -337,7 +337,7 @@ namespace ArcaneResonance.Content.Codex
 			List<Block> blocks = BuildBlocks(e, player, cp);
 			int sig = 17;
 			foreach (Block b in blocks)
-				sig = HashCode.Combine(sig, b.Kind, b.Text, b.Link, b.Color);
+				sig = HashCode.Combine(sig, b.Kind, b.Text, b.Link, b.Color, b.Done);
 			if (sig == articleSig)
 				return;
 			articleSig = sig;
@@ -371,7 +371,7 @@ namespace ArcaneResonance.Content.Codex
 				foreach (CodexStep s in e.Steps) {
 					bool done = s.Done != null && s.Done(player);
 					string txt = CodexText.Get($"Entries.{e.Id}.Step.{s.Id}");
-					list.Add(new Block(Kind.Step, txt, done ? new Color(150, 225, 150) : Body, s.Link));
+					list.Add(new Block(Kind.Step, txt, done ? new Color(150, 225, 150) : Body, s.Link, Done: done));
 				}
 			}
 			if (e.Dynamic != null) {
@@ -430,8 +430,7 @@ namespace ArcaneResonance.Content.Codex
 				case Kind.Lore:
 					return Wrapped(b.Text, 0.88f, b.Color ?? Lore, 6f);
 				case Kind.Step: {
-					bool done = b.Color is Color col && col.G > 200 && col.R < 200;
-					UIText t = Wrapped((done ? "[c/96e196:(x)] " : "( ) ") + b.Text, 0.92f, b.Color ?? Body, 4f);
+					UIText t = Wrapped((b.Done ? "[c/96e196:(x)] " : "( ) ") + b.Text, 0.92f, b.Color ?? Body, 4f);
 					if (b.Link != null) {
 						string link = b.Link;
 						t.OnLeftClick += (_, _) => Go(link, true);

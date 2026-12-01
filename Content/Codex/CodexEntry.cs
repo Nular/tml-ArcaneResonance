@@ -56,6 +56,12 @@ namespace ArcaneResonance.Content.Codex
 			return this;
 		}
 
+		public CodexEntry Item(Func<int> type)
+		{
+			ItemTypes.Add(type);
+			return this;
+		}
+
 		public CodexEntry Item(int vanillaType)
 		{
 			ItemTypes.Add(() => vanillaType);
@@ -65,6 +71,12 @@ namespace ArcaneResonance.Content.Codex
 		public CodexEntry Tile<T>() where T : ModTile
 		{
 			TileTypes.Add(ModContent.TileType<T>);
+			return this;
+		}
+
+		public CodexEntry Tile(Func<int> type)
+		{
+			TileTypes.Add(type);
 			return this;
 		}
 
@@ -174,11 +186,14 @@ namespace ArcaneResonance.Content.Codex
 		{
 			foreach (CodexEntry e in Entries) {
 				foreach (Func<int> f in e.ItemTypes)
-					byItem.TryAdd(f(), e);
+					if (f() > 0)
+						byItem.TryAdd(f(), e);
 				foreach (Func<int> f in e.TileTypes)
-					byTile.TryAdd(f(), e);
+					if (f() > 0)
+						byTile.TryAdd(f(), e);
 				foreach (Func<int> f in e.NpcTypes)
-					byNpc.TryAdd(f(), e);
+					if (f() > 0)
+						byNpc.TryAdd(f(), e);
 				foreach (string r in e.Related)
 					if (!byId.ContainsKey(r))
 						throw new InvalidOperationException($"Codex entry {e.Id}: unknown related entry {r}.");

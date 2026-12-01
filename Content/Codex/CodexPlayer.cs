@@ -111,7 +111,9 @@ namespace ArcaneResonance.Content.Codex
 				if (!ok)
 					continue;
 				open.Add(e.Id);
-				if (!e.AlwaysOpen)
+				if (e.AlwaysOpen)
+					read.Add(e.Id); // pages open from the start carry no "new" mark
+				else
 					fresh.Add(e);
 			}
 			if (primed && fresh.Count > 0 && !Main.gameMenu) {

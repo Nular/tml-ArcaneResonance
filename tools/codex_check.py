@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Codex manual check (F2). Run from the repo root:  python tools/codex_check.py
+
+Reads Content/Codex/CodexData*.cs (entry table) and the two Codex hjson files, then checks that
+- every entry has Title, and Lore / What / How (warning when missing);
+- every locked entry (.Locked(...)) has a Hint; every route step (.Step("sN", ...)) has its text;
+- every category has a Name;
+- zh-Hans and en-US have exactly the same keys;
+- no hjson key belongs to an entry that is not in the table (a typo or a removed page).
+Needs the 'hjson' package (pip install hjson). Exit code 1 when an error is found.
+"""
+import glob
+import re
+import sys
+
+import hjson
+
+ROOT = "."
+errors, warnings = [], []
+
+
+def load(path):
+    with open(path, encoding="utf-8") as f:
+        return hjson.loads("{" + f.read() + "}")  # the files have no root braces
+
+
+def flat(d, prefix=""):
+    out = {}
+    for k, v in d.items():
+        key = f"{prefix}.{k}" if prefix else k
+        if isinstance(v, dict):
+            out.update(flat(v, key))
+        else:
+            out[key] = v
+    return out
+
+
+def parse_entries():
+    entries = {}
+    cats = []
+    for path in sorted(glob.glob(f"{ROOT}/Content/Codex/CodexData*.cs")):
+        text = open(path, encoding="utf-8").read()
+        m = re.search(r"CategoryOrder = \{(.*?)\};", text, re.S)
+        if m:
+            cats = re.findall(r'"(\w+)"', m.group(1))
+        parts = re.split(r'(?=\bE\("[\w.]+",\s*"\w+"\))', text)
+        for part in parts:
+            h = re.match(r'E\("([\w.]+)",\s*"(\w+)"\)', part)
+            if not h:
+                continue
+            body = part.split(";", 1)[0]
+            entries[h.group(1)] = {
+                "cat": h.group(2),
+                "locked": ".Locked(" in body,
+                "steps": re.findall(r'\.Step\("(\w+)"', body),
+                # every other "category.name" literal is a link (See(...) or a step link) and must be a real entry
+                "links": re.findall(r'"([a-z]+\.[a-z0-9_]+)"', body[h.end():]),
+            }
+    return entries, cats
+
+
+def main():
+    entries, cats = parse_entries()
+    if not entries:
+        print("no entries found; run from the repo root")
+        return 1
+    texts = {}
+    for lang, path in (("zh-Hans", "Localization/zh-Hans_Mods.ArcaneResonance.Codex.hjson"),
+                       ("en-US", "Localization/en-US_Mods.ArcaneResonance.Codex.hjson")):
+        texts[lang] = flat(load(f"{ROOT}/{path}"))
+
+    for eid, e in entries.items():
+        if e["cat"] not in cats:
+            errors.append(f"{eid}: unknown category {e['cat']}")
+        for link in e["links"]:
+            if link not in entries:
+                errors.append(f"{eid}: links to unknown entry {link}")
+
+    for lang, t in texts.items():
+        for cat in cats:
+            if f"Categories.{cat}.Name" not in t:
+                errors.append(f"{lang}: missing Categories.{cat}.Name")
+        for eid, e in entries.items():
+            base = f"Entries.{eid}"
+            if f"{base}.Title" not in t:
+                errors.append(f"{lang}: {eid} has no Title")
+            for block in ("Lore", "What", "How"):
+                if f"{base}.{block}" not in t:
+                    warnings.append(f"{lang}: {eid} has no {block}")
+            if e["locked"] and f"{base}.Hint" not in t:
+                errors.append(f"{lang}: {eid} is locked but has no Hint")
+            for s in e["steps"]:
+                if f"{base}.Step.{s}" not in t:
+                    errors.append(f"{lang}: {eid} step {s} has no text")
+        for key in t:
+            m = re.match(r"Entries\.(.+)\.(Title|Lore|What|How|Obtain|Hint|Step\.\w+)$", key)
+            if key.startswith("Entries.") and (not m or m.group(1) not in entries):
+                errors.append(f"{lang}: key {key} belongs to no entry in the table")
+
+    zh, en = set(texts["zh-Hans"]), set(texts["en-US"])
+    for k in sorted(zh - en):
+        errors.append(f"en-US is missing {k}")
+    for k in sorted(en - zh):
+        errors.append(f"zh-Hans is missing {k}")
+
+    print(f"{len(entries)} entries, {len(cats)} categories, {len(zh)} zh keys, {len(en)} en keys")
+    for w in warnings:
+        print("warning:", w)
+    for e in errors:
+        print("ERROR:", e)
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
