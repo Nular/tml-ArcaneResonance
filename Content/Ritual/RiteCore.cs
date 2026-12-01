@@ -487,10 +487,18 @@ namespace ArcaneResonance.Content.Ritual
 			return true;
 		}
 
+		/// <summary>F6: see CrucibleTileBase.MouseOverFar. A crystal on the cursor must reach RightClick, not the ground.</summary>
+		public override void MouseOverFar(int i, int j)
+		{
+			if (!Main.mouseItem.IsAir)
+				Main.LocalPlayer.noThrow = 2;
+		}
+
 		public override void MouseOver(int i, int j)
 		{
 			Player player = Main.LocalPlayer;
-			player.noThrow = 2;
+			if (!Main.mouseItem.IsAir)
+				player.noThrow = 2;
 			player.cursorItemIconEnabled = true;
 			player.cursorItemIconID = ModContent.ItemType<RiteCoreItem>();
 			RiteCoreTE te = Find(i, j);

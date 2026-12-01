@@ -142,7 +142,8 @@ namespace ArcaneResonance.Content.Codex
 			if (hover != null && !hover.IsAir && Main.hoverItemName != null && Main.hoverItemName.Length > 0)
 				return ForItem(hover.type, hover.Name, out entryId, out thingName, out exact);
 
-			if (Main.playerInventory || player.mouseInterface)
+			// lastMouseInterface: mouseInterface is only set later in this tick (UpdateUI), so it is still last tick's value here (F6, review F5 3)
+			if (Main.playerInventory || player.lastMouseInterface)
 				return false;
 
 			Vector2 mouse = Main.MouseWorld;

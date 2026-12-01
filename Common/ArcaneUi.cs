@@ -60,10 +60,28 @@ namespace ArcaneResonance.Common
 			lastMask = mask;
 		}
 
+		// F6 (review F5 must-fix 1): vanilla builds its interface layer objects once and reuses them every frame, so a layer
+		// switched off here stayed off for the whole session. Now every layer this class switches off is remembered, switched
+		// back on at the start of the next frame, and switched off again only while a panel is still open. A layer somebody else
+		// had already switched off is never touched, so it is never switched on by us either.
+		private static readonly List<GameInterfaceLayer> hidden = new();
+
+		private static void RestoreHud()
+		{
+			foreach (GameInterfaceLayer layer in hidden)
+				layer.Active = true;
+			hidden.Clear();
+		}
+
+		public override void Unload() => RestoreHud();
+
+		public override void OnWorldUnload() => RestoreHud();
+
 		public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)
 		{
 			// The list is shared with every mod that comes after this one, so the layer looks at the full list when it runs.
 			layers.Insert(0, new LegacyGameInterfaceLayer(GuardLayerName, () => {
+				RestoreHud();
 				if (AnyOpen)
 					HideHud(layers);
 				return true;
@@ -74,21 +92,21 @@ namespace ArcaneResonance.Common
 		{
 			foreach (GameInterfaceLayer layer in layers) {
 				string name = layer.Name;
-				if (name == null || name == GuardLayerName)
+				if (name == null || name == GuardLayerName || !layer.Active)
 					continue;
-				if (name.StartsWith("Vanilla:", StringComparison.Ordinal)) {
-					if (HiddenVanilla.Contains(name))
-						layer.Active = false;
-				}
-				else if (name.StartsWith("ArcaneResonance:", StringComparison.Ordinal)) {
-					if (name.Contains("Aura HUD", StringComparison.Ordinal))
-						layer.Active = false;
-				}
-				else if (!ContainsAny(name, KeepWords))
+				bool off;
+				if (name.StartsWith("Vanilla:", StringComparison.Ordinal))
+					off = HiddenVanilla.Contains(name);
+				else if (name.StartsWith("ArcaneResonance:", StringComparison.Ordinal))
+					off = name.Contains("Aura HUD", StringComparison.Ordinal);
+				else
+					off = !ContainsAny(name, KeepWords);
+				if (off) {
 					layer.Active = false;
+					hidden.Add(layer);
+				}
 			}
 		}
-
 		private static bool ContainsAny(string name, string[] words)
 		{
 			foreach (string w in words) {

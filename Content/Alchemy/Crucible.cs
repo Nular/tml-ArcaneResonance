@@ -230,10 +230,22 @@ namespace ArcaneResonance.Content.Alchemy
 			return true;
 		}
 
+		/// <summary>
+		/// F6 (review F5 must-fix 2): with an item on the cursor vanilla throws it on the ground before the tile's RightClick
+		/// runs (Player.dropItemCheck, uses last tick's noThrow). MouseOver only runs when smart interact picks this very tile,
+		/// MouseOverFar runs every tick with the mouse tile, so the guard sits in both.
+		/// </summary>
+		public override void MouseOverFar(int i, int j)
+		{
+			if (!Main.mouseItem.IsAir)
+				Main.LocalPlayer.noThrow = 2;
+		}
+
 		public override void MouseOver(int i, int j)
 		{
 			Player player = Main.LocalPlayer;
-			player.noThrow = 2;
+			if (!Main.mouseItem.IsAir)
+				player.noThrow = 2;
 			player.cursorItemIconEnabled = true;
 			player.cursorItemIconID = ItemType;
 			CrucibleTE te = Find(i, j);

@@ -4,7 +4,3 @@ Crucible: {
 	CanTransmute: "手持 {0} 个矿或锭可嬗变"
 	NoBrew: "锅里的东西还配不成药。"
 }
-
-Sigil: {
-	LegacyLimitLine: "每场 Boss 战只能放一枚"
-}

@@ -4,7 +4,3 @@ Crucible: {
 	CanTransmute: "Hold {0} ores or bars to transmute"
 	NoBrew: Nothing in the pot makes a brew yet.
 }
-
-Sigil: {
-	LegacyLimitLine: One per boss fight
-}

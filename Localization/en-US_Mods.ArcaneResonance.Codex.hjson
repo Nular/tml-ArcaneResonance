@@ -682,7 +682,7 @@ Entries: {
 		Title: Eater of Worlds: Vein-Lock Chain
 		Hint: Finish the tier 2 note Ley Lines.
 		Lore: Every segment is its own, unless someone strings them on a chain.
-		What: "Signature: Void-Earth, Seal form (Void fixed, pool Earth, Chaos, Water). Counter Vein Lock, 15 s (Expert 12, Master 9.75): all segments move 20% slower and take 8% more damage; copied to every segment including new heads after a split; afterwards no head takes the same counter again.\nGeneric: a chain head flies to the cursor, links the first enemy, then hops to the nearest within 22 tiles, up to 6 (any number of worm segments). Each linked enemy takes 24 every 0.5 s for 8 s; 15% of your hits on one pass to its two chain neighbours."
+		What: "Signature: Void-Earth, Seal form (Void fixed, pool Earth, Chaos, Water). Counter Vein Lock, 15 s (Expert 12, Master 9.75): all segments move 20% slower and take 8% more damage; copied to every segment including new heads after a split; afterwards no head takes the same counter again.\nGeneric: a chain head flies to the cursor, links the first enemy, then hops to the nearest within 22 tiles, up to 6 (up to 80 worm segments). Each linked enemy takes 24 every 0.5 s for 8 s; 15% of your hits on one pass to its two chain neighbours."
 		How: "Research Second Circles (Seal diagram) and Ley Lines. Diagram: 2+ Chain Stakes per side, 6+ chalk, core with Void. Offerings: 10 rotten chunks, 15 demonite ore, 1 Soul Seal: Shatter (soul jar, 20 corruption kills). New moon night; corruption blocks 80 or more within 25 tiles. 40 s.\nRelease after the worm has split."
 		Obtain: Made by the rite. Lock the new moon with the Twilight Pedestal if you do not want to wait.
 	}
@@ -744,7 +744,7 @@ Entries: {
 		Title: Universal Burst
 		Hint: Finish the tier 2 note Second Circles.
 		Lore: Not aimed at anyone, only a loud noise.
-		What: "No signature and no counter, just a usable burst. Generic: a triangle diagram at the cursor (within 30 tiles), charge 0.75 s, then 3 blasts 0.33 s apart, radius 16 tiles; damage 60, knockback 7; boss damage at most 6%. In a boss fight it still uses your one sigil."
+		What: "No signature and no counter, just a usable burst. Generic: a triangle diagram at the cursor (within 30 tiles), charge 0.75 s, then 3 blasts 0.33 s apart, radius 16 tiles; damage 60, knockback 7; boss damage at most 6%."
 		How: "Research Second Circles. Diagram: 1+ Triangle Pedestals per side, 3+ chalk, no core. Offerings: 3 fallen stars, 5 bombs, 20 torches. Any time, any place. 30 s."
 		Obtain: Made by the rite. Triangle Pedestal: 10 stone + 1 fallen star.
 	}

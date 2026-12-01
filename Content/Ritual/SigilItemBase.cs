@@ -106,10 +106,6 @@ namespace ArcaneResonance.Content.Ritual
 
 		public override void ModifyTooltips(List<TooltipLine> tooltips)
 		{
-			// F1: the "one per boss fight" limit is gone. Four sigil tooltips in the main localization file still end with that line;
-			// drop it here so those files need no edit (once the line is removed from them this does nothing).
-			string legacyLimit = F1Text.Get("Sigil.LegacyLimitLine", "One per boss fight").Value;
-			tooltips.RemoveAll(t => t.Mod == "Terraria" && t.Name.StartsWith("Tooltip", System.StringComparison.Ordinal) && t.Text.Trim() == legacyLimit);
 			if (OverLimit(Main.LocalPlayer))
 				tooltips.Add(new TooltipLine(Mod, "SigilTooMany", Mod.GetLocalization("Ritual.Sigil.TooMany", () => "You can carry at most 3 sigils; this one is dormant.").Value) { OverrideColor = Color.IndianRed });
 			if (Data.Core.IsEmpty)
