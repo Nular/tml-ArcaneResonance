@@ -95,16 +95,166 @@ namespace ArcaneResonance.Content.Glyphs
 					int x = c.X + dx, y = c.Y + dy;
 					if (!WorldGen.InWorld(x, y, 10) || !IsWaterSurface(x, y))
 						continue;
-					Tile t = Main.tile[x, y];
-					t.LiquidAmount = 0;
-					if (WorldGen.PlaceTile(x, y, TileID.MagicalIceBlock, mute: true, forced: true)) {
+					if (ReplaceLiquid(x, y, TileID.MagicalIceBlock))
 						made++;
-						if (Main.netMode == NetmodeID.MultiplayerClient)
-							NetMessage.SendData(MessageID.TileManipulation, -1, -1, null, 1, x, y, TileID.MagicalIceBlock);
-					}
 				}
 			}
 			return made;
+		}
+
+		/// <summary>
+		/// Clears the liquid of a tile and places a block there. M1 review 1.9: the cleared liquid is sent with
+		/// NetMessage.sendWater (the bucket's message) before the tile, so the server and other clients lose the water too.
+		/// </summary>
+		private static bool ReplaceLiquid(int x, int y, int tileType)
+		{
+			Tile t = Main.tile[x, y];
+			byte oldAmount = t.LiquidAmount;
+			t.LiquidAmount = 0;
+			if (!WorldGen.PlaceTile(x, y, tileType, mute: true, forced: true)) {
+				t.LiquidAmount = oldAmount;
+				return false;
+			}
+			if (Main.netMode == NetmodeID.MultiplayerClient) {
+				NetMessage.sendWater(x, y);
+				NetMessage.SendData(MessageID.TileManipulation, -1, -1, null, 1, x, y, tileType);
+			}
+			return true;
+		}
+
+		private static bool IsLiquidSurface(int x, int y, int liquidType)
+		{
+			Tile t = Main.tile[x, y];
+			if (t.HasTile || t.LiquidAmount < 128 || t.LiquidType != liquidType)
+				return false;
+			Tile up = Main.tile[x, y - 1];
+			return up.LiquidAmount == 0 && !(up.HasTile && Main.tileSolid[up.TileType]);
+		}
+
+		// ---------- M2-A2 world uses (caster's client) ----------
+
+		/// <summary>Soak: lava surface near the point turns to obsidian, a bridge over lava (the Freeze bridge's twin).</summary>
+		public static int SoakLava(Player owner, Vector2 world, int radiusTiles, int maxTiles)
+		{
+			if (owner.whoAmI != Main.myPlayer || maxTiles <= 0 || !WorldChangesAllowed)
+				return 0;
+			Point c = world.ToTileCoordinates();
+			int made = 0;
+			for (int dx = -radiusTiles; dx <= radiusTiles && made < maxTiles; dx++) {
+				for (int dy = -radiusTiles; dy <= radiusTiles && made < maxTiles; dy++) {
+					int x = c.X + dx, y = c.Y + dy;
+					if (WorldGen.InWorld(x, y, 10) && IsLiquidSurface(x, y, LiquidID.Lava) && ReplaceLiquid(x, y, TileID.Obsidian))
+						made++;
+				}
+			}
+			return made;
+		}
+
+		/// <summary>Drain: soaks up liquid near the point (like the sponges). Returns tiles emptied.</summary>
+		public static int DrainLiquid(Player owner, Vector2 world, int radiusTiles, int maxTiles)
+		{
+			if (owner.whoAmI != Main.myPlayer || maxTiles <= 0 || !WorldChangesAllowed)
+				return 0;
+			Point c = world.ToTileCoordinates();
+			int done = 0;
+			for (int dx = -radiusTiles; dx <= radiusTiles && done < maxTiles; dx++) {
+				for (int dy = -radiusTiles; dy <= radiusTiles && done < maxTiles; dy++) {
+					int x = c.X + dx, y = c.Y + dy;
+					if (!WorldGen.InWorld(x, y, 10))
+						continue;
+					Tile t = Main.tile[x, y];
+					if (t.LiquidAmount == 0)
+						continue;
+					t.LiquidAmount = 0;
+					WorldGen.SquareTileFrame(x, y, false);
+					if (Main.netMode == NetmodeID.MultiplayerClient)
+						NetMessage.sendWater(x, y);
+					else
+						Liquid.AddWater(x, y);
+					done++;
+				}
+			}
+			return done;
+		}
+
+		/// <summary>Disrupt: flips the nearest lever or switch within the radius, as if the caster clicked it (wires fire).</summary>
+		public static bool FlipSwitch(Player owner, Vector2 world, int radiusTiles)
+		{
+			if (owner.whoAmI != Main.myPlayer || !WorldChangesAllowed)
+				return false;
+			Point c = world.ToTileCoordinates();
+			for (int r = 0; r <= radiusTiles; r++) {
+				for (int dx = -r; dx <= r; dx++) {
+					for (int dy = -r; dy <= r; dy++) {
+						if (System.Math.Max(System.Math.Abs(dx), System.Math.Abs(dy)) != r)
+							continue;
+						int x = c.X + dx, y = c.Y + dy;
+						if (!WorldGen.InWorld(x, y, 10))
+							continue;
+						Tile t = Main.tile[x, y];
+						if (!t.HasTile || (t.TileType != TileID.Lever && t.TileType != TileID.Switches))
+							continue;
+						Wiring.HitSwitch(x, y);
+						if (Main.netMode == NetmodeID.MultiplayerClient)
+							NetMessage.SendData(MessageID.HitSwitch, -1, -1, null, x, y);
+						return true;
+					}
+				}
+			}
+			return false;
+		}
+
+		private static readonly HashSet<int> thorns = new() { TileID.CorruptThorns, TileID.CrimsonThorns, TileID.JungleThorns, TileID.Cobweb };
+
+		/// <summary>Corrode: dissolves thorns and cobwebs.</summary>
+		public static int ClearThorns(Player owner, Vector2 world, int radiusTiles) => CutWhere(owner, world, radiusTiles, thorns.Contains, needsCut: false);
+
+		private static readonly HashSet<int> brittle = new() { TileID.IceBlock, TileID.MagicalIceBlock, TileID.BreakableIce, TileID.CorruptIce, TileID.FleshIce, TileID.HallowedIce };
+
+		/// <summary>Shatter: breaks pots and ice (also undoes Freeze bridges) like the caster's pickaxe would.</summary>
+		public static int Shatter(Player owner, Vector2 world, int radiusTiles, int maxTiles)
+		{
+			if (owner.whoAmI != Main.myPlayer || !WorldChangesAllowed)
+				return 0;
+			int done = CutWhere(owner, world, radiusTiles, type => type == TileID.Pots, needsCut: true);
+			int power = owner.GetBestPickaxe()?.pick ?? 0;
+			if (power <= 0)
+				return done;
+			Point c = world.ToTileCoordinates();
+			for (int dx = -radiusTiles; dx <= radiusTiles && done < maxTiles; dx++) {
+				for (int dy = -radiusTiles; dy <= radiusTiles && done < maxTiles; dy++) {
+					int x = c.X + dx, y = c.Y + dy;
+					if (dx * dx + dy * dy > radiusTiles * radiusTiles || !WorldGen.InWorld(x, y, 10))
+						continue;
+					Tile t = Main.tile[x, y];
+					if (t.HasTile && brittle.Contains(t.TileType) && MineOne(owner, x, y, power))
+						done++;
+				}
+			}
+			return done;
+		}
+
+		private static int CutWhere(Player owner, Vector2 world, int radiusTiles, System.Func<int, bool> match, bool needsCut)
+		{
+			if (owner.whoAmI != Main.myPlayer || !WorldChangesAllowed)
+				return 0;
+			Point c = world.ToTileCoordinates();
+			int cut = 0;
+			for (int dx = -radiusTiles; dx <= radiusTiles; dx++) {
+				for (int dy = -radiusTiles; dy <= radiusTiles; dy++) {
+					int x = c.X + dx, y = c.Y + dy;
+					if (dx * dx + dy * dy > radiusTiles * radiusTiles || !WorldGen.InWorld(x, y, 10))
+						continue;
+					Tile t = Main.tile[x, y];
+					if (!t.HasTile || !match(t.TileType) || (needsCut && !Main.tileCut[t.TileType]) || !WorldGen.CanKillTile(x, y))
+						continue;
+					WorldGen.KillTile(x, y);
+					if (Main.netMode == NetmodeID.MultiplayerClient)
+						NetMessage.SendData(MessageID.TileManipulation, -1, -1, null, 0, x, y);
+					cut++;
+				}
+			}
+			return cut;
 		}
 
 		public static bool IsWaterSurface(int x, int y)

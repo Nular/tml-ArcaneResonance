@@ -1,5 +1,5 @@
 using System;
-using ArcaneResonance.Common.Aspects;
+using ArcaneResonance.Common.Aura;
 using ArcaneResonance.Common.Casting;
 using ArcaneResonance.Common.Configs;
 using ArcaneResonance.Common.Data;
@@ -16,7 +16,9 @@ namespace ArcaneResonance.Content.Glyphs
 	/// <summary>
 	/// The chain interpreter: turns (chain, stage, book core) into mana, damage and projectiles.
 	/// Runs on the caster's client only; projectiles are synced by vanilla (chosen-design 10.2, conventions 5).
-	/// Enforces chosen-design 9: at most 12 projectiles per cast, no recursion, at most 60 live per player.
+	/// Enforces chosen-design 9: at most 12 projectiles per cast (split shards and chain arcs included), no recursion,
+	/// at most 60 live per player. Damage goes through ArcaneZones (plan.md 2.2 #1): body zone from the book, the other
+	/// zones from gear, environment and potions, all capped by the stage cap. Every cast adds dissonance (2.2 #5).
 	/// </summary>
 	public static class SpellCaster
 	{
@@ -24,7 +26,7 @@ namespace ArcaneResonance.Content.Glyphs
 		public static int ManaCost(SpellChain chain, int stage, CrystalData core)
 		{
 			float cut = CoreMatches(chain, core) ? SpellBalance.CoreManaCut : 0f;
-			cut = Math.Min(cut, SpellBalance.MaxManaCut);
+			cut = ArcaneLimits.ClampManaCut(cut);
 			return Math.Max(1, (int)MathF.Round(chain.BaseMana * SpellBalance.StageMana[stage - 1] * (1f - cut)));
 		}
 
@@ -32,8 +34,8 @@ namespace ArcaneResonance.Content.Glyphs
 		{
 			if (core.IsEmpty)
 				return false;
-			Span<GlyphId> g = stackalloc GlyphId[3];
-			int n = chain.Glyphs3(g);
+			Span<GlyphId> g = stackalloc GlyphId[SpellChain.MaxLength];
+			int n = chain.Glyphs(g);
 			for (int i = 0; i < n; i++) {
 				if (core.Has(GlyphTable.Get(g[i]).Aspect))
 					return true;
@@ -41,22 +43,26 @@ namespace ArcaneResonance.Content.Glyphs
 			return false;
 		}
 
-		/// <summary>Body zone (research + core) capped by the zone cap and by the stage cap of chosen-design 7.2.</summary>
+		/// <summary>
+		/// Damage multiplier of the four zones with this book's body zone, capped by the stage cap (chosen-design 7.2 / 7.3).
+		/// While the book is held this equals <see cref="ArcaneZones.Final"/>(true); it also works for the tooltip of a book that is not held.
+		/// </summary>
 		public static float DamageZone(Player player, SpellChain chain, CrystalData core)
 		{
-			ArcanePlayer ap = player.Arcane();
-			int known = 0;
-			for (int i = 0; i < GlyphTable.Count; i++) {
-				if (ap.IsUnlocked(GlyphTable.Get((GlyphId)i).ResearchId))
-					known++;
-			}
-			float body = SpellBalance.BodyZone(known, BookCore.BodyBonus(core));
-			return Math.Min(body, SpellBalance.StageCap());
+			ArcaneZones z = player.Zones();
+			float body = Math.Clamp(GlyphPlayer.BodyBonus(player, core), 0f, ArcaneZones.BodyCap);
+			float total = (1f + body) * (1f + z.Gear) * (1f + z.Env) * (1f + z.Potion);
+			return Math.Min(total, ArcaneZones.StageCap());
 		}
 
 		/// <summary>Total damage of one cast, before it is split between its projectiles.</summary>
-		public static float CastDamage(Player player, Item book, SpellChain chain, int stage, CrystalData core) =>
-			player.GetWeaponDamage(book) * SpellBalance.FormDamage(chain.Form) * SpellBalance.StageDamage[stage - 1] * DamageZone(player, chain, core);
+		public static float CastDamage(Player player, Item book, SpellChain chain, int stage, CrystalData core)
+		{
+			float d = player.GetWeaponDamage(book) * SpellBalance.FormDamage(chain.Form) * SpellBalance.StageDamage[stage - 1] * DamageZone(player, chain, core);
+			if (chain.Has(GlyphId.Delay))
+				d *= SpellBalance.DelayDamage;
+			return d;
+		}
 
 		public static int ColorAspect(SpellChain chain, CrystalData core)
 		{
@@ -74,7 +80,11 @@ namespace ArcaneResonance.Content.Glyphs
 			if (player.whoAmI != Main.myPlayer || !chain.IsValid)
 				return false;
 			if (!chain.IsUnlockedFor(player)) {
-				Main.NewText(GlyphText.Locked.Value, Color.Orange);
+				Main.NewText(chain.Length > SpellBalance.ChainLengthNow() ? GlyphText.TooLong.Value : GlyphText.Locked.Value, Color.Orange);
+				return false;
+			}
+			if (chain.Form == GlyphId.Circle && SpellCasterHooks.CastCircle == null) {
+				Main.NewText(GlyphText.NoCircle.Value, Color.Orange);
 				return false;
 			}
 			stage = Math.Clamp(stage, 1, 3);
@@ -87,7 +97,8 @@ namespace ArcaneResonance.Content.Glyphs
 			// ArcaneServerConfig is server-side, so this client reads the server's synced copy.
 			var cfg = ArcaneServerConfig.Instance;
 			int design = Math.Min(SpellBalance.ProjectileCount(chain.Form, stage), SpellBalance.MaxProjectilesPerCast);
-			int planned = Math.Min(design, Math.Max(1, cfg.MaxProjectilesPerCast));
+			int perCast = Math.Min(SpellBalance.MaxProjectilesPerCast, Math.Max(1, cfg.MaxProjectilesPerCast));
+			int planned = Math.Min(design, perCast);
 			int livePerPlayer = Math.Min(SpellBalance.MaxLiveProjectilesPerPlayer, Math.Max(1, cfg.MaxProjectilesPerPlayer));
 			int room = livePerPlayer - player.Casting().LiveModProjectiles();
 			int count = Math.Min(planned, room);
@@ -95,19 +106,30 @@ namespace ArcaneResonance.Content.Glyphs
 				Main.NewText(GlyphText.TooMany.Value, Color.Orange);
 				return false;
 			}
-			if (!player.CheckMana(book, mana, pay: true))
-				return false;
-			player.manaRegenDelay = (int)player.maxRegenDelay;
+			// Split / chain children: primaries + children stay within the per-cast cap and the live room.
+			int children = SpellBalance.ChildrenPerPrimary(chain, count);
+			int childRoom = Math.Max(0, Math.Min(perCast, room) - count) / count;
+			children = Math.Min(children, childRoom);
 
 			// Damage per projectile uses the design count (before any setting or live cap),
 			// so a lower cap only removes projectiles and never makes the remaining ones hit harder.
 			float total = CastDamage(player, book, chain, stage, core);
 			int damage = Math.Max(1, (int)(total / design));
 			float kb = player.GetWeaponKnockback(book);
-			var code = new SpellCode(chain, stage, ColorAspect(chain, core), lead: false);
+			var code = new SpellCode(chain, stage, ColorAspect(chain, core), lead: false, children: children);
 			IEntitySource src = player.GetSource_ItemUse(book);
 			aim = aim.SafeNormalize(Vector2.UnitX * player.direction);
+			if (chain.Has(GlyphId.Seek) && chain.Form == GlyphId.Touch && NearestEnemy(player.Center, 16f * 10f, out Vector2 foe))
+				aim = (foe - player.Center).SafeNormalize(aim);
 			Vector2 hand = player.MountedCenter + aim * 16f;
+
+			if (chain.Form == GlyphId.Circle) {
+				if (!player.CheckMana(book, mana, pay: false) || !SpellCasterHooks.CastCircle(player, src, code.WithLead(true), Math.Max(1, (int)total), kb, ClampedCursor(player, 32)))
+					return false;
+			}
+			if (!player.CheckMana(book, mana, pay: true))
+				return false;
+			player.manaRegenDelay = (int)player.maxRegenDelay;
 
 			switch (chain.Form) {
 				case GlyphId.Bolt: {
@@ -123,21 +145,21 @@ namespace ArcaneResonance.Content.Glyphs
 					break;
 				case GlyphId.Self: {
 					// One aura per player: a new one replaces the old.
-					int selfType = ModContent.ProjectileType<GlyphSelfProj>();
-					foreach (Projectile p in Main.ActiveProjectiles) {
-						if (p.owner == player.whoAmI && p.type == selfType)
-							p.Kill();
-					}
+					KillOwn<GlyphSelfProj>(player);
 					int pulses = Math.Max(1, GlyphSelfProj.Duration(stage) / GlyphSelfProj.PulseTicks);
 					Spawn<GlyphSelfProj>(src, player.MountedCenter, Vector2.Zero, Math.Max(1, (int)(total / pulses)), kb, player, code.WithLead(true));
 					break;
 				}
+				case GlyphId.Foot: {
+					// Cast at the feet; it stays where it was cast. One per player.
+					KillOwn<GlyphFootProj>(player);
+					Spawn<GlyphFootProj>(src, Ground(player.Bottom - new Vector2(0f, 8f)), Vector2.Zero, Math.Max(1, (int)(total / GlyphFootProj.Pulses)), kb, player, code.WithLead(true));
+					break;
+				}
 				case GlyphId.Strike: {
-					Vector2 target = Main.MouseWorld;
-					Vector2 off = target - player.Center;
-					const float range = 16f * 32f;
-					if (off.Length() > range)
-						target = player.Center + off.SafeNormalize(Vector2.UnitX) * range;
+					Vector2 target = ClampedCursor(player, 32);
+					if (chain.Has(GlyphId.Seek) && NearestEnemy(target, 16f * 8f, out Vector2 foe2))
+						target = foe2;
 					for (int i = 0; i < count; i++) {
 						// Main strike on the cursor, side strikes alternate left / right and fall a little later.
 						int side = i == 0 ? 0 : (i % 2 == 1 ? -1 : 1) * ((i + 1) / 2);
@@ -147,12 +169,48 @@ namespace ArcaneResonance.Content.Glyphs
 					break;
 				}
 			}
+			Dissonance.Pollute(player.Center, DissonanceSource.Spell, SpellBalance.Pollution(mana));
 			SoundEngine.PlaySound((stage == 3 ? SoundID.Item117 : SoundID.Item8) with { Volume = 0.5f + 0.15f * stage, Pitch = 0.15f * (stage - 1) }, player.Center);
 			return true;
 		}
 
+		private static Vector2 ClampedCursor(Player player, int tiles)
+		{
+			Vector2 target = Main.MouseWorld;
+			Vector2 off = target - player.Center;
+			float range = 16f * tiles;
+			return off.Length() > range ? player.Center + off.SafeNormalize(Vector2.UnitX) * range : target;
+		}
+
+		private static bool NearestEnemy(Vector2 from, float range, out Vector2 at)
+		{
+			at = from;
+			float best = range * range;
+			bool found = false;
+			foreach (NPC n in Main.ActiveNPCs) {
+				if (!n.CanBeChasedBy())
+					continue;
+				float d = Vector2.DistanceSquared(n.Center, from);
+				if (d < best) {
+					best = d;
+					at = n.Center;
+					found = true;
+				}
+			}
+			return found;
+		}
+
+		private static void KillOwn<T>(Player player) where T : ModProjectile
+		{
+			int type = ModContent.ProjectileType<T>();
+			foreach (Projectile p in Main.ActiveProjectiles) {
+				if (p.owner == player.whoAmI && p.type == type)
+					p.Kill();
+			}
+		}
+
 		private static void Spawn<T>(IEntitySource src, Vector2 pos, Vector2 vel, int damage, float kb, Player player, SpellCode code, float ai1 = 0f) where T : ModProjectile =>
-			Projectile.NewProjectile(src, pos, vel, ModContent.ProjectileType<T>(), damage, kb, player.whoAmI, code.Pack(), ai1);
+			Projectile.NewProjectile(src, pos, vel, ModContent.ProjectileType<T>(), damage, kb, player.whoAmI, code.PackChain(), ai1, code.PackMeta());
 
 		/// <summary>Snaps a point down to the first solid ground within 24 tiles; returns the point itself in mid-air.</summary>
 		public static Vector2 Ground(Vector2 world)

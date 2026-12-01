@@ -1,11 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using ArcaneResonance.Common.Casting;
 using ArcaneResonance.Common.Data;
 using ArcaneResonance.Common.Players;
-using ArcaneResonance.Common.Research;
 using ArcaneResonance.Common.Save;
 using ArcaneResonance.Content.Alchemy;
 using Microsoft.Xna.Framework;
@@ -19,14 +17,16 @@ using Terraria.ModLoader.IO;
 namespace ArcaneResonance.Content.Glyphs
 {
 	/// <summary>
-	/// 字形书 (chosen-design 9, 11.1 M1): 3 slots, each holding a preset glyph chain; an optional book core crystal.
+	/// 字形书 (chosen-design 9, 11.1): 4 slots (3 usable at the start, 4 after a pre-hardmode boss, <see cref="SpellBalance.SlotsNow"/>),
+	/// each holding a glyph chain; an optional book core crystal.
 	/// Left: hold to charge 1-3 stages, release to cast. Right (in the world): next slot.
-	/// In the inventory: right-click = next chain for the active slot; with a crystal on the cursor = set the core;
+	/// In the inventory: right-click = next preset chain for the active slot; with a crystal on the cursor = set the core;
 	/// Shift + right-click = take the core out. Data lives on the item (save + NetSend).
+	/// M2: slots hold whole chains (save v2), so the A3 drag-and-drop UI can write any valid chain with <see cref="SetChain"/>.
 	/// </summary>
 	public sealed class GlyphBook : ModItem
 	{
-		private byte slot0 = 0, slot1 = 1, slot2 = 4; // presets: Bolt-Ignite, Bolt-Push, Touch-Ignite
+		private SpellChain[] chains = { SpellChain.Presets[0], SpellChain.Presets[1], SpellChain.Presets[4], SpellChain.Presets[18] };
 		private byte active;
 		private static uint lockedMessageTick;
 
@@ -34,9 +34,18 @@ namespace ArcaneResonance.Content.Glyphs
 
 		public int ActiveSlot => active;
 
-		public int PresetOf(int slot) => slot switch { 0 => slot0, 1 => slot1, _ => slot2 };
+		public SpellChain ChainOf(int slot) => chains[Math.Clamp(slot, 0, SpellBalance.Slots - 1)];
 
-		public SpellChain ActiveChain => SpellChain.Preset(PresetOf(active));
+		public SpellChain ActiveChain => ChainOf(active);
+
+		/// <summary>For the A3 assembly UI (local player). False when the chain is invalid or the slot is closed.</summary>
+		public bool SetChain(int slot, SpellChain chain)
+		{
+			if (slot < 0 || slot >= SpellBalance.SlotsNow() || !chain.IsValid)
+				return false;
+			chains[slot] = chain;
+			return true;
+		}
 
 		public override void SetDefaults()
 		{
@@ -69,11 +78,13 @@ namespace ArcaneResonance.Content.Glyphs
 			Item.useTime = Item.useAnimation = SpellBalance.UseTime;
 			if (player.whoAmI != Main.myPlayer)
 				return true;
+			if (active >= SpellBalance.SlotsNow())
+				active = 0;
 			SpellChain chain = ActiveChain;
 			if (!chain.IsUnlockedFor(player)) {
 				if (Main.GameUpdateCount - lockedMessageTick > 60) {
 					lockedMessageTick = Main.GameUpdateCount;
-					Main.NewText(GlyphText.Locked.Value, Color.Orange);
+					Main.NewText(chain.Length > SpellBalance.ChainLengthNow() ? GlyphText.TooLong.Value : GlyphText.Locked.Value, Color.Orange);
 				}
 				return false;
 			}
@@ -83,7 +94,7 @@ namespace ArcaneResonance.Content.Glyphs
 		public override bool? UseItem(Player player)
 		{
 			if (player.altFunctionUse == 2 && player.whoAmI == Main.myPlayer && player.ItemAnimationJustStarted) {
-				active = (byte)((active + 1) % SpellBalance.Slots);
+				active = (byte)((active + 1) % SpellBalance.SlotsNow());
 				SpellChain chain = ActiveChain;
 				var look = new SpellLook(new SpellCode(chain, 1, SpellCaster.ColorAspect(chain, Core), false));
 				CombatText.NewText(player.Hitbox, look.Main, GlyphText.SlotSwitched.Format(active + 1, chain.DisplayText));
@@ -105,7 +116,7 @@ namespace ArcaneResonance.Content.Glyphs
 			SpellChain chain = ActiveChain;
 			var code = new SpellCode(chain, 1, SpellCaster.ColorAspect(chain, Core), false);
 			Vector2 aim = (Main.MouseWorld - player.MountedCenter).SafeNormalize(Vector2.UnitX * player.direction);
-			Projectile.NewProjectile(source, player.MountedCenter, aim, type, 0, 0f, player.whoAmI, code.Pack(), 0f);
+			Projectile.NewProjectile(source, player.MountedCenter, aim, type, 0, 0f, player.whoAmI, code.PackChain(), 0f, code.PackMeta());
 			return false;
 		}
 
@@ -165,36 +176,28 @@ namespace ArcaneResonance.Content.Glyphs
 
 		private void CyclePreset(Player player)
 		{
-			int current = PresetOf(active);
+			if (active >= SpellBalance.SlotsNow())
+				active = 0;
+			int current = Array.IndexOf(SpellChain.Presets, ActiveChain);
 			for (int step = 1; step <= SpellChain.Presets.Length; step++) {
-				int next = (current + step) % SpellChain.Presets.Length;
-				if (!SpellChain.Presets[next].IsUnlockedFor(player) || UsedByOtherSlot(next))
+				int next = ((current < 0 ? -1 : current) + step + SpellChain.Presets.Length) % SpellChain.Presets.Length;
+				SpellChain c = SpellChain.Presets[next];
+				if (!c.IsUnlockedFor(player) || UsedByOtherSlot(c))
 					continue;
-				SetPreset(active, next);
-				Main.NewText(GlyphText.PresetChanged.Format(active + 1, SpellChain.Presets[next].DisplayText), new Color(255, 214, 120));
+				chains[active] = c;
+				Main.NewText(GlyphText.PresetChanged.Format(active + 1, c.DisplayText), new Color(255, 214, 120));
 				Terraria.Audio.SoundEngine.PlaySound(SoundID.MenuTick);
 				return;
 			}
 		}
 
-		private bool UsedByOtherSlot(int preset)
+		private bool UsedByOtherSlot(SpellChain chain)
 		{
 			for (int s = 0; s < SpellBalance.Slots; s++) {
-				if (s != active && PresetOf(s) == preset)
+				if (s != active && chains[s].Equals(chain))
 					return true;
 			}
 			return false;
-		}
-
-		private void SetPreset(int slot, int preset)
-		{
-			byte b = (byte)Math.Clamp(preset, 0, SpellChain.Presets.Length - 1);
-			if (slot == 0)
-				slot0 = b;
-			else if (slot == 1)
-				slot1 = b;
-			else
-				slot2 = b;
 		}
 
 		private static void GiveCrystal(Player player, CrystalData data)
@@ -209,10 +212,15 @@ namespace ArcaneResonance.Content.Glyphs
 		public override void ModifyTooltips(List<TooltipLine> tooltips)
 		{
 			Player player = Main.LocalPlayer;
+			int open = SpellBalance.SlotsNow();
 			for (int s = 0; s < SpellBalance.Slots; s++) {
-				SpellChain chain = SpellChain.Preset(PresetOf(s));
-				bool unlocked = chain.IsUnlockedFor(player);
+				SpellChain chain = chains[s];
 				string mark = s == active ? GlyphText.ActiveMark.Value : "";
+				if (s >= open) {
+					tooltips.Add(new TooltipLine(Mod, "GlyphSlot" + s, GlyphText.SlotClosed.Format(mark, s + 1)) { OverrideColor = Color.Gray });
+					continue;
+				}
+				bool unlocked = chain.IsUnlockedFor(player);
 				string text = (unlocked ? GlyphText.SlotLine : GlyphText.SlotLocked).Format(mark, s + 1, chain.DisplayText);
 				var look = new SpellLook(new SpellCode(chain, 1, SpellCaster.ColorAspect(chain, Core), false));
 				tooltips.Add(new TooltipLine(Mod, "GlyphSlot" + s, text) { OverrideColor = unlocked ? (s == active ? look.Main : Color.LightGray) : Color.Gray });
@@ -220,7 +228,7 @@ namespace ArcaneResonance.Content.Glyphs
 			SpellChain act = ActiveChain;
 			tooltips.Add(new TooltipLine(Mod, "GlyphStats", GlyphText.StatsLine.Format(
 				SpellCaster.ManaCost(act, 1, Core), SpellCaster.ManaCost(act, 2, Core), SpellCaster.ManaCost(act, 3, Core),
-				SpellBalance.ProjectileCount(act.Form, 3))));
+				SpellBalance.MaxProjectiles(act))));
 			if (Core.IsEmpty)
 				tooltips.Add(new TooltipLine(Mod, "GlyphCore", GlyphText.NoCore.Value) { OverrideColor = Color.Gray });
 			else {
@@ -232,12 +240,16 @@ namespace ArcaneResonance.Content.Glyphs
 
 		// ---------- data ----------
 
-		public const int SaveVersion = 1;
+		/// <summary>v1 (M1): "slots" = 3 preset indices. v2 (M2-A2): "chains" = 4 packed chains.</summary>
+		public const int SaveVersion = 2;
 
 		public override void SaveData(TagCompound tag)
 		{
 			ArcaneSave.Write(tag, "data", SaveVersion, t => {
-				t["slots"] = new[] { slot0, slot1, slot2 };
+				var packed = new int[SpellBalance.Slots];
+				for (int s = 0; s < packed.Length; s++)
+					packed[s] = chains[s].Packed;
+				t["chains"] = packed;
 				t["active"] = active;
 				if (!Core.IsEmpty)
 					t["core"] = Core.Save();
@@ -247,30 +259,49 @@ namespace ArcaneResonance.Content.Glyphs
 		public override void LoadData(TagCompound tag)
 		{
 			ArcaneSave.Read(tag, "data", SaveVersion, t => {
-				byte[] slots = t.GetByteArray("slots");
-				for (int s = 0; s < SpellBalance.Slots && s < slots.Length; s++)
-					SetPreset(s, slots[s]);
+				int[] packed = t.GetIntArray("chains");
+				for (int s = 0; s < SpellBalance.Slots && s < packed.Length; s++)
+					SetLoaded(s, packed[s]);
 				active = (byte)Math.Clamp((int)t.GetByte("active"), 0, SpellBalance.Slots - 1);
 				Core = t.ContainsKey("core") ? CrystalData.Load(t.GetCompound("core")) : default;
+			}, migrate: (t, from) => {
+				// v1: preset indices -> chains; the 4th slot keeps its default.
+				byte[] slots = t.GetByteArray("slots");
+				var packed = new int[SpellBalance.Slots];
+				for (int s = 0; s < packed.Length; s++)
+					packed[s] = s < slots.Length ? SpellChain.Preset(slots[s]).Packed : chains[s].Packed;
+				t["chains"] = packed;
+				return true;
 			});
+		}
+
+		private void SetLoaded(int slot, int packed)
+		{
+			var c = SpellChain.FromPacked(packed);
+			chains[slot] = c.IsValid ? c : SpellChain.Presets[0];
 		}
 
 		public override void NetSend(BinaryWriter writer)
 		{
-			writer.Write(slot0);
-			writer.Write(slot1);
-			writer.Write(slot2);
+			for (int s = 0; s < SpellBalance.Slots; s++)
+				writer.Write(chains[s].Packed);
 			writer.Write(active);
 			Core.Write(writer);
 		}
 
 		public override void NetReceive(BinaryReader reader)
 		{
-			SetPreset(0, reader.ReadByte());
-			SetPreset(1, reader.ReadByte());
-			SetPreset(2, reader.ReadByte());
+			for (int s = 0; s < SpellBalance.Slots; s++)
+				SetLoaded(s, reader.ReadInt32());
 			active = (byte)Math.Clamp((int)reader.ReadByte(), 0, SpellBalance.Slots - 1);
 			Core = CrystalData.Read(reader);
+		}
+
+		public override ModItem Clone(Item newEntity)
+		{
+			var b = (GlyphBook)base.Clone(newEntity);
+			b.chains = (SpellChain[])chains.Clone(); // the array is a reference: the clone gets its own copy
+			return b;
 		}
 
 		public override void AddRecipes()

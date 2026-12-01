@@ -47,6 +47,8 @@ namespace ArcaneResonance.Content.Glyphs
 
 		public override bool? CanDamage() => false;
 
+		protected override bool Lands => false;
+
 		public int Stage => SpellBalance.StageFor((int)Projectile.ai[1]);
 
 		private float Ticks => Projectile.ai[1];
@@ -249,15 +251,15 @@ namespace ArcaneResonance.Content.Glyphs
 			sb.Draw(FxTextures.Glow, hand - Main.screenPosition, null, look.Core(k * (0.2f + 0.12f * stage)), 0f, FxTextures.Glow.Size() / 2f, 0.4f + 0.2f * stage, SpriteEffects.None, 0f);
 
 			// The chain's glyphs, standing in a row in front of the hand, light up one after another.
-			Span<GlyphId> g = stackalloc GlyphId[3];
-			int n = code.Chain.Glyphs3(g);
+			Span<GlyphId> g = stackalloc GlyphId[SpellChain.MaxLength];
+			int n = code.Chain.Glyphs(g);
 			float charge = Math.Clamp((ticks + 1f) / SpellBalance.StageTicks[2], 0f, 1f);
 			for (int i = 0; i < n; i++) {
 				float lit = Math.Clamp(charge * n - i, 0f, 1f);
 				Vector2 p = hand + aim * (14f + 20f * i) + new Vector2(0f, MathF.Sin(time * 4f + i) * 2f);
 				float pop = 1f + 0.35f * lit;
 				sb.Draw(FxTextures.Glow, p - Main.screenPosition, null, look.AccentGlow(k * 0.35f * lit), 0f, FxTextures.Glow.Size() / 2f, 0.4f * pop, SpriteEffects.None, 0f);
-				sb.Draw(FxTextures.Runes, p - Main.screenPosition, FxTextures.RuneFrame(GlyphTable.Get(g[i]).Rune), look.Core(k * (0.25f + 0.75f * lit)), 0f, new Vector2(FxTextures.RuneSize / 2f), 0.9f * pop, SpriteEffects.None, 0f);
+				GlyphRunes.Draw(sb, g[i], p - Main.screenPosition, look.Core(k * (0.25f + 0.75f * lit)), 0f, 0.9f * pop);
 			}
 			return false;
 		}

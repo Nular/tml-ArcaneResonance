@@ -22,8 +22,8 @@ namespace ArcaneResonance.Content.Glyphs
 			AspectDef def = AspectRegistry.Get(aspect);
 			Main = def.Color;
 			Glows = def.Glows;
-			// Accent: the second effect, else the form's own aspect; arcane gold when it is the same colour.
-			GlyphId other = code.Chain.EffectB != GlyphId.None ? code.Chain.EffectB : code.Chain.Form;
+			// Accent: the last glyph of the chain (the form for a 2-glyph chain); arcane gold when it is the same colour.
+			GlyphId other = code.Chain.Length >= 3 ? code.Chain.Last : code.Chain.Form;
 			Color accent = AspectRegistry.Get(GlyphTable.Get(other).Aspect).Color;
 			Accent = accent == Main ? AspectRegistry.Get(AspectRegistry.Order).Color : accent;
 		}
@@ -179,7 +179,7 @@ namespace ArcaneResonance.Content.Glyphs
 
 			SpriteBatch sb = Main.spriteBatch;
 			FxDraw.BeginWorld(sb);
-			Span<GlyphId> g = stackalloc GlyphId[3];
+			Span<GlyphId> g = stackalloc GlyphId[SpellChain.MaxLength];
 			foreach (Mark m in marks) {
 				float t = m.Life / (float)m.MaxLife;
 				float fade = 1f - t;
@@ -191,12 +191,12 @@ namespace ArcaneResonance.Content.Glyphs
 				}
 				else if (m.Kind == MarkKind.Chain) {
 					float k = FxSafety.Intensity(m.Owner, m.Pos, 40f) * fade;
-					int n = m.Code.Chain.Glyphs3(g);
+					int n = m.Code.Chain.Glyphs(g);
 					for (int i = 0; i < n; i++) {
 						Vector2 p = m.Pos + m.Dir * (26f + 22f * i) - new Vector2(0f, 6f * t);
 						float pop = 1f + 0.5f * MathF.Max(0f, 1f - t * 4f);
 						sb.Draw(FxTextures.Glow, p - Main.screenPosition, null, look.AccentGlow(k * 0.5f), 0f, FxTextures.Glow.Size() / 2f, 0.45f * pop, SpriteEffects.None, 0f);
-						sb.Draw(FxTextures.Runes, p - Main.screenPosition, FxTextures.RuneFrame(GlyphTable.Get(g[i]).Rune), look.Core(k), 0f, new Vector2(FxTextures.RuneSize / 2f), 1.1f * pop, SpriteEffects.None, 0f);
+						GlyphRunes.Draw(sb, g[i], p - Main.screenPosition, look.Core(k), 0f, 1.1f * pop);
 					}
 				}
 			}

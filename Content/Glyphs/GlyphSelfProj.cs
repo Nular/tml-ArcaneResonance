@@ -14,7 +14,7 @@ namespace ArcaneResonance.Content.Glyphs
 	/// Form "自身": an aura around the caster for 2 / 3 / 4 s that pulses every 20 ticks on enemies inside.
 	/// Ground circle under the feet (behind NPCs), runes orbiting the body, a ring at every pulse.
 	/// Freeze turns the water under the caster's feet into an ice path. One aura per player.
-	/// ai[2] = water tiles already frozen.
+	/// M2: Area widens the aura (x1.35).
 	/// </summary>
 	public sealed class GlyphSelfProj : GlyphSpellProj
 	{
@@ -52,7 +52,10 @@ namespace ArcaneResonance.Content.Glyphs
 			Projectile.localNPCHitCooldown = PulseTicks;
 		}
 
-		private float Radius => RadiusFor(Code.Stage);
+		private float Radius => Scaled(Code, RadiusFor(Code.Stage));
+
+		/// <summary>Owner-side: water tiles already frozen (was ai[2] in M1).</summary>
+		private int frozen;
 
 		/// <summary>localAI[1] = timeLeft at start; set on the first tick on every client (timeLeft is not synced).</summary>
 		private float Age => Projectile.localAI[1] - Projectile.timeLeft;
@@ -88,9 +91,9 @@ namespace ArcaneResonance.Content.Glyphs
 
 			// Freeze: ice path under the feet while walking on water.
 			if (code.Chain.Has(GlyphId.Freeze) && Projectile.owner == Main.myPlayer) {
-				int budget = SpellBalance.FreezeTiles(code.Stage) * 3 - (int)Projectile.ai[2];
+				int budget = SpellBalance.FreezeTiles(code.Stage) * 3 - frozen;
 				if (budget > 0)
-					Projectile.ai[2] += GlyphWorld.FreezeWater(owner, owner.Bottom + new Vector2(owner.velocity.X * 4f, 8f), 1, Math.Min(budget, 3));
+					frozen += GlyphWorld.FreezeWater(owner, owner.Bottom + new Vector2(owner.velocity.X * 4f, 8f), 1, Math.Min(budget, 3));
 			}
 
 			if (!Main.dedServ)
@@ -192,13 +195,13 @@ namespace ArcaneResonance.Content.Glyphs
 			Ground.DrawRunes(sb, foot, time, r / Ref * pulse, progress, look.Core(k * 0.9f), squash);
 			sb.Draw(FxTextures.Glow, foot - Main.screenPosition, null, look.Core(k * 0.25f), 0f, FxTextures.Glow.Size() / 2f, new Vector2(r * 2f, r * 2f * Squash) / 64f, SpriteEffects.None, 0f);
 			// The chain's runes orbit the body, standing up.
-			Span<GlyphId> g = stackalloc GlyphId[3];
-			int n = code.Chain.Glyphs3(g);
+			Span<GlyphId> g = stackalloc GlyphId[SpellChain.MaxLength];
+			int n = code.Chain.Glyphs(g);
 			for (int i = 0; i < n * 2; i++) {
 				float a = time * 1.6f + MathHelper.TwoPi * i / (n * 2);
 				Vector2 p = owner.Center + new Vector2(MathF.Cos(a) * 30f, MathF.Sin(a) * 10f - 4f);
 				float depth = MathF.Sin(a) > 0f ? 1f : 0.55f;
-				sb.Draw(FxTextures.Runes, p - Main.screenPosition, FxTextures.RuneFrame(GlyphTable.Get(g[i % n]).Rune), look.Core(k * depth), 0f, new Vector2(FxTextures.RuneSize / 2f), 0.8f, SpriteEffects.None, 0f);
+				GlyphRunes.Draw(sb, g[i % n], p - Main.screenPosition, look.Core(k * depth), 0f, 0.8f);
 			}
 			return false;
 		}
