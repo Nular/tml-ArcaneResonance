@@ -265,7 +265,9 @@ namespace ArcaneResonance.Content.Ritual
 			Color press = FxColor.Glow(Color.Lerp(Earth, Water, 0.4f), k * 0.25f);
 			float shockT = Math.Clamp(Age / 30f, 0f, 1f);
 
-			FxDraw.PrimsInsideProjectileDraw(() => {
+			// Begin / End instead of a lambda: the old callback captured these locals and allocated a closure every frame (M1 review 5.4).
+			FxDraw.BeginPrimsInProjectileDraw();
+			{
 				Circle.DrawLines(c, time, 1f, progress, edge, Squash);
 				FxShapes.Ellipse(c, Radius * 0.985f, Squash, 4f, body);
 				// Cast shock: a ring racing out to the rim.
@@ -282,7 +284,8 @@ namespace ArcaneResonance.Content.Ritual
 					Vector2 b0 = Vector2.Lerp(top, foot, band), b1 = Vector2.Lerp(top, foot, MathF.Min(1f, band + 0.18f));
 					FxPrim.Line(b0, b1, 2.5f, Color.Transparent, press);
 				}
-			});
+			}
+			FxDraw.EndPrimsInProjectileDraw();
 
 			SpriteBatch sb = Main.spriteBatch;
 			Color rune = FxColor.Glow(Color.Lerp(Earth, Water, 0.25f), k * 0.15f);

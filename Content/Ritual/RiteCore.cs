@@ -101,10 +101,49 @@ namespace ArcaneResonance.Content.Ritual
 		/// <summary>Client and server: the running rite whose current event of this kind sits at tile (x, y).</summary>
 		public static RiteCoreTE FindEventAt(RiteEventKind kind, int x, int y)
 		{
-			foreach (TileEntity te in TileEntity.ByID.Values)
-				if (te is RiteCoreTE r && r.Running && r.EventKind == kind && r.EventX == x && r.EventY == y)
+			foreach (RiteCoreTE r in All)
+				if (r.Running && r.EventKind == kind && r.EventX == x && r.EventY == y)
 					return r;
 			return null;
+		}
+
+		// ---------- list of rite cores (M1 review 5.5) ----------
+
+		private static readonly List<RiteCoreTE> all = new();
+		private static int cachedCount = -1;
+		private static uint cachedTick;
+		private const int RescanTicks = 60;
+
+		/// <summary>
+		/// Every rite core in the world, so per-frame code does not walk all of TileEntity.ByID (item frames, mannequins...).
+		/// Rebuilt when the number of tile entities changes, and at least once a second; between rebuilds, cores that left
+		/// TileEntity.ByID are dropped (one dictionary lookup per core). On clients, cores arrive through tile entity sync,
+		/// where no place / load hook runs, so the count check is the one signal that works on every side.
+		/// </summary>
+		public static List<RiteCoreTE> All
+		{
+			get {
+				if (TileEntity.ByID.Count != cachedCount || Main.GameUpdateCount - cachedTick >= RescanTicks) {
+					all.Clear();
+					foreach (TileEntity te in TileEntity.ByID.Values)
+						if (te is RiteCoreTE r)
+							all.Add(r);
+					cachedCount = TileEntity.ByID.Count;
+					cachedTick = Main.GameUpdateCount;
+				}
+				else
+					all.RemoveAll(IsGone);
+				return all;
+			}
+		}
+
+		private static readonly Predicate<RiteCoreTE> IsGone = r => !TileEntity.ByID.TryGetValue(r.ID, out TileEntity live) || live != r;
+
+		/// <summary>Drops the cache (world unload, a core killed).</summary>
+		internal static void ForgetAll()
+		{
+			all.Clear();
+			cachedCount = -1;
 		}
 
 		/// <summary>Server / single player.</summary>
@@ -330,6 +369,7 @@ namespace ArcaneResonance.Content.Ritual
 
 		public override void OnKill()
 		{
+			ForgetAll();
 			// Breaking the core gives the crystal back (server / single player drops it in the world).
 			if (Main.netMode == NetmodeID.MultiplayerClient)
 				return;

@@ -23,10 +23,14 @@ namespace ArcaneResonance.Content.Ritual
 		{
 			ArcaneNet.Register(RitualMsg.InsertCore, NetReceiver.Server, (r, from) => {
 				int x = r.ReadInt16(), y = r.ReadInt16();
-				ServerInsert(from, x, y, CrystalData.Read(r));
+				CrystalData data = CrystalData.Read(r);
+				ServerInsert(from, x, y, data, r.ReadByte());
 			});
 			ArcaneNet.Register(RitualMsg.TakeCore, NetReceiver.Server, (r, from) => ServerTake(from, r.ReadInt16(), r.ReadInt16()));
-			ArcaneNet.Register(RitualMsg.StartRequest, NetReceiver.Server, (r, from) => ServerStart(from, r.ReadInt16(), r.ReadInt16()));
+			ArcaneNet.Register(RitualMsg.StartRequest, NetReceiver.Server, (r, from) => {
+				int x = r.ReadInt16(), y = r.ReadInt16();
+				ServerStart(from, x, y, r.ReadByte());
+			});
 			ArcaneNet.Register(RitualMsg.StartRejected, NetReceiver.Client, (r, from) => ShowBlock((RiteBlock)r.ReadByte(), null));
 			ArcaneNet.Register(RitualMsg.RiteResult, NetReceiver.Client, (r, from) => {
 				int x = r.ReadInt16(), y = r.ReadInt16();
@@ -67,10 +71,13 @@ namespace ArcaneResonance.Content.Ritual
 
 			if (!te.Running && te.Core.IsEmpty && held.ModItem is ArcaneCrystal crystal && !crystal.Data.IsEmpty) {
 				CrystalData data = crystal.Data;
+				Item paid = held.Clone();
+				paid.stack = 1;
 				held.stack--;
 				if (held.stack <= 0)
 					held.TurnToAir();
-				Send(RitualMsg.InsertCore, x, y, w => data.Write(w), () => ServerInsert(player.whoAmI, x, y, data));
+				byte ticket = ClientRefunds.Record(paid);
+				Send(RitualMsg.InsertCore, x, y, w => { data.Write(w); w.Write(ticket); }, () => ServerInsert(player.whoAmI, x, y, data, ticket));
 				return;
 			}
 
@@ -86,11 +93,12 @@ namespace ArcaneResonance.Content.Ritual
 				return;
 			}
 			RiteDiagram.ConsumeOfferings(player, check.Recipe);
+			byte offerTicket = ClientRefunds.Record(check.Recipe.Offerings());
 			if (check.Residual)
 				Main.NewText(Text("Rite.ResidualWarning").Value, Color.Gray);
 			if (check.Instability > 0)
 				Main.NewText(Text("Rite.UnstableParts", "Unstable diagram (instability {0}): imbalance events may break the rite.").Format(check.Instability), Color.Orange);
-			Send(RitualMsg.StartRequest, x, y, null, () => ServerStart(player.whoAmI, x, y));
+			Send(RitualMsg.StartRequest, x, y, w => w.Write(offerTicket), () => ServerStart(player.whoAmI, x, y, offerTicket));
 		}
 
 		/// <summary>Client: right-click on a flashing pedestal. Pays the mana here (vanilla style), the server checks the rest.</summary>
@@ -195,7 +203,7 @@ namespace ArcaneResonance.Content.Ritual
 
 		private static bool InReach(Player p, RiteCoreTE te) => p.active && !p.dead && p.Distance(te.Center) < 20 * 16;
 
-		private static void ServerInsert(int from, int x, int y, CrystalData data)
+		private static void ServerInsert(int from, int x, int y, CrystalData data, byte ticket)
 		{
 			if (from < 0 || from >= Main.maxPlayers)
 				return;
@@ -204,7 +212,7 @@ namespace ArcaneResonance.Content.Ritual
 			if (data.IsEmpty)
 				return;
 			if (te == null || te.Running || !te.Core.IsEmpty || !InReach(p, te)) {
-				RiteDiagram.GiveCrystal(p, data); // rejected: give the crystal back
+				ClientRefunds.SendRefund(from, ticket); // rejected: the client takes its crystal back from its own ledger
 				return;
 			}
 			te.Core = data;
@@ -224,7 +232,7 @@ namespace ArcaneResonance.Content.Ritual
 			te.Sync();
 		}
 
-		private static void ServerStart(int from, int x, int y)
+		private static void ServerStart(int from, int x, int y, byte ticket)
 		{
 			if (from < 0 || from >= Main.maxPlayers)
 				return;
@@ -234,7 +242,7 @@ namespace ArcaneResonance.Content.Ritual
 			if (check.Block == RiteBlock.None && !InReach(p, te))
 				check.Block = RiteBlock.Invalid;
 			if (check.Block != RiteBlock.None) {
-				RiteDiagram.Refund(p, check.Recipe, 1f); // the client already paid
+				ClientRefunds.SendRefund(from, ticket); // the client paid; it refunds itself from its own ledger (M1 review 1.6)
 				if (Main.netMode == NetmodeID.Server) {
 					ModPacket pk = ArcaneNet.Start(RitualMsg.StartRejected);
 					pk.Write((byte)check.Block);
@@ -244,6 +252,9 @@ namespace ArcaneResonance.Content.Ritual
 					ShowBlock(check.Block, check.Recipe, check);
 				return;
 			}
+			// shortcut: an accepted start still trusts that the client paid the offerings (the server cannot see inventories
+			// without server-side characters, same as vanilla). The later half / full refunds of a failed or abandoned rite stay
+			// server-side because the rite was accepted. Upgrade: let the server take the offerings when SSC is used.
 			te.Begin(from, check);
 		}
 

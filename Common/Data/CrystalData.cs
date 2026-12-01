@@ -83,11 +83,30 @@ namespace ArcaneResonance.Common.Data
 			["t"] = (int)Tier,
 		};
 
+		/// <summary>
+		/// Reads any saved version (M1 review 4.4). ver 1 is the only one so far; a save without "ver" is read as 1.
+		/// A newer version (from a later mod build) is read with the fields this build knows.
+		/// When the layout changes: bump <see cref="SaveVersion"/>, write the new fields in Save, and add a case to <see cref="Migrate"/>.
+		/// </summary>
 		public static CrystalData Load(TagCompound tag)
 		{
-			if (tag == null || tag.GetInt("t") <= 0)
+			if (tag == null)
+				return default;
+			int ver = tag.ContainsKey("ver") ? tag.GetInt("ver") : 1;
+			tag = Migrate(tag, ver);
+			if (tag.GetInt("t") <= 0)
 				return default;
 			return new CrystalData(IdOf(tag.GetString("a")), IdOf(tag.GetString("b")), tag.GetInt("q"), tag.GetInt("t"));
+		}
+
+		/// <summary>Rewrites an older layout into the current one. Nothing to do while SaveVersion is 1.</summary>
+		private static TagCompound Migrate(TagCompound tag, int fromVersion)
+		{
+			switch (fromVersion) {
+				// case 1: (when SaveVersion becomes 2) fill the v2 fields from the v1 ones here, then fall through.
+				default:
+					return tag;
+			}
 		}
 
 		private static int IdOf(string name) => AspectRegistry.TryGet(name ?? "", out AspectDef def) ? def.Id : AspectRegistry.None;

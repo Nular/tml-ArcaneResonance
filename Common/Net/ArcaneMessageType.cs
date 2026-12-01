@@ -18,5 +18,7 @@ namespace ArcaneResonance.Common.Net
 		PlayerResearch = 4,
 		/// <summary>Client -> server: n u8, then n * (cell x i16, cell y i16, amount u8). Common.Aura.Dissonance, once a second.</summary>
 		DissonanceReport = 5,
+		/// <summary>Server -> one client: ticket u8, refund percent u8. Common.Net.ClientRefunds (M1 review 1.5 / 1.6).</summary>
+		RefundSettle = 6,
 	}
 }

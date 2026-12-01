@@ -101,12 +101,25 @@ namespace ArcaneResonance.Common.Fx
 		/// </summary>
 		public static void PrimsInsideProjectileDraw(System.Action prims)
 		{
-			SpriteBatch sb = Main.spriteBatch;
-			sb.End();
-			FxPrim.Begin();
+			BeginPrimsInProjectileDraw();
 			prims();
+			EndPrimsInProjectileDraw();
+		}
+
+		/// <summary>
+		/// Same as <see cref="PrimsInsideProjectileDraw"/> without a callback, so a per-frame draw that needs local values
+		/// does not allocate a closure (M1 review 5.4). Always pair with <see cref="EndPrimsInProjectileDraw"/>.
+		/// </summary>
+		public static void BeginPrimsInProjectileDraw()
+		{
+			Main.spriteBatch.End();
+			FxPrim.Begin();
+		}
+
+		public static void EndPrimsInProjectileDraw()
+		{
 			FxPrim.Flush();
-			BeginWorld(sb);
+			BeginWorld(Main.spriteBatch);
 		}
 	}
 }

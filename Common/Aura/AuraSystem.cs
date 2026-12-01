@@ -161,6 +161,7 @@ namespace ArcaneResonance.Common.Aura
 			Grid = null;
 			dirty.Clear();
 			deltaTimer = 0;
+			Array.Clear(lastRegionReply);
 			flowTimer = 0;
 			refreshTimer = 0;
 			needsSeed = true;
@@ -323,12 +324,21 @@ namespace ArcaneResonance.Common.Aura
 		}
 
 		/// <summary>Server handler. Input is clamped, never trusted.</summary>
+		/// <summary>Fewest ticks between two region replies to one player (M1 review 1.7: a reply is up to 12.8 KB).</summary>
+		public const int RegionRequestCooldown = 30;
+
+		private static readonly uint[] lastRegionReply = new uint[256];
+
 		internal static void HandleRegionRequest(BinaryReader r, int from)
 		{
 			int x0 = r.ReadInt16(), y0 = r.ReadInt16();
 			int w = Math.Min((int)r.ReadByte(), MaxRegionW), h = Math.Min((int)r.ReadByte(), MaxRegionH);
-			if (Grid == null)
+			if (Grid == null || from < 0 || from >= lastRegionReply.Length)
 				return;
+			// Drop repeats inside the cooldown; the client asks again on its 10 s refresh or when it moves far.
+			if (lastRegionReply[from] != 0 && Main.GameUpdateCount - lastRegionReply[from] < RegionRequestCooldown)
+				return;
+			lastRegionReply[from] = Main.GameUpdateCount;
 			x0 = Math.Clamp(x0, 0, Grid.Width - 1);
 			y0 = Math.Clamp(y0, 0, Grid.Height - 1);
 			w = Math.Min(w, Grid.Width - x0);

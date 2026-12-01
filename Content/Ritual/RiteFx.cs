@@ -75,6 +75,8 @@ namespace ArcaneResonance.Content.Ritual
 		private static readonly Dictionary<int, (int tick, List<Point> pedestals)> pedestalCache = new();
 		private static readonly Dictionary<int, int> flicker = new();
 		private static readonly Dictionary<int, RiteEventKind> lastEvent = new();
+		private static readonly List<int> flickerKeys = new();
+		private static readonly List<(Vector2 c, float k, float progress, Color color, MagicCircle circle)> runes = new();
 
 		public override void Load()
 		{
@@ -94,6 +96,9 @@ namespace ArcaneResonance.Content.Ritual
 			pedestalCache.Clear();
 			flicker.Clear();
 			lastEvent.Clear();
+			flickerKeys.Clear();
+			runes.Clear();
+			RiteCoreTE.ForgetAll();
 		}
 
 		private static Color RecipeColor(RiteRecipe recipe) => AspectRegistry.Get(recipe.Aspect).Color;
@@ -114,8 +119,8 @@ namespace ArcaneResonance.Content.Ritual
 					SoundEngine.PlaySound(SoundID.Item14, center);
 					break;
 				case RiteResult.Imbalance:
-					foreach (TileEntity te in TileEntity.ByID.Values)
-						if (te is RiteCoreTE r && r.Center == center)
+					foreach (RiteCoreTE r in RiteCoreTE.All)
+						if (r.Center == center)
 							flicker[r.ID] = 40;
 					SoundEngine.PlaySound(SoundID.Item8, center);
 					break;
@@ -137,13 +142,14 @@ namespace ArcaneResonance.Content.Ritual
 				else
 					pillars[k] = p;
 			}
-			foreach (int id in new List<int>(flicker.Keys))
+			// Reused buffer instead of a new List every tick (M1 review 5.3).
+			flickerKeys.Clear();
+			flickerKeys.AddRange(flicker.Keys);
+			foreach (int id in flickerKeys)
 				if (--flicker[id] <= 0)
 					flicker.Remove(id);
 
-			foreach (TileEntity te in TileEntity.ByID.Values) {
-				if (te is not RiteCoreTE r)
-					continue;
+			foreach (RiteCoreTE r in RiteCoreTE.All) {
 				AnnounceEvent(r);
 				if (!r.Running || r.Center.Distance(Main.LocalPlayer.Center) > 2000f)
 					continue;
@@ -265,7 +271,8 @@ namespace ArcaneResonance.Content.Ritual
 		{
 			switch (r.EventKind) {
 				case RiteEventKind.Pedestal:
-					if (Main.rand.NextBool(3))
+					// Scaled by the effect tier like every other ambient particle here (M1 review 3.4); 0.3 per tick at High.
+					if (Main.rand.NextFloat() < FxQuality.Particles(3) / 10f)
 						FxParticles.Spawn(new FxParticle {
 							Position = new Vector2(r.EventX * 16 + 8 + Main.rand.NextFloat(-6f, 6f), r.EventY * 16 + 24),
 							Velocity = new Vector2(0f, -1.2f),
@@ -304,9 +311,9 @@ namespace ArcaneResonance.Content.Ritual
 				return;
 			float time = Main.GlobalTimeWrappedHourly;
 			FxPrim.Begin();
-			var runes = new List<(Vector2 c, float k, float progress, Color color, MagicCircle circle)>();
-			foreach (TileEntity te in TileEntity.ByID.Values) {
-				if (te is not RiteCoreTE r || !r.Running)
+			runes.Clear(); // reused every frame (M1 review 5.3)
+			foreach (RiteCoreTE r in RiteCoreTE.All) {
+				if (!r.Running)
 					continue;
 				Vector2 floor = r.Center + new Vector2(0f, 16f);
 				if (floor.Distance(Main.screenPosition + new Vector2(Main.screenWidth, Main.screenHeight) / 2f) > 2000f)

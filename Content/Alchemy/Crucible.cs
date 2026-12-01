@@ -238,7 +238,8 @@ namespace ArcaneResonance.Content.Alchemy
 
 	/// <summary>
 	/// Crucible requests. The client pays from its own inventory (vanilla style) and sends a request; the server
-	/// re-checks, applies, broadcasts, and refunds what it refuses. Single player calls the server functions directly.
+	/// re-checks, applies and broadcasts. On refusal it does not spawn anything: it sends the request's refund ticket back and the
+	/// client returns what its own ledger says it paid (Common.Net.ClientRefunds, M1 review 1.5). Single player calls the server functions directly.
 	/// </summary>
 	public sealed class CrucibleNet : ModSystem
 	{
@@ -248,14 +249,19 @@ namespace ArcaneResonance.Content.Alchemy
 
 		public override void OnModLoad()
 		{
-			ArcaneNet.Register(AlchemyMsg.CrucibleFill, NetReceiver.Server, (r, from) => ServerFill(from, r.ReadInt16(), r.ReadInt16()));
+			ArcaneNet.Register(AlchemyMsg.CrucibleFill, NetReceiver.Server, (r, from) => {
+				int x = r.ReadInt16(), y = r.ReadInt16();
+				ServerFill(from, x, y, r.ReadByte());
+			});
 			ArcaneNet.Register(AlchemyMsg.CrucibleAdd, NetReceiver.Server, (r, from) => {
 				int x = r.ReadInt16(), y = r.ReadInt16();
-				ServerAdd(from, x, y, r.ReadInt32());
+				int type = r.ReadInt32();
+				ServerAdd(from, x, y, type, r.ReadByte());
 			});
 			ArcaneNet.Register(AlchemyMsg.CrucibleBrew, NetReceiver.Server, (r, from) => {
 				int x = r.ReadInt16(), y = r.ReadInt16();
-				ServerBrew(from, x, y, r.ReadByte());
+				int recipe = r.ReadByte();
+				ServerBrew(from, x, y, recipe, r.ReadByte());
 			});
 			ArcaneNet.Register(AlchemyMsg.CrucibleEmpty, NetReceiver.Server, (r, from) => ServerEmpty(from, r.ReadInt16(), r.ReadInt16()));
 			ArcaneNet.Register(AlchemyMsg.CrucibleFx, NetReceiver.Client, (r, from) => {
@@ -289,7 +295,8 @@ namespace ArcaneResonance.Content.Alchemy
 				}
 				Pay(player, held);
 				player.QuickSpawnItem(player.GetSource_Misc("ArcaneCrucible"), ItemID.EmptyBucket);
-				Send(AlchemyMsg.CrucibleFill, x, y, null, () => ServerFill(player.whoAmI, x, y));
+				byte ticket = ClientRefunds.Record(new Item(ItemID.WaterBucket));
+				Send(AlchemyMsg.CrucibleFill, x, y, w => w.Write(ticket), () => ServerFill(player.whoAmI, x, y, ticket));
 				return;
 			}
 
@@ -300,7 +307,8 @@ namespace ArcaneResonance.Content.Alchemy
 					return;
 				}
 				Pay(player, held);
-				Send(AlchemyMsg.CrucibleBrew, x, y, w => w.Write((byte)recipe), () => ServerBrew(player.whoAmI, x, y, recipe));
+				byte ticket = ClientRefunds.Record(new Item(ItemID.Bottle));
+				Send(AlchemyMsg.CrucibleBrew, x, y, w => { w.Write((byte)recipe); w.Write(ticket); }, () => ServerBrew(player.whoAmI, x, y, recipe, ticket));
 				return;
 			}
 
@@ -310,8 +318,11 @@ namespace ArcaneResonance.Content.Alchemy
 					return;
 				}
 				int type = held.type;
+				Item paid = held.Clone();
+				paid.stack = 1;
 				Pay(player, held);
-				Send(AlchemyMsg.CrucibleAdd, x, y, w => w.Write(type), () => ServerAdd(player.whoAmI, x, y, type));
+				byte ticket = ClientRefunds.Record(paid);
+				Send(AlchemyMsg.CrucibleAdd, x, y, w => { w.Write(type); w.Write(ticket); }, () => ServerAdd(player.whoAmI, x, y, type, ticket));
 				return;
 			}
 
@@ -391,12 +402,11 @@ namespace ArcaneResonance.Content.Alchemy
 				p.QuickSpawnItem(p.GetSource_Misc("ArcaneCrucible"), type);
 		}
 
-		private static void ServerFill(int from, int x, int y)
+		private static void ServerFill(int from, int x, int y, byte ticket)
 		{
-			ClayCrucibleTE te = Check(from, x, y, out Player p);
+			ClayCrucibleTE te = Check(from, x, y, out _);
 			if (te == null || te.Water) {
-				if (p != null)
-					Give(p, ItemID.WaterBucket); // refund; the client already turned it into an empty bucket
+				ClientRefunds.SendRefund(from, ticket); // the client gives itself the water bucket back from its own ledger
 				return;
 			}
 			te.Water = true;
@@ -404,26 +414,25 @@ namespace ArcaneResonance.Content.Alchemy
 			Fx(te, FxKind.Splash, new Color(80, 140, 230));
 		}
 
-		private static void ServerAdd(int from, int x, int y, int type)
+		private static void ServerAdd(int from, int x, int y, int type, byte ticket)
 		{
-			ClayCrucibleTE te = Check(from, x, y, out Player p);
+			ClayCrucibleTE te = Check(from, x, y, out _);
 			bool validType = type > ItemID.None && type < ItemLoader.ItemCount;
 			AspectList add = validType ? AspectSystem.GetItemAspects(type) : null;
 			if (te == null || add == null || add.Count == 0) {
-				if (p != null && validType)
-					Give(p, type);
+				ClientRefunds.SendRefund(from, ticket);
 				if (te != null && add == null)
 					Tell(from, "NoAspects");
 				return;
 			}
 			if (!te.Water) {
-				Give(p, type);
+				ClientRefunds.SendRefund(from, ticket);
 				Tell(from, "NeedWater");
 				return;
 			}
 			int adding = add.Entries.Sum(e => e.Value);
 			if (te.Total + adding > ClayCrucibleTE.Capacity) {
-				Give(p, type);
+				ClientRefunds.SendRefund(from, ticket);
 				Tell(from, "Full", ClayCrucibleTE.Capacity.ToString());
 				return;
 			}
@@ -441,12 +450,11 @@ namespace ArcaneResonance.Content.Alchemy
 			Fx(te, FxKind.Splash, te.BrewColor);
 		}
 
-		private static void ServerBrew(int from, int x, int y, int recipe)
+		private static void ServerBrew(int from, int x, int y, int recipe, byte ticket)
 		{
 			ClayCrucibleTE te = Check(from, x, y, out Player p);
 			if (te == null || recipe < 0 || recipe >= CrucibleRecipes.All.Length || !te.Water || !CrucibleRecipes.All[recipe].Matches(te.Contents)) {
-				if (p != null)
-					Give(p, ItemID.Bottle);
+				ClientRefunds.SendRefund(from, ticket);
 				return;
 			}
 			CrucibleRecipe r = CrucibleRecipes.All[recipe];

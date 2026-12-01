@@ -41,10 +41,31 @@ namespace ArcaneResonance.Content.Ritual
 			Residual = residual;
 		}
 
-		public TagCompound Save() => new() { ["ver"] = 1, ["core"] = Core.Save(), ["form"] = (byte)Form, ["residual"] = Residual };
+		public const int SaveVersion = 1;
 
-		public static SigilData Load(TagCompound t) =>
-			t == null ? default : new SigilData(CrystalData.Load(t.GetCompound("core")), (RiteForm)Math.Min(t.GetByte("form"), (byte)RiteForm.Summon), t.GetBool("residual"));
+		public TagCompound Save() => new() { ["ver"] = SaveVersion, ["core"] = Core.Save(), ["form"] = (byte)Form, ["residual"] = Residual };
+
+		/// <summary>
+		/// Reads any saved version (M1 review 4.4). ver 1 is the only one so far; a save without "ver" is read as 1.
+		/// When the layout changes: bump <see cref="SaveVersion"/> and add a case to <see cref="Migrate"/>.
+		/// </summary>
+		public static SigilData Load(TagCompound t)
+		{
+			if (t == null)
+				return default;
+			t = Migrate(t, t.ContainsKey("ver") ? t.GetInt("ver") : 1);
+			return new SigilData(CrystalData.Load(t.GetCompound("core")), (RiteForm)Math.Min(t.GetByte("form"), (byte)RiteForm.Summon), t.GetBool("residual"));
+		}
+
+		/// <summary>Rewrites an older layout into the current one. Nothing to do while SaveVersion is 1.</summary>
+		private static TagCompound Migrate(TagCompound t, int fromVersion)
+		{
+			switch (fromVersion) {
+				// case 1: (when SaveVersion becomes 2) fill the v2 fields from the v1 ones here, then fall through.
+				default:
+					return t;
+			}
+		}
 
 		public void Write(BinaryWriter w)
 		{

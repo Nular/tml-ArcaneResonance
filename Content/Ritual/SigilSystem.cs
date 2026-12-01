@@ -73,8 +73,12 @@ namespace ArcaneResonance.Content.Ritual
 		{
 			fightActive = false;
 			Array.Clear(usedThisFight);
+			Array.Clear(stateSent);
 			teamCounters = 0;
 		}
+
+		// Server: which player slots already got the fight state (M1 review 1.8: someone who joins mid-fight gets it once).
+		private static readonly bool[] stateSent = new bool[Main.maxPlayers];
 
 		public override void PostUpdateWorld()
 		{
@@ -86,12 +90,23 @@ namespace ArcaneResonance.Content.Ritual
 					break;
 				}
 			}
-			if (any == fightActive)
+			if (any != fightActive) {
+				fightActive = any;
+				Array.Clear(usedThisFight);
+				teamCounters = 0;
+				BroadcastState(); // everyone online is now up to date
+				for (int i = 0; i < Main.maxPlayers; i++)
+					stateSent[i] = Main.player[i].active;
 				return;
-			fightActive = any;
-			Array.Clear(usedThisFight);
-			teamCounters = 0;
-			BroadcastState();
+			}
+			if (Main.netMode != NetmodeID.Server)
+				return;
+			for (int i = 0; i < Main.maxPlayers; i++) {
+				bool active = Main.player[i].active;
+				if (active && !stateSent[i])
+					BroadcastState(toClient: i);
+				stateSent[i] = active;
+			}
 		}
 
 		/// <summary>Client entry: called by the sigil item on the owner's client after the base effect is spawned.</summary>
@@ -200,7 +215,7 @@ namespace ArcaneResonance.Content.Ritual
 			Terraria.Audio.SoundEngine.PlaySound(SoundID.Item29, npc.Center);
 		}
 
-		private static void BroadcastState()
+		private static void BroadcastState(int toClient = -1)
 		{
 			if (Main.netMode != NetmodeID.Server)
 				return;
@@ -214,7 +229,7 @@ namespace ArcaneResonance.Content.Ritual
 				p.Write(mask);
 			}
 			p.Write((byte)teamCounters);
-			p.Send();
+			p.Send(toClient: toClient);
 		}
 
 		private static void HandleFightState(BinaryReader r, int from)
