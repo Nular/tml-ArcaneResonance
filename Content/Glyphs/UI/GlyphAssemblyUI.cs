@@ -53,6 +53,12 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		public override void Update(GameTime gameTime)
 		{
 			base.Update(gameTime);
+			// F1: the panel grows with the palette (more glyphs, more palette rows), so the help text never runs off the bottom.
+			float need = Math.Clamp(30f + board.NeededHeight + 8f, 520f, Math.Max(520f, Main.screenHeight / Main.UIScale - 110f));
+			if (root.Height.Pixels != need) {
+				root.Height.Set(need, 0f);
+				root.Recalculate();
+			}
 			if (root.ContainsPoint(Main.MouseScreen) || board.Dragging)
 				Main.LocalPlayer.mouseInterface = true; // clicks on the panel do not use the held item
 		}
@@ -186,6 +192,9 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		private int PalCols => Math.Max(1, (int)(GetInnerDimensions().Width / PalStride));
 
 		private float SlotsTop => PalTop + (palette.Count + PalCols - 1) / PalCols * PalStride + 30f;
+
+		/// <summary>Height the board needs: palette, the slot rows, and up to 4 lines of help text.</summary>
+		public float NeededHeight => SlotsTop + GlyphLayout.MaxSlots * RowHeight + 4f + 4 * 16f;
 
 		private Vector2 PalCenter(int k)
 		{

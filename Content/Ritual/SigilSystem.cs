@@ -14,7 +14,7 @@ namespace ArcaneResonance.Content.Ritual
 	/// <summary>
 	/// Server-side sigil rules (chosen-design 4.7 / 4.8, plan-review 6.10):
 	///   a boss fight = any boss NPC alive; it ends when none is;
-	///   each player releases at most 1 sigil per fight (clients see the server's mask and refuse earlier);
+	///   F1: no limit on how many sigils one player releases (a sigil is a single-use item; the team counter cap is the limit);
 	///   counters per fight for the whole team &lt;= 1 + players / 2, at most 3;
 	///   one counter at a time per boss; after a counter ends the boss adapts: same counter no longer applies,
 	///   others last half as long;
@@ -37,13 +37,9 @@ namespace ArcaneResonance.Content.Ritual
 		// Server: a boss is alive (sigils need one); the fight key also holds which events run, so each event counts as its own fight.
 		private static bool bossActive;
 		private static int fightKey;
-		private static readonly bool[] usedThisFight = new bool[256]; // 4 x 64-bit masks on the wire
 		private static int teamCounters;
 
 		public static LocalizedText CounterLine { get; private set; }
-		public static LocalizedText AlreadyUsed { get; private set; }
-
-		public static bool LocalUsedThisFight => fightActive && usedThisFight[Main.myPlayer];
 
 		public static int TeamCounterCap
 		{
@@ -67,7 +63,6 @@ namespace ArcaneResonance.Content.Ritual
 		public override void SetStaticDefaults()
 		{
 			CounterLine = Mod.GetLocalization("Ritual.MirrorVeil.CounterLine");
-			AlreadyUsed = Mod.GetLocalization("Ritual.Sigil.AlreadyUsed");
 		}
 
 		public override void Unload() => Signatures.Unload();
@@ -77,7 +72,6 @@ namespace ArcaneResonance.Content.Ritual
 			fightActive = false;
 			bossActive = false;
 			fightKey = 0;
-			Array.Clear(usedThisFight);
 			Array.Clear(stateSent);
 			teamCounters = 0;
 		}
@@ -100,7 +94,6 @@ namespace ArcaneResonance.Content.Ritual
 			if (key != fightKey) {
 				fightKey = key;
 				fightActive = key != 0;
-				Array.Clear(usedThisFight);
 				teamCounters = 0;
 				BroadcastState(); // everyone online is now up to date
 				for (int i = 0; i < Main.maxPlayers; i++)
@@ -119,7 +112,7 @@ namespace ArcaneResonance.Content.Ritual
 
 		/// <summary>
 		/// Server / single player: the running events as bits (M2-5b). Wards work in these as in a boss fight; a change of the
-		/// set (an event starts or ends, a boss comes or goes) starts a new fight: "one per fight" and the team cap reset.
+		/// set (an event starts or ends, a boss comes or goes) starts a new fight: the team cap resets.
 		/// </summary>
 		private static int EventMask()
 		{
@@ -157,10 +150,6 @@ namespace ArcaneResonance.Content.Ritual
 				return;
 			if (!bossActive)
 				return; // outside boss fights a sigil is just its base effect (events count for wards only)
-			if (usedThisFight[from])
-				return;
-			usedThisFight[from] = true;
-			BroadcastState();
 			if (teamCounters >= TeamCounterCap)
 				return;
 
@@ -176,8 +165,7 @@ namespace ArcaneResonance.Content.Ritual
 		/// <summary>
 		/// Server / single player. The one entry that puts a counter on a boss, for sigils and wards alike (plan.md 2.2 #15):
 		/// needs 2+ matching aspects and the form; team cap (counts for wards too); no stacking; adaptation; expert x0.8,
-		/// master x0.65, 3 matches x1.3. The per-player "one sigil per fight" rule is checked by the caller (ServerCast)
-		/// and does not apply to wards. Returns true when the counter landed.
+		/// master x0.65, 3 matches x1.3. Returns true when the counter landed.
 		/// </summary>
 		public static bool TryApplyCounter(NPC npc, SigilData sigil, int owner, CounterSource src)
 		{
@@ -251,13 +239,6 @@ namespace ArcaneResonance.Content.Ritual
 				return;
 			ModPacket p = ArcaneNet.Start(RitualMsg.SigilFightState);
 			p.Write(fightActive);
-			for (int word = 0; word < 4; word++) {
-				ulong mask = 0;
-				for (int b = 0; b < 64; b++)
-					if (usedThisFight[word * 64 + b])
-						mask |= 1UL << b;
-				p.Write(mask);
-			}
 			p.Write((byte)teamCounters);
 			p.Send(toClient: toClient);
 		}
@@ -265,11 +246,6 @@ namespace ArcaneResonance.Content.Ritual
 		private static void HandleFightState(BinaryReader r, int from)
 		{
 			fightActive = r.ReadBoolean();
-			for (int word = 0; word < 4; word++) {
-				ulong mask = r.ReadUInt64();
-				for (int b = 0; b < 64; b++)
-					usedThisFight[word * 64 + b] = (mask & (1UL << b)) != 0;
-			}
 			teamCounters = r.ReadByte();
 		}
 	}

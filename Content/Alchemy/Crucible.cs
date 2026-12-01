@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using ArcaneResonance.Common;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Fx;
 using ArcaneResonance.Common.Net;
@@ -111,6 +112,10 @@ namespace ArcaneResonance.Content.Alchemy
 			}
 		}
 
+		/// <summary>
+		/// F1: the hover text of the pot (it used to be a chat line too). Line 1: the water and the aspects in it. Line 2: what a bottle
+		/// would make right now (and the brass mana). Line 3 (brass): transmutation is possible. The recipe list is the codex's job.
+		/// </summary>
 		public string ContentsText()
 		{
 			if (!Water)
@@ -119,7 +124,15 @@ namespace ArcaneResonance.Content.Alchemy
 				return AlchemyText.Get("Crucible.WaterOnly").Value;
 			string list = string.Join(" ", Contents.Entries.OrderBy(e => e.Key).Select(e => $"{AspectRegistry.Get(e.Key).DisplayName.Value} {e.Value}"));
 			string text = AlchemyText.Get("Crucible.Contents").Format(list);
-			return Brass ? text + "\n" + AlchemyText.Get("Crucible.TransmuteHint").Format(CrucibleNet.TransmuteOrder) : text;
+			int recipe = CrucibleRecipes.Find(Contents, MaxAspects);
+			if (recipe >= 0) {
+				string made = Lang.GetItemNameValue(CrucibleRecipes.All[recipe].Result());
+				text += "\n" + (Brass ? F1Text.Get("Crucible.CanBrewBrass", "Bottle makes: {0} ({1} mana)").Format(made, CrucibleNet.BrassMana)
+					: F1Text.Get("Crucible.CanBrew", "Bottle makes: {0}").Format(made));
+			}
+			if (Brass && Contents[AspectRegistry.Order] >= CrucibleNet.TransmuteOrder)
+				text += "\n" + F1Text.Get("Crucible.CanTransmute", "Hold {0} ores or bars to transmute").Format(CrucibleNet.TransmuteCount);
+			return text;
 		}
 
 		/// <summary>True when adding these aspects would bring in a third kind.</summary>

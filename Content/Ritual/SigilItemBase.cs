@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using ArcaneResonance.Common;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
@@ -10,7 +11,7 @@ using Terraria.ModLoader.IO;
 namespace ArcaneResonance.Content.Ritual
 {
 	/// <summary>
-	/// Shared sigil item (chosen-design 4.5 / 4.7): single use, never stacks, one per player per boss fight.
+	/// Shared sigil item (chosen-design 4.5 / 4.7): single use, never stacks (F1: no per-fight limit for a player).
 	/// Use = spawn the base effect locally (<see cref="SpawnBase"/>), then ask the server for the counter (<see cref="SigilSystem"/>)
 	/// and record the try in the codex. Subclasses only set the look and the base effect.
 	/// Tooltip lines: Items.{Name}.CoreLine and Items.{Name}.ResidualLine.
@@ -80,17 +81,10 @@ namespace ArcaneResonance.Content.Ritual
 		public override bool CanUseItem(Player player)
 		{
 			if (player.whoAmI == Main.myPlayer && OverLimit(player)) {
+				// Vanilla asks CanUseItem every tick while the button is held and the use is refused, so one click asked ~4 times (M1-2):
+				// say it once per press, only when the previous refusal was not on the tick before.
 				if (Main.GameUpdateCount > lastRefusalTick + 1)
 					Main.NewText(Mod.GetLocalization("Ritual.Sigil.TooMany", () => "You can carry at most 3 sigils; this one is dormant.").Value, Color.IndianRed);
-				lastRefusalTick = Main.GameUpdateCount;
-				return false;
-			}
-			if (player.whoAmI == Main.myPlayer && SigilSystem.LocalUsedThisFight) {
-				// Vanilla asks CanUseItem every tick while the button is held and the use is refused
-				// (Player.ItemCheck: controlUseItem && releaseUseItem stays true), so one click asked ~4 times (M1-2).
-				// Say it once per press: only when the previous refusal was not on the tick before.
-				if (Main.GameUpdateCount > lastRefusalTick + 1)
-					Main.NewText(SigilSystem.AlreadyUsed.Value, Color.IndianRed);
 				lastRefusalTick = Main.GameUpdateCount;
 				return false;
 			}
@@ -112,6 +106,10 @@ namespace ArcaneResonance.Content.Ritual
 
 		public override void ModifyTooltips(List<TooltipLine> tooltips)
 		{
+			// F1: the "one per boss fight" limit is gone. Four sigil tooltips in the main localization file still end with that line;
+			// drop it here so those files need no edit (once the line is removed from them this does nothing).
+			string legacyLimit = F1Text.Get("Sigil.LegacyLimitLine", "One per boss fight").Value;
+			tooltips.RemoveAll(t => t.Mod == "Terraria" && t.Name.StartsWith("Tooltip", System.StringComparison.Ordinal) && t.Text.Trim() == legacyLimit);
 			if (OverLimit(Main.LocalPlayer))
 				tooltips.Add(new TooltipLine(Mod, "SigilTooMany", Mod.GetLocalization("Ritual.Sigil.TooMany", () => "You can carry at most 3 sigils; this one is dormant.").Value) { OverrideColor = Color.IndianRed });
 			if (Data.Core.IsEmpty)

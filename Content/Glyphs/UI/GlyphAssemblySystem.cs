@@ -114,13 +114,14 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			return -1;
 		}
 
+		/// <summary>F1: a research table or its level 2 upgrade, the research desk (the desk does everything the table does).</summary>
 		private static bool NearTable(Player player)
 		{
-			int type = ModContent.TileType<ResearchTableTile>();
+			int table = ModContent.TileType<ResearchTableTile>(), desk = ModContent.TileType<ResearchDeskTile>();
 			Point c = player.Center.ToTileCoordinates();
 			for (int x = c.X - TableRangeTiles; x <= c.X + TableRangeTiles; x++) {
 				for (int y = c.Y - TableRangeTiles; y <= c.Y + TableRangeTiles; y++) {
-					if (WorldGen.InWorld(x, y) && Main.tile[x, y].HasTile && Main.tile[x, y].TileType == type)
+					if (WorldGen.InWorld(x, y) && Main.tile[x, y].HasTile && (Main.tile[x, y].TileType == table || Main.tile[x, y].TileType == desk))
 						return true;
 				}
 			}

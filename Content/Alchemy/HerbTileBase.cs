@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using ArcaneResonance.Common;
 using ArcaneResonance.Common.Aura;
 using ArcaneResonance.Common.Data;
 using ArcaneResonance.Common.Fx;
@@ -185,7 +186,16 @@ namespace ArcaneResonance.Content.Alchemy
 			}
 		}
 
-		public override void MouseOver(int i, int j)
+		// F1: both hooks show the same line. Vanilla calls MouseOverFar for the tile under the cursor every tick and MouseOver on top of it
+		// when the player is in reach, so a herb that only answered MouseOver lost its text whenever the player stepped across the reach edge.
+		public override void MouseOver(int i, int j) => ShowHover(i, j);
+
+		public override void MouseOverFar(int i, int j) => ShowHover(i, j);
+
+		/// <summary>Extra hover line under the stage line (lingering plants add their area count); null for none.</summary>
+		protected virtual string HoverExtra(int i, int j) => null;
+
+		private void ShowHover(int i, int j)
 		{
 			// Shows the stage and how much this spot suits the herb, so the player can see the trait at work.
 			Player player = Main.LocalPlayer;
@@ -203,6 +213,9 @@ namespace ArcaneResonance.Content.Alchemy
 				if (data.Pollinated)
 					player.cursorItemIconText += "\n" + AlchemyText.Get("Herb.Pollinated").Value;
 			}
+			if (HoverExtra(i, j) is string extra)
+				player.cursorItemIconText += "\n" + extra;
+			HoverLine.Remember(i, j);
 		}
 	}
 

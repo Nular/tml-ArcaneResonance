@@ -431,6 +431,8 @@ namespace ArcaneResonance.Content.Research
 		private static UserInterface ui;
 		private static TrueNamePanel panel;
 
+		public static bool IsOpen => ui?.CurrentState != null;
+
 		public override void Load()
 		{
 			if (!Main.dedServ)
