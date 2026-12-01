@@ -294,7 +294,7 @@ Entries: {
 		Title: Research Desk
 		Hint: Finish the note The Study.
 		Lore: The lamp burns in the top right cell like a narrowed eye.
-		What: A level 2 table (3x2) sharing the same panel, lock and rules. It can do tier 2 notes if the aura of its cell is 400 or more (default is 200), and assist costs only 1.5 times.
+		What: A level 2 table (3x2) sharing the same panel, lock and rules; the glyph assembly key works next to it too. It can do tier 2 notes if the aura of its cell is 400 or more (default is 200), and assist costs only 1.5 times.
 		How: Raise the aura: build near a node, build ley stakes. The panel shows the current aura if it is too low.
 		Obtain: "Craft: 1 research table + 3 books + 3 fallen stars + 5 iron or lead bars at a bookcase. Research The Study first."
 	}
@@ -382,7 +382,7 @@ Entries: {
 		Title: Glyph assembly
 		Hint: Craft a glyph book, or finish the note First Glyphs.
 		Lore: Drag glyphs into slots like words into a sentence.
-		What: "Build your own chains. Carry the book, stand within 8 tiles of a research table and press the assembly key (default K). It will not open with a boss within 50 tiles or during an invasion, blood moon, eclipse, pumpkin moon or frost moon.\nTop: researched glyphs. Below: 4 rows of 4 cells; locked rows are grey with the condition."
+		What: "Build your own chains. Carry the book, stand within 8 tiles of a research table or a research desk and press the assembly key (default K). It will not open with a boss within 50 tiles or during an invasion, blood moon, eclipse, pumpkin moon or frost moon.\nTop: researched glyphs. Below: 4 rows of 4 cells; locked rows are grey with the condition."
 		How: "Drag glyphs into cells (dropping on a glyph inserts). Drag out or right-click to remove. Rules: first is a form, no second form, no repeats, within the chain length, all researched, at most 12 projectiles at full charge, Split and Chain exclusive, Seek and Delay limited by form. Each change is checked at once: valid rows are saved into the book, bad rows turn red and the book keeps the last working chain.\nIt closes on the same key, inventory, chest, death, walking 12 tiles away or danger."
 	}
 	glyph.core: {
@@ -426,7 +426,7 @@ Entries: {
 		Hint: Finish the note Mirror or Herbalism (unlocks the crucible).
 		Lore: What simmers there is not soup but aspects.
 		What: "A 2x2 pot that draws aspects out of items and fills bottles. At most 2 aspects and 20 points; a third aspect boils the pot over and everything is lost; over 20 points the item is refused and returned."
-		How: "Right-click: water bucket fills it (empty bucket back); an item with aspects throws one in; an empty bottle brews if the contents match a recipe; Shift + right-click pours out. Hover over the pot to see its contents. See Crucible recipes."
+		How: "Right-click: water bucket fills it (empty bucket back); an item with aspects throws one in; an empty bottle brews if the contents match a recipe; Shift + right-click pours out. An item held on the cursor works too and only one is taken. The chat no longer echoes the pot or lists recipes: hover over the pot instead. Line 1 is clear water or empty plus the aspects inside; line 2 says 'Bottle makes: potion' when a recipe fits (brass adds '(20 mana)'); a brass crucible with 2 or more Order also says three ores or bars can be transmuted. All recipes are in Crucible recipes."
 		Obtain: "Craft: 20 clay blocks + 2 torches at a furnace, after researching Mirror or Herbalism."
 	}
 	alchemy.recipes: {
@@ -645,7 +645,7 @@ Entries: {
 		Title: Sigils, arcana and counters
 		Hint: Research the note Mirror or Mountain.
 		Lore: Great beasts have names. Say the name right and it is a beat slower.
-		What: "An arcanum is a rite aimed at one boss; it makes a sigil, a one-use item that never stacks. Releasing it has two layers:\n· Generic effect: the sigil's own small spell, on anyone; damage to a boss at most 6% of its max life.\n· Counter: if the core matches at least 2 aspects of the boss signature, one of its moves is weakened for a while.\nRules:\n· A boss within 150 tiles is needed for the counter.\n· One sigil per player per boss fight; team counters at most min(3, 1 + players / 2).\n· One counter at a time per boss.\n· After a counter the boss adapts: the same counter never applies again, others last half as long.\n· Expert x0.8 duration, Master x0.65; all 3 aspects matching x1.3.\n· You may carry 3 sigils; a 4th is red and dormant."
+		What: "An arcanum is a rite aimed at one boss; it makes a sigil, a one-use item that never stacks. Releasing it has two layers:\n· Generic effect: the sigil's own small spell, on anyone; damage to a boss at most 6% of its max life.\n· Counter: if the core matches at least 2 aspects of the boss signature, one of its moves is weakened for a while.\nRules:\n· A boss within 150 tiles is needed for the counter.\n· Sigils can be used one after another while you have them; team counters at most min(3, 1 + players / 2).\n· One counter at a time per boss.\n· After a counter the boss adapts: the same counter never applies again, others last half as long.\n· Expert x0.8 duration, Master x0.65; all 3 aspects matching x1.3.\n· You may carry 3 sigils; a 4th is red and dormant."
 		How: "Find the signature (scan, True Names, Scholar), grow the matching crystal, research the arcanum, build the diagram, make the sigil, release it in the fight. Each boss page lists signature, diagram, offerings and effect. My records, Arcana records logs tries and successes."
 	}
 	arcana.signature: {
@@ -659,7 +659,7 @@ Entries: {
 		Title: Wards
 		Hint: Research any ward arcanum (Abyss Nail, Vermilion Moon Tide, Broken Path).
 		Lore: A sigil you throw yourself. A ward throws itself.
-		What: "A ward is a diagram that stays: no item, it casts the counter itself when a boss or event arrives. Three: Abyss Nail (Wall of Flesh), Vermilion Moon Tide (blood moon), Broken Path (goblin army). They work in events too: each event is a separate fight for the one-per-player and team-cap rules."
+		What: "A ward is a diagram that stays: no item, it casts the counter itself when a boss or event arrives. Three: Abyss Nail (Wall of Flesh), Vermilion Moon Tide (blood moon), Broken Path (goblin army). They work in events too: each event counts as a separate fight for the team cap."
 		How: Do not break the core. The Abyss Nail disappears when triggered; the other two last 180 s.
 	}
 	arcana.slime: {

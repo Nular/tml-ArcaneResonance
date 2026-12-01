@@ -407,7 +407,7 @@ Glyphs: {
 		HoverLocked: "{0}: not researched"
 		CircleCount: Circles placed: {0} / {1}
 		NoBook: Carry a glyph book to assemble glyphs.
-		NeedTable: Stand next to a research table to assemble glyphs.
+		NeedTable: Stand next to a research table or a research desk to assemble glyphs.
 		Danger: Too dangerous here: a boss or an event is near.
 
 		Problem: {
@@ -422,7 +422,7 @@ Glyphs: {
 			Rule: Not allowed: Split and Chain together; Seek only with Bolt / Touch / Strike; Delay only with Bolt / Strike / Foot
 		}
 
-		BookHint: Press {0} next to a research table to assemble chains
+		BookHint: Press {0} next to a research table or desk to assemble chains
 	}
 }
 
@@ -430,7 +430,6 @@ Ritual: {
 	MirrorVeil.CounterLine: Mirror light - your charge can't see!
 
 	Sigil: {
-		AlreadyUsed: You have already released a sigil in this boss fight.
 		TooMany: You can carry at most 3 sigils; this one is dormant.
 	}
 
@@ -647,6 +646,7 @@ Items: {
 			'''
 			Records what you scanned, researched and which sigils worked on whom
 			Shows the next step
+			Press the codex key (default P) over anything to read about it
 			'''
 	}
 
@@ -753,7 +753,6 @@ Items: {
 			Presses a heavy mountain domain of 25 tiles around your feet for 10 seconds
 			Enemies inside fall twice as hard and are hurt when they land
 			Some great foes may fear it
-			One per boss fight
 			'''
 		CoreLine: Core: {0}
 		ResidualLine: Residual sigil: no counter effect
@@ -785,7 +784,6 @@ Items: {
 			Raises a turning mirror veil in front of you for 12 seconds
 			It swallows enemy shots and burns enemies that touch it
 			Some great foes may fear it
-			One per boss fight
 			'''
 		CoreLine: Core: {0}
 		ResidualLine: Residual sigil: no counter effect
@@ -1045,7 +1043,6 @@ Items: {
 			Throws a vein chain that links up to 6 enemies for 8 seconds
 			Linked enemies are hurt every half second, and 15% of your hits pass along the chain
 			A worm's segments can all be threaded
-			One per boss fight
 			'''
 	}
 
@@ -1058,7 +1055,6 @@ Items: {
 			Hangs a requiem bell over you for 12 seconds; it tolls three times within 30 tiles
 			Undead within take 15% more damage, other enemies move slower
 			Some great foes may fear it
-			One per boss fight
 			'''
 	}
 
