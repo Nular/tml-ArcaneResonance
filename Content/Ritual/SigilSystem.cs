@@ -34,6 +34,9 @@ namespace ArcaneResonance.Content.Ritual
 
 		// Server truth, mirrored on clients by SigilFightState.
 		private static bool fightActive;
+		// Server: a boss is alive (sigils need one); the fight key also holds which events run, so each event counts as its own fight.
+		private static bool bossActive;
+		private static int fightKey;
 		private static readonly bool[] usedThisFight = new bool[256]; // 4 x 64-bit masks on the wire
 		private static int teamCounters;
 
@@ -72,6 +75,8 @@ namespace ArcaneResonance.Content.Ritual
 		public override void ClearWorld()
 		{
 			fightActive = false;
+			bossActive = false;
+			fightKey = 0;
 			Array.Clear(usedThisFight);
 			Array.Clear(stateSent);
 			teamCounters = 0;
@@ -85,13 +90,16 @@ namespace ArcaneResonance.Content.Ritual
 			// Server / single player.
 			bool any = false;
 			foreach (NPC n in Main.ActiveNPCs) {
-				if (n.boss) {
+				if (Common.BossFight.Counts(n)) {
 					any = true;
 					break;
 				}
 			}
-			if (any != fightActive) {
-				fightActive = any;
+			bossActive = any;
+			int key = (any ? 1 : 0) | EventMask() << 1;
+			if (key != fightKey) {
+				fightKey = key;
+				fightActive = key != 0;
 				Array.Clear(usedThisFight);
 				teamCounters = 0;
 				BroadcastState(); // everyone online is now up to date
@@ -107,6 +115,28 @@ namespace ArcaneResonance.Content.Ritual
 					BroadcastState(toClient: i);
 				stateSent[i] = active;
 			}
+		}
+
+		/// <summary>
+		/// Server / single player: the running events as bits (M2-5b). Wards work in these as in a boss fight; a change of the
+		/// set (an event starts or ends, a boss comes or goes) starts a new fight: "one per fight" and the team cap reset.
+		/// </summary>
+		private static int EventMask()
+		{
+			int m = 0;
+			if (Main.bloodMoon)
+				m |= 1;
+			if (Main.invasionType > 0)
+				m |= 2 | Main.invasionType << 8; // goblins, pirates, frost legion, martians: each type is its own fight
+			if (Main.eclipse)
+				m |= 4;
+			if (Main.pumpkinMoon)
+				m |= 8;
+			if (Main.snowMoon)
+				m |= 16;
+			if (Terraria.GameContent.Events.DD2Event.Ongoing)
+				m |= 32;
+			return m;
 		}
 
 		/// <summary>Client entry: called by the sigil item on the owner's client after the base effect is spawned.</summary>
@@ -125,8 +155,8 @@ namespace ArcaneResonance.Content.Ritual
 		{
 			if (from < 0 || from >= Main.maxPlayers || !Main.player[from].active)
 				return;
-			if (!fightActive)
-				return; // outside boss fights a sigil is just its base effect
+			if (!bossActive)
+				return; // outside boss fights a sigil is just its base effect (events count for wards only)
 			if (usedThisFight[from])
 				return;
 			usedThisFight[from] = true;
@@ -136,7 +166,7 @@ namespace ArcaneResonance.Content.Ritual
 
 			Player player = Main.player[from];
 			foreach (NPC npc in Main.ActiveNPCs) {
-				if (!npc.boss || npc.Distance(player.Center) > CounterRange)
+				if (!Common.BossFight.Counts(npc) || npc.Distance(player.Center) > CounterRange)
 					continue;
 				if (TryApplyCounter(npc, sigil, from, CounterSource.Sigil))
 					break; // one counter per sigil

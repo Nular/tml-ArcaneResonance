@@ -103,7 +103,7 @@ namespace ArcaneResonance.Content.Research
 			bool book = HasBook(me) && !me.dead;
 			var alive = new List<int>();
 			foreach (NPC npc in Main.ActiveNPCs) {
-				if (!npc.boss || (npc.realLife >= 0 && npc.realLife != npc.whoAmI))
+				if (!Common.BossFight.Counts(npc) || (npc.realLife >= 0 && npc.realLife != npc.whoAmI))
 					continue;
 				alive.Add(npc.whoAmI);
 				if (!book || npc.Distance(me.Center) > Range)

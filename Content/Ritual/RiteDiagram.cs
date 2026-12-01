@@ -170,13 +170,50 @@ namespace ArcaneResonance.Content.Ritual
 		}
 
 		/// <summary>The recipe the diagram asks for: the pedestal type with the most pieces (ties: the first recipe).</summary>
-		public static RiteRecipe PickRecipe(Dictionary<RitePartKind, List<Point>> parts)
+		public static RiteRecipe PickRecipe(Dictionary<RitePartKind, List<Point>> parts) => PickRecipe(parts, null, null);
+
+		/// <summary>
+		/// The pedestal type with the most pieces decides. Recipes on that type (and on other types with as many pieces) are
+		/// tied, and the tie is narrowed step by step; a step that would leave nothing is skipped (M2-5b):
+		///   1. CoreOk exists and accepts the core in the core slot;
+		///   1b. drop recipes whose CoreOk refuses that core (keeps M1: a recipe without CoreOk, such as Mirror Veil or
+		///       Mountain Seal, is not lost to a newer recipe just because its own time is wrong);
+		///   2. Time() holds;  3. Site(te) holds;  4. the starter carries every offering;
+		///   then the first in registration order.
+		/// </summary>
+		public static RiteRecipe PickRecipe(Dictionary<RitePartKind, List<Point>> parts, RiteCoreTE te, Player starter)
 		{
-			RiteRecipe best = RiteRecipes.All[0];
+			int most = 0;
 			foreach (RiteRecipe r in RiteRecipes.All)
-				if (parts[r.Part].Count > parts[best.Part].Count)
-					best = r;
-			return best;
+				most = Math.Max(most, parts[r.Part].Count);
+			if (most == 0)
+				return RiteRecipes.All[0]; // no pedestal yet: unchanged from M1
+			var tied = new List<RiteRecipe>();
+			foreach (RiteRecipe r in RiteRecipes.All)
+				if (parts[r.Part].Count == most)
+					tied.Add(r);
+			CrystalData core = te?.Core ?? default;
+			bool hasCore = !core.IsEmpty;
+			Narrow(tied, r => hasCore && r.CoreOk != null && r.CoreOk(core));
+			Narrow(tied, r => !hasCore || r.CoreOk == null || r.CoreOk(core));
+			Narrow(tied, r => r.Time == null || r.Time());
+			if (te != null)
+				Narrow(tied, r => r.Site == null || r.Site(te));
+			if (starter != null)
+				Narrow(tied, r => r.Offerings == null || HasOfferings(starter, r));
+			return tied[0];
+		}
+
+		/// <summary>Keeps only the recipes that pass, unless none would be left.</summary>
+		private static void Narrow(List<RiteRecipe> list, Func<RiteRecipe, bool> keep)
+		{
+			if (list.Count <= 1)
+				return;
+			List<RiteRecipe> pass = list.FindAll(r => keep(r));
+			if (pass.Count == 0)
+				return;
+			list.Clear();
+			list.AddRange(pass);
 		}
 
 		/// <summary>Checks everything except the offerings (the server cannot see inventories).</summary>
@@ -190,7 +227,7 @@ namespace ArcaneResonance.Content.Ritual
 			}
 			int left = te.Position.X, top = te.Position.Y;
 			var parts = ScanParts(left, top);
-			RiteRecipe recipe = te.Running ? RiteRecipes.Get(te.Recipe) : PickRecipe(parts);
+			RiteRecipe recipe = te.Running ? RiteRecipes.Get(te.Recipe) : PickRecipe(parts, te, starter);
 			check.Recipe = recipe;
 			check.Pedestals.AddRange(parts[recipe.Part]);
 			foreach (Point p in check.Pedestals) {
@@ -249,7 +286,7 @@ namespace ArcaneResonance.Content.Ritual
 			if (Main.invasionType > 0)
 				return true;
 			foreach (NPC n in Main.ActiveNPCs)
-				if (n.boss && n.Distance(center) < BossRange)
+				if (Common.BossFight.Counts(n) && n.Distance(center) < BossRange)
 					return true;
 			return false;
 		}

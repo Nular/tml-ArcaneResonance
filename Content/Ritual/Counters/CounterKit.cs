@@ -9,8 +9,8 @@ namespace ArcaneResonance.Content.Ritual.Counters
 	/// Counters never write vanilla ai[]: they scale velocity, delay AI, drop spawns, draw marks or add a debuff.
 	/// Every rule here is keyed by the counter debuff, so it is active exactly while the boss has that debuff
 	/// (applied through SigilSystem.TryApplyCounter).
-	/// shortcut: R0a writes the registration API only and stores the rules; nothing acts yet.
-	/// The integrator implements the GlobalNPC / GlobalProjectile side in R3; R4 / R5 only register.
+	/// Register from OnModLoad (before any NPC is set up). The acting side is CounterKitRuntime.cs (M2-5b);
+	/// R4 / R5 only register.
 	/// </summary>
 	public static class CounterKit
 	{
@@ -59,6 +59,21 @@ namespace ArcaneResonance.Content.Ritual.Counters
 
 		public static void Mark(int npcType, int buff, float damageTaken, int defenseLoss = 0) =>
 			marks.Add(new MarkRule(npcType, buff, Math.Clamp(damageTaken, 0f, MaxDamageTaken), Math.Clamp(defenseLoss, 0, MaxDefenseLoss)));
+
+		/// <summary>True when any slow, mark or reveal rule names this NPC type (CounterKitNPC attaches only to those).</summary>
+		public static bool HasRules(int npcType)
+		{
+			foreach (SlowRule r in slows)
+				if (r.NpcType == npcType)
+					return true;
+			foreach (MarkRule r in marks)
+				if (r.NpcType == npcType)
+					return true;
+			foreach (RevealRule r in reveals)
+				if (r.NpcType == npcType)
+					return true;
+			return false;
+		}
 
 		internal static void Unload()
 		{

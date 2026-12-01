@@ -134,7 +134,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 				return true;
 			float range = DangerRangeTiles * 16f;
 			foreach (NPC npc in Main.ActiveNPCs) {
-				if ((npc.boss || NPCID.Sets.ShouldBeCountedAsBoss[npc.type]) && npc.Distance(player.Center) < range)
+				if (Common.BossFight.Counts(npc) && npc.Distance(player.Center) < range)
 					return true;
 			}
 			return false;

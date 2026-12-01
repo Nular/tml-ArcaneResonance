@@ -110,7 +110,7 @@ namespace ArcaneResonance.Content.Ritual
 				}
 				Rectangle band = w.BandWorld;
 				foreach (NPC npc in Main.ActiveNPCs) {
-					bool hit = def?.Triggers != null ? def.Triggers(w, npc) : npc.boss && band.Contains(npc.Center.ToPoint());
+					bool hit = def?.Triggers != null ? def.Triggers(w, npc) : Common.BossFight.Counts(npc) && band.Contains(npc.Center.ToPoint());
 					if (!hit)
 						continue;
 					w.ActiveTicks = Math.Max(1, w.EffectTicks);

@@ -78,7 +78,7 @@ namespace ArcaneResonance.Content.Research
 			ResearchPlayer rp = me.Research();
 			var now = new HashSet<(int, int)>();
 			foreach (NPC npc in Main.ActiveNPCs) {
-				if (!npc.boss || npc.Distance(me.Center) > SeeRange)
+				if (!Common.BossFight.Counts(npc) || npc.Distance(me.Center) > SeeRange)
 					continue;
 				Signature sig = Signatures.Get(npc.type);
 				if (sig == null || !npc.HasBuff(sig.CounterBuff))
