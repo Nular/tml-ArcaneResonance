@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ArcaneResonance.Common;
 using ArcaneResonance.Common.Aura;
 using ArcaneResonance.Common.Fx;
 using ArcaneResonance.Common.Research;
@@ -111,6 +112,8 @@ namespace ArcaneResonance.Content.Mana
 			});
 		}
 
+		public override void MouseOverFar(int i, int j) => MouseOver(i, j); // F1: same line in and out of reach, see HerbTileBase
+
 		public override void MouseOver(int i, int j)
 		{
 			Player player = Main.LocalPlayer;
@@ -120,6 +123,7 @@ namespace ArcaneResonance.Content.Mana
 			player.cursorItemIconText = Mature(t)
 				? B2Text.Get("Mana.BloomMature").Format(ManaPoolTE.BloomRange)
 				: B2Text.Get("Mana.BloomGrowing").Format(t.TileFrameX / StageWidth + 1, MatureStage + 1);
+			HoverLine.Remember(i, j);
 		}
 	}
 

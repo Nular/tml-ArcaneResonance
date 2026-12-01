@@ -17,7 +17,7 @@ namespace ArcaneResonance.Content.Ritual
 		SigilCast = 133,
 		/// <summary>Server -> clients: npc u8, duration u16.</summary>
 		SigilCounter = 134,
-		/// <summary>Server -> clients: fight active bool, used mask (4 x u64), team counters u8.</summary>
+		/// <summary>Server -> clients: fight active bool, team counters u8 (F1: the per-player used mask is gone).</summary>
 		SigilFightState = 135,
 		/// <summary>Client -> server: pedestal top x i16, y i16. The client already paid the mana.</summary>
 		TendPedestal = 136,

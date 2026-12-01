@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using ArcaneResonance.Common;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Aura;
 using ArcaneResonance.Common.Data;
@@ -76,7 +77,7 @@ namespace ArcaneResonance.Content.Alchemy
 		public static void ClientInteract(CrucibleTE te, Player player)
 		{
 			int x = te.Position.X, y = te.Position.Y;
-			Item held = player.HeldItem;
+			Item held = HeldItems.Real(player); // F1: the cursor item itself when one is on the cursor (HeldItem is a clone then)
 
 			if (Main.keyState.PressingShift()) {
 				if (te.Water)
@@ -99,7 +100,8 @@ namespace ArcaneResonance.Content.Alchemy
 			if (held.type == ItemID.Bottle) {
 				int recipe = CrucibleRecipes.Find(te.Contents, te.MaxAspects);
 				if (!te.Water || recipe < 0) {
-					Say(AlchemyText.Get("Crucible.NoRecipe").Format(CrucibleRecipes.Describe(te.MaxAspects)), Color.Gray);
+					// F1: no recipe list in chat; the pot's hover text shows what it holds and what a bottle would make.
+					Say(F1Text.Get("Crucible.NoBrew", "Nothing in the pot makes a brew yet.").Value, Color.Gray);
 					return;
 				}
 				if (te.Brass && !ClientPayMana(player))
@@ -137,7 +139,7 @@ namespace ArcaneResonance.Content.Alchemy
 				return;
 			}
 
-			Say(te.ContentsText(), Color.LightBlue);
+			// F1: nothing to do with this item. The contents are shown by the hover text, not repeated in chat.
 		}
 
 		/// <summary>Multiplayer client: pays the brass mana before sending. Single player pays on the server side through ManaNetwork.</summary>

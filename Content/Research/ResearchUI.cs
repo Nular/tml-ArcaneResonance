@@ -80,22 +80,56 @@ namespace ArcaneResonance.Content.Research
 			palette.Height.Set(56f, 0f);
 			root.Append(palette);
 
+			// F1: the four text blocks are stacked by their real height in StackRight; the buttons sit at the bottom of the column.
 			body = AddText(30f, 0.8f, 0f);
 			unlocks = AddText(140f, 0.75f, 0f);
 			cost = AddText(205f, 0.8f, 0f);
 			status = AddText(232f, 0.8f, 0f);
 
-			completeButton = AddButton("Table.Complete", 258f, () => Complete(false));
-			assistButton = AddButton("Table.Assist", 290f, () => Complete(true));
-			clearButton = AddButton("Table.Clear", 322f, () => {
+			completeButton = AddButton("Table.Complete", ButtonsTop, () => Complete(false));
+			assistButton = AddButton("Table.Assist", ButtonsTop + 34f, () => Complete(true));
+			clearButton = AddButton("Table.Clear", ButtonsTop + 68f, () => {
 				if (ResearchUISystem.Table?.CurrentNote != null)
 					ResearchTableNet.SendClear(ResearchUISystem.TablePos);
 			});
 		}
 
+		/// <summary>Top of the first button in the right column; text blocks end above it.</summary>
+		private const float ButtonsTop = 308f;
+
+		private readonly float[] stackedAt = new float[4];
+
+		private static void SetIfChanged(UIText t, string text)
+		{
+			if (t.Text != text)
+				t.SetText(text);
+		}
+
+		/// <summary>
+		/// Stacks body, unlocks, cost and status one under the other by their wrapped height (a cost line with many aspects
+		/// takes two lines and used to run into the status line and the buttons).
+		/// </summary>
+		private void StackRight()
+		{
+			UIText[] blocks = { body, unlocks, cost, status };
+			float y = 30f;
+			bool moved = false;
+			for (int i = 0; i < blocks.Length; i++) {
+				if (stackedAt[i] != y) {
+					stackedAt[i] = y;
+					blocks[i].Top.Set(y, 0f);
+					moved = true;
+				}
+				if (!string.IsNullOrEmpty(blocks[i].Text))
+					y += blocks[i].MinHeight.Pixels + 8f;
+			}
+			if (moved)
+				root.Recalculate();
+		}
+
 		private UIText AddText(float top, float scale, float height)
 		{
-			var t = new UIText("", scale) { IsWrapped = true, TextOriginX = 0f };
+			var t = new UIText("", scale) { IsWrapped = true, TextOriginX = 0f, WrappedTextBottomPadding = 2f };
 			t.Left.Set(456f, 0f);
 			t.Top.Set(top, 0f);
 			t.Width.Set(180f, 0f);
@@ -219,21 +253,22 @@ namespace ArcaneResonance.Content.Research
 			}
 			ResearchNote note = te?.CurrentNote;
 			if (note == null) {
-				body.SetText(ResearchText.Get("Table.Pick").Value);
-				unlocks.SetText(ResearchText.Get("Table.Help").Value);
-				cost.SetText("");
-				status.SetText("");
+				SetIfChanged(body, ResearchText.Get("Table.Pick").Value);
+				SetIfChanged(unlocks, ResearchText.Get("Table.Help").Value);
+				SetIfChanged(cost, "");
+				SetIfChanged(status, "");
 			}
 			else {
-				body.SetText(note.Body);
-				unlocks.SetText(ResearchText.Format("Table.Unlocks", string.Join(", ", note.Unlocks.Select(ResearchText.IdName))));
+				SetIfChanged(body, note.Body);
+				SetIfChanged(unlocks, ResearchText.Format("Table.Unlocks", string.Join(", ", note.Unlocks.Select(ResearchText.IdName))));
 				bool solved = HexBoard.Solved(note, te.Board);
 				AspectList c = HexBoard.Cost(note, te.Board, false);
-				cost.SetText(ResearchText.Get("Table.Cost").Value + " " + string.Join(" ", c.Entries.Select(e =>
+				SetIfChanged(cost, ResearchText.Get("Table.Cost").Value + " " + string.Join(" ", c.Entries.Select(e =>
 					$"[c/{Hex(ap.AspectPoints[e.Key] >= e.Value ? Color.LightGreen : Color.IndianRed)}:{AspectRegistry.Get(e.Key).DisplayName.Value}{ap.AspectPoints[e.Key]}/{e.Value}]")));
-				status.SetText(ap.IsUnlocked(note.Id) ? ResearchText.Get("Table.Done").Value
+				SetIfChanged(status, ap.IsUnlocked(note.Id) ? ResearchText.Get("Table.Done").Value
 					: solved ? $"[c/{Hex(Color.Gold)}:{ResearchText.Get("Table.Linked").Value}]" : ResearchText.Get("Table.NotLinked").Value);
 			}
+			StackRight();
 			if (root.ContainsPoint(Main.MouseScreen))
 				Main.LocalPlayer.mouseInterface = true; // clicks on the panel do not use the held item
 		}

@@ -61,7 +61,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Burst
 	///   time / site   any (no signature, so there is nothing a 残印 would lose);
 	///   output        a sigil (<see cref="BurstSigil"/>). It carries no aspects and is marked residual, so
 	///                 <see cref="SigilSystem.TryApplyCounter"/> never matches it (no counter on any boss, even burst-form ones).
-	///                 Releasing it in a boss fight still uses the player's one sigil for that fight (chosen-design 4.7).
+	///                 Releasing it in a boss fight uses no counter slot (F1: sigils have no per-player limit any more).
 	/// </summary>
 	public sealed class BurstRite : ModSystem
 	{

@@ -1,5 +1,6 @@
 using System.IO;
 using System.Linq;
+using ArcaneResonance.Common;
 using ArcaneResonance.Common.Data;
 using ArcaneResonance.Common.Net;
 using ArcaneResonance.Content.Alchemy;
@@ -61,7 +62,7 @@ namespace ArcaneResonance.Content.Ritual
 		public static void ClientInteract(RiteCoreTE te, Player player)
 		{
 			int x = te.Position.X, y = te.Position.Y;
-			Item held = player.HeldItem;
+			Item held = HeldItems.Real(player); // F1: the cursor item itself when one is on the cursor (HeldItem is a clone then)
 
 			if (Main.keyState.PressingShift()) {
 				if (te.Running || te.Core.IsEmpty)

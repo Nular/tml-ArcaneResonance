@@ -43,13 +43,12 @@ namespace ArcaneResonance.Content.Alchemy
 				LingeringSystem.Uncount(i, j);
 		}
 
-		public override void MouseOver(int i, int j)
+		protected override string HoverExtra(int i, int j)
 		{
-			base.MouseOver(i, j);
 			if (Main.netMode != NetmodeID.SinglePlayer)
-				return; // shortcut: the per-cell counts live on the server only; the hover line is single player only
+				return null; // shortcut: the per-cell counts live on the server only; the hover line is single player only
 			Point cell = AuraGrid.CellOfTile(i, j);
-			Main.LocalPlayer.cursorItemIconText += "\n" + AlchemyText.Get("Lingering.Count").Format(LingeringSystem.CountAt(cell), LingeringSystem.CapPerCell);
+			return AlchemyText.Get("Lingering.Count").Format(LingeringSystem.CountAt(cell), LingeringSystem.CapPerCell);
 		}
 	}
 
