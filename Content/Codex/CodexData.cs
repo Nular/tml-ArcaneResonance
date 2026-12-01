@@ -1,0 +1,76 @@
+using System;
+using System.Linq;
+using ArcaneResonance.Common.Players;
+using ArcaneResonance.Content.Research;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
+
+namespace ArcaneResonance.Content.Codex
+{
+	/// <summary>
+	/// The entry table. One partial file per group of categories (CodexData.Guide.cs ...): each has a method that calls
+	/// <see cref="CodexRegistry.Add"/> for its pages. Text is in the Codex hjson files, not here.
+	/// Entry text keys: Entries.{id}.Title / Lore / What / How / Obtain / Hint (locked pages) / Step.{stepId} (route pages).
+	/// </summary>
+	public static partial class CodexData
+	{
+		/// <summary>Display order of the tree. Names: Categories.{id}.Name in the hjson.</summary>
+		private static readonly string[] CategoryOrder = {
+			"guide", "aspects", "research", "glyph", "alchemy", "herbs", "rite", "arcana", "world", "npc", "settings", "records",
+		};
+
+		public static void Register()
+		{
+			foreach (string cat in CategoryOrder)
+				CodexRegistry.AddCategory(cat);
+
+			Guide();
+			Aspects();
+			ResearchPages();
+			Glyphs();
+			Alchemy();
+			Herbs();
+			Rites();
+			Arcana();
+			World();
+			Npcs();
+			Settings();
+			Records();
+		}
+
+		// ---- short helpers used by the data files ----
+
+		private static CodexEntry E(string id, string category) => CodexRegistry.Add(id, category);
+
+		/// <summary>A research id is done.</summary>
+		private static Func<Player, bool> R(string id) => CodexCond.Researched(id);
+
+		private static Func<Player, bool> Any(params Func<Player, bool>[] c) => CodexCond.Any(c);
+
+		private static Func<Player, bool> All(params Func<Player, bool>[] c) => CodexCond.All(c);
+
+		private static Func<Player, bool> Owned<T>() where T : ModItem => CodexCond.Owned<T>();
+
+		private static Func<Player, bool> Owned(int vanillaItem) => CodexCond.Owned(vanillaItem);
+
+		/// <summary>Any research note finished.</summary>
+		private static readonly Func<Player, bool> AnyNote = p => ResearchData.Notes.Any(n => p.Arcane().IsUnlocked(n.Id));
+
+		/// <summary>A boss signature clue was read, by any source.</summary>
+		private static readonly Func<Player, bool> AnyClue = p => p.Research().Clues.Count > 0;
+
+		/// <summary>A counter was seen working on this NPC type (the codex records it by itself).</summary>
+		private static Func<Player, bool> CounterOn(int npcType) =>
+			p => p.Research().Counters.Keys.Any(k => k.boss == ScanTargets.NpcKey(npcType));
+
+		private static readonly Func<Player, bool> AnyCounter = p => p.Research().Counters.Count > 0 || p.Research().Attempts.Count > 0;
+
+		/// <summary>Before the Eye / evil boss fight gate of the "Anchor" and "Study" notes.</summary>
+		private static readonly Func<bool> EyeOrEvilDown = () => NPC.downedBoss1 || NPC.downedBoss2;
+
+		private static Func<int> ItemNamed(string name) => () => ModContent.TryFind("ArcaneResonance/" + name, out ModItem m) ? m.Type : -1;
+
+		private static Func<int> TileNamed(string name) => () => ModContent.TryFind("ArcaneResonance/" + name, out ModTile m) ? m.Type : -1;
+	}
+}
