@@ -27,7 +27,7 @@ namespace ArcaneResonance.Content.Research
 		/// Checked by the table UI, the server and the codex.
 		/// </summary>
 		public bool RequirementsMet(Common.Players.ArcanePlayer ap) =>
-			System.Array.TrueForAll(Requires, ap.IsUnlocked) && (WorldGate == null || WorldGate());
+			System.Array.TrueForAll(Requires, ap.IsUnlocked) && (WorldGate == null || WorldGate()) && IsDiscovered(ap);
 
 		/// <summary>What is still missing, for "needs first: ..." lines.</summary>
 		public string MissingText(Common.Players.ArcanePlayer ap)
@@ -38,10 +38,31 @@ namespace ArcaneResonance.Content.Research
 					parts.Add(ResearchData.Notes[ResearchData.NoteIndex(r)].Name);
 			if (WorldGate != null && !WorldGate() && WorldGateKey != null)
 				parts.Add(ResearchText.Get(WorldGateKey).Value);
+			if (!IsDiscovered(ap))
+				parts.Add(ResearchText.Get("Notes.NeedFragment").Value);
 			return string.Join(", ", parts);
 		}
 
+		// ---- M2 (A1) ----
+
+		/// <summary>Table level needed (1 = research table, 2 = research desk). Tier 2 also needs aura at the table (<see cref="ResearchData.Tier2Aura"/>).</summary>
+		public int Tier { get; init; } = 1;
+
+		/// <summary>M2 notes: anchors and blocked cells are rolled per world (<see cref="RandomNotes"/>); the arrays above are the fallback board.</summary>
+		public bool RandomBoard { get; init; }
+
+		/// <summary>Aspects every roll keeps as anchors (the note's theme); the rest are drawn from the base aspects.</summary>
+		public int[] Theme { get; init; }
+
+		/// <summary>Research id set by reading a note fragment; null = always visible.</summary>
+		public string Fragment { get; init; }
+
+		public bool IsDiscovered(Common.Players.ArcanePlayer ap) => Fragment == null || ap.IsUnlocked(Fragment);
+
 		public string Name => ResearchText.Get($"Notes.{TextKey}.Name").Value;
+
+		/// <summary>The name, or "???" while the note is still hidden behind its fragment.</summary>
+		public string ShownName(Common.Players.ArcanePlayer ap) => IsDiscovered(ap) ? Name : ResearchText.Get("Notes.Hidden").Value;
 		public string Body => ResearchText.Get($"Notes.{TextKey}.Body").Value;
 	}
 
@@ -119,7 +140,59 @@ namespace ArcaneResonance.Content.Research
 				new[] { C(0, 0), C(1, -1), C(-1, 1) },
 				() => NPC.downedBoss1 || NPC.downedBoss2,
 				"Notes.Anchor.Gate"),
+
+			// ---- M2 A1: random boards (seed = world + note id, plan.md 6.2 #3). Append only. ----
+			new(A1ResearchIds.NoteTrueName, "TrueName",
+				new[] { (Order, 3), (Void, 3) },
+				new[] { A1ResearchIds.TrueNameBook },
+				new string[0],
+				new[] { (C(-3, 0), Order), (C(3, 0), Void), (C(0, 3), Air) },
+				new[] { C(0, 0), C(1, 0) },
+				() => NPC.downedSlimeKing || NPC.downedBoss1,
+				"Notes.TrueName.Gate") { RandomBoard = true, Theme = new[] { Order, Void } },
+			new(A1ResearchIds.NoteDesk, "Desk",
+				new[] { (Order, 4), (Earth, 3), (Life, 2) },
+				new[] { A1ResearchIds.Desk },
+				new string[0],
+				new[] { (C(-3, 1), Order), (C(3, -2), Earth), (C(0, -3), Water) },
+				new[] { C(0, 0), C(-1, 1) },
+				() => NPC.downedBoss1 || NPC.downedBoss2,
+				"Notes.Anchor.Gate") { RandomBoard = true, Theme = new[] { Order, Earth } },
+			Tier2(A1ResearchIds.NoteGlyphsDeep, "GlyphsDeep", A1ResearchIds.FragGlyphsDeep, Air, Chaos),
+			Tier2(A1ResearchIds.NoteBrewing, "Brewing", A1ResearchIds.FragBrewing, Water, Fire),
+			Tier2(A1ResearchIds.NoteCircles, "Circles", A1ResearchIds.FragCircles, Order, Earth),
+			Tier2(A1ResearchIds.NotePurity, "Purity", A1ResearchIds.FragPurity, Life, Order),
+			Tier2(A1ResearchIds.NoteLey, "Ley", A1ResearchIds.FragLey, Earth, Void),
 		};
+
+		/// <summary>Aura of the table's cell a tier 2 note needs (chosen-design 8.3 "高阶笔记要灵气 ≥ 某值"). Default aura is 200.</summary>
+		public const int Tier2Aura = 400;
+
+		/// <summary>Branch layer 2 note: desk, aura, fragment; 4 anchors (2 theme + 2 rolled); unlocks come from the owning groups (R3).</summary>
+		private static ResearchNote Tier2(string id, string key, string fragment, int a, int b) =>
+			new(id, key,
+				new[] { (a, 5), (b, 5), (Order, 2) },
+				new string[0],
+				new[] { A1ResearchIds.NoteDesk },
+				new[] { (C(-3, 0), a), (C(3, 0), b), (C(0, 3), Life), (C(0, -3), Fire) },
+				new[] { C(0, 0), C(1, -1), C(-1, 1) }) { Tier = 2, RandomBoard = true, Theme = new[] { a, b }, Fragment = fragment };
+
+		/// <summary>
+		/// R3 / other groups: adds unlock ids to a note (for example the tier 2 branch notes). Call from OnModLoad or later,
+		/// before the world loads. Throws on an unknown note.
+		/// </summary>
+		public static void AddUnlocks(string noteId, params string[] ids)
+		{
+			int i = NoteIndex(noteId);
+			if (i < 0)
+				throw new System.ArgumentException($"Unknown research note {noteId}.");
+			var list = new List<string>(Notes[i].Unlocks);
+			foreach (string id in ids)
+				if (!list.Contains(id))
+					list.Add(id);
+			Notes[i] = Notes[i] with { Unlocks = list.ToArray() };
+			RandomNotes.Invalidate();
+		}
 
 		/// <summary>Kept for the slice code that referred to the single note.</summary>
 		public static ResearchNote MirrorNote => Notes[0];
@@ -283,6 +356,13 @@ namespace ArcaneResonance.Content.Research
 		public static readonly Dictionary<int, (int boss, int aspect)> ItemClues = new() {
 			[ItemID.SuspiciousLookingEye] = (NPCID.EyeofCthulhu, Order),
 			[ItemID.SlimeCrown] = (NPCID.KingSlime, Earth),
+			// M2 A1: aspect -1 = "the signature's fixed aspect" (ScanTargets.ClueAspect); nothing until the boss has a signature.
+			[ItemID.WormFood] = (NPCID.EaterofWorldsHead, -1),
+			[ItemID.BloodySpine] = (NPCID.BrainofCthulhu, -1),
+			[ItemID.Abeemination] = (NPCID.QueenBee, -1),
+			[ItemID.ClothierVoodooDoll] = (NPCID.SkeletronHead, -1),
+			[ItemID.DeerThing] = (NPCID.Deerclops, -1),
+			[ItemID.GuideVoodooDoll] = (NPCID.WallofFlesh, -1),
 		};
 
 		public static readonly Dictionary<int, int> BossClues = new() {

@@ -89,7 +89,7 @@ namespace ArcaneResonance.Content.Research
 				var key = (ScanTargets.NpcKey(npc.type), BuffLoader.GetBuff(sig.CounterBuff)?.FullName ?? sig.CounterBuff.ToString());
 				rp.Counters[key] = rp.Counters.TryGetValue(key, out int n) ? n + 1 : 1;
 				foreach (int a in sig.Aspects)
-					rp.AddClue(npc.type, a); // a counter that worked shows its signature
+					SignatureClues.Reveal(me, npc.type, a, ClueSource.Attempt); // a counter that worked shows its signature
 			}
 			seenActive.Clear();
 			seenActive.UnionWith(now);
@@ -203,13 +203,15 @@ namespace ArcaneResonance.Content.Research
 				case Tab.Research:
 					foreach (ResearchNote note in ResearchData.Notes) {
 						string unlocks = string.Join(", ", note.Unlocks.Select(ResearchText.IdName));
+						string shown = note.ShownName(ap);
 						if (ap.IsUnlocked(note.Id))
-							Add(ResearchText.Format("Codex.NoteDone", note.Name), new Color(140, 200, 140), 0.9f);
+							Add(ResearchText.Format("Codex.NoteDone", shown), new Color(140, 200, 140), 0.9f);
 						else if (note.RequirementsMet(ap))
-							Add(ResearchText.Format("Codex.NoteOpen", note.Name), Color.White, 0.9f);
+							Add(ResearchText.Format("Codex.NoteOpen", shown), Color.White, 0.9f);
 						else
-							Add(ResearchText.Format("Codex.NoteLocked", note.Name, note.MissingText(ap)), Color.Gray, 0.9f);
-						Add("  " + ResearchText.Format("Table.Unlocks", unlocks), Color.LightGray, 0.75f);
+							Add(ResearchText.Format("Codex.NoteLocked", shown, note.MissingText(ap)), Color.Gray, 0.9f);
+						if (note.IsDiscovered(ap))
+							Add("  " + ResearchText.Format("Table.Unlocks", unlocks), Color.LightGray, 0.75f);
 					}
 					break;
 				case Tab.Arcana:

@@ -15,9 +15,21 @@ namespace ArcaneResonance.Content.Research
 		TablePlace = 36,
 		/// <summary>Client -> server: x i16, y i16, assisted bool. Completes the note on the board.</summary>
 		TableComplete = 37,
-		/// <summary>Server -> client: note u8, assisted bool, cost count u8, then count x (aspect u8, amount u16).</summary>
+		/// <summary>
+		/// Server -> client: x i16, y i16 (top-left), note u8, assisted bool, table tier u8, cost count u8,
+		/// then count x (aspect u8, amount u16), then the board as it was (HexBoard.Count bytes; M1 review 1.10 restore).
+		/// Changed in M2-A1 (was note, assisted, cost); client and server ship together.
+		/// </summary>
 		TableCompleted = 38,
 		/// <summary>Client -> server: x i16, y i16. Clears every placed hex.</summary>
 		TableClear = 39,
+
+		// ---- M2 A1 (40-55) ----
+		/// <summary>Server -> client: npc whoAmI u8, move id u16. A boss used a move near this player (true name book).</summary>
+		TrueNameMove = 40,
+		/// <summary>Client -> server: npc type i32, aspect u8, source u8. Share a new signature clue with the team (config).</summary>
+		ClueShare = 41,
+		/// <summary>Server -> client: from player u8, npc type i32, aspect u8, source u8. A teammate found a clue.</summary>
+		ClueShared = 42,
 	}
 }

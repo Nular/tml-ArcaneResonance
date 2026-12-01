@@ -98,7 +98,32 @@ namespace ArcaneResonance.Content.Research
 		public override bool IsTileValidForEntity(int x, int y)
 		{
 			Tile t = Main.tile[x, y];
-			return t.HasTile && t.TileType == ModContent.TileType<ResearchTableTile>() && t.TileFrameX % 54 == 0 && t.TileFrameY == 0;
+			return t.HasTile && (t.TileType == ModContent.TileType<ResearchTableTile>() || t.TileType == ModContent.TileType<ResearchDeskTile>())
+				&& t.TileFrameX % 54 == 0 && t.TileFrameY == 0;
+		}
+
+		/// <summary>Table level (M2 A1): 1 = research table, 2 = research desk. Read from the tile, so nothing new is saved.</summary>
+		public int Tier => WorldGen.InWorld(Position.X, Position.Y) && Main.tile[Position.X, Position.Y].TileType == ModContent.TileType<ResearchDeskTile>() ? 2 : 1;
+
+		/// <summary>Aura of the table's cell (server: whole grid; client: the synced region around the player).</summary>
+		public int Aura
+		{
+			get {
+				var cell = Common.Aura.AuraGrid.CellOfTile(Position.X + 1, Position.Y);
+				return Common.Aura.AuraSystem.GetAura(cell.X, cell.Y);
+			}
+		}
+
+		/// <summary>Why this table cannot take the note (level or aura), or null when it can.</summary>
+		public string TierProblem(ResearchNote note)
+		{
+			if (note.Tier <= 1)
+				return null;
+			if (Tier < note.Tier)
+				return ResearchText.Get("Table.NeedDesk").Value;
+			if (Aura < ResearchData.Tier2Aura)
+				return ResearchText.Format("Table.NeedAura", ResearchData.Tier2Aura, Aura);
+			return null;
 		}
 
 		public static ResearchTableEntity Find(Point16 topLeft) =>
@@ -202,8 +227,10 @@ namespace ArcaneResonance.Content.Research
 				ResearchUISystem.OnLockResult(p, ok, r.ReadByte());
 			});
 			ArcaneNet.Register(ResearchMsg.TableCompleted, NetReceiver.Client, (r, from) => {
+				Point16 p = ReadPos(r);
 				int note = r.ReadByte();
 				bool assisted = r.ReadBoolean();
+				int tier = r.ReadByte();
 				var cost = new AspectList();
 				int n = r.ReadByte();
 				for (int i = 0; i < n; i++) {
@@ -212,7 +239,8 @@ namespace ArcaneResonance.Content.Research
 					if (a < AspectRegistry.Count)
 						cost.Add(a, amount);
 				}
-				ClientCompleted(note, assisted, cost);
+				byte[] board = r.ReadBytes(HexBoard.Count);
+				ClientCompleted(p, note, assisted, cost, board.Length == HexBoard.Count ? board : null, tier);
 			});
 		}
 
@@ -288,8 +316,12 @@ namespace ArcaneResonance.Content.Research
 			packet.Send();
 		}
 
-		/// <summary>The server finished the note: pay the cost and unlock. Local player only.</summary>
-		private static void ClientCompleted(int noteIndex, bool assisted, AspectList cost)
+		/// <summary>
+		/// The server finished the note: pay the cost and unlock. Local player only.
+		/// M1 review 1.10: the server has already cleared the board. When the points ran short in between (spent elsewhere),
+		/// the note and the placed hexes are put back through the normal select / place requests, so nothing is lost.
+		/// </summary>
+		private static void ClientCompleted(Point16 p, int noteIndex, bool assisted, AspectList cost, byte[] board, int tier)
 		{
 			if (noteIndex >= ResearchData.Notes.Length)
 				return;
@@ -299,6 +331,7 @@ namespace ArcaneResonance.Content.Research
 			foreach ((int a, int n) in cost.Entries) {
 				if (ap.AspectPoints[a] < n) {
 					Main.NewText(ResearchText.Get("Table.NotEnough").Value, Color.IndianRed);
+					RestoreBoard(p, noteIndex, board);
 					return;
 				}
 			}
@@ -310,8 +343,26 @@ namespace ArcaneResonance.Content.Research
 			Color gold = AspectRegistry.Get(AspectRegistry.Order).Color;
 			Main.NewText(ResearchText.Format("Table.Learned", note.Name), gold);
 			SoundEngine.PlaySound(SoundID.Item4);
-			if (!Main.dedServ)
-				FxParticles.Burst(player.Center, 40, 4f, gold, 0.35f, 30, layer: FxLayer.BehindProjectiles);
+			if (!Main.dedServ) {
+				FxParticles.Burst(player.Center, 40, 4f, gold, 0.35f, 30, layer: FxLayer.BehindProjectiles,
+					intensity: FxSafety.Intensity(Main.myPlayer, player.Center, 64f));
+				ResearchTableFx.Completed(p, tier, note);
+			}
+		}
+
+		/// <summary>M1 review 1.10: put the note and its hexes back on the table we still hold.</summary>
+		private static void RestoreBoard(Point16 p, int noteIndex, byte[] board)
+		{
+			if (board == null)
+				return;
+			ResearchTableEntity te = ResearchTableEntity.Find(p);
+			if (te == null || te.LockedBy != Main.myPlayer)
+				return;
+			SendSelect(p, noteIndex);
+			ResearchNote note = ResearchData.Notes[noteIndex];
+			for (int i = 0; i < board.Length; i++)
+				if (board[i] != HexBoard.Empty && HexBoard.IsOpen(note, i))
+					SendPlace(p, i, board[i]);
 		}
 
 		// ---------- server side (server or single player) ----------
@@ -385,7 +436,7 @@ namespace ArcaneResonance.Content.Research
 			if (te == null || note < 0 || note >= ResearchData.Notes.Length || note == te.Note)
 				return;
 			ArcanePlayer ap = Main.player[from].Arcane();
-			if (!ResearchData.Notes[note].RequirementsMet(ap))
+			if (!ResearchData.Notes[note].RequirementsMet(ap) || te.TierProblem(ResearchData.Notes[note]) != null)
 				return;
 			te.Note = note;
 			te.ClearBoard();
@@ -423,23 +474,26 @@ namespace ArcaneResonance.Content.Research
 				return;
 			if (!assisted && !HexBoard.Solved(note, te.Board))
 				return;
-			AspectList cost = HexBoard.Cost(note, te.Board, assisted);
+			AspectList cost = HexBoard.Cost(note, te.Board, assisted, te.Tier);
 			int index = te.Note;
+			byte[] board = (byte[])te.Board.Clone();
 			te.Note = -1;
 			te.ClearBoard();
 			te.Sync();
 			if (Single) {
-				ClientCompleted(index, assisted, cost);
+				ClientCompleted(p, index, assisted, cost, board, te.Tier);
 				return;
 			}
-			ModPacket packet = ArcaneNet.Start(ResearchMsg.TableCompleted);
+			ModPacket packet = Start(ResearchMsg.TableCompleted, p);
 			packet.Write((byte)index);
 			packet.Write(assisted);
+			packet.Write((byte)te.Tier);
 			packet.Write((byte)cost.Count);
 			foreach ((int a, int n) in cost.Entries) {
 				packet.Write((byte)a);
 				packet.Write((ushort)Math.Clamp(n, 0, ushort.MaxValue));
 			}
+			packet.Write(board);
 			packet.Send(from);
 		}
 	}

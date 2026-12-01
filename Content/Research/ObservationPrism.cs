@@ -89,8 +89,9 @@ namespace ArcaneResonance.Content.Research
 				Main.NewText(ResearchText.Format(before == 0 ? "Scan.Gain" : "Scan.Diminished", name, text), before == 0 ? gold : Color.LightGray);
 				CombatText.NewText(new Rectangle((int)t.Where.X - 8, (int)t.Where.Y - 8, 16, 16), gold, text);
 			}
-			if (t.ClueBoss >= 0 && t.ClueAspect >= 0 && rp.AddClue(t.ClueBoss, t.ClueAspect))
-				Main.NewText(ResearchText.Format("Scan.Clue", Lang.GetNPCNameValue(t.ClueBoss), AspectRegistry.Get(t.ClueAspect).DisplayName.Value), gold);
+			// M2 A1: through SignatureClues, so the source is kept and the team share works; the store prints the line.
+			if (t.ClueBoss >= 0 && t.ClueAspect >= 0)
+				Common.Research.SignatureClues.Reveal(player, t.ClueBoss, t.ClueAspect, Common.Research.ClueSource.Scan);
 			SoundEngine.PlaySound(given.Length > 0 ? SoundID.Item4 : SoundID.MenuTick, t.Where);
 			DoneFx(player.Center, t.Where, given.Length > 0 ? (before == 0 ? 1f : 0.6f) : 0.3f);
 		}
