@@ -16,7 +16,8 @@ namespace ArcaneResonance.Content.Research
 	public sealed class ResearchPlayer : ModPlayer
 	{
 		public const string SaveKey = "a.research";
-		public const int SaveVersion = 1;
+		/// <summary>v2 (M2 A1): adds "cluesrc". v1 saves load unchanged (sources unknown).</summary>
+		public const int SaveVersion = 2;
 
 		/// <summary>Scans done per pool.</summary>
 		public readonly Dictionary<string, int> PoolScans = new();
@@ -63,13 +64,22 @@ namespace ArcaneResonance.Content.Research
 			return given.ToArray();
 		}
 
-		/// <summary>Returns true when the aspect was new for this boss.</summary>
-		public bool AddClue(int bossType, int aspect)
+		/// <summary>(boss NPC key, aspect name) -> where the clue first came from (M2 A1; ClueSource as a byte).</summary>
+		public readonly Dictionary<(string boss, string aspect), byte> ClueSources = new();
+
+		/// <summary>Returns true when the aspect was new for this boss. Prefer SignatureClues.Reveal, which also records the source and shares.</summary>
+		public bool AddClue(int bossType, int aspect) => AddClue(bossType, aspect, Common.Research.ClueSource.Scan);
+
+		public bool AddClue(int bossType, int aspect, Common.Research.ClueSource src)
 		{
 			string boss = ScanTargets.NpcKey(bossType);
 			if (!Clues.TryGetValue(boss, out HashSet<string> set))
 				Clues[boss] = set = new HashSet<string>();
-			return set.Add(AspectRegistry.Get(aspect).Name);
+			string name = AspectRegistry.Get(aspect).Name;
+			if (!set.Add(name))
+				return false;
+			ClueSources[(boss, name)] = (byte)src;
+			return true;
 		}
 
 		public override void Initialize()
@@ -78,6 +88,7 @@ namespace ArcaneResonance.Content.Research
 			CodexKeys.Clear();
 			KeyPools.Clear();
 			Clues.Clear();
+			ClueSources.Clear();
 			Counters.Clear();
 			Attempts.Clear();
 		}
@@ -91,6 +102,7 @@ namespace ArcaneResonance.Content.Research
 				t["clues"] = Clues.Select(c => new TagCompound { ["boss"] = c.Key, ["aspects"] = c.Value.ToList() }).ToList();
 				t["counters"] = Counters.Select(c => new TagCompound { ["boss"] = c.Key.boss, ["counter"] = c.Key.counter, ["n"] = c.Value }).ToList();
 				t["tries"] = Attempts.Select(c => new TagCompound { ["boss"] = c.Key.boss, ["arcanum"] = c.Key.arcanum, ["m"] = c.Value }).ToList();
+				t["cluesrc"] = ClueSources.Select(c => new TagCompound { ["boss"] = c.Key.boss, ["a"] = c.Key.aspect, ["s"] = c.Value }).ToList();
 			});
 		}
 
@@ -110,7 +122,9 @@ namespace ArcaneResonance.Content.Research
 					Counters[(c.GetString("boss"), c.GetString("counter"))] = c.GetInt("n");
 				foreach (TagCompound c in t.GetList<TagCompound>("tries"))
 					Attempts[(c.GetString("boss"), c.GetString("arcanum"))] = c.GetInt("m");
-			});
+				foreach (TagCompound c in t.GetList<TagCompound>("cluesrc"))
+					ClueSources[(c.GetString("boss"), c.GetString("a"))] = c.GetByte("s");
+			}, migrate: (t, from) => true); // v1 -> v2: "cluesrc" is new and optional; GetList returns empty
 		}
 
 		public override void OnEnterWorld()

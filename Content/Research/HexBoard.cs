@@ -153,12 +153,15 @@ namespace ArcaneResonance.Content.Research
 			return true;
 		}
 
-		/// <summary>The full cost: the note's base cost plus 1 point per placed hex of that aspect. Assisted = base x2, no board.</summary>
-		public static AspectList Cost(ResearchNote note, byte[] placed, bool assisted)
+		/// <summary>
+		/// The full cost: the note's base cost plus 1 point per placed hex of that aspect. Assisted = base x2, no board;
+		/// on the research desk (tier 2, M2 A1) assisted is base x1.5, rounded up.
+		/// </summary>
+		public static AspectList Cost(ResearchNote note, byte[] placed, bool assisted, int tableTier = 1)
 		{
 			var cost = new AspectList();
 			foreach ((int aspect, int amount) in note.Cost)
-				cost.Add(aspect, assisted ? amount * 2 : amount);
+				cost.Add(aspect, !assisted ? amount : tableTier >= 2 ? (amount * 3 + 1) / 2 : amount * 2);
 			if (!assisted)
 				for (int i = 0; i < Count; i++)
 					if (placed[i] != Empty && IsOpen(note, i))

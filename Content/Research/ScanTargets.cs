@@ -47,7 +47,7 @@ namespace ArcaneResonance.Content.Research
 					if (banner > 0 && !npc.boss)
 						pool = "NPC/Banner/" + banner;
 				}
-				int clue = ResearchData.BossClues.TryGetValue(npc.type, out int ca) ? ca : -1;
+				int clue = ClueAspect(npc.type, ResearchData.BossClues.TryGetValue(npc.type, out int ca) ? ca : -1);
 				target = new ScanTarget(key, pool, pts, npc.Center, 1L << 40 | (uint)npc.whoAmI, clue >= 0 ? npc.type : -1, clue);
 				return true;
 			}
@@ -62,7 +62,8 @@ namespace ArcaneResonance.Content.Research
 					continue;
 				string key = ItemKey(item.type);
 				bool clue = ResearchData.ItemClues.TryGetValue(item.type, out (int boss, int aspect) c);
-				target = new ScanTarget(key, key, ItemPoints(item), item.Center, 2L << 40 | (uint)k, clue ? c.boss : -1, clue ? c.aspect : -1);
+				int clueAspect = clue ? ClueAspect(c.boss, c.aspect) : -1;
+				target = new ScanTarget(key, key, ItemPoints(item), item.Center, 2L << 40 | (uint)k, clueAspect >= 0 ? c.boss : -1, clueAspect);
 				return true;
 			}
 
@@ -97,6 +98,18 @@ namespace ArcaneResonance.Content.Research
 				}
 			}
 			return false;
+		}
+
+		/// <summary>
+		/// The aspect a scan reveals (chosen-design 4.6: one aspect, the rest show ?): the signature's fixed aspect (Aspects[0])
+		/// when the boss has a registered signature (M2: R1 / R4 / R5 register theirs), else the M1 table value, else none.
+		/// </summary>
+		public static int ClueAspect(int bossType, int tableAspect)
+		{
+			Ritual.Signature sig = bossType > 0 ? Ritual.Signatures.Get(bossType) : null;
+			if (sig != null && sig.Aspects.Length > 0)
+				return sig.Aspects[0];
+			return tableAspect;
 		}
 
 		private static string SkyState()

@@ -25,7 +25,7 @@ namespace ArcaneResonance.Content.Research
 		public const float HexSize = 21f;
 
 		private UIPanel root;
-		private UIText body, unlocks, cost, status;
+		private UIText body, unlocks, cost, status, tierLine;
 		private readonly List<UITextPanel<string>> noteButtons = new();
 		private UITextPanel<string> completeButton, assistButton, clearButton;
 
@@ -36,7 +36,7 @@ namespace ArcaneResonance.Content.Research
 		{
 			root = new UIPanel();
 			root.Width.Set(660f, 0f);
-			root.Height.Set(430f, 0f);
+			root.Height.Set(470f, 0f);
 			root.HAlign = 0.5f;
 			root.Top.Set(120f, 0f);
 			root.BackgroundColor = new Color(40, 30, 60, 230);
@@ -44,17 +44,22 @@ namespace ArcaneResonance.Content.Research
 
 			var title = new UIText(ResearchText.Get("Table.Title"), 1.1f);
 			root.Append(title);
+			tierLine = new UIText("", 0.75f);
+			tierLine.Left.Set(200f, 0f);
+			tierLine.Top.Set(4f, 0f);
+			root.Append(tierLine);
 
 			var notesLabel = new UIText(ResearchText.Get("Table.Notes"), 0.85f);
 			notesLabel.Top.Set(30f, 0f);
 			root.Append(notesLabel);
+			// M2 A1: 16 notes, so rows are 24 px (were 31) and the text a little smaller.
 			for (int i = 0; i < ResearchData.Notes.Length; i++) {
 				int index = i;
-				var b = new UITextPanel<string>(ResearchData.Notes[i].Name, 0.8f);
+				var b = new UITextPanel<string>(ResearchData.Notes[i].Name, 0.72f);
 				b.Width.Set(150f, 0f);
-				b.Height.Set(28f, 0f);
-				b.Top.Set(52f + i * 31f, 0f);
-				b.PaddingTop = b.PaddingBottom = 6f;
+				b.Height.Set(22f, 0f);
+				b.Top.Set(52f + i * 24f, 0f);
+				b.PaddingTop = b.PaddingBottom = 3f;
 				b.OnLeftClick += (_, _) => SelectNote(index);
 				b.OnMouseOver += (_, _) => SoundEngine.PlaySound(SoundID.MenuTick);
 				noteButtons.Add(b);
@@ -129,6 +134,11 @@ namespace ArcaneResonance.Content.Research
 				Main.NewText(ResearchText.Format("Table.Locked", note.MissingText(ap)), Color.IndianRed);
 				return;
 			}
+			string tierProblem = te.TierProblem(note);
+			if (tierProblem != null) {
+				Main.NewText(tierProblem, Color.IndianRed);
+				return;
+			}
 			ResearchTableNet.SendSelect(ResearchUISystem.TablePos, index);
 		}
 
@@ -149,7 +159,7 @@ namespace ArcaneResonance.Content.Research
 				SoundEngine.PlaySound(SoundID.MenuClose);
 				return;
 			}
-			AspectList c = HexBoard.Cost(note, te.Board, assisted);
+			AspectList c = HexBoard.Cost(note, te.Board, assisted, te.Tier);
 			if (c.Entries.Any(e => ap.AspectPoints[e.Key] < e.Value)) {
 				Main.NewText(ResearchText.Get("Table.NotEnough").Value, Color.IndianRed);
 				SoundEngine.PlaySound(SoundID.MenuClose);
@@ -191,9 +201,21 @@ namespace ArcaneResonance.Content.Research
 			ArcanePlayer ap = Main.LocalPlayer.Arcane();
 			for (int i = 0; i < noteButtons.Count; i++) {
 				ResearchNote n = ResearchData.Notes[i];
-				bool done = ap.IsUnlocked(n.Id), open = RequirementsMet(ap, n);
+				bool done = ap.IsUnlocked(n.Id), open = RequirementsMet(ap, n) && te?.TierProblem(n) == null;
+				string shown = n.ShownName(ap) + (n.Tier >= 2 ? " II" : "");
+				if (noteButtons[i].Text != shown)
+					noteButtons[i].SetText(shown);
 				noteButtons[i].TextColor = done ? new Color(140, 200, 140) : open ? Color.White : Color.Gray;
-				noteButtons[i].BackgroundColor = te != null && te.Note == i ? new Color(90, 70, 140) : new Color(63, 82, 151) * 0.7f;
+				noteButtons[i].BackgroundColor = te != null && te.Note == i ? new Color(90, 70, 140)
+					: n.Tier >= 2 ? new Color(110, 72, 130) * 0.7f : new Color(63, 82, 151) * 0.7f;
+			}
+			if (te != null) {
+				string tierText = ResearchText.Format(te.Tier >= 2 ? "Table.TierDesk" : "Table.TierTable", te.Aura);
+				if (tierLine.Text != tierText)
+					tierLine.SetText(tierText);
+				string assist = ResearchText.Get(te.Tier >= 2 ? "Table.AssistDesk" : "Table.Assist").Value;
+				if (assistButton.Text != assist)
+					assistButton.SetText(assist);
 			}
 			ResearchNote note = te?.CurrentNote;
 			if (note == null) {
