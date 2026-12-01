@@ -17,6 +17,16 @@ namespace ArcaneResonance.Content.Alchemy
 		CrucibleFx = 84,
 		/// <summary>Server -> one client: why a request was refused.</summary>
 		CrucibleRefused = 85,
+
+		// ---- M2 B1: 86-105 (plan.md 2.4) ----
+		/// <summary>Client -> server: transmute 3 held ores / bars in a brass crucible.</summary>
+		CrucibleTransmute = 86,
+		/// <summary>Client -> server: the seed just planted at (x, y) carries this SeedData.</summary>
+		PlantSeed = 87,
+		/// <summary>Server -> clients: one plant's data changed (set or removed).</summary>
+		PlantData = 88,
+		/// <summary>Server -> one client: a monster died within soul-jar range (npc type).</summary>
+		SoulKill = 89,
 	}
 
 	/// <summary>
@@ -30,6 +40,12 @@ namespace ArcaneResonance.Content.Alchemy
 			AspectSystem.SetItemAspects(ModContent.ItemType<MossbellHerb>(), (AspectRegistry.Earth, 2), (AspectRegistry.Life, 1));
 			AspectSystem.SetItemAspects(ModContent.ItemType<RainlilyHerb>(), (AspectRegistry.Water, 2), (AspectRegistry.Life, 1));
 			AspectSystem.SetItemAspects(ModContent.ItemType<FireOrderDraught>(), (AspectRegistry.Fire, 3), (AspectRegistry.Order, 3));
+			// M2 B1
+			AspectSystem.SetItemAspects(ModContent.ItemType<EmbermossItem>(), (AspectRegistry.Fire, 2), (AspectRegistry.Life, 1));
+			AspectSystem.SetItemAspects(ModContent.ItemType<FrostfernItem>(), (AspectRegistry.Water, 2), (AspectRegistry.Air, 1));
+			AspectSystem.SetItemAspects(ModContent.ItemType<BloodmossItem>(), (AspectRegistry.Life, 1), (AspectRegistry.Chaos, 2));
+			AspectSystem.SetItemAspects(ModContent.ItemType<BloodWater>(), (AspectRegistry.Life, 2), (AspectRegistry.Chaos, 2));
+			AspectSystem.SetItemAspects(ModContent.ItemType<HeartyBroth>(), (AspectRegistry.Fire, 2), (AspectRegistry.Life, 2));
 
 			// Vanilla herbs and a few common items, so the crucible works with what an early player carries.
 			// shortcut: a hand-picked list; the full table belongs to group A's scan work.
@@ -69,6 +85,22 @@ namespace ArcaneResonance.Content.Alchemy
 			["Crucible.Brewed"] = "Brewed: {0}",
 			["Crucible.HasWater"] = "The pot already has water.",
 			["Crucible.TooFar"] = "Too far from the pot.",
+			// ---- M2 B1 ----
+			["Crucible.NoMana"] = "The brass crucible needs {0} mana (from a mana pool nearby, or from you).",
+			["Crucible.Transmuted"] = "Transmuted: {0}",
+			["Crucible.TransmuteHint"] = "Brass: hold 3 ores or bars of one kind with 律 {0} in the pot to transmute them into their partner.",
+			["Herb.Traits"] = "Traits: {0}",
+			["Herb.Generation"] = "Generation {0}",
+			["Herb.Pollinated"] = "Pollinated: drops a cross seed when picked",
+			["Herb.Trait.Bountiful"] = "Bountiful",
+			["Herb.Trait.Moonlit"] = "Moon-loving",
+			["Herb.Trait.Shade"] = "Shade-hardy",
+			["Herb.Trait.Vigor"] = "Vigorous",
+			["Herb.Trait.None"] = "none",
+			["Herb.TraitHelp"] = "Bountiful +1 herb; Moon-loving x2 at night; Shade-hardy x1.5 underground; Vigorous x1.5 always",
+			["Lingering.Count"] = "Lingering plants in this area: {0}/{1}",
+			["SoulJar.Counts"] = "Undead {0} / Corrupt {1} / Crimson {2} / Common {3} (fills at {4})",
+			["SoulJar.Filled"] = "The soul jar is full: {0}",
 		};
 
 		public static LocalizedText Get(string key) =>

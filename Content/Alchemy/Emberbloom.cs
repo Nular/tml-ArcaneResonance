@@ -18,6 +18,7 @@ namespace ArcaneResonance.Content.Alchemy
 		protected override int[] Soil => new int[] { TileID.Grass, TileID.HallowedGrass, TileID.Dirt, TileID.ClayBlock, TileID.Mud, TileID.JungleGrass };
 		protected override Vector3 MatureLight => new(0.35f, 0.15f, 0.05f);
 		protected override int Dust => DustID.Torch;
+		public override byte Species => HerbSpecies.Emberbloom;
 
 		public override float Liking(int i, int j) => Main.dayTime ? 1f : 2f;
 	}
