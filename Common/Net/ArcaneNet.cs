@@ -34,6 +34,11 @@ namespace ArcaneResonance.Common.Net
 		public const byte AlchemyFirst = 80, AlchemyLast = 127;
 		public const byte RitualFirst = 128, RitualLast = 191;
 
+		// M2 group ranges inside the line ranges (plan.md 2.4). M1 values below each group's first id stay as they are.
+		public const byte A1First = 40, A1Last = 55, A2First = 56, A2Last = 67, A3First = 68, A3Last = 79;
+		public const byte B1First = 86, B1Last = 105, B2First = 106, B2Last = 127;
+		public const byte C1First = 137, C1Last = 160, C2First = 161, C2Last = 180, ArcanaFirst = 181, ArcanaLast = 191;
+
 		private static readonly Handler[] handlers = new Handler[256];
 		private static readonly NetReceiver[] receivers = new NetReceiver[256];
 		private static readonly string[] names = new string[256];

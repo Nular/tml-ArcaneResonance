@@ -362,7 +362,7 @@ namespace ArcaneResonance.Content.Ritual
 				Core = CrystalData.Load(t.GetCompound("core"));
 				if (t.ContainsKey("pending")) {
 					pendingRefund = true;
-					pendingKind = (RiteKind)Math.Min(t.GetByte("pending"), (byte)(RiteRecipes.All.Length - 1));
+					pendingKind = RiteRecipes.Sanitize(t.GetByte("pending"));
 				}
 			}, migrate: (t, from) => from >= 1); // v1 had only "core"
 		}
@@ -387,7 +387,7 @@ namespace ArcaneResonance.Content.Ritual
 		{
 			Core = CrystalData.Read(reader);
 			Running = reader.ReadBoolean();
-			Recipe = (RiteKind)Math.Min(reader.ReadByte(), (byte)(RiteRecipes.All.Length - 1));
+			Recipe = RiteRecipes.Sanitize(reader.ReadByte());
 			Progress = reader.ReadUInt16();
 			Imbalance = reader.ReadByte();
 			Instability = reader.ReadByte();

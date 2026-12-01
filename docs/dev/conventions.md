@@ -170,6 +170,43 @@ CrystalData c = ((ArcaneCrystal)item.ModItem).Data;  // 魔素 1-2 个、品质 
 | 玩家存档键 | `core.player`；`a.research` v1 |
 | 物品存档键 | `data`（字形书等） |
 
+### 6.6 M2 起的规矩（M2-2 写入，依据 `docs/dev/m2/plan.md` 第 2 节）
+
+**号段**（`ArcaneNet` 里有同名常量）：
+
+| 段 | 已用 | 各组可用 |
+|---|---|---|
+| 底座 0-31 | 0-5（5 = `DissonanceReport`） | 6-31，集成者 |
+| A 32-79 | 32-39 | A1 40-55、A2 56-67、A3 68-79 |
+| B 80-127 | 80-85 | B1 86-105、B2 106-127 |
+| C 128-191 | 128-136 | C1 137-160、C2 161-180、秘仪与镇印 181-191 |
+
+**研究 ID**：各组只用自己的前缀，在本组目录写常量，`OnModLoad` 里 `ResearchIds.RegisterM2(...)`。前缀不对或重复登记，加载时就报错。
+
+| 组 | 前缀 |
+|---|---|
+| A1 / A2 / A3 | `A.M2a.` / `A.M2g.` / `A.M2u.` |
+| B1 / B2 | `B.M2a.` / `B.M2b.` |
+| C1 / C2 | `C.M2a.` / `C.M2b.` |
+| 秘仪 | `C.M2r.` |
+| 门（已写好） | `A.Note.Anchor`、`C.Diagram.Anchor`、`C.Arcanum.AbyssNail` |
+
+**登记式中心表**（在本组 `ModSystem.OnModLoad` 里调，不改中心文件）：
+
+```csharp
+RiteRecipes.Register(new RiteRecipe { Kind = RiteKind.AbyssNail, Part = RitePartKind.AnchorPile, CoreOk = c => ..., Output = RiteOutput.Ward, ... });
+RiteParts.RegisterPart(ModContent.TileType<AnchorPileTile>, RitePartKind.AnchorPile, topRowOnly: true);
+Signatures.Register(NPCID.WallofFlesh, new Signature(new[] { Fire, Earth, Order }, RiteForm.Anchor, buff, 25 * 60, line, pool));
+WardSystem.RegisterKind(RiteKind.AbyssNail, onTrigger: (ward, boss) => SigilSystem.TryApplyCounter(boss, ward.AsSigil, ward.Owner, CounterSource.Ward));
+CounterKit.Slow(NPCID.WallofFlesh, buff, 1f);   // R3 起生效
+```
+
+`RiteKind`、`RitePartKind` 的 M2 值已在 M2-2 一次预留，各组只用不加。
+
+**新存档键**：世界 `c.signatures` v1（签名随机部分）、`c.wards` v1（镇印）。
+
+**共享接口**（`Common/`）：`ArcaneZones`、`ArcaneLimits`、`AuraNodes`、`LeyLines`、`Dissonance`、`InlayData`、`ManaNetwork`、`SeedData`、`SignatureClues`、`TrueNames`、`ArcaneTownNPCBase`、`SpellEvents`。签名见 `docs/dev/m2/m2-2-r0a.md`。拥有组可以改函数体，不能改签名。
+
 ### 6.3 新的本地化键
 
 - 物品、方块、弹幕、Buff、配置项：tML 加载时会自动补键。各组在报告里给出中英两份文本，集成填进 `Localization/en-US/Mods.ArcaneResonance.hjson` 和 `Localization/zh-Hans/Mods.ArcaneResonance.hjson`。

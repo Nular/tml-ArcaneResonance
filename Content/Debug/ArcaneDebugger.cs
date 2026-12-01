@@ -37,9 +37,23 @@ namespace ArcaneResonance.Content.Debug
 			Kit,
 			Dissonance400,
 			MountainKit,
+			// M2-2 (plan.md 2.3)
+			UnlockAllM2,
+			KitM2,
+			MoonPhase,
+			SummonBoss,
+			PlaceNode,
 		}
 
-		private const int ModeCount = 10;
+		private const int ModeCount = 15;
+
+		/// <summary>Bosses "summon test boss" cycles through, one per use (M1 and M2 bosses).</summary>
+		internal static readonly int[] TestBosses = {
+			NPCID.KingSlime, NPCID.EyeofCthulhu, NPCID.EaterofWorldsHead, NPCID.BrainofCthulhu,
+			NPCID.QueenBee, NPCID.SkeletronHead, NPCID.Deerclops, NPCID.WallofFlesh,
+		};
+
+		private static int nextBoss;
 
 		public Mode Current;
 
@@ -103,6 +117,13 @@ namespace ArcaneResonance.Content.Debug
 					foreach (string id in ResearchIds.M1)
 						ap.Unlock(id);
 					break;
+				case Mode.UnlockAllM2:
+					foreach (string id in ResearchIds.M2)
+						ap.Unlock(id);
+					break;
+				case Mode.KitM2:
+					// shortcut: empty until the M2 groups exist; the integrator adds each group's items in R3.
+					break;
 				case Mode.Crystal: {
 					var item = new Item(ModContent.ItemType<ArcaneCrystal>());
 					((ArcaneCrystal)item.ModItem).SetData(new CrystalData(AspectRegistry.Fire, AspectRegistry.Order, 80, 3));
@@ -160,15 +181,22 @@ namespace ArcaneResonance.Content.Debug
 					player.QuickSpawnItem(src, ItemID.SlimeCrown);
 					break;
 				}
-				default:
+				default: {
+					byte arg = 0;
+					if (mode == Mode.SummonBoss) {
+						arg = (byte)nextBoss;
+						nextBoss = (nextBoss + 1) % TestBosses.Length;
+					}
 					if (Main.netMode == NetmodeID.SinglePlayer)
-						DebugNet.Apply(player, mode);
+						DebugNet.Apply(player, mode, arg);
 					else {
 						ModPacket p = ArcaneNet.Start(ArcaneMessageType.DebugAction);
 						p.Write((byte)mode);
+						p.Write(arg);
 						p.Send();
 					}
 					break;
+				}
 			}
 			Main.NewText(Text("Done").Format(Text("Modes." + mode).Value), Color.LightSkyBlue);
 		}
@@ -191,12 +219,13 @@ namespace ArcaneResonance.Content.Debug
 		private static void Handle(BinaryReader r, int from)
 		{
 			var mode = (ArcaneDebugger.Mode)r.ReadByte();
+			byte arg = r.ReadByte();
 			if (from >= 0 && from < Main.maxPlayers && Main.player[from].active)
-				Apply(Main.player[from], mode);
+				Apply(Main.player[from], mode, arg);
 		}
 
 		/// <summary>Server / single player. Uses the server's view of the player's position, never a client value.</summary>
-		internal static void Apply(Player player, ArcaneDebugger.Mode mode)
+		internal static void Apply(Player player, ArcaneDebugger.Mode mode, byte arg = 0)
 		{
 			if (!ArcaneServerConfig.Instance.DebugTools)
 				return;
@@ -224,6 +253,28 @@ namespace ArcaneResonance.Content.Debug
 						Main.StartRain();
 					Main.SyncRain();
 					break;
+				case ArcaneDebugger.Mode.MoonPhase:
+					// Toggle full moon (0) / new moon (4).
+					Main.moonPhase = Main.moonPhase == 0 ? 4 : 0;
+					if (Main.netMode == NetmodeID.Server)
+						NetMessage.SendData(MessageID.WorldData);
+					break;
+				case ArcaneDebugger.Mode.SummonBoss: {
+					int type = ArcaneDebugger.TestBosses[arg % ArcaneDebugger.TestBosses.Length];
+					if (type == NPCID.WallofFlesh)
+						NPC.SpawnWOF(player.Center); // vanilla only spawns it in the underworld
+					else
+						NPC.SpawnOnPlayer(player.whoAmI, type);
+					break;
+				}
+				case ArcaneDebugger.Mode.PlaceNode: {
+					// A node just above the player's head (R1 needs one in the underworld).
+					int x = (int)(player.Center.X / 16f), y = (int)(player.Top.Y / 16f) - 3;
+					Point c = AuraGrid.CellOfTile(x, y);
+					byte tendency = AuraSystem.GetTendency(c.X, c.Y);
+					World.AuraNodeSystem.AddNode(x, y, tendency, 250);
+					break;
+				}
 			}
 		}
 	}

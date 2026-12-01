@@ -38,7 +38,8 @@ namespace ArcaneResonance.Content.Ritual
 
 		public override bool InstancePerEntity => true;
 
-		public override bool AppliesToEntity(NPC npc, bool lateInstantiation) => npc.type == NPCID.EyeofCthulhu || npc.type == NPCID.KingSlime;
+		// Every NPC with a registered signature (Signatures.Register runs in OnModLoad, before any NPC is set up).
+		public override bool AppliesToEntity(NPC npc, bool lateInstantiation) => Signatures.Has(npc.type);
 
 		private float prevState = -1f;
 		private int holdTicks;

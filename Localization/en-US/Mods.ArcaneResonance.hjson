@@ -49,6 +49,9 @@ Research: {
 		C_Arcanum_MountainSeal: Arcanum: Mountain Seal
 		C_Rite_Rain: Rite: Rain Calling
 		C_Tool_Chalk: Chalk
+		A_Note_Anchor: "Note: Anchor"
+		C_Diagram_Anchor: Anchor Diagram
+		C_Arcanum_AbyssNail: "Arcanum: Abyss Nail"
 	}
 
 	Scan: {
@@ -206,6 +209,7 @@ Glyphs: {
 Ritual: {
 	MirrorVeil.CounterLine: Mirror light - your charge can't see!
 	Sigil.AlreadyUsed: You have already released a sigil in this boss fight.
+	Sigil.TooMany: You can carry at most 3 sigils; this one is dormant.
 	Node.BossNode: Where the boss fell, the aura gathers into a new node.
 	MountainSeal.CounterLine: The mountain presses - no high jumps, no slipping away!
 
@@ -473,6 +477,11 @@ Items: {
 			Kit: Give the M1 kit
 			Dissonance400: Dissonance +400 in this cell
 			MountainKit: Give the Mountain Seal rite kit
+			UnlockAllM2: Unlock all M2 research
+			KitM2: Give the M2 kit (empty until R3)
+			MoonPhase: Toggle full moon / new moon
+			SummonBoss: Summon the next test boss
+			PlaceNode: Place an aura node above you
 		}
 	}
 }
@@ -553,7 +562,7 @@ Configs: {
 		}
 
 		EnemyProjectileOutline: {
-			Label: Enemy projectile outline
+			Label: Enemy projectile outline (M3)
 			Tooltip: Adds a thin outline to enemy projectiles so glow never hides them.
 		}
 
@@ -613,7 +622,7 @@ Configs: {
 		}
 
 		DiscordLand: {
-			Label: Discord land
+			Label: Discord land (M2)
 			Tooltip:
 				'''
 				Off: dissonance is only a number.
@@ -623,12 +632,12 @@ Configs: {
 		}
 
 		DiscordTide: {
-			Label: Discord tide event
+			Label: Discord tide event (M3)
 			Tooltip: Invasion triggered by high world dissonance, at most once per 5 days.
 		}
 
 		OreRegrowth: {
-			Label: Ore regrowth
+			Label: Ore regrowth (M3)
 			Tooltip: Tuning towers slowly regrow ore in natural stone.
 		}
 
@@ -638,12 +647,12 @@ Configs: {
 		}
 
 		PurifyHallow: {
-			Label: Purify the Hallow
+			Label: Purify the Hallow (M3)
 			Tooltip: Purification altars also convert hallowed blocks.
 		}
 
 		ArcaneGroveRadius: {
-			Label: Arcane grove radius
+			Label: Arcane grove radius (M3)
 			Tooltip: Largest radius in tiles of one arcane grove altar.
 		}
 
@@ -658,17 +667,17 @@ Configs: {
 		}
 
 		Backlash: {
-			Label: Backlash
+			Label: Backlash (M3)
 			Tooltip: Forcing a large spell in a drained cell hurts the caster (never fatal).
 		}
 
 		AuraAffectsSpells: {
-			Label: Aura affects spells
+			Label: Aura affects spells (M2)
 			Tooltip: How much local aura changes the power of this mod's spells.
 		}
 
 		AuraAffectsAllMagic: {
-			Label: Aura affects all magic weapons
+			Label: Aura affects all magic weapons (M3)
 			Tooltip: Also apply aura to vanilla and other mods' magic weapons.
 		}
 
@@ -678,7 +687,7 @@ Configs: {
 		}
 
 		ShareResearchWithTeam: {
-			Label: Share research with team
+			Label: Share research with team (M2)
 			Tooltip: Players on the same team share research progress.
 		}
 

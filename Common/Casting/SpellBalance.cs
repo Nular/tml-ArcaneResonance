@@ -70,24 +70,7 @@ namespace ArcaneResonance.Common.Casting
 			return Math.Min(body, BodyZoneCap);
 		}
 
-		/// <summary>
-		/// Stage total cap of chosen-design 7.2, read from vanilla flags.
-		/// shortcut: "克眼前" is read as "King Slime down"; only this mod's zones are capped, vanilla gear is not.
-		/// Move to the shared zone system once other zones exist.
-		/// </summary>
-		public static float StageCap()
-		{
-			if (NPC.downedAncientCultist || NPC.downedMoonlord)
-				return 1.50f;
-			if (NPC.downedPlantBoss)
-				return 1.45f;
-			if (Main.hardMode)
-				return 1.40f;
-			if (NPC.downedBoss1 || NPC.downedBoss2 || NPC.downedBoss3)
-				return 1.35f;
-			if (NPC.downedSlimeKing)
-				return 1.30f;
-			return 1.25f;
-		}
+		/// <summary>Stage total cap of chosen-design 7.2. Lives in <see cref="Common.Players.ArcaneZones.StageCap"/> since M2-2.</summary>
+		public static float StageCap() => Common.Players.ArcaneZones.StageCap();
 	}
 }

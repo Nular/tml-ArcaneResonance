@@ -49,6 +49,9 @@ Research: {
 		C_Arcanum_MountainSeal: 秘仪：重山印
 		C_Rite_Rain: 仪式：祈雨
 		C_Tool_Chalk: 粉笔
+		A_Note_Anchor: 笔记：锚
+		C_Diagram_Anchor: 锚定法阵图
+		C_Arcanum_AbyssNail: 秘仪：镇渊钉
 	}
 
 	Scan: {
@@ -206,6 +209,7 @@ Glyphs: {
 Ritual: {
 	MirrorVeil.CounterLine: 镜光——你的冲锋看不清了！
 	Sigil.AlreadyUsed: 这场 Boss 战你已经放过一枚秘印了。
+	Sigil.TooMany: 身上最多带 3 枚秘印，这一枚沉睡了，用不了。
 	Node.BossNode: Boss 倒下的地方，灵气汇聚成了一个新节点。
 	MountainSeal.CounterLine: 重山——你跳不高，也溜不走！
 
@@ -473,6 +477,11 @@ Items: {
 			Kit: 给 M1 全套物品
 			Dissonance400: 当前格不谐 +400
 			MountainKit: 给重山印秘仪全套材料
+			UnlockAllM2: 解锁全部 M2 研究
+			KitM2: 给 M2 全套物品（R3 前是空的）
+			MoonPhase: 切换满月 / 新月
+			SummonBoss: 召唤下一个测试 Boss
+			PlaceNode: 在头顶放一个灵气节点
 		}
 	}
 }
@@ -553,7 +562,7 @@ Configs: {
 		}
 
 		EnemyProjectileOutline: {
-			Label: 敌弹描边
+			Label: 敌弹描边 (M3)
 			Tooltip: 给敌方弹幕加一圈细描边，保证光效不挡住它们。
 		}
 
@@ -613,7 +622,7 @@ Configs: {
 		}
 
 		DiscordLand: {
-			Label: 不谐地
+			Label: 不谐地 (M2)
 			Tooltip:
 				'''
 				关：不谐只是数值。
@@ -623,12 +632,12 @@ Configs: {
 		}
 
 		DiscordTide: {
-			Label: 不谐潮事件
+			Label: 不谐潮事件 (M3)
 			Tooltip: 世界不谐过高时触发的入侵，每 5 个游戏日最多一次。
 		}
 
 		OreRegrowth: {
-			Label: 矿石再生
+			Label: 矿石再生 (M3)
 			Tooltip: 调律塔让天然石块里缓慢长出矿石。
 		}
 
@@ -638,12 +647,12 @@ Configs: {
 		}
 
 		PurifyHallow: {
-			Label: 净化神圣
+			Label: 净化神圣 (M3)
 			Tooltip: 净化祭坛也会转化神圣方块。
 		}
 
 		ArcaneGroveRadius: {
-			Label: 奥术林地半径
+			Label: 奥术林地半径 (M3)
 			Tooltip: 一座奥术林地祭坛的最大半径（格）。
 		}
 
@@ -658,17 +667,17 @@ Configs: {
 		}
 
 		Backlash: {
-			Label: 反噬
+			Label: 反噬 (M3)
 			Tooltip: 在灵枯的格里硬施大法术会伤到施法者（不致死）。
 		}
 
 		AuraAffectsSpells: {
-			Label: 灵气影响法术
+			Label: 灵气影响法术 (M2)
 			Tooltip: 当地灵气对本 mod 法术威力的影响程度。
 		}
 
 		AuraAffectsAllMagic: {
-			Label: 灵气调制全部魔法武器
+			Label: 灵气调制全部魔法武器 (M3)
 			Tooltip: 原版和其他 mod 的魔法武器也受灵气影响。
 		}
 
@@ -678,7 +687,7 @@ Configs: {
 		}
 
 		ShareResearchWithTeam: {
-			Label: 队伍共享研究
+			Label: 队伍共享研究 (M2)
 			Tooltip: 同队玩家共享研究进度。
 		}
 

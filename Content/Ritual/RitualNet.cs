@@ -31,13 +31,17 @@ namespace ArcaneResonance.Content.Ritual
 			ArcaneNet.Register(RitualMsg.RiteResult, NetReceiver.Client, (r, from) => {
 				int x = r.ReadInt16(), y = r.ReadInt16();
 				var result = (RiteResult)r.ReadByte();
-				RiteKind kind = (RiteKind)System.Math.Min(r.ReadByte(), (byte)(RiteRecipes.All.Length - 1));
+				RiteKind kind = RiteRecipes.Sanitize(r.ReadByte());
 				ShowResult(x, y, result, kind);
 			});
 			ArcaneNet.Register(RitualMsg.TendPedestal, NetReceiver.Server, (r, from) => ServerTend(from, r.ReadInt16(), r.ReadInt16()));
 		}
 
-		public override void Unload() => RiteRecipes.Unload();
+		public override void Unload()
+		{
+			RiteRecipes.Unload();
+			RiteParts.Unload();
+		}
 
 		private static Mod ModRef => ModContent.GetInstance<ArcaneResonance>();
 

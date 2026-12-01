@@ -28,7 +28,10 @@ namespace ArcaneResonance.Content.Ritual
 		HostOnly,
 	}
 
-	/// <summary>Kinds of diagram parts the core scans for.</summary>
+	/// <summary>
+	/// Kinds of diagram parts the core scans for. Tiles are mapped to kinds with <see cref="RiteParts.RegisterPart"/>.
+	/// M2 values are reserved once here (plan.md 2.2 #16); only add at the end.
+	/// </summary>
 	public enum RitePartKind : byte
 	{
 		MirrorPedestal,
@@ -36,6 +39,68 @@ namespace ArcaneResonance.Content.Ritual
 		Chalk,
 		Candle,
 		StonePedestal,
+		/// <summary>封锁 form (R4: 脉锁链, 安魂钟, 断途石圈).</summary>
+		ChainStake,
+		/// <summary>锚定 form (R1: 镇渊铁桩).</summary>
+		AnchorPile,
+		/// <summary>爆发 form (R4: 通用爆发).</summary>
+		BurstPedestal,
+		/// <summary>C1 purification core.</summary>
+		PurifyCore,
+		/// <summary>C2 call / calm wind.</summary>
+		WindPedestal,
+		/// <summary>C2 dawn / dusk.</summary>
+		DuskPedestal,
+	}
+
+	/// <summary>
+	/// Part registry (plan.md 2.1): which tile counts as which diagram part. Register from ModSystem.OnModLoad:
+	///   RiteParts.RegisterPart(ModContent.TileType&lt;AnchorPileTile&gt;, RitePartKind.AnchorPile, topRowOnly: true);
+	/// topRowOnly = only the tile with TileFrameY == 0 counts (multi-tile pedestals count once).
+	/// </summary>
+	public static class RiteParts
+	{
+		private static readonly List<(Func<int> tile, RitePartKind kind, bool topRowOnly)> registered = new();
+		private static Dictionary<int, (RitePartKind kind, bool topRowOnly)> byTile;
+
+		public static void RegisterPart(Func<int> tileType, RitePartKind kind, bool topRowOnly)
+		{
+			registered.Add((tileType, kind, topRowOnly));
+			byTile = null;
+		}
+
+		/// <summary>Tile type -> part, built on first use (tile types exist only after load).</summary>
+		internal static bool TryGet(int tileType, out (RitePartKind kind, bool topRowOnly) part)
+		{
+			if (byTile == null) {
+				EnsureBuiltIns();
+				byTile = new Dictionary<int, (RitePartKind, bool)>();
+				foreach (var r in registered)
+					byTile[r.tile()] = (r.kind, r.topRowOnly);
+			}
+			return byTile.TryGetValue(tileType, out part);
+		}
+
+		private static bool builtIns;
+
+		private static void EnsureBuiltIns()
+		{
+			if (builtIns)
+				return;
+			builtIns = true;
+			registered.Insert(0, (ModContent.TileType<MirrorPedestalTile>, RitePartKind.MirrorPedestal, true));
+			registered.Insert(1, (ModContent.TileType<RainBasinTile>, RitePartKind.RainBasin, true));
+			registered.Insert(2, (ModContent.TileType<ChalkTile>, RitePartKind.Chalk, false));
+			registered.Insert(3, (ModContent.TileType<RiteCandleTile>, RitePartKind.Candle, false));
+			registered.Insert(4, (ModContent.TileType<StonePedestalTile>, RitePartKind.StonePedestal, true));
+		}
+
+		internal static void Unload()
+		{
+			registered.Clear();
+			byTile = null;
+			builtIns = false;
+		}
 	}
 
 	/// <summary>Result of checking a rite core against its diagram and conditions.</summary>
@@ -51,11 +116,13 @@ namespace ArcaneResonance.Content.Ritual
 		/// <summary>Unmirrored - mirrored candle pairs + 1 in a high-dissonance cell, at least 0 (chosen-design 4.3).</summary>
 		public int Instability;
 		public bool TimeOk, SiteOk;
+		/// <summary>The recipe's <see cref="RiteRecipe.CoreOk"/> passed (true when the recipe has none).</summary>
+		public bool CoreOk;
 		/// <summary>Top tiles of the recipe's pedestals.</summary>
 		public List<Point> Pedestals;
 
-		/// <summary>Time or site missed: an arcanum then makes a 残印 (base effect only).</summary>
-		public bool Residual => !TimeOk || !SiteOk;
+		/// <summary>Time, site or core missed: an arcanum then makes a 残印 (base effect only).</summary>
+		public bool Residual => !TimeOk || !SiteOk || !CoreOk;
 	}
 
 	/// <summary>
@@ -75,11 +142,6 @@ namespace ArcaneResonance.Content.Ritual
 		/// <summary>Scans the box once. parts[kind] = list of top tiles.</summary>
 		public static Dictionary<RitePartKind, List<Point>> ScanParts(int left, int top)
 		{
-			int mirror = ModContent.TileType<MirrorPedestalTile>();
-			int basin = ModContent.TileType<RainBasinTile>();
-			int chalk = ModContent.TileType<ChalkTile>();
-			int candle = ModContent.TileType<RiteCandleTile>();
-			int stone = ModContent.TileType<StonePedestalTile>();
 			var parts = new Dictionary<RitePartKind, List<Point>>();
 			foreach (RitePartKind k in Enum.GetValues<RitePartKind>())
 				parts[k] = new List<Point>();
@@ -90,29 +152,21 @@ namespace ArcaneResonance.Content.Ritual
 					Tile t = Main.tile[x, y];
 					if (!t.HasTile)
 						continue;
-					int type = t.TileType;
-					if (type == mirror && t.TileFrameY == 0)
-						parts[RitePartKind.MirrorPedestal].Add(new Point(x, y));
-					else if (type == basin && t.TileFrameY == 0)
-						parts[RitePartKind.RainBasin].Add(new Point(x, y));
-					else if (type == chalk)
-						parts[RitePartKind.Chalk].Add(new Point(x, y));
-					else if (type == candle)
-						parts[RitePartKind.Candle].Add(new Point(x, y));
-					else if (type == stone && t.TileFrameY == 0)
-						parts[RitePartKind.StonePedestal].Add(new Point(x, y));
+					if (RiteParts.TryGet(t.TileType, out var part) && (!part.topRowOnly || t.TileFrameY == 0))
+						parts[part.kind].Add(new Point(x, y));
 				}
 			}
 			return parts;
 		}
 
-		/// <summary>Top tiles of all pedestals (any type), for FX threads.</summary>
+		/// <summary>Top tiles of all pedestals (every part kind some recipe uses as its pedestal), for FX threads.</summary>
 		public static void ScanPedestals(int left, int top, List<Point> into)
 		{
 			var parts = ScanParts(left, top);
-			into.AddRange(parts[RitePartKind.MirrorPedestal]);
-			into.AddRange(parts[RitePartKind.RainBasin]);
-			into.AddRange(parts[RitePartKind.StonePedestal]);
+			var seen = new HashSet<RitePartKind>();
+			foreach (RiteRecipe r in RiteRecipes.All)
+				if (seen.Add(r.Part))
+					into.AddRange(parts[r.Part]);
 		}
 
 		/// <summary>The recipe the diagram asks for: the pedestal type with the most pieces (ties: the first recipe).</summary>
@@ -164,6 +218,7 @@ namespace ArcaneResonance.Content.Ritual
 
 			check.TimeOk = recipe.Time();
 			check.SiteOk = recipe.Site(te);
+			check.CoreOk = recipe.CoreOk == null || te.Core.IsEmpty || recipe.CoreOk(te.Core);
 
 			ArcanePlayer ap = starter.Arcane();
 			bool researched = true;

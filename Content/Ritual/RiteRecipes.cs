@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Configs;
+using ArcaneResonance.Common.Data;
 using ArcaneResonance.Common.Research;
 using ArcaneResonance.Content.Alchemy;
 using Terraria;
@@ -9,12 +11,50 @@ using Terraria.ModLoader;
 
 namespace ArcaneResonance.Content.Ritual
 {
-	/// <summary>Rite ids. Saved in the core and sent over the network; append only.</summary>
+	/// <summary>
+	/// Rite ids. Saved in the core and sent over the network; never renumber, only add.
+	/// M2 values are reserved here once (plan.md 2.2 #16) so groups only register recipes, never edit this enum:
+	///   0-7 M1; 8-15 C1 (purify); 16-31 C2 (weather); 32-39 anchor gate (R1); 40-63 M2 arcana and wards (R4 / R5).
+	/// </summary>
 	public enum RiteKind : byte
 	{
-		MirrorVeil,
-		Rain,
-		MountainSeal,
+		MirrorVeil = 0,
+		Rain = 1,
+		MountainSeal = 2,
+
+		// C1: purification.
+		Purify = 8,
+
+		// C2: weather rites (chosen-design 8.1).
+		StopRain = 16,
+		CallWind = 17,
+		CalmWind = 18,
+		Dawn = 19,
+		Dusk = 20,
+		EndBloodMoon = 21,
+		LockMoon = 22,
+
+		// R1: the M2 gate, 镇渊钉 (a ward).
+		AbyssNail = 32,
+
+		// R4 / R5 arcana (chosen-design 5.1 / 5.2).
+		VeinChain = 40,     // 世界吞噬怪 脉锁链
+		Requiem = 41,       // 骷髅王 安魂钟
+		Hearth = 42,        // 独眼巨鹿 炉心篝火
+		BurstBasic = 43,    // 通用爆发
+		TrueSight = 44,     // 克苏鲁之脑 真视之眼
+		SleepCloud = 45,    // 蜂王 安眠香云
+		CrimsonTide = 46,   // 血月 朱月潮汐（镇印）
+		BrokenPath = 47,    // 哥布林军队 断途石圈（镇印）
+	}
+
+	/// <summary>What a finished rite leaves: an item for the starter (sigil) or a ward kept in the world (镇印).</summary>
+	public enum RiteOutput : byte
+	{
+		Sigil,
+		Ward,
+		/// <summary>Small rites that only change the world (rain, purify).</summary>
+		Effect,
 	}
 
 	/// <summary>
@@ -35,8 +75,14 @@ namespace ArcaneResonance.Content.Ritual
 		public int MinPerSide;
 		public int MinChalk;
 		public bool NeedsCore;
+		/// <summary>
+		/// Null = any core. Otherwise the core must pass, or the rite only makes a 残印 (handled like a missed time or site).
+		/// Example (R1, 镇渊钉): core => core.Has(magmaId).
+		/// </summary>
+		public Func<CrystalData, bool> CoreOk;
 		/// <summary>true (arcana): wrong time or site still runs and makes a 残印. false (small rites): wrong time or site blocks the start.</summary>
 		public bool ResidualAllowed;
+		public RiteOutput Output = RiteOutput.Sigil;
 		public Func<(int type, int stack)[]> Offerings;
 		public Func<bool> Time;
 		public Func<RiteCoreTE, bool> Site;
@@ -45,21 +91,75 @@ namespace ArcaneResonance.Content.Ritual
 		public int Aspect;
 		/// <summary>Server / single player: extra start checks (config, cooldown, host only). Null = none.</summary>
 		public Func<int, RiteBlock> ExtraBlock;
-		/// <summary>Server / single player: success (residual = time or site missed). starter may be null if they left.</summary>
+		/// <summary>Server / single player: success (residual = time, site or core missed). starter may be null if they left.</summary>
 		public Action<RiteCoreTE, Player, bool> Complete;
 	}
 
+	/// <summary>
+	/// Recipe registry (plan.md 2.1 / 2.2 #16). Each line registers its recipes from its own ModSystem.OnModLoad:
+	///   RiteRecipes.Register(new RiteRecipe { Kind = RiteKind.AbyssNail, ... });
+	/// Registration order decides ties in <see cref="RiteDiagram.PickRecipe"/> (M1 recipes first).
+	/// </summary>
 	public static class RiteRecipes
 	{
-		private static RiteRecipe[] all;
+		private static readonly List<RiteRecipe> all = new();
+		private static readonly Dictionary<RiteKind, RiteRecipe> byKind = new();
+		private static bool builtIns;
 
-		public static RiteRecipe[] All => all ??= Build();
+		public static IReadOnlyList<RiteRecipe> All
+		{
+			get { EnsureBuiltIns(); return all; }
+		}
 
-		public static RiteRecipe Get(RiteKind kind) => All[Math.Min((int)kind, All.Length - 1)];
+		public static void Register(RiteRecipe recipe)
+		{
+			EnsureBuiltIns();
+			Add(recipe);
+		}
 
-		internal static void Unload() => all = null;
+		private static void Add(RiteRecipe recipe)
+		{
+			if (recipe == null || recipe.Offerings == null || recipe.Time == null || recipe.Site == null || recipe.PedestalItem == null)
+				throw new ArgumentException($"Rite recipe {recipe?.Kind} is missing a required field.");
+			if (byKind.ContainsKey(recipe.Kind))
+				throw new InvalidOperationException($"Rite recipe {recipe.Kind} registered twice.");
+			all.Add(recipe);
+			byKind[recipe.Kind] = recipe;
+		}
 
-		private static RiteRecipe[] Build() => new[] {
+		public static bool IsKnown(RiteKind kind)
+		{
+			EnsureBuiltIns();
+			return byKind.ContainsKey(kind);
+		}
+
+		/// <summary>The recipe, or the first one for an unknown id (old or damaged save, bad packet).</summary>
+		public static RiteRecipe Get(RiteKind kind)
+		{
+			EnsureBuiltIns();
+			return byKind.TryGetValue(kind, out RiteRecipe r) ? r : all[0];
+		}
+
+		/// <summary>Byte from a save or packet to a registered kind (unknown ids become the first recipe).</summary>
+		public static RiteKind Sanitize(byte raw) => IsKnown((RiteKind)raw) ? (RiteKind)raw : all[0].Kind;
+
+		internal static void Unload()
+		{
+			all.Clear();
+			byKind.Clear();
+			builtIns = false;
+		}
+
+		private static void EnsureBuiltIns()
+		{
+			if (builtIns)
+				return;
+			builtIns = true;
+			foreach (RiteRecipe r in BuildM1())
+				Add(r);
+		}
+
+		private static RiteRecipe[] BuildM1() => new[] {
 			// 镜光帷幕 (chosen-design 5.3): glass x20, gem x3 (fixed to amethyst for M1), one Fire-Order Draught from the clay crucible.
 			new RiteRecipe {
 				Kind = RiteKind.MirrorVeil,
@@ -100,6 +200,7 @@ namespace ArcaneResonance.Content.Ritual
 				MinChalk = 4,
 				NeedsCore = false,
 				ResidualAllowed = false,
+				Output = RiteOutput.Effect,
 				Offerings = () => new (int, int)[] { (ItemID.BottledWater, 5), (ItemID.Waterleaf, 2) },
 				Time = () => !Main.raining,
 				Site = te => te.Position.Y < Main.worldSurface,

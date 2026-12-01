@@ -1,5 +1,6 @@
 using System;
 using ArcaneResonance.Common.Aspects;
+using ArcaneResonance.Common.Aura;
 using ArcaneResonance.Common.Fx;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;

@@ -16,5 +16,7 @@ namespace ArcaneResonance.Common.Net
 		DebugAction = 3,
 		/// <summary>Client -> server: player u8, count u16, ids. The server keeps a copy for gating checks.</summary>
 		PlayerResearch = 4,
+		/// <summary>Client -> server: n u8, then n * (cell x i16, cell y i16, amount u8). Common.Aura.Dissonance, once a second.</summary>
+		DissonanceReport = 5,
 	}
 }

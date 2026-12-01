@@ -17,16 +17,6 @@ using Terraria.Utilities;
 
 namespace ArcaneResonance.Content.World
 {
-	/// <summary>One aura node (灵气节点): a point in the world that raises the natural aura around it.</summary>
-	public struct AuraNode
-	{
-		public short X, Y;      // tile
-		public byte Aspect;     // base aspect id
-		public short Strength;  // added to the Base of its cell; half to the 8 cells around
-
-		public Vector2 World => new(X * 16 + 8, Y * 16 + 8);
-	}
-
 	/// <summary>
 	/// 弱节点 (M1: nodes without ley lines, chosen-design 3.3 / 8.1). Server authoritative world data.
 	///   generation: on the first world tick after the aura grid is ready, 30 / 45 / 60 nodes for small / medium / large worlds,
@@ -44,7 +34,8 @@ namespace ArcaneResonance.Content.World
 		public const int MinSpacing = 90;
 		public const int BossNodeSpacing = 60;
 
-		public static readonly List<AuraNode> Nodes = new();
+		/// <summary>The node list (lives in Common.Aura.AuraNodes so every line can read it).</summary>
+		public static List<AuraNode> Nodes => AuraNodes.Nodes;
 
 		private static bool loaded;
 
@@ -179,6 +170,23 @@ namespace ArcaneResonance.Content.World
 			}
 			else
 				Main.NewText(text.ToString(), new Color(200, 220, 255));
+		}
+
+		/// <summary>
+		/// Server / single player: adds a node now (debugger "place a node", R1 underworld nodes). Applies its aura bonus and syncs.
+		/// Returns false when the list is full or another node is closer than <paramref name="spacing"/> tiles.
+		/// </summary>
+		public static bool AddNode(int x, int y, byte aspect, short strength, int spacing = 8)
+		{
+			if (Main.netMode == NetmodeID.MultiplayerClient || Nodes.Count >= MaxNodes || !WorldGen.InWorld(x, y, 10) || TooClose(x, y, spacing))
+				return false;
+			var node = new AuraNode { X = (short)x, Y = (short)y, Aspect = aspect < AspectRegistry.BaseCount ? aspect : (byte)AspectRegistry.Order, Strength = strength };
+			Nodes.Add(node);
+			loaded = true;
+			Apply(node);
+			if (Main.netMode == NetmodeID.Server)
+				NetMessage.SendData(MessageID.WorldData);
+			return true;
 		}
 
 		/// <summary>The nearest node within range (world pixels), or null.</summary>

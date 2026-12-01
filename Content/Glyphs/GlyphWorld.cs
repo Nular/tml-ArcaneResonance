@@ -13,11 +13,14 @@ namespace ArcaneResonance.Content.Glyphs
 	/// </summary>
 	public static class GlyphWorld
 	{
+		/// <summary>Server setting "allow world changes" (M1 review 2.8): off = glyphs never dig, freeze water or cut tiles.</summary>
+		private static bool WorldChangesAllowed => Common.Configs.ArcaneServerConfig.Instance.AllowWorldChanges;
+
 		/// <summary>Dig: mines like the player's best pickaxe (same pick power, dungeon / temple rules, chests).
 		/// An ore tile pulls the whole vein up to <paramref name="maxTiles"/>; any other tile mines a small patch.</summary>
 		public static int Dig(Player owner, int x, int y, int stage, int maxTiles)
 		{
-			if (owner.whoAmI != Main.myPlayer || !WorldGen.InWorld(x, y, 10))
+			if (owner.whoAmI != Main.myPlayer || !WorldGen.InWorld(x, y, 10) || !WorldChangesAllowed)
 				return 0;
 			int power = owner.GetBestPickaxe()?.pick ?? 0;
 			if (power <= 0)
@@ -83,7 +86,7 @@ namespace ArcaneResonance.Content.Glyphs
 		/// <summary>Freeze: turns water surface tiles near the point into ice blocks (the Ice Rod's tile), a bridge over water.</summary>
 		public static int FreezeWater(Player owner, Vector2 world, int radiusTiles, int maxTiles)
 		{
-			if (owner.whoAmI != Main.myPlayer || maxTiles <= 0)
+			if (owner.whoAmI != Main.myPlayer || maxTiles <= 0 || !WorldChangesAllowed)
 				return 0;
 			Point c = world.ToTileCoordinates();
 			int made = 0;
@@ -116,7 +119,7 @@ namespace ArcaneResonance.Content.Glyphs
 		/// <summary>Cuts tiles in a radius. onlyType = -1 cuts everything a projectile may cut (grass, vines, pots, webs).</summary>
 		public static int Cut(Player owner, Vector2 world, int radiusTiles, int onlyType = -1)
 		{
-			if (owner.whoAmI != Main.myPlayer)
+			if (owner.whoAmI != Main.myPlayer || !WorldChangesAllowed)
 				return 0;
 			Point c = world.ToTileCoordinates();
 			int cut = 0;

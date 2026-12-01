@@ -10,7 +10,7 @@ namespace ArcaneResonance.Common.Fx
 	{
 		/// <summary>Under NPCs (and under projectiles). Default: never hides an enemy.</summary>
 		BehindNPCs,
-		/// <summary>Over NPCs, under all projectiles and players. For bursts that must be seen.</summary>
+		/// <summary>Over NPCs, under all projectiles and players. Only for short bursts that must be seen (hit, counter); never for ambient particles (M1 review 3.5).</summary>
 		BehindProjectiles,
 	}
 
@@ -57,6 +57,10 @@ namespace ArcaneResonance.Common.Fx
 		/// Use <see cref="FxParticles.FollowPlayer"/>.
 		/// </summary>
 		public byte Follow;
+		/// <summary>
+		/// Brightness multiplier, usually FxSafety.Intensity(owner, center, radius) (M1 review 3.5). 0 (default) = 1, so old calls are unchanged.
+		/// </summary>
+		public float Intensity;
 	}
 
 	/// <summary>
@@ -84,7 +88,8 @@ namespace ArcaneResonance.Common.Fx
 		}
 
 		/// <summary>Radial burst; count is written for the High tier and scaled to the current tier.</summary>
-		public static void Burst(Vector2 center, int countAtHigh, float speed, Color color, float scale, int life, bool glow = true, FxLayer layer = FxLayer.BehindNPCs)
+		/// <param name="intensity">Brightness, usually FxSafety.Intensity(owner, center, radius); 1 = unchanged.</param>
+		public static void Burst(Vector2 center, int countAtHigh, float speed, Color color, float scale, int life, bool glow = true, FxLayer layer = FxLayer.BehindNPCs, float intensity = 1f)
 		{
 			int n = FxQuality.Particles(countAtHigh);
 			for (int i = 0; i < n; i++) {
@@ -101,6 +106,7 @@ namespace ArcaneResonance.Common.Fx
 					Motion = FxMotion.Drift,
 					Sprite = i % 3 == 0 ? FxSprite.Spark : FxSprite.Glow,
 					Layer = layer,
+					Intensity = intensity,
 				});
 			}
 		}
@@ -175,6 +181,8 @@ namespace ArcaneResonance.Common.Fx
 					continue;
 				float t = p.Life / (float)p.MaxLife;
 				float fade = t < 0.15f ? t / 0.15f : 1f - (t - 0.15f) / 0.85f;
+				if (p.Intensity > 0f)
+					fade *= MathF.Min(p.Intensity, 1f);
 				float scale = MathHelper.Lerp(p.Scale, p.ScaleEnd, t);
 				Color c = p.Glow ? FxColor.Glow(p.Color, fade) : FxColor.Lit(p.Color, p.Position, fade);
 				Texture2D tex = p.Sprite == FxSprite.Spark ? FxTextures.Spark : FxTextures.Glow;

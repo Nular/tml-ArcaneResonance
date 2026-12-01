@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+
 namespace ArcaneResonance.Common.Research
 {
 	/// <summary>
@@ -67,5 +70,49 @@ namespace ArcaneResonance.Common.Research
 			HerbEmberbloom, HerbMossbell, HerbRainlily, CrystalSeed, CrystalBookCore, CrucibleClay,
 			DiagramMirror, DiagramDomain, ArcanumMirrorVeil, ArcanumMountainSeal, RiteRain, ToolChalk,
 		};
+
+		// ---- M2 gate (R1, 镇渊钉): fixed ids, written here once in M2-2 ----
+		/// <summary>Note "锚": anchor diagram, abyss piles and the 镇渊钉 arcanum.</summary>
+		public const string NoteAnchor = "A.Note.Anchor";
+		public const string DiagramAnchor = "C.Diagram.Anchor";
+		public const string ArcanumAbyssNail = "C.Arcanum.AbyssNail";
+
+		/// <summary>
+		/// Id prefix of each M2 group (plan.md 2.3). A group defines its ids as constants in its own folder
+		/// (for example Content/Research/A1ResearchIds.cs) and registers them from OnModLoad with <see cref="RegisterM2"/>,
+		/// so this file is not edited again in M2.
+		/// </summary>
+		public static readonly string[] M2Prefixes = {
+			"A.M2a.", // A1 research
+			"A.M2g.", // A2 glyphs
+			"A.M2u.", // A3 assembly UI and circle form
+			"B.M2a.", // B1 cultivation
+			"B.M2b.", // B2 inlay, mana, potions
+			"C.M2a.", // C1 discord, purify
+			"C.M2b.", // C2 ley lines, weather
+			"C.M2r.", // R4 / R5 arcana and wards
+		};
+
+		private static readonly List<string> m2 = new() { NoteAnchor, DiagramAnchor, ArcanumAbyssNail };
+
+		/// <summary>All M2 ids: the gate ids above plus everything groups registered. For "unlock all M2" and validation.</summary>
+		public static IReadOnlyList<string> M2 => m2;
+
+		/// <summary>Call from ModSystem.OnModLoad. Throws when an id is outside every M2 group prefix or registered twice.</summary>
+		public static void RegisterM2(params string[] ids)
+		{
+			foreach (string id in ids) {
+				bool ok = false;
+				foreach (string prefix in M2Prefixes)
+					ok |= id.StartsWith(prefix, StringComparison.Ordinal);
+				if (!ok)
+					throw new ArgumentException($"Research id '{id}' is outside the M2 group prefixes.");
+				if (m2.Contains(id))
+					throw new InvalidOperationException($"Research id '{id}' registered twice.");
+				m2.Add(id);
+			}
+		}
+
+		internal static void UnloadM2() => m2.RemoveRange(3, m2.Count - 3);
 	}
 }

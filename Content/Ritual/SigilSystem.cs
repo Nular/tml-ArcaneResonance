@@ -21,6 +21,13 @@ namespace ArcaneResonance.Content.Ritual
 	///   duration x0.8 in expert, x0.65 in master, x1.3 when 3 aspects match.
 	/// Clients only send SigilCast; the server decides and broadcasts.
 	/// </summary>
+	/// <summary>Who asked for a counter: a sigil released by a player, or a ward (镇印) triggered by a boss.</summary>
+	public enum CounterSource : byte
+	{
+		Sigil,
+		Ward,
+	}
+
 	public sealed class SigilSystem : ModSystem
 	{
 		public const float CounterRange = 150 * 16f;
@@ -50,13 +57,14 @@ namespace ArcaneResonance.Content.Ritual
 			ArcaneNet.Register(RitualMsg.SigilCast, NetReceiver.Server, (r, from) => ServerCast(from, SigilData.Read(r)));
 			ArcaneNet.Register(RitualMsg.SigilCounter, NetReceiver.Client, HandleCounter);
 			ArcaneNet.Register(RitualMsg.SigilFightState, NetReceiver.Client, HandleFightState);
+			// OnModLoad, not SetStaticDefaults: GlobalNPC.AppliesToEntity reads Signatures.Has while NPCs are set up.
+			Signatures.RegisterM1(Mod);
 		}
 
 		public override void SetStaticDefaults()
 		{
 			CounterLine = Mod.GetLocalization("Ritual.MirrorVeil.CounterLine");
 			AlreadyUsed = Mod.GetLocalization("Ritual.Sigil.AlreadyUsed");
-			Signatures.Load(Mod);
 		}
 
 		public override void Unload() => Signatures.Unload();
@@ -115,16 +123,32 @@ namespace ArcaneResonance.Content.Ritual
 			foreach (NPC npc in Main.ActiveNPCs) {
 				if (!npc.boss || npc.Distance(player.Center) > CounterRange)
 					continue;
-				Signature sig = Signatures.Get(npc.type);
-				int matches = Signatures.Match(sig, sigil);
-				if (matches < 2)
-					continue;
-				if (TryApply(npc, sig, matches)) {
-					teamCounters++;
-					BroadcastState();
+				if (TryApplyCounter(npc, sigil, from, CounterSource.Sigil))
 					break; // one counter per sigil
-				}
 			}
+		}
+
+		/// <summary>
+		/// Server / single player. The one entry that puts a counter on a boss, for sigils and wards alike (plan.md 2.2 #15):
+		/// needs 2+ matching aspects and the form; team cap (counts for wards too); no stacking; adaptation; expert x0.8,
+		/// master x0.65, 3 matches x1.3. The per-player "one sigil per fight" rule is checked by the caller (ServerCast)
+		/// and does not apply to wards. Returns true when the counter landed.
+		/// </summary>
+		public static bool TryApplyCounter(NPC npc, SigilData sigil, int owner, CounterSource src)
+		{
+			if (Main.netMode == NetmodeID.MultiplayerClient || npc == null || !npc.active)
+				return false;
+			if (src == CounterSource.Ward && !fightActive)
+				return false;
+			if (teamCounters >= TeamCounterCap)
+				return false;
+			Signature sig = Signatures.Get(npc.type);
+			int matches = Signatures.Match(sig, sigil);
+			if (matches < 2 || !TryApply(npc, sig, matches))
+				return false;
+			teamCounters++;
+			BroadcastState();
+			return true;
 		}
 
 		private static bool TryApply(NPC npc, Signature sig, int matches)
