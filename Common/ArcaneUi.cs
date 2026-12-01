@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using ArcaneResonance.Content.Glyphs.UI;
+using ArcaneResonance.Content.Codex;
 using ArcaneResonance.Content.Research;
 using Microsoft.Xna.Framework;
 using Terraria;
@@ -26,21 +26,8 @@ namespace ArcaneResonance.Common
 		// Layers of other mods that must stay (cursor, hover text, chat, tooltips).
 		private static readonly string[] KeepWords = { "Cursor", "Mouse", "Hover", "Tooltip", "Chat", "Pointer" };
 
-		private static FieldInfo codexUi;
-		private static bool codexLookedUp;
-
-		public static bool CodexOpen
-		{
-			get {
-				// shortcut: reads CodexUISystem's private user interface by name (Codex.cs belongs to another group).
-				// Replace with a CodexUISystem.IsOpen property once that file has one.
-				if (!codexLookedUp) {
-					codexLookedUp = true;
-					codexUi = typeof(CodexUISystem).GetField("ui", BindingFlags.NonPublic | BindingFlags.Static);
-				}
-				return (codexUi?.GetValue(null) as UserInterface)?.CurrentState != null;
-			}
-		}
+		/// <summary>The codex panel (M2-F2 gave CodexUISystem a public IsOpen).</summary>
+		public static bool CodexOpen => CodexUISystem.IsOpen;
 
 		/// <summary>True while any large panel of this mod is on screen.</summary>
 		public static bool AnyOpen => ResearchUISystem.IsOpen || GlyphAssemblySystem.IsOpen || TrueNameUISystem.IsOpen || CodexOpen;
@@ -71,11 +58,6 @@ namespace ArcaneResonance.Common
 				mask = keep;
 			}
 			lastMask = mask;
-		}
-		public override void Unload()
-		{
-			codexUi = null;
-			codexLookedUp = false;
 		}
 
 		public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)
