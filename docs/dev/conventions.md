@@ -170,6 +170,17 @@ CrystalData c = ((ArcaneCrystal)item.ModItem).Data;  // 魔素 1-2 个、品质 
 | 玩家存档键 | `core.player`；`a.research` v1 |
 | 物品存档键 | `data`（字形书等） |
 
+M2-5 集成后（R3，7 组合并）：
+
+| 类 | 已用 |
+|---|---|
+| 消息 | A1 40-42（`TrueNameMove`、`ClueShare`、`ClueShared`；38 `TableCompleted` 格式变了）；A2 56（`GlyphMsg.WorldUse`）；B1 86-89（`CrucibleTransmute`、`PlantSeed`、`PlantData`、`SoulKill`）；C1 137-138（`DiscordMsg.LandFx`、`PurifyWave`）；A3、B2、C2 没有自己的消息 |
+| 世界存档键 | `c.discord` v1、`c.purify` v1、`c.weather` **v2**（按仪式名存冷却、锁月相）、`b.garden` v1、`b.lingering` v1；`c.signatures` v1、`c.wards` v1 |
+| 玩家存档键 | `a.research` **v2**、`a.truename` v1 |
+| 物品存档键 | 字形书 `data` **v2**（4 条整链）；A3 的拼装布局不再单独存档（M2-5 起拼装界面直接读写书的链） |
+| 研究 ID（C2） | `C.M2b.Divining`、`C.M2b.LeyStake`、`C.M2b.Wind`、`C.M2b.Twilight`、`C.M2b.MoonLock` |
+| 字形 ID | 0-24（M1 + A2）、25-27 阵（`CircleTrap`、`CircleAmp`、`CircleZone`）；`None` = 31；5 位打包，最多 30 |
+
 ### 6.6 M2 起的规矩（M2-2 写入，依据 `docs/dev/m2/plan.md` 第 2 节）
 
 **号段**（`ArcaneNet` 里有同名常量）：
