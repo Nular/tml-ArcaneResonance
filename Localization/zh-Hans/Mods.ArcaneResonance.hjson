@@ -52,6 +52,61 @@ Research: {
 		A_Note_Anchor: 笔记：锚
 		C_Diagram_Anchor: 锚定法阵图
 		C_Arcanum_AbyssNail: 秘仪：镇渊钉
+		A_M2a_Note_TrueName: 真名
+		A_M2a_Note_Desk: 书斋
+		A_M2a_Note_GlyphsDeep: 字形深层
+		A_M2a_Note_Brewing: 炼成二层
+		A_M2a_Note_Circles: 阵学二层
+		A_M2a_Note_Purity: 净化
+		A_M2a_Note_Ley: 灵脉
+		A_M2a_TrueNameBook: 真名之书
+		A_M2a_Desk: 研究书斋
+		A_M2a_Frag_GlyphsDeep: 残页：字形深层
+		A_M2a_Frag_Brewing: 残页：炼成二层
+		A_M2a_Frag_Circles: 残页：阵学二层
+		A_M2a_Frag_Purity: 残页：净化
+		A_M2a_Frag_Ley: 残页：灵脉
+		A_M2g_Foot: 脚下
+		A_M2g_Heal: 治疗
+		A_M2g_Disrupt: 干扰
+		A_M2g_Soak: 浸润
+		A_M2g_Drain: 汲取
+		A_M2g_Pull: 牵引
+		A_M2g_Light: 辉光
+		A_M2g_Corrode: 腐蚀
+		A_M2g_Root: 缠根
+		A_M2g_Gust: 浮空
+		A_M2g_Shatter: 碎甲
+		A_M2g_Purify: 净化
+		A_M2g_Area: 范围
+		A_M2g_Split: 分裂
+		A_M2g_Seek: 追踪
+		A_M2g_Delay: 延时
+		A_M2g_Chain: 连锁
+		A_M2u_CircleTrap: 陷阱阵
+		A_M2u_CircleAmp: 增幅环
+		A_M2u_CircleZone: 增益区
+		B_M2a_BrassCrucible: 黄铜坩埚
+		B_M2a_SoulJar: 空魂瓶
+		B_M2b_Inlay: 镶嵌
+		B_M2b_ManaPool: 产能花与魔力池
+		B_M2b_Potions: 明眸、律、护心药剂
+		C_M2a_RitePurify: 净化法阵
+		C_M2b_Divining: 占卜叉与灵视
+		C_M2b_LeyStake: 灵桩
+		C_M2b_Wind: 风之仪式
+		C_M2b_Twilight: 晨昏仪式
+		C_M2b_MoonLock: 锁月相
+		C_M2r_DiagramSeal: 封锁法阵图
+		C_M2r_VeinChain: 秘仪：脉锁链
+		C_M2r_Requiem: 秘仪：安魂钟
+		C_M2r_ArcanumHearth: 秘仪：炉心篝火
+		C_M2r_DiagramBurst: 阵图：爆发
+		C_M2r_ArcanumBurst: 秘仪：通用爆发
+		C_M2r_TrueSight: 秘仪：真视之眼
+		C_M2r_SleepCloud: 秘仪：安眠香云
+		C_M2r_CrimsonTide: 秘仪：朱月潮汐
+		C_M2r_BrokenPath: 秘仪：断途石圈
 	}
 
 	Scan: {
@@ -79,6 +134,11 @@ Research: {
 		Learned: 研究完成：{0}。新配方已解锁。
 		InUse: "{0} 正在使用这张研究桌。"
 		Pick: 在左边选一张笔记。
+		NeedDesk: 这张笔记要在研究书斋上做。
+		NeedAura: 这张笔记要书斋处灵气 {0}（这里：{1}）。
+		TierTable: 1 级桌 · 灵气 {0}
+		TierDesk: 2 级书斋 · 灵气 {0}
+		AssistDesk: 辅助（花费 ×1.5）
 	}
 
 	Codex: {
@@ -154,6 +214,105 @@ Research: {
 			Name: 祈雨
 			Body: 用粉笔画一个圈，向天空开口。
 		}
+
+		NeedFragment: 读一张笔记残页（学者有卖）
+		Hidden: ???
+
+		TrueName: {
+			Name: 真名
+			Body: 每只大兽都藏着一个由符文组成的名字。看它打，符文就会一个个亮起来。
+			Gate: 打败史莱姆王或克苏鲁之眼
+		}
+
+		Desk: {
+			Name: 书斋
+			Body: 桌子放得下一张笔记，书斋放得下一整座书库。更深的笔记，要在灵气浓的地方放一张书斋。
+		}
+
+		GlyphsDeep: {
+			Name: 字形深层
+			Body: 第一批字形下面还有别的：会分裂的风，会追踪的混沌。
+		}
+
+		Brewing: {
+			Name: 炼成二层
+			Body: 水和火，一次三件，在黄铜里。
+		}
+
+		Circles: {
+			Name: 阵学二层
+			Body: 铺在土上的律，约束从上面走过的东西。
+		}
+
+		Purity: {
+			Name: 净化
+			Body: 走调的东西可以重新调音。生与律，画成一个环。
+		}
+
+		Ley: {
+			Name: 灵脉
+			Body: 节点不是孤单的。土载着它们之间的虚，像一条河。
+		}
+
+		Anchor: {
+			Name: 锚
+			Body: 墙只想一直往前走。满月之夜，在深渊里、两根铁桩之间，把它钉住。
+			Gate: 打败克苏鲁之眼、世界吞噬怪或克苏鲁之脑
+		}
+	}
+
+	Clue: {
+		Scan: "{0} 的签名线索：{1}"
+		TrueName: "{0} 的真名读出了一半：{1}"
+		Attempt: 克制显出了 {0} 的签名：{1}
+		Note: 笔记暗示 {0}：{1}
+		Scholar: 听学者说，{0}：{1}
+		FromTeam: "{0} 分享了 {1} 的线索：{2}"
+	}
+
+	TrueName: {
+		Title: 真名之书
+		Empty: 还没有书页。带着这本书去打 Boss。
+		Clues: 签名：{0}
+		NoSig: 这个名字里没有秘仪能应答的签名。
+		HalfHint: 再读 {0} 个符文就读出一半名字（会显出第 2 个魔素）。
+		HalfDone: 名字已读出一半。
+		Counter: 见过的克制：{0}（×{1}）
+		HalfNoSig: "{0} 的真名读出了一半，但它还不应答任何秘仪。"
+		HalfKnown: "{0} 的真名读出了一半。这个魔素你已经知道了。"
+	}
+
+	Fragment: {
+		Found: 残页讲到一张隐藏的笔记：{0}。它现在在你的研究桌上了。
+		Spare: 这页没有新东西。你学到一点：{0} +{1}。
+	}
+
+	Scholar: {
+		Line: {
+			Any1: 什么都扫一扫。连一颗石子都记得流过它的东西。
+			Any2: 秘仪是一句话，Boss 是要听到它的那个。
+			Early: 大史莱姆和巨眼是不错的第一课。先看清它们再动手。
+			Eye: 眼睛没了。地下的蠕虫和大脑更古老，也更怪。
+			Evil: 地牢门口有个老人。有东西把他当外套穿着。
+			Skeletron: 世界底下有堵墙在走，只会越来越快。能的话就把它钉住。
+			Hardmode: 世界变了。我的笔记得加新的一层。
+			Book: 打仗时带上真名之书。野兽每出一招，都在拼它的名字。
+		}
+
+		Rumor: 关于{0}的传闻：{1}
+
+		AspectHint: {
+			Fire: 它是会烧的东西做的。
+			Water: 它从里到外都是湿的。
+			Earth: 它重得像石头。
+			Air: 它轻得像风。
+			Life: 它像植物一样会长。
+			Void: 它是空的，像星星之间的黑。
+			Order: 它严格按规矩走。
+			Chaos: 它从不重复同一种动法。
+		}
+
+		ShopAfterBoss: 打败第一个 Boss 后
 	}
 }
 
@@ -161,6 +320,19 @@ Alchemy: {
 	Herb: {
 		Growing: 第 {0}/{1} 阶，生长 ×{2}
 		Mature: 可以采了
+		Traits: 性状：{0}
+		Generation: 第 {0} 代
+		Pollinated: 已授粉：采收时多掉一颗杂交种子
+
+		Trait: {
+			Bountiful: 丰产
+			Moonlit: 喜月
+			Shade: 耐荫
+			Vigor: 旺盛
+			None: 无
+		}
+
+		TraitHelp: 丰产 +1 草药；喜月 夜里 ×2；耐荫 地下 ×1.5；旺盛 一直 ×1.5
 	}
 
 	Crystal.BookCoreLine: 作书芯：{0}系字形耗蓝 −10%，本体 +{1}%
@@ -177,6 +349,16 @@ Alchemy: {
 		Brewed: 熬成了：{0}
 		HasWater: 锅里已经有水了。
 		TooFar: 离锅太远了。
+		NoMana: 黄铜坩埚需要 {0} 点魔力（附近的魔力池或你自己）。
+		Transmuted: 嬗变得到：{0}
+		TransmuteHint: 黄铜：锅里有律 {0} 时，手拿同种矿或锭 3 个右键，换成它的搭档。
+	}
+
+	Lingering.Count: 本区域余韵植物：{0}/{1}
+
+	SoulJar: {
+		Counts: 亡灵 {0} / 腐化 {1} / 猩红 {2} / 普通 {3}（满 {4} 成印）
+		Filled: 空魂瓶装满了：{0}
 	}
 }
 
@@ -203,13 +385,55 @@ Glyphs: {
 		CoreNeedsResearch: 你还没研究书芯。
 		StageUp: 蓄力 {0} 段
 		StageLost: 蓄力被打断！
+		TooLong: 这条链对你的书还太长（打倒一个 Boss 后才能写 4 个字形）。
+		NoCircle: '''"阵"形态暂时还不能施放。'''
+		SlotClosed: "{0}第 {1} 槽：打倒克苏鲁之眼、世界吞噬怪 / 克苏鲁之脑或骷髅王后开启"
+	}
+
+	Assembly: {
+		Title: 字形拼装
+		Palette: 已研究的字形
+		Slot: 槽 {0}
+		SlotActive: 槽 {0}（当前）
+		SlotLocked: 槽 {0}：打败克苏鲁之眼、世界吞噬怪 / 克苏鲁之脑或骷髅王后开放
+		Stats: 耗蓝 {0} / {1} / {2}，最多 {3} 个弹幕
+		Help: 把上面的字形拖进槽里。第一个是形态，后面的改变它。把字形拖出槽或右键它就能拿掉。红色的行不会保存，书里留着上一条能用的链。
+		Saved: 槽 {0}：{1}
+		Cleared: 槽 {0} 是空的：书里留着上一条链
+		KindForm: 形态
+		KindEffect: 效果
+		KindOther: 增强
+		Hover: "{0}（{1}），耗蓝 +{2}"
+		HoverLocked: "{0}：未研究"
+		CircleCount: 已放阵：{0} / {1}
+		NoBook: 身上要带一本字形书才能拼装。
+		NeedTable: 站到研究桌旁边才能拼装。
+		Danger: 这里太危险：附近有 Boss 或事件。
+
+		Problem: {
+			Empty: 空
+			NoForm: 第一个字形必须是形态
+			FormNotFirst: 只有第一个字形能是形态
+			Duplicate: 一条链里每个字形只能用一次
+			TooLong: 太长：最多 {0} 个字形
+			Unknown: 未知字形
+			NotResearched: 未研究：{0}
+			TooManyProjectiles: 弹幕太多：{0}（最多 12）
+			Rule: 不允许：分裂和连锁不能同链；追踪只配投射 / 触碰 / 落雷；延时只配投射 / 落雷 / 脚下
+		}
+
+		BookHint: 在研究桌旁按 {0} 拼装字形链
 	}
 }
 
 Ritual: {
 	MirrorVeil.CounterLine: 镜光——你的冲锋看不清了！
-	Sigil.AlreadyUsed: 这场 Boss 战你已经放过一枚秘印了。
-	Sigil.TooMany: 身上最多带 3 枚秘印，这一枚沉睡了，用不了。
+
+	Sigil: {
+		AlreadyUsed: 这场 Boss 战你已经放过一枚秘印了。
+		TooMany: 身上最多带 3 枚秘印，这一枚沉睡了，用不了。
+	}
+
 	Node.BossNode: Boss 倒下的地方，灵气汇聚成了一个新节点。
 	MountainSeal.CounterLine: 重山——你跳不高，也溜不走！
 
@@ -232,6 +456,91 @@ Ritual: {
 		Rain: {
 			Name: 祈雨
 			Success: 仪式完成。云聚起来了：要下雨了。
+		}
+
+		Purify: {
+			Name: 净化
+			Success: 仪式完成。法阵周围的不谐正从大地中退去。
+		}
+
+		CallWind: {
+			Name: 风之仪式
+			Success: 风起了，一时不会停。
+		}
+
+		CalmWind: {
+			Name: 止风
+			Success: 风停了。
+		}
+
+		StopRain: {
+			Name: 止雨
+			Success: 风撕开了云，雨停了。
+		}
+
+		Dawn: {
+			Name: 晨昏仪式
+			Success: 天色急急奔向黎明。
+		}
+
+		Dusk: {
+			Name: 黄昏
+			Success: 太阳急急落向黄昏。
+		}
+
+		EndBloodMoon: {
+			Name: 结束血月
+			Success: 月亮上的红色褪去了。
+		}
+
+		LockMoon: {
+			Name: 锁月相
+			Success: 月亮被定住了：接下来 3 夜都是这个月相。
+		}
+
+		AbyssNail: {
+			Name: 镇渊钉
+			Success: 钉子已经钉下。镇渊带在等那堵墙。
+		}
+
+		VeinChain: {
+			Name: 脉锁链
+			Success: 脉锁链铸成，出现了一枚脉锁链秘印。
+		}
+
+		Requiem: {
+			Name: 安魂钟
+			Success: 钟已铸成，出现了一枚安魂钟秘印。
+		}
+
+		Hearth: {
+			Name: 炉心篝火
+			Success: 炉火燃起，一枚温暖的秘印落入你手中。
+		}
+
+		BurstBasic: {
+			Name: 通用爆发
+			Success: 三角合拢，一枚爆发秘印落入你手中。
+		}
+
+		TrueSight: {
+			Name: 真视之眼
+			Success: 仪式完成。一枚真视之眼秘印出现了。
+		}
+
+		SleepCloud: {
+			Name: 安眠香云
+			Success: 仪式完成。一枚安眠香云秘印出现了。
+		}
+
+		CrimsonTide: {
+			Name: 朱月潮汐
+			Success: 朱月法阵已成，静候血月。
+		}
+
+		BrokenPath: {
+			Name: 断途石圈
+			Success: 石圈已立，静候哥布林。
 		}
 	}
 
@@ -268,6 +577,7 @@ Ritual: {
 			Disabled: 服务器设置关掉了天象仪式。
 			HostOnly: 只有房主能开始这个仪式。
 			None: ""
+			RecipeChanged: 服务器把这个法阵认成了另一个仪式。祭品已退回，看一下预览再试。
 		}
 
 		Result: {
@@ -277,6 +587,32 @@ Ritual: {
 			Cancelled: 仪式中断了。
 			Imbalance: ""
 		}
+	}
+
+	Weather: {
+		Hint: '''{0}：这次会是"{1}"。'''
+		NeedMoonLock: 锁月相要先研究它。
+	}
+
+	AbyssNail: {
+		Triggered: 镇渊带锁住了！
+		CounterLine: 钉在深渊——你的怒火不再上涨！
+	}
+
+	VeinChain.CounterLine: 一脉穿成——碎身再也散不开！
+	Requiem.CounterLine: 安魂钟响——不安的手，歇下吧！
+	Hearth.CounterLine: 炉火正旺——你的影子够不到火光！
+	TrueSight.CounterLine: 真视——你的幻影褪色了！
+	SleepCloud.CounterLine: 安眠之烟——蜂巢安静了！
+
+	CrimsonTide: {
+		Triggered: 朱月法阵苏醒：血月的潮水向这里汇聚！
+		CounterLine: 血潮转向——去法阵！
+	}
+
+	BrokenPath: {
+		Triggered: 石圈升起：大地被锁住了！
+		CounterLine: 大地定住了——别想再闪！
 	}
 }
 
@@ -482,7 +818,299 @@ Items: {
 			MoonPhase: 切换满月 / 新月
 			SummonBoss: 召唤下一个测试 Boss
 			PlaceNode: 在头顶放一个灵气节点
+			AbyssKit: 给镇渊钉秘仪全套材料
+			SoulJarFill: 空魂瓶 +5 魂（种类按所在群系）
+			ArcanaKit: 给下一个 M2 秘仪的全套（秘印、基座、粉笔、阵核、祭品）
 		}
+
+		ArcanaKitGiven: 全套：{0}
+	}
+
+	TrueNameBook: {
+		DisplayName: 真名之书
+		Tooltip:
+			'''
+			带在身上打 Boss，点亮它的真名符文
+			使用：翻开书页
+			'''
+	}
+
+	NoteFragment: {
+		DisplayName: 笔记残页
+		Tooltip: 读它，揭开一张隐藏的研究笔记
+	}
+
+	ResearchDeskItem: {
+		DisplayName: 研究书斋
+		Tooltip: 2 级研究桌：能做高阶笔记，辅助只要 1.5 倍
+	}
+
+	BrassCrucibleItem: {
+		DisplayName: 黄铜坩埚
+		Tooltip: 能装三种魔素。熬药和嬗变各要 20 魔力
+	}
+
+	WindbellSeeds: {
+		DisplayName: 风铃草种子
+		// Tooltip: ""
+	}
+
+	Windbell: {
+		DisplayName: 风铃草
+		// Tooltip: ""
+	}
+
+	SnowpuffSeeds: {
+		DisplayName: 雪绒花种子
+		// Tooltip: ""
+	}
+
+	Snowpuff: {
+		DisplayName: 雪绒花
+		// Tooltip: ""
+	}
+
+	SandthornSeeds: {
+		DisplayName: 沙棘种子
+		// Tooltip: ""
+	}
+
+	Sandthorn: {
+		DisplayName: 沙棘
+		// Tooltip: ""
+	}
+
+	VineheartSeeds: {
+		DisplayName: 藤心种子
+		// Tooltip: ""
+	}
+
+	Vineheart: {
+		DisplayName: 藤心
+		// Tooltip: ""
+	}
+
+	SmokedewSeeds: {
+		DisplayName: 烟露草种子
+		// Tooltip: ""
+	}
+
+	Smokedew: {
+		DisplayName: 烟露草
+		// Tooltip: ""
+	}
+
+	EmbermossItem: {
+		DisplayName: 余烬苔
+		// Tooltip: ""
+	}
+
+	FrostfernItem: {
+		DisplayName: 霜蕨
+		// Tooltip: ""
+	}
+
+	BloodmossItem: {
+		DisplayName: 血苔
+		// Tooltip: ""
+	}
+
+	HeartyBroth: {
+		DisplayName: 热汤药剂
+		Tooltip: 让你暖和起来
+	}
+
+	BloodWater: {
+		DisplayName: 血水
+		Tooltip: 仪式祭品，不能喝
+	}
+
+	EmptySoulJar: {
+		DisplayName: 空魂瓶
+		Tooltip: 放在背包里。收集附近被杀怪物的魂
+	}
+
+	SoulSealUndead: {
+		DisplayName: 亡灵魂印
+		// Tooltip: ""
+	}
+
+	SoulSealShatter: {
+		DisplayName: 魂印·碎魂
+		// Tooltip: ""
+	}
+
+	SoulSealBlood: {
+		DisplayName: 魂印·血蚀
+		// Tooltip: ""
+	}
+
+	SoulSealCommon: {
+		DisplayName: 魂印
+		// Tooltip: ""
+	}
+
+	PurifyPedestalItem: {
+		DisplayName: 净化基座
+		Tooltip:
+			'''
+			净化仪式的基座
+			阵心两侧各放至少一个
+			'''
+	}
+
+	DiviningRod: {
+		DisplayName: 占卜叉
+		Tooltip:
+			'''
+			使用：找最近的灵气节点
+			拿在手上时指向附近的节点
+			'''
+	}
+
+	LeySightCharm: {
+		DisplayName: 灵视护符
+		Tooltip: 戴上后能看见灵脉
+	}
+
+	LeyStakeItem: {
+		DisplayName: 灵桩
+		Tooltip: 立在节点 12 格内，节点处灵气慢慢升高
+	}
+
+	WindPedestalItem: {
+		DisplayName: 唤风基座
+		Tooltip: 风之仪式的基座：唤风、止风、止雨
+	}
+
+	DuskPedestalItem: {
+		DisplayName: 晨昏基座
+		Tooltip: 晨昏仪式的基座：跳到黎明或黄昏、结束血月；阵核放律晶体可锁月相
+	}
+
+	AnchorPileItem: {
+		DisplayName: 镇渊铁桩
+		Tooltip: 锚定形秘仪（镇渊钉）的基座，左右成对镜像摆放
+	}
+
+	ManaPoolItem: {
+		DisplayName: 魔力池
+		Tooltip:
+			'''
+			10 格内的产能花为它充能
+			站在 6 格内每秒回复最多 2 点魔力
+			附近的坩埚、晶体培育架和仪式从这里取魔力
+			'''
+	}
+
+	ManaBloomSeeds: {
+		DisplayName: 产能花种子
+		Tooltip:
+			'''
+			种在草、土、泥或花盆里
+			灵气越浓、在灵脉上长得越快
+			开花后给 10 格内的魔力池充能
+			'''
+	}
+
+	BrightEyeDraught: {
+		DisplayName: 明眸药剂
+		Tooltip:
+			'''
+			显示敌人位置
+			克苏鲁之脑秘仪的祭品
+			'''
+	}
+
+	OrderDraught: {
+		DisplayName: 律药剂
+		Tooltip:
+			'''
+			静、清、沉
+			哥布林军队镇印的祭品
+			'''
+	}
+
+	HeartguardDraught: {
+		DisplayName: 护心药剂
+		Tooltip: 伤害增加 5%
+	}
+
+	VeinChainSigil: {
+		CoreLine: 阵核：{0}
+		ResidualLine: 残印：没有克制效果
+		DisplayName: 脉锁链
+		Tooltip:
+			'''
+			掷出一条灵脉链，最多链住 6 个敌人，持续 8 秒
+			链上的敌人每半秒受伤，你打中其中一个时 15% 的伤害沿链传给相邻的
+			蠕虫的体节可以全部穿上
+			每场 Boss 战只能放一枚
+			'''
+	}
+
+	RequiemSigil: {
+		CoreLine: 阵核：{0}
+		ResidualLine: 残印：没有克制效果
+		DisplayName: 安魂钟
+		Tooltip:
+			'''
+			在头顶挂起一口安魂钟，持续 12 秒，在 30 格内敲响三次
+			范围内的亡灵受伤 +15%，其他敌人移动变慢
+			某些强敌也许怕它
+			每场 Boss 战只能放一枚
+			'''
+	}
+
+	ChainStakeItem: {
+		DisplayName: 锁链桩
+		Tooltip: 封锁形秘仪的基座
+	}
+
+	HearthSigil: {
+		DisplayName: 炉心篝火秘印
+		Tooltip:
+			'''
+			立起一座 20 秒的篝火：队友保暖回血，敌人着火。
+			对独眼巨鹿：火光里不出暗影之手。
+			'''
+		CoreLine: 阵核：{0}
+		ResidualLine: 残印：没有克制效果
+	}
+
+	BurstSigil: {
+		DisplayName: 爆发秘印
+		Tooltip:
+			'''
+			在光标处立三角法阵，连爆三次。
+			对任何 Boss 都没有克制效果。
+			'''
+		CoreLine: 阵核：{0}
+		ResidualLine: 残印：没有克制效果
+	}
+
+	BurstPedestalItem: {
+		DisplayName: 三角基座
+		Tooltip: 爆发形秘仪的基座
+	}
+
+	TrueSightSigil: {
+		CoreLine: 阵核：{0}
+		ResidualLine: 残印：没有克制效果
+		DisplayName: 真视之眼
+		Tooltip: 20 秒内看见隐藏的敌人和陷阱，免疫混乱，暴击提高；放出一圈视界波打击周围敌人
+	}
+
+	SleepCloudSigil: {
+		CoreLine: 阵核：{0}
+		ResidualLine: 残印：没有克制效果
+		DisplayName: 安眠香云
+		Tooltip: 留下一团 20 秒的安眠烟：云里的队友回血，云里的敌人变慢
+	}
+
+	BrokenPathStoneItem: {
+		DisplayName: 断途立石
+		Tooltip: 封锁形法阵的基座
 	}
 }
 
@@ -498,9 +1126,86 @@ Tiles: {
 	RainBasinTile.MapEntry: 雨盆基座
 	StonePedestalTile.MapEntry: 重岩基座
 	RiteCandleTile.MapEntry: 稳定烛台
+	ResearchDeskTile.MapEntry: 研究书斋
+	BrassCrucibleTile.MapEntry: 黄铜坩埚
+	WindbellTile.MapEntry: 风铃草
+	SnowpuffTile.MapEntry: 雪绒花
+	SandthornTile.MapEntry: 沙棘
+	VineheartTile.MapEntry: 藤心
+	SmokedewTile.MapEntry: 烟露草
+	EmbermossTile.MapEntry: 余烬苔
+	FrostfernTile.MapEntry: 霜蕨
+	BloodmossTile.MapEntry: 血苔
+	ManaPoolTile.MapEntry: 魔力池
+	ManaBloomTile.MapEntry: 产能花
+	PurifyPedestalTile.MapEntry: 净化基座
+	DiscordStoneTile.MapEntry: 不谐石
+	DiscordDirtTile.MapEntry: 不谐土
+	DiscordSandTile.MapEntry: 不谐沙
+	DiscordSnowTile.MapEntry: 不谐雪
+	LeyStakeTile.MapEntry: 灵桩
+	WindPedestalTile.MapEntry: 唤风基座
+	DuskPedestalTile.MapEntry: 晨昏基座
+	AnchorPileTile.MapEntry: 镇渊铁桩
+	ChainStakeTile.MapEntry: 锁链桩
+	BurstPedestalTile.MapEntry: 三角基座
+	BrokenPathStoneTile.MapEntry: 断途立石
 }
 
-NPCs.DiscordWisp.DisplayName: 不谐小怪
+NPCs: {
+	DiscordWisp.DisplayName: 不谐小怪
+
+	ScholarNPC: {
+		DisplayName: 学者
+
+		TownNPCMood: {
+			// Content: 我很满足。
+			// NoHome: 我讨厌没有家。
+			// FarFromHome: 我离家太远了。
+			// LoveSpace: 我非常喜欢有这么大的空间。
+			// DislikeCrowded: 我不喜欢这么拥挤。
+			// HateCrowded: 我讨厌这么拥挤。
+			// LikeNPC_Princess: 我喜欢 {NPCName}。
+			// Princess_LovesNPC: 我喜欢 {NPCName}。
+		}
+
+		// Census.SpawnCondition: Conditions unknown
+	}
+
+	WitchNpc: {
+		Dialogue: {
+			Greeting: 小心锅。这屋里冒泡的东西，不是晚饭就是诅咒。
+			Herbs: 草药听月亮和灵气的，比听园丁的多。
+			NoCrucible: 还没有坩埚？黏土、熔炉，再加一点耐心。剩下的看你的笔记。
+			NoPool: 每熬一锅都抽自己的魔力？在池子边种产能花吧，像个明白的女巫那样。
+			Pool: 灵脉上的花充池快一倍。灵气浓也有用。
+			Inlay: 镶在法杖孔里的晶体，只有握在手里时才会歌唱。
+			PreWall: 世界底下有东西在嗡嗡响，像一根等着锤子的钉。
+			Hardmode: 世界裂开了。连我的茶都有混沌味了。
+			RumorBrain: 听说猩红里那颗脑子躲在自己的眼睛后面。明眸药剂能看穿这种把戏。
+			RumorGoblin: 哥布林术士像跳蚤一样瞬移。一圈石头加一瓶律药剂能把它们钉住。
+		}
+
+		DisplayName: 女巫
+
+		TownNPCMood: {
+			// Content: 我很满足。
+			// NoHome: 我讨厌没有家。
+			// FarFromHome: 我离家太远了。
+			// LoveSpace: 我非常喜欢有这么大的空间。
+			// DislikeCrowded: 我不喜欢这么拥挤。
+			// HateCrowded: 我讨厌这么拥挤。
+			// LikeBiome: 我喜欢{BiomeName}。
+			// DislikeBiome: 我不喜欢{BiomeName}。
+			// LikeNPC: 我喜欢{NPCName}。
+			// DislikeNPC: 我不喜欢{NPCName}。
+			// LikeNPC_Princess: 我喜欢 {NPCName}。
+			// Princess_LovesNPC: 我喜欢 {NPCName}。
+		}
+
+		// Census.SpawnCondition: Conditions unknown
+	}
+}
 
 Buffs: {
 	MirrorGlareDebuff: {
@@ -517,6 +1222,86 @@ Buffs: {
 		DisplayName: 字形霜冻
 		Description: 被寒霜拖慢
 	}
+
+	GlyphRooted: {
+		DisplayName: 缠根
+		Description: 移动变慢
+	}
+
+	GlyphMarked: {
+		DisplayName: 辉光印记
+		Description: 受到的伤害 +8%
+	}
+
+	GlyphShattered: {
+		DisplayName: 碎甲
+		Description: 防御 −8
+	}
+
+	GlyphLofted: {
+		DisplayName: 浮空
+		Description: 被气流托起
+	}
+
+	GlyphMagnet: {
+		DisplayName: 牵引
+		Description: 拾取范围 +12 格
+	}
+
+	AbyssNailDebuff: {
+		DisplayName: 镇渊钉
+		Description: 越打越快的势头被钉住了
+	}
+
+	HeartguardBuff: {
+		DisplayName: 护心
+		Description: 伤害增加 5%
+	}
+
+	VeinLockDebuff: {
+		DisplayName: 脉锁
+		Description: 被一条链穿起：变慢、受伤增加
+	}
+
+	RequiemDebuff: {
+		DisplayName: 安魂
+		Description: 双手渐渐倦怠
+	}
+
+	HearthfireDebuff: {
+		DisplayName: 炉心篝火
+		Description: 火光逼退了暗影
+	}
+
+	TrueSightBuff: {
+		DisplayName: 真视
+		Description: 看破隐藏之物；免疫混乱；暴击 +10%
+	}
+
+	TrueSightDebuff: {
+		DisplayName: 被看穿
+		Description: 它的幻影在褪色
+	}
+
+	SleepCloudRegenBuff: {
+		DisplayName: 安眠烟
+		Description: 正在回血
+	}
+
+	SleepCloudDebuff: {
+		DisplayName: 蜂巢昏睡
+		Description: 小蜂变少，冲刺变慢
+	}
+
+	CrimsonTideDebuff: {
+		DisplayName: 朱月潮汐
+		Description: 被朱月法阵吸引
+	}
+
+	BrokenPathDebuff: {
+		DisplayName: 断途
+		Description: 无法瞬移
+	}
 }
 
 Projectiles: {
@@ -529,6 +1314,18 @@ Projectiles: {
 	GlyphSelfProj.DisplayName: 字形光环
 	GlyphStrikeProj.DisplayName: 字形落雷
 	GlyphChargeProj.DisplayName: 字形蓄力
+	GlyphFootProj.DisplayName: 字形脚下
+	GlyphHealProj.DisplayName: 字形治疗
+	GlyphLightProj.DisplayName: 字形辉光
+	GlyphShardProj.DisplayName: 字形碎片
+	GlyphArcProj.DisplayName: 字形电弧
+	CircleProj.DisplayName: 字形阵
+	VeinChainProj.DisplayName: 脉锁链
+	RequiemBellProj.DisplayName: 安魂钟
+	HearthfireProj.DisplayName: 炉心篝火
+	BurstProj.DisplayName: 奥术爆发
+	TrueSightProj.DisplayName: 真视之眼
+	SleepCloudProj.DisplayName: 安眠香云
 }
 
 Configs: {
@@ -741,405 +1538,35 @@ Configs: {
 	}
 }
 
-Items.TrueNameBook.DisplayName: "真名之书"
-Items.TrueNameBook.Tooltip: "带在身上打 Boss，点亮它的真名符文\n使用：翻开书页"
-Items.NoteFragment.DisplayName: "笔记残页"
-Items.NoteFragment.Tooltip: "读它，揭开一张隐藏的研究笔记"
-Items.ResearchDeskItem.DisplayName: "研究书斋"
-Items.ResearchDeskItem.Tooltip: "2 级研究桌：能做高阶笔记，辅助只要 1.5 倍"
-Tiles.ResearchDeskTile.MapEntry: "研究书斋"
-NPCs.ScholarNPC.DisplayName: "学者"
-Research.Names.A_M2a_Note_TrueName: "真名"
-Research.Names.A_M2a_Note_Desk: "书斋"
-Research.Names.A_M2a_Note_GlyphsDeep: "字形深层"
-Research.Names.A_M2a_Note_Brewing: "炼成二层"
-Research.Names.A_M2a_Note_Circles: "阵学二层"
-Research.Names.A_M2a_Note_Purity: "净化"
-Research.Names.A_M2a_Note_Ley: "灵脉"
-Research.Names.A_M2a_TrueNameBook: "真名之书"
-Research.Names.A_M2a_Desk: "研究书斋"
-Research.Names.A_M2a_Frag_GlyphsDeep: "残页：字形深层"
-Research.Names.A_M2a_Frag_Brewing: "残页：炼成二层"
-Research.Names.A_M2a_Frag_Circles: "残页：阵学二层"
-Research.Names.A_M2a_Frag_Purity: "残页：净化"
-Research.Names.A_M2a_Frag_Ley: "残页：灵脉"
-Research.Notes.NeedFragment: "读一张笔记残页（学者有卖）"
-Research.Notes.Hidden: "???"
-Research.Notes.TrueName.Name: "真名"
-Research.Notes.TrueName.Body: "每只大兽都藏着一个由符文组成的名字。看它打，符文就会一个个亮起来。"
-Research.Notes.TrueName.Gate: "打败史莱姆王或克苏鲁之眼"
-Research.Notes.Desk.Name: "书斋"
-Research.Notes.Desk.Body: "桌子放得下一张笔记，书斋放得下一整座书库。更深的笔记，要在灵气浓的地方放一张书斋。"
-Research.Notes.GlyphsDeep.Name: "字形深层"
-Research.Notes.GlyphsDeep.Body: "第一批字形下面还有别的：会分裂的风，会追踪的混沌。"
-Research.Notes.Brewing.Name: "炼成二层"
-Research.Notes.Brewing.Body: "水和火，一次三件，在黄铜里。"
-Research.Notes.Circles.Name: "阵学二层"
-Research.Notes.Circles.Body: "铺在土上的律，约束从上面走过的东西。"
-Research.Notes.Purity.Name: "净化"
-Research.Notes.Purity.Body: "走调的东西可以重新调音。生与律，画成一个环。"
-Research.Notes.Ley.Name: "灵脉"
-Research.Notes.Ley.Body: "节点不是孤单的。土载着它们之间的虚，像一条河。"
-Research.Notes.Anchor.Name: "锚"
-Research.Notes.Anchor.Body: "墙只想一直往前走。满月之夜，在深渊里、两根铁桩之间，把它钉住。"
-Research.Notes.Anchor.Gate: "打败克苏鲁之眼、世界吞噬怪或克苏鲁之脑"
-Research.Table.NeedDesk: "这张笔记要在研究书斋上做。"
-Research.Table.NeedAura: "这张笔记要书斋处灵气 {0}（这里：{1}）。"
-Research.Table.TierTable: "1 级桌 · 灵气 {0}"
-Research.Table.TierDesk: "2 级书斋 · 灵气 {0}"
-Research.Table.AssistDesk: "辅助（花费 ×1.5）"
-Research.Clue.Scan: "{0} 的签名线索：{1}"
-Research.Clue.TrueName: "{0} 的真名读出了一半：{1}"
-Research.Clue.Attempt: "克制显出了 {0} 的签名：{1}"
-Research.Clue.Note: "笔记暗示 {0}：{1}"
-Research.Clue.Scholar: "听学者说，{0}：{1}"
-Research.Clue.FromTeam: "{0} 分享了 {1} 的线索：{2}"
-Research.TrueName.Title: "真名之书"
-Research.TrueName.Empty: "还没有书页。带着这本书去打 Boss。"
-Research.TrueName.Clues: "签名：{0}"
-Research.TrueName.NoSig: "这个名字里没有秘仪能应答的签名。"
-Research.TrueName.HalfHint: "再读 {0} 个符文就读出一半名字（会显出第 2 个魔素）。"
-Research.TrueName.HalfDone: "名字已读出一半。"
-Research.TrueName.Counter: "见过的克制：{0}（×{1}）"
-Research.TrueName.HalfNoSig: "{0} 的真名读出了一半，但它还不应答任何秘仪。"
-Research.TrueName.HalfKnown: "{0} 的真名读出了一半。这个魔素你已经知道了。"
-Research.Fragment.Found: "残页讲到一张隐藏的笔记：{0}。它现在在你的研究桌上了。"
-Research.Fragment.Spare: "这页没有新东西。你学到一点：{0} +{1}。"
-Research.Scholar.Line.Any1: "什么都扫一扫。连一颗石子都记得流过它的东西。"
-Research.Scholar.Line.Any2: "秘仪是一句话，Boss 是要听到它的那个。"
-Research.Scholar.Line.Early: "大史莱姆和巨眼是不错的第一课。先看清它们再动手。"
-Research.Scholar.Line.Eye: "眼睛没了。地下的蠕虫和大脑更古老，也更怪。"
-Research.Scholar.Line.Evil: "地牢门口有个老人。有东西把他当外套穿着。"
-Research.Scholar.Line.Skeletron: "世界底下有堵墙在走，只会越来越快。能的话就把它钉住。"
-Research.Scholar.Line.Hardmode: "世界变了。我的笔记得加新的一层。"
-Research.Scholar.Line.Book: "打仗时带上真名之书。野兽每出一招，都在拼它的名字。"
-Research.Scholar.Rumor: "关于{0}的传闻：{1}"
-Research.Scholar.AspectHint.Fire: "它是会烧的东西做的。"
-Research.Scholar.AspectHint.Water: "它从里到外都是湿的。"
-Research.Scholar.AspectHint.Earth: "它重得像石头。"
-Research.Scholar.AspectHint.Air: "它轻得像风。"
-Research.Scholar.AspectHint.Life: "它像植物一样会长。"
-Research.Scholar.AspectHint.Void: "它是空的，像星星之间的黑。"
-Research.Scholar.AspectHint.Order: "它严格按规矩走。"
-Research.Scholar.AspectHint.Chaos: "它从不重复同一种动法。"
-Research.Scholar.ShopAfterBoss: "打败第一个 Boss 后"
-Research.Names.A_M2g_Foot: "脚下"
-Research.Names.A_M2g_Heal: "治疗"
-Research.Names.A_M2g_Disrupt: "干扰"
-Research.Names.A_M2g_Soak: "浸润"
-Research.Names.A_M2g_Drain: "汲取"
-Research.Names.A_M2g_Pull: "牵引"
-Research.Names.A_M2g_Light: "辉光"
-Research.Names.A_M2g_Corrode: "腐蚀"
-Research.Names.A_M2g_Root: "缠根"
-Research.Names.A_M2g_Gust: "浮空"
-Research.Names.A_M2g_Shatter: "碎甲"
-Research.Names.A_M2g_Purify: "净化"
-Research.Names.A_M2g_Area: "范围"
-Research.Names.A_M2g_Split: "分裂"
-Research.Names.A_M2g_Seek: "追踪"
-Research.Names.A_M2g_Delay: "延时"
-Research.Names.A_M2g_Chain: "连锁"
-Research.Names.A_M2u_CircleTrap: "陷阱阵"
-Research.Names.A_M2u_CircleAmp: "增幅环"
-Research.Names.A_M2u_CircleZone: "增益区"
-Glyphs.Book.TooLong: "这条链对你的书还太长（打倒一个 Boss 后才能写 4 个字形）。"
-Glyphs.Book.NoCircle: "\"阵\"形态暂时还不能施放。"
-Glyphs.Book.SlotClosed: "{0}第 {1} 槽：打倒克苏鲁之眼、世界吞噬怪 / 克苏鲁之脑或骷髅王后开启"
-Buffs.GlyphRooted.DisplayName: "缠根"
-Buffs.GlyphRooted.Description: "移动变慢"
-Buffs.GlyphMarked.DisplayName: "辉光印记"
-Buffs.GlyphMarked.Description: "受到的伤害 +8%"
-Buffs.GlyphShattered.DisplayName: "碎甲"
-Buffs.GlyphShattered.Description: "防御 −8"
-Buffs.GlyphLofted.DisplayName: "浮空"
-Buffs.GlyphLofted.Description: "被气流托起"
-Buffs.GlyphMagnet.DisplayName: "牵引"
-Buffs.GlyphMagnet.Description: "拾取范围 +12 格"
-Projectiles.GlyphFootProj.DisplayName: "字形脚下"
-Projectiles.GlyphHealProj.DisplayName: "字形治疗"
-Projectiles.GlyphLightProj.DisplayName: "字形辉光"
-Projectiles.GlyphShardProj.DisplayName: "字形碎片"
-Projectiles.GlyphArcProj.DisplayName: "字形电弧"
-Projectiles.CircleProj.DisplayName: "字形阵"
-Glyphs.Assembly.Title: "字形拼装"
-Glyphs.Assembly.Palette: "已研究的字形"
-Glyphs.Assembly.Slot: "槽 {0}"
-Glyphs.Assembly.SlotActive: "槽 {0}（当前）"
-Glyphs.Assembly.SlotLocked: "槽 {0}：打败克苏鲁之眼、世界吞噬怪 / 克苏鲁之脑或骷髅王后开放"
-Glyphs.Assembly.Stats: "耗蓝 {0} / {1} / {2}，最多 {3} 个弹幕"
-Glyphs.Assembly.Help: "把上面的字形拖进槽里。第一个是形态，后面的改变它。把字形拖出槽或右键它就能拿掉。红色的行不会保存，书里留着上一条能用的链。"
-Glyphs.Assembly.Saved: "槽 {0}：{1}"
-Glyphs.Assembly.Cleared: "槽 {0} 是空的：书里留着上一条链"
-Glyphs.Assembly.KindForm: "形态"
-Glyphs.Assembly.KindEffect: "效果"
-Glyphs.Assembly.KindOther: "增强"
-Glyphs.Assembly.Hover: "{0}（{1}），耗蓝 +{2}"
-Glyphs.Assembly.HoverLocked: "{0}：未研究"
-Glyphs.Assembly.CircleCount: "已放阵：{0} / {1}"
-Glyphs.Assembly.NoBook: "身上要带一本字形书才能拼装。"
-Glyphs.Assembly.NeedTable: "站到研究桌旁边才能拼装。"
-Glyphs.Assembly.Danger: "这里太危险：附近有 Boss 或事件。"
-Glyphs.Assembly.Problem.Empty: "空"
-Glyphs.Assembly.Problem.NoForm: "第一个字形必须是形态"
-Glyphs.Assembly.Problem.FormNotFirst: "只有第一个字形能是形态"
-Glyphs.Assembly.Problem.Duplicate: "一条链里每个字形只能用一次"
-Glyphs.Assembly.Problem.TooLong: "太长：最多 {0} 个字形"
-Glyphs.Assembly.Problem.Unknown: "未知字形"
-Glyphs.Assembly.Problem.NotResearched: "未研究：{0}"
-Glyphs.Assembly.Problem.TooManyProjectiles: "弹幕太多：{0}（最多 12）"
-Glyphs.Assembly.Problem.Rule: "不允许：分裂和连锁不能同链；追踪只配投射 / 触碰 / 落雷；延时只配投射 / 落雷 / 脚下"
-Keybinds.GlyphAssembly.DisplayName: "字形拼装"
-Alchemy.Crucible.NoMana: "黄铜坩埚需要 {0} 点魔力（附近的魔力池或你自己）。"
-Alchemy.Crucible.Transmuted: "嬗变得到：{0}"
-Alchemy.Crucible.TransmuteHint: "黄铜：锅里有律 {0} 时，手拿同种矿或锭 3 个右键，换成它的搭档。"
-Alchemy.Herb.Traits: "性状：{0}"
-Alchemy.Herb.Generation: "第 {0} 代"
-Alchemy.Herb.Pollinated: "已授粉：采收时多掉一颗杂交种子"
-Alchemy.Herb.Trait.Bountiful: "丰产"
-Alchemy.Herb.Trait.Moonlit: "喜月"
-Alchemy.Herb.Trait.Shade: "耐荫"
-Alchemy.Herb.Trait.Vigor: "旺盛"
-Alchemy.Herb.Trait.None: "无"
-Alchemy.Herb.TraitHelp: "丰产 +1 草药；喜月 夜里 ×2；耐荫 地下 ×1.5；旺盛 一直 ×1.5"
-Alchemy.Lingering.Count: "本区域余韵植物：{0}/{1}"
-Alchemy.SoulJar.Counts: "亡灵 {0} / 腐化 {1} / 猩红 {2} / 普通 {3}（满 {4} 成印）"
-Alchemy.SoulJar.Filled: "空魂瓶装满了：{0}"
-Research.Names.B_M2a_BrassCrucible: "黄铜坩埚"
-Research.Names.B_M2a_SoulJar: "空魂瓶"
-Items.BrassCrucibleItem.DisplayName: "黄铜坩埚"
-Items.BrassCrucibleItem.Tooltip: "能装三种魔素。熬药和嬗变各要 20 魔力"
-Tiles.BrassCrucibleTile.MapEntry: "黄铜坩埚"
-Items.WindbellSeeds.DisplayName: "风铃草种子"
-Items.Windbell.DisplayName: "风铃草"
-Tiles.WindbellTile.MapEntry: "风铃草"
-Items.SnowpuffSeeds.DisplayName: "雪绒花种子"
-Items.Snowpuff.DisplayName: "雪绒花"
-Tiles.SnowpuffTile.MapEntry: "雪绒花"
-Items.SandthornSeeds.DisplayName: "沙棘种子"
-Items.Sandthorn.DisplayName: "沙棘"
-Tiles.SandthornTile.MapEntry: "沙棘"
-Items.VineheartSeeds.DisplayName: "藤心种子"
-Items.Vineheart.DisplayName: "藤心"
-Tiles.VineheartTile.MapEntry: "藤心"
-Items.SmokedewSeeds.DisplayName: "烟露草种子"
-Items.Smokedew.DisplayName: "烟露草"
-Tiles.SmokedewTile.MapEntry: "烟露草"
-Items.EmbermossItem.DisplayName: "余烬苔"
-Tiles.EmbermossTile.MapEntry: "余烬苔"
-Items.FrostfernItem.DisplayName: "霜蕨"
-Tiles.FrostfernTile.MapEntry: "霜蕨"
-Items.BloodmossItem.DisplayName: "血苔"
-Tiles.BloodmossTile.MapEntry: "血苔"
-Items.HeartyBroth.DisplayName: "热汤药剂"
-Items.HeartyBroth.Tooltip: "让你暖和起来"
-Items.BloodWater.DisplayName: "血水"
-Items.BloodWater.Tooltip: "仪式祭品，不能喝"
-Items.EmptySoulJar.DisplayName: "空魂瓶"
-Items.EmptySoulJar.Tooltip: "放在背包里。收集附近被杀怪物的魂"
-Items.SoulSealUndead.DisplayName: "亡灵魂印"
-Items.SoulSealShatter.DisplayName: "魂印·碎魂"
-Items.SoulSealBlood.DisplayName: "魂印·血蚀"
-Items.SoulSealCommon.DisplayName: "魂印"
-Tiles.ManaPoolTile.MapEntry: "魔力池"
-Tiles.ManaBloomTile.MapEntry: "产能花"
-NPCs.WitchNpc.Dialogue.Greeting: "小心锅。这屋里冒泡的东西，不是晚饭就是诅咒。"
-NPCs.WitchNpc.Dialogue.Herbs: "草药听月亮和灵气的，比听园丁的多。"
-NPCs.WitchNpc.Dialogue.NoCrucible: "还没有坩埚？黏土、熔炉，再加一点耐心。剩下的看你的笔记。"
-NPCs.WitchNpc.Dialogue.NoPool: "每熬一锅都抽自己的魔力？在池子边种产能花吧，像个明白的女巫那样。"
-NPCs.WitchNpc.Dialogue.Pool: "灵脉上的花充池快一倍。灵气浓也有用。"
-NPCs.WitchNpc.Dialogue.Inlay: "镶在法杖孔里的晶体，只有握在手里时才会歌唱。"
-NPCs.WitchNpc.Dialogue.PreWall: "世界底下有东西在嗡嗡响，像一根等着锤子的钉。"
-NPCs.WitchNpc.Dialogue.Hardmode: "世界裂开了。连我的茶都有混沌味了。"
-NPCs.WitchNpc.Dialogue.RumorBrain: "听说猩红里那颗脑子躲在自己的眼睛后面。明眸药剂能看穿这种把戏。"
-NPCs.WitchNpc.Dialogue.RumorGoblin: "哥布林术士像跳蚤一样瞬移。一圈石头加一瓶律药剂能把它们钉住。"
-Inlay.Empty: "镶嵌孔：空。鼠标拿着 2 阶以上的晶体，右键这把武器"
-Inlay.Filled: "镶嵌孔：{0} {1} 阶 品质 {2}，手持时装备区 +{3}%"
-Inlay.Remove: "鼠标空着 Shift＋右键取出晶体"
-Inlay.Locked: "镶嵌孔：研究\"镶嵌\"后可用"
-Inlay.Set: "晶体嵌进了孔里。"
-Inlay.Taken: "晶体从孔里取了出来。"
-Mana.PoolLine: "魔力 {0}/{1}  |  产能花 {2}"
-Mana.BloomGrowing: "第 {0}/{1} 阶"
-Mana.BloomMature: "开花：给 {0} 格内的魔力池充能"
-Research.Names.B_M2b_Inlay: "镶嵌"
-Research.Names.B_M2b_ManaPool: "产能花与魔力池"
-Research.Names.B_M2b_Potions: "明眸、律、护心药剂"
-Ritual.Recipes.Purify.Name: "净化"
-Ritual.Recipes.Purify.Success: "仪式完成。法阵周围的不谐正从大地中退去。"
-Items.PurifyPedestalItem.DisplayName: "净化基座"
-Items.PurifyPedestalItem.Tooltip: "净化仪式的基座\n阵心两侧各放至少一个"
-Tiles.PurifyPedestalTile.MapEntry: "净化基座"
-Tiles.DiscordStoneTile.MapEntry: "不谐石"
-Tiles.DiscordDirtTile.MapEntry: "不谐土"
-Tiles.DiscordSandTile.MapEntry: "不谐沙"
-Tiles.DiscordSnowTile.MapEntry: "不谐雪"
-Research.Names.C_M2a_RitePurify: "净化法阵"
-World.Ley.RodFound: "最近的节点：{0}，往{2} {1} 格。"
-World.Ley.RodNone: "叉子一动不动。{0} 格内没有节点。"
-World.Ley.RodHere: "脚下灵脉强度：{0}%。"
-World.Ley.Dir0: "东"
-World.Ley.Dir1: "东南"
-World.Ley.Dir2: "南"
-World.Ley.Dir3: "西南"
-World.Ley.Dir4: "西"
-World.Ley.Dir5: "西北"
-World.Ley.Dir6: "北"
-World.Ley.Dir7: "东北"
-Ritual.Recipes.CallWind.Name: "风之仪式"
-Ritual.Recipes.CallWind.Success: "风起了，一时不会停。"
-Ritual.Recipes.CalmWind.Name: "止风"
-Ritual.Recipes.CalmWind.Success: "风停了。"
-Ritual.Recipes.StopRain.Name: "止雨"
-Ritual.Recipes.StopRain.Success: "风撕开了云，雨停了。"
-Ritual.Recipes.Dawn.Name: "晨昏仪式"
-Ritual.Recipes.Dawn.Success: "天色急急奔向黎明。"
-Ritual.Recipes.Dusk.Name: "黄昏"
-Ritual.Recipes.Dusk.Success: "太阳急急落向黄昏。"
-Ritual.Recipes.EndBloodMoon.Name: "结束血月"
-Ritual.Recipes.EndBloodMoon.Success: "月亮上的红色褪去了。"
-Ritual.Recipes.LockMoon.Name: "锁月相"
-Ritual.Recipes.LockMoon.Success: "月亮被定住了：接下来 3 夜都是这个月相。"
-Ritual.Weather.Hint: "{0}：这次会是\"{1}\"。"
-Ritual.Weather.NeedMoonLock: "锁月相要先研究它。"
-Research.Names.C_M2b_Divining: "占卜叉与灵视"
-Research.Names.C_M2b_LeyStake: "灵桩"
-Research.Names.C_M2b_Wind: "风之仪式"
-Research.Names.C_M2b_Twilight: "晨昏仪式"
-Research.Names.C_M2b_MoonLock: "锁月相"
-Items.DiviningRod.DisplayName: "占卜叉"
-Items.DiviningRod.Tooltip: "使用：找最近的灵气节点\n拿在手上时指向附近的节点"
-Items.LeySightCharm.DisplayName: "灵视护符"
-Items.LeySightCharm.Tooltip: "戴上后能看见灵脉"
-Items.LeyStakeItem.DisplayName: "灵桩"
-Items.LeyStakeItem.Tooltip: "立在节点 12 格内，节点处灵气慢慢升高"
-Tiles.LeyStakeTile.MapEntry: "灵桩"
-Items.WindPedestalItem.DisplayName: "唤风基座"
-Items.WindPedestalItem.Tooltip: "风之仪式的基座：唤风、止风、止雨"
-Tiles.WindPedestalTile.MapEntry: "唤风基座"
-Items.DuskPedestalItem.DisplayName: "晨昏基座"
-Items.DuskPedestalItem.Tooltip: "晨昏仪式的基座：跳到黎明或黄昏、结束血月；阵核放律晶体可锁月相"
-Tiles.DuskPedestalTile.MapEntry: "晨昏基座"
-Ritual.Recipes.AbyssNail.Name: "镇渊钉"
-Ritual.Recipes.AbyssNail.Success: "钉子已经钉下。镇渊带在等那堵墙。"
-Ritual.AbyssNail.Triggered: "镇渊带锁住了！"
-Ritual.AbyssNail.CounterLine: "钉在深渊——你的怒火不再上涨！"
-Items.ArcaneDebugger.Modes.AbyssKit: "给镇渊钉秘仪全套材料"
-Items.ArcaneDebugger.Modes.SoulJarFill: "空魂瓶 +5 魂（种类按所在群系）"
-Items.AnchorPileItem.DisplayName: "镇渊铁桩"
-Items.AnchorPileItem.Tooltip: "锚定形秘仪（镇渊钉）的基座，左右成对镜像摆放"
-Tiles.AnchorPileTile.MapEntry: "镇渊铁桩"
-Buffs.AbyssNailDebuff.DisplayName: "镇渊钉"
-Buffs.AbyssNailDebuff.Description: "越打越快的势头被钉住了"
+Keybinds.GlyphAssembly.DisplayName: 字形拼装
 
-Glyphs.Assembly.BookHint: "在研究桌旁按 {0} 拼装字形链"
-Items.ManaPoolItem.DisplayName: "魔力池"
-Items.ManaPoolItem.Tooltip: "10 格内的产能花为它充能\n站在 6 格内每秒回复最多 2 点魔力\n附近的坩埚、晶体培育架和仪式从这里取魔力"
-Items.ManaBloomSeeds.DisplayName: "产能花种子"
-Items.ManaBloomSeeds.Tooltip: "种在草、土、泥或花盆里\n灵气越浓、在灵脉上长得越快\n开花后给 10 格内的魔力池充能"
-Items.BrightEyeDraught.DisplayName: "明眸药剂"
-Items.BrightEyeDraught.Tooltip: "显示敌人位置\n克苏鲁之脑秘仪的祭品"
-Items.OrderDraught.DisplayName: "律药剂"
-Items.OrderDraught.Tooltip: "静、清、沉\n哥布林军队镇印的祭品"
-Items.HeartguardDraught.DisplayName: "护心药剂"
-Items.HeartguardDraught.Tooltip: "伤害增加 5%"
-Buffs.HeartguardBuff.DisplayName: "护心"
-Buffs.HeartguardBuff.Description: "伤害增加 5%"
-NPCs.WitchNpc.DisplayName: "女巫"
+Inlay: {
+	Empty: 镶嵌孔：空。鼠标拿着 2 阶以上的晶体，右键这把武器
+	Filled: 镶嵌孔：{0} {1} 阶 品质 {2}，手持时装备区 +{3}%
+	Remove: 鼠标空着 Shift＋右键取出晶体
+	Locked: 镶嵌孔：研究"镶嵌"后可用
+	Set: 晶体嵌进了孔里。
+	Taken: 晶体从孔里取了出来。
+}
 
-Items.ArcaneDebugger.Modes.ArcanaKit: "给下一个 M2 秘仪的全套（秘印、基座、粉笔、阵核、祭品）"
-Items.ArcaneDebugger.ArcanaKitGiven: "全套：{0}"
-Ritual.VeinChain.CounterLine: "一脉穿成——碎身再也散不开！"
-Ritual.Requiem.CounterLine: "安魂钟响——不安的手，歇下吧！"
-Ritual.Recipes.VeinChain.Name: "脉锁链"
-Ritual.Recipes.VeinChain.Success: "脉锁链铸成，出现了一枚脉锁链秘印。"
-Ritual.Recipes.Requiem.Name: "安魂钟"
-Ritual.Recipes.Requiem.Success: "钟已铸成，出现了一枚安魂钟秘印。"
-Research.Names.C_M2r_DiagramSeal: "封锁法阵图"
-Research.Names.C_M2r_VeinChain: "秘仪：脉锁链"
-Research.Names.C_M2r_Requiem: "秘仪：安魂钟"
-Items.VeinChainSigil.CoreLine: "阵核：{0}"
-Items.VeinChainSigil.ResidualLine: "残印：没有克制效果"
-Items.RequiemSigil.CoreLine: "阵核：{0}"
-Items.RequiemSigil.ResidualLine: "残印：没有克制效果"
-Items.VeinChainSigil.DisplayName: "脉锁链"
-Items.VeinChainSigil.Tooltip: "掷出一条灵脉链，最多链住 6 个敌人，持续 8 秒\n链上的敌人每半秒受伤，你打中其中一个时 15% 的伤害沿链传给相邻的\n蠕虫的体节可以全部穿上\n每场 Boss 战只能放一枚"
-Items.RequiemSigil.DisplayName: "安魂钟"
-Items.RequiemSigil.Tooltip: "在头顶挂起一口安魂钟，持续 12 秒，在 30 格内敲响三次\n范围内的亡灵受伤 +15%，其他敌人移动变慢\n某些强敌也许怕它\n每场 Boss 战只能放一枚"
-Items.ChainStakeItem.DisplayName: "锁链桩"
-Items.ChainStakeItem.Tooltip: "封锁形秘仪的基座"
-Tiles.ChainStakeTile.MapEntry: "锁链桩"
-Buffs.VeinLockDebuff.DisplayName: "脉锁"
-Buffs.VeinLockDebuff.Description: "被一条链穿起：变慢、受伤增加"
-Buffs.RequiemDebuff.DisplayName: "安魂"
-Buffs.RequiemDebuff.Description: "双手渐渐倦怠"
-Projectiles.VeinChainProj.DisplayName: "脉锁链"
-Projectiles.RequiemBellProj.DisplayName: "安魂钟"
-Ritual.Recipes.Hearth.Name: "炉心篝火"
-Ritual.Recipes.Hearth.Success: "炉火燃起，一枚温暖的秘印落入你手中。"
-Ritual.Hearth.CounterLine: "炉火正旺——你的影子够不到火光！"
-Ritual.Recipes.BurstBasic.Name: "通用爆发"
-Ritual.Recipes.BurstBasic.Success: "三角合拢，一枚爆发秘印落入你手中。"
-Research.Names.C_M2r_ArcanumHearth: "秘仪：炉心篝火"
-Research.Names.C_M2r_DiagramBurst: "阵图：爆发"
-Research.Names.C_M2r_ArcanumBurst: "秘仪：通用爆发"
-Items.HearthSigil.DisplayName: "炉心篝火秘印"
-Items.HearthSigil.Tooltip: "立起一座 20 秒的篝火：队友保暖回血，敌人着火。\n对独眼巨鹿：火光里不出暗影之手。"
-Items.HearthSigil.CoreLine: "阵核：{0}"
-Items.HearthSigil.ResidualLine: "残印：没有克制效果"
-Items.BurstSigil.DisplayName: "爆发秘印"
-Items.BurstSigil.Tooltip: "在光标处立三角法阵，连爆三次。\n对任何 Boss 都没有克制效果。"
-Items.BurstSigil.CoreLine: "阵核：{0}"
-Items.BurstSigil.ResidualLine: "残印：没有克制效果"
-Items.BurstPedestalItem.DisplayName: "三角基座"
-Items.BurstPedestalItem.Tooltip: "爆发形秘仪的基座"
-Tiles.BurstPedestalTile.MapEntry: "三角基座"
-Buffs.HearthfireDebuff.DisplayName: "炉心篝火"
-Buffs.HearthfireDebuff.Description: "火光逼退了暗影"
-Projectiles.HearthfireProj.DisplayName: "炉心篝火"
-Projectiles.BurstProj.DisplayName: "奥术爆发"
-Ritual.TrueSight.CounterLine: "真视——你的幻影褪色了！"
-Ritual.Recipes.TrueSight.Name: "真视之眼"
-Ritual.Recipes.TrueSight.Success: "仪式完成。一枚真视之眼秘印出现了。"
-Research.Names.C_M2r_TrueSight: "秘仪：真视之眼"
-Items.TrueSightSigil.CoreLine: "阵核：{0}"
-Items.TrueSightSigil.ResidualLine: "残印：没有克制效果"
-Items.TrueSightSigil.DisplayName: "真视之眼"
-Items.TrueSightSigil.Tooltip: "20 秒内看见隐藏的敌人和陷阱，免疫混乱，暴击提高；放出一圈视界波打击周围敌人"
-Buffs.TrueSightBuff.DisplayName: "真视"
-Buffs.TrueSightBuff.Description: "看破隐藏之物；免疫混乱；暴击 +10%"
-Buffs.TrueSightDebuff.DisplayName: "被看穿"
-Buffs.TrueSightDebuff.Description: "它的幻影在褪色"
-Projectiles.TrueSightProj.DisplayName: "真视之眼"
-Ritual.SleepCloud.CounterLine: "安眠之烟——蜂巢安静了！"
-Ritual.Recipes.SleepCloud.Name: "安眠香云"
-Ritual.Recipes.SleepCloud.Success: "仪式完成。一枚安眠香云秘印出现了。"
-Research.Names.C_M2r_SleepCloud: "秘仪：安眠香云"
-Items.SleepCloudSigil.CoreLine: "阵核：{0}"
-Items.SleepCloudSigil.ResidualLine: "残印：没有克制效果"
-Items.SleepCloudSigil.DisplayName: "安眠香云"
-Items.SleepCloudSigil.Tooltip: "留下一团 20 秒的安眠烟：云里的队友回血，云里的敌人变慢"
-Buffs.SleepCloudRegenBuff.DisplayName: "安眠烟"
-Buffs.SleepCloudRegenBuff.Description: "正在回血"
-Buffs.SleepCloudDebuff.DisplayName: "蜂巢昏睡"
-Buffs.SleepCloudDebuff.Description: "小蜂变少，冲刺变慢"
-Projectiles.SleepCloudProj.DisplayName: "安眠香云"
-Ritual.Recipes.CrimsonTide.Name: "朱月潮汐"
-Ritual.Recipes.CrimsonTide.Success: "朱月法阵已成，静候血月。"
-Ritual.CrimsonTide.Triggered: "朱月法阵苏醒：血月的潮水向这里汇聚！"
-Ritual.CrimsonTide.CounterLine: "血潮转向——去法阵！"
-Ritual.Recipes.BrokenPath.Name: "断途石圈"
-Ritual.Recipes.BrokenPath.Success: "石圈已立，静候哥布林。"
-Ritual.BrokenPath.Triggered: "石圈升起：大地被锁住了！"
-Ritual.BrokenPath.CounterLine: "大地定住了——别想再闪！"
-Research.Names.C_M2r_CrimsonTide: "秘仪：朱月潮汐"
-Research.Names.C_M2r_BrokenPath: "秘仪：断途石圈"
-Buffs.CrimsonTideDebuff.DisplayName: "朱月潮汐"
-Buffs.CrimsonTideDebuff.Description: "被朱月法阵吸引"
-Buffs.BrokenPathDebuff.DisplayName: "断途"
-Buffs.BrokenPathDebuff.Description: "无法瞬移"
-Items.BrokenPathStoneItem.DisplayName: "断途立石"
-Items.BrokenPathStoneItem.Tooltip: "封锁形法阵的基座"
-Tiles.BrokenPathStoneTile.MapEntry: "断途立石"
+Mana: {
+	PoolLine: 魔力 {0}/{1}  |  产能花 {2}
+	BloomGrowing: 第 {0}/{1} 阶
+	BloomMature: 开花：给 {0} 格内的魔力池充能
+}
 
-Ritual.Rite.Block.RecipeChanged: "服务器把这个法阵认成了另一个仪式。祭品已退回，看一下预览再试。"
+World: {
+	Ley: {
+		RodFound: 最近的节点：{0}，往{2} {1} 格。
+		RodNone: 叉子一动不动。{0} 格内没有节点。
+		RodHere: 脚下灵脉强度：{0}%。
+		Dir0: 东
+		Dir1: 东南
+		Dir2: 南
+		Dir3: 西南
+		Dir4: 西
+		Dir5: 西北
+		Dir6: 北
+		Dir7: 东北
+	}
+}

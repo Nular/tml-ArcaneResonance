@@ -49,9 +49,64 @@ Research: {
 		C_Arcanum_MountainSeal: Arcanum: Mountain Seal
 		C_Rite_Rain: Rite: Rain Calling
 		C_Tool_Chalk: Chalk
-		A_Note_Anchor: "Note: Anchor"
+		A_Note_Anchor: Note: Anchor
 		C_Diagram_Anchor: Anchor Diagram
-		C_Arcanum_AbyssNail: "Arcanum: Abyss Nail"
+		C_Arcanum_AbyssNail: Arcanum: Abyss Nail
+		A_M2a_Note_TrueName: True Names
+		A_M2a_Note_Desk: The Study
+		A_M2a_Note_GlyphsDeep: Deep Glyphs
+		A_M2a_Note_Brewing: Second Brewing
+		A_M2a_Note_Circles: Second Circles
+		A_M2a_Note_Purity: Purity
+		A_M2a_Note_Ley: Ley Lines
+		A_M2a_TrueNameBook: Book of True Names
+		A_M2a_Desk: Research Desk
+		A_M2a_Frag_GlyphsDeep: Fragment: Deep Glyphs
+		A_M2a_Frag_Brewing: Fragment: Second Brewing
+		A_M2a_Frag_Circles: Fragment: Second Circles
+		A_M2a_Frag_Purity: Fragment: Purity
+		A_M2a_Frag_Ley: Fragment: Ley Lines
+		A_M2g_Foot: Underfoot
+		A_M2g_Heal: Mend
+		A_M2g_Disrupt: Disrupt
+		A_M2g_Soak: Soak
+		A_M2g_Drain: Drain
+		A_M2g_Pull: Pull
+		A_M2g_Light: Radiance
+		A_M2g_Corrode: Corrode
+		A_M2g_Root: Root
+		A_M2g_Gust: Updraft
+		A_M2g_Shatter: Shatter
+		A_M2g_Purify: Purify
+		A_M2g_Area: Widen
+		A_M2g_Split: Split
+		A_M2g_Seek: Seek
+		A_M2g_Delay: Delay
+		A_M2g_Chain: Chain
+		A_M2u_CircleTrap: Trap Circle
+		A_M2u_CircleAmp: Amplifying Ring
+		A_M2u_CircleZone: Blessing Zone
+		B_M2a_BrassCrucible: Brass Crucible
+		B_M2a_SoulJar: Empty Soul Jar
+		B_M2b_Inlay: Inlay
+		B_M2b_ManaPool: Mana Blooms and Pools
+		B_M2b_Potions: Bright Eye, Order and Heartguard Draughts
+		C_M2a_RitePurify: Purification Rite
+		C_M2b_Divining: Divining Fork and Ley Sight
+		C_M2b_LeyStake: Ley Stake
+		C_M2b_Wind: Rite of Winds
+		C_M2b_Twilight: Rite of Twilight
+		C_M2b_MoonLock: Lock the Moon
+		C_M2r_DiagramSeal: Seal Diagram
+		C_M2r_VeinChain: Arcanum: Vein Chain
+		C_M2r_Requiem: Arcanum: Requiem Bell
+		C_M2r_ArcanumHearth: Arcanum: Hearthfire
+		C_M2r_DiagramBurst: Burst Diagram
+		C_M2r_ArcanumBurst: Arcanum: Basic Burst
+		C_M2r_TrueSight: Arcanum: True Sight Eye
+		C_M2r_SleepCloud: Arcanum: Slumber Cloud
+		C_M2r_CrimsonTide: Arcanum: Crimson Tide
+		C_M2r_BrokenPath: Arcanum: Broken Path Ring
 	}
 
 	Scan: {
@@ -79,6 +134,11 @@ Research: {
 		Learned: Research complete: {0}. New recipes unlocked.
 		InUse: "{0} is using this table."
 		Pick: Pick a note on the left.
+		NeedDesk: This note needs a Research Desk.
+		NeedAura: This note needs aura {0} at the desk (here: {1}).
+		TierTable: Table level 1 - aura {0}
+		TierDesk: Desk level 2 - aura {0}
+		AssistDesk: Assist (x1.5 cost)
 	}
 
 	Codex: {
@@ -154,6 +214,105 @@ Research: {
 			Name: Rain Calling
 			Body: Draw a circle in chalk and ask the sky.
 		}
+
+		NeedFragment: read a note fragment (the Scholar sells them)
+		Hidden: ???
+
+		TrueName: {
+			Name: True Names
+			Body: Every great beast hides a name made of runes. Watch it fight and the runes light up one by one.
+			Gate: defeat King Slime or the Eye of Cthulhu
+		}
+
+		Desk: {
+			Name: The Study
+			Body: A table holds a note; a desk holds a library. Deeper notes need a desk where the aura runs strong.
+		}
+
+		GlyphsDeep: {
+			Name: Deep Glyphs
+			Body: Under the first glyphs lie others: wind that splits, chaos that seeks.
+		}
+
+		Brewing: {
+			Name: Second Brewing
+			Body: Water and fire, three at a time, in brass.
+		}
+
+		Circles: {
+			Name: Second Circles
+			Body: Order laid on earth holds what moves across it.
+		}
+
+		Purity: {
+			Name: Purity
+			Body: What is out of tune can be tuned again. Life and order, drawn in a ring.
+		}
+
+		Ley: {
+			Name: Ley Lines
+			Body: The nodes are not alone. Earth carries the void between them like a river.
+		}
+
+		Anchor: {
+			Name: Anchor
+			Body: The wall wants to keep moving. Nail it down in the depths, under a full moon, between iron piles.
+			Gate: defeat the Eye of Cthulhu, the Eater of Worlds or the Brain of Cthulhu
+		}
+	}
+
+	Clue: {
+		Scan: Signature clue for {0}: {1}
+		TrueName: Half of the true name of {0} is read: {1}
+		Attempt: The counter showed the signature of {0}: {1}
+		Note: A note hints at {0}: {1}
+		Scholar: From the Scholar's rumor, {0}: {1}
+		FromTeam: "{0} shared a clue for {1}: {2}"
+	}
+
+	TrueName: {
+		Title: Book of True Names
+		Empty: No pages yet. Carry this book while you fight a boss.
+		Clues: Signature: {0}
+		NoSig: This name hides no signature that a rite can answer.
+		HalfHint: "{0} more runes to read half the name (that shows the second aspect)."
+		HalfDone: Half the name is read.
+		Counter: Counter seen: {0} (x{1})
+		HalfNoSig: Half of the true name of {0} is read, but it answers no rite yet.
+		HalfKnown: Half of the true name of {0} is read. You knew that aspect already.
+	}
+
+	Fragment: {
+		Found: The fragment tells of a hidden note: {0}. It is now on your research table.
+		Spare: Nothing new on this page. You learn a little: {0} +{1}.
+	}
+
+	Scholar: {
+		Line: {
+			Any1: Scan everything. Even a pebble remembers what flowed past it.
+			Any2: A rite is a sentence. The boss is the one who has to hear it.
+			Early: The big slime and the great eye are good first lessons. Watch them before you strike.
+			Eye: The eye is gone. The worm and the brain below are older and stranger.
+			Evil: There is an old man at the dungeon door. Something wears him like a coat.
+			Skeletron: Below the world a wall walks. It only gets faster. Nail it, if you can.
+			Hardmode: The world has turned. My notes will need a new layer.
+			Book: Carry a Book of True Names when you fight. Every move a beast makes spells its name.
+		}
+
+		Rumor: A rumor about {0}: {1}
+
+		AspectHint: {
+			Fire: it is made of something that burns.
+			Water: it is wet to the core.
+			Earth: it is heavy as stone.
+			Air: it is light as the wind.
+			Life: it grows like a plant.
+			Void: it is hollow, like the dark between stars.
+			Order: it keeps to a strict pattern.
+			Chaos: it never moves the same way twice.
+		}
+
+		ShopAfterBoss: after the first boss
 	}
 }
 
@@ -161,6 +320,19 @@ Alchemy: {
 	Herb: {
 		Growing: Stage {0}/{1}, growth x{2}
 		Mature: Ready to pick
+		Traits: Traits: {0}
+		Generation: Generation {0}
+		Pollinated: Pollinated: drops a cross seed when picked
+
+		Trait: {
+			Bountiful: Bountiful
+			Moonlit: Moon-loving
+			Shade: Shade-hardy
+			Vigor: Vigorous
+			None: none
+		}
+
+		TraitHelp: Bountiful +1 herb; Moon-loving x2 at night; Shade-hardy x1.5 underground; Vigorous x1.5 always
 	}
 
 	Crystal.BookCoreLine: As a book core: {0} glyphs cost 10% less mana, body +{1}%
@@ -177,6 +349,16 @@ Alchemy: {
 		Brewed: Brewed: {0}
 		HasWater: The pot already has water.
 		TooFar: Too far from the pot.
+		NoMana: The brass crucible needs {0} mana (from a mana pool nearby, or from you).
+		Transmuted: Transmuted: {0}
+		TransmuteHint: Brass: hold 3 ores or bars of one kind with 律 {0} in the pot to transmute them into their partner.
+	}
+
+	Lingering.Count: Lingering plants in this area: {0}/{1}
+
+	SoulJar: {
+		Counts: Undead {0} / Corrupt {1} / Crimson {2} / Common {3} (fills at {4})
+		Filled: The soul jar is full: {0}
 	}
 }
 
@@ -203,13 +385,55 @@ Glyphs: {
 		CoreNeedsResearch: You have not researched book cores yet.
 		StageUp: Charge {0}
 		StageLost: Charge broken!
+		TooLong: This chain is too long for your book yet (defeat a boss to write 4 glyphs).
+		NoCircle: The circle form cannot be cast yet.
+		SlotClosed: "{0}Slot {1}: opens after the Eye of Cthulhu, the Eater of Worlds / Brain of Cthulhu or Skeletron"
+	}
+
+	Assembly: {
+		Title: Glyph Assembly
+		Palette: Researched glyphs
+		Slot: Slot {0}
+		SlotActive: Slot {0} (active)
+		SlotLocked: Slot {0}: opens after the Eye of Cthulhu, the Eater of Worlds / Brain of Cthulhu or Skeletron
+		Stats: Mana {0} / {1} / {2}, up to {3} projectiles
+		Help: Drag a glyph from the top into a slot. The first glyph is the form, the rest change it. Drag a glyph out of a slot or right-click it to take it out. Red rows are not saved: the book keeps its last working chain.
+		Saved: Slot {0}: {1}
+		Cleared: Slot {0} is empty: the book keeps its last chain
+		KindForm: Form
+		KindEffect: Effect
+		KindOther: Modifier
+		Hover: "{0} ({1}), mana +{2}"
+		HoverLocked: "{0}: not researched"
+		CircleCount: Circles placed: {0} / {1}
+		NoBook: Carry a glyph book to assemble glyphs.
+		NeedTable: Stand next to a research table to assemble glyphs.
+		Danger: Too dangerous here: a boss or an event is near.
+
+		Problem: {
+			Empty: Empty
+			NoForm: The first glyph must be a form
+			FormNotFirst: Only the first glyph can be a form
+			Duplicate: Each glyph once per chain
+			TooLong: Too long: at most {0} glyphs
+			Unknown: Unknown glyph
+			NotResearched: Not researched: {0}
+			TooManyProjectiles: Too many projectiles: {0} (at most 12)
+			Rule: Not allowed: Split and Chain together; Seek only with Bolt / Touch / Strike; Delay only with Bolt / Strike / Foot
+		}
+
+		BookHint: Press {0} next to a research table to assemble chains
 	}
 }
 
 Ritual: {
 	MirrorVeil.CounterLine: Mirror light - your charge can't see!
-	Sigil.AlreadyUsed: You have already released a sigil in this boss fight.
-	Sigil.TooMany: You can carry at most 3 sigils; this one is dormant.
+
+	Sigil: {
+		AlreadyUsed: You have already released a sigil in this boss fight.
+		TooMany: You can carry at most 3 sigils; this one is dormant.
+	}
+
 	Node.BossNode: Where the boss fell, the aura gathers into a new node.
 	MountainSeal.CounterLine: The mountain presses - no high jumps, no slipping away!
 
@@ -232,6 +456,91 @@ Ritual: {
 		Rain: {
 			Name: Rain Calling
 			Success: The rite is done. Clouds gather: rain is coming.
+		}
+
+		Purify: {
+			Name: Purification
+			Success: The rite is complete. Discord drains out of the land around the circle.
+		}
+
+		CallWind: {
+			Name: Rite of Winds
+			Success: The wind rises and holds its course.
+		}
+
+		CalmWind: {
+			Name: Calm Wind
+			Success: The wind settles.
+		}
+
+		StopRain: {
+			Name: Stop Rain
+			Success: The wind tears the clouds apart. The rain stops.
+		}
+
+		Dawn: {
+			Name: Rite of Twilight
+			Success: The sky hurries toward dawn.
+		}
+
+		Dusk: {
+			Name: Dusk
+			Success: The sun hurries down toward dusk.
+		}
+
+		EndBloodMoon: {
+			Name: End the Blood Moon
+			Success: The red drains from the moon.
+		}
+
+		LockMoon: {
+			Name: Lock the Moon
+			Success: The moon is held: the same phase for the next 3 nights.
+		}
+
+		AbyssNail: {
+			Name: Abyss Nail
+			Success: The nail is driven. The abyss band waits for the wall.
+		}
+
+		VeinChain: {
+			Name: Vein Chain
+			Success: The vein chain is forged. A Vein Chain sigil appears.
+		}
+
+		Requiem: {
+			Name: Requiem Bell
+			Success: The bell is cast. A Requiem Bell sigil appears.
+		}
+
+		Hearth: {
+			Name: Hearthfire
+			Success: The hearth catches. A warm sigil settles in your hands.
+		}
+
+		BurstBasic: {
+			Name: Basic Burst
+			Success: The triangle closes. A burst sigil drops into your hands.
+		}
+
+		TrueSight: {
+			Name: True Sight Eye
+			Success: The rite is complete. A True Sight Eye sigil appears.
+		}
+
+		SleepCloud: {
+			Name: Slumber Cloud
+			Success: The rite is complete. A Slumber Cloud sigil appears.
+		}
+
+		CrimsonTide: {
+			Name: Crimson Tide
+			Success: The crimson circle is drawn. It waits for the blood moon.
+		}
+
+		BrokenPath: {
+			Name: Broken Path Ring
+			Success: The stone ring is set. It waits for the goblins.
 		}
 	}
 
@@ -268,6 +577,7 @@ Ritual: {
 			Disabled: Weather rites are turned off in the server settings.
 			HostOnly: Only the host may start this rite.
 			None: ""
+			RecipeChanged: The server reads this diagram as another rite. Your offerings are returned; check the preview and try again.
 		}
 
 		Result: {
@@ -277,6 +587,32 @@ Ritual: {
 			Cancelled: The rite was cancelled.
 			Imbalance: ""
 		}
+	}
+
+	Weather: {
+		Hint: '''{0}: this time it will be "{1}".'''
+		NeedMoonLock: Locking the moon needs its own research.
+	}
+
+	AbyssNail: {
+		Triggered: The abyss band locks!
+		CounterLine: Nailed to the abyss - your rage stops growing!
+	}
+
+	VeinChain.CounterLine: Threaded on one vein - the pieces cannot scatter!
+	Requiem.CounterLine: The requiem tolls - rest, restless hands!
+	Hearth.CounterLine: The hearth burns - your shadows cannot reach the fire!
+	TrueSight.CounterLine: True sight - your phantoms fade!
+	SleepCloud.CounterLine: Sleep smoke - the hive grows quiet!
+
+	CrimsonTide: {
+		Triggered: The crimson circle wakes: the blood moon's tide gathers here!
+		CounterLine: The tide of blood turns - to the circle!
+	}
+
+	BrokenPath: {
+		Triggered: The stone ring rises: the ground is locked!
+		CounterLine: The ground holds - no more blinking away!
 	}
 }
 
@@ -482,7 +818,299 @@ Items: {
 			MoonPhase: Toggle full moon / new moon
 			SummonBoss: Summon the next test boss
 			PlaceNode: Place an aura node above you
+			AbyssKit: Give the Abyss Nail rite kit
+			SoulJarFill: Empty soul jars +5 souls (kind by your biome)
+			ArcanaKit: Give the next M2 arcanum's kit (sigil, pedestals, chalk, core, offerings)
 		}
+
+		ArcanaKitGiven: Kit: {0}
+	}
+
+	TrueNameBook: {
+		DisplayName: Book of True Names
+		Tooltip:
+			'''
+			Carry it in boss fights to light up the runes of their true names
+			Use: open the book
+			'''
+	}
+
+	NoteFragment: {
+		DisplayName: Note Fragment
+		Tooltip: Read it to reveal a hidden research note
+	}
+
+	ResearchDeskItem: {
+		DisplayName: Research Desk
+		Tooltip: A tier 2 research table: takes the deeper notes, and assisting costs only 1.5 times
+	}
+
+	BrassCrucibleItem: {
+		DisplayName: Brass Crucible
+		Tooltip: Holds three aspects. Brews and transmutes for 20 mana
+	}
+
+	WindbellSeeds: {
+		DisplayName: Windbell Seeds
+		Tooltip: ""
+	}
+
+	Windbell: {
+		DisplayName: Windbell
+		Tooltip: ""
+	}
+
+	SnowpuffSeeds: {
+		DisplayName: Snowpuff Seeds
+		Tooltip: ""
+	}
+
+	Snowpuff: {
+		DisplayName: Snowpuff
+		Tooltip: ""
+	}
+
+	SandthornSeeds: {
+		DisplayName: Sandthorn Seeds
+		Tooltip: ""
+	}
+
+	Sandthorn: {
+		DisplayName: Sandthorn
+		Tooltip: ""
+	}
+
+	VineheartSeeds: {
+		DisplayName: Vineheart Seeds
+		Tooltip: ""
+	}
+
+	Vineheart: {
+		DisplayName: Vineheart
+		Tooltip: ""
+	}
+
+	SmokedewSeeds: {
+		DisplayName: Smokedew Seeds
+		Tooltip: ""
+	}
+
+	Smokedew: {
+		DisplayName: Smokedew
+		Tooltip: ""
+	}
+
+	EmbermossItem: {
+		DisplayName: Embermoss
+		Tooltip: ""
+	}
+
+	FrostfernItem: {
+		DisplayName: Frostfern
+		Tooltip: ""
+	}
+
+	BloodmossItem: {
+		DisplayName: Bloodmoss
+		Tooltip: ""
+	}
+
+	HeartyBroth: {
+		DisplayName: Hearty Broth
+		Tooltip: Keeps you warm
+	}
+
+	BloodWater: {
+		DisplayName: Blood Water
+		Tooltip: A rite offering. Not for drinking
+	}
+
+	EmptySoulJar: {
+		DisplayName: Empty Soul Jar
+		Tooltip: Keep it in your inventory. Takes the souls of monsters slain nearby
+	}
+
+	SoulSealUndead: {
+		DisplayName: Undead Soul Seal
+		Tooltip: ""
+	}
+
+	SoulSealShatter: {
+		DisplayName: Soul Seal: Shattered
+		Tooltip: ""
+	}
+
+	SoulSealBlood: {
+		DisplayName: Soul Seal: Bloodrot
+		Tooltip: ""
+	}
+
+	SoulSealCommon: {
+		DisplayName: Soul Seal
+		Tooltip: ""
+	}
+
+	PurifyPedestalItem: {
+		DisplayName: Purification Pedestal
+		Tooltip:
+			'''
+			A pedestal for the purification rite
+			Place at least one on each side of the rite core
+			'''
+	}
+
+	DiviningRod: {
+		DisplayName: Divining Fork
+		Tooltip:
+			'''
+			Use: find the nearest aura node
+			Points to nearby nodes while held
+			'''
+	}
+
+	LeySightCharm: {
+		DisplayName: Ley Sight Charm
+		Tooltip: Lets you see ley lines while worn
+	}
+
+	LeyStakeItem: {
+		DisplayName: Ley Stake
+		Tooltip: Stand it within 12 tiles of a node: the node's aura slowly rises
+	}
+
+	WindPedestalItem: {
+		DisplayName: Wind Pedestal
+		Tooltip: Pedestal of the wind rites: call wind, calm wind, stop rain
+	}
+
+	DuskPedestalItem: {
+		DisplayName: Twilight Pedestal
+		Tooltip: Pedestal of the twilight rites: skip to dawn or dusk, end a blood moon; an Order crystal in the core locks the moon phase
+	}
+
+	AnchorPileItem: {
+		DisplayName: Abyss Pile
+		Tooltip: Pedestal of anchor-form arcana (Abyss Nail); place them in mirrored pairs
+	}
+
+	ManaPoolItem: {
+		DisplayName: Mana Pool
+		Tooltip:
+			'''
+			Mana blooms within 10 tiles fill it
+			Stand within 6 tiles to regain up to 2 mana per second
+			Crucibles, crystal racks and rites nearby draw from it
+			'''
+	}
+
+	ManaBloomSeeds: {
+		DisplayName: Mana Bloom Seeds
+		Tooltip:
+			'''
+			Plant on grass, dirt, mud or in a pot
+			Grows faster in dense aura and on ley lines
+			In bloom it fills a mana pool within 10 tiles
+			'''
+	}
+
+	BrightEyeDraught: {
+		DisplayName: Bright Eye Draught
+		Tooltip:
+			'''
+			Shows the location of enemies
+			An offering for the rite against the Brain of Cthulhu
+			'''
+	}
+
+	OrderDraught: {
+		DisplayName: Order Draught
+		Tooltip:
+			'''
+			Still, clear and heavy
+			An offering for the ward against the Goblin Army
+			'''
+	}
+
+	HeartguardDraught: {
+		DisplayName: Heartguard Draught
+		Tooltip: 5% increased damage
+	}
+
+	VeinChainSigil: {
+		CoreLine: Core: {0}
+		ResidualLine: Residual sigil: no counter effect
+		DisplayName: Vein Chain
+		Tooltip:
+			'''
+			Throws a vein chain that links up to 6 enemies for 8 seconds
+			Linked enemies are hurt every half second, and 15% of your hits pass along the chain
+			A worm's segments can all be threaded
+			One per boss fight
+			'''
+	}
+
+	RequiemSigil: {
+		CoreLine: Core: {0}
+		ResidualLine: Residual sigil: no counter effect
+		DisplayName: Requiem Bell
+		Tooltip:
+			'''
+			Hangs a requiem bell over you for 12 seconds; it tolls three times within 30 tiles
+			Undead within take 15% more damage, other enemies move slower
+			Some great foes may fear it
+			One per boss fight
+			'''
+	}
+
+	ChainStakeItem: {
+		DisplayName: Chain Stake
+		Tooltip: A pedestal for seal-form arcana
+	}
+
+	HearthSigil: {
+		DisplayName: Hearthfire Sigil
+		Tooltip:
+			'''
+			Raises a hearth for 20 seconds: warmth and healing for allies, fire for foes.
+			Against Deerclops: its shadow hands cannot reach the firelight.
+			'''
+		CoreLine: Core: {0}
+		ResidualLine: Residual sigil: no counter effect
+	}
+
+	BurstSigil: {
+		DisplayName: Burst Sigil
+		Tooltip:
+			'''
+			A triangle circle at the cursor detonates three times.
+			No counter effect on any boss.
+			'''
+		CoreLine: Core: {0}
+		ResidualLine: Residual sigil: no counter effect
+	}
+
+	BurstPedestalItem: {
+		DisplayName: Triangle Pedestal
+		Tooltip: Pedestal of burst-form rites
+	}
+
+	TrueSightSigil: {
+		CoreLine: Core: {0}
+		ResidualLine: Residual sigil: no counter effect
+		DisplayName: True Sight Eye
+		Tooltip: For 20 s you see hidden foes and traps, cannot be confused and crit more; a sight wave hits nearby enemies
+	}
+
+	SleepCloudSigil: {
+		CoreLine: Core: {0}
+		ResidualLine: Residual sigil: no counter effect
+		DisplayName: Slumber Cloud
+		Tooltip: Leaves a cloud of sleep smoke for 20 s: allies inside heal, enemies inside slow down
+	}
+
+	BrokenPathStoneItem: {
+		DisplayName: Broken Path Stone
+		Tooltip: Pedestal of the seal-form ring
 	}
 }
 
@@ -498,9 +1126,86 @@ Tiles: {
 	RainBasinTile.MapEntry: Rain Basin
 	StonePedestalTile.MapEntry: Heavy Stone Pedestal
 	RiteCandleTile.MapEntry: Steadying Candle
+	ResearchDeskTile.MapEntry: Research Desk
+	BrassCrucibleTile.MapEntry: Brass Crucible
+	WindbellTile.MapEntry: Windbell
+	SnowpuffTile.MapEntry: Snowpuff
+	SandthornTile.MapEntry: Sandthorn
+	VineheartTile.MapEntry: Vineheart
+	SmokedewTile.MapEntry: Smokedew
+	EmbermossTile.MapEntry: Embermoss
+	FrostfernTile.MapEntry: Frostfern
+	BloodmossTile.MapEntry: Bloodmoss
+	ManaPoolTile.MapEntry: Mana Pool
+	ManaBloomTile.MapEntry: Mana Bloom
+	PurifyPedestalTile.MapEntry: Purification Pedestal
+	DiscordStoneTile.MapEntry: Discord Stone
+	DiscordDirtTile.MapEntry: Discord Dirt
+	DiscordSandTile.MapEntry: Discord Sand
+	DiscordSnowTile.MapEntry: Discord Snow
+	LeyStakeTile.MapEntry: Ley Stake
+	WindPedestalTile.MapEntry: Wind Pedestal
+	DuskPedestalTile.MapEntry: Twilight Pedestal
+	AnchorPileTile.MapEntry: Abyss Pile
+	ChainStakeTile.MapEntry: Chain Stake
+	BurstPedestalTile.MapEntry: Triangle Pedestal
+	BrokenPathStoneTile.MapEntry: Broken Path Stone
 }
 
-NPCs.DiscordWisp.DisplayName: Discord Wisp
+NPCs: {
+	DiscordWisp.DisplayName: Discord Wisp
+
+	ScholarNPC: {
+		DisplayName: Scholar
+
+		TownNPCMood: {
+			Content: 我很满足。
+			NoHome: 我讨厌没有家。
+			FarFromHome: 我离家太远了。
+			LoveSpace: 我非常喜欢有这么大的空间。
+			DislikeCrowded: 我不喜欢这么拥挤。
+			HateCrowded: 我讨厌这么拥挤。
+			LikeNPC_Princess: 我喜欢 {NPCName}。
+			Princess_LovesNPC: 我喜欢 {NPCName}。
+		}
+
+		Census.SpawnCondition: Conditions unknown
+	}
+
+	WitchNpc: {
+		Dialogue: {
+			Greeting: Mind the pot. Anything that bubbles in this house is either supper or a curse.
+			Herbs: Herbs listen to the moon and the aura more than to the gardener.
+			NoCrucible: No crucible yet? Clay, a furnace and a little patience. Your notes will tell you the rest.
+			NoPool: You drain your own mana for every brew? Grow mana blooms around a pool, like a sensible witch.
+			Pool: Blooms on a ley line fill a pool twice as fast. Dense aura helps too.
+			Inlay: A crystal in a wand's socket sings when the wand is in your hand, and only then.
+			PreWall: Something under the world hums like a nail waiting for a hammer.
+			Hardmode: The world broke open. Even my tea tastes of chaos now.
+			RumorBrain: They say the brain in the crimson hides behind its own eyes. A Bright Eye Draught sees through such tricks.
+			RumorGoblin: Goblin sorcerers blink about like fleas. A circle of stone and an Order Draught keeps them in place.
+		}
+
+		DisplayName: Witch
+
+		TownNPCMood: {
+			Content: 我很满足。
+			NoHome: 我讨厌没有家。
+			FarFromHome: 我离家太远了。
+			LoveSpace: 我非常喜欢有这么大的空间。
+			DislikeCrowded: 我不喜欢这么拥挤。
+			HateCrowded: 我讨厌这么拥挤。
+			LikeBiome: 我喜欢{BiomeName}。
+			DislikeBiome: 我不喜欢{BiomeName}。
+			LikeNPC: 我喜欢{NPCName}。
+			DislikeNPC: 我不喜欢{NPCName}。
+			LikeNPC_Princess: 我喜欢 {NPCName}。
+			Princess_LovesNPC: 我喜欢 {NPCName}。
+		}
+
+		Census.SpawnCondition: Conditions unknown
+	}
+}
 
 Buffs: {
 	MirrorGlareDebuff: {
@@ -517,6 +1222,86 @@ Buffs: {
 		DisplayName: Glyph Chill
 		Description: Slowed by frost
 	}
+
+	GlyphRooted: {
+		DisplayName: Rooted
+		Description: Moving slower
+	}
+
+	GlyphMarked: {
+		DisplayName: Radiant Mark
+		Description: Takes 8% more damage
+	}
+
+	GlyphShattered: {
+		DisplayName: Shattered
+		Description: Defense reduced by 8
+	}
+
+	GlyphLofted: {
+		DisplayName: Lofted
+		Description: Lifted by a draft
+	}
+
+	GlyphMagnet: {
+		DisplayName: Glyph Pull
+		Description: Item pickup range +12 tiles
+	}
+
+	AbyssNailDebuff: {
+		DisplayName: Abyss Nail
+		Description: Its growing momentum is nailed down
+	}
+
+	HeartguardBuff: {
+		DisplayName: Heartguard
+		Description: 5% increased damage
+	}
+
+	VeinLockDebuff: {
+		DisplayName: Vein Lock
+		Description: Threaded on one chain: slower, takes more damage
+	}
+
+	RequiemDebuff: {
+		DisplayName: Requiem
+		Description: Its hands grow weary
+	}
+
+	HearthfireDebuff: {
+		DisplayName: Hearthfire
+		Description: The firelight keeps the shadows away
+	}
+
+	TrueSightBuff: {
+		DisplayName: True Sight
+		Description: You see what hides; no confusion; +10% crit
+	}
+
+	TrueSightDebuff: {
+		DisplayName: Seen Through
+		Description: Its phantoms fade
+	}
+
+	SleepCloudRegenBuff: {
+		DisplayName: Sleep Smoke
+		Description: Recovering life
+	}
+
+	SleepCloudDebuff: {
+		DisplayName: Drowsy Hive
+		Description: Fewer bees, slower charges
+	}
+
+	CrimsonTideDebuff: {
+		DisplayName: Crimson Tide
+		Description: Drawn to the crimson circle
+	}
+
+	BrokenPathDebuff: {
+		DisplayName: Broken Path
+		Description: Cannot teleport
+	}
 }
 
 Projectiles: {
@@ -529,6 +1314,18 @@ Projectiles: {
 	GlyphSelfProj.DisplayName: Glyph Aura
 	GlyphStrikeProj.DisplayName: Glyph Strike
 	GlyphChargeProj.DisplayName: Glyph Charge
+	GlyphFootProj.DisplayName: Underfoot Glyph
+	GlyphHealProj.DisplayName: Glyph Mend
+	GlyphLightProj.DisplayName: Glyph Radiance
+	GlyphShardProj.DisplayName: Glyph Shard
+	GlyphArcProj.DisplayName: Glyph Arc
+	CircleProj.DisplayName: Glyph Circle
+	VeinChainProj.DisplayName: Vein Chain
+	RequiemBellProj.DisplayName: Requiem Bell
+	HearthfireProj.DisplayName: Hearthfire
+	BurstProj.DisplayName: Arcane Burst
+	TrueSightProj.DisplayName: True Sight Eye
+	SleepCloudProj.DisplayName: Slumber Cloud
 }
 
 Configs: {
@@ -741,405 +1538,35 @@ Configs: {
 	}
 }
 
-Items.TrueNameBook.DisplayName: "Book of True Names"
-Items.TrueNameBook.Tooltip: "Carry it in boss fights to light up the runes of their true names\nUse: open the book"
-Items.NoteFragment.DisplayName: "Note Fragment"
-Items.NoteFragment.Tooltip: "Read it to reveal a hidden research note"
-Items.ResearchDeskItem.DisplayName: "Research Desk"
-Items.ResearchDeskItem.Tooltip: "A tier 2 research table: takes the deeper notes, and assisting costs only 1.5 times"
-Tiles.ResearchDeskTile.MapEntry: "Research Desk"
-NPCs.ScholarNPC.DisplayName: "Scholar"
-Research.Names.A_M2a_Note_TrueName: "True Names"
-Research.Names.A_M2a_Note_Desk: "The Study"
-Research.Names.A_M2a_Note_GlyphsDeep: "Deep Glyphs"
-Research.Names.A_M2a_Note_Brewing: "Second Brewing"
-Research.Names.A_M2a_Note_Circles: "Second Circles"
-Research.Names.A_M2a_Note_Purity: "Purity"
-Research.Names.A_M2a_Note_Ley: "Ley Lines"
-Research.Names.A_M2a_TrueNameBook: "Book of True Names"
-Research.Names.A_M2a_Desk: "Research Desk"
-Research.Names.A_M2a_Frag_GlyphsDeep: "Fragment: Deep Glyphs"
-Research.Names.A_M2a_Frag_Brewing: "Fragment: Second Brewing"
-Research.Names.A_M2a_Frag_Circles: "Fragment: Second Circles"
-Research.Names.A_M2a_Frag_Purity: "Fragment: Purity"
-Research.Names.A_M2a_Frag_Ley: "Fragment: Ley Lines"
-Research.Notes.NeedFragment: "read a note fragment (the Scholar sells them)"
-Research.Notes.Hidden: "???"
-Research.Notes.TrueName.Name: "True Names"
-Research.Notes.TrueName.Body: "Every great beast hides a name made of runes. Watch it fight and the runes light up one by one."
-Research.Notes.TrueName.Gate: "defeat King Slime or the Eye of Cthulhu"
-Research.Notes.Desk.Name: "The Study"
-Research.Notes.Desk.Body: "A table holds a note; a desk holds a library. Deeper notes need a desk where the aura runs strong."
-Research.Notes.GlyphsDeep.Name: "Deep Glyphs"
-Research.Notes.GlyphsDeep.Body: "Under the first glyphs lie others: wind that splits, chaos that seeks."
-Research.Notes.Brewing.Name: "Second Brewing"
-Research.Notes.Brewing.Body: "Water and fire, three at a time, in brass."
-Research.Notes.Circles.Name: "Second Circles"
-Research.Notes.Circles.Body: "Order laid on earth holds what moves across it."
-Research.Notes.Purity.Name: "Purity"
-Research.Notes.Purity.Body: "What is out of tune can be tuned again. Life and order, drawn in a ring."
-Research.Notes.Ley.Name: "Ley Lines"
-Research.Notes.Ley.Body: "The nodes are not alone. Earth carries the void between them like a river."
-Research.Notes.Anchor.Name: "Anchor"
-Research.Notes.Anchor.Body: "The wall wants to keep moving. Nail it down in the depths, under a full moon, between iron piles."
-Research.Notes.Anchor.Gate: "defeat the Eye of Cthulhu, the Eater of Worlds or the Brain of Cthulhu"
-Research.Table.NeedDesk: "This note needs a Research Desk."
-Research.Table.NeedAura: "This note needs aura {0} at the desk (here: {1})."
-Research.Table.TierTable: "Table level 1 - aura {0}"
-Research.Table.TierDesk: "Desk level 2 - aura {0}"
-Research.Table.AssistDesk: "Assist (x1.5 cost)"
-Research.Clue.Scan: "Signature clue for {0}: {1}"
-Research.Clue.TrueName: "Half of the true name of {0} is read: {1}"
-Research.Clue.Attempt: "The counter showed the signature of {0}: {1}"
-Research.Clue.Note: "A note hints at {0}: {1}"
-Research.Clue.Scholar: "From the Scholar's rumor, {0}: {1}"
-Research.Clue.FromTeam: "{0} shared a clue for {1}: {2}"
-Research.TrueName.Title: "Book of True Names"
-Research.TrueName.Empty: "No pages yet. Carry this book while you fight a boss."
-Research.TrueName.Clues: "Signature: {0}"
-Research.TrueName.NoSig: "This name hides no signature that a rite can answer."
-Research.TrueName.HalfHint: "{0} more runes to read half the name (that shows the second aspect)."
-Research.TrueName.HalfDone: "Half the name is read."
-Research.TrueName.Counter: "Counter seen: {0} (x{1})"
-Research.TrueName.HalfNoSig: "Half of the true name of {0} is read, but it answers no rite yet."
-Research.TrueName.HalfKnown: "Half of the true name of {0} is read. You knew that aspect already."
-Research.Fragment.Found: "The fragment tells of a hidden note: {0}. It is now on your research table."
-Research.Fragment.Spare: "Nothing new on this page. You learn a little: {0} +{1}."
-Research.Scholar.Line.Any1: "Scan everything. Even a pebble remembers what flowed past it."
-Research.Scholar.Line.Any2: "A rite is a sentence. The boss is the one who has to hear it."
-Research.Scholar.Line.Early: "The big slime and the great eye are good first lessons. Watch them before you strike."
-Research.Scholar.Line.Eye: "The eye is gone. The worm and the brain below are older and stranger."
-Research.Scholar.Line.Evil: "There is an old man at the dungeon door. Something wears him like a coat."
-Research.Scholar.Line.Skeletron: "Below the world a wall walks. It only gets faster. Nail it, if you can."
-Research.Scholar.Line.Hardmode: "The world has turned. My notes will need a new layer."
-Research.Scholar.Line.Book: "Carry a Book of True Names when you fight. Every move a beast makes spells its name."
-Research.Scholar.Rumor: "A rumor about {0}: {1}"
-Research.Scholar.AspectHint.Fire: "it is made of something that burns."
-Research.Scholar.AspectHint.Water: "it is wet to the core."
-Research.Scholar.AspectHint.Earth: "it is heavy as stone."
-Research.Scholar.AspectHint.Air: "it is light as the wind."
-Research.Scholar.AspectHint.Life: "it grows like a plant."
-Research.Scholar.AspectHint.Void: "it is hollow, like the dark between stars."
-Research.Scholar.AspectHint.Order: "it keeps to a strict pattern."
-Research.Scholar.AspectHint.Chaos: "it never moves the same way twice."
-Research.Scholar.ShopAfterBoss: "after the first boss"
-Research.Names.A_M2g_Foot: "Underfoot"
-Research.Names.A_M2g_Heal: "Mend"
-Research.Names.A_M2g_Disrupt: "Disrupt"
-Research.Names.A_M2g_Soak: "Soak"
-Research.Names.A_M2g_Drain: "Drain"
-Research.Names.A_M2g_Pull: "Pull"
-Research.Names.A_M2g_Light: "Radiance"
-Research.Names.A_M2g_Corrode: "Corrode"
-Research.Names.A_M2g_Root: "Root"
-Research.Names.A_M2g_Gust: "Updraft"
-Research.Names.A_M2g_Shatter: "Shatter"
-Research.Names.A_M2g_Purify: "Purify"
-Research.Names.A_M2g_Area: "Widen"
-Research.Names.A_M2g_Split: "Split"
-Research.Names.A_M2g_Seek: "Seek"
-Research.Names.A_M2g_Delay: "Delay"
-Research.Names.A_M2g_Chain: "Chain"
-Research.Names.A_M2u_CircleTrap: "Trap Circle"
-Research.Names.A_M2u_CircleAmp: "Amplifying Ring"
-Research.Names.A_M2u_CircleZone: "Blessing Zone"
-Glyphs.Book.TooLong: "This chain is too long for your book yet (defeat a boss to write 4 glyphs)."
-Glyphs.Book.NoCircle: "The circle form cannot be cast yet."
-Glyphs.Book.SlotClosed: "{0}Slot {1}: opens after the Eye of Cthulhu, the Eater of Worlds / Brain of Cthulhu or Skeletron"
-Buffs.GlyphRooted.DisplayName: "Rooted"
-Buffs.GlyphRooted.Description: "Moving slower"
-Buffs.GlyphMarked.DisplayName: "Radiant Mark"
-Buffs.GlyphMarked.Description: "Takes 8% more damage"
-Buffs.GlyphShattered.DisplayName: "Shattered"
-Buffs.GlyphShattered.Description: "Defense reduced by 8"
-Buffs.GlyphLofted.DisplayName: "Lofted"
-Buffs.GlyphLofted.Description: "Lifted by a draft"
-Buffs.GlyphMagnet.DisplayName: "Glyph Pull"
-Buffs.GlyphMagnet.Description: "Item pickup range +12 tiles"
-Projectiles.GlyphFootProj.DisplayName: "Underfoot Glyph"
-Projectiles.GlyphHealProj.DisplayName: "Glyph Mend"
-Projectiles.GlyphLightProj.DisplayName: "Glyph Radiance"
-Projectiles.GlyphShardProj.DisplayName: "Glyph Shard"
-Projectiles.GlyphArcProj.DisplayName: "Glyph Arc"
-Projectiles.CircleProj.DisplayName: "Glyph Circle"
-Glyphs.Assembly.Title: "Glyph Assembly"
-Glyphs.Assembly.Palette: "Researched glyphs"
-Glyphs.Assembly.Slot: "Slot {0}"
-Glyphs.Assembly.SlotActive: "Slot {0} (active)"
-Glyphs.Assembly.SlotLocked: "Slot {0}: opens after the Eye of Cthulhu, the Eater of Worlds / Brain of Cthulhu or Skeletron"
-Glyphs.Assembly.Stats: "Mana {0} / {1} / {2}, up to {3} projectiles"
-Glyphs.Assembly.Help: "Drag a glyph from the top into a slot. The first glyph is the form, the rest change it. Drag a glyph out of a slot or right-click it to take it out. Red rows are not saved: the book keeps its last working chain."
-Glyphs.Assembly.Saved: "Slot {0}: {1}"
-Glyphs.Assembly.Cleared: "Slot {0} is empty: the book keeps its last chain"
-Glyphs.Assembly.KindForm: "Form"
-Glyphs.Assembly.KindEffect: "Effect"
-Glyphs.Assembly.KindOther: "Modifier"
-Glyphs.Assembly.Hover: "{0} ({1}), mana +{2}"
-Glyphs.Assembly.HoverLocked: "{0}: not researched"
-Glyphs.Assembly.CircleCount: "Circles placed: {0} / {1}"
-Glyphs.Assembly.NoBook: "Carry a glyph book to assemble glyphs."
-Glyphs.Assembly.NeedTable: "Stand next to a research table to assemble glyphs."
-Glyphs.Assembly.Danger: "Too dangerous here: a boss or an event is near."
-Glyphs.Assembly.Problem.Empty: "Empty"
-Glyphs.Assembly.Problem.NoForm: "The first glyph must be a form"
-Glyphs.Assembly.Problem.FormNotFirst: "Only the first glyph can be a form"
-Glyphs.Assembly.Problem.Duplicate: "Each glyph once per chain"
-Glyphs.Assembly.Problem.TooLong: "Too long: at most {0} glyphs"
-Glyphs.Assembly.Problem.Unknown: "Unknown glyph"
-Glyphs.Assembly.Problem.NotResearched: "Not researched: {0}"
-Glyphs.Assembly.Problem.TooManyProjectiles: "Too many projectiles: {0} (at most 12)"
-Glyphs.Assembly.Problem.Rule: "Not allowed: Split and Chain together; Seek only with Bolt / Touch / Strike; Delay only with Bolt / Strike / Foot"
-Keybinds.GlyphAssembly.DisplayName: "Glyph Assembly"
-Alchemy.Crucible.NoMana: "The brass crucible needs {0} mana (from a mana pool nearby, or from you)."
-Alchemy.Crucible.Transmuted: "Transmuted: {0}"
-Alchemy.Crucible.TransmuteHint: "Brass: hold 3 ores or bars of one kind with 律 {0} in the pot to transmute them into their partner."
-Alchemy.Herb.Traits: "Traits: {0}"
-Alchemy.Herb.Generation: "Generation {0}"
-Alchemy.Herb.Pollinated: "Pollinated: drops a cross seed when picked"
-Alchemy.Herb.Trait.Bountiful: "Bountiful"
-Alchemy.Herb.Trait.Moonlit: "Moon-loving"
-Alchemy.Herb.Trait.Shade: "Shade-hardy"
-Alchemy.Herb.Trait.Vigor: "Vigorous"
-Alchemy.Herb.Trait.None: "none"
-Alchemy.Herb.TraitHelp: "Bountiful +1 herb; Moon-loving x2 at night; Shade-hardy x1.5 underground; Vigorous x1.5 always"
-Alchemy.Lingering.Count: "Lingering plants in this area: {0}/{1}"
-Alchemy.SoulJar.Counts: "Undead {0} / Corrupt {1} / Crimson {2} / Common {3} (fills at {4})"
-Alchemy.SoulJar.Filled: "The soul jar is full: {0}"
-Research.Names.B_M2a_BrassCrucible: "Brass Crucible"
-Research.Names.B_M2a_SoulJar: "Empty Soul Jar"
-Items.BrassCrucibleItem.DisplayName: "Brass Crucible"
-Items.BrassCrucibleItem.Tooltip: "Holds three aspects. Brews and transmutes for 20 mana"
-Tiles.BrassCrucibleTile.MapEntry: "Brass Crucible"
-Items.WindbellSeeds.DisplayName: "Windbell Seeds"
-Items.Windbell.DisplayName: "Windbell"
-Tiles.WindbellTile.MapEntry: "Windbell"
-Items.SnowpuffSeeds.DisplayName: "Snowpuff Seeds"
-Items.Snowpuff.DisplayName: "Snowpuff"
-Tiles.SnowpuffTile.MapEntry: "Snowpuff"
-Items.SandthornSeeds.DisplayName: "Sandthorn Seeds"
-Items.Sandthorn.DisplayName: "Sandthorn"
-Tiles.SandthornTile.MapEntry: "Sandthorn"
-Items.VineheartSeeds.DisplayName: "Vineheart Seeds"
-Items.Vineheart.DisplayName: "Vineheart"
-Tiles.VineheartTile.MapEntry: "Vineheart"
-Items.SmokedewSeeds.DisplayName: "Smokedew Seeds"
-Items.Smokedew.DisplayName: "Smokedew"
-Tiles.SmokedewTile.MapEntry: "Smokedew"
-Items.EmbermossItem.DisplayName: "Embermoss"
-Tiles.EmbermossTile.MapEntry: "Embermoss"
-Items.FrostfernItem.DisplayName: "Frostfern"
-Tiles.FrostfernTile.MapEntry: "Frostfern"
-Items.BloodmossItem.DisplayName: "Bloodmoss"
-Tiles.BloodmossTile.MapEntry: "Bloodmoss"
-Items.HeartyBroth.DisplayName: "Hearty Broth"
-Items.HeartyBroth.Tooltip: "Keeps you warm"
-Items.BloodWater.DisplayName: "Blood Water"
-Items.BloodWater.Tooltip: "A rite offering. Not for drinking"
-Items.EmptySoulJar.DisplayName: "Empty Soul Jar"
-Items.EmptySoulJar.Tooltip: "Keep it in your inventory. Takes the souls of monsters slain nearby"
-Items.SoulSealUndead.DisplayName: "Undead Soul Seal"
-Items.SoulSealShatter.DisplayName: "Soul Seal: Shattered"
-Items.SoulSealBlood.DisplayName: "Soul Seal: Bloodrot"
-Items.SoulSealCommon.DisplayName: "Soul Seal"
-Tiles.ManaPoolTile.MapEntry: "Mana Pool"
-Tiles.ManaBloomTile.MapEntry: "Mana Bloom"
-NPCs.WitchNpc.Dialogue.Greeting: "Mind the pot. Anything that bubbles in this house is either supper or a curse."
-NPCs.WitchNpc.Dialogue.Herbs: "Herbs listen to the moon and the aura more than to the gardener."
-NPCs.WitchNpc.Dialogue.NoCrucible: "No crucible yet? Clay, a furnace and a little patience. Your notes will tell you the rest."
-NPCs.WitchNpc.Dialogue.NoPool: "You drain your own mana for every brew? Grow mana blooms around a pool, like a sensible witch."
-NPCs.WitchNpc.Dialogue.Pool: "Blooms on a ley line fill a pool twice as fast. Dense aura helps too."
-NPCs.WitchNpc.Dialogue.Inlay: "A crystal in a wand's socket sings when the wand is in your hand, and only then."
-NPCs.WitchNpc.Dialogue.PreWall: "Something under the world hums like a nail waiting for a hammer."
-NPCs.WitchNpc.Dialogue.Hardmode: "The world broke open. Even my tea tastes of chaos now."
-NPCs.WitchNpc.Dialogue.RumorBrain: "They say the brain in the crimson hides behind its own eyes. A Bright Eye Draught sees through such tricks."
-NPCs.WitchNpc.Dialogue.RumorGoblin: "Goblin sorcerers blink about like fleas. A circle of stone and an Order Draught keeps them in place."
-Inlay.Empty: "Socket: empty. Hold a tier 2+ crystal on the cursor and right-click this weapon"
-Inlay.Filled: "Socket: {0} T{1} Q{2}, gear zone +{3}% while held"
-Inlay.Remove: "Shift + right-click with an empty cursor to take the crystal out"
-Inlay.Locked: "Socket: research Inlay to use it"
-Inlay.Set: "The crystal settles into the socket."
-Inlay.Taken: "The crystal comes out of the socket."
-Mana.PoolLine: "Mana {0}/{1}  |  blooms {2}"
-Mana.BloomGrowing: "Stage {0}/{1}"
-Mana.BloomMature: "In bloom: feeds a mana pool within {0} tiles"
-Research.Names.B_M2b_Inlay: "Inlay"
-Research.Names.B_M2b_ManaPool: "Mana Blooms and Pools"
-Research.Names.B_M2b_Potions: "Bright Eye, Order and Heartguard Draughts"
-Ritual.Recipes.Purify.Name: "Purification"
-Ritual.Recipes.Purify.Success: "The rite is complete. Discord drains out of the land around the circle."
-Items.PurifyPedestalItem.DisplayName: "Purification Pedestal"
-Items.PurifyPedestalItem.Tooltip: "A pedestal for the purification rite\nPlace at least one on each side of the rite core"
-Tiles.PurifyPedestalTile.MapEntry: "Purification Pedestal"
-Tiles.DiscordStoneTile.MapEntry: "Discord Stone"
-Tiles.DiscordDirtTile.MapEntry: "Discord Dirt"
-Tiles.DiscordSandTile.MapEntry: "Discord Sand"
-Tiles.DiscordSnowTile.MapEntry: "Discord Snow"
-Research.Names.C_M2a_RitePurify: "Purification Rite"
-World.Ley.RodFound: "Nearest node: {0}, {1} tiles to the {2}."
-World.Ley.RodNone: "The fork does not stir. No node within {0} tiles."
-World.Ley.RodHere: "Ley line strength here: {0}%."
-World.Ley.Dir0: "east"
-World.Ley.Dir1: "south-east"
-World.Ley.Dir2: "south"
-World.Ley.Dir3: "south-west"
-World.Ley.Dir4: "west"
-World.Ley.Dir5: "north-west"
-World.Ley.Dir6: "north"
-World.Ley.Dir7: "north-east"
-Ritual.Recipes.CallWind.Name: "Rite of Winds"
-Ritual.Recipes.CallWind.Success: "The wind rises and holds its course."
-Ritual.Recipes.CalmWind.Name: "Calm Wind"
-Ritual.Recipes.CalmWind.Success: "The wind settles."
-Ritual.Recipes.StopRain.Name: "Stop Rain"
-Ritual.Recipes.StopRain.Success: "The wind tears the clouds apart. The rain stops."
-Ritual.Recipes.Dawn.Name: "Rite of Twilight"
-Ritual.Recipes.Dawn.Success: "The sky hurries toward dawn."
-Ritual.Recipes.Dusk.Name: "Dusk"
-Ritual.Recipes.Dusk.Success: "The sun hurries down toward dusk."
-Ritual.Recipes.EndBloodMoon.Name: "End the Blood Moon"
-Ritual.Recipes.EndBloodMoon.Success: "The red drains from the moon."
-Ritual.Recipes.LockMoon.Name: "Lock the Moon"
-Ritual.Recipes.LockMoon.Success: "The moon is held: the same phase for the next 3 nights."
-Ritual.Weather.Hint: "{0}: this time it will be \"{1}\"."
-Ritual.Weather.NeedMoonLock: "Locking the moon needs its own research."
-Research.Names.C_M2b_Divining: "Divining Fork and Ley Sight"
-Research.Names.C_M2b_LeyStake: "Ley Stake"
-Research.Names.C_M2b_Wind: "Rite of Winds"
-Research.Names.C_M2b_Twilight: "Rite of Twilight"
-Research.Names.C_M2b_MoonLock: "Lock the Moon"
-Items.DiviningRod.DisplayName: "Divining Fork"
-Items.DiviningRod.Tooltip: "Use: find the nearest aura node\nPoints to nearby nodes while held"
-Items.LeySightCharm.DisplayName: "Ley Sight Charm"
-Items.LeySightCharm.Tooltip: "Lets you see ley lines while worn"
-Items.LeyStakeItem.DisplayName: "Ley Stake"
-Items.LeyStakeItem.Tooltip: "Stand it within 12 tiles of a node: the node's aura slowly rises"
-Tiles.LeyStakeTile.MapEntry: "Ley Stake"
-Items.WindPedestalItem.DisplayName: "Wind Pedestal"
-Items.WindPedestalItem.Tooltip: "Pedestal of the wind rites: call wind, calm wind, stop rain"
-Tiles.WindPedestalTile.MapEntry: "Wind Pedestal"
-Items.DuskPedestalItem.DisplayName: "Twilight Pedestal"
-Items.DuskPedestalItem.Tooltip: "Pedestal of the twilight rites: skip to dawn or dusk, end a blood moon; an Order crystal in the core locks the moon phase"
-Tiles.DuskPedestalTile.MapEntry: "Twilight Pedestal"
-Ritual.Recipes.AbyssNail.Name: "Abyss Nail"
-Ritual.Recipes.AbyssNail.Success: "The nail is driven. The abyss band waits for the wall."
-Ritual.AbyssNail.Triggered: "The abyss band locks!"
-Ritual.AbyssNail.CounterLine: "Nailed to the abyss - your rage stops growing!"
-Items.ArcaneDebugger.Modes.AbyssKit: "Give the Abyss Nail rite kit"
-Items.ArcaneDebugger.Modes.SoulJarFill: "Empty soul jars +5 souls (kind by your biome)"
-Items.AnchorPileItem.DisplayName: "Abyss Pile"
-Items.AnchorPileItem.Tooltip: "Pedestal of anchor-form arcana (Abyss Nail); place them in mirrored pairs"
-Tiles.AnchorPileTile.MapEntry: "Abyss Pile"
-Buffs.AbyssNailDebuff.DisplayName: "Abyss Nail"
-Buffs.AbyssNailDebuff.Description: "Its growing momentum is nailed down"
+Keybinds.GlyphAssembly.DisplayName: Glyph Assembly
 
-Glyphs.Assembly.BookHint: "Press {0} next to a research table to assemble chains"
-Items.ManaPoolItem.DisplayName: "Mana Pool"
-Items.ManaPoolItem.Tooltip: "Mana blooms within 10 tiles fill it\nStand within 6 tiles to regain up to 2 mana per second\nCrucibles, crystal racks and rites nearby draw from it"
-Items.ManaBloomSeeds.DisplayName: "Mana Bloom Seeds"
-Items.ManaBloomSeeds.Tooltip: "Plant on grass, dirt, mud or in a pot\nGrows faster in dense aura and on ley lines\nIn bloom it fills a mana pool within 10 tiles"
-Items.BrightEyeDraught.DisplayName: "Bright Eye Draught"
-Items.BrightEyeDraught.Tooltip: "Shows the location of enemies\nAn offering for the rite against the Brain of Cthulhu"
-Items.OrderDraught.DisplayName: "Order Draught"
-Items.OrderDraught.Tooltip: "Still, clear and heavy\nAn offering for the ward against the Goblin Army"
-Items.HeartguardDraught.DisplayName: "Heartguard Draught"
-Items.HeartguardDraught.Tooltip: "5% increased damage"
-Buffs.HeartguardBuff.DisplayName: "Heartguard"
-Buffs.HeartguardBuff.Description: "5% increased damage"
-NPCs.WitchNpc.DisplayName: "Witch"
+Inlay: {
+	Empty: Socket: empty. Hold a tier 2+ crystal on the cursor and right-click this weapon
+	Filled: Socket: {0} T{1} Q{2}, gear zone +{3}% while held
+	Remove: Shift + right-click with an empty cursor to take the crystal out
+	Locked: Socket: research Inlay to use it
+	Set: The crystal settles into the socket.
+	Taken: The crystal comes out of the socket.
+}
 
-Items.ArcaneDebugger.Modes.ArcanaKit: "Give the next M2 arcanum's kit (sigil, pedestals, chalk, core, offerings)"
-Items.ArcaneDebugger.ArcanaKitGiven: "Kit: {0}"
-Ritual.VeinChain.CounterLine: "Threaded on one vein - the pieces cannot scatter!"
-Ritual.Requiem.CounterLine: "The requiem tolls - rest, restless hands!"
-Ritual.Recipes.VeinChain.Name: "Vein Chain"
-Ritual.Recipes.VeinChain.Success: "The vein chain is forged. A Vein Chain sigil appears."
-Ritual.Recipes.Requiem.Name: "Requiem Bell"
-Ritual.Recipes.Requiem.Success: "The bell is cast. A Requiem Bell sigil appears."
-Research.Names.C_M2r_DiagramSeal: "Seal Diagram"
-Research.Names.C_M2r_VeinChain: "Arcanum: Vein Chain"
-Research.Names.C_M2r_Requiem: "Arcanum: Requiem Bell"
-Items.VeinChainSigil.CoreLine: "Core: {0}"
-Items.VeinChainSigil.ResidualLine: "Residual sigil: no counter effect"
-Items.RequiemSigil.CoreLine: "Core: {0}"
-Items.RequiemSigil.ResidualLine: "Residual sigil: no counter effect"
-Items.VeinChainSigil.DisplayName: "Vein Chain"
-Items.VeinChainSigil.Tooltip: "Throws a vein chain that links up to 6 enemies for 8 seconds\nLinked enemies are hurt every half second, and 15% of your hits pass along the chain\nA worm's segments can all be threaded\nOne per boss fight"
-Items.RequiemSigil.DisplayName: "Requiem Bell"
-Items.RequiemSigil.Tooltip: "Hangs a requiem bell over you for 12 seconds; it tolls three times within 30 tiles\nUndead within take 15% more damage, other enemies move slower\nSome great foes may fear it\nOne per boss fight"
-Items.ChainStakeItem.DisplayName: "Chain Stake"
-Items.ChainStakeItem.Tooltip: "A pedestal for seal-form arcana"
-Tiles.ChainStakeTile.MapEntry: "Chain Stake"
-Buffs.VeinLockDebuff.DisplayName: "Vein Lock"
-Buffs.VeinLockDebuff.Description: "Threaded on one chain: slower, takes more damage"
-Buffs.RequiemDebuff.DisplayName: "Requiem"
-Buffs.RequiemDebuff.Description: "Its hands grow weary"
-Projectiles.VeinChainProj.DisplayName: "Vein Chain"
-Projectiles.RequiemBellProj.DisplayName: "Requiem Bell"
-Ritual.Recipes.Hearth.Name: "Hearthfire"
-Ritual.Recipes.Hearth.Success: "The hearth catches. A warm sigil settles in your hands."
-Ritual.Hearth.CounterLine: "The hearth burns - your shadows cannot reach the fire!"
-Ritual.Recipes.BurstBasic.Name: "Basic Burst"
-Ritual.Recipes.BurstBasic.Success: "The triangle closes. A burst sigil drops into your hands."
-Research.Names.C_M2r_ArcanumHearth: "Arcanum: Hearthfire"
-Research.Names.C_M2r_DiagramBurst: "Burst Diagram"
-Research.Names.C_M2r_ArcanumBurst: "Arcanum: Basic Burst"
-Items.HearthSigil.DisplayName: "Hearthfire Sigil"
-Items.HearthSigil.Tooltip: "Raises a hearth for 20 seconds: warmth and healing for allies, fire for foes.\nAgainst Deerclops: its shadow hands cannot reach the firelight."
-Items.HearthSigil.CoreLine: "Core: {0}"
-Items.HearthSigil.ResidualLine: "Residual sigil: no counter effect"
-Items.BurstSigil.DisplayName: "Burst Sigil"
-Items.BurstSigil.Tooltip: "A triangle circle at the cursor detonates three times.\nNo counter effect on any boss."
-Items.BurstSigil.CoreLine: "Core: {0}"
-Items.BurstSigil.ResidualLine: "Residual sigil: no counter effect"
-Items.BurstPedestalItem.DisplayName: "Triangle Pedestal"
-Items.BurstPedestalItem.Tooltip: "Pedestal of burst-form rites"
-Tiles.BurstPedestalTile.MapEntry: "Triangle Pedestal"
-Buffs.HearthfireDebuff.DisplayName: "Hearthfire"
-Buffs.HearthfireDebuff.Description: "The firelight keeps the shadows away"
-Projectiles.HearthfireProj.DisplayName: "Hearthfire"
-Projectiles.BurstProj.DisplayName: "Arcane Burst"
-Ritual.TrueSight.CounterLine: "True sight - your phantoms fade!"
-Ritual.Recipes.TrueSight.Name: "True Sight Eye"
-Ritual.Recipes.TrueSight.Success: "The rite is complete. A True Sight Eye sigil appears."
-Research.Names.C_M2r_TrueSight: "Arcanum: True Sight Eye"
-Items.TrueSightSigil.CoreLine: "Core: {0}"
-Items.TrueSightSigil.ResidualLine: "Residual sigil: no counter effect"
-Items.TrueSightSigil.DisplayName: "True Sight Eye"
-Items.TrueSightSigil.Tooltip: "For 20 s you see hidden foes and traps, cannot be confused and crit more; a sight wave hits nearby enemies"
-Buffs.TrueSightBuff.DisplayName: "True Sight"
-Buffs.TrueSightBuff.Description: "You see what hides; no confusion; +10% crit"
-Buffs.TrueSightDebuff.DisplayName: "Seen Through"
-Buffs.TrueSightDebuff.Description: "Its phantoms fade"
-Projectiles.TrueSightProj.DisplayName: "True Sight Eye"
-Ritual.SleepCloud.CounterLine: "Sleep smoke - the hive grows quiet!"
-Ritual.Recipes.SleepCloud.Name: "Slumber Cloud"
-Ritual.Recipes.SleepCloud.Success: "The rite is complete. A Slumber Cloud sigil appears."
-Research.Names.C_M2r_SleepCloud: "Arcanum: Slumber Cloud"
-Items.SleepCloudSigil.CoreLine: "Core: {0}"
-Items.SleepCloudSigil.ResidualLine: "Residual sigil: no counter effect"
-Items.SleepCloudSigil.DisplayName: "Slumber Cloud"
-Items.SleepCloudSigil.Tooltip: "Leaves a cloud of sleep smoke for 20 s: allies inside heal, enemies inside slow down"
-Buffs.SleepCloudRegenBuff.DisplayName: "Sleep Smoke"
-Buffs.SleepCloudRegenBuff.Description: "Recovering life"
-Buffs.SleepCloudDebuff.DisplayName: "Drowsy Hive"
-Buffs.SleepCloudDebuff.Description: "Fewer bees, slower charges"
-Projectiles.SleepCloudProj.DisplayName: "Slumber Cloud"
-Ritual.Recipes.CrimsonTide.Name: "Crimson Tide"
-Ritual.Recipes.CrimsonTide.Success: "The crimson circle is drawn. It waits for the blood moon."
-Ritual.CrimsonTide.Triggered: "The crimson circle wakes: the blood moon's tide gathers here!"
-Ritual.CrimsonTide.CounterLine: "The tide of blood turns - to the circle!"
-Ritual.Recipes.BrokenPath.Name: "Broken Path Ring"
-Ritual.Recipes.BrokenPath.Success: "The stone ring is set. It waits for the goblins."
-Ritual.BrokenPath.Triggered: "The stone ring rises: the ground is locked!"
-Ritual.BrokenPath.CounterLine: "The ground holds - no more blinking away!"
-Research.Names.C_M2r_CrimsonTide: "Arcanum: Crimson Tide"
-Research.Names.C_M2r_BrokenPath: "Arcanum: Broken Path Ring"
-Buffs.CrimsonTideDebuff.DisplayName: "Crimson Tide"
-Buffs.CrimsonTideDebuff.Description: "Drawn to the crimson circle"
-Buffs.BrokenPathDebuff.DisplayName: "Broken Path"
-Buffs.BrokenPathDebuff.Description: "Cannot teleport"
-Items.BrokenPathStoneItem.DisplayName: "Broken Path Stone"
-Items.BrokenPathStoneItem.Tooltip: "Pedestal of the seal-form ring"
-Tiles.BrokenPathStoneTile.MapEntry: "Broken Path Stone"
+Mana: {
+	PoolLine: Mana {0}/{1}  |  blooms {2}
+	BloomGrowing: Stage {0}/{1}
+	BloomMature: In bloom: feeds a mana pool within {0} tiles
+}
 
-Ritual.Rite.Block.RecipeChanged: "The server reads this diagram as another rite. Your offerings are returned; check the preview and try again."
+World: {
+	Ley: {
+		RodFound: Nearest node: {0}, {1} tiles to the {2}.
+		RodNone: The fork does not stir. No node within {0} tiles.
+		RodHere: Ley line strength here: {0}%.
+		Dir0: east
+		Dir1: south-east
+		Dir2: south
+		Dir3: south-west
+		Dir4: west
+		Dir5: north-west
+		Dir6: north
+		Dir7: north-east
+	}
+}
