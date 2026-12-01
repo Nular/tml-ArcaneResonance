@@ -18,7 +18,7 @@ using Terraria.Utilities;
 namespace ArcaneResonance.Content.World
 {
 	/// <summary>
-	/// 弱节点 (M1: nodes without ley lines, chosen-design 3.3 / 8.1). Server authoritative world data.
+	/// 节点 (chosen-design 3.3 / 8.1; the ley lines between them are built by LeyNetwork from this list). Server authoritative world data.
 	///   generation: on the first world tick after the aura grid is ready, 30 / 45 / 60 nodes for small / medium / large worlds,
 	///               in open air between the upper surface and the underworld, at least 90 tiles apart (seeded by the world seed);
 	///               plus at least 2 in the underworld layer (M2-4, the 镇渊钉 gate), also added to older worlds once;
@@ -41,6 +41,14 @@ namespace ArcaneResonance.Content.World
 		private static bool loaded;
 		private static bool underworldChecked;
 
+		/// <summary>
+		/// Bumped on every side whenever the node list changes (load, generation, sync, new node).
+		/// LeyNetwork rebuilds the ley lines when it sees a new value.
+		/// </summary>
+		public static int Version { get; private set; }
+
+		private static void Changed() => Version++;
+
 		/// <summary>Underworld nodes every world keeps (M2-4: the 镇渊钉 gate grows its Magma·Order crystal next to one).</summary>
 		public const int MinUnderworldNodes = 2;
 
@@ -60,6 +68,7 @@ namespace ArcaneResonance.Content.World
 			for (int i = before; i < Nodes.Count; i++)
 				Apply(Nodes[i]);
 			if (Nodes.Count > before) {
+				Changed();
 				Mod.Logger.Info($"Underworld aura nodes added: {Nodes.Count - before}.");
 				if (Main.netMode == NetmodeID.Server)
 					NetMessage.SendData(MessageID.WorldData);
@@ -100,6 +109,7 @@ namespace ArcaneResonance.Content.World
 		public override void ClearWorld()
 		{
 			Nodes.Clear();
+			Changed();
 			loaded = false;
 			underworldChecked = false;
 		}
@@ -126,6 +136,7 @@ namespace ArcaneResonance.Content.World
 					Nodes.Add(new AuraNode { X = n.GetShort("x"), Y = n.GetShort("y"), Aspect = aspect, Strength = (short)Math.Clamp((int)n.GetShort("strength"), 0, 500) });
 				}
 				loaded = true;
+				Changed();
 			});
 		}
 
@@ -146,6 +157,7 @@ namespace ArcaneResonance.Content.World
 			underworldChecked = true;
 			foreach (AuraNode n in Nodes)
 				Apply(n);
+			Changed();
 			Mod.Logger.Info($"Aura nodes generated: {Nodes.Count}.");
 			if (Main.netMode == NetmodeID.Server)
 				NetMessage.SendData(MessageID.WorldData);
@@ -220,6 +232,7 @@ namespace ArcaneResonance.Content.World
 			};
 			Nodes.Add(node);
 			Apply(node);
+			Changed();
 			var text = NetworkText.FromKey("Mods.ArcaneResonance.Ritual.Node.BossNode");
 			if (Main.netMode == NetmodeID.Server) {
 				NetMessage.SendData(MessageID.WorldData);
@@ -241,6 +254,7 @@ namespace ArcaneResonance.Content.World
 			Nodes.Add(node);
 			loaded = true;
 			Apply(node);
+			Changed();
 			if (Main.netMode == NetmodeID.Server)
 				NetMessage.SendData(MessageID.WorldData);
 			return true;
@@ -282,6 +296,7 @@ namespace ArcaneResonance.Content.World
 				short strength = reader.ReadInt16();
 				Nodes.Add(new AuraNode { X = x, Y = y, Aspect = aspect < AspectRegistry.BaseCount ? aspect : (byte)AspectRegistry.Earth, Strength = strength });
 			}
+			Changed();
 		}
 	}
 

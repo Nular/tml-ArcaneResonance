@@ -7,8 +7,8 @@ namespace ArcaneResonance.Common.Aura
 	/// <summary>
 	/// 灵脉 (chosen-design 3.3): the minimum spanning tree between aura nodes (plan.md 2.2 #4).
 	/// Edges are indexes into <see cref="AuraNodes.All"/>.
-	/// shortcut: R0a stub, no edges yet. C2 builds the tree (world gen + backfill), keeps a cached distance field for
-	/// <see cref="StrengthAt"/>, calls <see cref="SetEdges"/> and raises <see cref="Rebuilt"/>.
+	/// Filled by Content.World.LeyNetwork (C2) on every side whenever the node list changes: Prim's tree over the nodes and
+	/// a cached per-cell strength field (1 on a line, 0 at 3 cells). Nothing is saved; it follows from the saved nodes.
 	/// </summary>
 	public static class LeyLines
 	{
