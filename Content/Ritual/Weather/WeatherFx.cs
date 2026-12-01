@@ -34,7 +34,7 @@ namespace ArcaneResonance.Content.Ritual.Weather
 		private static readonly MagicCircle WindGlyph = new MagicCircle()
 			.Ring(70f, 1.5f, alpha: 0.6f)
 			.Ticks(18, 60f, 68f, 1.2f, spin: 0.8f)
-			.Star(3, 1, 52f, 1.5f, spin: -1.2f)
+			.Polygon(3, 52f, 1.5f, spin: -1.2f)
 			.Runes(3, 84f, 0.7f, spin: 0.9f, alpha: 0.8f);
 
 		private static readonly MagicCircle TwilightGlyph = new MagicCircle()

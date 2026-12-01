@@ -51,7 +51,12 @@ namespace ArcaneResonance.Common.Fx
 
 		/// <summary>Star polygon {points/skip}, e.g. (5,2) pentagram, (6,2) hexagram (two triangles).</summary>
 		public MagicCircle Star(int points, int skip, float radius, float width, float spin = 0f, float phase = 0f, float alpha = 1f) =>
-			Add(new Layer { Kind = Kind.Star, N = Math.Max(5, points), Skip = Math.Clamp(skip, 2, points / 2), Radius = radius, Width = width, Spin = spin, Phase = phase, Alpha = alpha });
+			Add(new Layer { Kind = Kind.Star, N = Math.Max(5, points), Skip = ClampSkip(Math.Max(5, points), skip), Radius = radius, Width = width, Spin = spin, Phase = phase, Alpha = alpha });
+
+		// M2-9: the skip used to be clamped against the raw point count, so Star(3, 1, ...) built Math.Clamp(1, 2, 1), whose
+		// minimum is above its maximum and throws. That threw inside the static initialisers of WeatherFx and LeyFx.
+		// A star needs at least 5 points ({5/2}); use Polygon for a triangle or square.
+		private static int ClampSkip(int n, int skip) => Math.Clamp(skip, 2, n / 2);
 
 		/// <summary>Short radial marks between two radii.</summary>
 		public MagicCircle Ticks(int count, float innerRadius, float outerRadius, float width, float spin = 0f, float alpha = 1f) =>

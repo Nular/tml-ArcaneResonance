@@ -198,7 +198,7 @@ namespace ArcaneResonance.Content.Ritual
 				writer.Write((byte)w.Form);
 				writer.Write(w.Residual);
 				writer.Write(w.EffectTicks);
-				writer.Write((byte)w.Owner);
+				writer.Write((short)w.Owner); // -1 = nobody; a byte turned it into 255 on the client (M2-9)
 				writer.Write(w.ActiveTicks);
 			}
 		}
@@ -216,7 +216,7 @@ namespace ArcaneResonance.Content.Ritual
 					Form = (RiteForm)Math.Min(reader.ReadByte(), (byte)RiteForm.Summon),
 					Residual = reader.ReadBoolean(),
 					EffectTicks = reader.ReadInt32(),
-					Owner = reader.ReadByte(),
+					Owner = reader.ReadInt16(),
 					ActiveTicks = reader.ReadInt32(),
 				});
 			}

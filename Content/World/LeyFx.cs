@@ -31,7 +31,7 @@ namespace ArcaneResonance.Content.World
 		private static readonly MagicCircle PingRing = new MagicCircle()
 			.Ring(40f, 2f)
 			.Ticks(16, 30f, 38f, 1.5f, spin: 0.6f)
-			.Star(4, 1, 30f, 1.5f, spin: -0.5f);
+			.Polygon(4, 30f, 1.5f, spin: -0.5f);
 
 		private struct PingFx
 		{

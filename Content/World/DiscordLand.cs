@@ -278,8 +278,11 @@ namespace ArcaneResonance.Content.World
 				p.Write(purify);
 				p.Write((short)baseX);
 				p.Write((short)baseY);
-				p.Write((byte)changed.Count);
-				foreach (Point c in changed) {
+				// The handler reads at most FxMax points; the count sent must be the count written (M2-9: an unread tail is a read underflow).
+				int sent = Math.Min(changed.Count, FxMax);
+				p.Write((byte)sent);
+				for (int ci = 0; ci < sent; ci++) {
+					Point c = changed[ci];
 					p.Write((byte)Math.Clamp(c.X - baseX, 0, 255));
 					p.Write((byte)Math.Clamp(c.Y - baseY, 0, 255));
 				}
@@ -287,13 +290,14 @@ namespace ArcaneResonance.Content.World
 			}
 		}
 
+		private const int FxMax = 64;
 		private static readonly List<Point> fxBuffer = new();
 
 		private static void HandleFx(BinaryReader r, int from)
 		{
 			bool purify = r.ReadBoolean();
 			int bx = r.ReadInt16(), by = r.ReadInt16();
-			int n = Math.Min((int)r.ReadByte(), 64);
+			int n = Math.Min((int)r.ReadByte(), FxMax);
 			fxBuffer.Clear();
 			for (int i = 0; i < n; i++)
 				fxBuffer.Add(new Point(bx + r.ReadByte(), by + r.ReadByte()));

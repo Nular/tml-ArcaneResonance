@@ -33,6 +33,7 @@ namespace ArcaneResonance.Common.Fx
 			if (Main.dedServ)
 				return;
 			On_Main.DoDraw_DrawNPCsOverTiles -= DrawBehindNPCs;
+			failed.Clear();
 			Main.QueueMainThreadAction(() => {
 				FxTextures.Dispose();
 				FxPrim.Dispose();
@@ -71,13 +72,25 @@ namespace ArcaneResonance.Common.Fx
 		/// </summary>
 		public static event Action DrawWorldBehindNPCs;
 
+		private static readonly System.Collections.Generic.HashSet<Action> failed = new();
+
 		private static void DrawBehindNPCs(On_Main.orig_DoDraw_DrawNPCsOverTiles orig, Main self)
 		{
-			try {
-				DrawWorldBehindNPCs?.Invoke();
-			}
-			catch (Exception e) {
-				ModContent.GetInstance<ArcaneResonance>().Logger.Warn($"FX draw failed: {e.Message}");
+			// Never on a dedicated server (the hook is only installed on clients); each handler is called on its own, so one
+			// broken effect cannot hide the others.
+			if (!Main.dedServ && DrawWorldBehindNPCs != null) {
+				foreach (Action handler in DrawWorldBehindNPCs.GetInvocationList()) {
+					if (failed.Contains(handler))
+						continue;
+					try {
+						handler();
+					}
+					catch (Exception e) {
+						// M2-9: said once, then that handler is skipped; it used to be logged and chatted every frame.
+						failed.Add(handler);
+						ModContent.GetInstance<ArcaneResonance>().Logger.Warn($"FX draw failed ({handler.Method.DeclaringType?.Name}), turned off until reload: {e}");
+					}
+				}
 			}
 			if (FxParticles.Count > 0) {
 				FxDraw.BeginWorld(Main.spriteBatch);
