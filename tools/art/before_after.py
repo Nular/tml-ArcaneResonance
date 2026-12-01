@@ -76,6 +76,8 @@ def flow(before_dir, outname, width=2400):
 def main(rnd):
     if rnd == "m2-2":
         return flow(HERE / "before5", "before-after-m2-2.png")
+    if rnd == "m2-3":
+        return flow(HERE / "before6", "before-after-m2-3.png", width=1600)
     bdir, outname, tinted, with_icon = ROUNDS[rnd]
     before = HERE / bdir
     after = sorted(p for p in ROOT.glob("Content/**/*.png") if (before / p.name).exists())
