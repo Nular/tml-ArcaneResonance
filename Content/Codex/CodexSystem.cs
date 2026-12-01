@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
+using ArcaneResonance.Content.Glyphs.UI;
+using ArcaneResonance.Content.Research;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Audio;
@@ -24,7 +26,7 @@ namespace ArcaneResonance.Content.Codex
 
 		public override void Load()
 		{
-			Keybind = KeybindLoader.RegisterKeybind(Mod, "OpenCodex", "Y");
+			Keybind = KeybindLoader.RegisterKeybind(Mod, "OpenCodex", "P");
 			if (!Main.dedServ)
 				ui = new UserInterface();
 		}
@@ -65,6 +67,8 @@ namespace ArcaneResonance.Content.Codex
 				panel.Activate();
 			}
 			Main.playerInventory = false;
+			ResearchUISystem.Close(); // one big panel at a time, so none sits on top of another
+			GlyphAssemblySystem.Close();
 			ui.SetState(panel);
 			panel.OnOpen(entryId);
 			SoundEngine.PlaySound(SoundID.MenuOpen);
@@ -82,7 +86,7 @@ namespace ArcaneResonance.Content.Codex
 		{
 			if (!IsOpen)
 				return;
-			if (Main.LocalPlayer.dead || Main.playerInventory) {
+			if (Main.LocalPlayer.dead || Main.playerInventory || ResearchUISystem.IsOpen || GlyphAssemblySystem.IsOpen) {
 				ui.SetState(null);
 				return;
 			}
@@ -204,7 +208,7 @@ namespace ArcaneResonance.Content.Codex
 			category == null ? null : CodexRegistry.Entries.FirstOrDefault(e => e.Category == category)?.Id;
 	}
 
-	/// <summary>Adds a faint "press Y to read about this" line to tooltips of items that have a page.</summary>
+	/// <summary>Adds a faint "press the codex key to read about this" line to tooltips of items that have a page.</summary>
 	public sealed class CodexTooltipItem : GlobalItem
 	{
 		public override void ModifyTooltips(Item item, List<TooltipLine> tooltips)

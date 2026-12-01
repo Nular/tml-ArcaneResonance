@@ -42,7 +42,7 @@ Entries: {
 		Title: Arcane Codex
 		Lore: "Most people open this book to find out why a stone glows underfoot.\nIt holds no spells, only roads others already walked."
 		What: "The manual of the whole mod. Contents on the left, the page on the right. Each page has background, what it is, how to use it and how to get it. Grey pages marked Lock are not open yet; click one to see how to open it. Opened pages stay open.\nThe gold line at the top is the next step; click it to jump to the route page."
-		How: "Press the codex key (default Y, rebindable) to open or close it. Hover an item (inventory, chest, ground), creature or block and press it again to jump to that page; with no page of its own you land in the closest category.\nThe search box finds pages by title, and by text for open pages; right-click it to clear. Back and Home are top left.\nTo play through: read the four route pages (research, alchemy and crystals, rites and aura, arcana and bosses). Each is a checklist."
+		How: "Press the codex key (default P, rebindable) to open or close it. Hover an item (inventory, chest, ground), creature or block and press it again to jump to that page; with no page of its own you land in the closest category.\nThe search box finds pages by title, and by text for open pages; right-click it to clear. Back and Home are top left.\nTo play through: read the four route pages (research, alchemy and crystals, rites and aura, arcana and bosses). Each is a checklist."
 		Obtain: "Craft: 5 any wood + 1 torch at a work bench. The Scholar sells it too."
 	}
 	guide.prism: {
@@ -426,7 +426,7 @@ Entries: {
 		Hint: Finish the note Mirror or Herbalism (unlocks the crucible).
 		Lore: What simmers there is not soup but aspects.
 		What: "A 2x2 pot that draws aspects out of items and fills bottles. At most 2 aspects and 20 points; a third aspect boils the pot over and everything is lost; over 20 points the item is refused and returned."
-		How: "Right-click: water bucket fills it (empty bucket back); an item with aspects throws one in; an empty bottle brews if the contents match a recipe; Shift + right-click pours out; otherwise the chat shows the contents. Hover shows the contents. See Crucible recipes."
+		How: "Right-click: water bucket fills it (empty bucket back); an item with aspects throws one in; an empty bottle brews if the contents match a recipe; Shift + right-click pours out. Hover over the pot to see its contents. See Crucible recipes."
 		Obtain: "Craft: 20 clay blocks + 2 torches at a furnace, after researching Mirror or Herbalism."
 	}
 	alchemy.recipes: {
@@ -585,7 +585,7 @@ Entries: {
 		Title: How to lay a diagram
 		Hint: Research any diagram or Rain Calling.
 		Lore: Whatever you put on the left, put on the right.
-		What: "Scan box: 12 tiles each side of the core, 3 rows above and below its top. Pedestals, chalk and candles in it count.\nPicking the rite: the pedestal type with most copies. On a tie: core crystal accepted, then time, site, then offerings in your inventory; still tied, the earlier registered rite.\nSymmetry: mirror around the core; the d-th tile left matches the d-th right, same row, same type. Each unmatched part +1 instability, each mirrored candle pair -1, local dissonance 300 or more +1.\nNo rite can start with a boss or event (blood moon, invasion, eclipse, pumpkin or frost moon) within 50 tiles."
+		What: "Scan box: 12 tiles each side of the core, 3 rows above and below its top. Pedestals, chalk and candles in it count.\nPicking the rite: the pedestal type with most copies. On a tie: core crystal accepted, then time, site, then offerings in your inventory; still tied, the earlier registered rite.\nSymmetry: mirror around the core; the d-th tile left matches the d-th right, same row, same type. Each unmatched part +1 instability, each mirrored candle pair -1, local dissonance 300 or more +1.\nNo rite can start with a boss within 50 tiles of the core, or while an invasion (goblins, pirates, frost legion, martians) is running."
 		How: Right-click the core for the preview and fix what is red. The same heavy rock pedestals can make four rites; the core, time and site decide which.
 	}
 	rite.flow: {
@@ -809,7 +809,7 @@ Entries: {
 	settings.keys: {
 		Title: Hotkeys
 		Lore: Using the mouse less is a style too.
-		What: "Two rebindable keys under Settings > Controls > mod keybinds:\n· Codex (default Y): open or close the codex; on a hovered item, creature or block it opens that page.\n· Glyph assembly (default K): near a research table with a glyph book, opens the assembly panel."
+		What: "Two rebindable keys under Settings > Controls > mod keybinds:\n· Codex (default P): open or close the codex; on a hovered item, creature or block it opens that page.\n· Glyph assembly (default K): near a research table with a glyph book, opens the assembly panel."
 		How: "Hover an item (inventory, chest, shop, crafting list, dropped) and press the codex key to jump to its page; creatures and blocks work too. With no page of its own, this mod's things go to the closest category and vanilla things to Aspects and aura. With nothing hovered the key toggles the codex.\nItems with a page show a hint line in the tooltip."
 	}
 	settings.server: {
