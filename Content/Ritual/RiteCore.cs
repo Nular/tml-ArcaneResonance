@@ -57,6 +57,9 @@ namespace ArcaneResonance.Content.Ritual
 		public const int MaxImbalance = 3;
 		public const int StartDrain = 100;
 		public const int FailDissonance = 150;
+
+		/// <summary>Dissonance a finished rite (not purification) adds to its cell [estimate, hand-test].</summary>
+		public const int CompleteDissonance = 40;
 		public const int PedestalEventTicks = 10 * 60;
 		public const int MobEventTicks = 12 * 60;
 		public const int FlareWarnTicks = 90;
@@ -326,6 +329,9 @@ namespace ArcaneResonance.Content.Ritual
 				case RiteResult.Success:
 				case RiteResult.Residual:
 					recipe.Complete(this, present ? p : null, result == RiteResult.Residual);
+					// A finished rite leaves discord behind (plan.md 2.2 #5); purification is the one that takes it away.
+					if (recipe.Kind != RiteKind.Purify)
+						Dissonance.Pollute(Center, DissonanceSource.Rite, CompleteDissonance);
 					break;
 				case RiteResult.Failed: {
 					if (present)

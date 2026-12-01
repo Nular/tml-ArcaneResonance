@@ -35,7 +35,11 @@ namespace ArcaneResonance.Content.Ritual
 			int t = p.HeldItem.type;
 			return t == ModContent.ItemType<ChalkItem>() || t == ModContent.ItemType<RiteCoreItem>() || t == ModContent.ItemType<MirrorPedestalItem>()
 				|| t == ModContent.ItemType<RainBasinItem>() || t == ModContent.ItemType<RiteCandleItem>() || t == ModContent.ItemType<StonePedestalItem>()
-				|| t == ModContent.ItemType<Debug.ArcaneDebugger>();
+				|| t == ModContent.ItemType<Debug.ArcaneDebugger>()
+				// M2 pedestals and the ley stake (M2-5)
+				|| t == ModContent.ItemType<Purify.PurifyPedestalItem>() || t == ModContent.ItemType<Weather.WindPedestalItem>()
+				|| t == ModContent.ItemType<Weather.DuskPedestalItem>() || t == ModContent.ItemType<Anchor.AnchorPileItem>()
+				|| t == ModContent.ItemType<LeyStakeItem>();
 		}
 
 		public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)

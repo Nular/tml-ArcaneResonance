@@ -45,9 +45,11 @@ namespace ArcaneResonance.Content.Debug
 			PlaceNode,
 			// M2-4
 			AbyssKit,
+			// M2-5
+			SoulJarFill,
 		}
 
-		private const int ModeCount = 16;
+		private const int ModeCount = 17;
 
 		/// <summary>Bosses "summon test boss" cycles through, one per use (M1 and M2 bosses).</summary>
 		internal static readonly int[] TestBosses = {
@@ -73,8 +75,11 @@ namespace ArcaneResonance.Content.Debug
 		private static LocalizedText Text(string key) => ModContent.GetInstance<ArcaneResonance>().GetLocalization($"Items.ArcaneDebugger.{key}");
 
 		// English default until the integrator adds both languages to the hjson (plan.md 3 step 7).
-		public override void SetStaticDefaults() =>
+		public override void SetStaticDefaults()
+		{
 			Mod.GetLocalization("Items.ArcaneDebugger.Modes.AbyssKit", () => "Give the Abyss Nail rite kit");
+			Mod.GetLocalization("Items.ArcaneDebugger.Modes.SoulJarFill", () => "Empty soul jars +5 souls (kind by your biome)");
+		}
 
 		public override bool AltFunctionUse(Player player) => true;
 
@@ -143,7 +148,12 @@ namespace ArcaneResonance.Content.Debug
 					break;
 				}
 				case Mode.KitM2:
-					// shortcut: empty until the M2 groups exist; the integrator adds each group's items in R3.
+					GiveKitM2(player, src);
+					break;
+				case Mode.SoulJarFill:
+					// Five ordinary kills next to the player: corrupt / crimson / common souls by the biome (undead need real undead).
+					for (int i = 0; i < 5; i++)
+						SoulJarSystem.ClientKill(NPCID.BlueSlime, player.Center);
 					break;
 				case Mode.Crystal: {
 					var item = new Item(ModContent.ItemType<ArcaneCrystal>());
@@ -220,6 +230,67 @@ namespace ArcaneResonance.Content.Debug
 				}
 			}
 			Main.NewText(Text("Done").Format(Text("Modes." + mode).Value), Color.LightSkyBlue);
+		}
+
+		/// <summary>M2-5: every M2 group's hand-test kit (docs/dev/m2/m2-5-integrate.md, hand tests).</summary>
+		private static void GiveKitM2(Player player, Terraria.DataStructures.IEntitySource src)
+		{
+			void Give(int type, int stack = 1) => player.QuickSpawnItem(src, type, stack);
+			void GiveCrystal(int a, int b, int tier)
+			{
+				var item = new Item(ModContent.ItemType<ArcaneCrystal>());
+				((ArcaneCrystal)item.ModItem).SetData(new CrystalData(a, b, 80, tier));
+				player.QuickSpawnItem(src, item);
+			}
+			int Herb(string name) => ModContent.Find<ModItem>("ArcaneResonance/" + name).Type;
+
+			// A1 research
+			Give(ModContent.ItemType<TrueNameBook>());
+			Give(ModContent.ItemType<NoteFragment>(), 5);
+			Give(ModContent.ItemType<ResearchDeskItem>());
+			// B1 breeding
+			Give(ModContent.ItemType<BrassCrucibleItem>());
+			Give(ModContent.ItemType<EmptySoulJar>());
+			Give(ModContent.ItemType<SoulSealUndead>());
+			Give(ModContent.ItemType<SoulSealShatter>());
+			Give(ModContent.ItemType<SoulSealBlood>());
+			Give(ModContent.ItemType<SoulSealCommon>());
+			Give(ModContent.ItemType<HeartyBroth>());
+			Give(ModContent.ItemType<BloodWater>());
+			Give(Herb("SmokedewSeeds"), 3);
+			Give(Herb("Smokedew"), 3);
+			foreach (string parent in new[] { "Windbell", "Snowpuff", "Sandthorn", "Vineheart" })
+				Give(Herb(parent + "Seeds"), 3);
+			Give(ModContent.ItemType<EmbermossItem>(), 5);
+			Give(ModContent.ItemType<FrostfernItem>(), 5);
+			Give(ModContent.ItemType<BloodmossItem>(), 5);
+			Give(ItemID.CopperOre, 6);
+			// B2 devices
+			Give(ModContent.ItemType<Mana.ManaPoolItem>());
+			Give(ModContent.ItemType<Mana.ManaBloomSeeds>(), 12);
+			Give(ModContent.ItemType<Potions2.BrightEyeDraught>(), 3);
+			Give(ModContent.ItemType<Potions2.OrderDraught>(), 3);
+			Give(ModContent.ItemType<Potions2.HeartguardDraught>(), 3);
+			Give(ItemID.WandofSparking);
+			GiveCrystal(AspectRegistry.Fire, AspectRegistry.Order, 3);
+			GiveCrystal(AspectRegistry.Water, AspectRegistry.Life, 3);
+			// C1 purification (core, chalk below)
+			Give(ModContent.ItemType<Ritual.Purify.PurifyPedestalItem>(), 2);
+			Give(ModContent.ItemType<RiteCoreItem>());
+			Give(ItemID.PurificationPowder, 20);
+			Give(ItemID.Sunflower, 3);
+			Give(ItemID.BottledWater, 3);
+			// C2 ley lines and sky rites
+			Give(ModContent.ItemType<World.DiviningRod>());
+			Give(ModContent.ItemType<World.LeySightCharm>());
+			Give(ModContent.ItemType<World.LeyStakeItem>(), 3);
+			Give(ModContent.ItemType<Ritual.Weather.WindPedestalItem>(), 2);
+			Give(ModContent.ItemType<Ritual.Weather.DuskPedestalItem>(), 2);
+			Give(ModContent.ItemType<ChalkItem>(), 20); // C1 10 + C2 10
+			Give(ItemID.Cobweb, 10);
+			Give(ItemID.Torch, 10);
+			Give(ItemID.FallenStar, 5);
+			GiveCrystal(AspectRegistry.Order, AspectRegistry.None, 2);
 		}
 
 		public override void AddRecipes()

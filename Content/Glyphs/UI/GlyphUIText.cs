@@ -37,6 +37,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			["Problem.Unknown"] = "Unknown glyph",
 			["Problem.NotResearched"] = "Not researched: {0}",
 			["Problem.TooManyProjectiles"] = "Too many projectiles: {0} (at most 12)",
+			["BookHint"] = "Press {0} next to a research table to assemble chains",
 			["Problem.Rule"] = "Not allowed: Split and Chain together; Seek only with Bolt / Touch / Strike; Delay only with Bolt / Strike / Foot",
 		};
 

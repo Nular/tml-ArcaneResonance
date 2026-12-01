@@ -236,6 +236,9 @@ namespace ArcaneResonance.Content.Glyphs
 				tooltips.Add(new TooltipLine(Mod, "GlyphCore", GlyphText.CoreLine.Format(Core.AspectText, Core.Quality, bonus)) { OverrideColor = Core.Color });
 			}
 			tooltips.Add(new TooltipLine(Mod, "GlyphControls", GlyphText.Controls.Value) { OverrideColor = new Color(180, 180, 200) });
+			List<string> keys = UI.GlyphAssemblySystem.Keybind?.GetAssignedKeys();
+			string key = keys is { Count: > 0 } ? keys[0] : "-";
+			tooltips.Add(new TooltipLine(Mod, "GlyphAssembly", UI.GlyphUIText.Format("BookHint", key)) { OverrideColor = new Color(180, 180, 200) });
 		}
 
 		// ---------- data ----------

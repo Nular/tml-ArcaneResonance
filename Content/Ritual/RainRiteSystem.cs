@@ -51,16 +51,8 @@ namespace ArcaneResonance.Content.Ritual
 		public static int LockDaysLeft { get; private set; }
 		private static bool wasDay = true;
 
-		// Which cooldown the shared "try again in N min" line shows (RitualNet reads Cooldown). Set by CooldownOf and only
-		// trusted during the same tick. shortcut: RitualNet should read CooldownOf(recipe kind) instead; listed under 需集成.
-		private static int focusIndex = -1;
-		private static uint focusTick;
-
-		/// <summary>
-		/// M1 rain cooldown. Within the tick a C2 rite asked <see cref="CooldownOf"/>, this returns that rite's cooldown,
-		/// so the block message shows the right minutes.
-		/// </summary>
-		public static int Cooldown => focusIndex >= 0 && focusTick == Main.GameUpdateCount ? cooldowns[focusIndex] : rainCooldown;
+		/// <summary>M1 rain cooldown (ticks). The C2 rites: <see cref="CooldownOf"/>.</summary>
+		public static int Cooldown => rainCooldown;
 
 		private static int IndexOf(RiteKind kind) => Array.IndexOf(Kinds, kind);
 
@@ -72,8 +64,6 @@ namespace ArcaneResonance.Content.Ritual
 			int i = IndexOf(kind);
 			if (i < 0)
 				return 0;
-			focusIndex = i;
-			focusTick = Main.GameUpdateCount;
 			return cooldowns[i];
 		}
 
@@ -91,7 +81,6 @@ namespace ArcaneResonance.Content.Ritual
 			LockedPhase = 0;
 			LockDaysLeft = 0;
 			wasDay = true;
-			focusIndex = -1;
 		}
 
 		private static void Sync()

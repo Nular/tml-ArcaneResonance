@@ -144,6 +144,22 @@ namespace ArcaneResonance.Content.Ritual
 
 		private static void ShowBlock(RiteBlock block, RiteRecipe recipe) => ShowBlock(block, recipe, default);
 
+		/// <summary>
+		/// Ticks left on the rite this diagram runs. A weather head recipe (call wind, dawn) stands for the variant the last
+		/// diagram check chose (C2 需集成 #2).
+		/// shortcut: a multiplayer client that never checked this diagram itself may hold another core's variant; it then
+		/// falls back to the head recipe's own cooldown. Send the variant with the block reply if that shows wrong minutes.
+		/// </summary>
+		private static int CooldownOf(RiteRecipe recipe)
+		{
+			if (recipe == null)
+				return RainRiteSystem.CooldownOf(RiteKind.Rain);
+			RiteKind kind = recipe.Kind;
+			if (Weather.WeatherRites.IsWeather(kind) && RiteRecipes.Get(Weather.WeatherRites.LastVariant)?.Part == recipe.Part)
+				kind = Weather.WeatherRites.LastVariant;
+			return RainRiteSystem.CooldownOf(kind);
+		}
+
 		private static void ShowBlock(RiteBlock block, RiteRecipe recipe, RiteCheck check)
 		{
 			if (Main.dedServ || block == RiteBlock.None)
@@ -159,7 +175,7 @@ namespace ArcaneResonance.Content.Ritual
 				RiteBlock.NoChalk when recipe != null =>
 					Text("Rite.Block.NoChalkCount", "Draw the diagram first: {0} of {1} chalk marks (mirrored).").Format(check.Chalk, recipe.MinChalk),
 				RiteBlock.Cooldown =>
-					Text("Rite.Block.Cooldown", "The sky is still settling. Try again in about {0} min.").Format(System.Math.Max(1, RainRiteSystem.Cooldown / 3600)),
+					Text("Rite.Block.Cooldown", "The sky is still settling. Try again in about {0} min.").Format(System.Math.Max(1, CooldownOf(recipe) / 3600)),
 				RiteBlock.NoChalk => Text("Rite.Block.NoChalk", "Not enough chalk marks.").Value,
 				RiteBlock.WrongConditions => Text("Rite.Block.WrongConditions", "Wrong time or place for this rite.").Value,
 				RiteBlock.Disabled => Text("Rite.Block.Disabled", "Weather rites are turned off in the server settings.").Value,

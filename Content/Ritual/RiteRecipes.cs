@@ -212,7 +212,7 @@ namespace ArcaneResonance.Content.Ritual
 						return RiteBlock.Disabled;
 					if (cfg.HostOnlyRituals && Main.netMode == NetmodeID.Server && !NetMessage.DoesPlayerSlotCountAsAHost(starter))
 						return RiteBlock.HostOnly;
-					return RainRiteSystem.Cooldown > 0 ? RiteBlock.Cooldown : RiteBlock.None;
+					return RainRiteSystem.CooldownOf(RiteKind.Rain) > 0 ? RiteBlock.Cooldown : RiteBlock.None;
 				},
 				Complete = (te, p, residual) => RainRiteSystem.CallRain(),
 			},
