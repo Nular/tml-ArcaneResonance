@@ -46,7 +46,17 @@ namespace ArcaneResonance.Content.Glyphs
 			CoreNeedsResearch = Get("Book.CoreNeedsResearch", "You have not researched book cores yet.");
 			StageUp = Get("Book.StageUp", "Charge {0}");
 			StageLost = Get("Book.StageLost", "Charge broken!");
+			TooLong = Get("Book.TooLong", "This chain is too long for your book yet (defeat a boss to write 4 glyphs).");
+			NoCircle = Get("Book.NoCircle", "The circle form cannot be cast yet.");
+			// Register every glyph name (Research.Names.*) with its English default while loading.
+			foreach (Common.Casting.GlyphDef def in Common.Casting.GlyphTable.All)
+				_ = def.DisplayName;
+			SlotClosed = Get("Book.SlotClosed", "{0}Slot {1}: opens after the Eye of Cthulhu, the Eater of Worlds / Brain of Cthulhu or Skeletron");
 		}
+
+		public static LocalizedText TooLong { get; private set; }
+		public static LocalizedText NoCircle { get; private set; }
+		public static LocalizedText SlotClosed { get; private set; }
 
 		private LocalizedText Get(string key, string english) => Mod.GetLocalization("Glyphs." + key, () => english);
 	}

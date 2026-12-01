@@ -6,49 +6,79 @@ using Terraria;
 namespace ArcaneResonance.Common.Casting
 {
 	/// <summary>
-	/// A glyph chain: one form plus up to two effects (M1: 3 slots, chain length 3, chosen-design A.3).
-	/// M1 has no drag-and-drop: books pick chains from <see cref="Presets"/>.
+	/// A glyph chain: one form plus up to three more glyphs (effects or enhancements), chain length 1-4
+	/// (chosen-design A.3: length 3 at the start, 4 after the first pre-hardmode boss; see <see cref="SpellBalance.ChainLengthNow"/>).
+	/// Rules (chosen-design 9, candidates A.4), all in <see cref="IsValid"/>:
+	///   the first glyph is a form, the others effects / enhancements, no glyph twice;
+	///   at most one splitting glyph (Split or Chain);
+	///   Seek only with Bolt / Touch / Strike; Delay only with Bolt / Strike / Foot.
+	/// The fields keep their M1 names: EffectA..EffectC are simply slots 2-4 and may hold enhancements.
 	/// </summary>
 	public readonly struct SpellChain : IEquatable<SpellChain>
 	{
-		public readonly GlyphId Form, EffectA, EffectB;
+		public const int MaxLength = 4;
 
-		public SpellChain(GlyphId form, GlyphId effectA = GlyphId.None, GlyphId effectB = GlyphId.None)
+		public readonly GlyphId Form, EffectA, EffectB, EffectC;
+
+		public SpellChain(GlyphId form, GlyphId effectA = GlyphId.None, GlyphId effectB = GlyphId.None, GlyphId effectC = GlyphId.None)
 		{
 			Form = form;
 			EffectA = effectA;
 			EffectB = effectB;
+			EffectC = effectC;
 		}
 
-		public bool IsValid =>
-			GlyphTable.Get(Form)?.Kind == GlyphKind.Form
-			&& IsEffectOrNone(EffectA) && IsEffectOrNone(EffectB)
-			&& (EffectB == GlyphId.None || EffectB != EffectA);
+		public bool IsValid
+		{
+			get {
+				if (GlyphTable.Get(Form)?.Kind != GlyphKind.Form || !IsModOrNone(EffectA) || !IsModOrNone(EffectB) || !IsModOrNone(EffectC))
+					return false;
+				if (EffectA != GlyphId.None && (EffectA == EffectB || EffectA == EffectC))
+					return false;
+				if (EffectB != GlyphId.None && EffectB == EffectC)
+					return false;
+				if (Has(GlyphId.Split) && Has(GlyphId.Chain))
+					return false;
+				if (Has(GlyphId.Seek) && Form != GlyphId.Bolt && Form != GlyphId.Touch && Form != GlyphId.Strike)
+					return false;
+				if (Has(GlyphId.Delay) && Form != GlyphId.Bolt && Form != GlyphId.Strike && Form != GlyphId.Foot)
+					return false;
+				return true;
+			}
+		}
 
-		private static bool IsEffectOrNone(GlyphId g) => g == GlyphId.None || GlyphTable.Get(g)?.Kind == GlyphKind.Effect;
+		private static bool IsModOrNone(GlyphId g) => g == GlyphId.None || GlyphTable.Get(g)?.Kind is GlyphKind.Effect or GlyphKind.Enhance;
 
-		public bool Has(GlyphId g) => Form == g || EffectA == g || EffectB == g;
+		public bool Has(GlyphId g) => g != GlyphId.None && (Form == g || EffectA == g || EffectB == g || EffectC == g);
 
-		/// <summary>Glyphs in cast order (form first), skipping None.</summary>
-		public int Glyphs3(Span<GlyphId> into)
+		/// <summary>Glyphs in cast order (form first), skipping None. Writes at most into.Length glyphs.</summary>
+		public int Glyphs(Span<GlyphId> into)
 		{
 			int n = 0;
-			into[n++] = Form;
-			if (EffectA != GlyphId.None)
+			if (n < into.Length)
+				into[n++] = Form;
+			if (EffectA != GlyphId.None && n < into.Length)
 				into[n++] = EffectA;
-			if (EffectB != GlyphId.None)
+			if (EffectB != GlyphId.None && n < into.Length)
 				into[n++] = EffectB;
+			if (EffectC != GlyphId.None && n < into.Length)
+				into[n++] = EffectC;
 			return n;
 		}
 
-		public int Length => 1 + (EffectA != GlyphId.None ? 1 : 0) + (EffectB != GlyphId.None ? 1 : 0);
+		/// <summary>M1 name of <see cref="Glyphs"/>; pass a span of <see cref="MaxLength"/>.</summary>
+		public int Glyphs3(Span<GlyphId> into) => Glyphs(into);
 
-		/// <summary>All glyphs researched by the player.</summary>
+		public int Length => 1 + (EffectA != GlyphId.None ? 1 : 0) + (EffectB != GlyphId.None ? 1 : 0) + (EffectC != GlyphId.None ? 1 : 0);
+
+		/// <summary>All glyphs researched by the player and the chain short enough for the current stage.</summary>
 		public bool IsUnlockedFor(Player player)
 		{
+			if (Length > SpellBalance.ChainLengthNow())
+				return false;
 			ArcanePlayer ap = player.Arcane();
-			Span<GlyphId> g = stackalloc GlyphId[3];
-			int n = Glyphs3(g);
+			Span<GlyphId> g = stackalloc GlyphId[MaxLength];
+			int n = Glyphs(g);
 			for (int i = 0; i < n; i++) {
 				if (!ap.IsUnlocked(GlyphTable.Get(g[i]).ResearchId))
 					return false;
@@ -57,18 +87,33 @@ namespace ArcaneResonance.Common.Casting
 		}
 
 		/// <summary>Aspect of the first effect, else of the form: the chain's own colour without a book core.</summary>
-		public int MainAspect => GlyphTable.Get(EffectA != GlyphId.None ? EffectA : Form).Aspect;
+		public int MainAspect
+		{
+			get {
+				Span<GlyphId> g = stackalloc GlyphId[MaxLength];
+				int n = Glyphs(g);
+				for (int i = 1; i < n; i++) {
+					if (GlyphTable.IsKind(g[i], GlyphKind.Effect))
+						return GlyphTable.Get(g[i]).Aspect;
+				}
+				return GlyphTable.Get(Form).Aspect;
+			}
+		}
+
+		/// <summary>The last glyph of the chain (accent colour).</summary>
+		public GlyphId Last => EffectC != GlyphId.None ? EffectC : EffectB != GlyphId.None ? EffectB : EffectA != GlyphId.None ? EffectA : Form;
 
 		/// <summary>Stage-1 mana before the book core discount.</summary>
 		public int BaseMana
 		{
 			get {
-				int m = GlyphTable.Get(Form).Mana;
-				if (EffectA != GlyphId.None)
-					m += GlyphTable.Get(EffectA).Mana;
-				if (EffectB != GlyphId.None)
-					m += GlyphTable.Get(EffectB).Mana;
-				return m;
+				Span<GlyphId> g = stackalloc GlyphId[MaxLength];
+				int n = Glyphs(g);
+				int m = 0;
+				for (int i = 0; i < n; i++)
+					m += GlyphTable.Get(g[i]).Mana;
+				// Longer chains cost more than the sum (candidates A.12: no one chain for everything).
+				return n >= 4 ? m + 3 : m;
 			}
 		}
 
@@ -76,22 +121,31 @@ namespace ArcaneResonance.Common.Casting
 		public string DisplayText
 		{
 			get {
-				var sb = new StringBuilder(GlyphTable.Get(Form).DisplayName.Value);
-				if (EffectA != GlyphId.None)
-					sb.Append('·').Append(GlyphTable.Get(EffectA).DisplayName.Value);
-				if (EffectB != GlyphId.None)
-					sb.Append('·').Append(GlyphTable.Get(EffectB).DisplayName.Value);
+				Span<GlyphId> g = stackalloc GlyphId[MaxLength];
+				int n = Glyphs(g);
+				var sb = new StringBuilder();
+				for (int i = 0; i < n; i++) {
+					if (i > 0)
+						sb.Append('·');
+					sb.Append(GlyphTable.Get(g[i]).DisplayName.Value);
+				}
 				return sb.ToString();
 			}
 		}
 
-		public bool Equals(SpellChain o) => Form == o.Form && EffectA == o.EffectA && EffectB == o.EffectB;
+		/// <summary>20 bits, 5 per glyph: exact in a float.</summary>
+		public int Packed => (int)Form | (int)EffectA << 5 | (int)EffectB << 10 | (int)EffectC << 15;
+
+		public static SpellChain FromPacked(int v) =>
+			new((GlyphId)(v & 31), (GlyphId)(v >> 5 & 31), (GlyphId)(v >> 10 & 31), (GlyphId)(v >> 15 & 31));
+
+		public bool Equals(SpellChain o) => Form == o.Form && EffectA == o.EffectA && EffectB == o.EffectB && EffectC == o.EffectC;
 		public override bool Equals(object obj) => obj is SpellChain o && Equals(o);
-		public override int GetHashCode() => (int)Form | (int)EffectA << 4 | (int)EffectB << 8;
+		public override int GetHashCode() => Packed;
 
-		// ---------- presets (M1: chosen in the book, no drag-and-drop) ----------
+		// ---------- presets (chosen in the book without the A3 drag-and-drop UI) ----------
 
-		/// <summary>Preset chains. The index is saved in books: append only, never reorder.</summary>
+		/// <summary>Preset chains for the inventory right-click cycle. Append only (M1 books saved the index; v2 books save chains).</summary>
 		public static readonly SpellChain[] Presets = {
 			new(GlyphId.Bolt, GlyphId.Ignite),                    // 0
 			new(GlyphId.Bolt, GlyphId.Push),                      // 1
@@ -111,14 +165,53 @@ namespace ArcaneResonance.Common.Casting
 			new(GlyphId.Bolt, GlyphId.Freeze, GlyphId.Push),      // 15
 			new(GlyphId.Strike, GlyphId.Ignite, GlyphId.Push),    // 16
 			new(GlyphId.Strike, GlyphId.Dig),                     // 17
+			// ---- M2-A2: every new glyph appears in at least one preset ----
+			new(GlyphId.Foot, GlyphId.Ignite),                    // 18
+			new(GlyphId.Foot, GlyphId.Freeze),                    // 19
+			new(GlyphId.Foot, GlyphId.Dig),                       // 20
+			new(GlyphId.Bolt, GlyphId.Heal),                      // 21
+			new(GlyphId.Self, GlyphId.Heal),                      // 22
+			new(GlyphId.Bolt, GlyphId.Disrupt),                   // 23
+			new(GlyphId.Touch, GlyphId.Disrupt),                  // 24
+			new(GlyphId.Bolt, GlyphId.Soak),                      // 25
+			new(GlyphId.Strike, GlyphId.Soak),                    // 26
+			new(GlyphId.Bolt, GlyphId.Drain),                     // 27
+			new(GlyphId.Touch, GlyphId.Pull),                     // 28
+			new(GlyphId.Strike, GlyphId.Pull),                    // 29
+			new(GlyphId.Bolt, GlyphId.Light),                     // 30
+			new(GlyphId.Foot, GlyphId.Light),                     // 31
+			new(GlyphId.Bolt, GlyphId.Corrode),                   // 32
+			new(GlyphId.Touch, GlyphId.Corrode),                  // 33
+			new(GlyphId.Foot, GlyphId.Root),                      // 34
+			new(GlyphId.Bolt, GlyphId.Root),                      // 35
+			new(GlyphId.Strike, GlyphId.Gust),                    // 36
+			new(GlyphId.Self, GlyphId.Gust),                      // 37
+			new(GlyphId.Touch, GlyphId.Shatter),                  // 38
+			new(GlyphId.Bolt, GlyphId.Shatter),                   // 39
+			new(GlyphId.Foot, GlyphId.Purify),                    // 40
+			new(GlyphId.Bolt, GlyphId.Purify),                    // 41
+			new(GlyphId.Bolt, GlyphId.Ignite, GlyphId.Area),      // 42
+			new(GlyphId.Bolt, GlyphId.Ignite, GlyphId.Split),     // 43
+			new(GlyphId.Bolt, GlyphId.Freeze, GlyphId.Seek),      // 44
+			new(GlyphId.Bolt, GlyphId.Ignite, GlyphId.Delay),     // 45
+			new(GlyphId.Bolt, GlyphId.Soak, GlyphId.Chain),       // 46
+			new(GlyphId.Strike, GlyphId.Ignite, GlyphId.Chain),   // 47
+			new(GlyphId.Foot, GlyphId.Ignite, GlyphId.Area),      // 48
+			new(GlyphId.Strike, GlyphId.Freeze, GlyphId.Delay),   // 49
+			new(GlyphId.Touch, GlyphId.Push, GlyphId.Seek),       // 50
+			new(GlyphId.Bolt, GlyphId.Ignite, GlyphId.Split, GlyphId.Seek),   // 51 (length 4)
+			new(GlyphId.Strike, GlyphId.Light, GlyphId.Area, GlyphId.Chain),  // 52 (length 4)
+			new(GlyphId.Foot, GlyphId.Root, GlyphId.Delay, GlyphId.Area),     // 53 (length 4)
 		};
 
 		public static SpellChain Preset(int index) => Presets[Math.Clamp(index, 0, Presets.Length - 1)];
 	}
 
 	/// <summary>
-	/// Everything a remote client needs to draw and resolve a spell projectile, packed into one float ai slot
-	/// (exact up to 2^24). Bits: 0-3 form, 4-7 effect A, 8-11 effect B, 12-13 stage-1, 14-21 colour aspect, 22 lead.
+	/// Everything a remote client needs to draw and resolve a spell projectile, in two float ai slots (each exact up to 2^24):
+	///   ai[0] = <see cref="SpellChain.Packed"/> (20 bits);
+	///   ai[2] = bits 0-1 stage-1, 2 lead, 3-4 children (split shards / chain jumps left), 5 child, 6-13 colour aspect.
+	/// ai[1] stays free for the form.
 	/// </summary>
 	public readonly struct SpellCode
 	{
@@ -129,27 +222,37 @@ namespace ArcaneResonance.Common.Casting
 		public readonly int ColorAspect;
 		/// <summary>First projectile of a cast: plays the cast flash.</summary>
 		public readonly bool Lead;
+		/// <summary>Split: shards this projectile may release. Chain: jumps left. 0..3.</summary>
+		public readonly int Children;
+		/// <summary>A shard or chain arc: never splits again (chosen-design 9: no recursion).</summary>
+		public readonly bool Child;
 
-		public SpellCode(SpellChain chain, int stage, int colorAspect, bool lead)
+		public SpellCode(SpellChain chain, int stage, int colorAspect, bool lead, int children = 0, bool child = false)
 		{
 			Chain = chain;
 			Stage = Math.Clamp(stage, 1, 3);
 			ColorAspect = Math.Clamp(colorAspect, 0, 255);
 			Lead = lead;
+			Children = Math.Clamp(children, 0, 3);
+			Child = child;
 		}
 
-		public SpellCode WithLead(bool lead) => new(Chain, Stage, ColorAspect, lead);
+		public SpellCode WithLead(bool lead) => new(Chain, Stage, ColorAspect, lead, Children, Child);
 
-		public float Pack() =>
-			(int)Chain.Form | (int)Chain.EffectA << 4 | (int)Chain.EffectB << 8 | (Stage - 1) << 12 | ColorAspect << 14 | (Lead ? 1 << 22 : 0);
+		public SpellCode AsChild(int children) => new(Chain, Stage, ColorAspect, false, children, true);
 
-		public static SpellCode Unpack(float f)
+		public float PackChain() => Chain.Packed;
+
+		public float PackMeta() =>
+			(Stage - 1) | (Lead ? 1 << 2 : 0) | Children << 3 | (Child ? 1 << 5 : 0) | ColorAspect << 6;
+
+		public static SpellCode Unpack(float chain, float meta)
 		{
-			int v = (int)f;
-			var chain = new SpellChain((GlyphId)(v & 15), (GlyphId)(v >> 4 & 15), (GlyphId)(v >> 8 & 15));
-			if (!chain.IsValid)
-				chain = SpellChain.Presets[0];
-			return new SpellCode(chain, (v >> 12 & 3) + 1, v >> 14 & 255, (v >> 22 & 1) != 0);
+			var c = SpellChain.FromPacked((int)chain);
+			if (!c.IsValid)
+				c = SpellChain.Presets[0];
+			int m = (int)meta;
+			return new SpellCode(c, (m & 3) + 1, m >> 6 & 255, (m >> 2 & 1) != 0, m >> 3 & 3, (m >> 5 & 1) != 0);
 		}
 	}
 }

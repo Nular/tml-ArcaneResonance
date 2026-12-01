@@ -18,6 +18,9 @@ namespace ArcaneResonance.Content.Glyphs
 	public sealed class GlyphStrikeProj : GlyphSpellProj
 	{
 		public const int Telegraph = 24;
+
+		/// <summary>M2 Delay: the mark charges longer and the strike lands harder (damage set by the caster).</summary>
+		private int TelegraphTicks => Telegraph + (Code.Chain.Has(GlyphId.Delay) ? SpellBalance.DelayTicks : 0);
 		private const int HitTicks = 6;
 		private const int AfterGlow = 14;
 		private const float SkyHeight = 560f;
@@ -35,18 +38,18 @@ namespace ArcaneResonance.Content.Glyphs
 			Projectile.width = 16;
 			Projectile.height = 16;
 			Projectile.penetrate = -1;
-			Projectile.timeLeft = Telegraph + HitTicks + AfterGlow + 40;
+			Projectile.timeLeft = Telegraph + SpellBalance.DelayTicks + HitTicks + AfterGlow + 40; // kills itself at the end
 			Projectile.tileCollide = false;
 			Projectile.localNPCHitCooldown = -1;
 		}
 
 		/// <summary>Blast radius in pixels; the main strike is larger than the side strikes of a charged cast.</summary>
-		private float Radius => 16f * (Code.Stage == 1 ? 3f : 2.5f + 0.5f * Code.Stage);
+		private float Radius => Scaled(Code, 16f * (Code.Stage == 1 ? 3f : 2.5f + 0.5f * Code.Stage));
 
 		/// <summary>Ticks since spawn minus the stagger delay; negative = still waiting.</summary>
 		private float Phase => Projectile.localAI[0] - Projectile.ai[1];
 
-		private bool Striking => Phase >= Telegraph && Phase < Telegraph + HitTicks;
+		private bool Striking => Phase >= TelegraphTicks && Phase < TelegraphTicks + HitTicks;
 
 		public override void AI()
 		{
@@ -57,7 +60,7 @@ namespace ArcaneResonance.Content.Glyphs
 			var look = new SpellLook(code);
 			float phase = Phase;
 
-			if (phase == Telegraph) {
+			if (phase == TelegraphTicks) {
 				look.AddLight(Projectile.Center, 1.2f);
 				if (!Main.dedServ) {
 					SoundEngine.PlaySound(SoundID.Item94 with { Volume = 0.55f, Pitch = 0.1f * code.Stage }, Projectile.Center);
@@ -69,8 +72,8 @@ namespace ArcaneResonance.Content.Glyphs
 				Point ground = (Projectile.Center + new Vector2(0f, 10f)).ToTileCoordinates();
 				ApplyWorld(Projectile.Center, (int)(Radius / 16f), ground);
 			}
-			else if (phase > 0f && phase < Telegraph) {
-				look.AddLight(Projectile.Center, 0.3f * phase / Telegraph);
+			else if (phase > 0f && phase < TelegraphTicks) {
+				look.AddLight(Projectile.Center, 0.3f * phase / TelegraphTicks);
 				if (!Main.dedServ && Main.rand.NextFloat() < FxQuality.Particles(10) / 10f * FxSafety.ParticleScale(Projectile.owner)) {
 					// Motes gather into the mark while it charges.
 					FxParticles.Spawn(new FxParticle {
@@ -86,10 +89,10 @@ namespace ArcaneResonance.Content.Glyphs
 					});
 				}
 			}
-			else if (phase > Telegraph) {
-				look.AddLight(Projectile.Center, 0.8f * MathF.Max(0f, 1f - (phase - Telegraph) / (HitTicks + AfterGlow)));
+			else if (phase > TelegraphTicks) {
+				look.AddLight(Projectile.Center, 0.8f * MathF.Max(0f, 1f - (phase - TelegraphTicks) / (HitTicks + AfterGlow)));
 			}
-			if (phase >= Telegraph + HitTicks + AfterGlow)
+			if (phase >= TelegraphTicks + HitTicks + AfterGlow)
 				Projectile.Kill();
 		}
 
@@ -124,9 +127,9 @@ namespace ArcaneResonance.Content.Glyphs
 			Vector2 c = Projectile.Center;
 			float r = Radius;
 			float time = (float)Main.timeForVisualEffects / 60f;
-			float charge = Math.Clamp(phase / Telegraph, 0f, 1f);
-			float after = phase < Telegraph ? 0f : (phase - Telegraph) / (HitTicks + AfterGlow);
-			float fade = phase < Telegraph ? 1f : 1f - after;
+			float charge = Math.Clamp(phase / TelegraphTicks, 0f, 1f);
+			float after = phase < TelegraphTicks ? 0f : (phase - TelegraphTicks) / (HitTicks + AfterGlow);
+			float fade = phase < TelegraphTicks ? 1f : 1f - after;
 			float k = FxSafety.Intensity(Projectile.owner, c, r) * fade;
 			var squash = new Vector2(1f, Squash);
 			float scale = r / 48f;
@@ -134,7 +137,7 @@ namespace ArcaneResonance.Content.Glyphs
 
 			FxDraw.PrimsInsideProjectileDraw(() => {
 				Mark.DrawLines(c, time, scale * (0.7f + 0.3f * charge), charge, look.AccentGlow(k * 0.7f), squash);
-				if (phase >= Telegraph) {
+				if (phase >= TelegraphTicks) {
 					// Main bolt: jagged, bright core over a wide soft body; two short branches.
 					float flicker = 0.75f + 0.25f * MathF.Sin(phase * 2.7f);
 					Vector2 top = c - new Vector2(0f, SkyHeight);
@@ -155,14 +158,14 @@ namespace ArcaneResonance.Content.Glyphs
 			SpriteBatch sb = Main.spriteBatch;
 			Mark.DrawRunes(sb, c, time, scale * (0.7f + 0.3f * charge), charge, look.Core(k * 0.9f), squash);
 			Vector2 s = c - Main.screenPosition;
-			sb.Draw(FxTextures.Glow, s, null, look.Core(k * (phase >= Telegraph ? 0.55f : 0.2f * charge)), 0f, FxTextures.Glow.Size() / 2f, new Vector2(r * 2.2f, r * 2.2f * Squash) / 64f, SpriteEffects.None, 0f);
-			if (phase >= Telegraph) {
+			sb.Draw(FxTextures.Glow, s, null, look.Core(k * (phase >= TelegraphTicks ? 0.55f : 0.2f * charge)), 0f, FxTextures.Glow.Size() / 2f, new Vector2(r * 2.2f, r * 2.2f * Squash) / 64f, SpriteEffects.None, 0f);
+			if (phase >= TelegraphTicks) {
 				// Glyph runes of the chain stacked in the bolt.
-				Span<GlyphId> g = stackalloc GlyphId[3];
-				int n = code.Chain.Glyphs3(g);
+				Span<GlyphId> g = stackalloc GlyphId[SpellChain.MaxLength];
+				int n = code.Chain.Glyphs(g);
 				for (int i = 0; i < n; i++) {
 					Vector2 p = s - new Vector2(0f, 40f + 34f * i + 20f * after);
-					sb.Draw(FxTextures.Runes, p, FxTextures.RuneFrame(GlyphTable.Get(g[i]).Rune), look.Core(k), 0f, new Vector2(FxTextures.RuneSize / 2f), 1.3f, SpriteEffects.None, 0f);
+					GlyphRunes.Draw(sb, g[i], p, look.Core(k), 0f, 1.3f);
 				}
 				sb.Draw(FxTextures.Spark, s, null, look.Core(k), time * 5f, FxTextures.Spark.Size() / 2f, 2.2f * (1f - after * 0.6f), SpriteEffects.None, 0f);
 			}

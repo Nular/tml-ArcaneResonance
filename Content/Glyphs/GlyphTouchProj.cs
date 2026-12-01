@@ -36,7 +36,11 @@ namespace ArcaneResonance.Content.Glyphs
 		}
 
 		/// <summary>Reach in pixels: 4 / 5.5 / 7 tiles.</summary>
-		private float Reach => 16f * (2.5f + 1.5f * Code.Stage);
+		private float Reach => Scaled(Code, 16f * (2.5f + 1.5f * Code.Stage));
+
+		protected override Vector2 LandPosition => Projectile.Center + Projectile.ai[1].ToRotationVector2() * Reach * 0.6f;
+
+		protected override Vector2 ShardDirection => Projectile.ai[1].ToRotationVector2();
 
 		private float Age => Life - Projectile.timeLeft;
 
@@ -153,12 +157,12 @@ namespace ArcaneResonance.Content.Glyphs
 			SpriteBatch sb = Main.spriteBatch;
 			HandCircle.DrawRunes(sb, hand, time, 0.8f + 0.1f * code.Stage, 1f, look.Core(k), new Vector2(0.45f, 1f));
 			// Glyph runes riding the sweep's head; impact glint at the tip.
-			Span<GlyphId> g = stackalloc GlyphId[3];
-			int n = code.Chain.Glyphs3(g);
+			Span<GlyphId> g = stackalloc GlyphId[SpellChain.MaxLength];
+			int n = code.Chain.Glyphs(g);
 			for (int i = 0; i < n; i++) {
 				float a = sweep - side * 0.18f * i;
 				Vector2 p = c + a.ToRotationVector2() * (reach - 14f) - Main.screenPosition;
-				sb.Draw(FxTextures.Runes, p, FxTextures.RuneFrame(GlyphTable.Get(g[i]).Rune), look.Core(k * (1f - 0.25f * i)), a + MathHelper.PiOver2, new Vector2(FxTextures.RuneSize / 2f), 0.9f, SpriteEffects.None, 0f);
+				GlyphRunes.Draw(sb, g[i], p, look.Core(k * (1f - 0.25f * i)), a + MathHelper.PiOver2, 0.9f);
 			}
 			Vector2 tip = c + sweep.ToRotationVector2() * reach - Main.screenPosition;
 			sb.Draw(FxTextures.Spark, tip, null, look.Core(k), sweep, FxTextures.Spark.Size() / 2f, 0.9f, SpriteEffects.None, 0f);
