@@ -20,14 +20,14 @@ Conditions: {
 
 Research: {
 	Names: {
-		A_Note_Mirror: "Note: Mirror"
-		A_Note_Mountain: "Note: Mountain"
-		A_Note_GlyphsFirst: "Note: First Glyphs"
-		A_Note_GlyphsForms: "Note: Glyph Forms"
-		A_Note_GlyphsWorld: "Note: Glyphs of the World"
-		A_Note_Herbs: "Note: Herbalism"
-		A_Note_Crystals: "Note: Crystals"
-		A_Note_Rain: "Note: Rain Calling"
+		A_Note_Mirror: Note: Mirror
+		A_Note_Mountain: Note: Mountain
+		A_Note_GlyphsFirst: Note: First Glyphs
+		A_Note_GlyphsForms: Note: Glyph Forms
+		A_Note_GlyphsWorld: Note: Glyphs of the World
+		A_Note_Herbs: Note: Herbalism
+		A_Note_Crystals: Note: Crystals
+		A_Note_Rain: Note: Rain Calling
 		A_Tool_GlyphBook: Glyph Book
 		A_Glyph_Bolt: Bolt
 		A_Glyph_Touch: Touch
@@ -45,24 +45,24 @@ Research: {
 		B_Crucible_Clay: Clay Crucible
 		C_Diagram_Mirror: Mirror Diagram
 		C_Diagram_Domain: Domain Diagram
-		C_Arcanum_MirrorVeil: "Arcanum: Mirror Veil"
-		C_Arcanum_MountainSeal: "Arcanum: Mountain Seal"
-		C_Rite_Rain: "Rite: Rain Calling"
+		C_Arcanum_MirrorVeil: Arcanum: Mirror Veil
+		C_Arcanum_MountainSeal: Arcanum: Mountain Seal
+		C_Rite_Rain: Rite: Rain Calling
 		C_Tool_Chalk: Chalk
 	}
 
 	Scan: {
-		Gain: "Scanned {0}: {1}"
-		Diminished: "Scanned {0} again: {1} (less each time)"
-		Exhausted: "You have learned all {0} can teach."
+		Gain: Scanned {0}: {1}
+		Diminished: Scanned {0} again: {1} (less each time)
+		Exhausted: You have learned all {0} can teach.
 		Nothing: Nothing to read there.
-		Clue: "Signature clue for {0}: {1}"
+		Clue: Signature clue for {0}: {1}
 	}
 
 	Table: {
 		Title: Research Table
 		Notes: Notes
-		Cost: "Cost:"
+		Cost: Cost:
 		Complete: Complete
 		Assist: Assist (x2 cost)
 		Clear: Clear board
@@ -70,17 +70,17 @@ Research: {
 		Linked: All anchors linked.
 		NotLinked: Anchors not linked yet.
 		Done: Already researched.
-		Locked: "Needs first: {0}"
-		Unlocks: "Unlocks: {0}"
+		Locked: Needs first: {0}
+		Unlocks: Unlocks: {0}
 		NotEnough: Not enough aspect points. Scan more things with the Observation Prism.
-		Learned: "Research complete: {0}. New recipes unlocked."
+		Learned: Research complete: {0}. New recipes unlocked.
 		InUse: "{0} is using this table."
 		Pick: Pick a note on the left.
 	}
 
 	Codex: {
 		Title: Codex
-		Next: "Next: {0}"
+		Next: Next: {0}
 		TabScans: Scanned
 		TabResearch: Research
 		TabArcana: Arcana
@@ -106,7 +106,7 @@ Research: {
 			Crystal: Grow a Fire-Order crystal next to lava where the aura is strong.
 			Rite: At night on the surface, set mirror pedestals in pairs around a rite core and draw chalk marks. Brew a Fire-Order Draught in a clay crucible and bring 20 glass and 3 amethyst.
 			Eye: Release the Mirror Veil sigil when the Eye of Cthulhu starts dashing.
-			Mountain: "Research the note 'Mountain': the slime king fears mud."
+			Mountain: Research the note 'Mountain': the slime king fears mud.
 			Done: Every M1 note is done. Wait for the next layer of the research tree.
 		}
 	}
@@ -134,7 +134,7 @@ Research: {
 
 		GlyphsWorld: {
 			Name: Glyphs of the World
-			Body: "Every spell also works on the world: cold makes bridges, force digs."
+			Body: Every spell also works on the world: cold makes bridges, force digs.
 		}
 
 		Herbs: {
@@ -160,18 +160,18 @@ Alchemy: {
 		Mature: Ready to pick
 	}
 
-	Crystal.BookCoreLine: "As a book core: {0} glyphs cost 10% less mana, body +{1}%"
+	Crystal.BookCoreLine: As a book core: {0} glyphs cost 10% less mana, body +{1}%
 
 	Crucible: {
 		Empty: Empty pot
 		WaterOnly: Water
-		Contents: "Water: {0}"
+		Contents: Water: {0}
 		NeedWater: Fill the pot with a water bucket first.
 		Full: The pot is full ({0} aspect points at most).
 		NoAspects: That holds no aspects the pot can draw out.
-		NoRecipe: "Nothing in the pot makes a brew yet. Recipes: {0}"
+		NoRecipe: Nothing in the pot makes a brew yet. Recipes: {0}
 		Spoiled: A third aspect! The brew boils over and is lost.
-		Brewed: "Brewed: {0}"
+		Brewed: Brewed: {0}
 		HasWater: The pot already has water.
 		TooFar: Too far from the pot.
 	}
@@ -182,20 +182,20 @@ Glyphs: {
 		SlotLine: "{0}Slot {1}: {2}"
 		SlotLocked: "{0}Slot {1}: {2} (not researched)"
 		ActiveMark: "> "
-		StatsLine: "Charge 1/2/3: {0} / {1} / {2} mana, up to {3} projectiles"
-		CoreLine: "Book core: {0} (quality {1}), body zone {2}"
+		StatsLine: Charge 1/2/3: {0} / {1} / {2} mana, up to {3} projectiles
+		CoreLine: Book core: {0} (quality {1}), body zone {2}
 		NoCore: No book core. Right-click this book with a crystal on the cursor
 		Controls:
 			'''
 			Hold left to charge, release to cast. Right-click to switch slot
 			In the inventory: right-click to change this slot's chain; Shift + right-click takes the core out
 			'''
-		SlotSwitched: "Slot {0}: {1}"
+		SlotSwitched: Slot {0}: {1}
 		PresetChanged: Slot {0} now holds {1}
 		Locked: A glyph of this chain is not researched yet.
 		TooMany: Too many of your spells are in the air.
-		StarterLearned: "You learn the first glyphs: {0}"
-		CoreInserted: "Book core set: {0}"
+		StarterLearned: You learn the first glyphs: {0}
+		CoreInserted: Book core set: {0}
 		CoreRemoved: Book core taken out.
 		CoreNeedsResearch: You have not researched book cores yet.
 		StageUp: Charge {0}
@@ -214,7 +214,7 @@ Ritual: {
 		Drained: " (drained)"
 		Dense: " (dense)"
 		NoNode: no node nearby
-		Node: "node: {0}, {1} tiles"
+		Node: node: {0}, {1} tiles
 	}
 
 	Recipes: {
@@ -227,16 +227,16 @@ Ritual: {
 
 		Rain: {
 			Name: Rain Calling
-			Success: "The rite is done. Clouds gather: rain is coming."
+			Success: The rite is done. Clouds gather: rain is coming.
 		}
 	}
 
 	Rite: {
-		ResidualWarning: "The time or place is wrong (see the preview above): this will only make a residual sigil."
+		ResidualWarning: The time or place is wrong (see the preview above): this will only make a residual sigil.
 		Ok: yes
 		No: NO
 		Preview: "{0}: {1} L{2} R{3} (>= {4} each) | chalk {5}/{6} | candles {7} | instability {8} | time {9} | site {10}"
-		UnstableParts: "Unstable diagram (instability {0}): imbalance events may break the rite."
+		UnstableParts: Unstable diagram (instability {0}): imbalance events may break the rite.
 		NeedPedestalsOf: "{0}: left {1}, right {2}; at least {3} on each side, mirrored around the core."
 		TendNoMana: Not enough mana to steady the pedestal ({0}).
 		ImbalanceLevel: Imbalance! ({0}/{1})
@@ -255,9 +255,9 @@ Ritual: {
 			BossNearby: A boss or an invasion is too close.
 			Running: The rite is already running.
 			NoOfferings: Not enough offerings in your inventory.
-			NoOfferingsList: "Offerings needed in your inventory: {0}."
+			NoOfferingsList: Offerings needed in your inventory: {0}.
 			Invalid: The rite could not start here.
-			NoChalkCount: "Draw the diagram first: {0} of {1} chalk marks (mirrored)."
+			NoChalkCount: Draw the diagram first: {0} of {1} chalk marks (mirrored).
 			NoChalk: Not enough chalk marks.
 			WrongConditions: Wrong time or place for this rite.
 			Cooldown: The sky is still settling. Try again in about {0} min.
@@ -268,7 +268,7 @@ Ritual: {
 
 		Result: {
 			Success: The rite is complete. A Mirror Veil sigil appears.
-			Residual: "The rite is complete, but the conditions were wrong: a residual sigil appears."
+			Residual: The rite is complete, but the conditions were wrong: a residual sigil appears.
 			Failed: The rite collapsed. Half the offerings came back; the core is safe.
 			Cancelled: The rite was cancelled.
 			Imbalance: ""
@@ -383,7 +383,7 @@ Items: {
 	ArcaneCrystal: {
 		DisplayName: Arcane Crystal
 		Tooltip: ""
-		AspectLine: "Aspects: {0}"
+		AspectLine: Aspects: {0}
 		GradeLine: Tier {0}, quality {1}
 	}
 
@@ -415,8 +415,8 @@ Items: {
 			Some great foes may fear it
 			One per boss fight
 			'''
-		CoreLine: "Core: {0}"
-		ResidualLine: "Residual sigil: no counter effect"
+		CoreLine: Core: {0}
+		ResidualLine: Residual sigil: no counter effect
 	}
 
 	RainBasinItem: {
@@ -447,8 +447,8 @@ Items: {
 			Some great foes may fear it
 			One per boss fight
 			'''
-		CoreLine: "Core: {0}"
-		ResidualLine: "Residual sigil: no counter effect"
+		CoreLine: Core: {0}
+		ResidualLine: Residual sigil: no counter effect
 	}
 
 	ArcaneDebugger: {
@@ -459,8 +459,8 @@ Items: {
 			Needs the DebugTools server setting
 			'''
 		Disabled: The debugger needs the DebugTools server setting.
-		Mode: "Mode: {0}"
-		Done: "Done: {0}"
+		Mode: Mode: {0}
+		Done: Done: {0}
 
 		Modes: {
 			AspectPoints: +20 of every aspect point
@@ -496,12 +496,12 @@ NPCs.DiscordWisp.DisplayName: Discord Wisp
 Buffs: {
 	MirrorGlareDebuff: {
 		DisplayName: Mirror Glare
-		Description: "Dazzled by mirror light: charges are slower"
+		Description: Dazzled by mirror light: charges are slower
 	}
 
 	MountainPressDebuff: {
 		DisplayName: Mountain Press
-		Description: "Pinned by the mountain: low jumps, slow teleports"
+		Description: Pinned by the mountain: low jumps, slow teleports
 	}
 
 	GlyphChill: {
@@ -609,7 +609,7 @@ Configs: {
 
 		Dissonance: {
 			Label: Dissonance
-			Tooltip: "Rites and failed rites leave dissonance that slowly fades. Where it is high, discord wisps appear and spells weaken. Off: no dissonance at all."
+			Tooltip: Rites and failed rites leave dissonance that slowly fades. Where it is high, discord wisps appear and spells weaken. Off: no dissonance at all.
 		}
 
 		DiscordLand: {

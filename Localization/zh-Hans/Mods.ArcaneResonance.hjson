@@ -182,23 +182,23 @@ Glyphs: {
 		SlotLine: "{0}槽 {1}：{2}"
 		SlotLocked: "{0}槽 {1}：{2}（未研究）"
 		ActiveMark: "▶ "
-		StatsLine: "蓄力 1/2/3 段：{0} / {1} / {2} 魔力，最多 {3} 个弹幕"
-		CoreLine: "书芯：{0}（品质 {1}），本体区 {2}"
+		StatsLine: 蓄力 1/2/3 段：{0} / {1} / {2} 魔力，最多 {3} 个弹幕
+		CoreLine: 书芯：{0}（品质 {1}），本体区 {2}
 		NoCore: 没有书芯。鼠标拿着晶体，右键这本书放入
 		Controls:
 			'''
 			按住左键蓄力，松开施放。右键换书槽
 			背包里：右键换本槽的字形链；Shift + 右键取出书芯
 			'''
-		SlotSwitched: "槽 {0}：{1}"
-		PresetChanged: "槽 {0} 换成 {1}"
+		SlotSwitched: 槽 {0}：{1}
+		PresetChanged: 槽 {0} 换成 {1}
 		Locked: 这条链里有还没研究的字形。
 		TooMany: 你放出的法术太多了，等一会儿。
-		StarterLearned: "你学会了最初的字形：{0}"
-		CoreInserted: "书芯已放入：{0}"
+		StarterLearned: 你学会了最初的字形：{0}
+		CoreInserted: 书芯已放入：{0}
 		CoreRemoved: 书芯已取出。
 		CoreNeedsResearch: 你还没研究书芯。
-		StageUp: "蓄力 {0} 段"
+		StageUp: 蓄力 {0} 段
 		StageLost: 蓄力被打断！
 	}
 }
@@ -211,10 +211,10 @@ Ritual: {
 
 	Hud: {
 		Line: 灵气 {0}{1}  |  不谐 {2}  |  倾向 {3}  |  {4}
-		Drained: "（灵枯）"
-		Dense: "（浓）"
+		Drained: （灵枯）
+		Dense: （浓）
 		NoNode: 附近没有节点
-		Node: "节点：{0}，{1} 格"
+		Node: 节点：{0}，{1} 格
 	}
 
 	Recipes: {
