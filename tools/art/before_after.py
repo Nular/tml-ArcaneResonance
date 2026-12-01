@@ -32,7 +32,50 @@ def tint(im, c):
     return out
 
 
+def npc_strip(im):
+    """A 25-frame town NPC sheet shown as stand / walk / sit / throw frames side by side."""
+    out = Image.new("RGBA", (40 * 4, 56), (0, 0, 0, 0))
+    for k, f in enumerate((0, 4, 18, 21)):
+        out.alpha_composite(im.crop((0, f * 56, 40, f * 56 + 56)), (k * 40, 0))
+    return out
+
+
+def flow(before_dir, outname, width=2400):
+    """Flow layout for rounds with mixed sizes (big terrain sheets, NPC sheets); before copies keep the Content/ tree."""
+    pairs = []
+    for b in sorted(before_dir.rglob("*.png")):
+        a = ROOT / "Content" / b.relative_to(before_dir)
+        if not a.exists():
+            continue
+        bi, ai = Image.open(b).convert("RGBA"), Image.open(a).convert("RGBA")
+        if ai.size == (40, 1400):
+            bi, ai = npc_strip(bi), npc_strip(ai)
+        if bi.size != ai.size:  # a sheet that changed size: show both at their own size
+            pass
+        m = max(ai.width, ai.height)
+        z = 2 if m >= 200 else max(1, min(4, 120 // m))
+        pairs.append((str(b.relative_to(before_dir)).replace("\\", "/"), bi, ai, z))
+    placed, x, y, rowh = [], 10, 10, 0
+    for name, bi, ai, z in pairs:
+        w = (bi.width + ai.width) * z + 30
+        h = max(bi.height, ai.height) * z + 20
+        if x + w > width:
+            x, y, rowh = 10, y + rowh + 10, 0
+        placed.append((name, bi, ai, z, x, y))
+        x += w + 16; rowh = max(rowh, h)
+    s = Image.new("RGBA", (width, y + rowh + 10), BG); d = ImageDraw.Draw(s)
+    for name, bi, ai, z, x, y in placed:
+        d.text((x, y), name[:-4], fill=(230, 230, 230, 255))
+        s.alpha_composite(bi.resize((bi.width * z, bi.height * z), Image.NEAREST), (x, y + 14))
+        s.alpha_composite(ai.resize((ai.width * z, ai.height * z), Image.NEAREST), (x + bi.width * z + 20, y + 14))
+    out = ROOT / "docs/art/preview" / outname
+    s.save(out)
+    print("wrote", out.relative_to(ROOT), s.size, len(placed), "pairs")
+
+
 def main(rnd):
+    if rnd == "m2-2":
+        return flow(HERE / "before5", "before-after-m2-2.png")
     bdir, outname, tinted, with_icon = ROUNDS[rnd]
     before = HERE / bdir
     after = sorted(p for p in ROOT.glob("Content/**/*.png") if (before / p.name).exists())
