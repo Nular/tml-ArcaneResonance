@@ -26,9 +26,9 @@ namespace ArcaneResonance.Content.Ritual
 		private const float Radius = 64f;
 		private const float HalfArc = 1.05f; // radians, about 120 degrees of arc
 		private const int ArcPoints = 13;
-		private const float BossDamageCap = 0.06f;
 
-		private readonly Dictionary<int, int> bossDamage = new();
+		// 6% of a boss group's life for this base effect; the Eater of Worlds shares one budget (review 3.2).
+		private readonly global::ArcaneResonance.Content.Ritual.Arcana.VeinChain.ArcanaBossCap bossCap = new();
 		private readonly Vector2[] arc = new Vector2[ArcPoints];
 		private readonly Vector2[] arcInner = new Vector2[ArcPoints];
 
@@ -145,26 +145,22 @@ namespace ArcaneResonance.Content.Ritual
 
 		public override bool? CanHitNPC(NPC target)
 		{
-			if (target.boss && bossDamage.TryGetValue(target.whoAmI, out int dealt) && dealt >= (int)(target.lifeMax * BossDamageCap))
+			if (bossCap.Spent(target))
 				return false;
 			return null;
 		}
 
 		public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
 		{
-			if (target.boss) {
-				bossDamage.TryGetValue(target.whoAmI, out int dealt);
-				modifiers.SetMaxDamage(Math.Max(1, (int)(target.lifeMax * BossDamageCap) - dealt));
-			}
+			int allow = bossCap.Allow(target, int.MaxValue);
+			if (allow < int.MaxValue)
+				modifiers.SetMaxDamage(Math.Max(1, allow));
 		}
 
 		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
 		{
 			target.AddBuff(BuffID.OnFire, 180);
-			if (target.boss) {
-				bossDamage.TryGetValue(target.whoAmI, out int dealt);
-				bossDamage[target.whoAmI] = dealt + damageDone;
-			}
+			bossCap.Add(target, damageDone);
 		}
 
 		public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)

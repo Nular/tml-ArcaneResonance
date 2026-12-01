@@ -27,9 +27,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TrueSight
 		private const float OuterRadius = 150f;
 		private const float EyeHalfWidth = 96f;
 		private const float EyeLid = 40f;
-		private const float BossDamageCap = 0.06f;
 
-		private readonly Dictionary<int, int> bossDamage = new();
+		// 6% of a boss group's life for this base effect; the Eater of Worlds shares one budget (review 3.2).
+		private readonly global::ArcaneResonance.Content.Ritual.Arcana.VeinChain.ArcanaBossCap bossCap = new();
 
 		// Built at real pixel radii, drawn at scale 1 (MagicCircle note, M1-4).
 		private static readonly MagicCircle Outer = new MagicCircle()
@@ -158,7 +158,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TrueSight
 		{
 			if (Age > WaveTicks)
 				return false;
-			if (target.boss && bossDamage.TryGetValue(target.whoAmI, out int dealt) && dealt >= (int)(target.lifeMax * BossDamageCap))
+			if (bossCap.Spent(target))
 				return false;
 			return null;
 		}
@@ -166,18 +166,14 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TrueSight
 		public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
 		{
 			modifiers.HitDirectionOverride = Math.Sign(target.Center.X - Projectile.Center.X);
-			if (target.boss) {
-				bossDamage.TryGetValue(target.whoAmI, out int dealt);
-				modifiers.SetMaxDamage(Math.Max(1, (int)(target.lifeMax * BossDamageCap) - dealt));
-			}
+			int allow = bossCap.Allow(target, int.MaxValue);
+			if (allow < int.MaxValue)
+				modifiers.SetMaxDamage(Math.Max(1, allow));
 		}
 
 		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
 		{
-			if (target.boss) {
-				bossDamage.TryGetValue(target.whoAmI, out int dealt);
-				bossDamage[target.whoAmI] = dealt + damageDone;
-			}
+			bossCap.Add(target, damageDone);
 			if (!Main.dedServ)
 				FxParticles.Burst(target.Center, 10, 3f, Gold, 0.25f, 16, glow: true, FxLayer.BehindProjectiles, FxSafety.MaxGlowOnEnemy);
 		}

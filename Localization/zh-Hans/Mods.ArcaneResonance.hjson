@@ -1141,3 +1141,5 @@ Buffs.BrokenPathDebuff.Description: "无法瞬移"
 Items.BrokenPathStoneItem.DisplayName: "断途立石"
 Items.BrokenPathStoneItem.Tooltip: "封锁形法阵的基座"
 Tiles.BrokenPathStoneTile.MapEntry: "断途立石"
+
+Ritual.Rite.Block.RecipeChanged: "服务器把这个法阵认成了另一个仪式。祭品已退回，看一下预览再试。"

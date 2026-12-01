@@ -173,7 +173,9 @@ namespace ArcaneResonance.Content.Alchemy
 
 		public override void RandomUpdate(int i, int j, int type)
 		{
-			if (!Main.rand.NextBool(WildChance))
+			// Placing a wild herb changes the world: obey the server setting and the protected areas (review 3.7).
+			if (!Main.rand.NextBool(WildChance) || !Common.Configs.ArcaneServerConfig.Instance.AllowWorldChanges
+				|| Common.Aura.Dissonance.Protected(new Point(i, j - 1)))
 				return;
 			BiomeHerbDef def = null;
 			foreach (BiomeHerbDef d in BiomeHerbs.Table)

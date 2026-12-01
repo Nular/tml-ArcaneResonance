@@ -23,10 +23,10 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Hearth
 		public const int Duration = 20 * 60;
 		public const float Radius = 25 * 16f;
 		private const int FadeTicks = 40;
-		private const float BossDamageCap = 0.06f;
 		private static readonly Vector2 Squash = new(1f, 0.24f);
 
-		private readonly Dictionary<int, int> bossDamage = new();
+		// 6% of a boss group's life for this base effect; the Eater of Worlds shares one budget (review 3.2).
+		private readonly global::ArcaneResonance.Content.Ritual.Arcana.VeinChain.ArcanaBossCap bossCap = new();
 
 		// Built at its real pixel radius and drawn at scale 1 (MagicCircle note, M1-4).
 		private static readonly MagicCircle Circle = new MagicCircle()
@@ -174,7 +174,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Hearth
 
 		public override bool? CanHitNPC(NPC target)
 		{
-			if (target.boss && bossDamage.TryGetValue(target.whoAmI, out int dealt) && dealt >= (int)(target.lifeMax * BossDamageCap))
+			if (bossCap.Spent(target))
 				return false;
 			return null;
 		}
@@ -182,19 +182,15 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Hearth
 		public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
 		{
 			modifiers.HitDirectionOverride = 0;
-			if (target.boss) {
-				bossDamage.TryGetValue(target.whoAmI, out int dealt);
-				modifiers.SetMaxDamage(Math.Max(1, (int)(target.lifeMax * BossDamageCap) - dealt));
-			}
+			int allow = bossCap.Allow(target, int.MaxValue);
+			if (allow < int.MaxValue)
+				modifiers.SetMaxDamage(Math.Max(1, allow));
 		}
 
 		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
 		{
 			target.AddBuff(BuffID.OnFire, 180);
-			if (target.boss) {
-				bossDamage.TryGetValue(target.whoAmI, out int dealt);
-				bossDamage[target.whoAmI] = dealt + damageDone;
-			}
+			bossCap.Add(target, damageDone);
 		}
 
 		public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)

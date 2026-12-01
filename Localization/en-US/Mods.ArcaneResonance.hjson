@@ -1141,3 +1141,5 @@ Buffs.BrokenPathDebuff.Description: "Cannot teleport"
 Items.BrokenPathStoneItem.DisplayName: "Broken Path Stone"
 Items.BrokenPathStoneItem.Tooltip: "Pedestal of the seal-form ring"
 Tiles.BrokenPathStoneTile.MapEntry: "Broken Path Stone"
+
+Ritual.Rite.Block.RecipeChanged: "The server reads this diagram as another rite. Your offerings are returned; check the preview and try again."

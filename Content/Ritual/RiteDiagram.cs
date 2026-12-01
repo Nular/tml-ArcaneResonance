@@ -26,6 +26,8 @@ namespace ArcaneResonance.Content.Ritual
 		Cooldown,
 		Disabled,
 		HostOnly,
+		/// <summary>The server picked another recipe than the client that paid (M2-8, review 3.1): refunded.</summary>
+		RecipeChanged,
 	}
 
 	/// <summary>

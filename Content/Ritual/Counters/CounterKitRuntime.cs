@@ -160,11 +160,33 @@ namespace ArcaneResonance.Content.Ritual.Counters
 
 	/// <summary>
 	/// Projectile block (拦弹幕) and summon block (拦召唤): server / single player only (chosen-design 4.9). A blocked
-	/// projectile or child is deactivated inside OnSpawn, before vanilla ever sends it, so clients never see it.
-	/// A weakened projectile keeps flying with damage x Keep; its damage is synced with it.
+	/// projectile or child is decided in OnSpawn. OnSpawn runs before vanilla sends the spawn but cannot stop the send:
+	/// Projectile.NewProjectile sends message 27 for every projectile the server owns (NPC projectiles too, no active check),
+	/// and a client receiving it sets the projectile up again. So (M2-8, review 2.1):
+	///   blocked projectile   OnSpawn sets damage 0 and a mark; the next PreAI on the server / single player kills it and the
+	///                        server sends KillProjectile, so clients that already got message 27 drop it too;
+	///   weakened projectile  damage x Keep in OnSpawn; message 27 carries the damage;
+	///   blocked summon       deactivated in OnSpawn (NewNPC itself sends nothing), then the server sends SyncNPC for the
+	///                        slot, which goes out inactive and clears it on the clients.
 	/// </summary>
 	public sealed class CounterKitProjectiles : GlobalProjectile
 	{
+		public override bool InstancePerEntity => true;
+
+		private bool blocked;
+
+		public override bool PreAI(Projectile projectile)
+		{
+			if (!blocked || Main.netMode == NetmodeID.MultiplayerClient)
+				return true;
+			blocked = false;
+			int identity = projectile.identity, owner = projectile.owner;
+			projectile.Kill();
+			if (Main.netMode == NetmodeID.Server)
+				NetMessage.SendData(MessageID.KillProjectile, -1, -1, null, identity, owner);
+			return false;
+		}
+
 		public override void OnSpawn(Projectile projectile, IEntitySource source)
 		{
 			if (Main.netMode == NetmodeID.MultiplayerClient || CounterKit.Projectiles.Count == 0
@@ -174,7 +196,8 @@ namespace ArcaneResonance.Content.Ritual.Counters
 				if (projectile.type != r.ProjType || !CounterKitNPC.Active(boss, r.NpcType, r.Buff, r.When))
 					continue;
 				if (r.Keep <= 0f) {
-					projectile.active = false;
+					projectile.damage = 0; // harmless for the tick it may live on a client
+					blocked = true;
 					return;
 				}
 				projectile.damage = Math.Max(1, (int)(projectile.damage * r.Keep));
@@ -194,9 +217,13 @@ namespace ArcaneResonance.Content.Ritual.Counters
 				if (npc.type != r.ChildType || !CounterKitNPC.Active(boss, r.NpcType, r.Buff, null))
 					continue;
 				if (Main.rand.NextFloat() < r.Chance) {
-					// The boss code may still send this slot; an inactive NPC then just clears it on the clients.
 					npc.active = false;
 					npc.life = 0;
+					// Send the slot as inactive, so a client that already set it up clears it (review 2.1).
+					if (Main.netMode == NetmodeID.Server) {
+						npc.netSkip = -1;
+						NetMessage.SendData(MessageID.SyncNPC, number: npc.whoAmI);
+					}
 				}
 				return;
 			}

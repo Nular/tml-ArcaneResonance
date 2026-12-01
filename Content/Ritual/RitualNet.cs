@@ -29,7 +29,8 @@ namespace ArcaneResonance.Content.Ritual
 			ArcaneNet.Register(RitualMsg.TakeCore, NetReceiver.Server, (r, from) => ServerTake(from, r.ReadInt16(), r.ReadInt16()));
 			ArcaneNet.Register(RitualMsg.StartRequest, NetReceiver.Server, (r, from) => {
 				int x = r.ReadInt16(), y = r.ReadInt16();
-				ServerStart(from, x, y, r.ReadByte());
+				byte ticket = r.ReadByte();
+				ServerStart(from, x, y, ticket, (RiteKind)r.ReadByte());
 			});
 			ArcaneNet.Register(RitualMsg.StartRejected, NetReceiver.Client, (r, from) => ShowBlock((RiteBlock)r.ReadByte(), null));
 			ArcaneNet.Register(RitualMsg.RiteResult, NetReceiver.Client, (r, from) => {
@@ -98,7 +99,10 @@ namespace ArcaneResonance.Content.Ritual
 				Main.NewText(Text("Rite.ResidualWarning").Value, Color.Gray);
 			if (check.Instability > 0)
 				Main.NewText(Text("Rite.UnstableParts", "Unstable diagram (instability {0}): imbalance events may break the rite.").Format(check.Instability), Color.Orange);
-			Send(RitualMsg.StartRequest, x, y, w => w.Write(offerTicket), () => ServerStart(player.whoAmI, x, y, offerTicket));
+			// The recipe this client paid for goes with the request; the server starts only that one (review 3.1).
+			RiteKind paidFor = check.Recipe.Kind;
+			Send(RitualMsg.StartRequest, x, y, w => { w.Write(offerTicket); w.Write((byte)paidFor); },
+				() => ServerStart(player.whoAmI, x, y, offerTicket, paidFor));
 		}
 
 		/// <summary>Client: right-click on a flashing pedestal. Pays the mana here (vanilla style), the server checks the rest.</summary>
@@ -180,6 +184,7 @@ namespace ArcaneResonance.Content.Ritual
 				RiteBlock.WrongConditions => Text("Rite.Block.WrongConditions", "Wrong time or place for this rite.").Value,
 				RiteBlock.Disabled => Text("Rite.Block.Disabled", "Weather rites are turned off in the server settings.").Value,
 				RiteBlock.HostOnly => Text("Rite.Block.HostOnly", "Only the host may start this rite.").Value,
+				RiteBlock.RecipeChanged => Text("Rite.Block.RecipeChanged", "The server reads this diagram as another rite. Your offerings are returned; check the preview and try again.").Value,
 				_ => Text("Rite.Block." + block).Value,
 			};
 			Main.NewText(text, Color.IndianRed);
@@ -250,7 +255,7 @@ namespace ArcaneResonance.Content.Ritual
 			te.Sync();
 		}
 
-		private static void ServerStart(int from, int x, int y, byte ticket)
+		private static void ServerStart(int from, int x, int y, byte ticket, RiteKind paidFor)
 		{
 			if (from < 0 || from >= Main.maxPlayers)
 				return;
@@ -259,6 +264,10 @@ namespace ArcaneResonance.Content.Ritual
 			RiteCheck check = RiteDiagram.Evaluate(te, p);
 			if (check.Block == RiteBlock.None && !InReach(p, te))
 				check.Block = RiteBlock.Invalid;
+			// The offerings the client paid were for paidFor; a different pick here (the inventory step of PickRecipe can
+			// differ between the two sides) must not start a rite nobody paid for.
+			if (check.Block == RiteBlock.None && check.Recipe.Kind != paidFor)
+				check.Block = RiteBlock.RecipeChanged;
 			if (check.Block != RiteBlock.None) {
 				ClientRefunds.SendRefund(from, ticket); // the client paid; it refunds itself from its own ledger (M1 review 1.6)
 				if (Main.netMode == NetmodeID.Server) {
