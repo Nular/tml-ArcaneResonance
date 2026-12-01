@@ -1,0 +1,62 @@
+UI: {
+	Title: Arcane Codex
+	Home: Home
+	Back: Back
+	Search: Search...
+	Found: "{0} pages found"
+	Next: "Next ({0}): {1}"
+	NextDone: Every step on the routes is done. Browse other pages and try something new.
+	LockMark: Lock
+	LockedHead: This page is locked.
+	LockedNoHint: Keep researching, scanning and fighting bosses. It opens by itself.
+	What: What it is
+	How: How to use
+	Obtain: How to get it
+	Steps: Route
+	Records: Your records
+	RecordsEmpty: (nothing recorded yet)
+	Items: Related items
+	Related: Related pages
+	NewPages: "Codex: {0} new page(s): {1}"
+	NoPage: "The codex has no page of its own for \"{0}\". Showing the closest category."
+	TooltipHint: "Press {0} to read about this in the codex"
+}
+
+Categories: {
+	guide.Name: Start here
+	aspects.Name: Aspects and aura
+	research.Name: Research
+	glyph.Name: Glyph casting
+	alchemy.Name: Alchemy and crystals
+	herbs.Name: Herb growing
+	rite.Name: Rites and diagrams
+	arcana.Name: Arcana and counters
+	world.Name: World and discord
+	npc.Name: People
+	settings.Name: Settings and debug
+	records.Name: My records
+}
+
+Entries: {
+	guide.home: {
+		Title: Arcane Codex
+		Lore: "Most people open this book to find out why a stone glows underfoot.\nIt holds no spells, only roads others already walked."
+		What: "The manual of the whole mod. Contents on the left, page on the right. Each page has background, what it is, and how to use it. Grey pages marked Lock are not open yet; click one to see how to open it."
+		How: "Press Y (rebind in Settings > Controls) to open or close. Hover an item and press Y to jump to its page. The line on top tells you the next step."
+		Obtain: "Craft: 5 any wood + 1 torch at a work bench."
+	}
+	guide.prism: {
+		Title: Observation Prism
+		Lore: A thin ground glass. Look at a thing long enough and you see what flows inside it.
+		What: The prism scans. Aim at a tile, liquid, creature, dropped item or the sky and hold left click for 1 second to gain aspect points.
+		How: The first scan of a thing gives full points, the second half, the third a quarter, then nothing. Scan many different things.
+		Obtain: "Craft: 5 glass + 2 iron bars (iron or lead) at a work bench."
+	}
+	guide.mirror: {
+		Title: First note: Mirror
+		Hint: Scan 5 different things with the Observation Prism.
+		Lore: An eye opened too wide fears mirrors.
+		What: The first note on the research table.
+		How: Link the aspects on the table, then press Complete.
+	}
+}

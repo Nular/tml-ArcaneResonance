@@ -1,0 +1,62 @@
+UI: {
+	Title: 奥术图录
+	Home: 首页
+	Back: 返回
+	Search: 搜索...
+	Found: 找到 {0} 页
+	Next: "下一步（{0}）：{1}"
+	NextDone: 路线上的步骤都完成了。去翻翻别的页，试试没做过的事。
+	LockMark: 锁
+	LockedHead: 这一页还没解锁。
+	LockedNoHint: 继续研究、扫描和击败 Boss，这一页会自己打开。
+	What: 是什么
+	How: 怎么用
+	Obtain: 怎么得到
+	Steps: 路线
+	Records: 你的记录
+	RecordsEmpty: （还没有记录）
+	Items: 相关物品
+	Related: 相关页面
+	NewPages: "图录新增 {0} 页：{1}"
+	NoPage: "图录里没有「{0}」的单独页面，已翻到最接近的分类。"
+	TooltipHint: "按 {0} 在图录中查看"
+}
+
+Categories: {
+	guide.Name: 入门
+	aspects.Name: 魔素与灵气
+	research.Name: 研究
+	glyph.Name: 字形施法
+	alchemy.Name: 炼金与晶体
+	herbs.Name: 草药培育
+	rite.Name: 仪式与法阵
+	arcana.Name: 秘仪与克制
+	world.Name: 改世界与不谐
+	npc.Name: 人物
+	settings.Name: 设置与调试
+	records.Name: 我的记录
+}
+
+Entries: {
+	guide.home: {
+		Title: 奥术图录
+		Lore: "翻开这本书的人，大多只是想弄明白脚下的石头为什么会发光。\n书里没有咒语，只有别人已经走过的路。"
+		What: "这是整个 mod 的手册。左边是目录，右边是页面。每页分三块：背景、是什么、怎么用。灰色带“锁”字的页还没解锁，点开能看到解锁方法。"
+		How: "按 Y 键（可在“设置 > 控制”里改）打开或关闭。把鼠标放在物品上再按 Y，会直接翻到那件东西的页面。顶部一行会告诉你下一步该做什么。"
+		Obtain: "合成：5 个任意木材 + 1 个火把，在工作台旁。"
+	}
+	guide.prism: {
+		Title: 观测棱镜
+		Lore: 一块磨得很薄的玻璃，对着东西看久了，会看见它里面流动的东西。
+		What: 观测棱镜用来扫描。对准方块、液体、怪物、掉落物或天空，按住左键 1 秒，得到魔素点。
+		How: 同一种东西第 1 次扫描给全额点数，第 2 次给一半，第 3 次给四分之一，之后不再给。所以要多扫不同的东西。
+		Obtain: "合成：5 个玻璃 + 2 个铁条（任意铁或铅），在工作台旁。"
+	}
+	guide.mirror: {
+		Title: 第一条笔记：镜
+		Hint: 用观测棱镜扫描 5 种不同的东西。
+		Lore: 睁得太大的眼睛怕镜子。
+		What: 研究桌上的第一张笔记。完成后解锁夜绽花、晶体种子、陶锅、镜形图和秘印“镜幕”。
+		How: 在研究桌上把笔记里的魔素连起来，再点完成。
+	}
+}
