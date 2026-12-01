@@ -99,7 +99,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BrokenPath
 			RiteRecipes.Register(new RiteRecipe {
 				Kind = RiteKind.BrokenPath,
 				Key = "BrokenPath",
-				Research = new[] { ArcanumId },
+				Research = new[] { VeinChain.R4aResearchIds.DiagramSeal, ArcanumId }, // seal diagram shared with R4a (M2-6)
 				Form = RiteForm.Seal,
 				PedestalTile = ModContent.TileType<BrokenPathStoneTile>,
 				Part = RitePartKind.ChainStake,

@@ -78,13 +78,15 @@ namespace ArcaneResonance.Content.Research
 			ResearchPlayer rp = me.Research();
 			var now = new HashSet<(int, int)>();
 			foreach (NPC npc in Main.ActiveNPCs) {
-				if (!Common.BossFight.Counts(npc) || npc.Distance(me.Center) > SeeRange)
+				// Every NPC with a signature (M2-6): bosses, and event monsters countered by wards (blood moon, goblins).
+				if (npc.Distance(me.Center) > SeeRange)
 					continue;
 				Signature sig = Signatures.Get(npc.type);
 				if (sig == null || !npc.HasBuff(sig.CounterBuff))
 					continue;
-				now.Add((npc.whoAmI, sig.CounterBuff));
-				if (seenActive.Contains((npc.whoAmI, sig.CounterBuff)))
+				// A boss counts per NPC; event monsters count once per type while any of them has the counter (not once per zombie).
+				int who = Common.BossFight.Counts(npc) ? npc.whoAmI : -1 - npc.type;
+				if (!now.Add((who, sig.CounterBuff)) || seenActive.Contains((who, sig.CounterBuff)))
 					continue;
 				var key = (ScanTargets.NpcKey(npc.type), BuffLoader.GetBuff(sig.CounterBuff)?.FullName ?? sig.CounterBuff.ToString());
 				rp.Counters[key] = rp.Counters.TryGetValue(key, out int n) ? n + 1 : 1;

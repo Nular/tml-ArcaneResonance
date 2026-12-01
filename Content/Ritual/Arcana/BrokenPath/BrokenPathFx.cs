@@ -59,7 +59,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BrokenPath
 
 		private static readonly List<Flash> flashes = new();
 		private static readonly Dictionary<Point, bool> wasActive = new();
-		private static readonly HashSet<Point> counterRecorded = new();
 
 		public override void Load()
 		{
@@ -80,7 +79,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BrokenPath
 		{
 			flashes.Clear();
 			wasActive.Clear();
-			counterRecorded.Clear();
 		}
 
 		private static Rectangle ScreenWorld => new((int)Main.screenPosition.X - 200, (int)Main.screenPosition.Y - 200, Main.screenWidth + 400, Main.screenHeight + 400);
@@ -125,7 +123,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BrokenPath
 					OnWake(w, floor);
 				if (!active)
 					continue;
-				RecordCounter(w, floor);
 				if (!CircleOnScreen(floor, RingRadius + 40f))
 					continue;
 				float budget = FxQuality.Particles(10) / 10f;
@@ -168,30 +165,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BrokenPath
 				FxParticles.Burst(p, 16, 4f, BrokenPathRite.Stone, 0.4f, 34, layer: FxLayer.BehindNPCs);
 			}
 			SoundEngine.PlaySound(SoundID.Item69 with { Pitch = -0.4f, Volume = 0.8f }, floor);
-		}
-
-		/// <summary>
-		/// Codex "counters seen": CodexSystem only watches boss-fight NPCs, so the event's sorcerer is recorded here, once per
-		/// ward, with the same key CodexSystem uses (shortcut: drop this when the codex watches every signature NPC).
-		/// </summary>
-		private static void RecordCounter(WardData w, Vector2 floor)
-		{
-			if (counterRecorded.Contains(w.Core) || Main.GameUpdateCount % 15 != 0)
-				return;
-			Player me = Main.LocalPlayer;
-			if (Vector2.Distance(me.Center, floor) > RangeRadius || Signatures.Get(BrokenPathRite.SignatureNpc) is not Signature sig)
-				return;
-			foreach (NPC npc in Main.ActiveNPCs) {
-				if (npc.type != BrokenPathRite.SignatureNpc || !npc.HasBuff(sig.CounterBuff))
-					continue;
-				counterRecorded.Add(w.Core);
-				ResearchPlayer rp = me.Research();
-				var key = (ScanTargets.NpcKey(npc.type), BuffLoader.GetBuff(sig.CounterBuff)?.FullName ?? sig.CounterBuff.ToString());
-				rp.Counters[key] = rp.Counters.TryGetValue(key, out int n) ? n + 1 : 1;
-				foreach (int a in sig.Aspects)
-					Common.Research.SignatureClues.Reveal(me, npc.type, a, Common.Research.ClueSource.Attempt);
-				return;
-			}
 		}
 
 		private static void Draw()

@@ -59,7 +59,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.CrimsonTide
 
 		private static readonly List<Flash> flashes = new();
 		private static readonly Dictionary<Point, bool> wasActive = new();
-		private static readonly HashSet<Point> counterRecorded = new();
 
 		public override void Load()
 		{
@@ -77,7 +76,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.CrimsonTide
 		{
 			flashes.Clear();
 			wasActive.Clear();
-			counterRecorded.Clear();
 		}
 
 		private static Rectangle ScreenWorld => new((int)Main.screenPosition.X - 200, (int)Main.screenPosition.Y - 200, Main.screenWidth + 400, Main.screenHeight + 400);
@@ -109,8 +107,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.CrimsonTide
 				if (active && !before)
 					OnWake(w, floor);
 				if (active)
-					RecordCounter(w, floor);
-				if (!active || !CircleOnScreen(floor, RingRadius + 60f))
+					if (!active || !CircleOnScreen(floor, RingRadius + 60f))
 					continue;
 				Lighting.AddLight(floor, CrimsonTideRite.Blood.ToVector3() * 0.7f);
 				for (int s = 0; s < 4; s++)
@@ -139,30 +136,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.CrimsonTide
 			}
 			if (wasActive.Count > WardSystem.All.Count + 8)
 				wasActive.Clear();
-		}
-
-		/// <summary>
-		/// Codex "counters seen": CodexSystem only watches boss-fight NPCs, so the event's Blood Zombie is recorded here, once
-		/// per ward, with the same key CodexSystem uses (shortcut: drop this when the codex watches every signature NPC).
-		/// </summary>
-		private static void RecordCounter(WardData w, Vector2 floor)
-		{
-			if (counterRecorded.Contains(w.Core) || Main.GameUpdateCount % 15 != 0)
-				return;
-			Player me = Main.LocalPlayer;
-			if (Vector2.Distance(me.Center, floor) > RangeRadius || Signatures.Get(CrimsonTideRite.SignatureNpc) is not Signature sig)
-				return;
-			foreach (NPC npc in Main.ActiveNPCs) {
-				if (npc.type != CrimsonTideRite.SignatureNpc || !npc.HasBuff(sig.CounterBuff))
-					continue;
-				counterRecorded.Add(w.Core);
-				ResearchPlayer rp = me.Research();
-				var key = (ScanTargets.NpcKey(npc.type), BuffLoader.GetBuff(sig.CounterBuff)?.FullName ?? sig.CounterBuff.ToString());
-				rp.Counters[key] = rp.Counters.TryGetValue(key, out int n) ? n + 1 : 1;
-				foreach (int a in sig.Aspects)
-					Common.Research.SignatureClues.Reveal(me, npc.type, a, Common.Research.ClueSource.Attempt);
-				return;
-			}
 		}
 
 		private static void OnWake(WardData w, Vector2 floor)

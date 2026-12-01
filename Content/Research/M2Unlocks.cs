@@ -24,6 +24,15 @@ namespace ArcaneResonance.Content.Research
 			ResearchData.AddUnlocks(A1ResearchIds.NotePurity, PurifyResearchIds.RitePurify);
 			ResearchData.AddUnlocks(A1ResearchIds.NoteLey, LeyResearchIds.Divining, LeyResearchIds.LeyStake, LeyResearchIds.Wind,
 				LeyResearchIds.Twilight, LeyResearchIds.MoonLock);
+			// M2-6: the eight arcana of R4 / R5 (diagrams and arcana), by theme.
+			ResearchData.AddUnlocks(A1ResearchIds.NoteCircles, Ritual.Arcana.VeinChain.R4aResearchIds.DiagramSeal,
+				Ritual.Arcana.Burst.BurstResearchIds.DiagramBurst, Ritual.Arcana.Burst.BurstResearchIds.ArcanumBurst,
+				Ritual.Arcana.BrokenPath.BrokenPathRite.ArcanumId);
+			ResearchData.AddUnlocks(A1ResearchIds.NoteLey, Ritual.Arcana.VeinChain.R4aResearchIds.ArcanumVeinChain);
+			ResearchData.AddUnlocks(A1ResearchIds.NotePurity, Ritual.Arcana.VeinChain.R4aResearchIds.ArcanumRequiem,
+				Ritual.Arcana.SleepCloud.SleepCloudRite.ArcanumId, Ritual.Arcana.CrimsonTide.CrimsonTideRite.ArcanumId);
+			ResearchData.AddUnlocks(A1ResearchIds.NoteTrueName, Ritual.Arcana.TrueSight.TrueSightRite.ArcanumId);
+			ResearchData.AddUnlocks(A1ResearchIds.NoteBrewing, Ritual.Arcana.Hearth.HearthResearchIds.ArcanumHearth);
 		}
 	}
 }

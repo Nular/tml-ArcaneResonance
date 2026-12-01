@@ -47,9 +47,11 @@ namespace ArcaneResonance.Content.Debug
 			AbyssKit,
 			// M2-5
 			SoulJarFill,
+			// M2-6
+			ArcanaKit,
 		}
 
-		private const int ModeCount = 17;
+		private const int ModeCount = 18;
 
 		/// <summary>Bosses "summon test boss" cycles through, one per use (M1 and M2 bosses).</summary>
 		internal static readonly int[] TestBosses = {
@@ -79,6 +81,8 @@ namespace ArcaneResonance.Content.Debug
 		{
 			Mod.GetLocalization("Items.ArcaneDebugger.Modes.AbyssKit", () => "Give the Abyss Nail rite kit");
 			Mod.GetLocalization("Items.ArcaneDebugger.Modes.SoulJarFill", () => "Empty soul jars +5 souls (kind by your biome)");
+			Mod.GetLocalization("Items.ArcaneDebugger.Modes.ArcanaKit", () => "Give the next M2 arcanum's kit (sigil, pedestals, chalk, core, offerings)");
+			Mod.GetLocalization("Items.ArcaneDebugger.ArcanaKitGiven", () => "Kit: {0}");
 		}
 
 		public override bool AltFunctionUse(Player player) => true;
@@ -149,6 +153,9 @@ namespace ArcaneResonance.Content.Debug
 				}
 				case Mode.KitM2:
 					GiveKitM2(player, src);
+					break;
+				case Mode.ArcanaKit:
+					GiveArcanaKit(player, src);
 					break;
 				case Mode.SoulJarFill:
 					// Five ordinary kills next to the player: corrupt / crimson / common souls by the biome (undead need real undead).
@@ -230,6 +237,54 @@ namespace ArcaneResonance.Content.Debug
 				}
 			}
 			Main.NewText(Text("Done").Format(Text("Modes." + mode).Value), Color.LightSkyBlue);
+		}
+
+		private static int nextArcanum;
+
+		/// <summary>The M2 arcana the "arcanum kit" mode cycles through: rite, the NPC whose signature the core must match, sigil.</summary>
+		private static readonly (RiteKind kind, int npc, System.Func<Item> sigil)[] ArcanaKits = {
+			(RiteKind.VeinChain, NPCID.EaterofWorldsHead, () => Sigil<Ritual.Arcana.VeinChain.VeinChainSigil>(Ritual.Arcana.VeinChain.VeinChainSigil.Perfect)),
+			(RiteKind.Requiem, NPCID.SkeletronHead, () => Sigil<Ritual.Arcana.Requiem.RequiemSigil>(Ritual.Arcana.Requiem.RequiemSigil.Perfect)),
+			(RiteKind.Hearth, NPCID.Deerclops, () => Sigil<Ritual.Arcana.Hearth.HearthSigil>(Ritual.Arcana.Hearth.HearthSigil.Perfect)),
+			(RiteKind.BurstBasic, -1, () => Sigil<Ritual.Arcana.Burst.BurstSigil>(Ritual.Arcana.Burst.BurstSigil.Perfect)),
+			(RiteKind.TrueSight, NPCID.BrainofCthulhu, () => Sigil<Ritual.Arcana.TrueSight.TrueSightSigil>(Ritual.Arcana.TrueSight.TrueSightSigil.Perfect)),
+			(RiteKind.SleepCloud, NPCID.QueenBee, () => Sigil<Ritual.Arcana.SleepCloud.SleepCloudSigil>(Ritual.Arcana.SleepCloud.SleepCloudSigil.Perfect)),
+			(RiteKind.CrimsonTide, Ritual.Arcana.CrimsonTide.CrimsonTideRite.SignatureNpc, null), // wards: no sigil item
+			(RiteKind.BrokenPath, Ritual.Arcana.BrokenPath.BrokenPathRite.SignatureNpc, null),
+		};
+
+		private static Item Sigil<T>(SigilData data) where T : SigilItemBase
+		{
+			var item = new Item(ModContent.ItemType<T>());
+			((T)item.ModItem).SetData(data);
+			return item;
+		}
+
+		/// <summary>
+		/// M2-6: one arcanum per use. A finished sigil (Perfect data for this world's signature), and everything to build the
+		/// rite: pedestals (both sides), chalk, candles, a core matching this world's signature, the offerings. All read from
+		/// the registered recipe, so the kit stays right when a recipe changes.
+		/// </summary>
+		private static void GiveArcanaKit(Player player, Terraria.DataStructures.IEntitySource src)
+		{
+			var (kind, npc, sigil) = ArcanaKits[nextArcanum];
+			nextArcanum = (nextArcanum + 1) % ArcanaKits.Length;
+			RiteRecipe r = RiteRecipes.Get(kind);
+			if (sigil != null)
+				player.QuickSpawnItem(src, sigil());
+			player.QuickSpawnItem(src, r.PedestalItem(), System.Math.Max(2, r.MinPerSide * 2));
+			player.QuickSpawnItem(src, ModContent.ItemType<RiteCoreItem>());
+			player.QuickSpawnItem(src, ModContent.ItemType<ChalkItem>(), System.Math.Max(10, r.MinChalk + 4));
+			player.QuickSpawnItem(src, ModContent.ItemType<RiteCandleItem>(), 6);
+			if (r.NeedsCore && Signatures.Get(npc) is Signature sig) {
+				var item = new Item(ModContent.ItemType<ArcaneCrystal>());
+				int b = sig.Aspects.Length > 1 ? sig.Aspects[1] : AspectRegistry.None;
+				((ArcaneCrystal)item.ModItem).SetData(new CrystalData(sig.Aspects[0], b, 80, 3));
+				player.QuickSpawnItem(src, item);
+			}
+			foreach ((int type, int stack) in r.Offerings())
+				player.QuickSpawnItem(src, type, stack);
+			Main.NewText(Text("ArcanaKitGiven").Format(RitualNet.RecipeName(r)), Color.LightSkyBlue);
 		}
 
 		/// <summary>M2-5: every M2 group's hand-test kit (docs/dev/m2/m2-5-integrate.md, hand tests).</summary>

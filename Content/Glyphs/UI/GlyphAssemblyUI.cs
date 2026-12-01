@@ -464,7 +464,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			Color c = AspectColor(g);
 			float glow = (lit ? 0.45f + 0.15f * MathF.Sin(time * 4f) : 0.25f) * alpha;
 			sb.Draw(FxTextures.Glow, center, null, FxColor.Glow(c, glow), 0f, FxTextures.Glow.Size() / 2f, 0.55f * scale / 2f, SpriteEffects.None, 0f);
-			sb.Draw(FxTextures.Runes, center, FxTextures.RuneFrame(g.Rune), Color.Lerp(c, Color.White, 0.35f) * alpha, 0f, new Vector2(FxTextures.RuneSize / 2f), scale, SpriteEffects.None, 0f);
+			GlyphRunes.Draw(sb, g.Id, center, Color.Lerp(c, Color.White, 0.35f) * alpha, 0f, scale); // 20-frame sheet for glyphs 8+
 		}
 
 		private static void DrawLink(SpriteBatch sb, Vector2 a, Vector2 b, Color color, float time, bool active)

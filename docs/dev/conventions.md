@@ -179,6 +179,8 @@ M2-5 集成后（R3，7 组合并）：
 | 玩家存档键 | `a.research` **v2**、`a.truename` v1 |
 | 物品存档键 | 字形书 `data` **v2**（4 条整链）；A3 的拼装布局不再单独存档（M2-5 起拼装界面直接读写书的链） |
 | 研究 ID（C2） | `C.M2b.Divining`、`C.M2b.LeyStake`、`C.M2b.Wind`、`C.M2b.Twilight`、`C.M2b.MoonLock` |
+| 研究 ID（秘仪，M2-6） | `C.M2r.DiagramSeal`、`C.M2r.VeinChain`、`C.M2r.Requiem`、`C.M2r.DiagramBurst`、`C.M2r.ArcanumBurst`、`C.M2r.ArcanumHearth`、`C.M2r.TrueSight`、`C.M2r.SleepCloud`、`C.M2r.CrimsonTide`、`C.M2r.BrokenPath`；秘仪组没有新消息号、没有新存档键 |
+| 基座种类（秘仪） | `ChainStake`（锁链桩、断途立石两种方块都登记成它）、`BurstPedestal`（三角基座）；重岩基座、镜面基座沿用 M1 |
 | 字形 ID | 0-24（M1 + A2）、25-27 阵（`CircleTrap`、`CircleAmp`、`CircleZone`）；`None` = 31；5 位打包，最多 30 |
 
 ### 6.6 M2 起的规矩（M2-2 写入，依据 `docs/dev/m2/plan.md` 第 2 节）
