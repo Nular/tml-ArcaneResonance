@@ -83,7 +83,7 @@ namespace ArcaneResonance.Content.Glyphs
 				Main.NewText(chain.Length > SpellBalance.ChainLengthNow() ? GlyphText.TooLong.Value : GlyphText.Locked.Value, Color.Orange);
 				return false;
 			}
-			if (chain.Form == GlyphId.Circle && SpellCasterHooks.CastCircle == null) {
+			if (CircleGlyphs.IsCircle(chain.Form) && SpellCasterHooks.CastCircle == null) {
 				Main.NewText(GlyphText.NoCircle.Value, Color.Orange);
 				return false;
 			}
@@ -123,7 +123,7 @@ namespace ArcaneResonance.Content.Glyphs
 				aim = (foe - player.Center).SafeNormalize(aim);
 			Vector2 hand = player.MountedCenter + aim * 16f;
 
-			if (chain.Form == GlyphId.Circle) {
+			if (CircleGlyphs.IsCircle(chain.Form)) {
 				if (!player.CheckMana(book, mana, pay: false) || !SpellCasterHooks.CastCircle(player, src, code.WithLead(true), Math.Max(1, (int)total), kb, ClampedCursor(player, 32)))
 					return false;
 			}

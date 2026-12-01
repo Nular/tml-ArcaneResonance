@@ -42,8 +42,13 @@ namespace ArcaneResonance.Common.Casting
 		Seek = 22,
 		Delay = 23,
 		Chain = 24,
-		/// <summary>Form "阵" (plan.md 4.2 A3). Data lives here; casting goes through <see cref="SpellCasterHooks.CastCircle"/>, set by A3.</summary>
-		Circle = 25,
+		// Forms "阵" (plan.md 4.2 A3). Data lives here; casting goes through <see cref="SpellCasterHooks.CastCircle"/>, set by A3.
+		/// <summary>陷阱阵: ground circle, bursts once when an enemy steps in.</summary>
+		CircleTrap = 25,
+		/// <summary>增幅环: upright ring, buffs magic projectiles flying through.</summary>
+		CircleAmp = 26,
+		/// <summary>增益区: ground zone, buffs allies and pulses the chain's effects on enemies.</summary>
+		CircleZone = 27,
 		None = 31,
 	}
 
@@ -115,14 +120,16 @@ namespace ArcaneResonance.Common.Casting
 			new(GlyphId.Seek, GlyphKind.Enhance, GlyphResearchIds.Seek, AspectRegistry.Air, 3, "Seek"),
 			new(GlyphId.Delay, GlyphKind.Enhance, GlyphResearchIds.Delay, AspectRegistry.Void, 2, "Delay"),
 			new(GlyphId.Chain, GlyphKind.Enhance, GlyphResearchIds.Chain, AspectRegistry.Air, 5, "Chain"),
-			// ---- reserved for A3 (behaviour in Content/Glyphs/Circle*) ----
-			new(GlyphId.Circle, GlyphKind.Form, GlyphResearchIds.CircleA3, AspectRegistry.Order, 9, "Circle"),
+			// ---- M2-A3 circles (behaviour in Content/Glyphs/Circle*) ----
+			new(GlyphId.CircleTrap, GlyphKind.Form, GlyphResearchIds.CircleTrap, AspectRegistry.Chaos, 8, "Trap Circle"),
+			new(GlyphId.CircleAmp, GlyphKind.Form, GlyphResearchIds.CircleAmp, AspectRegistry.Order, 10, "Amplifying Ring"),
+			new(GlyphId.CircleZone, GlyphKind.Form, GlyphResearchIds.CircleZone, AspectRegistry.Life, 10, "Blessing Zone"),
 		};
 
-		/// <summary>Glyphs implemented by A1/A2: ids 0..24 (25 glyphs). <see cref="GlyphId.Circle"/> is defined but owned by A3.</summary>
+		/// <summary>Glyphs implemented by A1/A2: ids 0..24 (25 glyphs, counted by the body zone). The circles 25-27 come after.</summary>
 		public const int Count = 25;
 
-		/// <summary>Every defined glyph, Circle included, in id order.</summary>
+		/// <summary>Every defined glyph, circles included, in id order.</summary>
 		public static IReadOnlyList<GlyphDef> All => defs;
 
 		/// <summary>Null for <see cref="GlyphId.None"/> or an unknown value.</summary>

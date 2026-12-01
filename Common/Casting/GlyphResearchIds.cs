@@ -27,8 +27,10 @@ namespace ArcaneResonance.Common.Casting
 		public const string Delay = "A.M2g.Delay";
 		public const string Chain = "A.M2g.Chain";
 
-		/// <summary>A3's circle form. Not registered here: A3 registers its own "A.M2u." ids (same string expected).</summary>
-		public const string CircleA3 = "A.M2u.Circle";
+		/// <summary>A3's three circle forms. Not registered here: CircleGlyphs registers them.</summary>
+		public const string CircleTrap = "A.M2u.CircleTrap";
+		public const string CircleAmp = "A.M2u.CircleAmp";
+		public const string CircleZone = "A.M2u.CircleZone";
 
 		public static readonly string[] All = {
 			Foot, Heal, Disrupt, Soak, Drain, Pull, Light, Corrode, Root, Gust, Shatter, Purify,

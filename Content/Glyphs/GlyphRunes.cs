@@ -1,3 +1,4 @@
+using System;
 using ArcaneResonance.Common.Casting;
 using ArcaneResonance.Common.Fx;
 using Microsoft.Xna.Framework;
@@ -30,7 +31,10 @@ namespace ArcaneResonance.Content.Glyphs
 			sheet ??= ModContent.Request<Texture2D>("ArcaneResonance/Content/Glyphs/GlyphRunes");
 			if (!sheet.IsLoaded)
 				return;
-			var frame = new Rectangle((r - FxTextures.RuneCount) % SheetFrames * FxTextures.RuneSize, 0, FxTextures.RuneSize, FxTextures.RuneSize);
+			// shortcut: the sheet has 18 frames, so the three circles (25-27) all use the last one (A2's reserved circle rune);
+			// widen it to 20 frames (320x16) when the art comes and raise SheetFrames.
+			int at = Math.Min(r - FxTextures.RuneCount, SheetFrames - 1);
+			var frame = new Rectangle(at * FxTextures.RuneSize, 0, FxTextures.RuneSize, FxTextures.RuneSize);
 			sb.Draw(sheet.Value, screenPos, frame, color, rotation, origin, scale, SpriteEffects.None, 0f);
 		}
 	}

@@ -151,16 +151,15 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			if (layout == null)
 				return;
 			ReadOnlySpan<GlyphId> span = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(drafts[s]);
-			if (problems[s] != ChainProblem.None && problems[s] != ChainProblem.Empty) {
-				SetStatus(ProblemText(s), Color.IndianRed);
+			// The book always holds a castable chain in every slot, so an empty row is not saved either (it keeps the last one).
+			if (problems[s] != ChainProblem.None) {
+				SetStatus(problems[s] == ChainProblem.Empty ? GlyphUIText.Format("Cleared", s + 1) : ProblemText(s), problems[s] == ChainProblem.Empty ? Color.LightGray : Color.IndianRed);
 				return;
 			}
-			layout.SetSlot(s, span);
+			if (!layout.SetSlot(s, span))
+				return;
 			GlyphAssemblySystem.SyncBook();
-			if (problems[s] == ChainProblem.Empty)
-				SetStatus(GlyphUIText.Format("Cleared", s + 1), Color.LightGray);
-			else
-				SetStatus(GlyphUIText.Format("Saved", s + 1, ChainRules.Text(span)), new Color(255, 214, 120));
+			SetStatus(GlyphUIText.Format("Saved", s + 1, ChainRules.Text(span)), new Color(255, 214, 120));
 		}
 
 		private void SetStatus(string text, Color color)

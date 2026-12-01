@@ -18,21 +18,18 @@ namespace ArcaneResonance.Content.Glyphs
 
 	/// <summary>
 	/// The three "阵" form glyphs of A3 and every number they use (one table, like SpellBalance).
-	/// A3 may not edit Common/Casting, so the three <see cref="GlyphDef"/>s live here and integration appends them to
-	/// GlyphTable (docs/dev/m2/m2-a3.md "需集成" #1).
-	/// shortcut: the GlyphId values 25-27 are placeholders right after A2's 25 glyphs; integration sets the final values
-	/// when it merges A2's GlyphId enum. Until then GlyphTable.Get returns null for them and the book cannot cast them.
+	/// The ids (25-27) and the three <see cref="GlyphDef"/>s live in Common/Casting/Glyph.cs since the M2-5 integration.
 	/// </summary>
 	public sealed class CircleGlyphs : ModSystem
 	{
-		public const GlyphId Trap = (GlyphId)25;
-		public const GlyphId Amp = (GlyphId)26;
-		public const GlyphId Zone = (GlyphId)27;
+		public const GlyphId Trap = GlyphId.CircleTrap;
+		public const GlyphId Amp = GlyphId.CircleAmp;
+		public const GlyphId Zone = GlyphId.CircleZone;
 
 		// Research ids (A3 prefix A.M2u., plan.md 2.3).
-		public const string ResearchTrap = "A.M2u.CircleTrap";
-		public const string ResearchAmp = "A.M2u.CircleAmp";
-		public const string ResearchZone = "A.M2u.CircleZone";
+		public const string ResearchTrap = GlyphResearchIds.CircleTrap;
+		public const string ResearchAmp = GlyphResearchIds.CircleAmp;
+		public const string ResearchZone = GlyphResearchIds.CircleZone;
 
 		/// <summary>Live circles per player, any kind (chosen-design 9: "最多 3 个"). The 4th replaces the oldest.</summary>
 		public const int MaxPerPlayer = 3;
@@ -40,12 +37,8 @@ namespace ArcaneResonance.Content.Glyphs
 		/// <summary>Farthest a circle can be placed from the caster, in pixels (20 tiles).</summary>
 		public const float PlaceRange = 16f * 20f;
 
-		/// <summary>Defs to append to GlyphTable. Forms: the first glyph of a chain.</summary>
-		public static readonly GlyphDef[] Defs = {
-			new(Trap, GlyphKind.Form, ResearchTrap, AspectRegistry.Chaos, 8),
-			new(Amp, GlyphKind.Form, ResearchAmp, AspectRegistry.Order, 10),
-			new(Zone, GlyphKind.Form, ResearchZone, AspectRegistry.Life, 10),
-		};
+		/// <summary>The three circle defs (they live in GlyphTable since M2-5).</summary>
+		public static readonly GlyphDef[] Defs = { GlyphTable.Get(Trap), GlyphTable.Get(Amp), GlyphTable.Get(Zone) };
 
 		public static bool IsCircle(GlyphId g) => g == Trap || g == Amp || g == Zone;
 
@@ -105,6 +98,7 @@ namespace ArcaneResonance.Content.Glyphs
 		public override void OnModLoad()
 		{
 			ResearchIds.RegisterM2(ResearchTrap, ResearchAmp, ResearchZone);
+			SpellCasterHooks.CastCircle = CircleCaster.Cast;
 		}
 
 		public override void SetStaticDefaults()

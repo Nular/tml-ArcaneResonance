@@ -5,7 +5,7 @@ using Terraria.DataStructures;
 namespace ArcaneResonance.Common.Casting
 {
 	/// <summary>
-	/// Casts the form <see cref="GlyphId.Circle"/> (阵, plan.md 4.2 A3). A3 sets <see cref="SpellCasterHooks.CastCircle"/>
+	/// Casts the circle forms <see cref="GlyphId.CircleTrap"/> etc. (阵, plan.md 4.2 A3). A3 sets <see cref="SpellCasterHooks.CastCircle"/>
 	/// from its own ModSystem.Load; the A2 caster has already checked research, mana room and the projectile caps.
 	/// Return false when nothing was placed (no mana is paid then).
 	/// </summary>

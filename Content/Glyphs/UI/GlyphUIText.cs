@@ -19,7 +19,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			["Stats"] = "Mana {0} / {1} / {2}, up to {3} projectiles",
 			["Help"] = "Drag a glyph from the top into a slot. The first glyph is the form, the rest change it. Drag a glyph out of a slot or right-click it to take it out. Red rows are not saved: the book keeps its last working chain.",
 			["Saved"] = "Slot {0}: {1}",
-			["Cleared"] = "Slot {0} emptied",
+			["Cleared"] = "Slot {0} is empty: the book keeps its last chain",
 			["KindForm"] = "Form",
 			["KindEffect"] = "Effect",
 			["KindOther"] = "Modifier",
@@ -37,6 +37,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			["Problem.Unknown"] = "Unknown glyph",
 			["Problem.NotResearched"] = "Not researched: {0}",
 			["Problem.TooManyProjectiles"] = "Too many projectiles: {0} (at most 12)",
+			["Problem.Rule"] = "Not allowed: Split and Chain together; Seek only with Bolt / Touch / Strike; Delay only with Bolt / Strike / Foot",
 		};
 
 		private static readonly Dictionary<string, LocalizedText> cache = new();

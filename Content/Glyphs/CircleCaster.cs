@@ -14,13 +14,21 @@ namespace ArcaneResonance.Content.Glyphs
 	/// </summary>
 	public static class CircleCaster
 	{
+		/// <summary>SpellCasterHooks.CastCircle (set in CircleGlyphs.OnModLoad): target is the cursor clamped by SpellCaster.</summary>
+		public static bool Cast(Player player, IEntitySource src, SpellCode code, int damage, float knockback, Vector2 target)
+		{
+			if (player.whoAmI != Main.myPlayer)
+				return false;
+			Place(player, src, code, damage, knockback, target);
+			return true;
+		}
+
 		/// <param name="totalDamage">SpellCaster.CastDamage of the cast (whole cast, before any split).</param>
-		public static void Place(Player player, IEntitySource src, SpellCode code, float totalDamage, float knockback)
+		public static void Place(Player player, IEntitySource src, SpellCode code, float totalDamage, float knockback, Vector2 at)
 		{
 			if (player.whoAmI != Main.myPlayer)
 				return;
 			CircleKind kind = CircleGlyphs.KindOf(code.Chain.Form);
-			Vector2 at = Main.MouseWorld;
 			Vector2 off = at - player.Center;
 			if (off.Length() > CircleGlyphs.PlaceRange)
 				at = player.Center + off.SafeNormalize(Vector2.UnitX) * CircleGlyphs.PlaceRange;
@@ -38,7 +46,7 @@ namespace ArcaneResonance.Content.Glyphs
 			int damage = dmg <= 0f ? 0 : Math.Max(1, (int)dmg);
 			// ai[1] = spawn tick, so the oldest circle can be found on every client. 2^24 ticks = 77 hours.
 			float born = Main.GameUpdateCount % (1 << 24);
-			Projectile.NewProjectile(src, at, Vector2.Zero, ModContent.ProjectileType<CircleProj>(), damage, knockback, player.whoAmI, code.WithLead(true).Pack(), born);
+			Projectile.NewProjectile(src, at, Vector2.Zero, ModContent.ProjectileType<CircleProj>(), damage, knockback, player.whoAmI, code.WithLead(true).PackChain(), born, code.PackMeta());
 		}
 
 		/// <summary>Kills this player's oldest circles until at most keep are left.</summary>

@@ -20,7 +20,7 @@ namespace ArcaneResonance.Content.Glyphs
 	///   Zone: ground circle. Allies inside regenerate and take less damage (<see cref="CirclePlayer"/>); with effects in
 	///         the chain, enemies inside take a small pulse every second.
 	/// Everything is drawn behind NPCs, lines only (no filled areas), brightness through FxSafety.Intensity.
-	/// ai[0] = SpellCode, ai[1] = spawn tick (oldest is replaced first), ai[2] = trap: age when it fired (0 = waiting).
+	/// ai[0] / ai[2] = SpellCode (GlyphSpellProj). ai[1] = spawn tick while waiting (oldest is replaced first); a trap that
 	/// </summary>
 	public sealed class CircleProj : GlyphSpellProj
 	{
@@ -84,7 +84,7 @@ namespace ArcaneResonance.Content.Glyphs
 		/// <summary>localAI[1] = timeLeft at start; set on the first tick on every client (timeLeft is not synced).</summary>
 		private float Age => Projectile.localAI[1] - Projectile.timeLeft;
 
-		private float Fired => Projectile.ai[2];
+		private float Fired => Projectile.ai[1] < 0f ? -Projectile.ai[1] : 0f;
 
 		private float Fade
 		{
@@ -119,11 +119,11 @@ namespace ArcaneResonance.Content.Glyphs
 
 			if (kind == CircleKind.Trap) {
 				if (Fired <= 0f && age >= CircleGlyphs.TrapArmTicks && Projectile.owner == Main.myPlayer && Projectile.damage > 0 && EnemyInside()) {
-					Projectile.ai[2] = age;
+					Projectile.ai[1] = -Math.Max(1f, age);
 					Projectile.netUpdate = true;
 				}
 				if (Fired > 0f && Projectile.localAI[0] == 0f) {
-					Projectile.localAI[0] = 1f; // every client plays the burst once, when it sees ai[2] set
+					Projectile.localAI[0] = 1f; // every client plays the burst once, when it sees ai[1] go negative
 					OnTrapFired(code, look);
 				}
 				if (Fired > 0f && age - Fired >= TrapAfterTicks)
@@ -444,10 +444,9 @@ namespace ArcaneResonance.Content.Glyphs
 			sb.Draw(mark, s, null, look.Core(k * runeK), kind == CircleKind.Amp ? time * 0.5f : 0f, mark.Size() / 2f, new Vector2(1f, squash.Y), SpriteEffects.None, 0f);
 
 			// The chain's runes stand above the centre (ground circles) or circle inside the ring.
-			Span<GlyphId> g = stackalloc GlyphId[3];
-			int n = code.Chain.Glyphs3(g);
+			Span<GlyphId> g = stackalloc GlyphId[SpellChain.MaxLength];
+			int n = code.Chain.Glyphs(g);
 			for (int i = 0; i < n; i++) {
-				int rune = CircleGlyphs.Get(g[i])?.Rune ?? 0;
 				Vector2 p;
 				if (kind == CircleKind.Amp) {
 					float a = time * 1.2f + MathHelper.TwoPi * i / n;
@@ -456,7 +455,7 @@ namespace ArcaneResonance.Content.Glyphs
 				else {
 					p = s + new Vector2((i - (n - 1) / 2f) * 20f, -18f - 4f * MathF.Sin(time * 2f + i));
 				}
-				sb.Draw(FxTextures.Runes, p, FxTextures.RuneFrame(rune), look.Core(k * runeK), 0f, new Vector2(FxTextures.RuneSize / 2f), 0.9f, SpriteEffects.None, 0f);
+				GlyphRunes.Draw(sb, g[i], p, look.Core(k * runeK), 0f, 0.9f);
 			}
 			return false;
 		}
