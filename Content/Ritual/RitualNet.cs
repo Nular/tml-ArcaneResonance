@@ -183,6 +183,8 @@ namespace ArcaneResonance.Content.Ritual
 				RiteResult.Steadied => Text("Rite.Steadied", "The circle steadies.").Value,
 				RiteResult.Success when kind == RiteKind.Rain => Text("Recipes.Rain.Success", "The rite is done. Clouds gather: rain is coming.").Value,
 				RiteResult.Success when kind == RiteKind.MountainSeal => Text("Recipes.MountainSeal.Success", "The rite is complete. A Mountain Seal sigil appears.").Value,
+				// Recipes registered later (M2) bring their own success line: Ritual.Recipes.{Key}.Success.
+				RiteResult.Success when kind != RiteKind.MirrorVeil => Text($"Recipes.{recipe.Key}.Success", "The rite is complete.").Value,
 				_ => Text("Rite.Result." + result).Value,
 			};
 			Color col = result switch {

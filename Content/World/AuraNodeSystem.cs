@@ -21,6 +21,7 @@ namespace ArcaneResonance.Content.World
 	/// 弱节点 (M1: nodes without ley lines, chosen-design 3.3 / 8.1). Server authoritative world data.
 	///   generation: on the first world tick after the aura grid is ready, 30 / 45 / 60 nodes for small / medium / large worlds,
 	///               in open air between the upper surface and the underworld, at least 90 tiles apart (seeded by the world seed);
+	///               plus at least 2 in the underworld layer (M2-4, the 镇渊钉 gate), also added to older worlds once;
 	///               old worlds get them too when BackfillOldWorlds is on;
 	///   boss death: a new node where a boss dies (max 120 per world, none within 60 tiles of another);
 	///   effect:     Base aura +Strength in its cell and +Strength/2 in the 8 cells around (so drains there heal to a higher level),
@@ -38,6 +39,55 @@ namespace ArcaneResonance.Content.World
 		public static List<AuraNode> Nodes => AuraNodes.Nodes;
 
 		private static bool loaded;
+		private static bool underworldChecked;
+
+		/// <summary>Underworld nodes every world keeps (M2-4: the 镇渊钉 gate grows its Magma·Order crystal next to one).</summary>
+		public const int MinUnderworldNodes = 2;
+
+		/// <summary>
+		/// Old worlds (nodes saved before M2-4) and worlds where the normal pass found no room: add the missing underworld
+		/// nodes once per load. M1 generation stops at maxTilesY - 220, above the underworld (maxTilesY - 200).
+		/// </summary>
+		private void EnsureUnderworldOnce()
+		{
+			if (underworldChecked)
+				return;
+			underworldChecked = true;
+			if (!ArcaneServerConfig.Instance.BackfillOldWorlds)
+				return;
+			int before = Nodes.Count;
+			GenerateUnderworld();
+			for (int i = before; i < Nodes.Count; i++)
+				Apply(Nodes[i]);
+			if (Nodes.Count > before) {
+				Mod.Logger.Info($"Underworld aura nodes added: {Nodes.Count - before}.");
+				if (Main.netMode == NetmodeID.Server)
+					NetMessage.SendData(MessageID.WorldData);
+			}
+		}
+
+		private static int UnderworldTop => Main.maxTilesY - 200;
+
+		/// <summary>Adds nodes in open air in the underworld layer until there are <see cref="MinUnderworldNodes"/> (seeded by the world seed).</summary>
+		private static void GenerateUnderworld()
+		{
+			int have = 0;
+			foreach (AuraNode n in Nodes)
+				if (n.Y >= UnderworldTop)
+					have++;
+			var rand = new UnifiedRandom((Main.ActiveWorldFileData?.Seed ?? 0) ^ 0x4E11);
+			int yMin = UnderworldTop + 10, yMax = Main.maxTilesY - 40;
+			// Spread them: the first in the left half, the second in the right half, and so on.
+			for (int tries = 0; tries < 8000 && have < MinUnderworldNodes && Nodes.Count < MaxNodes; tries++) {
+				bool left = have % 2 == 0;
+				int x = left ? rand.Next(120, Main.maxTilesX / 2) : rand.Next(Main.maxTilesX / 2, Main.maxTilesX - 120);
+				int y = rand.Next(yMin, yMax);
+				if (!OpenAir(x, y) || TooClose(x, y, MinSpacing))
+					continue;
+				Nodes.Add(new AuraNode { X = (short)x, Y = (short)y, Aspect = (byte)AspectRegistry.Fire, Strength = (short)rand.Next(200, 301) });
+				have++;
+			}
+		}
 
 		public override void OnModLoad() => AuraSystem.Seeded += ReapplyAll;
 
@@ -51,6 +101,7 @@ namespace ArcaneResonance.Content.World
 		{
 			Nodes.Clear();
 			loaded = false;
+			underworldChecked = false;
 		}
 
 		public override void SaveWorldData(TagCompound tag)
@@ -81,12 +132,18 @@ namespace ArcaneResonance.Content.World
 		public override void PreUpdateWorld()
 		{
 			// Server / single player. Wait for the aura grid (it seeds on the first tick too).
-			if (loaded || !AuraSystem.IsReady)
+			if (!AuraSystem.IsReady)
 				return;
+			if (loaded) {
+				EnsureUnderworldOnce();
+				return;
+			}
 			loaded = true;
 			if (!ArcaneServerConfig.Instance.BackfillOldWorlds)
 				return;
 			Generate();
+			GenerateUnderworld();
+			underworldChecked = true;
 			foreach (AuraNode n in Nodes)
 				Apply(n);
 			Mod.Logger.Info($"Aura nodes generated: {Nodes.Count}.");

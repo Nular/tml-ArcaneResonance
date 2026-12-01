@@ -29,6 +29,7 @@ namespace ArcaneResonance.Content.Alchemy
 	///   Fire·Order  next to lava, aura >= 400              (镜光帷幕 rite core)
 	///   Water·Earth next to water, on stone or dirt, aura < 400 (重山印 rite core)
 	///   Fire·Earth  next to lava, on stone, aura < 400
+	///   Magma·Order underworld, on hellstone or ash, a node within 8 tiles, aura >= 600 (镇渊钉 rite core, M2-4)
 	/// Any other mix also grows; those three are the ones rites and notes ask for.
 	/// </summary>
 	public sealed class CrystalTE : ModTileEntity
@@ -68,8 +69,16 @@ namespace ArcaneResonance.Content.Alchemy
 			Tier++;
 			AuraSum += aura;
 			AuraSamples++;
-			int main = ReadMainAspect(cell);
-			Data = new CrystalData(main, ReadSecondAspect(main, aura), AuraSum / AuraSamples / 10, Tier);
+			int main, second;
+			if (TryMagma(aura, out int magma, out int magmaSecond)) {
+				main = magma;
+				second = magmaSecond;
+			}
+			else {
+				main = ReadMainAspect(cell);
+				second = ReadSecondAspect(main, aura);
+			}
+			Data = new CrystalData(main, second, AuraSum / AuraSamples / 10, Tier);
 
 			Tile t = Main.tile[Position.X, Position.Y];
 			t.TileFrameX = (short)((Tier - 1) * 18);
@@ -101,6 +110,32 @@ namespace ArcaneResonance.Content.Alchemy
 			int soil = SoilAspect(Position.X, Position.Y + 1);
 			return soil != AspectRegistry.None ? soil : AspectRegistry.Earth;
 		}
+
+		/// <summary>
+		/// 熔律晶 (M2-4, plan.md 3 step 2b), checked before the lava rule (lava would make it Fire):
+		/// in the underworld layer on hellstone or ash, the main aspect is 熔 (Magma); the second is Order only with an aura node
+		/// within <see cref="MagmaNodeRange"/> tiles and cell aura of at least <see cref="MagmaOrderAura"/> (600, not the surface 400).
+		/// Otherwise the second aspect stays empty (the soil's Fire is already part of Magma).
+		/// </summary>
+		private bool TryMagma(int aura, out int main, out int second)
+		{
+			main = second = AspectRegistry.None;
+			if (Position.Y < Main.maxTilesY - 200 || !WorldGen.InWorld(Position.X, Position.Y + 1))
+				return false;
+			Tile below = Main.tile[Position.X, Position.Y + 1];
+			if (!below.HasTile || below.TileType != TileID.Hellstone && below.TileType != TileID.Ash)
+				return false;
+			if (!AspectRegistry.TryGet("Magma", out AspectDef magma))
+				return false;
+			main = magma.Id;
+			bool nearNode = AuraNodes.TryNearest(new Vector2(Position.X * 16 + 8, Position.Y * 16 + 8), MagmaNodeRange * 16, out _);
+			if (nearNode && aura >= MagmaOrderAura)
+				second = AspectRegistry.Order;
+			return true;
+		}
+
+		public const int MagmaOrderAura = 600;
+		public const int MagmaNodeRange = 8;
 
 		/// <summary>Order in dense aura; otherwise the block under the seed, when it differs from the main aspect.</summary>
 		private int ReadSecondAspect(int main, int aura)

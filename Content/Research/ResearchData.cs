@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Research;
+using Terraria;
 using Terraria.ID;
 
 namespace ArcaneResonance.Content.Research
@@ -17,8 +18,29 @@ namespace ArcaneResonance.Content.Research
 		string[] Unlocks,
 		string[] Requires,
 		(int cell, int aspect)[] Anchors,
-		int[] Blocked)
+		int[] Blocked,
+		System.Func<bool> WorldGate = null,
+		string WorldGateKey = null)
 	{
+		/// <summary>
+		/// Notes required first (by id) and, when set, a world condition (M2-4: "锚" needs the Eye or an evil boss down).
+		/// Checked by the table UI, the server and the codex.
+		/// </summary>
+		public bool RequirementsMet(Common.Players.ArcanePlayer ap) =>
+			System.Array.TrueForAll(Requires, ap.IsUnlocked) && (WorldGate == null || WorldGate());
+
+		/// <summary>What is still missing, for "needs first: ..." lines.</summary>
+		public string MissingText(Common.Players.ArcanePlayer ap)
+		{
+			var parts = new List<string>();
+			foreach (string r in Requires)
+				if (!ap.IsUnlocked(r))
+					parts.Add(ResearchData.Notes[ResearchData.NoteIndex(r)].Name);
+			if (WorldGate != null && !WorldGate() && WorldGateKey != null)
+				parts.Add(ResearchText.Get(WorldGateKey).Value);
+			return string.Join(", ", parts);
+		}
+
 		public string Name => ResearchText.Get($"Notes.{TextKey}.Name").Value;
 		public string Body => ResearchText.Get($"Notes.{TextKey}.Body").Value;
 	}
@@ -87,6 +109,16 @@ namespace ArcaneResonance.Content.Research
 				new string[0],
 				new[] { (C(-3, 3), Water), (C(3, -3), Air), (C(0, -3), Order) },
 				new[] { C(-1, 1), C(0, 0), C(1, -1) }),
+			// M2 gate (plan.md 3 step 1): 锚 opens the anchor diagram, the abyss piles and 镇渊钉.
+			// Needs the Eye of Cthulhu or the Eater of Worlds / Brain of Cthulhu down (downedBoss1 / downedBoss2).
+			new(ResearchIds.NoteAnchor, "Anchor",
+				new[] { (Fire, 4), (Earth, 4), (Order, 4) },
+				new[] { ResearchIds.DiagramAnchor, ResearchIds.ArcanumAbyssNail },
+				new string[0],
+				new[] { (C(-3, 0), Fire), (C(3, 0), Order), (C(0, 3), Earth) },
+				new[] { C(0, 0), C(1, -1), C(-1, 1) },
+				() => NPC.downedBoss1 || NPC.downedBoss2,
+				"Notes.Anchor.Gate"),
 		};
 
 		/// <summary>Kept for the slice code that referred to the single note.</summary>

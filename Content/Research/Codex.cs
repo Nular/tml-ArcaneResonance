@@ -205,10 +205,10 @@ namespace ArcaneResonance.Content.Research
 						string unlocks = string.Join(", ", note.Unlocks.Select(ResearchText.IdName));
 						if (ap.IsUnlocked(note.Id))
 							Add(ResearchText.Format("Codex.NoteDone", note.Name), new Color(140, 200, 140), 0.9f);
-						else if (note.Requires.All(ap.IsUnlocked))
+						else if (note.RequirementsMet(ap))
 							Add(ResearchText.Format("Codex.NoteOpen", note.Name), Color.White, 0.9f);
 						else
-							Add(ResearchText.Format("Codex.NoteLocked", note.Name, string.Join(", ", note.Requires.Select(r => ResearchData.Notes[ResearchData.NoteIndex(r)].Name))), Color.Gray, 0.9f);
+							Add(ResearchText.Format("Codex.NoteLocked", note.Name, note.MissingText(ap)), Color.Gray, 0.9f);
 						Add("  " + ResearchText.Format("Table.Unlocks", unlocks), Color.LightGray, 0.75f);
 					}
 					break;
@@ -274,7 +274,7 @@ namespace ArcaneResonance.Content.Research
 			}
 			if (!ap.IsUnlocked(ResearchIds.NoteMountain))
 				return ResearchText.Get("Codex.Hint.Mountain").Value;
-			string open = ResearchData.Notes.Where(n => !ap.IsUnlocked(n.Id) && n.Requires.All(ap.IsUnlocked)).Select(n => n.Name).FirstOrDefault();
+			string open = ResearchData.Notes.Where(n => !ap.IsUnlocked(n.Id) && n.RequirementsMet(ap)).Select(n => n.Name).FirstOrDefault();
 			return open != null ? ResearchText.Format("Table.Unlocks", open) : ResearchText.Get("Codex.Hint.Done").Value;
 		}
 	}

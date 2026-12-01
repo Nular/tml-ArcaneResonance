@@ -43,9 +43,11 @@ namespace ArcaneResonance.Content.Debug
 			MoonPhase,
 			SummonBoss,
 			PlaceNode,
+			// M2-4
+			AbyssKit,
 		}
 
-		private const int ModeCount = 15;
+		private const int ModeCount = 16;
 
 		/// <summary>Bosses "summon test boss" cycles through, one per use (M1 and M2 bosses).</summary>
 		internal static readonly int[] TestBosses = {
@@ -69,6 +71,10 @@ namespace ArcaneResonance.Content.Debug
 		}
 
 		private static LocalizedText Text(string key) => ModContent.GetInstance<ArcaneResonance>().GetLocalization($"Items.ArcaneDebugger.{key}");
+
+		// English default until the integrator adds both languages to the hjson (plan.md 3 step 7).
+		public override void SetStaticDefaults() =>
+			Mod.GetLocalization("Items.ArcaneDebugger.Modes.AbyssKit", () => "Give the Abyss Nail rite kit");
 
 		public override bool AltFunctionUse(Player player) => true;
 
@@ -121,6 +127,21 @@ namespace ArcaneResonance.Content.Debug
 					foreach (string id in ResearchIds.M2)
 						ap.Unlock(id);
 					break;
+				case Mode.AbyssKit: {
+					// 镇渊钉 (M2-4): Magma·Order core, 2 abyss piles, rite core, chalk, offerings, a Guide Voodoo Doll to summon the Wall.
+					var item = new Item(ModContent.ItemType<ArcaneCrystal>());
+					((ArcaneCrystal)item.ModItem).SetData(new CrystalData(Content.Ritual.Anchor.AbyssNailRite.MagmaId, AspectRegistry.Order, 80, 3));
+					player.QuickSpawnItem(src, item);
+					player.QuickSpawnItem(src, ModContent.ItemType<Content.Ritual.Anchor.AnchorPileItem>(), 2);
+					player.QuickSpawnItem(src, ModContent.ItemType<RiteCoreItem>());
+					player.QuickSpawnItem(src, ModContent.ItemType<ChalkItem>(), 10);
+					player.QuickSpawnItem(src, ModContent.ItemType<CrystalSeed>(), 2);
+					player.QuickSpawnItem(src, ItemID.HellstoneBar, 10);
+					player.QuickSpawnItem(src, ItemID.Bone, 30);
+					player.QuickSpawnItem(src, ModContent.ItemType<FireOrderDraught>());
+					player.QuickSpawnItem(src, ItemID.GuideVoodooDoll);
+					break;
+				}
 				case Mode.KitM2:
 					// shortcut: empty until the M2 groups exist; the integrator adds each group's items in R3.
 					break;
@@ -224,6 +245,23 @@ namespace ArcaneResonance.Content.Debug
 				Apply(Main.player[from], mode, arg);
 		}
 
+		/// <summary>
+		/// The Wall of Flesh 75 tiles behind the player (opposite to where they face), so it walks the way they look: into the
+		/// abyss band they built ahead (M2-4). Outside the underworld it falls back to vanilla, which refuses there.
+		/// </summary>
+		private static void SpawnWallBehind(Player player)
+		{
+			if (player.Center.Y / 16f < Main.maxTilesY - 200 || NPC.AnyNPCs(NPCID.WallofFlesh)) {
+				NPC.SpawnWOF(player.Center);
+				return;
+			}
+			int x = (int)(player.Center.X - player.direction * 75 * 16);
+			int y = (int)player.Center.Y;
+			int idx = NPC.NewNPC(new Terraria.DataStructures.EntitySource_BossSpawn(player), x, y, NPCID.WallofFlesh);
+			if (idx < Main.maxNPCs && Main.netMode == NetmodeID.Server)
+				NetMessage.SendData(MessageID.SyncNPC, number: idx);
+		}
+
 		/// <summary>Server / single player. Uses the server's view of the player's position, never a client value.</summary>
 		internal static void Apply(Player player, ArcaneDebugger.Mode mode, byte arg = 0)
 		{
@@ -262,7 +300,7 @@ namespace ArcaneResonance.Content.Debug
 				case ArcaneDebugger.Mode.SummonBoss: {
 					int type = ArcaneDebugger.TestBosses[arg % ArcaneDebugger.TestBosses.Length];
 					if (type == NPCID.WallofFlesh)
-						NPC.SpawnWOF(player.Center); // vanilla only spawns it in the underworld
+						SpawnWallBehind(player);
 					else
 						NPC.SpawnOnPlayer(player.whoAmI, type);
 					break;

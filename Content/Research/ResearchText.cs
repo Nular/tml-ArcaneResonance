@@ -79,6 +79,9 @@ namespace ArcaneResonance.Content.Research
 			["Notes.Crystals.Body"] = "Stone remembers what flows around it. A seed of glass learns it slowly.",
 			["Notes.Rain.Name"] = "Rain Calling",
 			["Notes.Rain.Body"] = "Draw a circle in chalk and ask the sky.",
+			["Notes.Anchor.Name"] = "Anchor",
+			["Notes.Anchor.Body"] = "The wall wants to keep moving. Nail it down in the depths, under a full moon, between iron piles.",
+			["Notes.Anchor.Gate"] = "defeat the Eye of Cthulhu, the Eater of Worlds or the Brain of Cthulhu",
 		};
 
 		private static readonly Dictionary<string, LocalizedText> cache = new();

@@ -116,7 +116,7 @@ namespace ArcaneResonance.Content.Research
 
 		private static string Hex(Color c) => $"{c.R:X2}{c.G:X2}{c.B:X2}";
 
-		private static bool RequirementsMet(ArcanePlayer ap, ResearchNote note) => note.Requires.All(ap.IsUnlocked);
+		private static bool RequirementsMet(ArcanePlayer ap, ResearchNote note) => note.RequirementsMet(ap);
 
 		private void SelectNote(int index)
 		{
@@ -126,7 +126,7 @@ namespace ArcaneResonance.Content.Research
 			if (te == null || te.Note == index)
 				return;
 			if (!RequirementsMet(ap, note)) {
-				Main.NewText(ResearchText.Format("Table.Locked", string.Join(", ", note.Requires.Select(r => ResearchData.Notes[ResearchData.NoteIndex(r)].Name))), Color.IndianRed);
+				Main.NewText(ResearchText.Format("Table.Locked", note.MissingText(ap)), Color.IndianRed);
 				return;
 			}
 			ResearchTableNet.SendSelect(ResearchUISystem.TablePos, index);

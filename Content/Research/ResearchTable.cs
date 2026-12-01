@@ -385,9 +385,8 @@ namespace ArcaneResonance.Content.Research
 			if (te == null || note < 0 || note >= ResearchData.Notes.Length || note == te.Note)
 				return;
 			ArcanePlayer ap = Main.player[from].Arcane();
-			foreach (string req in ResearchData.Notes[note].Requires)
-				if (!ap.IsUnlocked(req))
-					return;
+			if (!ResearchData.Notes[note].RequirementsMet(ap))
+				return;
 			te.Note = note;
 			te.ClearBoard();
 			te.Sync();
