@@ -8,6 +8,7 @@ Reads Content/Codex/CodexData*.cs (entry table) and the two Codex hjson files, t
 - zh-Hans and en-US have exactly the same keys;
 - no hjson key belongs to an entry that is not in the table (a typo or a removed page).
 Needs the 'hjson' package (pip install hjson). Exit code 1 when an error is found.
+With --catalog it prints the page list as a Markdown table (category, id, title, how it unlocks).
 """
 import glob
 import re
@@ -59,6 +60,18 @@ def parse_entries():
     return entries, cats
 
 
+def catalog(entries, cats, t):
+    print("| 分类 | 页面 id | 标题 | 解锁条件 |")
+    print("|---|---|---|---|")
+    for cat in cats:
+        for eid, e in entries.items():
+            if e["cat"] != cat:
+                continue
+            title = t.get(f"Entries.{eid}.Title", eid)
+            hint = t.get(f"Entries.{eid}.Hint", "开局就开放") if e["locked"] else "开局就开放"
+            print(f"| {t.get(f'Categories.{cat}.Name', cat)} | {eid} | {title} | {hint} |")
+
+
 def main():
     entries, cats = parse_entries()
     if not entries:
@@ -103,6 +116,9 @@ def main():
     for k in sorted(en - zh):
         errors.append(f"zh-Hans is missing {k}")
 
+    if "--catalog" in sys.argv:
+        catalog(entries, cats, texts["zh-Hans"])
+        return 0
     print(f"{len(entries)} entries, {len(cats)} categories, {len(zh)} zh keys, {len(en)} en keys")
     for w in warnings:
         print("warning:", w)
