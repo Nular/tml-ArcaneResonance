@@ -74,3 +74,60 @@ namespace ArcaneResonance.Content.Alchemy
 		}
 	}
 }
+
+namespace ArcaneResonance.Content.Alchemy
+{
+	/// <summary>
+	/// 热汤药剂 (brass crucible: Fire 4 + Water 4 + Life 4): Warmth for 8 minutes, and the offering of the Deerclops rite
+	/// (plan.md 4.3). A vanilla buff, so it adds no damage multiplier (chosen-design 7.3).
+	/// </summary>
+	public sealed class HeartyBroth : ModItem
+	{
+		public override void SetStaticDefaults() => Item.ResearchUnlockCount = 20;
+
+		public override void SetDefaults()
+		{
+			Item.width = 20;
+			Item.height = 26;
+			Item.useStyle = ItemUseStyleID.DrinkLiquid;
+			Item.useAnimation = 17;
+			Item.useTime = 17;
+			Item.useTurn = true;
+			Item.UseSound = SoundID.Item3;
+			Item.maxStack = 30;
+			Item.consumable = true;
+			Item.rare = ItemRarityID.Green;
+			Item.value = Item.sellPrice(silver: 10);
+			Item.buffType = BuffID.Warmth;
+			Item.buffTime = 8 * 60 * 60;
+		}
+
+		public override void PostUpdate() => Lighting.AddLight(Item.Center, 0.3f, 0.18f, 0.08f); // warm fire glow
+	}
+
+	/// <summary>
+	/// 血水 (血苔 2 + bottled water, or Life 3 + Chaos 3 in any crucible): offering of the Blood Moon ward (plan.md 4.3). Not drinkable.
+	/// </summary>
+	public sealed class BloodWater : ModItem
+	{
+		public override void SetStaticDefaults() => Item.ResearchUnlockCount = 5;
+
+		public override void SetDefaults()
+		{
+			Item.width = 20;
+			Item.height = 26;
+			Item.maxStack = 30;
+			Item.rare = ItemRarityID.Green;
+			Item.value = Item.sellPrice(silver: 8);
+		}
+
+		public override void AddRecipes()
+		{
+			CreateRecipe()
+				.AddIngredient(ModContent.ItemType<BloodmossItem>(), 2)
+				.AddIngredient(ItemID.BottledWater)
+				.AddTile(TileID.Bottles)
+				.Register();
+		}
+	}
+}

@@ -16,6 +16,7 @@ namespace ArcaneResonance.Content.Alchemy
 		protected override int SeedType => ModContent.ItemType<MossbellSeeds>();
 		protected override int HerbType => ModContent.ItemType<MossbellHerb>();
 		protected override int[] Soil => new int[] { TileID.Stone, TileID.Dirt, TileID.Grass, TileID.Mud, TileID.JungleGrass, TileID.ClayBlock };
+		public override byte Species => HerbSpecies.Mossbell;
 
 		public override float Liking(int i, int j) => j > Main.worldSurface ? 2f : 1f;
 	}
@@ -50,6 +51,7 @@ namespace ArcaneResonance.Content.Alchemy
 		protected override int HerbType => ModContent.ItemType<RainlilyHerb>();
 		protected override int[] Soil => new int[] { TileID.Grass, TileID.HallowedGrass, TileID.Dirt, TileID.Mud, TileID.JungleGrass, TileID.Sand };
 		protected override int Dust => DustID.Water;
+		public override byte Species => HerbSpecies.Rainlily;
 
 		public override float Liking(int i, int j)
 		{

@@ -1,30 +1,44 @@
 using System.Collections.Generic;
+using System.IO;
 using ArcaneResonance.Common.Aura;
+using ArcaneResonance.Common.Data;
+using ArcaneResonance.Common.Fx;
 using Microsoft.Xna.Framework;
 using Terraria;
+using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
+using Terraria.ModLoader.IO;
 using Terraria.ObjectData;
 
 namespace ArcaneResonance.Content.Alchemy
 {
 	/// <summary>
 	/// Shared herb plant (chosen-design 3.2, 8.3): three stages in frameX (0 / 18 / 36), grown by RandomUpdate on the server.
-	/// Growth per random update = (0.5 + cell aura / 800) x the herb's liking (its trait: night, depth, rain, moon phase).
+	/// Growth per random update = (0.5 + cell aura / 800) x the herb's liking (its trait: night, depth, rain, moon phase)
+	/// x the inherited traits of the seed it grew from (HerbTraits, M2 B1).
 	/// A rate above 1 can skip a stage. Cell aura below <see cref="DrainedAura"/> (灵枯) stops growth.
-	/// Mature plants drop 1-2 herbs and 1-2 seeds; younger ones drop one seed.
-	/// shortcut: traits are fixed per species; inherited traits and hybridising come in M2 (chosen-design 11.1).
+	/// Mature plants drop 1-2 herbs and 1-2 seeds (seeds keep the plant's traits); younger ones drop one seed.
+	/// Hybridising (M2 B1): a mature plant next to another mature herb (2 tiles sideways, 1 up or down) is pollinated on a random
+	/// update with chance 1/<see cref="PollinateChance"/>; when picked it also drops one cross seed (HerbTraits.Cross).
 	/// </summary>
 	public abstract class HerbTileBase : ModTile
 	{
 		public const int StageWidth = 18;
 		public const int MatureStage = 2;
 		public const int DrainedAura = 50;
+		public const int PollinateChance = 3;
 
 		protected abstract Color MapColor { get; }
 		protected abstract int SeedType { get; }
 		protected abstract int HerbType { get; }
 		protected abstract int[] Soil { get; }
+
+		/// <summary>Hybridising species id (HerbSpecies); 0 = does not cross (lingering plants).</summary>
+		public virtual byte Species => HerbSpecies.None;
+
+		/// <summary>Seed item type, for the species table.</summary>
+		public int Seed => SeedType;
 
 		/// <summary>Growth multiplier from this species' liking at (i, j); 1 = neutral.</summary>
 		public abstract float Liking(int i, int j);
@@ -60,18 +74,28 @@ namespace ArcaneResonance.Content.Alchemy
 			int aura = AuraSystem.GetAura(cell.X, cell.Y);
 			if (aura < DrainedAura)
 				return 0f;
-			return (0.5f + aura / 800f) * Liking(i, j);
+			float traits = Species == HerbSpecies.None ? 1f : HerbTraits.Growth(HerbGardenSystem.SeedAt(i, j, Species), j);
+			return (0.5f + aura / 800f) * Liking(i, j) * traits;
 		}
 
 		public override bool CanPlace(int i, int j) => true;
+
+		public override void PlaceInWorld(int i, int j, Item item)
+		{
+			// Runs where the seed was used (the placing client, or single player).
+			if (Species != HerbSpecies.None && item?.ModItem is HerbSeedBase s && HerbTraits.Special(s.Data))
+				HerbGardenSystem.RequestPlant(i, j, new SeedData(Species, s.Data.TraitMask, s.Data.Generation));
+		}
 
 		public override void RandomUpdate(int i, int j)
 		{
 			// Runs on the server / single player only.
 			Tile t = Main.tile[i, j];
 			int stage = Stage(t);
-			if (stage >= MatureStage)
+			if (stage >= MatureStage) {
+				TryPollinate(i, j);
 				return;
+			}
 			float rate = GrowthRate(i, j);
 			int steps = (int)rate + (Main.rand.NextFloat() < rate - (int)rate ? 1 : 0);
 			if (steps <= 0)
@@ -81,14 +105,68 @@ namespace ArcaneResonance.Content.Alchemy
 				NetMessage.SendTileSquare(-1, i, j, 1);
 		}
 
+		/// <summary>Server: a flowering plant next to another flowering herb may be pollinated by it.</summary>
+		private void TryPollinate(int i, int j)
+		{
+			if (Species == HerbSpecies.None || !Main.rand.NextBool(PollinateChance))
+				return;
+			if (HerbGardenSystem.TryGet(i, j, out PlantData mine) && mine.Pollinated)
+				return;
+			SeedData self = HerbGardenSystem.SeedAt(i, j, Species);
+			for (int dy = -1; dy <= 1; dy++) {
+				for (int dx = -2; dx <= 2; dx++) {
+					int x = i + dx, y = j + dy;
+					if ((dx == 0 && dy == 0) || !WorldGen.InWorld(x, y, 1))
+						continue;
+					Tile o = Main.tile[x, y];
+					if (!o.HasTile || TileLoader.GetTile(o.TileType) is not HerbTileBase other || other.Species == HerbSpecies.None || Stage(o) < MatureStage)
+						continue;
+					SeedData child = HerbTraits.Cross(self, HerbGardenSystem.SeedAt(x, y, other.Species));
+					HerbGardenSystem.Set(i, j, new PlantData(self, child));
+					if (Main.netMode != NetmodeID.Server)
+						PollenFx(i, j); // shortcut: single player only; multiplayer clients see the hover line instead
+					return;
+				}
+			}
+		}
+
+		/// <summary>Single player: a few drifting motes so a newly pollinated plant can be noticed.</summary>
+		private static void PollenFx(int i, int j) =>
+			FxParticles.Burst(new Vector2(i * 16 + 8, j * 16), 6, 0.8f, new Color(255, 240, 160), 0.35f, 50, glow: true);
+
 		public override IEnumerable<Item> GetItemDrops(int i, int j)
 		{
-			if (Stage(Main.tile[i, j]) >= MatureStage) {
-				yield return new Item(HerbType, Main.rand.Next(1, 3));
-				yield return new Item(SeedType, Main.rand.Next(1, 3));
+			bool mature = Stage(Main.tile[i, j]) >= MatureStage;
+			PlantData data = default;
+			bool special = Species != HerbSpecies.None && HerbGardenSystem.TryGet(i, j, out data);
+			if (special && Main.netMode != NetmodeID.MultiplayerClient) {
+				// Seeds with data are spawned by hand so their ModItem data is set before the item is synced.
+				if (HerbTraits.Special(data.Seed))
+					SpawnSeed(i, j, SeedType, mature ? Main.rand.Next(1, 3) : 1, data.Seed);
+				if (mature && data.Pollinated && HerbSpecies.SeedType(data.Pollen.Species) is int cross && cross > 0)
+					SpawnSeed(i, j, cross, 1, data.Pollen);
+				HerbGardenSystem.Remove(i, j);
 			}
-			else
+			bool plainSeeds = !special || !HerbTraits.Special(data.Seed);
+			if (mature) {
+				int herbs = Main.rand.Next(1, 3) + (special && data.Seed.HasTrait(HerbTraits.Bountiful) ? 1 : 0);
+				yield return new Item(HerbType, herbs);
+				if (plainSeeds)
+					yield return new Item(SeedType, Main.rand.Next(1, 3));
+			}
+			else if (plainSeeds)
 				yield return new Item(SeedType);
+		}
+
+		private static void SpawnSeed(int i, int j, int type, int stack, SeedData data)
+		{
+			int idx = Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 16, 16, type, stack, noBroadcast: true);
+			if (idx < 0 || idx >= Main.maxItems)
+				return;
+			if (Main.item[idx].ModItem is HerbSeedBase s)
+				s.Data = data;
+			if (Main.netMode == NetmodeID.Server)
+				NetMessage.SendData(MessageID.SyncItem, -1, -1, null, idx, 1f);
 		}
 
 		public override void SetSpriteEffects(int i, int j, ref Microsoft.Xna.Framework.Graphics.SpriteEffects effects)
@@ -118,13 +196,25 @@ namespace ArcaneResonance.Content.Alchemy
 			player.cursorItemIconText = stage >= MatureStage
 				? AlchemyText.Get("Herb.Mature").Value
 				: AlchemyText.Get("Herb.Growing").Format(stage + 1, MatureStage + 1, rate.ToString("0.00"));
+			if (Species != HerbSpecies.None && HerbGardenSystem.TryGet(i, j, out PlantData data)) {
+				if (HerbTraits.Special(data.Seed))
+					player.cursorItemIconText += "\n" + AlchemyText.Get("Herb.Traits").Format(HerbTraits.Describe(data.Seed.TraitMask))
+						+ "  " + AlchemyText.Get("Herb.Generation").Format(data.Seed.Generation);
+				if (data.Pollinated)
+					player.cursorItemIconText += "\n" + AlchemyText.Get("Herb.Pollinated").Value;
+			}
 		}
 	}
 
-	/// <summary>Seeds of a herb: places its plant tile.</summary>
+	/// <summary>
+	/// Seeds of a herb: places its plant tile. Carries <see cref="SeedData"/> (traits, generation; M2 B1); seeds stack only
+	/// when the data is equal. Wild and crafted seeds have default data and stack with each other as before.
+	/// </summary>
 	public abstract class HerbSeedBase : ModItem
 	{
 		protected abstract int PlantTile { get; }
+
+		public SeedData Data;
 
 		public override void SetDefaults()
 		{
@@ -134,6 +224,39 @@ namespace ArcaneResonance.Content.Alchemy
 			Item.maxStack = Item.CommonMaxStack;
 			Item.value = Item.sellPrice(copper: 50);
 		}
+
+		public override ModItem Clone(Item newEntity)
+		{
+			var c = (HerbSeedBase)base.Clone(newEntity);
+			c.Data = Data;
+			return c;
+		}
+
+		public override bool CanStack(Item source) => source.ModItem is HerbSeedBase o && SeedData.CanStack(Data, o.Data);
+
+		public override bool CanStackInWorld(Item source) => CanStack(source);
+
+		public override void ModifyTooltips(List<TooltipLine> tooltips)
+		{
+			if (!HerbTraits.Special(Data))
+				return;
+			tooltips.Add(new TooltipLine(Mod, "Traits", AlchemyText.Get("Herb.Traits").Format(HerbTraits.Describe(Data.TraitMask))) { OverrideColor = new Color(170, 230, 140) });
+			tooltips.Add(new TooltipLine(Mod, "Generation", AlchemyText.Get("Herb.Generation").Format(Data.Generation)));
+			tooltips.Add(new TooltipLine(Mod, "TraitHelp", AlchemyText.Get("Herb.TraitHelp").Value) { OverrideColor = Color.Gray });
+		}
+
+		public override void SaveData(TagCompound tag)
+		{
+			if (HerbTraits.Special(Data))
+				tag["data"] = Data.Save();
+		}
+
+		public override void LoadData(TagCompound tag) =>
+			Data = tag.ContainsKey("data") ? SeedData.Load(tag.GetCompound("data")) : default;
+
+		public override void NetSend(BinaryWriter writer) => Data.Write(writer);
+
+		public override void NetReceive(BinaryReader reader) => Data = SeedData.Read(reader);
 	}
 
 	/// <summary>A picked herb: a crucible ingredient (its aspects are set in <see cref="AlchemySystem"/>).</summary>
