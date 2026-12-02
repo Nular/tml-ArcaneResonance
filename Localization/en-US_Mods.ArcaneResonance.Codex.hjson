@@ -277,7 +277,7 @@ Entries: {
 				A ring of gold light marks the finish, and the chat says what unlocked.
 				Margin: Linking adds 1 point per cell you place. Assisting adds a whole extra base cost. Do the sum.
 				'''
-			Obtain: "Craft: 15 any wood + 3 torches at a work bench. No research needed. The Scholar does not sell it; make your own."
+			Obtain: Craft: 15 any wood + 3 torches at a work bench. No research needed. The Scholar does not sell it; make your own.
 		}
 
 		notes: {
