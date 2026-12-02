@@ -9,14 +9,14 @@ UI: {
 	LockMark: 锁
 	LockedHead: 这一页还没解锁。
 	LockedNoHint: 继续研究、扫描和击败 Boss，这一页会自己打开。
-	What: 是什么
-	How: 怎么用
-	Obtain: 怎么得到
+	What: 笔录
+	How: 手法
+	Obtain: 来路
 	Steps: 路线
 	Records: 你的记录
 	RecordsEmpty: （还没有记录）
-	Items: 相关物品
-	Related: 相关页面
+	Items: 相关之物
+	Related: 参见
 	NewPages: 图录新增 {0} 页：{1}
 	NoPage: 图录里没有「{0}」的单独页面，已翻到最接近的分类。
 	TooltipHint: 按 {0} 在图录中查看

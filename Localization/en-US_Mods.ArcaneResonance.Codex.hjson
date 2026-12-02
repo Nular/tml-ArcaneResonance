@@ -9,14 +9,14 @@ UI: {
 	LockMark: Lock
 	LockedHead: This page is locked.
 	LockedNoHint: Keep researching, scanning and fighting bosses. It opens by itself.
-	What: What it is
-	How: How to use
-	Obtain: How to get it
+	What: Notes
+	How: Method
+	Obtain: Source
 	Steps: Route
 	Records: Your records
 	RecordsEmpty: (nothing recorded yet)
-	Items: Related items
-	Related: Related pages
+	Items: Related things
+	Related: See also
 	NewPages: Codex: {0} new page(s): {1}
 	NoPage: The codex has no page of its own for "{0}". Showing the closest category.
 	TooltipHint: Press {0} to read about this in the codex
