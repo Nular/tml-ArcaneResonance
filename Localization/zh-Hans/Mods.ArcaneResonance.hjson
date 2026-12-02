@@ -53,6 +53,7 @@ Common.ConfigHostOnly: 只有房主可以修改奥术共鸣的世界设置。
 Conditions: {
 	NeedsResearch: 需要研究：{0}
 	DebugTools: 需要打开服务器设置“调试工具”
+	NeedsSlimeKing: 需要先打败史莱姆王
 }
 
 Research: {
@@ -601,6 +602,11 @@ Ritual: {
 			Name: 断途石圈
 			Success: 石圈已立，静候哥布林。
 		}
+
+		Rebind2: {
+			Name: 重装订·锡阶
+			Success: 法阵稳住，书页泛起锡白的光：书已装订到锡阶。
+		}
 	}
 
 	Rite: {
@@ -608,6 +614,7 @@ Ritual: {
 		Ok: 有
 		No: 缺
 		Preview: "{0}：{1} 左 {2} 右 {3}（每边 ≥ {4}） | 粉笔 {5}/{6} | 烛台 {7} | 不稳定 {8} | 天时 {9} | 地利 {10}"
+		PreviewWork: 工件：{0}
 		UnstableParts: 法阵不稳（不稳定度 {0}）：可能出失衡事件，处理不好仪式会失败。
 		NeedPedestalsOf: "{0}：左 {1}、右 {2}；每边至少 {3} 个，以阵心为轴左右镜像。"
 		TendNoMana: 魔力不够，稳不住基座（要 {0}）。
@@ -637,6 +644,8 @@ Ritual: {
 			HostOnly: 只有房主能开始这个仪式。
 			None: ""
 			RecipeChanged: 服务器把这个法阵认成了另一个仪式。祭品已退回，看一下预览再试。
+			NoWork: 先往阵心里放一件工件（手持要装订/开孔的东西右键阵心）。
+			StageLocked: 世界的进度还不够做这个仪式。
 		}
 
 		Result: {
@@ -799,6 +808,15 @@ Items: {
 	MirrorPedestalItem: {
 		DisplayName: 镜面基座
 		Tooltip: 在阵心左右两侧成对镜像摆放
+	}
+
+	QiyaoAltarItem: {
+		DisplayName: 七曜台
+		Tooltip:
+			'''
+			制作类仪式的基座：重装订（书）、将来的开孔仪式共用
+			在阵心左右两侧成对镜像摆放，装订阶越高需要越多
+			'''
 	}
 
 	StonePedestalItem: {

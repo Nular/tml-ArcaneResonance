@@ -46,6 +46,10 @@ namespace ArcaneResonance.Content.Ritual
 		SleepCloud = 45,    // 蜂王 安眠香云
 		CrimsonTide = 46,   // 血月 朱月潮汐（镇印）
 		BrokenPath = 47,    // 哥布林军队 断途石圈（镇印）
+
+		// M3 S3: 制作类仪式 (craft rites), 64+. Only Rebind2 registered so far; the other 7 rebinding tiers and the
+		// 3 opening rites are "one more Add()" away (design 5.7.7) once they are built.
+		Rebind2 = 64,       // 重装订·锡阶
 	}
 
 	/// <summary>What a finished rite leaves: an item for the starter (sigil) or a ward kept in the world (镇印).</summary>
@@ -55,6 +59,13 @@ namespace ArcaneResonance.Content.Ritual
 		Ward,
 		/// <summary>Small rites that only change the world (rain, purify).</summary>
 		Effect,
+		/// <summary>
+		/// M3 S3 (design 5.6): a 制作类仪式 that works on an item placed in <see cref="RiteCoreTE.Work"/>
+		/// (a book to rebind, a weapon to open a socket in...) and produces new items via <see cref="RiteRecipe.Produce"/>.
+		/// <see cref="RiteCoreTE.Finish"/> handles the common plumbing (drop the produced items, clear Work, return Core
+		/// when <see cref="RiteRecipe.ReturnCore"/>) so each Craft recipe only supplies Produce (and WorkFilter).
+		/// </summary>
+		Craft,
 	}
 
 	/// <summary>
@@ -93,6 +104,21 @@ namespace ArcaneResonance.Content.Ritual
 		public Func<int, RiteBlock> ExtraBlock;
 		/// <summary>Server / single player: success (residual = time, site or core missed). starter may be null if they left.</summary>
 		public Action<RiteCoreTE, Player, bool> Complete;
+
+		/// <summary>
+		/// M3 S3 (design 5.6.2). Null = this recipe has no work item (every M1/M2 recipe). Otherwise: whether an item
+		/// qualifies for <see cref="RiteCoreTE.Work"/>, checked both when a client tries to insert it
+		/// (<see cref="RiteRecipes.AcceptsAsWork"/> accepts it for *some* registered recipe) and by
+		/// <see cref="RiteDiagram.PickRecipe"/> to tell apart several recipes that share the same pedestal
+		/// (<see cref="Part"/>), such as the 8 rebinding tiers on 七曜台.
+		/// </summary>
+		public Func<Item, bool> WorkFilter;
+
+		/// <summary>Output == Craft only: server call on success/residual. Returns the items to drop at the core (Work is cleared regardless).</summary>
+		public Func<RiteCoreTE, Player, bool, Item[]> Produce;
+
+		/// <summary>Output == Craft only: give Core back to the starter when the rite finishes (success or residual) instead of consuming it.</summary>
+		public bool ReturnCore;
 	}
 
 	/// <summary>
@@ -121,10 +147,24 @@ namespace ArcaneResonance.Content.Ritual
 		{
 			if (recipe == null || recipe.Offerings == null || recipe.Time == null || recipe.Site == null || recipe.PedestalItem == null)
 				throw new ArgumentException($"Rite recipe {recipe?.Kind} is missing a required field.");
+			if (recipe.Output == RiteOutput.Craft && recipe.Produce == null)
+				throw new ArgumentException($"Rite recipe {recipe.Kind} has Output.Craft but no Produce.");
 			if (byKind.ContainsKey(recipe.Kind))
 				throw new InvalidOperationException($"Rite recipe {recipe.Kind} registered twice.");
 			all.Add(recipe);
 			byKind[recipe.Kind] = recipe;
+		}
+
+		/// <summary>M3 S3 (design 5.6.3): true when some registered Craft recipe would accept this item as its work item.</summary>
+		public static bool AcceptsAsWork(Item item)
+		{
+			EnsureBuiltIns();
+			if (item == null || item.IsAir)
+				return false;
+			foreach (RiteRecipe r in all)
+				if (r.WorkFilter != null && r.WorkFilter(item))
+					return true;
+			return false;
 		}
 
 		public static bool IsKnown(RiteKind kind)

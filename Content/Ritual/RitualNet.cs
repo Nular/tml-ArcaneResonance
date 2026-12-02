@@ -41,6 +41,15 @@ namespace ArcaneResonance.Content.Ritual
 				ShowResult(x, y, result, kind);
 			});
 			ArcaneNet.Register(RitualMsg.TendPedestal, NetReceiver.Server, (r, from) => ServerTend(from, r.ReadInt16(), r.ReadInt16()));
+			// M3 S3 (design 5.6.3): the Craft rites' work slot. Ids live in Common.Net.ArcaneMessageType (core range), not
+			// RitualMsg, because RitualMsg's own sub-range (128-136) has no room left before C1's DiscordMsg at 137.
+			ArcaneNet.Register(Common.Net.ArcaneMessageType.RiteWorkInsert, NetReceiver.Server, (r, from) => {
+				int x = r.ReadInt16(), y = r.ReadInt16();
+				Item item = Terraria.ModLoader.IO.ItemIO.Receive(r, readStack: true);
+				byte ticket = r.ReadByte();
+				ServerInsertWork(from, x, y, item, ticket);
+			});
+			ArcaneNet.Register(Common.Net.ArcaneMessageType.RiteWorkTake, NetReceiver.Server, (r, from) => ServerTakeWork(from, r.ReadInt16(), r.ReadInt16()));
 		}
 
 		public override void Unload()
@@ -65,7 +74,15 @@ namespace ArcaneResonance.Content.Ritual
 			Item held = HeldItems.Real(player); // F1: the cursor item itself when one is on the cursor (HeldItem is a clone then)
 
 			if (Main.keyState.PressingShift()) {
-				if (te.Running || te.Core.IsEmpty)
+				if (te.Running)
+					return;
+				// M3 S3: take the work item back first (it is usually the personal one, a half-rebound book);
+				// Shift + right-click on an empty cursor takes the core only once Work is already empty.
+				if (!te.Work.IsAir) {
+					Send(Common.Net.ArcaneMessageType.RiteWorkTake, x, y, null, () => ServerTakeWork(player.whoAmI, x, y));
+					return;
+				}
+				if (te.Core.IsEmpty)
 					return;
 				Send(RitualMsg.TakeCore, x, y, null, () => ServerTake(player.whoAmI, x, y));
 				return;
@@ -80,6 +97,21 @@ namespace ArcaneResonance.Content.Ritual
 					held.TurnToAir();
 				byte ticket = ClientRefunds.Record(paid);
 				Send(RitualMsg.InsertCore, x, y, w => { data.Write(w); w.Write(ticket); }, () => ServerInsert(player.whoAmI, x, y, data, ticket));
+				return;
+			}
+
+			// M3 S3 (design 5.6.3 step 1): put an item in the work slot. Accepted if some registered Craft recipe
+			// would take it (RiteDiagram.PickRecipe sorts out *which* recipe once pedestals and core narrow it down).
+			if (!te.Running && te.Work.IsAir && !held.IsAir && RiteRecipes.AcceptsAsWork(held)) {
+				Item paid = held.Clone();
+				paid.stack = 1;
+				held.stack--;
+				if (held.stack <= 0)
+					held.TurnToAir();
+				byte ticket = ClientRefunds.Record(paid);
+				Send(Common.Net.ArcaneMessageType.RiteWorkInsert, x, y,
+					w => { Terraria.ModLoader.IO.ItemIO.Send(paid, w, writeStack: true); w.Write(ticket); },
+					() => ServerInsertWork(player.whoAmI, x, y, paid, ticket));
 				return;
 			}
 
@@ -131,10 +163,17 @@ namespace ArcaneResonance.Content.Ritual
 				.Format(RecipeName(r), Lang.GetItemNameValue(pedItem), c.LeftPedestals, c.RightPedestals, r.MinPerSide,
 					c.Chalk, r.MinChalk, c.Candles, c.Instability, c.TimeOk ? ok : no, c.SiteOk ? ok : no);
 			Main.NewText(line, new Color(200, 220, 255));
+			// M3 S3 (design 5.6.3): a Craft recipe also shows whether its work slot is filled and qualifies.
+			if (r.WorkFilter != null)
+				Main.NewText(Text("Rite.PreviewWork", "Work item: {0}").Format(c.WorkOk ? ok : no), new Color(200, 220, 255));
 		}
 
-		/// <summary>Sends a request in multiplayer, or runs <paramref name="local"/> in single player.</summary>
-		private static void Send(RitualMsg msg, int x, int y, System.Action<BinaryWriter> payload, System.Action local)
+		/// <summary>
+		/// Sends a request in multiplayer, or runs <paramref name="local"/> in single player. Generic (M3 S3) so the
+		/// work-slot messages, which live in Common.Net.ArcaneMessageType rather than RitualMsg (no id room left there,
+		/// see OnModLoad), can reuse this without a second copy of the same plumbing.
+		/// </summary>
+		private static void Send<T>(T msg, int x, int y, System.Action<BinaryWriter> payload, System.Action local) where T : struct, System.Enum
 		{
 			if (Main.netMode == NetmodeID.SinglePlayer) {
 				local?.Invoke();
@@ -253,6 +292,36 @@ namespace ArcaneResonance.Content.Ritual
 				return;
 			RiteDiagram.GiveCrystal(p, te.Core);
 			te.Core = default;
+			te.Sync();
+		}
+
+		/// <summary>M3 S3 (design 5.6.3/5.6.5): server-side insert of the work item. Never creates an item: it only keeps or refunds what the client already paid.</summary>
+		private static void ServerInsertWork(int from, int x, int y, Item item, byte ticket)
+		{
+			if (from < 0 || from >= Main.maxPlayers)
+				return;
+			Player p = Main.player[from];
+			RiteCoreTE te = TEAt(x, y);
+			if (item == null || item.IsAir)
+				return;
+			if (te == null || te.Running || !te.Work.IsAir || !InReach(p, te) || !RiteRecipes.AcceptsAsWork(item)) {
+				ClientRefunds.SendRefund(from, ticket);
+				return;
+			}
+			te.Work = item;
+			te.Sync();
+		}
+
+		private static void ServerTakeWork(int from, int x, int y)
+		{
+			if (from < 0 || from >= Main.maxPlayers)
+				return;
+			Player p = Main.player[from];
+			RiteCoreTE te = TEAt(x, y);
+			if (te == null || te.Running || te.Work.IsAir || !InReach(p, te))
+				return;
+			p.QuickSpawnItem(p.GetSource_Misc("ArcaneRiteWork"), te.Work.Clone());
+			te.Work = new Item();
 			te.Sync();
 		}
 

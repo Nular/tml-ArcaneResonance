@@ -28,6 +28,10 @@ namespace ArcaneResonance.Content.Ritual
 		HostOnly,
 		/// <summary>The server picked another recipe than the client that paid (M2-8, review 3.1): refunded.</summary>
 		RecipeChanged,
+		/// <summary>M3 S3 (design 5.6): this recipe needs an item in <see cref="RiteCoreTE.Work"/> that none is there, or it does not qualify.</summary>
+		NoWork,
+		/// <summary>M3 S3: the world stage gate for this recipe (a boss down, a tower broken...) is not met yet.</summary>
+		StageLocked,
 	}
 
 	/// <summary>
@@ -53,6 +57,8 @@ namespace ArcaneResonance.Content.Ritual
 		WindPedestal,
 		/// <summary>C2 dawn / dusk.</summary>
 		DuskPedestal,
+		/// <summary>M3 S3 (design 5.7.3): 七曜阵 shared pedestal (rebinding, and later the opening rites).</summary>
+		QiyaoAltar,
 	}
 
 	/// <summary>
@@ -95,6 +101,7 @@ namespace ArcaneResonance.Content.Ritual
 			registered.Insert(2, (ModContent.TileType<ChalkTile>, RitePartKind.Chalk, false));
 			registered.Insert(3, (ModContent.TileType<RiteCandleTile>, RitePartKind.Candle, false));
 			registered.Insert(4, (ModContent.TileType<StonePedestalTile>, RitePartKind.StonePedestal, true));
+			registered.Insert(5, (ModContent.TileType<QiyaoAltarTile>, RitePartKind.QiyaoAltar, true));
 		}
 
 		internal static void Unload()
@@ -120,6 +127,8 @@ namespace ArcaneResonance.Content.Ritual
 		public bool TimeOk, SiteOk;
 		/// <summary>The recipe's <see cref="RiteRecipe.CoreOk"/> passed (true when the recipe has none).</summary>
 		public bool CoreOk;
+		/// <summary>M3 S3: the recipe's <see cref="RiteRecipe.WorkFilter"/> passed (true when the recipe has none).</summary>
+		public bool WorkOk;
 		/// <summary>Top tiles of the recipe's pedestals.</summary>
 		public List<Point> Pedestals;
 
@@ -194,6 +203,9 @@ namespace ArcaneResonance.Content.Ritual
 			foreach (RiteRecipe r in RiteRecipes.All)
 				if (parts[r.Part].Count == most)
 					tied.Add(r);
+			// M3 S3 (design 5.6.6/5.7.3): several recipes can share one pedestal type (七曜台's 8 rebinding tiers).
+			// The work item (if any is placed) is the real disambiguator, so it narrows first, before core/time/site.
+			Narrow(tied, r => r.WorkFilter == null || (te != null && r.WorkFilter(te.Work)));
 			CrystalData core = te?.Core ?? default;
 			bool hasCore = !core.IsEmpty;
 			Narrow(tied, r => hasCore && r.CoreOk != null && r.CoreOk(core));
@@ -258,6 +270,7 @@ namespace ArcaneResonance.Content.Ritual
 			check.TimeOk = recipe.Time();
 			check.SiteOk = recipe.Site(te);
 			check.CoreOk = recipe.CoreOk == null || te.Core.IsEmpty || recipe.CoreOk(te.Core);
+			check.WorkOk = recipe.WorkFilter == null || recipe.WorkFilter(te.Work);
 
 			ArcanePlayer ap = starter.Arcane();
 			bool researched = true;
@@ -270,6 +283,8 @@ namespace ArcaneResonance.Content.Ritual
 				check.Block = RiteBlock.NotResearched;
 			else if (recipe.NeedsCore && te.Core.IsEmpty)
 				check.Block = RiteBlock.NoCore;
+			else if (recipe.WorkFilter != null && !check.WorkOk)
+				check.Block = RiteBlock.NoWork;
 			else if (check.LeftPedestals < recipe.MinPerSide || check.RightPedestals < recipe.MinPerSide)
 				check.Block = RiteBlock.NeedPedestals;
 			else if (check.Chalk < recipe.MinChalk)

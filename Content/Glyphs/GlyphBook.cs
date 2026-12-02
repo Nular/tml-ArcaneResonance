@@ -55,6 +55,18 @@ namespace ArcaneResonance.Content.Glyphs
 		/// <summary>Debug only (no player-facing way to change the tier exists yet, Q2's rite is S3b): sets the binding tier directly.</summary>
 		public void DebugSetTier(int newTier) => tier = (byte)Math.Clamp(newTier, 1, SpellBalance.BindingDamage.Length);
 
+		/// <summary>
+		/// M3 S3b (design 5.7.5): the rebinding rite's result. Raises the tier by exactly one; chains, book core and
+		/// the selected slot are untouched (单物品方案不需要复制). False (no-op) if newTier is not tier+1 or out of range.
+		/// </summary>
+		public bool TryRebind(int newTier)
+		{
+			if (newTier != tier + 1 || newTier < 1 || newTier > SpellBalance.BindingDamage.Length)
+				return false;
+			tier = (byte)newTier;
+			return true;
+		}
+
 		public SpellChain ChainOf(int slot) => chains[Math.Clamp(slot, 0, SpellBalance.Slots - 1)];
 
 		public SpellChain ActiveChain => ChainOf(active);

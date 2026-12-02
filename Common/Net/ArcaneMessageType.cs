@@ -20,5 +20,9 @@ namespace ArcaneResonance.Common.Net
 		DissonanceReport = 5,
 		/// <summary>Server -> one client: ticket u8, refund percent u8. Common.Net.ClientRefunds (M1 review 1.5 / 1.6).</summary>
 		RefundSettle = 6,
+		/// <summary>Client -> server: x i16, y i16 (written by ArcaneNet caller), item (ItemIO, with stack), ticket u8. M3 S3: a craft rite's work slot.</summary>
+		RiteWorkInsert = 7,
+		/// <summary>Client -> server: x i16, y i16. M3 S3: takes the work item back out of a craft rite's work slot.</summary>
+		RiteWorkTake = 8,
 	}
 }

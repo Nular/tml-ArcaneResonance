@@ -18,7 +18,7 @@ namespace ArcaneResonance.Content.Codex
 
 		private static void Glyphs()
 		{
-			E("glyph.book", "glyph").Locked(GlyphOpen).Item<GlyphBook>().See("glyph.cast", "glyph.assembly", "glyph.core");
+			E("glyph.book", "glyph").Locked(GlyphOpen).Item<GlyphBook>().See("glyph.cast", "glyph.assembly", "glyph.core", "glyph.binding");
 			E("glyph.cast", "glyph").Locked(GlyphOpen).See("glyph.limits", "glyph.forms", "glyph.effects");
 			E("glyph.forms", "glyph").Locked(GlyphOpen).See("glyph.foot", "glyph.circles", "glyph.effects");
 			E("glyph.effects", "glyph").Locked(GlyphOpen).See("glyph.effects2", "glyph.enhance", "glyph.forms");
@@ -29,6 +29,8 @@ namespace ArcaneResonance.Content.Codex
 			E("glyph.assembly", "glyph").Locked(GlyphOpen).Item<GlyphBook>().See("glyph.enhance", "research.table", "settings.keys");
 			E("glyph.core", "glyph").Locked(R(ResearchIds.CrystalBookCore)).Item<GlyphBook>().See("alchemy.crystal_use", "aspects.zones");
 			E("glyph.limits", "glyph").Locked(GlyphOpen).See("aspects.zones", "glyph.cast", "settings.server");
+			// M3 S1/S3: binding tiers (书的装订阶梯) and the rite that raises them.
+			E("glyph.binding", "glyph").Locked(GlyphOpen).Item<GlyphBook>().See("glyph.book", "rite.rebind");
 		}
 
 		private static void Alchemy()

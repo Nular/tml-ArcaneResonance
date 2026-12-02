@@ -24,6 +24,8 @@ namespace ArcaneResonance.Content.Ritual
 		Mirror,
 		Anchor,
 		Summon,
+		/// <summary>M3 S3 (design 5.7.3): 七曜阵, the craft rites' shared form (重装订, later the opening rites). Never carried by a sigil/ward.</summary>
+		Qiyao,
 	}
 
 	/// <summary>What a sigil carries: the rite core's aspects, the diagram form, and whether it is a residual sigil (残印).</summary>

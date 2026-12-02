@@ -119,6 +119,44 @@ namespace ArcaneResonance.Content.Ritual
 		}
 	}
 
+	/// <summary>
+	/// 七曜台 (M3 S3, design 5.7.3): the shared pedestal of 制作类仪式 (重装订, and later the 3 opening rites).
+	/// One tile type for every 装订 tier and every "门": <see cref="RiteDiagram.PickRecipe"/> tells the recipes apart
+	/// by the work item sitting in <see cref="RiteCoreTE.Work"/>, not by a different pedestal per tier.
+	/// </summary>
+	public sealed class QiyaoAltarTile : PedestalTileBase
+	{
+		protected override Color MapColor => new(200, 170, 90);
+
+		protected override int ItemType => ModContent.ItemType<QiyaoAltarItem>();
+	}
+
+	public sealed class QiyaoAltarItem : ModItem
+	{
+		public override void SetDefaults()
+		{
+			Item.DefaultToPlaceableTile(ModContent.TileType<QiyaoAltarTile>());
+			Item.width = 16;
+			Item.height = 30;
+			Item.maxStack = Item.CommonMaxStack;
+			Item.value = Item.sellPrice(silver: 8);
+		}
+
+		public override void AddRecipes()
+		{
+			// shortcut (design 5.7.4 "阶段门槛"): no research note pipeline for S3 yet (the hex board is mid-rework by
+			// another task), so this gates on the world flag directly, same effect as 装订2锡阶's own stage gate.
+			CreateRecipe()
+				.AddIngredient(ItemID.StoneBlock, 10)
+				.AddIngredient(ItemID.GoldBar, 2)
+				.AddTile(TileID.WorkBenches)
+				.AddCondition(new Condition(
+					ModContent.GetInstance<ArcaneResonance>().GetLocalization("Conditions.NeedsSlimeKing", () => "Requires: King Slime defeated"),
+					() => NPC.downedSlimeKing))
+				.Register();
+		}
+	}
+
 	/// <summary>雨盆基座: the pedestal of the rain-calling rite (祈雨).</summary>
 	public sealed class RainBasinTile : PedestalTileBase
 	{
