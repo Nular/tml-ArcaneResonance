@@ -16,6 +16,7 @@ Common.ConfigHostOnly: Only the host can change Arcane Resonance world settings.
 Conditions: {
 	NeedsResearch: Requires research: {0}
 	DebugTools: Requires the DebugTools server setting
+	NeedsSlimeKing: Requires King Slime defeated
 }
 
 Research: {
@@ -548,6 +549,11 @@ Ritual: {
 			Name: Broken Path Ring
 			Success: The stone ring is set. It waits for the goblins.
 		}
+
+		Rebind2: {
+			Name: Rebinding - Tin
+			Success: The circle steadies, the pages catching a tin-white sheen: the book is bound to the tin tier.
+		}
 	}
 
 	Rite: {
@@ -555,6 +561,7 @@ Ritual: {
 		Ok: yes
 		No: NO
 		Preview: "{0}: {1} L{2} R{3} (>= {4} each) | chalk {5}/{6} | candles {7} | instability {8} | time {9} | site {10}"
+		PreviewWork: "Work item: {0}"
 		UnstableParts: Unstable diagram (instability {0}): imbalance events may break the rite.
 		NeedPedestalsOf: "{0}: left {1}, right {2}; at least {3} on each side, mirrored around the core."
 		TendNoMana: Not enough mana to steady the pedestal ({0}).
@@ -584,6 +591,8 @@ Ritual: {
 			HostOnly: Only the host may start this rite.
 			None: ""
 			RecipeChanged: The server reads this diagram as another rite. Your offerings are returned; check the preview and try again.
+			NoWork: Place a work item at the core first (right-click it holding the thing to rebind or open a socket in).
+			StageLocked: The world has not reached the stage this rite needs yet.
 		}
 
 		Result: {
@@ -746,6 +755,15 @@ Items: {
 	MirrorPedestalItem: {
 		DisplayName: Mirror Pedestal
 		Tooltip: Place in mirrored pairs on both sides of a rite core
+	}
+
+	QiyaoAltarItem: {
+		DisplayName: Seven Luminaries Altar
+		Tooltip:
+			'''
+			The pedestal of craft rites: shared by rebinding (books) and, later, the opening rites
+			Place in mirrored pairs on both sides of a rite core; higher binding tiers need more
+			'''
 	}
 
 	StonePedestalItem: {

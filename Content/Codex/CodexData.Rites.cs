@@ -50,6 +50,10 @@ namespace ArcaneResonance.Content.Codex
 			E("rite.moonlock", "rite").Locked(R(LeyResearchIds.MoonLock)).See("rite.weather_time", "arcana.eow");
 			E("rite.purify", "rite").Locked(R(PurifyResearchIds.RitePurify)).Item<PurifyPedestalItem>().Tile<PurifyPedestalTile>()
 				.See("world.discord_land", "world.dissonance", "research.n_purity");
+			// M3 S3b (design 5.6, 5.7): 重装订, the first craft rite. Shortcut: shown once the stage gate (King Slime) is
+			// met, same as the rite's own requirement; a proper research-note reveal is left to when the hex board settles.
+			E("rite.rebind", "rite").Locked(CodexCond.World(() => NPC.downedSlimeKing)).Item<QiyaoAltarItem>().Tile<QiyaoAltarTile>()
+				.See("rite.core", "rite.diagram", "glyph.binding");
 		}
 
 		private static readonly Func<Player, bool> ArcanumOpen = Any(R(ResearchIds.ArcanumMirrorVeil), R(ResearchIds.ArcanumMountainSeal),

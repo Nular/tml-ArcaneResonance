@@ -687,6 +687,18 @@ Entries: {
 				'''
 			How: Long chains with Split get cut by the cap. For steady damage use Seek and Delay rather than Split and Chain.
 		}
+
+		binding: {
+			Title: The Order of Binding
+			Hint: Craft a glyph book, or finish the note First Glyphs.
+			Lore: Seven metals, each its own planet; the book has eight tiers. Lead sits at the bottom, gold at the crown, and a fifth thing past gold belongs to the sky, unchanging.
+			What:
+				'''
+				A glyph book remembers its own binding tier: lead, tin, iron, copper, mercury, silver, gold, quintessence, one step at a time, never skipped. Higher tiers hit harder (lead 12 base damage, tin 18, up to quintessence's 162), open more slots, and cost more mana. Hover the book to see its tier, base DPS and mana multiplier.
+				Binding only ever rises: an old book keeps its tier (or defaults to lead) and never loses a slot it already had.
+				'''
+			How: Binding is not crafted, it is rebound in a rite (see Rebinding). Each tier needs the world to reach a stage first (tin needs King Slime down), then the right materials and site.
+		}
 	}
 
 	alchemy: {
@@ -1136,6 +1148,19 @@ Entries: {
 				'''
 			How: Use it on large discord land. Holding chalk or the pedestal shows the dashed 25-tile circle. It also works with Allow world changes off.
 			Obtain: Pedestal: 5 stone + 5 glass + 5 purification powder at a work bench, after researching Purity.
+		}
+
+		rebind: {
+			Title: Rebinding - the Order of the Seven Luminaries
+			Hint: Defeat King Slime.
+			Lore: The altar forges nothing new; it only rebinds what is already written.
+			What:
+				'''
+				Rebinding is a new kind of rite: Seven Luminaries Altars beside the core (mirrored, more of them at higher tiers), a glyph book placed as the "work item", a crystal as the core, chalk, offerings, then start. On success the book keeps its chains, core and selected slot unchanged, only its binding tier rises by one; the core crystal is never consumed, it is handed back when the rite ends.
+				Tin (the first tier, the teaching one): the core must carry Order, the book must be lead tier, offerings 12 tin bars + 30 gel + 1 Fire-Order Draught, daytime, on the surface, 45 s. Wrong conditions simply block the start; there is no "half-bound" result.
+				'''
+			How: Right-click the core while holding the book to rebind: that places the work item first. Then place the core crystal. Set up the altars and chalk, check the preview for "Rebinding - Tin", then right-click again to start. On failure the book comes back unchanged, never lost.
+			Obtain: Seven Luminaries Altar: 10 stone + 2 gold bars at a work bench, after King Slime is down.
 		}
 	}
 
