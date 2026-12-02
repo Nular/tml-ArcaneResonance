@@ -1,6 +1,6 @@
 Crucible: {
-	CanBrew: "Bottle makes: {0}"
-	CanBrewBrass: "Bottle makes: {0} ({1} mana)"
-	CanTransmute: "Hold {0} ores or bars to transmute"
+	CanBrew: Bottle makes: {0}
+	CanBrewBrass: Bottle makes: {0} ({1} mana)
+	CanTransmute: Hold {0} ores or bars to transmute
 	NoBrew: Nothing in the pot makes a brew yet.
 }

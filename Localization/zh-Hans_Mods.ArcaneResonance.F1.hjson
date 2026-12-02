@@ -1,6 +1,6 @@
 Crucible: {
-	CanBrew: "瓶子可配成：{0}"
-	CanBrewBrass: "瓶子可配成：{0}（{1} 魔力）"
-	CanTransmute: "手持 {0} 个矿或锭可嬗变"
-	NoBrew: "锅里的东西还配不成药。"
+	CanBrew: 瓶子可配成：{0}
+	CanBrewBrass: 瓶子可配成：{0}（{1} 魔力）
+	CanTransmute: 手持 {0} 个矿或锭可嬗变
+	NoBrew: 锅里的东西还配不成药。
 }

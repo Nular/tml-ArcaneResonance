@@ -428,11 +428,7 @@ Glyphs: {
 
 Ritual: {
 	MirrorVeil.CounterLine: Mirror light - your charge can't see!
-
-	Sigil: {
-		TooMany: You can carry at most 3 sigils; this one is dormant.
-	}
-
+	Sigil.TooMany: You can carry at most 3 sigils; this one is dormant.
 	Node.BossNode: Where the boss fell, the aura gathers into a new node.
 	MountainSeal.CounterLine: The mountain presses - no high jumps, no slipping away!
 
