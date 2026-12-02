@@ -32,7 +32,7 @@ M3 美术暂存清单（docs/art/m3/）
 | docs/art/m3/Runes/R4_卡榫_SkeletronPrime.png | 20x16 | 1 | 4.4 符文片 R1-R6 | 推测：Content/Inlay/Runes/R4.png（新，归 E4，物品类型即效果） |
 | docs/art/m3/Runes/R5_荆刺_Plantera.png | 20x16 | 1 | 4.4 符文片 R1-R6 | 推测：Content/Inlay/Runes/R5.png（新，归 E4，物品类型即效果） |
 | docs/art/m3/Runes/R6_古砖_Golem.png | 20x16 | 1 | 4.4 符文片 R1-R6 | 推测：Content/Inlay/Runes/R6.png（新，归 E4，物品类型即效果） |
-| docs/art/m3/Tier4/ArcaneCrystal_Tier4.png | 26x34 | 1 | 4.3 复杂晶体阶 4 | 推测：Content/Alchemy/ArcaneCrystal.png 的阶 4 帧（code 按 Tier 选帧；现有文件只有阶 1-3） |
+| docs/art/m3/Tier4/ArcaneCrystal_Tier4.png | 54x54 | 1 | 4.3 复杂晶体阶 4 | 推测：Content/Alchemy/ArcaneCrystal.png 的阶 4 帧（code 按 Tier 选帧；现有文件只有阶 1-3；本图的光晕是预览效果，正式实现建议拆成灰阶本体 + 独立 _Glow 叠加层，不要整张都用灰阶） |
 | docs/art/m3/Tier4/CrystalClusterTile_Tier4Frame.png | 16x16 | 1 帧 (8x8 art) | 4.3 复杂晶体阶 4 | 推测：Content/Alchemy/CrystalClusterTile.png 追加的第 4 帧（现有 54x18 是 3 帧，加这帧变 72x18） |
 | docs/art/m3/Traits/T1_共鸣_Resonance.png | 14x16 | 1 | 5.6.7 淬晶特性表 | 推测：Content/UI/TraitMarks/T1.png（新，归 E2/UI） |
 | docs/art/m3/Traits/T2_固灵_Fixation.png | 14x16 | 1 | 5.6.7 淬晶特性表 | 推测：Content/UI/TraitMarks/T2.png（新，归 E2/UI） |
@@ -52,3 +52,11 @@ M3 美术暂存清单（docs/art/m3/）
 - 阶 4 晶体的 CrystalClusterTile 第 4 帧只给了单帧参考图，不是现有 54x18 四连张（那张在 Content/ 下，没有改）。
 
 对比拼板：docs/art/preview/m3-full.png（原大/放大 4 倍，旁边放现有同类图对比）。
+
+本轮返修（第二次反馈）
+- 晶构：改为手绘三根竖立六棱柱（中间高两边矮，尖顶，每根左亮右暗两个切面），白色/浅色晶体，棕色底不变。
+- 腐：缩小头骨，眼窝改三角形收尖，加鼻孔和一排牙，骨色改灰白偏紫，不再用引擎自动的近白符号色。
+- 图录合成树页底图：去掉乱码文字和重叠/交叉的圆与连线，改成只画纸面和装饰边框，不画任何圆、线、文字。
+- 8 档装订书：铅/锡/铁/铜/汞/银六档改成各自独立的色相（不再是同一灰阶调深浅），铁加锈斑、汞加水滴、银加蓝光环；金/精粹沿用原配色。
+- 阶 4 晶体：改成两根晶体簇（更多面）+ 更高的主尖 + 紫白光晕，和阶 1-3 的尺寸差明显拉开；光晕是预览效果，正式实现建议拆成独立 _Glow 层。
+- 对比图：docs/art/preview/m3-full-v2.png（仅这 5 类，旧=commit dead9c5、新=本轮，并排）。
