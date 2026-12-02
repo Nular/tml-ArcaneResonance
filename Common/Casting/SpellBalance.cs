@@ -175,7 +175,12 @@ namespace ArcaneResonance.Common.Casting
 		public static float StageCap() => Common.Players.ArcaneZones.StageCap();
 
 		// ---- world cost ----
-		/// <summary>Dissonance one cast adds to the caster's cell (chosen-design 3.3). shortcut: flat share of mana, tune with C1.</summary>
+		/// <summary>
+		/// Dissonance one cast adds to the caster's cell (chosen-design 3.3). shortcut: flat share of mana, tune with C1.
+		/// M3 S2 (design 2.4 R2): <paramref name="mana"/> must stay the book's unscaled base mana cost (<see cref="Content.Glyphs.SpellCaster.ManaCost"/>
+		/// today), never multiplied by <see cref="ManaMultiplier"/>/<see cref="ManaMultiplierFor"/>; otherwise a high-tier book
+		/// would push a Boss fight's dissonance (and the aura drain R2 derives from it) well past <see cref="Common.Aura.AuraSystem.HighDissonance"/>.
+		/// </summary>
 		public static int Pollution(int mana) => Math.Max(1, mana / 4);
 	}
 }

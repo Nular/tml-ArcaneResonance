@@ -441,11 +441,14 @@ Ritual: {
 	MountainSeal.CounterLine: The mountain presses - no high jumps, no slipping away!
 
 	Hud: {
-		Line: Aura {0}{1}  |  Dissonance {2}  |  Tendency {3}  |  {4}
+		Line: Aura {0}{1}{5}  |  Dissonance {2}{6}  |  Tendency {3}  |  {4}
 		Drained: " (drained)"
 		Dense: " (dense)"
 		NoNode: no node nearby
 		Node: node: {0}, {1} tiles
+		SlowRecover: " (recovers x1/{0})"
+		HighWarning: Dissonance is heavy here: spells weaken and aura recovers slower. Purifying speeds that up a lot.
+		DrainNotice: "Starting with this version, mana blooms past 6 per cell and casting / alchemy / rites draw on aura; aura also recovers slower where dissonance is high. Purifying speeds the recovery back up."
 	}
 
 	Recipes: {
@@ -809,6 +812,7 @@ Items: {
 			UnlockAll: Unlock all M1 research
 			Crystal: Give a Fire·Order crystal
 			Aura600: Set this cell's aura to 600
+			Aura100: Set this cell's aura (and natural level) to 100, right at the drained floor
 			Night: Toggle day / night
 			Rain: Toggle rain
 			Sigil: Give a Mirror Veil and a Mountain Seal sigil
@@ -1421,6 +1425,11 @@ Configs: {
 			Tooltip: Rites and failed rites leave dissonance that slowly fades. Where it is high, discord wisps appear and spells weaken. Off: no dissonance at all.
 		}
 
+		AuraDrain: {
+			Label: Aura drain (M3)
+			Tooltip: Mana blooms past the free 6 per cell, and casting / alchemy / rites, draw down aura. Off: M2 behaviour, nothing drains.
+		}
+
 		DiscordLand: {
 			Label: Discord land
 			Tooltip:
@@ -1553,9 +1562,11 @@ Inlay: {
 }
 
 Mana: {
-	PoolLine: Mana {0}/{1}  |  blooms {2}
-	BloomGrowing: Stage {0}/{1}
-	BloomMature: In bloom: feeds a mana pool within {0} tiles
+	PoolLine: Mana {0}/{1}  |  blooms {2}  |  gained {3} this cycle (2 s)
+	BloomGrowing: Stage {0}/{1}{2}
+	BloomStalled: " (stalled: aura too low)"
+	BloomMature: Aura here {0}, mature blooms {1}/{2}{3}  |  in bloom: feeds a mana pool within {4} tiles
+	BloomDraining: " (drawing on aura)"
 }
 
 World: {

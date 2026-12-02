@@ -45,6 +45,14 @@ namespace ArcaneResonance.Common.Configs
 		[DefaultValue(true)]
 		public bool Dissonance { get; set; } = true;
 
+		/// <summary>
+		/// M3 S2 (design 2.4 R1/R2): mana blooms past the free 6 per cell, and casting / alchemy / rites, draw down aura.
+		/// Off = M2 behaviour: nothing draws aura down (dissonance from <see cref="Dissonance"/> can still build up and
+		/// slow its own recovery, R3, independently). A world saved before this existed gets a one-time chat notice.
+		/// </summary>
+		[DefaultValue(true)]
+		public bool AuraDrain { get; set; } = true;
+
 		[DefaultValue(DiscordLandMode.Mild)]
 		[DrawTicks]
 		public DiscordLandMode DiscordLand { get; set; } = DiscordLandMode.Mild;

@@ -114,15 +114,42 @@ namespace ArcaneResonance.Content.Mana
 
 		public override void MouseOverFar(int i, int j) => MouseOver(i, j); // F1: same line in and out of reach, see HerbTileBase
 
+		/// <summary>Mature blooms sharing this tile's aura cell (R1 visibility, design 2.4.2). Client-side scan, 32x32 tiles, only while hovering.</summary>
+		private static int MatureInCell(int i, int j)
+		{
+			Point cell = AuraGrid.CellOfTile(i, j);
+			int x0 = cell.X * AuraGrid.CellSize, y0 = cell.Y * AuraGrid.CellSize;
+			int type = ModContent.TileType<ManaBloomTile>();
+			int count = 0;
+			for (int x = x0; x < x0 + AuraGrid.CellSize; x++) {
+				for (int y = y0; y < y0 + AuraGrid.CellSize; y++) {
+					if (!WorldGen.InWorld(x, y))
+						continue;
+					Tile t = Main.tile[x, y];
+					if (t.HasTile && t.TileType == type && Mature(t))
+						count++;
+				}
+			}
+			return count;
+		}
+
 		public override void MouseOver(int i, int j)
 		{
 			Player player = Main.LocalPlayer;
 			player.cursorItemIconEnabled = true;
 			player.cursorItemIconID = ModContent.ItemType<ManaBloomSeeds>();
 			Tile t = Main.tile[i, j];
-			player.cursorItemIconText = Mature(t)
-				? B2Text.Get("Mana.BloomMature").Format(ManaPoolTE.BloomRange)
-				: B2Text.Get("Mana.BloomGrowing").Format(t.TileFrameX / StageWidth + 1, MatureStage + 1);
+			if (Mature(t)) {
+				Point cell = AuraGrid.CellOfTile(i, j);
+				int aura = AuraSystem.GetAura(cell.X, cell.Y);
+				int n = MatureInCell(i, j);
+				string extra = n > ManaPoolTE.FreeBloomsPerCell ? B2Text.Get("Mana.BloomDraining").Value : "";
+				player.cursorItemIconText = B2Text.Get("Mana.BloomMature").Format(aura, n, ManaPoolTE.FreeBloomsPerCell, extra, ManaPoolTE.BloomRange);
+			}
+			else {
+				string stalled = GrowthRate(i, j) <= 0f ? B2Text.Get("Mana.BloomStalled").Value : "";
+				player.cursorItemIconText = B2Text.Get("Mana.BloomGrowing").Format(t.TileFrameX / StageWidth + 1, MatureStage + 1, stalled);
+			}
 			HoverLine.Remember(i, j);
 		}
 	}

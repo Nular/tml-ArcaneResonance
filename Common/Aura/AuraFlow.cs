@@ -4,10 +4,15 @@ namespace ArcaneResonance.Common.Aura
 {
 	/// <summary>
 	/// One step of aura spread and recovery (chosen-design 3.3 / 8.1). Pure grid math, server / single player only.
-	///   aura:       the deviation from Base (drain or surplus) spreads to the 4 neighbours (5% each per step)
-	///               and fades by 2.5% per step (at least 1), so every disturbance heals back to the natural level.
+	///   aura:       the deviation from Base (drain or surplus) spreads to the 4 neighbours (5% each per step) every step.
+	///               A surplus fades by 2.5% per step (at least 1). A drain (M3 S2, design 2.4 R3) only fades on steps
+	///               where (stepCount + cell index) % m == 0, m = 1 + floor(dissonance/250): the higher the cell's
+	///               dissonance, the less often it heals, down to 1/5 speed at dissonance 1000. Diffusion is never
+	///               gated, so a small drain is still smoothed out quickly by its neighbours; R3 only slows recovery of
+	///               a whole drained area.
 	///   dissonance: spreads 2.5% to each neighbour and fades by 2% per step (at least 2), so it heals too.
-	/// With one step every 5 s, a -100 drain is mostly gone after about 3 minutes and 150 dissonance after about 5.
+	/// With one step every 5 s, a -100 drain with no dissonance is mostly gone after about 3 minutes; at dissonance 1000
+	/// a -100 drain over a whole area takes about 5x as long (design 2.4.1).
 	/// Cells that did not change are not reported, so a settled world sends nothing.
 	/// </summary>
 	public static class AuraFlow
@@ -17,8 +22,14 @@ namespace ArcaneResonance.Common.Aura
 		private const int DisSpreadDiv = 40;    // 2.5% per neighbour
 		private const int DisFadeDiv = 50;      // 2%
 		private const int DisFadeMin = 2;
+		/// <summary>R3: dissonance per extra step between two heals of a drain (250 -> every 2nd step, 1000 -> every 5th).</summary>
+		private const int SlowRecoverPer = 250;
 
 		private static int[] dev = Array.Empty<int>(), next = Array.Empty<int>();
+		private static int stepCount;
+
+		/// <summary>Resets the staggering counter (world unload); the stagger pattern itself needs no save data.</summary>
+		public static void Reset() => stepCount = 0;
 
 		/// <summary>Runs one step; <paramref name="changed"/> is called with each cell index whose values changed.</summary>
 		public static void Step(AuraGrid g, Action<int> changed)
@@ -28,13 +39,22 @@ namespace ArcaneResonance.Common.Aura
 				dev = new int[n];
 				next = new int[n];
 			}
+			stepCount++;
 
-			// ---- aura: diffuse and fade the deviation from Base ----
+			// ---- aura: diffuse every step; fade the deviation from Base (drains slowed by R3, surpluses every step) ----
 			for (int i = 0; i < n; i++)
 				dev[i] = g.Aura[i] - g.Base[i];
 			Diffuse(g, AuraSpreadDiv);
 			for (int i = 0; i < n; i++) {
-				int v = Fade(next[i], AuraFadeDiv, 1);
+				int d = next[i];
+				int v = d;
+				if (d < 0) {
+					int m = 1 + g.Dissonance[i] / SlowRecoverPer;
+					if ((stepCount + i) % m == 0)
+						v = Fade(d, AuraFadeDiv, 1);
+				}
+				else
+					v = Fade(d, AuraFadeDiv, 1);
 				int aura = Math.Clamp(g.Base[i] + v, 0, AuraGrid.MaxValue);
 				if (aura != g.Aura[i]) {
 					g.Aura[i] = (ushort)aura;

@@ -170,6 +170,7 @@ namespace ArcaneResonance.Content.Glyphs
 					break;
 				}
 			}
+			// M3 S2 (design 2.4 R2): mana here must stay unscaled by the book's binding tier (SpellBalance.Pollution's doc).
 			Dissonance.Pollute(player.Center, DissonanceSource.Spell, SpellBalance.Pollution(mana));
 			SoundEngine.PlaySound((stage == 3 ? SoundID.Item117 : SoundID.Item8) with { Volume = 0.5f + 0.15f * stage, Pitch = 0.15f * (stage - 1) }, player.Center);
 			return true;

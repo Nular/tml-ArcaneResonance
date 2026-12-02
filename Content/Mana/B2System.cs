@@ -47,9 +47,11 @@ namespace ArcaneResonance.Content.Mana
 			["Inlay.Locked"] = "Socket: research Inlay to use it",
 			["Inlay.Set"] = "The crystal settles into the socket.",
 			["Inlay.Taken"] = "The crystal comes out of the socket.",
-			["Mana.PoolLine"] = "Mana {0}/{1}  |  blooms {2}",
-			["Mana.BloomGrowing"] = "Stage {0}/{1}",
-			["Mana.BloomMature"] = "In bloom: feeds a mana pool within {0} tiles",
+			["Mana.PoolLine"] = "Mana {0}/{1}  |  blooms {2}  |  gained {3} this cycle (2 s)",
+			["Mana.BloomGrowing"] = "Stage {0}/{1}{2}",
+			["Mana.BloomStalled"] = " (stalled: aura too low)",
+			["Mana.BloomMature"] = "Aura here {0}, mature blooms {1}/{2}{3}  |  in bloom: feeds a mana pool within {4} tiles",
+			["Mana.BloomDraining"] = " (drawing on aura)",
 		};
 
 		public static LocalizedText Get(string key) =>

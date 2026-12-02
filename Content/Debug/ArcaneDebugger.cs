@@ -32,6 +32,8 @@ namespace ArcaneResonance.Content.Debug
 			UnlockAll,
 			Crystal,
 			Aura600,
+			// M3 S2 (design 2.4.1 R2 hand-test): push a cell right to the floor to check aura never dips below it
+			Aura100,
 			Night,
 			Rain,
 			Sigil,
@@ -54,7 +56,7 @@ namespace ArcaneResonance.Content.Debug
 			BookTier,
 		}
 
-		private const int ModeCount = 19;
+		private const int ModeCount = 20;
 
 		/// <summary>Bosses "summon test boss" cycles through, one per use (M1 and M2 bosses).</summary>
 		internal static readonly int[] TestBosses = {
@@ -428,6 +430,11 @@ namespace ArcaneResonance.Content.Debug
 				case ArcaneDebugger.Mode.Aura600: {
 					Point c = AuraGrid.CellOfWorld(player.Center);
 					AuraSystem.SetAura(c.X, c.Y, 600);
+					break;
+				}
+				case ArcaneDebugger.Mode.Aura100: {
+					Point c = AuraGrid.CellOfWorld(player.Center);
+					AuraSystem.SetAura(c.X, c.Y, 100);
 					break;
 				}
 				case ArcaneDebugger.Mode.Dissonance400: {
