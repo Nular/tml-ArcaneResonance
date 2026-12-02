@@ -37,6 +37,7 @@ namespace ArcaneResonance.Content.Codex
 			ui = null;
 			panel = null;
 			CodexRegistry.Clear();
+			CodexIndex.Clear();
 		}
 
 		public override void PostSetupContent()

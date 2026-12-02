@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ArcaneResonance.Common;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Aura;
 using ArcaneResonance.Content.World;
@@ -63,6 +64,9 @@ namespace ArcaneResonance.Content.Ritual
 				string text = line.Format(aura, state, AuraSystem.GetDissonance(c.X, c.Y), tendName, nodeText);
 				Vector2 size = FontAssets.MouseText.Value.MeasureString(text);
 				var pos = new Vector2(Main.screenWidth / 2f - size.X / 2f, 84f);
+				// M3-UI: keep the line on the screen (a long node line was cut at the edges) and put it on a dark wood plate so it reads on any sky
+				pos.X = MathHelper.Clamp(pos.X, 14f, System.Math.Max(14f, Main.screenWidth - size.X - 14f));
+				UiDraw.Nine(Main.spriteBatch, UiTex.Get("Tray.png"), new Rectangle((int)pos.X - 10, (int)pos.Y - 3, (int)size.X + 20, (int)size.Y + 6), 8, Color.White * 0.9f);
 				Color col = AuraSystem.GetDissonance(c.X, c.Y) >= AuraSystem.HighDissonance ? new Color(230, 160, 255) : new Color(200, 225, 255);
 				ChatManager.DrawColorCodedStringWithShadow(Main.spriteBatch, FontAssets.MouseText.Value, text, pos, col, 0f, Vector2.Zero, Vector2.One);
 				return true;

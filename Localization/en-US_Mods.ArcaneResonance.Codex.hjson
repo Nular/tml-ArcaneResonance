@@ -20,6 +20,8 @@ UI: {
 	NewPages: Codex: {0} new page(s): {1}
 	NoPage: The codex has no page of its own for "{0}". Showing the closest category.
 	TooltipHint: Press {0} to read about this in the codex
+	AspectTag: Aspect
+	AspectHover: You hold {0}. Click to pick it, then click a cell to place it.
 }
 
 Categories: {
