@@ -866,9 +866,14 @@ Entries: {
 		inlay: {
 			Title: Inlay
 			Hint: Finish the tier 2 note Second Brewing.
-			Lore: A crystal in the wand head sings only while you hold it.
-			What: Adds gear-zone damage to other mods' and vanilla magic weapons: +0-8% while held; tier 2 gives half, tier 3 full; quality 0-100 gives 50-100%. Example: tier 3 quality 80 = +7.2%. One socket per weapon. This mod's items cannot be inlaid. Eligible: damage above 0, not stackable, not ammo or consumable, magic class.
-			How: With a tier 2+ crystal on the cursor, right-click the weapon in your inventory; the old crystal comes back. Empty cursor, Shift + right-click takes it out (no research needed).
+			Lore: A crystal settles into a socket and sings only while you hold the weapon; the socket itself is carved out, not born there.
+			What:
+				'''
+				Adds gear-zone damage to other mods' and vanilla magic weapons. Up to 3 sockets per weapon, each opened one at a time by an Opening rite (see Opening) rather than born with the weapon. Each new crystal fills one socket: +0-2% while held, tier 2 gives half, tier 3 full; quality 0-100 gives 50-100%; several filled sockets add up.
+				A crystal inlaid before this version, read into this one, counts as "old gear": it keeps its larger old +0-8% and never shrinks, but it also never grows under the new rules; take it out and inlay a new one to switch.
+				This mod's items (the glyph book, etc.) cannot be inlaid; they use a book core instead. Eligible: damage above 0, not stackable, not ammo or consumable, magic class.
+				'''
+			How: With a tier 2+ crystal on the cursor, right-click the weapon in your inventory: it fills that weapon's first empty socket. Empty cursor, Shift + right-click: takes out the crystal in the highest-index filled socket. No open socket (no Opening rite done yet) means nothing can go in.
 		}
 	}
 
@@ -1161,6 +1166,22 @@ Entries: {
 				'''
 			How: Right-click the core while holding the book to rebind: that places the work item first. Then place the core crystal. Set up the altars and chalk, check the preview for "Rebinding - Tin", then right-click again to start. On failure the book comes back unchanged, never lost.
 			Obtain: Seven Luminaries Altar: 10 stone + 2 gold bars at a work bench, after King Slime is down.
+		}
+
+		open: {
+			Title: Opening - Ripley's Twelve Gates
+			Hint: Finish the Inlay research.
+			Lore: A socket is not born, it is carved open one door at a time; a door opens onto emptiness, and only emptiness can hold something.
+			What:
+				'''
+				Opening also uses the Seven Luminaries Altar, the same pedestal as Rebinding; the work item (the weapon placed at the core) tells the doors apart: 0 sockets picks the first door, 1 the second, 2 the third. The work item must be an inlayable magic weapon (this mod's glyph book cannot).
+				First door (Open1): core tier >= 2, any aspect; offerings 5 iron bars + 10 gel + 3 of a magic herb; underground (caverns or deeper), any time, 30 s.
+				Second door (Open2): core tier 3, carrying Void; offerings 8 cobalt bars + 4 Soul of Light + 4 Soul of Night; underground with this cell's aura >= 300, at night, 60 s.
+				Third door (Open3): the stage gate is defeating the Lunatic Cultist before the Moon Lord, not reachable this version; the recipe is registered for later.
+				Wrong conditions (site, time, core) simply block the start, no "half-opened" result; the core crystal is never consumed, it is handed back when the rite ends.
+				'''
+			How: Right-click the core while holding the weapon to open: that places the work item first. Then place the core crystal. Set up the altars and chalk, check the preview for the matching door, then right-click again to start. The socket count travels with the weapon; taking a crystal back out never closes a socket already opened.
+			Obtain: Seven Luminaries Altar: 10 stone + 2 gold bars at a work bench; researching Inlay reveals the full recipe for the first two doors in the codex.
 		}
 	}
 

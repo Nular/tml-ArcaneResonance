@@ -554,6 +554,21 @@ Ritual: {
 			Name: Rebinding - Tin
 			Success: The circle steadies, the pages catching a tin-white sheen: the book is bound to the tin tier.
 		}
+
+		Open1: {
+			Name: Opening - First Door
+			Success: The circle steadies: the first door is carved into the weapon.
+		}
+
+		Open2: {
+			Name: Opening - Second Door
+			Success: The circle steadies: the second door is carved into the weapon.
+		}
+
+		Open3: {
+			Name: Opening - Third Door
+			Success: The circle steadies: the third door is carved into the weapon.
+		}
 	}
 
 	Rite: {
@@ -1571,9 +1586,11 @@ Configs: {
 Keybinds.GlyphAssembly.DisplayName: Glyph Assembly
 
 Inlay: {
-	Empty: Socket: empty. Hold a tier 2+ crystal on the cursor and right-click this weapon
-	Filled: Socket: {0} T{1} Q{2}, gear zone +{3}% while held
-	Remove: Shift + right-click with an empty cursor to take the crystal out
+	Empty: "Socket {0}/{1}: empty. Hold a tier 2+ crystal on the cursor and right-click this weapon"
+	Filled: "Socket {0}/{1}: {2} T{3} Q{4}, gear zone +{5}% while held"
+	FilledLegacy: "Socket {0}/{1}: {2} T{3} Q{4} (old gear, flat bonus), gear zone +{5}% while held"
+	NoSocket: No socket opened yet. An opening rite carves one out
+	Remove: Shift + right-click with an empty cursor to take a crystal out
 	Locked: Socket: research Inlay to use it
 	Set: The crystal settles into the socket.
 	Taken: The crystal comes out of the socket.

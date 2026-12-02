@@ -1,6 +1,7 @@
 using System;
 using ArcaneResonance.Common.Research;
 using ArcaneResonance.Content.Debug;
+using ArcaneResonance.Content.Mana;
 using ArcaneResonance.Content.Npcs;
 using ArcaneResonance.Content.Research;
 using ArcaneResonance.Content.Ritual;
@@ -53,7 +54,10 @@ namespace ArcaneResonance.Content.Codex
 			// M3 S3b (design 5.6, 5.7): 重装订, the first craft rite. Shortcut: shown once the stage gate (King Slime) is
 			// met, same as the rite's own requirement; a proper research-note reveal is left to when the hex board settles.
 			E("rite.rebind", "rite").Locked(CodexCond.World(() => NPC.downedSlimeKing)).Item<QiyaoAltarItem>().Tile<QiyaoAltarTile>()
-				.See("rite.core", "rite.diagram", "glyph.binding");
+				.See("rite.core", "rite.diagram", "glyph.binding", "rite.open");
+			// M3 S5 (design 4.7): 开孔·壹/贰/叁, the other craft rites on the shared 七曜台. Shown once Inlay is researched.
+			E("rite.open", "rite").Locked(R(B2ResearchIds.Inlay)).Item<QiyaoAltarItem>().Tile<QiyaoAltarTile>()
+				.See("rite.core", "rite.diagram", "alchemy.inlay", "rite.rebind");
 		}
 
 		private static readonly Func<Player, bool> ArcanumOpen = Any(R(ResearchIds.ArcanumMirrorVeil), R(ResearchIds.ArcanumMountainSeal),
