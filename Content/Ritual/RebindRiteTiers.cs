@@ -80,7 +80,7 @@ namespace ArcaneResonance.Content.Ritual
 				Part = RitePartKind.QiyaoAltar,
 				PedestalItem = ModContent.ItemType<QiyaoAltarItem>,
 				// design 5.7.3: 每侧七曜台数量随装订阶变多 (2-8 档: 1/1/2/2/3/3/4); 本任务做 3-7 档 = 1/2/2/3/3.
-				MinPerSide = newTier switch { 3 or 4 => 1, 5 or 6 => 2, _ => 3 },
+				MinPerSide = newTier switch { 3 => 1, 4 or 5 => 2, _ => 3 },
 				MinChalk = newTier switch { 3 => 10, 4 => 12, 5 => 14, 6 => 16, _ => 18 },
 				NeedsCore = true,
 				CoreOk = core => core.Tier >= 3 && core.Satisfies(aspect.Id),

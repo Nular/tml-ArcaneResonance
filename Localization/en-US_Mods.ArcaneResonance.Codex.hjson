@@ -256,6 +256,24 @@ Entries: {
 				'''
 			How: Research glyphs, fit a crystal core, stand in rich aura, drink Heartguard. Other caps: mana cost cut 35%, life regen 4/s, mana regen 2/s, damage reduction 8% before Wall of Flesh, 12% after, 15% after the Cultist. Short sigil effects ignore these.
 		}
+
+		tree: {
+			Title: Synthesis Tree
+			Hint: Craft a Research Table, then research the note 'First Note'.
+			Brief: Two notes meet and ring a new one; higher up, rarer still.
+			Lore:
+				'''
+				Strings pair into notes, and each pairing leaves fewer notes to find.
+				The first layer can already be heard.
+				'''
+			What:
+				'''
+				Aspects root in Fire, Water, Earth and Air. Paired layer by layer, they yield 14 new aspects across four layers: 6 in layer 1, 5 in layer 2, 2 in layer 3, 1 in layer 4.
+				Each one made lights a node in the Codex: a found node shows its recipe and a line of lore; an unlocked but unfound node shows "? + ?" and a hint; higher nodes stay grey.
+				Only layer 1 is unlocked for now. Higher nodes wait for later layers.
+				'''
+			How: On the Research Table's Synthesis tab, drop two aspects into the two slots, 2 points each. A matching pair spends 4 points for 3 points of a new aspect; a non-match does nothing.
+		}
 	}
 
 	research: {

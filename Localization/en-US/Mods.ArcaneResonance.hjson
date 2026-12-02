@@ -9,6 +9,43 @@ Aspects: {
 	Chaos.DisplayName: Chaos
 	Magma.DisplayName: Magma
 	Growth.DisplayName: Growth
+	Mist.DisplayName: Mist
+	Crystalline.DisplayName: Crystalline
+	Decay.DisplayName: Decay
+	Storm.DisplayName: Storm
+	Light.DisplayName: Light
+	Spirit.DisplayName: Spirit
+	Frost.DisplayName: Frost
+
+	Tree: {
+		Why: {
+			Life: Water soaks into earth, and everything grows from the mud.
+			Void: The heaviest sinks, the lightest rises, and the middle empties out.
+			Order: Fire climbs through air, straight for the unchanging sky.
+			Chaos: Water and fire meet, and nothing ever settles.
+			Magma: Fire burns earth into something that flows.
+			Mist: Water lifted on air becomes almost nothing.
+			Growth: Life grows long when it drinks water.
+			Crystalline: Scattered earth follows order and sets into crystal.
+			Decay: Life returned to the void is decay.
+			Storm: Air swept into chaos becomes a storm.
+			Light: Fire that keeps to order is light.
+			Spirit: When decay clears, the mist left behind is spirit.
+			Frost: Water set into crystal is frost.
+			Aether: Light and spirit joined, changeless and undying.
+		}
+
+		Hint: {
+			Life: Something forms where damp meets the heavy ground.
+			Void: Something forms when the lightest and the heaviest aspects each step back.
+			Order: Something is scorching heat, carried by a rising thing, straight to the sky.
+			Chaos: Something forms where two opposites meet and never settle.
+			Magma: Something is a heavy, solid thing, tempered by searing heat.
+			Mist: Something forms when a damp thing is lifted by something light.
+		}
+
+		Locked: Something higher up has not yet taken shape.
+	}
 }
 
 Common.ConfigHostOnly: Only the host can change Arcane Resonance world settings.
@@ -140,6 +177,17 @@ Research: {
 		TierTable: Table level 1 - aura {0}
 		TierDesk: Desk level 2 - aura {0}
 		AssistDesk: Assist (x1.5 cost)
+
+		Synth: Synthesis
+		SynthBack: Back to board
+		SynthTitle: Aspect Synthesis
+		SynthPick: Pick two aspects.
+		SynthGo: Synthesize
+		SynthNeedNote: Research the note 'First Note' first.
+		SynthLocked: Something higher up has not yet taken shape.
+		SynthNoRecipe: No reaction.
+		SynthNotEnough: Each slot needs 2 points.
+		SynthMade: Made {0}.
 	}
 
 	Codex: {
@@ -259,6 +307,11 @@ Research: {
 			Name: Anchor
 			Body: The wall wants to keep moving. Nail it down in the depths, under a full moon, between iron piles.
 			Gate: defeat the Eye of Cthulhu, the Eater of Worlds or the Brain of Cthulhu
+		}
+
+		AspectSynthesis: {
+			Name: First Note
+			Body: Everything shares one key. Two notes meet, and a new one rings out.
 		}
 	}
 
@@ -398,6 +451,8 @@ Glyphs: {
 		Tier6: Silver
 		Tier7: Gold
 		Tier8: Quintessence
+		NextTierLine: Next tier: {0}
+		NextTierUnknown: "?"
 	}
 
 	Assembly: {
@@ -568,6 +623,31 @@ Ritual: {
 		Open3: {
 			Name: Opening - Third Door
 			Success: The circle steadies: the third door is carved into the weapon.
+		}
+
+		Rebind3: {
+			Name: Rebinding - Iron
+			Success: The circle steadies, the pages taking on an iron-grey sheen: the book is bound to the iron tier.
+		}
+
+		Rebind4: {
+			Name: Rebinding - Copper
+			Success: The circle steadies, the pages rising with a copper-red glow: the book is bound to the copper tier.
+		}
+
+		Rebind5: {
+			Name: Rebinding - Mercury
+			Success: The circle steadies, the pages running with a mercury-silver sheen: the book is bound to the mercury tier.
+		}
+
+		Rebind6: {
+			Name: Rebinding - Silver
+			Success: The circle steadies, the pages plated in silver-white light: the book is bound to the silver tier.
+		}
+
+		Rebind7: {
+			Name: Rebinding - Gold
+			Success: The circle steadies, the pages plated full in golden light: the book is bound to the gold tier.
 		}
 	}
 
@@ -861,6 +941,8 @@ Items: {
 			SoulJarFill: Empty soul jars +5 souls (kind by your biome)
 			ArcanaKit: Give the next M2 arcanum's kit (sigil, pedestals, chalk, core, offerings)
 			BookTier: Cycle a carried glyph book's binding tier (debug only, no rite yet)
+			AspectSynthKit: Research the note 'First Note' and gain 20 of each root aspect
+			RebindStagesAll: Open the Iron/Copper/Mercury/Silver binding gates at once (not Gold/Quintessence, that's M4)
 		}
 
 		ArcanaKitGiven: Kit: {0}
@@ -1151,6 +1233,15 @@ Items: {
 	BrokenPathStoneItem: {
 		DisplayName: Broken Path Stone
 		Tooltip: Pedestal of the seal-form ring
+	}
+
+	EnchantedMercury: {
+		DisplayName: Enchanted Mercury
+		Tooltip:
+			'''
+			Offering for the mercury-tier rebinding rite
+			"A metal that flows, and will not sit still even bottled."
+			'''
 	}
 }
 

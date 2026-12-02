@@ -1234,6 +1234,15 @@ Items: {
 		DisplayName: 断途立石
 		Tooltip: 封锁形法阵的基座
 	}
+
+	EnchantedMercury: {
+		DisplayName: 魔化汞液
+		Tooltip:
+			'''
+			汞阶重装订的祭品
+			“流动的金属，装在瓶里也不肯静下来。”
+			'''
+	}
 }
 
 Tiles: {
@@ -1700,13 +1709,4 @@ World: {
 		Dir6: 北
 		Dir7: 东北
 	}
-}
-
-EnchantedMercury: {
-	DisplayName: 魔化汞液
-	Tooltip:
-		'''
-		汞阶重装订的祭品
-		“流动的金属，装在瓶里也不肯静下来。”
-		'''
 }
