@@ -74,6 +74,10 @@ namespace ArcaneResonance.Content.Alchemy
 				main = magma;
 				second = magmaSecond;
 			}
+			else if (TryFrost(out int frost)) {
+				main = frost;
+				second = AspectRegistry.None;
+			}
 			else {
 				main = ReadMainAspect(cell);
 				second = ReadSecondAspect(main, aura);
@@ -136,6 +140,27 @@ namespace ArcaneResonance.Content.Alchemy
 
 		public const int MagmaOrderAura = 600;
 		public const int MagmaNodeRange = 8;
+
+		/// <summary>
+		/// 霜晶 (M3 S3c, design 5.7.2 银阶阵核; design 3.3 "非合成来源"): on snow or ice, once layer 3 is open
+		/// (<see cref="AspectTree.IsLayerOpen"/> = <see cref="Main.hardMode"/>, which 银阶's own stage gate, Plantera,
+		/// already implies). Before that it falls back to the plain growth rule (soil 水 on snow/ice, design's
+		/// "回落成它的第一个父母" - 霜's own first parent 晶构 has no raw-aspect form, so this falls back one step
+		/// further to 晶构's own first parent, 土, read through the ordinary soil/aura path instead).
+		/// </summary>
+		private bool TryFrost(out int main)
+		{
+			main = AspectRegistry.None;
+			if (!AspectTree.IsLayerOpen(3) || !WorldGen.InWorld(Position.X, Position.Y + 1))
+				return false;
+			Tile below = Main.tile[Position.X, Position.Y + 1];
+			if (!below.HasTile || (below.TileType != TileID.SnowBlock && below.TileType != TileID.IceBlock))
+				return false;
+			if (!AspectRegistry.TryGet("Frost", out AspectDef frost))
+				return false;
+			main = frost.Id;
+			return true;
+		}
 
 		/// <summary>Order in dense aura; otherwise the block under the seed, when it differs from the main aspect.</summary>
 		private int ReadSecondAspect(int main, int aura)

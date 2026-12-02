@@ -7,6 +7,8 @@ using ArcaneResonance.Common.Players;
 using ArcaneResonance.Common.Save;
 using ArcaneResonance.Content.Alchemy;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using ReLogic.Content;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.GameInput;
@@ -99,6 +101,35 @@ namespace ArcaneResonance.Content.Glyphs
 			Item.rare = ItemRarityID.Blue;
 			Item.value = Item.sellPrice(silver: 50);
 		}
+
+		// ---------- M3 S3c (design 5.7.2/8 节): the book's sprite follows its binding tier ----------
+
+		private static readonly Asset<Texture2D>[] tierTex = new Asset<Texture2D>[SpellBalance.BindingDamage.Length];
+
+		private static Texture2D TierTexture(int t)
+		{
+			int i = Math.Clamp(t, 1, tierTex.Length) - 1;
+			tierTex[i] ??= ModContent.Request<Texture2D>($"ArcaneResonance/Content/Glyphs/GlyphBookTier{i + 1}");
+			return tierTex[i].Value;
+		}
+
+		public override bool PreDrawInInventory(SpriteBatch spriteBatch, Vector2 position, Rectangle frame, Color drawColor, Color itemColor, Vector2 origin, float scale)
+		{
+			Texture2D tex = TierTexture(tier);
+			spriteBatch.Draw(tex, position, null, drawColor, 0f, tex.Size() / 2f, scale, SpriteEffects.None, 0f);
+			return false;
+		}
+
+		public override bool PreDrawInWorld(SpriteBatch spriteBatch, Color lightColor, Color alphaColor, ref float rotation, ref float scale, int whoAmI)
+		{
+			Texture2D tex = TierTexture(tier);
+			Vector2 drawOrigin = tex.Size() / 2f;
+			Vector2 drawPosition = Item.Bottom - Main.screenPosition - new Vector2(0, drawOrigin.Y);
+			spriteBatch.Draw(tex, drawPosition, null, alphaColor, rotation, drawOrigin, scale, SpriteEffects.None, 0f);
+			return false;
+		}
+
+		public override void Unload() => Array.Clear(tierTex);
 
 		public override bool AltFunctionUse(Player player) => true;
 
@@ -257,6 +288,11 @@ namespace ArcaneResonance.Content.Glyphs
 			tooltips.Add(new TooltipLine(Mod, "GlyphBinding", GlyphText.BindingLine.Format(
 				GlyphText.TierNames[tier - 1].Value, tier, SpellBalance.BindingBaseDps(tier), SpellBalance.ManaMultiplierFor(tier)))
 			{ OverrideColor = new Color(220, 200, 140) });
+			// M3 S3c (design 5.7.4 step 0): "下一阶：？" until that tier's stage gate is met, then its name.
+			if (tier < SpellBalance.BindingDamage.Length) {
+				string next = BindingStage.NextOpen(tier) ? GlyphText.TierNames[tier].Value : GlyphText.NextTierUnknown.Value;
+				tooltips.Add(new TooltipLine(Mod, "GlyphNextTier", GlyphText.NextTierLine.Format(next)) { OverrideColor = new Color(180, 170, 150) });
+			}
 			for (int s = 0; s < SpellBalance.Slots; s++) {
 				SpellChain chain = chains[s];
 				string mark = s == active ? GlyphText.ActiveMark.Value : "";

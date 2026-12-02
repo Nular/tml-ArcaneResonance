@@ -451,6 +451,8 @@ Glyphs: {
 		Tier6: 银阶
 		Tier7: 金阶
 		Tier8: 精粹阶
+		NextTierLine: 下一阶：{0}
+		NextTierUnknown: "？"
 	}
 
 	Assembly: {
@@ -606,6 +608,31 @@ Ritual: {
 		Rebind2: {
 			Name: 重装订·锡阶
 			Success: 法阵稳住，书页泛起锡白的光：书已装订到锡阶。
+		}
+
+		Rebind3: {
+			Name: 重装订·铁阶
+			Success: 法阵稳住，书页覆上铁灰的光：书已装订到铁阶。
+		}
+
+		Rebind4: {
+			Name: 重装订·铜阶
+			Success: 法阵稳住，书页浮起铜红的光：书已装订到铜阶。
+		}
+
+		Rebind5: {
+			Name: 重装订·汞阶
+			Success: 法阵稳住，书页流转汞银的光：书已装订到汞阶。
+		}
+
+		Rebind6: {
+			Name: 重装订·银阶
+			Success: 法阵稳住，书页镀上银白的光：书已装订到银阶。
+		}
+
+		Rebind7: {
+			Name: 重装订·金阶
+			Success: 法阵稳住，书页镀满金黄的光：书已装订到金阶。
 		}
 	}
 
@@ -900,6 +927,7 @@ Items: {
 			ArcanaKit: 给下一个 M2 秘仪的全套（秘印、基座、粉笔、阵核、祭品）
 			BookTier: 循环切换手上字形书的装订阶（仅调试，还没有仪式）
 			AspectSynthKit: 研究“初音”笔记，给四根元素各 20 点
+			RebindStagesAll: 一次性打开铁/铜/汞/银装订的门槛（不碰 M4 的金/精粹）
 		}
 
 		ArcanaKitGiven: 全套：{0}
@@ -1655,4 +1683,13 @@ World: {
 		Dir6: 北
 		Dir7: 东北
 	}
+}
+
+EnchantedMercury: {
+	DisplayName: 魔化汞液
+	Tooltip:
+		'''
+		汞阶重装订的祭品
+		“流动的金属，装在瓶里也不肯静下来。”
+		'''
 }

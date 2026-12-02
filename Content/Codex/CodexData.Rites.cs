@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using ArcaneResonance.Common.Aspects;
+using ArcaneResonance.Common.Casting;
 using ArcaneResonance.Common.Research;
 using ArcaneResonance.Content.Debug;
 using ArcaneResonance.Content.Npcs;
@@ -16,6 +19,7 @@ using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
 using ArcaneResonance.Content.Ritual.Purify;
 using ArcaneResonance.Content.Ritual.Weather;
 using ArcaneResonance.Content.World;
+using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
 
@@ -50,10 +54,35 @@ namespace ArcaneResonance.Content.Codex
 			E("rite.moonlock", "rite").Locked(R(LeyResearchIds.MoonLock)).See("rite.weather_time", "arcana.eow");
 			E("rite.purify", "rite").Locked(R(PurifyResearchIds.RitePurify)).Item<PurifyPedestalItem>().Tile<PurifyPedestalTile>()
 				.See("world.discord_land", "world.dissonance", "research.n_purity");
-			// M3 S3b (design 5.6, 5.7): 重装订, the first craft rite. Shortcut: shown once the stage gate (King Slime) is
-			// met, same as the rite's own requirement; a proper research-note reveal is left to when the hex board settles.
+			// M3 S3b/S3c (design 5.6, 5.7): 重装订, the craft rite for all 7 built tiers (锡-金). Shortcut: shown once
+			// the stage gate (King Slime) is met, same as the rite's own requirement; a proper research-note reveal
+			// is left to when the hex board settles. Tiers 3-7's own requirements reveal one at a time through
+			// .Live (design 5.7.4 step 2: "门槛达成出提示->阵型页点亮"), read live so they need no extra unlock id.
 			E("rite.rebind", "rite").Locked(CodexCond.World(() => NPC.downedSlimeKing)).Item<QiyaoAltarItem>().Tile<QiyaoAltarTile>()
-				.See("rite.core", "rite.diagram", "glyph.binding");
+				.See("rite.core", "rite.diagram", "glyph.binding")
+				.Live(RebindDiscovery);
+		}
+
+		/// <summary>M3 S3c (design 5.7.4 步骤 2): one line per tier 3-7, revealed once that tier's stage gate is met.</summary>
+		private static readonly (int tier, string aspectName, string offerHint, string siteHint)[] RebindTierInfo = {
+			(3, "Magma", "铁锭、骨头、一枚魂印", "夜晚，在地下"),
+			(4, "Growth", "铜锭、光之魂、暗之魂、魔力花", "黎明或黄昏，地表林地"),
+			(5, "Mist", "魔化汞液、三种机械之魂", "不限时辰，身边要有水"),
+			(6, "Frost", "银锭、叶绿锭、玻璃", "满月的夜里，地表丛林"),
+			(7, "Light", "金锭、日耀碎片、神圣锭", "正午，头顶无遮挡（教徒与日耀柱之后，M4）"),
+		};
+
+		private static IEnumerable<(string, Color)> RebindDiscovery(Player player)
+		{
+			foreach ((int tier, string aspectName, string offerHint, string siteHint) in RebindTierInfo) {
+				string name = Content.Glyphs.GlyphText.TierNames[tier - 1].Value;
+				if (BindingStage.NextOpen(tier - 1)) {
+					string aspect = AspectRegistry.TryGet(aspectName, out AspectDef def) ? def.DisplayName.Value : aspectName;
+					yield return ($"{name}：阵核须含“{aspect}”；祭品 {offerHint}；{siteHint}。", new Color(222, 208, 164));
+				}
+				else
+					yield return ($"{name}：门槛未到，暂无可见配方。", new Color(140, 120, 100));
+			}
 		}
 
 		private static readonly Func<Player, bool> ArcanumOpen = Any(R(ResearchIds.ArcanumMirrorVeil), R(ResearchIds.ArcanumMountainSeal),

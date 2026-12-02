@@ -1,0 +1,105 @@
+using System;
+using ArcaneResonance.Common.Aspects;
+using ArcaneResonance.Common.Casting;
+using ArcaneResonance.Common.Data;
+using ArcaneResonance.Content.Alchemy;
+using ArcaneResonance.Content.Glyphs;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
+
+namespace ArcaneResonance.Content.Ritual
+{
+	/// <summary>
+	/// M3 S3c (design 5.7.2, 5.7.4): the 5 rebinding tiers S3 left as "one more Register call" (铁/铜/汞/银/金).
+	/// Shares <see cref="QiyaoAltarTile"/> and the <see cref="RiteOutput.Craft"/> plumbing with
+	/// <see cref="RebindRite"/>; only the aspect, offerings, time/site and stage gate differ per tier.
+	/// 金阶 (7) is registered like the rest, but its own gate (design 5.7.4: 教徒已击败且日耀柱已击破) is an M4
+	/// condition, so it stays unreachable in M3 play without any extra code (design's "按门槛不可用").
+	/// 精粹阶 (8) is NOT registered here: design calls it "只登记数据", and 以太 has no aspect id yet (M4), so there
+	/// is no real aspect a CoreOk could check; see docs/dev/m3/s3c-tiers.md.
+	/// </summary>
+	public sealed class RebindRiteTiers : ModSystem
+	{
+		public override void OnModLoad()
+		{
+			// design 5.7.4 的祭品表；design 5.7.2 的星曜魔素；design 5.7.4 的天时/地利；design 5.7.3 的时长.
+			RiteRecipes.Register(Build(3, "Magma",
+				new (int, int)[] { (ItemID.IronBar, 15), (ItemID.Bone, 40), (ModContent.ItemType<SoulSealUndead>(), 1) },
+				time: () => !Main.dayTime, site: Underground, ticks: 60));
+			RiteRecipes.Register(Build(4, "Growth",
+				new (int, int)[] { (ItemID.CopperBar, 20), (ItemID.SoulofLight, 5), (ItemID.SoulofNight, 5), (ItemID.ManaFlower, 8) },
+				time: DawnOrDusk, site: te => te.Position.Y < Main.worldSurface, ticks: 75));
+			RiteRecipes.Register(Build(5, "Mist",
+				new (int, int)[] { (ModContent.ItemType<EnchantedMercury>(), 3), (ItemID.SoulofMight, 5), (ItemID.SoulofSight, 5), (ItemID.SoulofFright, 5) },
+				time: () => true, site: NearWater, ticks: 90));
+			RiteRecipes.Register(Build(6, "Frost",
+				new (int, int)[] { (ItemID.SilverBar, 25), (ItemID.ChlorophyteBar, 15), (ItemID.Glass, 20) },
+				time: NightFullMoon, site: te => te.Position.Y < Main.worldSurface, ticks: 105));
+			RiteRecipes.Register(Build(7, "Light",
+				new (int, int)[] { (ItemID.GoldBar, 30), (ItemID.FragmentSolar, 12), (ItemID.HallowedBar, 10) },
+				// design 5.7.4 金阶: 正午 (noon, read as a ~50s window around Main.time 27000 on a 54000-tick day).
+				time: () => Main.dayTime && Main.time > 24300 && Main.time < 27300,
+				site: te => te.Position.Y < Main.worldSurface, ticks: 120));
+		}
+
+		private static bool Underground(RiteCoreTE te) => te.Position.Y >= Main.worldSurface;
+
+		private static bool NearWater(RiteCoreTE te)
+		{
+			// design 5.7.4 汞阶: "4 格内有水（至少 20 格液体）".
+			int liquid = 0;
+			for (int x = te.Position.X - 4; x <= te.Position.X + 4; x++)
+				for (int y = te.Position.Y - 4; y <= te.Position.Y + 4; y++)
+					if (WorldGen.InWorld(x, y) && Main.tile[x, y].LiquidType == LiquidID.Water)
+						liquid += Main.tile[x, y].LiquidAmount;
+			return liquid >= 20 * 255; // LiquidAmount is 0-255 per tile; "20 格" read as 20 full tiles
+		}
+
+		private static bool DawnOrDusk() => Main.dayTime && (Main.time < 1800 || Main.time > 52200);
+
+		private static bool NightFullMoon() => !Main.dayTime && Main.moonPhase == 0;
+
+		/// <summary>
+		/// One tier's recipe. <paramref name="aspectName"/> is the星曜魔素 the core must <see cref="CrystalData.Satisfies"/>
+		/// at tier >= 3 (design 5.7.3).
+		/// </summary>
+		private static RiteRecipe Build(int newTier, string aspectName, (int type, int stack)[] offerings,
+			Func<bool> time, Func<RiteCoreTE, bool> site, int ticks)
+		{
+			if (!AspectRegistry.TryGet(aspectName, out AspectDef aspect))
+				throw new InvalidOperationException($"RebindRiteTiers: unknown aspect '{aspectName}'.");
+			var kind = (RiteKind)(64 + newTier - 2); // Rebind2=64 .. Rebind7=69 (design: one value per tier, append only)
+			int fromTier = newTier - 1;
+			return new RiteRecipe {
+				Kind = kind,
+				Key = "Rebind" + newTier,
+				Research = Array.Empty<string>(),
+				Form = RiteForm.Qiyao,
+				PedestalTile = ModContent.TileType<QiyaoAltarTile>,
+				Part = RitePartKind.QiyaoAltar,
+				PedestalItem = ModContent.ItemType<QiyaoAltarItem>,
+				// design 5.7.3: 每侧七曜台数量随装订阶变多 (2-8 档: 1/1/2/2/3/3/4); 本任务做 3-7 档 = 1/2/2/3/3.
+				MinPerSide = newTier switch { 3 or 4 => 1, 5 or 6 => 2, _ => 3 },
+				MinChalk = newTier switch { 3 => 10, 4 => 12, 5 => 14, 6 => 16, _ => 18 },
+				NeedsCore = true,
+				CoreOk = core => core.Tier >= 3 && core.Satisfies(aspect.Id),
+				WorkFilter = item => item.ModItem is GlyphBook book && book.Tier == fromTier,
+				ResidualAllowed = false, // 5.7.3: 开始条件不满足就不能开始，不做"残封书"
+				Output = RiteOutput.Craft,
+				ReturnCore = true,
+				Offerings = () => offerings,
+				Time = time,
+				Site = site,
+				DurationTicks = ticks * 60,
+				Aspect = aspect.Id,
+				ExtraBlock = starter => BindingStage.Gate[fromTier - 1]() ? RiteBlock.None : RiteBlock.StageLocked,
+				Produce = (te, p, residual) => {
+					if (te.Work.ModItem is GlyphBook book && book.TryRebind(newTier))
+						return new[] { te.Work };
+					return Array.Empty<Item>(); // should not happen: WorkFilter already required tier == fromTier
+				},
+			};
+		}
+	}
+}

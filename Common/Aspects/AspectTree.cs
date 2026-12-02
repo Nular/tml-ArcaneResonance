@@ -6,7 +6,8 @@ namespace ArcaneResonance.Common.Aspects
 	/// Ids 4-7 (生虚律乱) stay base aspects (<see cref="AspectDef.IsComposite"/> is false for them, design 3.1 #2): their
 	/// recipe here is data for the research "合成" page, the codex tree page and DiscoveredAspects only, and never
 	/// changes how <see cref="Signatures"/> or <see cref="Common.Data.CrystalData"/> read them.
-	/// M3 S4 only opens layer 1 for play (<see cref="IsLayerOpen"/>); layers 2-4 are registered data, not reachable yet.
+	/// Layers 1-3 open by world progress (<see cref="IsLayerOpen"/>, design 3.2); layer 4 (以太) stays registered data
+	/// only, since the aspect itself has no id yet (M4).
 	/// </summary>
 	public sealed record AspectRecipe(string Product, int ParentA, int ParentB, int Layer);
 
@@ -47,8 +48,19 @@ namespace ArcaneResonance.Common.Aspects
 			("Chaos", "Void"),
 		};
 
-		/// <summary>This round (M3 S4) only layer 1 can actually be synthesized; 2-4 are registered data only (design 7 节 S4 row).</summary>
-		public static bool IsLayerOpen(int layer) => layer == 1;
+		/// <summary>
+		/// Per-layer unlock (design 3.2's layer table). Layer 1 is always open (the "初音" note itself gates the
+		/// synthesis page, design 7 节 S4). Layer 2 opens at any pre-hardmode boss, layer 3 at hardmode (design 3.2);
+		/// M3 S3c opens these two for real once a ritual (design 5.7.2's 铁/铜/汞/银 tiers) needs their crystal to be
+		/// farmable in the world (see Content/Alchemy/Crystals.cs). Layer 4 (以太) stays closed: it has no registered
+		/// id yet (M4), so there is nothing for a crystal rule to produce.
+		/// </summary>
+		public static bool IsLayerOpen(int layer) => layer switch {
+			1 => true,
+			2 => Terraria.NPC.downedSlimeKing || Terraria.NPC.downedBoss1 || Terraria.NPC.downedBoss2 || Terraria.NPC.downedBoss3,
+			3 => Terraria.Main.hardMode,
+			_ => false,
+		};
 
 		/// <summary>The recipe whose product is this aspect name, or null.</summary>
 		public static AspectRecipe RecipeOf(string productName)

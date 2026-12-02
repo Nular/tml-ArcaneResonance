@@ -57,6 +57,9 @@ namespace ArcaneResonance.Content.Glyphs
 			TierNames = new LocalizedText[tierFallback.Length];
 			for (int i = 0; i < TierNames.Length; i++)
 				TierNames[i] = Get($"Book.Tier{i + 1}", tierFallback[i]);
+			// M3 S3c (design 5.7.4 step 0).
+			NextTierLine = Get("Book.NextTierLine", "Next tier: {0}");
+			NextTierUnknown = Get("Book.NextTierUnknown", "?");
 		}
 
 		public static LocalizedText TooLong { get; private set; }
@@ -68,6 +71,10 @@ namespace ArcaneResonance.Content.Glyphs
 
 		/// <summary>M3 S1 (design 5.7.2): 装订 1-8 names, 铅阶..精粹阶 (七金属 + 第五元素). Index 0 = tier 1.</summary>
 		public static LocalizedText[] TierNames { get; private set; }
+
+		/// <summary>M3 S3c (design 5.7.4 step 0): "下一阶：{0}" line, {0} is either the next tier's name or <see cref="NextTierUnknown"/>.</summary>
+		public static LocalizedText NextTierLine { get; private set; }
+		public static LocalizedText NextTierUnknown { get; private set; }
 
 		private LocalizedText Get(string key, string english) => Mod.GetLocalization("Glyphs." + key, () => english);
 	}

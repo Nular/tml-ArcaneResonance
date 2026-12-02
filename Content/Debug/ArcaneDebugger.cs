@@ -56,9 +56,13 @@ namespace ArcaneResonance.Content.Debug
 			BookTier,
 			// M3 S4 (design 3.2, 3.3): research the synthesis note and give 20 of each root aspect, for hand-testing the tree.
 			AspectSynthKit,
+			// M3 S3c (design 5.7.4): flip the non-M4 rebinding stage gates (downedBoss3, hardmode, the 3 mech bosses,
+			// Plantera) at once, so 铁/铜/汞/银 can be hand-tested without actually playing to them. Does not touch
+			// the M4-only gates (教徒/日耀柱): 金阶 and 精粹阶 stay unreachable on purpose, matching the design.
+			RebindStagesAll,
 		}
 
-		private const int ModeCount = 21;
+		private const int ModeCount = 22;
 
 		/// <summary>Bosses "summon test boss" cycles through, one per use (M1 and M2 bosses).</summary>
 		internal static readonly int[] TestBosses = {
@@ -94,6 +98,7 @@ namespace ArcaneResonance.Content.Debug
 			Mod.GetLocalization("Items.ArcaneDebugger.BookTierSet", () => "Book bound to tier {0} ({1}): base DPS {2:0.0}, mana x{3:0.0}");
 			Mod.GetLocalization("Items.ArcaneDebugger.NoBook", () => "No glyph book in your inventory.");
 			Mod.GetLocalization("Items.ArcaneDebugger.Modes.AspectSynthKit", () => "Research 'Aspect Synthesis' and give 20 of each root aspect");
+			Mod.GetLocalization("Items.ArcaneDebugger.Modes.RebindStagesAll", () => "Flip the stage gates for rebinding tiers 3-6 (not the M4 ones)");
 		}
 
 		public override bool AltFunctionUse(Player player) => true;
@@ -485,6 +490,14 @@ namespace ArcaneResonance.Content.Debug
 					World.AuraNodeSystem.AddNode(x, y, tendency, 250);
 					break;
 				}
+				case ArcaneDebugger.Mode.RebindStagesAll:
+					NPC.downedBoss3 = true;
+					Main.hardMode = true;
+					NPC.downedMechBoss1 = NPC.downedMechBoss2 = NPC.downedMechBoss3 = true;
+					NPC.downedPlantBoss = true;
+					if (Main.netMode == NetmodeID.Server)
+						NetMessage.SendData(MessageID.WorldData);
+					break;
 			}
 		}
 	}

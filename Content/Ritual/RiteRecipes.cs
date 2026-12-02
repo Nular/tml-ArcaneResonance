@@ -47,9 +47,16 @@ namespace ArcaneResonance.Content.Ritual
 		CrimsonTide = 46,   // 血月 朱月潮汐（镇印）
 		BrokenPath = 47,    // 哥布林军队 断途石圈（镇印）
 
-		// M3 S3: 制作类仪式 (craft rites), 64+. Only Rebind2 registered so far; the other 7 rebinding tiers and the
-		// 3 opening rites are "one more Add()" away (design 5.7.7) once they are built.
+		// M3 S3: 制作类仪式 (craft rites), 64+. Only Rebind2 registered by S3; S3c adds Rebind3-7 (design 5.7.2 铁/铜/
+		// 汞/银/金). Rebind8 (精粹) is intentionally not added: design says that tier is "只登记数据", and its
+		// aspect (以太) has no id yet (M4), so there is nothing a CoreOk could check. The 3 opening rites are still
+		// "one more Add()" away (design 5.7.7, a later task).
 		Rebind2 = 64,       // 重装订·锡阶
+		Rebind3 = 65,       // 重装订·铁阶
+		Rebind4 = 66,       // 重装订·铜阶
+		Rebind5 = 67,       // 重装订·汞阶
+		Rebind6 = 68,       // 重装订·银阶
+		Rebind7 = 69,       // 重装订·金阶 (M4 门槛，M3 里打不到)
 	}
 
 	/// <summary>What a finished rite leaves: an item for the starter (sigil) or a ward kept in the world (镇印).</summary>
