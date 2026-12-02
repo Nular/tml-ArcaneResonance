@@ -179,14 +179,20 @@ Entries: {
 	aspects: {
 		aspect: {
 			Title: Aspects
-			Lore: Everything is woven of a few simple qualities. Magic is learning to change the threads.
+			Brief: Eight base threads. Everything is twisted from them.
+			Lore: Stone has its tune, and so does fire. Take things apart far enough and eight threads are left.
 			What:
 				'''
-				8 base aspects: Fire, Water, Earth, Air, Life, Void, Order, Chaos. Two compose a composite: Magma (Fire+Earth) and Growth (Life+Water); a composite counts as both parents on the research board.
-				Colours: fire orange, water blue, earth brown, air pale teal, life green, void violet, order gold, chaos pink. Fire, Void, Order and Chaos glow; the rest are lit.
+				8 base aspects: Fire, Water, Earth, Air, Life, Void, Order, Chaos.
+				Two base aspects can twist into a composite. There are two: Magma (Fire + Earth) and Growth (Life + Water). On the research board a composite links to both of its parents.
+				Each has a colour: fire orange, water blue, earth brown, air pale teal, life green, void violet, order gold, chaos pink, Magma red-orange, Growth teal-green. Fire, Void, Order, Chaos and Magma glow; the rest are only lit.
 				'''
-			How: Read aspects by scanning. Research costs points, crystals and cores are matched by aspect, boss signatures are aspects.
-			Obtain: Aspect points come from scanning, see Aspect points and scanning.
+			How:
+				'''
+				Scan with the Observation Prism to read them. Aspect points are spent at the Research Table; crystals and rite cores are matched by aspect; every boss hides 2-3 of them, its signature. Glyphs and potions carry aspects too.
+				Margin: A torch carries Fire and Order both. Do not read only the brightest one.
+				'''
+			Obtain: Aspect points come from scanning. See "Aspect points and scanning".
 		}
 
 		points: {
@@ -213,16 +219,25 @@ Entries: {
 		aura: {
 			Title: Aura
 			Hint: Finish any research note or craft chalk.
-			Lore: The air has a taste. Some places are thick, some thin.
+			Brief: How thick the magic sits here. Below 50, herbs stop.
+			Lore: The air has a taste. Some places are thick and sweet, some thin as boiled water.
 			What:
 				'''
-				Aura is magic density per 32x32 cell, default 200, plus a tendency aspect per cell. It flows: drained cells refill from neighbours and settle back to the natural value (nodes raise it).
-				· below 50: herbs, crystals and blooms stop growing.
-				· below 100: glyph spells weaker (about -10%).
-				· 400 or more: crystals get Order as second aspect, tier 2 notes can be done, spells get a bonus (about +12% at 1000).
-				· 600 or more near a node in the Underworld: Magma-Order crystals.
+				Each aura cell (32×32 tiles) holds an aura value from 0 to 1000, 200 by default. A cell also leans toward one aspect, its tendency.
+				Aura flows. Drained cells refill from their neighbours, surplus spreads out, and everything settles back to its natural value. Nodes raise the natural value around them.
+				Thresholds:
+				· Below 50: herbs, crystals and mana blooms stop growing.
+				· Below 100 (drained): glyph spells are 10% weaker.
+				· 400 or more: a crystal's second aspect becomes Order; tier 2 notes can be done here; glyph spells gain a bonus, at most +12% at 1000.
+				· 600 or more in the Underworld, with a node within 8 tiles: Magma-Order crystals can grow.
+				Dissonance of 300 or more weakens glyph spells by another 10%. The server config can soften or switch off these spell changes.
 				'''
-			How: Hold chalk, a core, a pedestal, a candle or the debugger to see aura, dissonance, tendency and the nearest node on top of the screen. To raise aura stand near a node, build ley stakes, and avoid rites that drain 100 each.
+			How:
+				'''
+				Hold chalk, a rite core, a pedestal, a candle, a ley stake or the debugger. A line appears at the top of the screen: this cell's aura, dissonance and tendency, and the nearest node within 40 tiles.
+				To thicken a cell, stand near a node or plant a ley stake. Starting a rite drains 100 aura.
+				Margin: Check the number before a tier 2 note. 399 will not do.
+				'''
 		}
 
 		zones: {
@@ -246,19 +261,23 @@ Entries: {
 	research: {
 		table: {
 			Title: Research Table
-			Lore: A table, a lamp and a hexagonal board. For most people magic starts here.
+			Brief: A hex board. Link the anchors, finish the note.
+			Lore: A table, a lamp, a hexagonal board. Most people's magic starts with the first wrong move.
 			What:
 				'''
-				The table is the research workbench. Each note is a hex board (37 cells) with 3-4 gold anchors (fixed aspects) and a few blocked cells. Link every anchor and the note completes, unlocking recipes, glyphs or arcana.
-				One person at a time; others see a notice. The lock frees when you leave 12 tiles, close the panel, die, drop or idle 60 s. The board is stored in the table.
+				Each note is a hex board of 37 cells. It has 3-4 gold-edged anchors with fixed aspects, and a few blocked cells you cannot use. Link every anchor and the note is done, unlocking recipes, glyphs or arcana.
+				One person uses a table at a time; anyone else gets a notice that it is in use. The lock frees when you walk 12 tiles away, close the panel, die, disconnect, or sit idle for 60 seconds. The board is stored in the table and survives leaving the world.
 				'''
 			How:
 				'''
-				Right-click to open. Left: notes (grey ones show what is missing). Middle: the board. Right: text, cost and buttons. Bottom: aspect palette.
-				Pick an aspect, left-click an empty cell to place it, right-click to remove. On completion you pay the note's base cost plus 1 point per placed cell.
-				Assist: skip the linking and pay twice the base cost (1.5 times at a study).
+				Right-click the table to open the panel. Notes on the left (grey ones say what is missing), the board in the middle, text, cost and buttons on the right, the aspect palette at the bottom.
+				Pick an aspect, left-click an empty cell to place it, right-click to take it back. For the linking rules see "Aspect ring and links".
+				On completion you pay the note's base cost, plus 1 point of the matching aspect for each cell you placed. Without enough points you cannot place.
+				Assist: skip the linking and pay 2 times the base cost, or 1.5 times at a Research Desk, rounded up.
+				A ring of gold light marks the finish, and the chat says what unlocked.
+				Margin: Linking adds 1 point per cell you place. Assisting adds a whole extra base cost. Do the sum.
 				'''
-			Obtain: Craft: 15 any wood + 3 torches at a work bench. No research needed.
+			Obtain: "Craft: 15 any wood + 3 torches at a work bench. No research needed. The Scholar does not sell it; make your own."
 		}
 
 		notes: {
@@ -755,9 +774,25 @@ Entries: {
 		transmute: {
 			Title: Transmutation table
 			Hint: Finish the tier 2 note Second Brewing.
-			Lore: Persuading one metal into another needs no stone, only three portions of patience.
-			What: In the brass crucible with water and 2 or more Order, right-click holding 3 or more transmutable ores or bars: 3 become 1 partner, costing 2 Order. Pairs (ore and bar each): copper-tin, iron-lead, silver-tungsten, gold-platinum, demonite-crimtane, shadow scale-tissue sample. Never across a boss tier.
-			How: Mine one kind, convert to the other. Each use costs 20 mana and adds 10 dissonance.
+			Brief: Three ore for one partner. 20 mana.
+			Lore: Every metal remembers its own tune. Put three together and the memory loosens.
+			What:
+				'''
+				The brass crucible needs water and at least 2 Order. Right-click holding 3 or more of one ore or bar: 3 become 1 partner, and the crucible loses 2 Order.
+				Partners (ores and bars alike; Shadow Scale and Tissue Sample too):
+				· Copper ↔ Tin
+				· Iron ↔ Lead
+				· Silver ↔ Tungsten
+				· Gold ↔ Platinum
+				· Demonite ↔ Crimtane
+				· Shadow Scale ↔ Tissue Sample
+				Only within one boss tier: ore from before the Wall of Flesh never turns into ore from after it.
+				'''
+			How:
+				'''
+				Short of one kind? Mine the other and bring 3. Each transmutation costs 20 mana and leaves 10 dissonance at the crucible.
+				Margin: For 3 tin you need 9 copper.
+				'''
 		}
 
 		potions: {
@@ -1166,18 +1201,24 @@ Entries: {
 		eye: {
 			Title: Eye of Cthulhu: Mirror Veil
 			Hint: Finish the note Mirror.
-			Lore: An eye opened too wide fears mirrors.
+			Brief: Hand the Eye a mirror. Its dashes slow by 30%.
+			Lore: That eye opened too wide and never saw itself. Give it a mirror.
 			What:
 				'''
-				Signature: Order-Fire, Mirror form. Counter Mirror Glare, 15 s: phase 2 dashes are 30% slower and 0.4 s apart longer.
-				Generic: a 12 s curved mirror veil toward the cursor; it absorbs non-boss projectiles and burns enemies touching it; boss damage at most 6% of its life.
+				Signature: Order, Fire; mirror form.
+				Counter "Mirror Glare", 15 s: the Eye of Cthulhu's phase 2 dashes are 30% slower, with 0.4 s more pause between dashes.
+				Right signature or wrong, the veil always opens: a curved mirror in front of the caster, aimed at the cursor, radius 4 tiles, about 120°, lasting 12 s. It absorbs projectiles that do not come from bosses and burns enemies that touch it. Damage to a boss totals at most 6% of its max life.
 				'''
 			How:
 				'''
-				Research Mirror. Diagram: 2+ Mirror Pedestals per side, 4+ chalk, core Fire-Order (lava, aura 400+). Offerings: 20 glass, 3 amethyst, 1 Fire-Order Draught. Night, surface; else residual. 30 s.
-				Best used when the Eye starts dashing.
+				Prepare:
+				· Research: the note "Mirror", which opens the mirror diagram.
+				· Diagram: at least 2 Mirror Pedestals per side and 4 chalk; a Fire-Order crystal in the core (grown beside lava at aura 400 or more).
+				· Offerings: 20 glass, 3 amethyst, 1 Fire-Order Draught.
+				· Hour: night, on the surface. At the wrong hour or place the rite makes a residual sigil: the veil, no counter. The rite lasts 30 s.
+				Margin: Wait until the Eye is in phase 2 and starts dashing. Only then are its dashes slowed.
 				'''
-			Obtain: Made by the rite. Fire-Order Draught: crucible Fire 6 + Order 4.
+			Obtain: A rite makes the sigil. The Draught brews in a crucible at Fire 6 and Order 4. An Emberbloom carries Fire 2 and Order 1, a torch Fire 1 and Order 1: 3 blooms and a torch make Fire 7, Order 4.
 		}
 
 		eow: {
