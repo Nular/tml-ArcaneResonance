@@ -41,9 +41,11 @@ namespace ArcaneResonance.Content.Mana
 	public static class B2Text
 	{
 		private static readonly Dictionary<string, string> fallback = new() {
-			["Inlay.Empty"] = "Socket: empty. Hold a tier 2+ crystal on the cursor and right-click this weapon",
-			["Inlay.Filled"] = "Socket: {0} T{1} Q{2}, gear zone +{3}% while held",
-			["Inlay.Remove"] = "Shift + right-click with an empty cursor to take the crystal out",
+			["Inlay.Empty"] = "Socket {0}/{1}: empty. Hold a tier 2+ crystal on the cursor and right-click this weapon",
+			["Inlay.Filled"] = "Socket {0}/{1}: {2} T{3} Q{4}, gear zone +{5}% while held",
+			["Inlay.FilledLegacy"] = "Socket {0}/{1}: {2} T{3} Q{4} (old gear, flat bonus), gear zone +{5}% while held",
+			["Inlay.NoSocket"] = "No socket opened yet. An opening rite (开孔) does that",
+			["Inlay.Remove"] = "Shift + right-click with an empty cursor to take a crystal out",
 			["Inlay.Locked"] = "Socket: research Inlay to use it",
 			["Inlay.Set"] = "The crystal settles into the socket.",
 			["Inlay.Taken"] = "The crystal comes out of the socket.",

@@ -69,7 +69,7 @@ namespace ArcaneResonance.Content.Ritual
 		{
 			if (!AspectRegistry.TryGet(aspectName, out AspectDef aspect))
 				throw new InvalidOperationException($"RebindRiteTiers: unknown aspect '{aspectName}'.");
-			var kind = (RiteKind)(64 + newTier - 2); // Rebind2=64 .. Rebind7=69 (design: one value per tier, append only)
+			var kind = (RiteKind)(68 + newTier - 3); // Rebind3=68 .. Rebind7=72 (S5's Open1-3 took 65-67 first)
 			int fromTier = newTier - 1;
 			return new RiteRecipe {
 				Kind = kind,

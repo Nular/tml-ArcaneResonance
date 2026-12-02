@@ -4,6 +4,7 @@ using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Casting;
 using ArcaneResonance.Common.Research;
 using ArcaneResonance.Content.Debug;
+using ArcaneResonance.Content.Mana;
 using ArcaneResonance.Content.Npcs;
 using ArcaneResonance.Content.Research;
 using ArcaneResonance.Content.Ritual;
@@ -59,8 +60,11 @@ namespace ArcaneResonance.Content.Codex
 			// is left to when the hex board settles. Tiers 3-7's own requirements reveal one at a time through
 			// .Live (design 5.7.4 step 2: "门槛达成出提示->阵型页点亮"), read live so they need no extra unlock id.
 			E("rite.rebind", "rite").Locked(CodexCond.World(() => NPC.downedSlimeKing)).Item<QiyaoAltarItem>().Tile<QiyaoAltarTile>()
-				.See("rite.core", "rite.diagram", "glyph.binding")
+				.See("rite.core", "rite.diagram", "glyph.binding", "rite.open")
 				.Live(RebindDiscovery);
+			// M3 S5 (design 4.7): 开孔·壹/贰/叁, the other craft rites on the shared 七曜台. Shown once Inlay is researched.
+			E("rite.open", "rite").Locked(R(B2ResearchIds.Inlay)).Item<QiyaoAltarItem>().Tile<QiyaoAltarTile>()
+				.See("rite.core", "rite.diagram", "alchemy.inlay", "rite.rebind");
 		}
 
 		/// <summary>M3 S3c (design 5.7.4 步骤 2): one line per tier 3-7, revealed once that tier's stage gate is met.</summary>
