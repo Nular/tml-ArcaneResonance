@@ -24,13 +24,13 @@ namespace ArcaneResonance.Content.Glyphs.UI
 
 		public static GlyphLayout Of(Item item) => item?.ModItem is GlyphBook gb ? new GlyphLayout(gb) : null;
 
-		// ---------- progression (candidates A.3) ----------
+		// ---------- progression (candidates A.3, M3 5.2) ----------
 
-		/// <summary>Slots: 3 until any of the Eye of Cthulhu, Eater of Worlds / Brain of Cthulhu or Skeletron is down, then 4.</summary>
-		public static int Slots() => SpellBalance.SlotsNow();
+		/// <summary>Slots open for the book currently in the assembly UI (M3 5.2: reads its binding tier, else tier 1).</summary>
+		public static int Slots() => SpellBalance.SlotsNow(GlyphAssemblySystem.Book?.Tier ?? 1);
 
-		/// <summary>Chain length opens together with the slot (A.3 "4 槽 / 链长 4").</summary>
-		public static int ChainLength() => SpellBalance.ChainLengthNow();
+		/// <summary>Chain length opens together with the slot (A.3 "4 槽 / 链长 4"; M3 5.2: by binding tier).</summary>
+		public static int ChainLength() => SpellBalance.ChainLengthNow(GlyphAssemblySystem.Book?.Tier ?? 1);
 
 		// ---------- read ----------
 

@@ -131,7 +131,7 @@ namespace ArcaneResonance.Content.Glyphs
 
 			// Released: cast the chain that was in the slot when charging began.
 			SpellChain chain = Code.Chain;
-			if (SpellCaster.Cast(owner, book.Item, chain, Stage, book.Core, aim))
+			if (SpellCaster.Cast(owner, book.Item, chain, Stage, book.Core, aim, book.Tier))
 				owner.SetDummyItemTime(SpellBalance.UseTime);
 			Projectile.Kill();
 		}

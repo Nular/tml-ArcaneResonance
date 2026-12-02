@@ -388,6 +388,15 @@ Glyphs: {
 		TooLong: 这条链对你的书还太长（打倒一个 Boss 后才能写 4 个字形）。
 		NoCircle: '''"阵"形态暂时还不能施放。'''
 		SlotClosed: "{0}第 {1} 槽：打倒克苏鲁之眼、世界吞噬怪 / 克苏鲁之脑或骷髅王后开启"
+		BindingLine: 装订：{0}（{1}/8），基础 DPS {2:0.0}，耗魔倍率 ×{3:0.0}
+		Tier1: 铅阶
+		Tier2: 锡阶
+		Tier3: 铁阶
+		Tier4: 铜阶
+		Tier5: 汞阶
+		Tier6: 银阶
+		Tier7: 金阶
+		Tier8: 精粹阶
 	}
 
 	Assembly: {
@@ -814,9 +823,12 @@ Items: {
 			AbyssKit: 给镇渊钉秘仪全套材料
 			SoulJarFill: 空魂瓶 +5 魂（种类按所在群系）
 			ArcanaKit: 给下一个 M2 秘仪的全套（秘印、基座、粉笔、阵核、祭品）
+			BookTier: 循环切换手上字形书的装订阶（仅调试，还没有仪式）
 		}
 
 		ArcanaKitGiven: 全套：{0}
+		BookTierSet: 书已设为 {0} 阶（{1}）：基础 DPS {2:0.0}，耗魔倍率 ×{3:0.0}
+		NoBook: 背包里没有字形书。
 	}
 
 	TrueNameBook: {

@@ -1,6 +1,7 @@
 using System.IO;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Aura;
+using ArcaneResonance.Common.Casting;
 using ArcaneResonance.Common.Configs;
 using ArcaneResonance.Common.Data;
 using ArcaneResonance.Common.Net;
@@ -49,9 +50,11 @@ namespace ArcaneResonance.Content.Debug
 			SoulJarFill,
 			// M2-6
 			ArcanaKit,
+			// M3 S1 (design 5.4, 5.7): no player-facing way to raise a book's binding tier exists yet (the rite is S3b)
+			BookTier,
 		}
 
-		private const int ModeCount = 18;
+		private const int ModeCount = 19;
 
 		/// <summary>Bosses "summon test boss" cycles through, one per use (M1 and M2 bosses).</summary>
 		internal static readonly int[] TestBosses = {
@@ -83,6 +86,9 @@ namespace ArcaneResonance.Content.Debug
 			Mod.GetLocalization("Items.ArcaneDebugger.Modes.SoulJarFill", () => "Empty soul jars +5 souls (kind by your biome)");
 			Mod.GetLocalization("Items.ArcaneDebugger.Modes.ArcanaKit", () => "Give the next M2 arcanum's kit (sigil, pedestals, chalk, core, offerings)");
 			Mod.GetLocalization("Items.ArcaneDebugger.ArcanaKitGiven", () => "Kit: {0}");
+			Mod.GetLocalization("Items.ArcaneDebugger.Modes.BookTier", () => "Cycle a carried glyph book's binding tier (debug only, no rite yet)");
+			Mod.GetLocalization("Items.ArcaneDebugger.BookTierSet", () => "Book bound to tier {0} ({1}): base DPS {2:0.0}, mana x{3:0.0}");
+			Mod.GetLocalization("Items.ArcaneDebugger.NoBook", () => "No glyph book in your inventory.");
 		}
 
 		public override bool AltFunctionUse(Player player) => true;
@@ -157,6 +163,19 @@ namespace ArcaneResonance.Content.Debug
 				case Mode.ArcanaKit:
 					GiveArcanaKit(player, src);
 					break;
+				case Mode.BookTier: {
+					GlyphBook book = FindBook(player);
+					if (book == null) {
+						Main.NewText(Text("NoBook").Value, Color.Orange);
+						return;
+					}
+					int next = book.Tier >= SpellBalance.BindingDamage.Length ? 1 : book.Tier + 1;
+					book.DebugSetTier(next);
+					if (Main.netMode == NetmodeID.MultiplayerClient)
+						NetMessage.SendData(MessageID.SyncEquipment, -1, -1, null, player.whoAmI, player.selectedItem);
+					Main.NewText(Text("BookTierSet").Format(next, GlyphText.TierNames[next - 1].Value, SpellBalance.BindingBaseDps(next), SpellBalance.ManaMultiplierFor(next)), Color.LightSkyBlue);
+					return;
+				}
 				case Mode.SoulJarFill:
 					// Five ordinary kills next to the player: corrupt / crimson / common souls by the biome (undead need real undead).
 					for (int i = 0; i < 5; i++)
@@ -258,6 +277,18 @@ namespace ArcaneResonance.Content.Debug
 			var item = new Item(ModContent.ItemType<T>());
 			((T)item.ModItem).SetData(data);
 			return item;
+		}
+
+		/// <summary>The held glyph book, else the first one in the inventory; null if none (M3 S1, mirrors GlyphAssemblySystem.FindBook).</summary>
+		private static GlyphBook FindBook(Player player)
+		{
+			if (player.HeldItem?.ModItem is GlyphBook held)
+				return held;
+			for (int i = 0; i < 50; i++) {
+				if (player.inventory[i].ModItem is GlyphBook b)
+					return b;
+			}
+			return null;
 		}
 
 		/// <summary>

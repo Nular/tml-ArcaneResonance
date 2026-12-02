@@ -7,6 +7,8 @@ namespace ArcaneResonance.Common.Casting
 	/// Every glyph-book number in one table (chosen-design 7.5). Caps follow chosen-design 7.2-7.4 and 9.
 	/// Damage at stage s is per cast; charging is DPS-neutral by design (it trades time for area, effect strength
 	/// and mana), so it does not eat into the body-zone cap.
+	/// M3 S1 (design 5.4): base damage and mana now also scale with the book's binding tier (<see cref="BindingDamage"/>,
+	/// <see cref="ManaMultiplier"/>); slots and chain length read the tier instead of only world flags (<see cref="SlotsNow"/>).
 	/// </summary>
 	public static class SpellBalance
 	{
@@ -17,15 +19,34 @@ namespace ArcaneResonance.Common.Casting
 		// ---- book ----
 		public const int BaseDamage = 12; // tap ~31 DPS, between Amethyst and Diamond Staff [estimate]
 		public const int UseTime = 22;
-		/// <summary>Slots stored in a book. Slots usable now: <see cref="SlotsNow"/>.</summary>
-		public const int Slots = 4;
+		/// <summary>Slots a book can ever store (M3 5.2: up to 6, from binding tier 6 "银阶" on). Slots usable now: <see cref="SlotsNow"/>.</summary>
+		public const int Slots = 6;
 
 		/// <summary>Candidates A.3: 3 slots / length 3 at the start, 4 / 4 after any of Eye of Cthulhu, EoW / BoC, Skeletron.</summary>
 		public static bool PreHardmodeTier => NPC.downedBoss1 || NPC.downedBoss2 || NPC.downedBoss3 || Main.hardMode;
 
-		public static int SlotsNow() => PreHardmodeTier ? 4 : 3;
+		/// <summary>
+		/// M3 5.2/5.4: slots now depend on the book's binding tier (1-8, <see cref="Content.Glyphs.GlyphBook.Tier"/>), not world
+		/// flags, except tier 1 which keeps the M2 world-flag rule so an old M2 book never loses a slot it already had.
+		/// Tier 1 = 3 or 4, tier 2-3 = 4, tier 4-5 = 5, tier 6-8 = 6.
+		/// </summary>
+		public static int SlotsNow(int tier) => tier <= 1 ? (PreHardmodeTier ? 4 : 3) : tier <= 3 ? 4 : tier <= 5 ? 5 : 6;
 
-		public static int ChainLengthNow() => PreHardmodeTier ? 4 : 3;
+		/// <summary>M3 5.2: chain length stays 4 structurally (<see cref="Common.Casting.SpellChain.MaxLength"/>); only tier 1 can be 3.</summary>
+		public static int ChainLengthNow(int tier) => tier <= 1 ? (PreHardmodeTier ? 4 : 3) : 4;
+
+		/// <summary>M3 5.4 binding table (装订 1-8): base <see cref="Terraria.Item.damage"/> at full quality, 铅阶..精粹阶.</summary>
+		public static readonly int[] BindingDamage = { 12, 18, 37, 68, 76, 100, 123, 162 };
+
+		/// <summary>M3 5.4: mana multiplier on <see cref="Common.Casting.SpellChain.BaseMana"/> at the same binding tiers, so a stronger book is not free.</summary>
+		public static readonly float[] ManaMultiplier = { 1.0f, 1.8f, 2.9f, 4.0f, 4.0f, 4.4f, 4.8f, 5.1f };
+
+		public static int BindingDamageFor(int tier) => BindingDamage[Math.Clamp(tier, 1, BindingDamage.Length) - 1];
+
+		public static float ManaMultiplierFor(int tier) => ManaMultiplier[Math.Clamp(tier, 1, ManaMultiplier.Length) - 1];
+
+		/// <summary>Bolt (the plainest form), stage 1, no core: the number shown as "base DPS" in the book's tooltip.</summary>
+		public static float BindingBaseDps(int tier) => BindingDamageFor(tier) * 60f / UseTime;
 
 		// ---- charge: stage 1 on tap, stage 2 / 3 after holding (ticks) ----
 		public static readonly int[] StageTicks = { 0, 30, 72 };
@@ -129,8 +150,8 @@ namespace ArcaneResonance.Common.Casting
 		/// <summary>Seek: search range and turn rate of homing bolts / shards.</summary>
 		public const float SeekRange = 16f * 25f;
 		public const float SeekTurn = 0.09f;
-		/// <summary>Delay: damage for the wait (Bolt mine, Strike, Foot).</summary>
-		public const float DelayDamage = 1.25f;
+		/// <summary>Delay: damage for the wait (Bolt mine, Strike, Foot). M3 5.4 (Q2 recommendation B, approved): 1.25 -> 1.15.</summary>
+		public const float DelayDamage = 1.15f;
 		public const int DelayTicks = 40;
 
 		// ---- body zone (chosen-design 7.3): research level + book core, fed into ArcaneZones.Body ----

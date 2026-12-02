@@ -75,12 +75,13 @@ namespace ArcaneResonance.Content.Glyphs
 		}
 
 		/// <summary>Casts on the local client. Returns false when nothing was cast (locked, no mana, cap reached).</summary>
-		public static bool Cast(Player player, Item book, SpellChain chain, int stage, CrystalData core, Vector2 aim)
+		/// <param name="bookTier">The book's binding tier (M3 5.2), for slots / chain length; <see cref="Content.Glyphs.GlyphBook.Tier"/>.</param>
+		public static bool Cast(Player player, Item book, SpellChain chain, int stage, CrystalData core, Vector2 aim, int bookTier)
 		{
 			if (player.whoAmI != Main.myPlayer || !chain.IsValid)
 				return false;
-			if (!chain.IsUnlockedFor(player)) {
-				Main.NewText(chain.Length > SpellBalance.ChainLengthNow() ? GlyphText.TooLong.Value : GlyphText.Locked.Value, Color.Orange);
+			if (!chain.IsUnlockedFor(player, bookTier)) {
+				Main.NewText(chain.Length > SpellBalance.ChainLengthNow(bookTier) ? GlyphText.TooLong.Value : GlyphText.Locked.Value, Color.Orange);
 				return false;
 			}
 			if (CircleGlyphs.IsCircle(chain.Form) && SpellCasterHooks.CastCircle == null) {

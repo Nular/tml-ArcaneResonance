@@ -388,6 +388,15 @@ Glyphs: {
 		TooLong: This chain is too long for your book yet (defeat a boss to write 4 glyphs).
 		NoCircle: The circle form cannot be cast yet.
 		SlotClosed: "{0}Slot {1}: opens after the Eye of Cthulhu, the Eater of Worlds / Brain of Cthulhu or Skeletron"
+		BindingLine: "Binding: {0} ({1}/8), base DPS {2:0.0}, mana x{3:0.0}"
+		Tier1: Lead
+		Tier2: Tin
+		Tier3: Iron
+		Tier4: Copper
+		Tier5: Mercury
+		Tier6: Silver
+		Tier7: Gold
+		Tier8: Quintessence
 	}
 
 	Assembly: {
@@ -814,9 +823,12 @@ Items: {
 			AbyssKit: Give the Abyss Nail rite kit
 			SoulJarFill: Empty soul jars +5 souls (kind by your biome)
 			ArcanaKit: Give the next M2 arcanum's kit (sigil, pedestals, chalk, core, offerings)
+			BookTier: Cycle a carried glyph book's binding tier (debug only, no rite yet)
 		}
 
 		ArcanaKitGiven: Kit: {0}
+		BookTierSet: "Book bound to tier {0} ({1}): base DPS {2:0.0}, mana x{3:0.0}"
+		NoBook: No glyph book in your inventory.
 	}
 
 	TrueNameBook: {

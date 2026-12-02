@@ -52,11 +52,22 @@ namespace ArcaneResonance.Content.Glyphs
 			foreach (Common.Casting.GlyphDef def in Common.Casting.GlyphTable.All)
 				_ = def.DisplayName;
 			SlotClosed = Get("Book.SlotClosed", "{0}Slot {1}: opens after the Eye of Cthulhu, the Eater of Worlds / Brain of Cthulhu or Skeletron");
+			BindingLine = Get("Book.BindingLine", "Binding: {0} ({1}/8) - base DPS {2:0.0}, mana x{3:0.0}");
+			string[] tierFallback = { "Lead", "Tin", "Iron", "Copper", "Mercury", "Silver", "Gold", "Quintessence" };
+			TierNames = new LocalizedText[tierFallback.Length];
+			for (int i = 0; i < TierNames.Length; i++)
+				TierNames[i] = Get($"Book.Tier{i + 1}", tierFallback[i]);
 		}
 
 		public static LocalizedText TooLong { get; private set; }
 		public static LocalizedText NoCircle { get; private set; }
 		public static LocalizedText SlotClosed { get; private set; }
+
+		/// <summary>M3 S1 (design 5.4): the book's tooltip line for its binding tier, base DPS and mana multiplier.</summary>
+		public static LocalizedText BindingLine { get; private set; }
+
+		/// <summary>M3 S1 (design 5.7.2): 装订 1-8 names, 铅阶..精粹阶 (七金属 + 第五元素). Index 0 = tier 1.</summary>
+		public static LocalizedText[] TierNames { get; private set; }
 
 		private LocalizedText Get(string key, string english) => Mod.GetLocalization("Glyphs." + key, () => english);
 	}

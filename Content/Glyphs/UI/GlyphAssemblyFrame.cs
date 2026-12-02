@@ -63,7 +63,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			board.Top.Set(Pad + HeadH + 6f, 0f);
 			board.Height.Set(400f, 0f);
 			board.Recalculate();
-			board.Fit(maxH - 2 * Pad - HeadH - 14f);
+			board.Fit(maxH - 2 * Pad - HeadH - 14f); // shortcut: not hand-tested with 5-6 open slots (binding tier 4+); add a scrollbar if rows overflow maxH
 			float h = Math.Clamp(2 * Pad + HeadH + board.NeededHeight + 14f, 440f, maxH);
 			if (root.Width.Pixels != w || root.Height.Pixels != h) {
 				root.Width.Set(w, 0f);

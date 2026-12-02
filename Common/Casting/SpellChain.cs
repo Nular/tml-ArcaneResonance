@@ -7,7 +7,8 @@ namespace ArcaneResonance.Common.Casting
 {
 	/// <summary>
 	/// A glyph chain: one form plus up to three more glyphs (effects or enhancements), chain length 1-4
-	/// (chosen-design A.3: length 3 at the start, 4 after the first pre-hardmode boss; see <see cref="SpellBalance.ChainLengthNow"/>).
+	/// (chosen-design A.3: length 3 at the start, 4 after the first pre-hardmode boss; M3 5.2: 4 from binding tier 2 on;
+	/// see <see cref="SpellBalance.ChainLengthNow"/>).
 	/// Rules (chosen-design 9, candidates A.4), all in <see cref="IsValid"/>:
 	///   the first glyph is a form, the others effects / enhancements, no glyph twice;
 	///   at most one splitting glyph (Split or Chain);
@@ -71,10 +72,10 @@ namespace ArcaneResonance.Common.Casting
 
 		public int Length => 1 + (EffectA != GlyphId.None ? 1 : 0) + (EffectB != GlyphId.None ? 1 : 0) + (EffectC != GlyphId.None ? 1 : 0);
 
-		/// <summary>All glyphs researched by the player and the chain short enough for the current stage.</summary>
-		public bool IsUnlockedFor(Player player)
+		/// <summary>All glyphs researched by the player and the chain short enough for the book's binding tier (M3 5.2).</summary>
+		public bool IsUnlockedFor(Player player, int bookTier)
 		{
-			if (Length > SpellBalance.ChainLengthNow())
+			if (Length > SpellBalance.ChainLengthNow(bookTier))
 				return false;
 			ArcanePlayer ap = player.Arcane();
 			Span<GlyphId> g = stackalloc GlyphId[MaxLength];

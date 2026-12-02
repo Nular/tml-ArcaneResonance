@@ -17,22 +17,43 @@ using Terraria.ModLoader.IO;
 namespace ArcaneResonance.Content.Glyphs
 {
 	/// <summary>
-	/// 字形书 (chosen-design 9, 11.1): 4 slots (3 usable at the start, 4 after a pre-hardmode boss, <see cref="SpellBalance.SlotsNow"/>),
-	/// each holding a glyph chain; an optional book core crystal.
+	/// 字形书 (chosen-design 9, 11.1): up to 6 slots, open count by binding tier (<see cref="Tier"/>, M3 5.2,
+	/// <see cref="SpellBalance.SlotsNow"/>), each holding a glyph chain; an optional book core crystal.
 	/// Left: hold to charge 1-3 stages, release to cast. Right (in the world): next slot.
 	/// In the inventory: right-click = next preset chain for the active slot; with a crystal on the cursor = set the core;
 	/// Shift + right-click = take the core out. Data lives on the item (save + NetSend).
 	/// M2: slots hold whole chains (save v2), so the A3 drag-and-drop UI can write any valid chain with <see cref="SetChain"/>.
+	/// M3 S1 (design 5.4, 5.7): single item + <see cref="Tier"/> field for 装订 1-8 ("铅阶".."精粹阶"), save v3. Tier only ever
+	/// goes up through the rebinding rite (S3b, not built yet); the debugger can set it directly for testing (no rite exists).
 	/// </summary>
 	public sealed class GlyphBook : ModItem
 	{
-		private SpellChain[] chains = { SpellChain.Presets[0], SpellChain.Presets[1], SpellChain.Presets[4], SpellChain.Presets[18] };
+		private static SpellChain[] DefaultChains()
+		{
+			var c = new SpellChain[SpellBalance.Slots];
+			c[0] = SpellChain.Presets[0];
+			c[1] = SpellChain.Presets[1];
+			c[2] = SpellChain.Presets[4];
+			c[3] = SpellChain.Presets[18];
+			for (int s = 4; s < c.Length; s++)
+				c[s] = SpellChain.Presets[0];
+			return c;
+		}
+
+		private SpellChain[] chains = DefaultChains();
 		private byte active;
+		private byte tier = 1;
 		private static uint lockedMessageTick;
 
 		public CrystalData Core { get; private set; }
 
 		public int ActiveSlot => active;
+
+		/// <summary>装订阶 1-8 (M3 5.7.2: 铅阶..精粹阶). A fresh or M2 book is 1; only a rebinding rite (S3b) or the debugger raises it.</summary>
+		public byte Tier => tier;
+
+		/// <summary>Debug only (no player-facing way to change the tier exists yet, Q2's rite is S3b): sets the binding tier directly.</summary>
+		public void DebugSetTier(int newTier) => tier = (byte)Math.Clamp(newTier, 1, SpellBalance.BindingDamage.Length);
 
 		public SpellChain ChainOf(int slot) => chains[Math.Clamp(slot, 0, SpellBalance.Slots - 1)];
 
@@ -41,7 +62,7 @@ namespace ArcaneResonance.Content.Glyphs
 		/// <summary>For the A3 assembly UI (local player). False when the chain is invalid or the slot is closed.</summary>
 		public bool SetChain(int slot, SpellChain chain)
 		{
-			if (slot < 0 || slot >= SpellBalance.SlotsNow() || !chain.IsValid)
+			if (slot < 0 || slot >= SpellBalance.SlotsNow(tier) || !chain.IsValid)
 				return false;
 			chains[slot] = chain;
 			return true;
@@ -52,7 +73,7 @@ namespace ArcaneResonance.Content.Glyphs
 			Item.width = 28;
 			Item.height = 30;
 			Item.DamageType = DamageClass.Magic;
-			Item.damage = SpellBalance.BaseDamage;
+			Item.damage = SpellBalance.BindingDamageFor(1); // a freshly crafted book starts at tier 1; ModifyWeaponDamage covers loaded/higher tiers
 			Item.knockBack = 3f;
 			Item.useTime = SpellBalance.UseTime;
 			Item.useAnimation = SpellBalance.UseTime;
@@ -69,6 +90,14 @@ namespace ArcaneResonance.Content.Glyphs
 
 		public override bool AltFunctionUse(Player player) => true;
 
+		/// <summary>M3 5.4: the book's own damage follows its binding tier, not the vanilla Item.damage set once in SetDefaults.</summary>
+		public override void ModifyWeaponDamage(Player player, ref StatModifier damage)
+		{
+			int target = SpellBalance.BindingDamageFor(tier);
+			if (target != Item.damage)
+				damage.Base += target - Item.damage;
+		}
+
 		public override bool CanUseItem(Player player)
 		{
 			if (player.altFunctionUse == 2) {
@@ -78,13 +107,13 @@ namespace ArcaneResonance.Content.Glyphs
 			Item.useTime = Item.useAnimation = SpellBalance.UseTime;
 			if (player.whoAmI != Main.myPlayer)
 				return true;
-			if (active >= SpellBalance.SlotsNow())
+			if (active >= SpellBalance.SlotsNow(tier))
 				active = 0;
 			SpellChain chain = ActiveChain;
-			if (!chain.IsUnlockedFor(player)) {
+			if (!chain.IsUnlockedFor(player, tier)) {
 				if (Main.GameUpdateCount - lockedMessageTick > 60) {
 					lockedMessageTick = Main.GameUpdateCount;
-					Main.NewText(chain.Length > SpellBalance.ChainLengthNow() ? GlyphText.TooLong.Value : GlyphText.Locked.Value, Color.Orange);
+					Main.NewText(chain.Length > SpellBalance.ChainLengthNow(tier) ? GlyphText.TooLong.Value : GlyphText.Locked.Value, Color.Orange);
 				}
 				return false;
 			}
@@ -94,7 +123,7 @@ namespace ArcaneResonance.Content.Glyphs
 		public override bool? UseItem(Player player)
 		{
 			if (player.altFunctionUse == 2 && player.whoAmI == Main.myPlayer && player.ItemAnimationJustStarted) {
-				active = (byte)((active + 1) % SpellBalance.SlotsNow());
+				active = (byte)((active + 1) % SpellBalance.SlotsNow(tier));
 				SpellChain chain = ActiveChain;
 				var look = new SpellLook(new SpellCode(chain, 1, SpellCaster.ColorAspect(chain, Core), false));
 				CombatText.NewText(player.Hitbox, look.Main, GlyphText.SlotSwitched.Format(active + 1, chain.DisplayText));
@@ -176,13 +205,13 @@ namespace ArcaneResonance.Content.Glyphs
 
 		private void CyclePreset(Player player)
 		{
-			if (active >= SpellBalance.SlotsNow())
+			if (active >= SpellBalance.SlotsNow(tier))
 				active = 0;
 			int current = Array.IndexOf(SpellChain.Presets, ActiveChain);
 			for (int step = 1; step <= SpellChain.Presets.Length; step++) {
 				int next = ((current < 0 ? -1 : current) + step + SpellChain.Presets.Length) % SpellChain.Presets.Length;
 				SpellChain c = SpellChain.Presets[next];
-				if (!c.IsUnlockedFor(player) || UsedByOtherSlot(c))
+				if (!c.IsUnlockedFor(player, tier) || UsedByOtherSlot(c))
 					continue;
 				chains[active] = c;
 				Main.NewText(GlyphText.PresetChanged.Format(active + 1, c.DisplayText), new Color(255, 214, 120));
@@ -212,7 +241,10 @@ namespace ArcaneResonance.Content.Glyphs
 		public override void ModifyTooltips(List<TooltipLine> tooltips)
 		{
 			Player player = Main.LocalPlayer;
-			int open = SpellBalance.SlotsNow();
+			int open = SpellBalance.SlotsNow(tier);
+			tooltips.Add(new TooltipLine(Mod, "GlyphBinding", GlyphText.BindingLine.Format(
+				GlyphText.TierNames[tier - 1].Value, tier, SpellBalance.BindingBaseDps(tier), SpellBalance.ManaMultiplierFor(tier)))
+			{ OverrideColor = new Color(220, 200, 140) });
 			for (int s = 0; s < SpellBalance.Slots; s++) {
 				SpellChain chain = chains[s];
 				string mark = s == active ? GlyphText.ActiveMark.Value : "";
@@ -220,7 +252,7 @@ namespace ArcaneResonance.Content.Glyphs
 					tooltips.Add(new TooltipLine(Mod, "GlyphSlot" + s, GlyphText.SlotClosed.Format(mark, s + 1)) { OverrideColor = Color.Gray });
 					continue;
 				}
-				bool unlocked = chain.IsUnlockedFor(player);
+				bool unlocked = chain.IsUnlockedFor(player, tier);
 				string text = (unlocked ? GlyphText.SlotLine : GlyphText.SlotLocked).Format(mark, s + 1, chain.DisplayText);
 				var look = new SpellLook(new SpellCode(chain, 1, SpellCaster.ColorAspect(chain, Core), false));
 				tooltips.Add(new TooltipLine(Mod, "GlyphSlot" + s, text) { OverrideColor = unlocked ? (s == active ? look.Main : Color.LightGray) : Color.Gray });
@@ -243,8 +275,12 @@ namespace ArcaneResonance.Content.Glyphs
 
 		// ---------- data ----------
 
-		/// <summary>v1 (M1): "slots" = 3 preset indices. v2 (M2-A2): "chains" = 4 packed chains.</summary>
-		public const int SaveVersion = 2;
+		/// <summary>
+		/// v1 (M1): "slots" = 3 preset indices. v2 (M2-A2): "chains" = 4 packed chains.
+		/// v3 (M3 S1, design 5.7.5): "chains" padded to <see cref="SpellBalance.Slots"/> (6) and a new "tier" byte.
+		/// An M1/M2 book (no "tier") reads as tier 1 ("铅阶"); its slot/chain-length count does not regress (5.2).
+		/// </summary>
+		public const int SaveVersion = 3;
 
 		public override void SaveData(TagCompound tag)
 		{
@@ -254,6 +290,7 @@ namespace ArcaneResonance.Content.Glyphs
 					packed[s] = chains[s].Packed;
 				t["chains"] = packed;
 				t["active"] = active;
+				t["tier"] = tier;
 				if (!Core.IsEmpty)
 					t["core"] = Core.Save();
 			});
@@ -266,14 +303,29 @@ namespace ArcaneResonance.Content.Glyphs
 				for (int s = 0; s < SpellBalance.Slots && s < packed.Length; s++)
 					SetLoaded(s, packed[s]);
 				active = (byte)Math.Clamp((int)t.GetByte("active"), 0, SpellBalance.Slots - 1);
+				tier = (byte)Math.Clamp(t.ContainsKey("tier") ? (int)t.GetByte("tier") : 1, 1, SpellBalance.BindingDamage.Length);
 				Core = t.ContainsKey("core") ? CrystalData.Load(t.GetCompound("core")) : default;
 			}, migrate: (t, from) => {
-				// v1: preset indices -> chains; the 4th slot keeps its default.
-				byte[] slots = t.GetByteArray("slots");
-				var packed = new int[SpellBalance.Slots];
-				for (int s = 0; s < packed.Length; s++)
-					packed[s] = s < slots.Length ? SpellChain.Preset(slots[s]).Packed : chains[s].Packed;
-				t["chains"] = packed;
+				if (from <= 1) {
+					// v1: preset indices -> chains; slots beyond the old 4 keep their default.
+					byte[] slots = t.GetByteArray("slots");
+					var packed = new int[SpellBalance.Slots];
+					for (int s = 0; s < packed.Length; s++)
+						packed[s] = s < slots.Length ? SpellChain.Preset(slots[s]).Packed : chains[s].Packed;
+					t["chains"] = packed;
+				}
+				else if (from == 2) {
+					// v2: "chains" was only 4 long (the old SpellBalance.Slots); pad it to 6.
+					int[] old = t.GetIntArray("chains");
+					if (old.Length < SpellBalance.Slots) {
+						var packed = new int[SpellBalance.Slots];
+						for (int s = 0; s < packed.Length; s++)
+							packed[s] = s < old.Length ? old[s] : chains[s].Packed;
+						t["chains"] = packed;
+					}
+				}
+				if (!t.ContainsKey("tier"))
+					t["tier"] = (byte)1; // M1/M2 books start at binding tier 1 (5.7.5: no migration ritual needed, slots do not regress)
 				return true;
 			});
 		}
@@ -289,6 +341,7 @@ namespace ArcaneResonance.Content.Glyphs
 			for (int s = 0; s < SpellBalance.Slots; s++)
 				writer.Write(chains[s].Packed);
 			writer.Write(active);
+			writer.Write(tier);
 			Core.Write(writer);
 		}
 
@@ -297,6 +350,7 @@ namespace ArcaneResonance.Content.Glyphs
 			for (int s = 0; s < SpellBalance.Slots; s++)
 				SetLoaded(s, reader.ReadInt32());
 			active = (byte)Math.Clamp((int)reader.ReadByte(), 0, SpellBalance.Slots - 1);
+			tier = (byte)Math.Clamp((int)reader.ReadByte(), 1, SpellBalance.BindingDamage.Length);
 			Core = CrystalData.Read(reader);
 		}
 
@@ -304,6 +358,7 @@ namespace ArcaneResonance.Content.Glyphs
 		{
 			var b = (GlyphBook)base.Clone(newEntity);
 			b.chains = (SpellChain[])chains.Clone(); // the array is a reference: the clone gets its own copy
+			b.tier = tier;
 			return b;
 		}
 
