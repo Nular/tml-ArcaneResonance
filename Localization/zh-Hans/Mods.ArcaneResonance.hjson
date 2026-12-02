@@ -428,7 +428,6 @@ Glyphs: {
 
 Ritual: {
 	MirrorVeil.CounterLine: 镜光——你的冲锋看不清了！
-	Sigil.TooMany: 身上最多带 3 枚秘印，这一枚沉睡了，用不了。
 	Node.BossNode: Boss 倒下的地方，灵气汇聚成了一个新节点。
 	MountainSeal.CounterLine: 重山——你跳不高，也溜不走！
 

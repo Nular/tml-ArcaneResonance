@@ -89,7 +89,7 @@ main 上有两个未提交的 hjson 改动：`Localization/en-US/Mods.ArcaneReso
 | `Common/Research/ResearchIds.cs` | 不一次写全。每组**预留一段研究 ID**：A1 `A.M2a.*`、A2 `A.M2g.*`、A3 `A.M2u.*`、B1 `B.M2a.*`、B2 `B.M2b.*`、C1 `C.M2a.*`、C2 `C.M2b.*`、秘仪 `C.M2r.*`。组内在自己段里追加常量（放在本组目录的 `XxxResearchIds.cs`）。`ResearchIds.M2` 按前缀收集，调试器"解锁全部 M2"靠它 [评审 2.12] |
 | `Common/Configs/ArcaneServerConfig.cs` | 没人读的设置项说明里加"(M2)"/"(M3)"（M1 评审 2.8）；`AllowWorldChanges` 在 `GlyphWorld` 三个入口判一下 |
 | `Content/Debug/ArcaneDebugger.cs` | 加"解锁全部 M2 研究""给 M2 全套物品""满月 / 新月""召唤测试 Boss""在脚下放一个节点"5 个模式。以后各组的新物品由集成者在 R3 加进全套 [评审 3.1] |
-| `Content/Ritual/SigilItemBase.cs` | 每人身上最多 3 枚秘印：`CanPickup` 拦，`UpdateInventory` 里再数一次，多出来的在提示里标红、不能用（M1 评审 2.6）[评审 5.7] |
+| `Content/Ritual/SigilItemBase.cs` | **已取消（M3）**：携带上限已去掉。（原：每人身上最多 3 枚秘印：`CanPickup` 拦，`UpdateInventory` 里再数一次，多出来的在提示里标红、不能用（M1 评审 2.6）[评审 5.7]） |
 | `Common/Fx/FxParticles.cs` | 粒子颜色乘 `FxSafety.Intensity` 的入口；`BehindProjectiles` 层只给爆散用（M1 评审 3.5） |
 | `docs/dev/conventions.md` | M2 目录归属表、号段、研究 ID 段、存档键、登记式写法 |
 
@@ -261,7 +261,7 @@ M1 的 `FireOrderDraught` 等是不是进药剂区，由集成者在 R3 接。
 | 1.9 | 冰冻水面不同步 | R2 A2 |
 | 1.10 | 研究完成竞态 | R2 A1 |
 | 2.4 | `SpellFactor` 没接 | R2 C1（环境区） |
-| 2.6 | 身上最多 3 枚秘印 | R0a（`SigilItemBase`） |
+| 2.6 | 身上最多 3 枚秘印（**已取消（M3）**） | R0a（`SigilItemBase`） |
 | 2.8 | 10 个设置项没人读 | R0a 写"(M2)"标记；C1 接 `DiscordLand`、C2 接天象、A1 接 `ShareResearchWithTeam`、R0a 接 `RandomSignatures` |
 | 3.4 | 基座闪红粒子不随档位 | R0b |
 | 3.5 | 粒子不乘亮度、`BehindProjectiles` 盖 NPC | R0a（`FxParticles` 入口） |

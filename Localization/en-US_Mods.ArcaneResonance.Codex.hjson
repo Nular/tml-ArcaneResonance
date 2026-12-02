@@ -1117,7 +1117,7 @@ Entries: {
 				· One counter at a time per boss.
 				· After a counter the boss adapts: the same counter never applies again, others last half as long.
 				· Expert x0.8 duration, Master x0.65; all 3 aspects matching x1.3.
-				· You may carry 3 sigils; a 4th is red and dormant.
+				· There is no limit on how many sigils you can carry.
 				'''
 			How: Find the signature (scan, True Names, Scholar), grow the matching crystal, research the arcanum, build the diagram, make the sigil, release it in the fight. Each boss page lists signature, diagram, offerings and effect. My records, Arcana records logs tries and successes.
 		}

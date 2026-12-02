@@ -44,53 +44,6 @@ namespace ArcaneResonance.Content.Ritual
 			Item.UseSound = SoundID.Item29;
 		}
 
-		private static uint lastRefusalTick;
-
-		/// <summary>Chosen-design 4.7: at most 3 sigils on a player.</summary>
-		public const int MaxCarried = 3;
-
-		/// <summary>Sigils in the player's inventory (main slots and the mouse).</summary>
-		public static int CountCarried(Player player)
-		{
-			int n = 0;
-			for (int i = 0; i < 59; i++)
-				if (player.inventory[i].ModItem is SigilItemBase)
-					n++;
-			if (player.whoAmI == Main.myPlayer && Main.mouseItem?.ModItem is SigilItemBase)
-				n++;
-			return n;
-		}
-
-		/// <summary>True for the 4th and later sigil in inventory order (from chests, crafting or the debugger): it is shown red and cannot be used.</summary>
-		public bool OverLimit(Player player)
-		{
-			int n = 0;
-			for (int i = 0; i < 59; i++) {
-				Item it = player.inventory[i];
-				if (it.ModItem is not SigilItemBase)
-					continue;
-				n++;
-				if (it == Item)
-					return n > MaxCarried;
-			}
-			return false;
-		}
-
-		public override bool CanPickup(Player player) => CountCarried(player) < MaxCarried;
-
-		public override bool CanUseItem(Player player)
-		{
-			if (player.whoAmI == Main.myPlayer && OverLimit(player)) {
-				// Vanilla asks CanUseItem every tick while the button is held and the use is refused, so one click asked ~4 times (M1-2):
-				// say it once per press, only when the previous refusal was not on the tick before.
-				if (Main.GameUpdateCount > lastRefusalTick + 1)
-					Main.NewText(Mod.GetLocalization("Ritual.Sigil.TooMany", () => "You can carry at most 3 sigils; this one is dormant.").Value, Color.IndianRed);
-				lastRefusalTick = Main.GameUpdateCount;
-				return false;
-			}
-			return true;
-		}
-
 		public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
 		{
 			SpawnBase(player, source, type, damage, knockback);
@@ -106,8 +59,6 @@ namespace ArcaneResonance.Content.Ritual
 
 		public override void ModifyTooltips(List<TooltipLine> tooltips)
 		{
-			if (OverLimit(Main.LocalPlayer))
-				tooltips.Add(new TooltipLine(Mod, "SigilTooMany", Mod.GetLocalization("Ritual.Sigil.TooMany", () => "You can carry at most 3 sigils; this one is dormant.").Value) { OverrideColor = Color.IndianRed });
 			if (Data.Core.IsEmpty)
 				return;
 			tooltips.Add(new TooltipLine(Mod, "SigilCore", Mod.GetLocalization($"Items.{Name}.CoreLine").Format(Data.Core.AspectText)) { OverrideColor = Data.Core.Color });
