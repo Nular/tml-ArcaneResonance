@@ -179,8 +179,8 @@ Entries: {
 	aspects: {
 		aspect: {
 			Title: Aspects
-			Brief: Eight base threads. Everything is twisted from them.
-			Lore: Stone has its tune, and so does fire. Take things apart far enough and eight threads are left.
+			Brief: Fire, Water, Earth, Air, Life, Void, Order, Chaos.
+			Lore: Stone has its note, and so does fire. Take things apart far enough and eight strings are left.
 			What:
 				'''
 				8 base aspects: Fire, Water, Earth, Air, Life, Void, Order, Chaos.
@@ -190,7 +190,7 @@ Entries: {
 			How:
 				'''
 				Scan with the Observation Prism to read them. Aspect points are spent at the Research Table; crystals and rite cores are matched by aspect; every boss hides 2-3 of them, its signature. Glyphs and potions carry aspects too.
-				Margin: A torch carries Fire and Order both. Do not read only the brightest one.
+				Margin: A torch carries Fire and Order both. Do not listen only for the loudest string.
 				'''
 			Obtain: Aspect points come from scanning. See "Aspect points and scanning".
 		}
@@ -219,8 +219,8 @@ Entries: {
 		aura: {
 			Title: Aura
 			Hint: Finish any research note or craft chalk.
-			Brief: How thick the magic sits here. Below 50, herbs stop.
-			Lore: The air has a taste. Some places are thick and sweet, some thin as boiled water.
+			Brief: How thick the ground runs, 0-1000. Below 50, herbs stop.
+			Lore: Ground runs thick or thin, and so does the air. Where it is thin, even candle flames look starved.
 			What:
 				'''
 				Each aura cell (32×32 tiles) holds an aura value from 0 to 1000, 200 by default. A cell also leans toward one aspect, its tendency.
@@ -229,14 +229,14 @@ Entries: {
 				· Below 50: herbs, crystals and mana blooms stop growing.
 				· Below 100 (drained): glyph spells are 10% weaker.
 				· 400 or more: a crystal's second aspect becomes Order; tier 2 notes can be done here; glyph spells gain a bonus, at most +12% at 1000.
-				· 600 or more in the Underworld, with a node within 8 tiles: Magma-Order crystals can grow.
-				Dissonance of 300 or more weakens glyph spells by another 10%. The server config can soften or switch off these spell changes.
+				· 600 or more in the Underworld, on hellstone or ash, with a node within 8 tiles: Magma-Order crystals can grow.
+				Dissonance of 300 or more weakens glyph spells by another 10%. The server config can halve these spell changes or switch them off.
 				'''
 			How:
 				'''
-				Hold chalk, a rite core, a pedestal, a candle, a ley stake or the debugger. A line appears at the top of the screen: this cell's aura, dissonance and tendency, and the nearest node within 40 tiles.
-				To thicken a cell, stand near a node or plant a ley stake. Starting a rite drains 100 aura.
-				Margin: Check the number before a tier 2 note. 399 will not do.
+				Hold a rite tool such as chalk, a rite core, a pedestal, a candle or a ley stake, or the debugger. A line appears at the top of the screen: your aura cell's aura, dissonance and tendency, and the nearest node within 40 tiles.
+				To thicken a cell, go near a node or plant a ley stake. Each rite drains 100 aura from the cell of its rite core when it starts.
+				Margin: Check with chalk in hand before a tier 2 note. 399 is not 400.
 				'''
 		}
 
@@ -261,8 +261,8 @@ Entries: {
 	research: {
 		table: {
 			Title: Research Table
-			Brief: A hex board. Link the anchors, finish the note.
-			Lore: A table, a lamp, a hexagonal board. Most people's magic starts with the first wrong move.
+			Brief: A 37-cell hex board. Link the anchors, finish the note.
+			Lore: A table, a lamp, a hex board. Most magic starts with the first wrong move.
 			What:
 				'''
 				Each note is a hex board of 37 cells. It has 3-4 gold-edged anchors with fixed aspects, and a few blocked cells you cannot use. Link every anchor and the note is done, unlocking recipes, glyphs or arcana.
@@ -774,12 +774,12 @@ Entries: {
 		transmute: {
 			Title: Transmutation table
 			Hint: Finish the tier 2 note Second Brewing.
-			Brief: Three ore for one partner. 20 mana.
-			Lore: Every metal remembers its own tune. Put three together and the memory loosens.
+			Brief: Three of a kind become one partner. 20 mana.
+			Lore: Copper has its note, and tin has its own. Three in unison will change key.
 			What:
 				'''
 				The brass crucible needs water and at least 2 Order. Right-click holding 3 or more of one ore or bar: 3 become 1 partner, and the crucible loses 2 Order.
-				Partners (ores and bars alike; Shadow Scale and Tissue Sample too):
+				Partners come in pairs, ores and bars each their own pair:
 				· Copper ↔ Tin
 				· Iron ↔ Lead
 				· Silver ↔ Tungsten
@@ -790,8 +790,9 @@ Entries: {
 				'''
 			How:
 				'''
-				Short of one kind? Mine the other and bring 3. Each transmutation costs 20 mana and leaves 10 dissonance at the crucible.
-				Margin: For 3 tin you need 9 copper.
+				Short of one kind? Mine its partner and bring 3.
+				Each transmutation costs 20 mana: in single player from a Mana Pool within 12 tiles first, then from you; in multiplayer always from you. The crucible's aura cell gains 10 dissonance.
+				Margin: Copper to tin and back to copper: nine become one.
 				'''
 		}
 
@@ -1201,13 +1202,13 @@ Entries: {
 		eye: {
 			Title: Eye of Cthulhu: Mirror Veil
 			Hint: Finish the note Mirror.
-			Brief: Hand the Eye a mirror. Its dashes slow by 30%.
-			Lore: That eye opened too wide and never saw itself. Give it a mirror.
+			Brief: Let it see itself: dashes 30% slower, 0.4 s more pause.
+			Lore: That eye has watched every night and never itself. Give it a mirror.
 			What:
 				'''
 				Signature: Order, Fire; mirror form.
-				Counter "Mirror Glare", 15 s: the Eye of Cthulhu's phase 2 dashes are 30% slower, with 0.4 s more pause between dashes.
-				Right signature or wrong, the veil always opens: a curved mirror in front of the caster, aimed at the cursor, radius 4 tiles, about 120°, lasting 12 s. It absorbs projectiles that do not come from bosses and burns enemies that touch it. Damage to a boss totals at most 6% of its max life.
+				Counter "Mirror Glare": the Eye of Cthulhu's phase 2 dashes are 30% slower, with 0.4 s more pause between dashes. It lasts 15 s, 12 s in Expert Mode, 9.75 s in Master Mode. Once it ends, the Eye has adapted and will not take it again this fight.
+				Right signature or wrong, the veil always opens: a curved mirror in front of the caster, aimed at the cursor, radius 4 tiles, about 120°, lasting 12 s. It swallows projectiles that do not come from bosses; enemies that touch it are hurt and set on fire for 3 s. Damage to a boss totals at most 6% of its max life.
 				'''
 			How:
 				'''
@@ -1216,9 +1217,9 @@ Entries: {
 				· Diagram: at least 2 Mirror Pedestals per side and 4 chalk; a Fire-Order crystal in the core (grown beside lava at aura 400 or more).
 				· Offerings: 20 glass, 3 amethyst, 1 Fire-Order Draught.
 				· Hour: night, on the surface. At the wrong hour or place the rite makes a residual sigil: the veil, no counter. The rite lasts 30 s.
-				Margin: Wait until the Eye is in phase 2 and starts dashing. Only then are its dashes slowed.
+				Margin: Wait for phase 2 and the first dash. Cast early and the counter runs out in phase 1.
 				'''
-			Obtain: A rite makes the sigil. The Draught brews in a crucible at Fire 6 and Order 4. An Emberbloom carries Fire 2 and Order 1, a torch Fire 1 and Order 1: 3 blooms and a torch make Fire 7, Order 4.
+			Obtain: A rite makes the sigil; it cannot be crafted. The Draught brews in a crucible at Fire 6 and Order 4. An Emberbloom carries Fire 2 and Order 1, a torch Fire 1 and Order 1: 3 blooms and a torch make Fire 7, Order 4.
 		}
 
 		eow: {
