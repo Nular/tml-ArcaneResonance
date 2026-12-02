@@ -607,6 +607,21 @@ Ritual: {
 			Name: 重装订·锡阶
 			Success: 法阵稳住，书页泛起锡白的光：书已装订到锡阶。
 		}
+
+		Open1: {
+			Name: 开孔·壹
+			Success: 法阵稳住，武器上凿开了第一道门。
+		}
+
+		Open2: {
+			Name: 开孔·贰
+			Success: 法阵稳住，武器上凿开了第二道门。
+		}
+
+		Open3: {
+			Name: 开孔·叁
+			Success: 法阵稳住，武器上凿开了第三道门。
+		}
 	}
 
 	Rite: {
@@ -1625,10 +1640,12 @@ Configs: {
 Keybinds.GlyphAssembly.DisplayName: 字形拼装
 
 Inlay: {
-	Empty: 镶嵌孔：空。鼠标拿着 2 阶以上的晶体，右键这把武器
-	Filled: 镶嵌孔：{0} {1} 阶 品质 {2}，手持时装备区 +{3}%
-	Remove: 鼠标空着 Shift＋右键取出晶体
-	Locked: 镶嵌孔：研究"镶嵌"后可用
+	Empty: 孔 {0}/{1}：空。鼠标拿着 2 阶以上的晶体，右键这把武器
+	Filled: 孔 {0}/{1}：{2} {3} 阶 品质 {4}，手持时装备区 +{5}%
+	FilledLegacy: 孔 {0}/{1}：{2} {3} 阶 品质 {4}（旧镶嵌，固定加成），手持时装备区 +{5}%
+	NoSocket: 还没有开孔。开孔仪式能凿出一个孔
+	Remove: 鼠标空着 Shift＋右键取出一颗晶体
+	Locked: 镶嵌孔：研究“镶嵌”后可用
 	Set: 晶体嵌进了孔里。
 	Taken: 晶体从孔里取了出来。
 }

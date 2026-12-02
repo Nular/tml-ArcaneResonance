@@ -61,7 +61,7 @@ namespace ArcaneResonance.Content.Codex
 			E("alchemy.mana_bloom", "alchemy").Locked(R(B2ResearchIds.ManaPool)).Item<ManaBloomSeeds>().Tile<ManaBloomTile>()
 				.See("alchemy.mana_pool", "herbs.basics");
 			E("alchemy.inlay", "alchemy").Locked(R(B2ResearchIds.Inlay))
-				.See("alchemy.crystal_use", "aspects.zones", "glyph.core");
+				.See("alchemy.crystal_use", "aspects.zones", "glyph.core", "rite.open");
 		}
 
 		private static void Herbs()
