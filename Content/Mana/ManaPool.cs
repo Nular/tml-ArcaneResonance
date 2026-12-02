@@ -38,11 +38,21 @@ namespace ArcaneResonance.Content.Mana
 		public const int RegenRange = 6;
 		public const float RegenPerSecond = ArcaneLimits.MaxManaRegen;
 
+		/// <summary>R1 (M3 S2, design 2.4/2.4.1): the first this many mature blooms per aura cell never drain it.</summary>
+		public const int FreeBloomsPerCell = 6;
+		/// <summary>R1: each bloom past the free count asks to drain this much aura per fill cycle (2 s), accumulated to a whole point.</summary>
+		public const float ExtraDrainPerCycle = 0.5f;
+
 		public int Stored;
 		public byte Blooms;
+		/// <summary>Mana points gained in the most recent fill cycle (R1 visibility, design 2.4.2). Not saved.</summary>
+		public byte LastGain;
 		private float fraction;
 		private int tick;
 		private bool dirty;
+
+		/// <summary>R1: per aura-cell index, this pool's own running drain commitment for its "extra" blooms. Not saved (2 s of progress at most is lost on reload).</summary>
+		private readonly Dictionary<int, float> cellDrainFraction = new();
 
 		/// <summary>Mature bloom tiles in range (server: last fill; client: rescanned by the effects).</summary>
 		internal readonly List<Point16> BloomSpots = new();
@@ -113,6 +123,9 @@ namespace ArcaneResonance.Content.Mana
 			}
 		}
 
+		/// <summary>This pool's blooms, grouped by their own aura cell (R1 counts per cell, not per pool, design 2.4).</summary>
+		private readonly Dictionary<Point, List<Point16>> byCell = new();
+
 		private void FillFromBlooms()
 		{
 			ScanBlooms();
@@ -120,19 +133,72 @@ namespace ArcaneResonance.Content.Mana
 				Blooms = (byte)BloomSpots.Count;
 				dirty = true;
 			}
-			if (Stored >= Capacity)
+			if (Stored >= Capacity) {
+				if (LastGain != 0) {
+					LastGain = 0;
+					dirty = true;
+				}
 				return;
+			}
+
+			// R1 (M3 S2, design 2.4/2.4.1): group this pool's own blooms by aura cell. The first FreeBloomsPerCell in a
+			// cell are always free; the rest ask to drain ExtraDrainPerCycle aura each, accumulated to a whole point and
+			// only taken while the result would stay >= AuraSystem.DrainedBelow (AuraSystem.AddAura does that check).
+			// A cell's "extra" blooms produce mana only on a cycle where the drain actually lands.
+			byCell.Clear();
 			foreach (Point16 s in BloomSpots) {
 				Point cell = AuraGrid.CellOfTile(s.X, s.Y);
-				float aura = Math.Clamp(AuraSystem.GetAura(cell.X, cell.Y) / 400f, 0.25f, 2f);
-				fraction += ManaPerBloom * aura * (1f + LeyLines.StrengthAt(new Point(s.X, s.Y)));
+				(byCell.TryGetValue(cell, out List<Point16> list) ? list : byCell[cell] = new()).Add(s);
 			}
+			bool drainOn = AuraSystem.DrainEnabled;
+			foreach ((Point cell, List<Point16> spots) in byCell) {
+				int extra = Math.Max(0, spots.Count - FreeBloomsPerCell);
+				bool extraPaid = extra == 0 || !drainOn; // nothing to gate, or R1 off (M2 behaviour: always paid)
+				if (extra > 0 && drainOn)
+					extraPaid = TryDrainCell(cell, extra);
+				float aura = Math.Clamp(AuraSystem.GetAura(cell.X, cell.Y) / 400f, 0.25f, 2f);
+				for (int i = 0; i < spots.Count; i++) {
+					if (i >= FreeBloomsPerCell && !extraPaid)
+						continue; // this extra bloom was not drained this cycle, so it does not produce mana either
+					Point16 s = spots[i];
+					fraction += ManaPerBloom * aura * (1f + LeyLines.StrengthAt(new Point(s.X, s.Y)));
+				}
+			}
+
 			int add = (int)fraction;
+			byte gain = (byte)Math.Clamp(add, 0, 255);
+			if (gain != LastGain) {
+				LastGain = gain;
+				dirty = true;
+			}
 			if (add <= 0)
 				return;
 			fraction -= add;
 			Stored = Math.Min(Capacity, Stored + add);
 			dirty = true;
+		}
+
+		/// <summary>Accumulates this cell's extra-bloom drain commitment and takes it when it reaches a whole point; see FillFromBlooms.</summary>
+		private bool TryDrainCell(Point cell, int extraCount)
+		{
+			if (AuraSystem.Grid == null || !AuraSystem.Grid.InBounds(cell.X, cell.Y))
+				return false;
+			int idx = AuraSystem.Grid.Index(cell.X, cell.Y);
+			cellDrainFraction.TryGetValue(idx, out float frac);
+			frac += extraCount * ExtraDrainPerCycle;
+			int whole = (int)frac;
+			if (whole <= 0) {
+				cellDrainFraction[idx] = frac;
+				return false;
+			}
+			int before = AuraSystem.GetAura(cell.X, cell.Y);
+			if (before - whole < AuraSystem.DrainedBelow) {
+				cellDrainFraction[idx] = frac; // refused; keep the commitment for next cycle
+				return false;
+			}
+			AuraSystem.AddAura(cell.X, cell.Y, -whole);
+			cellDrainFraction[idx] = frac - whole;
+			return true;
 		}
 
 		private void PayRegen()
@@ -156,12 +222,14 @@ namespace ArcaneResonance.Content.Mana
 		{
 			writer.Write((ushort)Stored);
 			writer.Write(Blooms);
+			writer.Write(LastGain);
 		}
 
 		public override void NetReceive(BinaryReader reader)
 		{
 			Stored = Math.Clamp((int)reader.ReadUInt16(), 0, Capacity);
 			Blooms = (byte)Math.Min((int)reader.ReadByte(), MaxBlooms);
+			LastGain = reader.ReadByte();
 		}
 	}
 
@@ -199,7 +267,7 @@ namespace ArcaneResonance.Content.Mana
 			player.cursorItemIconID = ModContent.ItemType<ManaPoolItem>();
 			ManaPoolTE te = Find(i, j);
 			if (te != null)
-				player.cursorItemIconText = B2Text.Get("Mana.PoolLine").Format(te.Stored, ManaPoolTE.Capacity, te.Blooms);
+				player.cursorItemIconText = B2Text.Get("Mana.PoolLine").Format(te.Stored, ManaPoolTE.Capacity, te.Blooms, te.LastGain);
 		}
 
 		public override void ModifyLight(int i, int j, ref float r, ref float g, ref float b)

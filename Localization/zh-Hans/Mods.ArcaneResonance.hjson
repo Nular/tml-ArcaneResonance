@@ -441,11 +441,14 @@ Ritual: {
 	MountainSeal.CounterLine: 重山——你跳不高，也溜不走！
 
 	Hud: {
-		Line: 灵气 {0}{1}  |  不谐 {2}  |  倾向 {3}  |  {4}
+		Line: 灵气 {0}{1}{5}  |  不谐 {2}{6}  |  倾向 {3}  |  {4}
 		Drained: （灵枯）
 		Dense: （浓）
 		NoNode: 附近没有节点
 		Node: 节点：{0}，{1} 格
+		SlowRecover: （恢复 ×1/{0}）
+		HighWarning: 这里不谐很重，法术变弱、灵气恢复变慢。净化一下会快很多。
+		DrainNotice: 从这个版本起，产能花超过每格 6 朵、以及施法/炼金/仪式会消耗一点灵气；不谐高的地方灵气恢复也会变慢。可以通过净化来加快恢复。
 	}
 
 	Recipes: {
@@ -809,6 +812,7 @@ Items: {
 			UnlockAll: 解锁全部 M1 研究
 			Crystal: 给一颗火·律晶体
 			Aura600: 把当前格灵气设为 600
+			Aura100: 把当前格灵气（和自然值）设为 100，贴着灵枯线
 			Night: 切换白天 / 夜晚
 			Rain: 切换下雨
 			Sigil: 给镜光帷幕、重山印秘印各一枚
@@ -1421,6 +1425,11 @@ Configs: {
 			Tooltip: 仪式和失败的仪式会留下不谐，会慢慢散去。不谐高的地方会冒不谐小怪、法术变弱。关：完全没有不谐。
 		}
 
+		AuraDrain: {
+			Label: 灵气消耗 (M3)
+			Tooltip: 超过每格 6 朵的产能花、以及施法/炼金/仪式会抽走一点灵气。关：退回 M2 的行为，什么都不抽。
+		}
+
 		DiscordLand: {
 			Label: 不谐地
 			Tooltip:
@@ -1553,9 +1562,11 @@ Inlay: {
 }
 
 Mana: {
-	PoolLine: 魔力 {0}/{1}  |  产能花 {2}
-	BloomGrowing: 第 {0}/{1} 阶
-	BloomMature: 开花：给 {0} 格内的魔力池充能
+	PoolLine: 魔力 {0}/{1}  |  产能花 {2}  |  本轮(2秒)汲取 {3}
+	BloomGrowing: 第 {0}/{1} 阶{2}
+	BloomStalled: （停滞：灵气不足）
+	BloomMature: 本格灵气 {0}，成熟花 {1}/{2}{3}  |  开花：给 {4} 格内的魔力池充能
+	BloomDraining: （在抽灵气）
 }
 
 World: {

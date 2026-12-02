@@ -8,7 +8,9 @@ using ArcaneResonance.Common.Net;
 using ArcaneResonance.Common.Save;
 using Microsoft.Xna.Framework;
 using Terraria;
+using Terraria.Chat;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
 
@@ -20,8 +22,11 @@ namespace ArcaneResonance.Common.Aura
 	/// </summary>
 	public sealed class AuraSystem : ModSystem
 	{
-		/// <summary>2: adds the "base" layer (natural aura). Version 1 saves get Base = current aura.</summary>
-		public const int SaveVersion = 2;
+		/// <summary>
+		/// 2: adds the "base" layer (natural aura). Version 1 saves get Base = current aura.
+		/// 3 (M3 S2): adds "drainNoticeGiven" (a world saved before S2 gets the one-time chat notice, design 2.4 / section 8).
+		/// </summary>
+		public const int SaveVersion = 3;
 
 		/// <summary>Ticks between two <see cref="AuraFlow"/> steps (5 s).</summary>
 		public const int FlowInterval = 300;
@@ -89,6 +94,15 @@ namespace ArcaneResonance.Common.Aura
 		/// </summary>
 		public static bool DissonanceEnabled => ArcaneServerConfig.Instance.Dissonance;
 
+		/// <summary>
+		/// M3 S2 (design 2.4 R1/R2): mana blooms past the free 6 per cell and casting/alchemy/rites draw down aura while
+		/// this is on. Off (server config AuraDrain) = M2 behaviour, nothing drains.
+		/// </summary>
+		public static bool DrainEnabled => ArcaneServerConfig.Instance.AuraDrain;
+
+		/// <summary>R2's per-cell fractional aura drain (delta/2 per rising dissonance), kept in memory only, never saved.</summary>
+		private static readonly Dictionary<int, float> dissonanceDrainFraction = new();
+
 		/// <summary>Server / single player only. Positive values are ignored while dissonance is off.</summary>
 		public static void AddDissonance(int cx, int cy, int delta)
 		{
@@ -97,6 +111,32 @@ namespace ArcaneResonance.Common.Aura
 			int idx = Grid.Index(cx, cy);
 			Grid.Dissonance[idx] = (ushort)Math.Clamp(Grid.Dissonance[idx] + delta, 0, AuraGrid.MaxValue);
 			dirty.Add(idx);
+			DrainForDissonance(idx, delta);
+		}
+
+		/// <summary>
+		/// R2 (design 2.4): rising dissonance (delta &gt; 0) also drains half as much aura from the same cell. The
+		/// fractional amount (delta/2) accumulates until a whole point is due (n=1 would otherwise never drain), and the
+		/// drain only happens while the result would stay at or above <see cref="DrainedBelow"/>; a refused drain keeps
+		/// its accumulated amount for next time. Purify (delta &lt;= 0) never returns aura (R4: purification is pure).
+		/// </summary>
+		private static void DrainForDissonance(int idx, int delta)
+		{
+			if (delta <= 0 || !DrainEnabled)
+				return;
+			dissonanceDrainFraction.TryGetValue(idx, out float frac);
+			frac += delta / 2f;
+			int whole = (int)frac;
+			if (whole > 0) {
+				int current = Grid.Aura[idx];
+				if (current - whole >= DrainedBelow) {
+					Grid.Aura[idx] = (ushort)(current - whole);
+					frac -= whole;
+					dirty.Add(idx);
+				}
+				// else: refused this time; the whole accumulated amount (including the pending point) waits for the aura to recover
+			}
+			dissonanceDrainFraction[idx] = frac;
 		}
 
 		/// <summary>Aura below this is 灵枯 (drained).</summary>
@@ -147,6 +187,12 @@ namespace ArcaneResonance.Common.Aura
 		/// <summary>True until a saved grid is loaded; the first world tick then seeds the grid from the tiles.</summary>
 		private static bool needsSeed;
 
+		/// <summary>
+		/// M3 S2 (section 8 "老世界"): true once the one-time R1/R2 drain notice has been given, or for a world that
+		/// never needed it (freshly created after S2, so it never had the old no-drain behaviour).
+		/// </summary>
+		private static bool drainNoticeGiven = true;
+
 		public override void OnModLoad()
 		{
 			ArcaneNet.Register(ArcaneMessageType.AuraRegionRequest, NetReceiver.Server, HandleRegionRequest);
@@ -166,6 +212,9 @@ namespace ArcaneResonance.Common.Aura
 			refreshTimer = 0;
 			needsSeed = true;
 			lastRequestCell = new Point(-9999, -9999);
+			dissonanceDrainFraction.Clear();
+			drainNoticeGiven = true; // LoadWorldData flips this to false for a world saved before S2 existed
+			AuraFlow.Reset();
 		}
 
 		public override void OnWorldLoad() => EnsureGrid();
@@ -190,6 +239,7 @@ namespace ArcaneResonance.Common.Aura
 				t["base"] = Grid.BaseToCompressed();
 				// Tendency stores runtime ids; the palette maps them back to names if composite ids move.
 				t["palette"] = AspectRegistry.All.Select(a => a.Name).ToList();
+				t["drainNoticeGiven"] = drainNoticeGiven;
 			});
 		}
 
@@ -229,6 +279,8 @@ namespace ArcaneResonance.Common.Aura
 			if (!baseOk)
 				Array.Copy(Grid.Aura, Grid.Base, Grid.Aura.Length);
 			needsSeed = false;
+			// M3 S2: a save from before this field existed (v1/v2, or a v3 save that somehow lacks it) has not been told yet.
+			drainNoticeGiven = t.ContainsKey("drainNoticeGiven") && t.GetBool("drainNoticeGiven");
 		}
 
 		public override void PreUpdateWorld()
@@ -242,6 +294,8 @@ namespace ArcaneResonance.Common.Aura
 				Mod.Logger.Info($"Aura grid {Grid.Width}x{Grid.Height} seeded (backfill {ArcaneServerConfig.Instance.BackfillOldWorlds}).");
 				Seeded?.Invoke();
 			}
+			if (!drainNoticeGiven && Grid != null && HasActivePlayer())
+				GiveDrainNotice();
 			if (++flowTimer >= FlowInterval && Grid != null) {
 				flowTimer = 0;
 				AuraFlow.Step(Grid, i => dirty.Add(i));
@@ -249,6 +303,26 @@ namespace ArcaneResonance.Common.Aura
 		}
 
 		private static int flowTimer;
+
+		private static bool HasActivePlayer()
+		{
+			foreach (Player p in Main.player) {
+				if (p.active)
+					return true;
+			}
+			return false;
+		}
+
+		/// <summary>M3 S2 (section 8 "老世界"): one-time notice that flowers and casting now draw on aura (design 2.4 R1/R2).</summary>
+		private static void GiveDrainNotice()
+		{
+			drainNoticeGiven = true;
+			var text = NetworkText.FromKey("Mods.ArcaneResonance.Ritual.Hud.DrainNotice");
+			if (Main.netMode == NetmodeID.Server)
+				ChatHelper.BroadcastChatMessage(text, new Color(200, 220, 255));
+			else
+				Main.NewText(text.ToString(), new Color(200, 220, 255));
+		}
 
 		private static void RemapTendency(IList<string> palette)
 		{
