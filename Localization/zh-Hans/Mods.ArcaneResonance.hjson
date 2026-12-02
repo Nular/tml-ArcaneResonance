@@ -9,6 +9,43 @@ Aspects: {
 	Chaos.DisplayName: 混
 	Magma.DisplayName: 熔
 	Growth.DisplayName: 育
+	Mist.DisplayName: 雾
+	Crystalline.DisplayName: 晶构
+	Decay.DisplayName: 腐
+	Storm.DisplayName: 暴
+	Light.DisplayName: 光
+	Spirit.DisplayName: 灵
+	Frost.DisplayName: 霜
+
+	Tree: {
+		Why: {
+			Life: 水润泥土，万物从泥里生出来。
+			Void: 最重向下，最轻向上，中间空了。
+			Order: 火升入风，直抵不变的天。
+			Chaos: 水火相遇，翻覆不休。
+			Magma: 火烧泥土，炼成流动之物。
+			Mist: 水被风托起，化作若有若无之雾。
+			Growth: 生命得水而长。
+			Crystalline: 散土循律，凝成晶体。
+			Decay: 生命归于空无，便是腐败。
+			Storm: 风卷进混乱，便成风暴。
+			Light: 守法度的火，便是光。
+			Spirit: 腐败散尽，余下的雾，是灵。
+			Frost: 水凝成晶，便是霜。
+			Aether: 光与灵合一，不朽不变。
+		}
+
+		Hint: {
+			Life: 有一样东西，是浸润与沉重相遇而成。
+			Void: 有一样东西，由灵气里最轻的和最重的，各退一步合成。
+			Order: 有一样东西，是炽热借轻举之物直抵天际。
+			Chaos: 有一样东西，是两种水火不容之物翻覆而成。
+			Magma: 有一样东西，是灼烈淬过的沉实之物。
+			Mist: 有一样东西，是润泽之物被轻扬托起而成。
+		}
+
+		Locked: 更高处的东西，还没显出形状。
+	}
 }
 
 Common.ConfigHostOnly: 只有房主可以修改奥术共鸣的世界设置。
@@ -139,6 +176,17 @@ Research: {
 		TierTable: 1 级桌 · 灵气 {0}
 		TierDesk: 2 级书斋 · 灵气 {0}
 		AssistDesk: 辅助（花费 ×1.5）
+
+		Synth: 合成
+		SynthBack: 返回棋盘
+		SynthTitle: 魔素合成
+		SynthPick: 选两个魔素。
+		SynthGo: 合成
+		SynthNeedNote: 先研究笔记“初音”。
+		SynthLocked: 更高处的东西，还没显出形状。
+		SynthNoRecipe: 没有反应。
+		SynthNotEnough: 两格各需 2 点。
+		SynthMade: 合出了{0}。
 	}
 
 	Codex: {
@@ -258,6 +306,11 @@ Research: {
 			Name: 锚
 			Body: 墙只想一直往前走。满月之夜，在深渊里、两根铁桩之间，把它钉住。
 			Gate: 打败克苏鲁之眼、世界吞噬怪或克苏鲁之脑
+		}
+
+		AspectSynthesis: {
+			Name: 初音
+			Body: 万物同调。两音相遇，换出新音。
 		}
 	}
 
@@ -828,6 +881,7 @@ Items: {
 			SoulJarFill: 空魂瓶 +5 魂（种类按所在群系）
 			ArcanaKit: 给下一个 M2 秘仪的全套（秘印、基座、粉笔、阵核、祭品）
 			BookTier: 循环切换手上字形书的装订阶（仅调试，还没有仪式）
+			AspectSynthKit: 研究“初音”笔记，给四根元素各 20 点
 		}
 
 		ArcanaKitGiven: 全套：{0}

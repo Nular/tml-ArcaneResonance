@@ -152,32 +152,36 @@ namespace ArcaneResonance.Content.Ritual
 		/// Aspects in common, or 0 when the form differs or the sigil is residual (chosen-design 4.5: needs 2+ and the form).
 		/// The crystal's composites are split into their base aspects first (熔 = 火 + 土), so a Magma·Order core matches
 		/// all three of 火·土·律 (plan.md 3.2). CrystalData.Has / CountMatches stay as they are (book core rules use them).
+		/// M3 S4 (design 3.3 "签名匹配"): a crystal counts at most 3 base aspects (parent A's expansion first, then
+		/// parent B's), so a 3-layer composite such as 灵 (腐+雾 -> 生·虚·水·风) cannot become a universal core. M2 crystals
+		/// never reached 4 bases this way (design 3.6), so this cap changes nothing for them.
 		/// </summary>
 		public static int Match(Signature sig, SigilData sigil)
 		{
 			if (sig == null || sigil.Residual || sigil.Form != sig.Form || sigil.Core.IsEmpty)
 				return 0;
-			Span<bool> has = stackalloc bool[AspectRegistry.BaseCount];
-			AddBase(sigil.Core.AspectA, has);
-			AddBase(sigil.Core.AspectB, has);
+			var bases = new List<int>(3);
+			AddBase(sigil.Core.AspectA, bases);
+			AddBase(sigil.Core.AspectB, bases);
 			int n = 0;
 			foreach (int a in sig.Aspects)
-				if (a >= 0 && a < AspectRegistry.BaseCount && has[a])
+				if (a >= 0 && a < AspectRegistry.BaseCount && bases.Contains(a))
 					n++;
 			return n;
 		}
 
-		private static void AddBase(int aspect, Span<bool> has)
+		private static void AddBase(int aspect, List<int> bases)
 		{
-			if (aspect == AspectRegistry.None || aspect < 0 || aspect >= AspectRegistry.Count)
+			if (bases.Count >= 3 || aspect == AspectRegistry.None || aspect < 0 || aspect >= AspectRegistry.Count)
 				return;
 			AspectDef def = AspectRegistry.Get(aspect);
 			if (def.IsComposite) {
-				AddBase(def.ParentA, has);
-				AddBase(def.ParentB, has);
+				AddBase(def.ParentA, bases);
+				if (bases.Count < 3)
+					AddBase(def.ParentB, bases);
 			}
-			else if (aspect < AspectRegistry.BaseCount)
-				has[aspect] = true;
+			else if (aspect < AspectRegistry.BaseCount && !bases.Contains(aspect))
+				bases.Add(aspect);
 		}
 	}
 

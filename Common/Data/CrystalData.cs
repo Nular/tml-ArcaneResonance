@@ -54,6 +54,46 @@ namespace ArcaneResonance.Common.Data
 			return n;
 		}
 
+		/// <summary>
+		/// M3 S4 (design 3.3 "匹配"): true when the crystal has <paramref name="aspect"/> exactly (<see cref="Has"/>),
+		/// or carries a composite whose direct parent is <paramref name="aspect"/> (one level only; 4-7 are not composite
+		/// and so never match this way, design 3.1 #2). <see cref="Has"/> itself is unchanged by this.
+		/// </summary>
+		public bool HasPart(int aspect)
+		{
+			if (Has(aspect))
+				return true;
+			if (aspect == AspectRegistry.None)
+				return false;
+			return PartOf(AspectA, aspect) || PartOf(AspectB, aspect);
+		}
+
+		private static bool PartOf(int slot, int aspect)
+		{
+			if (slot == AspectRegistry.None || slot >= AspectRegistry.Count)
+				return false;
+			AspectDef def = AspectRegistry.Get(slot);
+			return def.IsComposite && (def.ParentA == aspect || def.ParentB == aspect);
+		}
+
+		/// <summary>
+		/// M3 S4 (design 3.3 "匹配", used by the binding tier core check): true when the crystal has
+		/// <paramref name="aspect"/> exactly, or <paramref name="aspect"/> is a composite and the crystal's two slots
+		/// are exactly its two direct parents (so the crystal "adds up to" it without carrying it). A non-composite
+		/// aspect falls back to <see cref="Has"/>.
+		/// </summary>
+		public bool Satisfies(int aspect)
+		{
+			if (Has(aspect))
+				return true;
+			if (aspect == AspectRegistry.None || aspect >= AspectRegistry.Count)
+				return false;
+			AspectDef def = AspectRegistry.Get(aspect);
+			if (!def.IsComposite)
+				return false;
+			return (AspectA == def.ParentA && AspectB == def.ParentB) || (AspectA == def.ParentB && AspectB == def.ParentA);
+		}
+
 		/// <summary>Main colour: aspect A, mixed with B for composites.</summary>
 		public Color Color
 		{

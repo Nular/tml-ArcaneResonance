@@ -122,6 +122,15 @@ namespace ArcaneResonance.Content.Codex
 			return this;
 		}
 
+		/// <summary>M3 S4 (design 3.3): this page draws the aspect synthesis tree instead of normal text blocks.</summary>
+		public bool IsSynthesisTree { get; private set; }
+
+		public CodexEntry SynthesisTree()
+		{
+			IsSynthesisTree = true;
+			return this;
+		}
+
 		public bool AlwaysOpen => Unlock == null;
 	}
 

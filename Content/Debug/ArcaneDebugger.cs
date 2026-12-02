@@ -54,9 +54,11 @@ namespace ArcaneResonance.Content.Debug
 			ArcanaKit,
 			// M3 S1 (design 5.4, 5.7): no player-facing way to raise a book's binding tier exists yet (the rite is S3b)
 			BookTier,
+			// M3 S4 (design 3.2, 3.3): research the synthesis note and give 20 of each root aspect, for hand-testing the tree.
+			AspectSynthKit,
 		}
 
-		private const int ModeCount = 20;
+		private const int ModeCount = 21;
 
 		/// <summary>Bosses "summon test boss" cycles through, one per use (M1 and M2 bosses).</summary>
 		internal static readonly int[] TestBosses = {
@@ -91,6 +93,7 @@ namespace ArcaneResonance.Content.Debug
 			Mod.GetLocalization("Items.ArcaneDebugger.Modes.BookTier", () => "Cycle a carried glyph book's binding tier (debug only, no rite yet)");
 			Mod.GetLocalization("Items.ArcaneDebugger.BookTierSet", () => "Book bound to tier {0} ({1}): base DPS {2:0.0}, mana x{3:0.0}");
 			Mod.GetLocalization("Items.ArcaneDebugger.NoBook", () => "No glyph book in your inventory.");
+			Mod.GetLocalization("Items.ArcaneDebugger.Modes.AspectSynthKit", () => "Research 'Aspect Synthesis' and give 20 of each root aspect");
 		}
 
 		public override bool AltFunctionUse(Player player) => true;
@@ -143,6 +146,11 @@ namespace ArcaneResonance.Content.Debug
 				case Mode.UnlockAllM2:
 					foreach (string id in ResearchIds.M2)
 						ap.Unlock(id);
+					break;
+				case Mode.AspectSynthKit:
+					ap.Unlock(S4ResearchIds.NoteAspectSynthesis);
+					for (int a = AspectRegistry.Fire; a <= AspectRegistry.Air; a++)
+						ap.AspectPoints.Add(a, 20);
 					break;
 				case Mode.AbyssKit: {
 					// 镇渊钉 (M2-4): Magma·Order core, 2 abyss piles, rite core, chalk, offerings, a Guide Voodoo Doll to summon the Wall.

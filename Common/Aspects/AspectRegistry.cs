@@ -103,6 +103,16 @@ namespace ArcaneResonance.Common.Aspects
 			// Built-in composites from the glossary: 火+土=熔, 生+水=育.
 			RegisterComposite("Magma", Fire, Earth, new Color(255, 96, 40), glows: true);
 			RegisterComposite("Growth", Life, Water, new Color(90, 210, 170), glows: false);
+
+			// M3 S4 (design 3.2.1): layer 1 composite not already covered above, then layer 2, then layer 3.
+			// Ids 10-16, registered in this order so every parent exists before its child (Spirit needs Decay+Mist; Frost needs Crystalline+Water).
+			RegisterComposite("Mist", Water, Air, new Color(200, 220, 230), glows: false);
+			RegisterComposite("Crystalline", Earth, Order, new Color(210, 235, 235), glows: true);
+			RegisterComposite("Decay", Life, Void, new Color(130, 110, 140), glows: false);
+			RegisterComposite("Storm", Air, Chaos, new Color(120, 140, 190), glows: true);
+			RegisterComposite("Light", Fire, Order, new Color(255, 230, 150), glows: true);
+			RegisterComposite("Spirit", byName["Decay"].Id, byName["Mist"].Id, new Color(190, 170, 220), glows: true);
+			RegisterComposite("Frost", byName["Crystalline"].Id, Water, new Color(190, 220, 235), glows: false);
 		}
 
 		private static void Add(AspectDef def)

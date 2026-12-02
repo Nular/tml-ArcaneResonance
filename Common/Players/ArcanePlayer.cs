@@ -30,6 +30,17 @@ namespace ArcaneResonance.Common.Players
 		/// <summary>Things already scanned with the prism, e.g. "Tile/Torches".</summary>
 		public HashSet<string> Scanned { get; } = new();
 
+		/// <summary>
+		/// M3 S4 (design 3.3 "发现"): aspect names the player has synthesized or otherwise obtained, for the codex
+		/// synthesis tree page. Personal save data, not synced (design 3.3: "不联机同步").
+		/// </summary>
+		public HashSet<string> DiscoveredAspects { get; } = new();
+
+		/// <summary>Marks an aspect discovered by id. Returns false when it already was.</summary>
+		public bool DiscoverAspect(int aspectId) => DiscoveredAspects.Add(AspectRegistry.Get(aspectId).Name);
+
+		public bool HasDiscovered(int aspectId) => aspectId >= 0 && aspectId < AspectRegistry.Count && DiscoveredAspects.Contains(AspectRegistry.Get(aspectId).Name);
+
 		private readonly HashSet<string> unlocked = new();
 		private int researchRevision, sentRevision;
 
@@ -52,6 +63,7 @@ namespace ArcaneResonance.Common.Players
 			AspectPoints.Clear();
 			Scanned.Clear();
 			unlocked.Clear();
+			DiscoveredAspects.Clear();
 			researchRevision = sentRevision = 0;
 		}
 
@@ -61,6 +73,8 @@ namespace ArcaneResonance.Common.Players
 				t["points"] = AspectPoints.Save();
 				t["research"] = unlocked.ToList();
 				t["scanned"] = Scanned.ToList();
+				// M3 S4: new and optional, so SaveVersion does not need to change; GetList reads an older save as empty.
+				t["discovered"] = DiscoveredAspects.ToList();
 			});
 		}
 
@@ -71,6 +85,7 @@ namespace ArcaneResonance.Common.Players
 				AspectPoints.Load(t.GetList<TagCompound>("points"));
 				unlocked.UnionWith(t.GetList<string>("research"));
 				Scanned.UnionWith(t.GetList<string>("scanned"));
+				DiscoveredAspects.UnionWith(t.GetList<string>("discovered"));
 			}, legacyRoot: true);
 		}
 

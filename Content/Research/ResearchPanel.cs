@@ -37,7 +37,7 @@ namespace ArcaneResonance.Content.Research
 		private InkParagraph body, unlocks, cost, status;
 		private InkLabel title, tierLine;
 		private readonly List<DeskNoteSlip> slips = new();
-		private BrassButton completeButton, assistButton, clearButton;
+		private BrassButton completeButton, assistButton, clearButton, synthButton;
 		private BoardView board;
 		private PaletteView palette;
 		private Vector2 laidFor;
@@ -93,6 +93,8 @@ namespace ArcaneResonance.Content.Research
 				if (ResearchUISystem.Table?.CurrentNote != null)
 					ResearchTableNet.SendClear(ResearchUISystem.TablePos);
 			});
+			// M3 S4 (design 3.3): the "合成" page is a separate panel, reached from here and returned from with its own button.
+			synthButton = AddButton("Table.Synth", ResearchUISystem.OpenSynth);
 		}
 
 		private InkParagraph AddInfo(float scale)
@@ -140,7 +142,7 @@ namespace ArcaneResonance.Content.Research
 			root.Sheet = new Rectangle(Pad + leftW + Gap, mainTop, sheetW, mainBottom - mainTop);
 			root.PaletteTray = new Rectangle(Pad, mainBottom + 8, leftW + Gap + sheetW, PaletteH);
 			int rx = Pad + leftW + Gap + sheetW + Gap;
-			int btnTop = bottom - 3 * 30 - 2 * 6;
+			int btnTop = bottom - 4 * 30 - 3 * 6; // M3 S4: a 4th button ("合成") was added below Clear
 			root.Scrap = new Rectangle(rx, mainTop, rightW, btnTop - 8 - mainTop);
 			root.Plaque = new Rectangle(Pad, Pad, 112, 30);
 
@@ -156,6 +158,7 @@ namespace ArcaneResonance.Content.Research
 			Place(completeButton, rx, btnTop, rightW, 30f);
 			Place(assistButton, rx, btnTop + 36, rightW, 30f);
 			Place(clearButton, rx, btnTop + 72, rightW, 30f);
+			Place(synthButton, rx, btnTop + 108, rightW, 30f);
 			Recalculate();
 		}
 
@@ -316,9 +319,12 @@ namespace ArcaneResonance.Content.Research
 		}
 
 		/// <summary>The aspect's gem icon (Content/UI/Aspects.png, 40x44 per aspect), or a coloured hex with its first letter when there is none.</summary>
+		/// <summary>M3 S4: Aspects.png grew from 10 to 17 frames (ids 10-16: 雾、晶构、腐、暴、光、灵、霜); 以太 (17, M4) has none yet.</summary>
+		private const int GemFrames = 17;
+
 		internal static void DrawGem(SpriteBatch sb, Vector2 center, int aspect, Color tint, float scale = 1f)
 		{
-			if (aspect >= 0 && aspect < 10) {
+			if (aspect >= 0 && aspect < GemFrames) {
 				Texture2D t = UiTex.Get("Aspects.png");
 				sb.Draw(t, center, new Rectangle(aspect * 40, 0, 40, 44), tint, 0f, new Vector2(20f, 22f), scale, SpriteEffects.None, 0f);
 				return;

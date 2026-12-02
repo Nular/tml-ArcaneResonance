@@ -91,6 +91,7 @@ namespace ArcaneResonance.Common.Research
 			"C.M2a.", // C1 discord, purify
 			"C.M2b.", // C2 ley lines, weather
 			"C.M2r.", // R4 / R5 arcana and wards
+			"A.M3s4.", // M3 S4: aspect synthesis tree (design m3-systems.md 7 节 S4)
 		};
 
 		private static readonly List<string> m2 = new() { NoteAnchor, DiagramAnchor, ArcanumAbyssNail };

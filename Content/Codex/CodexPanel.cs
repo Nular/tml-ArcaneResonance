@@ -22,7 +22,7 @@ namespace ArcaneResonance.Content.Codex
 	/// </summary>
 	public sealed class CodexPanel : UIState
 	{
-		private enum Kind { Heading, Para, Lore, Warn, Link, Icons, Step }
+		private enum Kind { Heading, Para, Lore, Warn, Link, Icons, Step, Tree }
 
 		private sealed record Block(Kind Kind, string Text = null, Color? Color = null, string Link = null, int[] Items = null, bool Done = false);
 
@@ -385,6 +385,12 @@ namespace ArcaneResonance.Content.Codex
 				return list;
 			}
 			AddText(list, e, "Lore", Kind.Lore);
+			if (e.IsSynthesisTree) {
+				AddSection(list, e, "What", "UI.What");
+				AddSection(list, e, "How", "UI.How");
+				list.Add(new Block(Kind.Tree));
+				return list;
+			}
 			AddSection(list, e, "What", "UI.What");
 			AddSection(list, e, "How", "UI.How");
 			AddSection(list, e, "Obtain", "UI.Obtain");
@@ -463,6 +469,8 @@ namespace ArcaneResonance.Content.Codex
 				}
 				case Kind.Link:
 					return new CodexRichText(b.Text, 0.9f, b.Color ?? Ink.LinkPage, 3f, null, go, b.Link) { LinkColor = b.Color };
+				case Kind.Tree:
+					return new CodexSynthesisTreeView();
 				case Kind.Icons: {
 					var row = new UIElement();
 					row.Width.Set(0f, 1f);

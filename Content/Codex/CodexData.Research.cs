@@ -17,7 +17,11 @@ namespace ArcaneResonance.Content.Codex
 
 			E("aspects.points", "aspects").Item<ObservationPrism>().See("aspects.aspect", "research.table", "records.scans");
 
-			E("aspects.ring", "aspects").Locked(Owned<ResearchTableItem>()).See("research.table", "research.notes");
+			E("aspects.ring", "aspects").Locked(Owned<ResearchTableItem>()).See("research.table", "research.notes", "aspects.tree");
+
+			// M3 S4 (design 3.3, 7 节 S4): layer 1 of the synthesis tree. Opens with the table itself; the page gates
+			// each node on the "初音" note and on DiscoveredAspects (CodexSynthesisTreeView), not on this Locked().
+			E("aspects.tree", "aspects").Locked(Owned<ResearchTableItem>()).SynthesisTree().See("aspects.ring", "research.table");
 
 			E("aspects.aura", "aspects").Locked(Any(AnyNote, Owned<ChalkItem>()))
 				.Item<ChalkItem>().See("world.node", "world.dissonance", "alchemy.crystal");

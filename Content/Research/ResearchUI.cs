@@ -24,6 +24,7 @@ namespace ArcaneResonance.Content.Research
 	{
 		private static UserInterface ui;
 		private static ResearchPanel panel;
+		private static AspectSynthesisPanel synthPanel;
 		private static Point16 pending = new(-1, -1);
 
 		public static Point16 TablePos { get; private set; } = new(-1, -1);
@@ -44,6 +45,7 @@ namespace ArcaneResonance.Content.Research
 		{
 			ui = null;
 			panel = null;
+			synthPanel = null;
 			ResearchPanel.Unload();
 		}
 
@@ -57,6 +59,33 @@ namespace ArcaneResonance.Content.Research
 				}
 				return panel;
 			}
+		}
+
+		/// <summary>M3 S4: the research table's "合成" page (design 3.3), built on first open.</summary>
+		private static AspectSynthesisPanel SynthPanel
+		{
+			get {
+				if (synthPanel == null) {
+					synthPanel = new AspectSynthesisPanel();
+					synthPanel.Activate();
+				}
+				return synthPanel;
+			}
+		}
+
+		/// <summary>True while the synthesis page (not the hex board) is the open state.</summary>
+		public static bool IsSynthOpen => IsOpen && ui.CurrentState == synthPanel;
+
+		public static void OpenSynth()
+		{
+			if (IsOpen)
+				ui.SetState(SynthPanel);
+		}
+
+		public static void OpenBoard()
+		{
+			if (IsOpen)
+				ui.SetState(Panel);
 		}
 
 		public static void RequestOpen(Point16 topLeft)

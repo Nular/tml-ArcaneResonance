@@ -163,6 +163,15 @@ namespace ArcaneResonance.Content.Research
 			Tier2(A1ResearchIds.NoteCircles, "Circles", A1ResearchIds.FragCircles, Order, Earth),
 			Tier2(A1ResearchIds.NotePurity, "Purity", A1ResearchIds.FragPurity, Life, Order),
 			Tier2(A1ResearchIds.NoteLey, "Ley", A1ResearchIds.FragLey, Earth, Void),
+
+			// ---- M3 S4: opens the research table's "合成" page for layer 1 of the aspect tree (design 3.2, 3.3). ----
+			// Same board shape as NoteHerbs (reuses its validated anchors/blocked cells); only the anchor aspects differ.
+			new(S4ResearchIds.NoteAspectSynthesis, "AspectSynthesis",
+				new[] { (Fire, 3), (Water, 2), (Earth, 2) },
+				new string[0],
+				new string[0],
+				new[] { (C(-3, 1), Fire), (C(0, -3), Water), (C(3, 0), Earth) },
+				new[] { C(0, 0), C(1, 0) }),
 		};
 
 		/// <summary>Aura of the table's cell a tier 2 note needs (chosen-design 8.3 "高阶笔记要灵气 ≥ 某值"). Default aura is 200.</summary>
