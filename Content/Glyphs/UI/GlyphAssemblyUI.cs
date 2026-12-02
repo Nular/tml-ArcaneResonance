@@ -17,57 +17,13 @@ using Terraria.UI;
 
 namespace ArcaneResonance.Content.Glyphs.UI
 {
-	/// <summary>
-	/// 字形拼装 panel (chosen-design 9 "非战斗慢施"): researched glyphs on top, the book's slots below. Drag a glyph into a
-	/// slot cell; drag it out, or right-click it, to take it out. Every change is checked by <see cref="ChainRules"/>;
-	/// a passing (or empty) row is written to the book at once, a failing row is shown in red and not written.
-	/// Client only. The book item syncs itself (SyncEquipment), like the M1 slot switch.
-	/// </summary>
-	public sealed class GlyphAssemblyPanel : UIState
-	{
-		private UIPanel root;
-		private AssemblyBoard board;
-
-		public override void OnInitialize()
-		{
-			root = new UIPanel();
-			root.Width.Set(620f, 0f);
-			root.Height.Set(520f, 0f);
-			root.HAlign = 0.5f;
-			root.Top.Set(90f, 0f);
-			root.BackgroundColor = new Color(32, 26, 54, 235);
-			root.BorderColor = new Color(120, 100, 170);
-			Append(root);
-
-			root.Append(new UIText(GlyphUIText.Get("Title"), 1.1f));
-
-			board = new AssemblyBoard();
-			board.Top.Set(30f, 0f);
-			board.Width.Set(0f, 1f);
-			board.Height.Set(-30f, 1f);
-			root.Append(board);
-		}
-
-		public void Reload() => board?.Reload();
-
-		public override void Update(GameTime gameTime)
-		{
-			base.Update(gameTime);
-			// F1: the panel grows with the palette (more glyphs, more palette rows), so the help text never runs off the bottom.
-			float need = Math.Clamp(30f + board.NeededHeight + 8f, 520f, Math.Max(520f, Main.screenHeight / Main.UIScale - 110f));
-			if (root.Height.Pixels != need) {
-				root.Height.Set(need, 0f);
-				root.Recalculate();
-			}
-			if (root.ContainsPoint(Main.MouseScreen) || board.Dragging)
-				Main.LocalPlayer.mouseInterface = true; // clicks on the panel do not use the held item
-		}
-	}
-
 	/// <summary>Palette, slot rows, links and drag state, drawn and hit-tested by hand.</summary>
 	internal sealed class AssemblyBoard : UIElement
 	{
-		private const float PalCell = 38f, PalStride = 42f, PalTop = 22f;
+		private const float PalTop = 22f;
+
+		// M3-UI: palette cell size and stride, shrunk by Fit() when the palette would not fit the panel height
+		private float palCell = 38f, palStride = 42f;
 		private const float RowHeight = 62f, RowLabel = 8f, Cell = 44f, CellStride = 72f;
 
 		private readonly List<GlyphDef> palette = new();
@@ -189,17 +145,30 @@ namespace ArcaneResonance.Content.Glyphs.UI
 
 		// ---------- layout ----------
 
-		private int PalCols => Math.Max(1, (int)(GetInnerDimensions().Width / PalStride));
+		private int PalCols => Math.Max(1, (int)(GetInnerDimensions().Width / palStride));
 
-		private float SlotsTop => PalTop + (palette.Count + PalCols - 1) / PalCols * PalStride + 30f;
+		private float SlotsTop => PalTop + (palette.Count + PalCols - 1) / PalCols * palStride + 30f;
 
 		/// <summary>Height the board needs: palette, the slot rows, and up to 4 lines of help text.</summary>
 		public float NeededHeight => SlotsTop + GlyphLayout.MaxSlots * RowHeight + 4f + 4 * 16f;
 
+		/// <summary>Picks the largest palette cell size whose total height fits <paramref name="available"/> (the smallest if none does).</summary>
+		public void Fit(float available)
+		{
+			if (palette.Count == 0)
+				BuildPalette();
+			foreach (float stride in new[] { 42f, 38f, 34f, 30f, 27f }) {
+				palStride = stride;
+				palCell = stride - 4f;
+				if (NeededHeight <= available)
+					break;
+			}
+		}
+
 		private Vector2 PalCenter(int k)
 		{
 			CalculatedStyle d = GetInnerDimensions();
-			return d.Position() + new Vector2(k % PalCols * PalStride + PalCell / 2f, PalTop + k / PalCols * PalStride + PalCell / 2f);
+			return d.Position() + new Vector2(k % PalCols * palStride + palCell / 2f, PalTop + k / PalCols * palStride + palCell / 2f);
 		}
 
 		private Vector2 CellCenter(int s, int i)
@@ -212,7 +181,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		{
 			for (int k = 0; k < palette.Count; k++) {
 				Vector2 c = PalCenter(k);
-				if (Math.Abs(Main.MouseScreen.X - c.X) <= PalCell / 2f && Math.Abs(Main.MouseScreen.Y - c.Y) <= PalCell / 2f)
+				if (Math.Abs(Main.MouseScreen.X - c.X) <= palCell / 2f && Math.Abs(Main.MouseScreen.Y - c.Y) <= palCell / 2f)
 					return k;
 			}
 			return -1;
@@ -371,8 +340,8 @@ namespace ArcaneResonance.Content.Glyphs.UI
 				GlyphDef g = palette[k];
 				bool known = Researched(g);
 				Vector2 c = PalCenter(k);
-				DrawCellFrame(sb, c, PalCell, known ? (g.Kind == GlyphKind.Form ? gold : new Color(150, 140, 190)) * (k == hoverPal ? 1f : 0.75f) : new Color(60, 55, 80));
-				DrawGlyph(sb, c, g, known ? 1f : 0.25f, 1.6f, time, k == hoverPal);
+				DrawCellFrame(sb, c, palCell, known ? (g.Kind == GlyphKind.Form ? gold : new Color(150, 140, 190)) * (k == hoverPal ? 1f : 0.75f) : new Color(60, 55, 80));
+				DrawGlyph(sb, c, g, known ? 1f : 0.25f, 1.6f * palCell / 38f, time, k == hoverPal);
 				if (k == hoverPal)
 					Main.hoverItemName = known ? GlyphUIText.Format("Hover", g.DisplayName.Value, KindName(g), g.Mana) : GlyphUIText.Format("HoverLocked", g.DisplayName.Value);
 			}

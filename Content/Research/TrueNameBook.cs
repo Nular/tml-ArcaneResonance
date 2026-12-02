@@ -1,3 +1,4 @@
+using ArcaneResonance.Common;
 using System.Collections.Generic;
 using System.Linq;
 using ArcaneResonance.Common.Aspects;
@@ -236,46 +237,77 @@ namespace ArcaneResonance.Content.Research
 			age < 10 ? age / 10f : age > PopTicks - 30 ? (PopTicks - age) / 30f : 1f;
 	}
 
-	/// <summary>The book's panel: page list on the left, the open page on the right (rune circle, clues, counters).</summary>
+	/// <summary>
+	/// The book's panel: page list on the left, the open page on the right (rune circle, clues, counters).
+	/// M3-UI: a wooden frame sized from the screen; the pages are paper slips on a tray, and the page text is limited to the page's height.
+	/// </summary>
 	public sealed class TrueNamePanel : UIState
 	{
-		private UIPanel root;
+		private const int Pad = 28, HeadH = 40, ListW = 176;
+
+		private WoodFrame root;
 		private UIList list;
+		private InkScrollbar bar;
+		private InkLabel title;
+		private TrueNamePageView page;
+		private readonly List<(int type, DeskNoteSlip slip)> rows = new();
 		private int pageCount = -1;
+		private Vector2 laidFor;
 
 		/// <summary>NPC type of the open page, or 0.</summary>
 		internal int Open;
 
 		public override void OnInitialize()
 		{
-			root = new UIPanel();
-			root.Width.Set(600f, 0f);
-			root.Height.Set(420f, 0f);
+			root = new WoodFrame();
 			root.HAlign = 0.5f;
-			root.Top.Set(110f, 0f);
-			root.BackgroundColor = new Color(30, 22, 45, 235);
+			root.SetPadding(0f);
 			Append(root);
-			root.Append(new UIText(ResearchText.Get("TrueName.Title"), 1.1f));
 
-			list = new UIList();
-			list.Top.Set(32f, 0f);
-			list.Width.Set(170f, 0f);
-			list.Height.Set(-32f, 1f);
-			list.ListPadding = 3f;
+			title = new InkLabel(ResearchText.Get("TrueName.Title").Value, 0.95f, Ink.Cream, bold: true) { Shadow = Ink.Dark };
+			root.Append(title);
+
+			list = new UIList { ListPadding = 3f };
+			list.ManualSortMethod = _ => { };
 			root.Append(list);
-			var bar = new UIScrollbar();
-			bar.Left.Set(172f, 0f);
-			bar.Top.Set(32f, 0f);
-			bar.Height.Set(-32f, 1f);
+			bar = new InkScrollbar(list, dark: true);
 			list.SetScrollbar(bar);
 			root.Append(bar);
 
-			var page = new TrueNamePageView(this);
-			page.Left.Set(196f, 0f);
-			page.Top.Set(32f, 0f);
-			page.Width.Set(-196f, 1f);
-			page.Height.Set(-32f, 1f);
+			page = new TrueNamePageView(this);
 			root.Append(page);
+		}
+
+		private static void Place(UIElement e, float x, float y, float w, float h)
+		{
+			e.Left.Set(x, 0f);
+			e.Top.Set(y, 0f);
+			e.Width.Set(w, 0f);
+			e.Height.Set(h, 0f);
+		}
+
+		private void Relayout()
+		{
+			Vector2 scr = UiDraw.UiScreen(this);
+			laidFor = scr;
+			float w = MathHelper.Clamp(scr.X - 40f, 560f, 680f);
+			w = System.Math.Min(w, scr.X - 16f);
+			float h = MathHelper.Clamp(scr.Y - 130f, 470f, 520f);
+			h = System.Math.Min(h, scr.Y - 60f);
+			root.Width.Set(w, 0f);
+			root.Height.Set(h, 0f);
+			root.Top.Set(System.Math.Max(56f, System.Math.Min((scr.Y - h) * 0.38f, scr.Y - h - 16f)), 0f);
+			int mainTop = Pad + HeadH, mainH = (int)h - Pad - mainTop;
+			int rightX = Pad + ListW + 10;
+			root.Plaque = new Rectangle(Pad, Pad, (int)(UiDraw.Width(title.Text, 0.95f) + 40f), 30);
+			root.Trays.Clear();
+			root.Trays.Add(new Rectangle(Pad, mainTop, ListW, mainH));
+			root.Trays.Add(new Rectangle(rightX, mainTop, (int)w - Pad - rightX, mainH));
+			Place(title, Pad + 20f, Pad + 5f, UiDraw.Width(title.Text, 0.95f), 24f);
+			Place(list, Pad + 6f, mainTop + 6f, ListW - 12f - 14f, mainH - 12f);
+			Place(bar, Pad + ListW - 6f - 12f, mainTop + 6f, 12f, mainH - 12f);
+			Place(page, rightX + 8f, mainTop + 6f, w - Pad - rightX - 16f, mainH - 12f);
+			Recalculate();
 		}
 
 		/// <summary>Pages: every boss with a registered signature, plus bosses with lit runes in this world. Vanilla order by type.</summary>
@@ -302,29 +334,31 @@ namespace ArcaneResonance.Content.Research
 		public override void Update(GameTime gameTime)
 		{
 			base.Update(gameTime);
+			if (laidFor != UiDraw.UiScreen(this) || root.Trays.Count == 0)
+				Relayout();
 			Player player = Main.LocalPlayer;
 			List<int> pages = Pages(player);
 			int hash = pages.Count * 977 + pages.Sum(t => TrueNames.Lit(player, t) + SignatureClues.Known(player, t).Count * 13);
 			if (hash != pageCount) {
 				pageCount = hash;
 				list.Clear();
-				list.ManualSortMethod = _ => { };
+				rows.Clear();
 				foreach (int type in pages) {
 					int t = type;
-					var b = new UITextPanel<string>($"{PageName(player, t)}  {TrueNames.Lit(player, t)}/{TrueNames.RuneCount(t)}", 0.75f);
-					b.Width.Set(0f, 1f);
-					b.Height.Set(26f, 0f);
-					b.PaddingTop = b.PaddingBottom = 4f;
-					b.OnLeftClick += (_, _) => {
+					var slip = new DeskNoteSlip("", () => {
 						Open = t;
 						SoundEngine.PlaySound(SoundID.MenuTick);
-					};
-					list.Add(b);
+					});
+					rows.Add((t, slip));
+					list.Add(slip);
 				}
+				list.Recalculate();
 				if (Open == 0 && pages.Count > 0)
 					Open = pages[0];
 			}
-			if (root.ContainsPoint(Main.MouseScreen))
+			foreach ((int type, DeskNoteSlip slip) in rows)
+				slip.Set($"{PageName(player, type)}  {TrueNames.Lit(player, type)}/{TrueNames.RuneCount(type)}", TrueNames.Lit(player, type) >= TrueNames.RuneCount(type), true, false, Open == type);
+			if (root.GetDimensions().ToRectangle().Contains(Main.MouseScreen.ToPoint()))
 				player.mouseInterface = true;
 		}
 	}
@@ -368,7 +402,7 @@ namespace ArcaneResonance.Content.Research
 			int n = TrueNames.RuneCount(type);
 			int lit = TrueNames.Lit(player, type);
 			bool known = TrueNamePanel.Known(player, type);
-			Vector2 c = d.Position() + new Vector2(d.Width / 2f, 130f);
+			Vector2 c = d.Position() + new Vector2(d.Width / 2f, 122f);
 
 			Utils.DrawBorderString(sb, TrueNamePanel.PageName(player, type), d.Position() + new Vector2(d.Width / 2f, 4f), col, 1f, 0.5f, 0f);
 			int segs = FxQuality.Segments(100f);
@@ -400,7 +434,7 @@ namespace ArcaneResonance.Content.Research
 			Utils.DrawBorderString(sb, $"{lit}/{n}", c, lit >= n ? gold : Color.White, 1.1f, 0.5f, 0.5f);
 
 			// Clues and counters under the circle.
-			float y = c.Y + 124f;
+			float y = c.Y + 118f;
 			float x = d.X + 8f;
 			Signature sig = Signatures.Get(type);
 			IReadOnlyCollection<int> clues = SignatureClues.Known(player, type);
@@ -418,6 +452,8 @@ namespace ArcaneResonance.Content.Research
 			foreach (((string boss, string counter), int times) in rp.Counters) {
 				if (boss != key)
 					continue;
+				if (y + 18f > d.Y + d.Height)
+					break; // no room left in the panel: the rest would be drawn over the frame
 				string buff = ModContent.TryFind(counter, out ModBuff b) ? Lang.GetBuffName(b.Type) : counter;
 				Utils.DrawBorderString(sb, ResearchText.Format("TrueName.Counter", buff, times), new Vector2(x, y), new Color(255, 220, 140), 0.75f);
 				y += 20f;

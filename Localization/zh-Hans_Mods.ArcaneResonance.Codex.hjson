@@ -20,6 +20,8 @@ UI: {
 	NewPages: 图录新增 {0} 页：{1}
 	NoPage: 图录里没有「{0}」的单独页面，已翻到最接近的分类。
 	TooltipHint: 按 {0} 在图录中查看
+	AspectTag: 魔素
+	AspectHover: 持有 {0} 点。点一下选中，再点格子放下。
 }
 
 Categories: {
