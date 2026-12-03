@@ -74,27 +74,29 @@ namespace ArcaneResonance.Content.Codex
 		/// researched the note yet shows a line pointing at the note instead of the full recipe (design 5.7.4
 		/// step 2: "研究桌笔记池里出现该档的研究笔记").
 		/// </summary>
-		private static readonly (int tier, string aspectName, string offerHint, string siteHint, string note)[] RebindTierInfo = {
-			(3, "Magma", "15 块铁锭、40 根骨头、1 枚亡灵魂印", "夜晚，地表层以下", M3cResearchIds.NoteRebindIron),
-			(4, "Growth", "20 块铜锭、5 个光明之魂、5 个暗影之魂、8 朵魔力花", "黎明或黄昏（白天的头尾各半小时），地表", M3cResearchIds.NoteRebindCopper),
-			(5, "Mist", "3 瓶魔化汞液，力量、视域、恐惧之魂各 5 个", "不限时辰，阵心 4 格内至少 20 格水", M3cResearchIds.NoteRebindMercury),
-			(6, "Frost", "25 块银锭、15 块叶绿锭、20 块玻璃", "满月的夜里，地表", M3cResearchIds.NoteRebindSilver),
-			(7, "Light", "30 块金锭、12 个日耀碎片、10 块神圣锭", "正午前后，地表", null),
+		// Text lives under UI.RebindTier.* (Locked / NeedNote / Recipe, Offer{tier} / Site{tier}).
+		private static readonly (int tier, string aspectName, string note)[] RebindTierInfo = {
+			(3, "Magma", M3cResearchIds.NoteRebindIron),
+			(4, "Growth", M3cResearchIds.NoteRebindCopper),
+			(5, "Mist", M3cResearchIds.NoteRebindMercury),
+			(6, "Frost", M3cResearchIds.NoteRebindSilver),
+			(7, "Light", null),
 		};
 
 		private static IEnumerable<(string, Color)> RebindDiscovery(Player player)
 		{
-			foreach ((int tier, string aspectName, string offerHint, string siteHint, string note) in RebindTierInfo) {
+			foreach ((int tier, string aspectName, string note) in RebindTierInfo) {
 				string name = Content.Glyphs.GlyphText.TierNames[tier - 1].Value;
 				if (!BindingStage.NextOpen(tier - 1)) {
-					yield return ($"{name}：门槛未到，暂无可见配方。", new Color(140, 120, 100));
+					yield return (CodexText.Format("UI.RebindTier.Locked", name), new Color(140, 120, 100));
 				}
 				else if (note != null && !R(note)(player)) {
-					yield return ($"{name}：门槛已到，去研究桌做一张对应的研究笔记才能看到配方。", new Color(180, 170, 140));
+					yield return (CodexText.Format("UI.RebindTier.NeedNote", name), new Color(180, 170, 140));
 				}
 				else {
 					string aspect = AspectRegistry.TryGet(aspectName, out AspectDef def) ? def.DisplayName.Value : aspectName;
-					yield return ($"{name}：阵核须含“{aspect}”；祭品 {offerHint}；{siteHint}。", new Color(222, 208, 164));
+					yield return (CodexText.Format("UI.RebindTier.Recipe", name, aspect,
+						CodexText.Get($"UI.RebindTier.Offer{tier}"), CodexText.Get($"UI.RebindTier.Site{tier}")), new Color(222, 208, 164));
 				}
 			}
 		}

@@ -40,7 +40,7 @@ namespace ArcaneResonance.Content.Ritual
 		// R4 / R5 arcana (chosen-design 5.1 / 5.2).
 		VeinChain = 40,     // 世界吞噬怪 脉锁链
 		Requiem = 41,       // 骷髅王 安魂钟
-		Hearth = 42,        // 独眼巨鹿 炉心篝火
+		Hearth = 42,        // 鹿角怪 炉心篝火
 		BurstBasic = 43,    // 通用爆发
 		TrueSight = 44,     // 克苏鲁之脑 真视之眼
 		SleepCloud = 45,    // 蜂王 安眠香云

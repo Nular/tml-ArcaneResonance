@@ -824,7 +824,7 @@ Items: {
 
 	EmberbloomSeeds: {
 		DisplayName: 夜焰花种子
-		Tooltip: 种在草、土或黏土盆里。夜里长得快一倍
+		Tooltip: 种在草、土或粘土盆里。夜里长得快一倍
 	}
 
 	EmberbloomHerb: {
@@ -834,7 +834,7 @@ Items: {
 
 	MossbellSeeds: {
 		DisplayName: 苔铃种子
-		Tooltip: 种在石头、土或黏土盆里。在地下长得快一倍
+		Tooltip: 种在石头、土或粘土盆里。在地下长得快一倍
 	}
 
 	MossbellHerb: {
@@ -844,7 +844,7 @@ Items: {
 
 	RainlilySeeds: {
 		DisplayName: 雨百合种子
-		Tooltip: 种在草、沙或黏土盆里。喜欢下雨和满月
+		Tooltip: 种在草、沙或粘土盆里。喜欢下雨和满月
 	}
 
 	RainlilyHerb: {
@@ -1255,7 +1255,7 @@ Items: {
 		Tooltip:
 			'''
 			立起一座 20 秒的篝火：队友保暖回血，敌人着火。
-			对独眼巨鹿：火光里不出暗影之手。
+			对鹿角怪：火光里不出暗影之手。
 			'''
 		CoreLine: 阵核：{0}
 		ResidualLine: 残印：没有克制效果
@@ -1370,7 +1370,7 @@ NPCs: {
 		Dialogue: {
 			Greeting: 小心锅。这屋里冒泡的东西，不是晚饭就是诅咒。
 			Herbs: 草药听月亮和灵气的，比听园丁的多。
-			NoCrucible: 还没有坩埚？黏土、熔炉，再加一点耐心。剩下的看你的笔记。
+			NoCrucible: 还没有坩埚？粘土、熔炉，再加一点耐心。剩下的看你的笔记。
 			NoPool: 每熬一锅都抽自己的魔力？在池子边种产能花吧，像个明白的女巫那样。
 			Pool: 灵脉上的花充池快一倍。灵气浓也有用。
 			Inlay: 镶在法杖孔里的晶体，只有握在手里时才会歌唱。

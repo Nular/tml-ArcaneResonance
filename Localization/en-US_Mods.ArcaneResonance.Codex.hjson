@@ -22,6 +22,21 @@ UI: {
 	TooltipHint: Press {0} to read about this in the codex
 	AspectTag: Aspect
 	AspectHover: You hold {0}. Click to pick it, then click a cell to place it.
+	RebindTier: {
+		Locked: "{0}: gate not reached yet, no recipe to see."
+		NeedNote: "{0}: gate reached. Finish that tier's rite note at the research table to see the recipe."
+		Recipe: "{0}: the core must hold {1}; offerings {2}; {3}."
+		Offer3: 15 iron bars, 40 bones, 1 Undead Soul Seal
+		Site3: night, below the surface layer
+		Offer4: 20 copper bars, 5 Souls of Light, 5 Souls of Night, 8 Mana Flowers
+		Site4: dawn or dusk (the first and last half hour of daytime), surface
+		Offer5: 3 Enchanted Mercury, 5 each of Souls of Might, Sight and Fright
+		Site5: any time, at least 20 tiles of water within 4 tiles of the core
+		Offer6: 25 silver bars, 15 chlorophyte bars, 20 glass
+		Site6: a full moon night, surface
+		Offer7: 30 gold bars, 12 Solar Fragments, 10 hallowed bars
+		Site7: around noon, surface
+	}
 }
 
 Categories: {
@@ -162,7 +177,7 @@ Entries: {
 			Title: Route 3: Rites and aura
 			Hint: Research the note Mirror, Mountain or Rain Calling.
 			Brief: Chalk, core, pedestals: call some rain to practise
-			Lore: A rite is not a chant. Set things right, then wait.
+			Lore: The first rain is the first time the sky listens.
 			What: This route lays chalk, pedestals, a rite core and offerings into a diagram to make sigils, then thickens the aura of a place with ley lines and ley stakes.
 			How:
 				'''
@@ -216,8 +231,8 @@ Entries: {
 			Lore: Stone has its note, fire has its own. Split them fine and four strings remain.
 			What:
 				'''
-				Aspects grow from Fire, Water, Earth and Air: the four classical elements of the West, not the Chinese five phases.
-				Two roots combine into Life, Void, Order and Chaos; with the roots these are the eight base aspects. Further combinations are composite aspects: Magma (Fire + Earth), Mist (Water + Air), Growth (Life + Water), Crystalline (Earth + Order), Decay (Life + Void), Storm (Air + Chaos), Light (Fire + Order), Spirit (Decay + Mist), Frost (Crystalline + Water). Which can be made yet: see Synthesis Tree.
+				Aspects grow from Fire, Water, Earth and Air.
+				Two roots combine into Life, Void, Order and Chaos; with the roots these are the eight base aspects. Magma (Fire + Earth) and Mist (Water + Air) also come from two roots but count as composite aspects. Further up, existing aspects combine into more composites: Growth (Life + Water), Crystalline (Earth + Order), Decay (Life + Void), Storm (Air + Chaos), Light (Fire + Order), Spirit (Decay + Mist), Frost (Crystalline + Water). Which can be made yet: see Synthesis Tree.
 				Colours: Fire orange, Water blue, Earth brown, Air pale cyan, Life green, Void violet, Order gold, Chaos pink; Magma red-orange, Growth teal, Mist grey-white, Crystalline pale cyan-white, Decay grey-violet, Storm grey-blue, Light pale gold, Spirit pale violet, Frost ice-white. Fire, Void, Order, Chaos, Magma, Crystalline, Storm, Light and Spirit glow; the others are only lit.
 				'''
 			How:
@@ -371,7 +386,7 @@ Entries: {
 				· Gated (research table, a boss first): Anchor, True Names, The Study.
 				· Tier 2 (Research Desk, aura 400 or more, its fragment read first): Deep Glyphs, Second Brewing, Second Circles, Purity, Ley Lines.
 				· Binding rites (research table, shown once the world reaches that tier's gate): Tin, Iron, Copper, Mercury and Silver Tier rites, each opening one tier of rebinding.
-				Gated and tier 2 boards are random per world: the same for everyone in one world.
+				True Names, The Study and tier 2 boards are random per world: the same for everyone in one world. The Anchor board is fixed.
 				'''
 			How:
 				'''
@@ -645,7 +660,7 @@ Entries: {
 			Title: "Tier 2: Ley Lines"
 			Hint: Finish the note The Study.
 			Brief: Earth 5, Void 5, Order 2; nodes, ley lines, weather
-			Lore: Nodes are not alone. An unseen river runs between them.
+			Lore: An unseen river runs between the nodes.
 			What:
 				'''
 				Tier 2 note. Theme aspects: Earth, Void. Cost: Earth 5, Void 5, Order 2. At a desk with aura 400 or more, fragment first.
@@ -766,11 +781,11 @@ Entries: {
 				· Hold 0.5 s: stage 2.
 				· Hold 1.2 s: stage 3.
 				While charging you move 20% slower and a hit drops a stage. Mana is paid on release; if you cannot pay a stage, it falls back to one you can.
-				Mana per stage is x1 / x1.9 / x3.2. Damage per stage scales with the extra time held: for a release with delay 22 it is exactly x1 / x2.35 / x4.25, smaller for longer releases. Charging does not change single-target damage per second; it buys more shots, area, stronger effects and cheaper mana.
+				Mana per stage is x1 / x1.9 / x3.2. A stage's damage factor is the release's delay plus the time held (30 for stage 2, 72 for stage 3), divided by the release's delay; at most x2.35 for stage 2 and x4.25 for stage 3. Charging does not change single-target damage per second; it buys more shots, area, stronger effects and cheaper mana.
 				'''
 			How:
 				'''
-				A sentence's damage = book base damage x form multiplier x damage modifiers in the sentence x arrangement factor x stage factor x the four zones (within the stage cap). It is split across the sentence's projectiles, so more shots do not raise single-target damage.
+				A sentence's damage = book base damage x form multiplier x damage modifiers in the sentence x arrangement value x stage factor x the four zones (within the stage cap). It is split across the sentence's projectiles, so more shots do not raise single-target damage.
 				Mana is paid per release, see Reading order.
 				Margin: A stage 3 Bolt is a fan of 3. Point-blank on one target, tapping is just as good.
 				'''
@@ -788,8 +803,8 @@ Entries: {
 				· Release: what one let-go casts. Every sentence read into it is cast at the same time.
 				Each release reads on from where the last stopped. How many items depends on the book's casts per release: Lead to Iron 1, Copper to Silver 2, Gold and Quintessence 3. A sentence is one item; a chant is one item too. Reaching the page end makes it the final release; the next starts from the top. No wrapping, no shuffling.
 				Delay: a release's delay = the book's base delay + each glyph's own delay. Forms 10, effects and enhancements 0, Haste -4, Weight +6, Double Cast +2, Triple Cast +4, Trigger and Timer +2, Pause 0. Base delay falls from 12 to 6 with the binding. After a normal release you wait its delay; after the final one, at least 22. Delays count sixtieths of a second, as the assembly preview does.
-				Arrangement: add the damage multipliers of every sentence in a release (sub-clauses included), times 22, divided by the release's wait. That arrangement value tops out at 1.61; above it every sentence's damage is scaled down by the same ratio, and so is the mana.
-				Mana: only each sentence's form is multiplied by the binding's mana multiplier; effects, enhancements, triggers and chants are at base price, and a 4-glyph sentence adds 3. The release total is then multiplied by the stage and arrangement factors, minus the book core's cut.
+				Arrangement: add the damage multipliers of every sentence in a release (sub-clauses included), times 22 (the shortest wait after a final release), divided by the release's wait. That arrangement value tops out at 1.61; above it every sentence's damage is scaled down by the same ratio, and so is the mana.
+				Mana: only each sentence's form is multiplied by the binding's mana multiplier; effects, enhancements, triggers and chants are at base price, and a 4-glyph sentence adds 3. The release total is then multiplied by the stage factor, cut by the same ratio when the arrangement value hits its cap, minus the book core's cut.
 				'''
 			How:
 				'''
@@ -856,7 +871,7 @@ Entries: {
 				· Ignite (Fire, mana 1): On Fire 3 / 6 / 9 s; burns cobwebs where it hits. From the start.
 				· Push (Air, mana 1): knockback +7.5 / 10 / 12.5 away from you; cuts grass, vines, pots, cobwebs. From the start.
 				· Freeze (Water, mana 2): slows 35% (bosses 10%); freezes water into ice bridges, and Self freezes the ground as you walk. Needs Glyphs of the World.
-				· Dig (Earth, mana 1): normal damage; mines with your best pickaxe power, following ore veins for 6 / 12 / 20 tiles. Dungeon bricks need Skeletron down, temple bricks Plantera, never chests. Needs Glyphs of the World.
+				· Dig (Earth, mana 1): normal damage; mines with your best pickaxe power, following ore veins for 6 / 12 / 20 tiles. Dungeon bricks need Skeletron down, Lihzahrd bricks Plantera, never chests. Needs Glyphs of the World.
 				In one release Dig mines at most 40 tiles and Freeze freezes at most 24 water tiles; extra sentences leave the world alone.
 				'''
 			How:
@@ -870,7 +885,7 @@ Entries: {
 			Title: "Form glyph: Underfoot"
 			Hint: Finish the tier 2 note Deep Glyphs.
 			Brief: A circle first, then three bursts; radius 4-7 tiles
-			Lore: The circle first, then the eruption.
+			Lore: The ground lights up first. Then it erupts.
 			What:
 				'''
 				Underfoot (Earth, mana 7) draws a ground circle under you that stays put. After 0.3 s it bursts 3 times, 0.5 s apart, hitting enemies in it and about 0.75 radius above. Radius 4 / 5.5 / 7 tiles. One per person; a new one replaces the old.
@@ -913,7 +928,7 @@ Entries: {
 		enhance: {
 			Title: Enhancement glyphs
 			Hint: Finish the tier 2 note Deep Glyphs.
-			Brief: They add nothing new; they change the old's temper
+			Brief: Seven enhancements; Haste -4 delay, Weight +6
 			Lore: Enhancements add nothing. They change the temper.
 			What:
 				'''
@@ -984,7 +999,7 @@ Entries: {
 		circles: {
 			Title: Circle glyphs
 			Hint: Finish the tier 2 note Second Circles.
-			Brief: Lay the spell on the ground and let enemies walk in
+			Brief: Three circles, each starts a sentence; traps last 30 s
 			Lore: Spread the spell on the ground and let enemies walk into it.
 			What:
 				'''
@@ -1159,7 +1174,7 @@ Entries: {
 				'''
 			How:
 				'''
-				For rebinding cores, a composite can be stood in for by both its parents in one crystal: Magma by a Fire·Earth crystal, Mist by Water·Air. Boss signatures count differently, see Signature and core matching.
+				Only rebinding lets both parents in one crystal stand in for a composite: Magma by a Fire·Earth crystal, Mist by Water·Air. The Abyss Nail takes Magma itself only. Boss signatures count differently, see Signature and core matching.
 				Margin: Past aura 400 Order takes the second slot. For Water·Earth, find thin ground.
 				'''
 		}
@@ -1186,7 +1201,7 @@ Entries: {
 			Title: Clay crucible
 			Hint: Finish the note Mirror or Herbalism (unlocks the crucible).
 			Brief: 2 aspects, 20 points; a third one blows it up
-			Lore: What boils here is not soup. It is aspect.
+			Lore: What boils here is the aspect of things.
 			What: The clay crucible (2×2) boils aspects out of items and bottles them. It holds at most 2 aspects, 20 points in all. A 3rd aspect blows it up, losing water and contents; past 20 points the item is handed back.
 			How:
 				'''
@@ -1255,7 +1270,7 @@ Entries: {
 				'''
 			How:
 				'''
-				Right-click with an empty hand to fuse once. When fusing is possible, hovering adds a line "Can fuse: A + B → C". With several possible pairs, the one with the lowest aspect numbers goes first.
+				Right-click with an empty hand to fuse once. When fusing is possible, hovering the pot adds a line naming the two aspects and what they make. With several possible pairs, the one with the lowest aspect numbers goes first.
 				Shift + right-click still empties it.
 				Margin: To fuse one pair only, put in only those two.
 				'''
@@ -1638,7 +1653,7 @@ Entries: {
 		flow: {
 			Title: Doing a rite
 			Hint: Research any diagram or Rain Calling.
-			Brief: Set up, pay, wait: 20 to 120 seconds
+			Brief: Aura -100, dissonance rises; 20 to 120 seconds
 			Lore: Set it up, pay, wait.
 			What:
 				'''
@@ -1665,7 +1680,7 @@ Entries: {
 			Lore: A rite is likeliest to slip right before it finishes.
 			What:
 				'''
-				During a rite, every 15 seconds (with no event running) there is a min(90%, instability x 20%) chance of an event. Three kinds:
+				During a rite, every 15 seconds (with no event running) an event may roll: 20% per point of instability, at most 90%. Three kinds:
 				· Red pedestal: right-click it within 10 seconds and pay 20 mana to steady it.
 				· Wisps: 2 discord wisps appear beside the diagram; kill them within 12 seconds.
 				· Flare: a red warning ring, fire after 1.5 seconds (20 damage); anyone in the ring counts as a slip.
@@ -1686,7 +1701,7 @@ Entries: {
 			What:
 				'''
 				The simplest small rite: at least 1 rain basin per side, at least 4 chalk, no core, no boss. Offerings: 5 bottled water, 2 Blinkroot. Conditions: not raining, on the surface. 20 seconds.
-				Success brings rain for 6-9 in-game hours. Cooldown: 1 in-game day. Not possible with Allow world changes or Weather rituals off.
+				Success brings rain for 6-9 in-game hours. Once per in-game day. Not possible with Allow world changes or Weather rituals off.
 				'''
 			How:
 				'''
@@ -1779,23 +1794,23 @@ Entries: {
 			What:
 				'''
 				Rebinding is a craft rite. Qiyao Altars stand left and right, a glyph book goes into the core as the work item with a core crystal, chalk is laid, offerings carried, and it starts. On success the binding rises one tier; pages, book core and selected page stay as they were; the crystal is not used up and comes back. Wrong conditions: it will not start, and there is no flawed book. On failure the book comes back unchanged.
-				Every tier needs the world past that tier's gate (see The Order of Binding) and that tier's rite note finished at the research table.
+				Every tier needs the world past that tier's gate (see The Order of Binding). Tin to Silver also need that tier's rite note finished at the research table.
 				Tin (the teaching tier, all given): at least 1 altar per side, at least 8 chalk; a core with Order; a Lead book; offerings 12 tin bars, 30 gel, 1 Fire-Order Draught; daytime, surface; 45 seconds.
 				Higher tiers: Iron 1 altar per side, 10 chalk, 60 s; Copper 2, 12, 75 s; Mercury 2, 14, 90 s; Silver 3, 16, 105 s; Gold 3, 18, 120 s. All need a tier 3 core. Their core aspect, offerings, time and place are written line by line under Your records on this page once the gate is met and the note is done.
 				'''
 			How:
 				'''
 				Right-click the core holding the book to put in the work item. Then the core crystal. Place altars and chalk, check the preview names the right tier, and right-click to start.
-				Margin: One tier per rite. Two books, two rites.
+				Margin: The Qiyao Altar takes gold bars only, never platinum.
 				'''
 			Obtain: "Qiyao Altar: 10 stone blocks, 2 gold bars at a work bench, after King Slime. Enchanted Mercury for the Mercury tier: 2 bottled water, 2 silver bars at a placed bottle."
 		}
 
 		open: {
-			Title: Opening - Ripley's Twelve Gates
+			Title: Opening - The Twelve Gates
 			Hint: Finish the Inlay research.
 			Brief: Put a weapon in the core and carve a socket; at most three
-			Lore: A socket is not born; it is a gate carved open. Behind the gate is space, and space can hold things.
+			Lore: A socket is a gate carved open. Behind the gate is space, and space can hold things.
 			What:
 				'''
 				Opening also uses the Qiyao Altar, shared with rebinding, told apart by the work item: a weapon with 0 sockets takes the first gate, 1 the second, 2 the third. It must be an inlayable magic weapon; the glyph book is not.
@@ -1826,7 +1841,7 @@ Entries: {
 				· The counter: if the core's aspects match the boss's signature in 2 or more, one of its moves is thrown off for a while.
 				Rules:
 				· The boss must be within 150 tiles for a counter.
-				· Sigils can be released back to back while you have them; the team's counters per fight are at most min(3, 1 + players ÷ 2).
+				· Sigils can be released back to back while you have them; the team's counters per fight are at most 1 for one player, 2 for two or three, 3 for four or more.
 				· One counter on a boss at a time.
 				· After a counter the boss adapts: the same counter fails, others last half as long.
 				· Expert mode x0.8 counter time, Master x0.65; all 3 signature aspects matched, x1.3.
@@ -1930,7 +1945,7 @@ Entries: {
 			What:
 				'''
 				Signature: Void plus one that differs per world (Earth, Chaos or Water), seal form. Counter Vein Lock, 15 s (Expert 12 s, Master 9.75 s): every segment of the Eater of Worlds moves 20% slower and takes 8% more damage. The counter spreads to every segment, heads split off during it too; afterwards no head takes the same counter again.
-				Its own spell: a chain head flies toward the mouse, links the first enemy it touches, then jumps every 0.05 s to the nearest enemy within 22 tiles, up to 6 (up to 80 segments on the Eater). Linked enemies take 24 damage every 0.5 s for 8 s; your hits on a linked enemy pass 15% to its two neighbours.
+				Its own spell: a chain head flies toward the mouse, links the first enemy it touches, then jumps every 0.05 s to the nearest enemy within 22 tiles, up to 6 (up to 80 segments within 10 tiles on the Eater). Linked enemies take 24 damage every 0.5 s for 8 s; your hits on a linked enemy pass 15% to its two neighbours.
 				'''
 			How:
 				'''
@@ -1970,7 +1985,7 @@ Entries: {
 			Title: "Queen Bee: Sleep Incense Cloud"
 			Hint: Finish the tier 2 note Purity.
 			Brief: Life fixed, domain; 60% fewer bees, 0.3 s longer wind-up
-			Lore: The swarm fears not fire, but drowsiness.
+			Lore: A sleeping swarm does not sting.
 			What:
 				'''
 				Signature: Life plus one that differs per world (Air, Earth or Water), domain form. Counter Hive Slumber, 20 s: 60% of the bees she calls are cleared, and each charge's wind-up takes 0.3 s longer.
@@ -2059,11 +2074,11 @@ Entries: {
 			Title: "Blood Moon: Vermilion Moon Tide"
 			Hint: Finish the tier 2 note Purity.
 			Brief: Life·Chaos, domain; draws blood moon foes to a ring
-			Lore: On a blood moon, monsters walk toward the light. Give them a place that hurts no one.
+			Lore: On a blood moon, enemies walk toward the light. Give them a place that hurts no one.
 			What:
 				'''
 				A ward arcanum against the blood moon. Signature: Life plus one that differs per world (Chaos, Void, Water or Fire), domain form, kept on the Blood Zombie. Counter Vermilion Moon Tide, 25 s: blood moon enemies within 80 tiles are drawn to the edge of a 12-tile ring around the core instead of your doors; the ring becomes a place to reap them.
-				Its own spell (residual too): people within 20 tiles of the core see +50% blood moon spawns. Any blood moon enemy within 80 tiles of the core triggers the counter; the ward lasts 180 s.
+				Its own spell (residual too): people within 20 tiles of the core see +50% blood moon spawns. Any blood moon enemy within 80 tiles of the core wakes the ward for 180 s; in that time the first Blood Zombie within 80 tiles is checked once for the counter, for the whole ward.
 				'''
 			How:
 				'''
@@ -2085,7 +2100,7 @@ Entries: {
 			What:
 				'''
 				A ward arcanum against the Goblin Army. Signature: Order plus one that differs per world (Earth, Air, Water or Fire), seal form, kept on the Goblin Sorcerer. Counter Broken Path, 20 s: no Goblin Sorcerer within 80 tiles can teleport; Goblin Army kills inside the circle count 30% more toward the invasion.
-				Its own spell (residual too): casters within 25 tiles of the circle cannot teleport. Any goblin within 80 tiles during an invasion triggers the counter; the ward lasts 180 s.
+				Its own spell (residual too): casters within 25 tiles of the circle cannot teleport. Any goblin army enemy within 80 tiles during an invasion wakes the ward for 180 s; in that time the first Goblin Sorcerer within 80 tiles is checked once for the counter, for the whole ward.
 				'''
 			How:
 				'''
@@ -2309,7 +2324,7 @@ Entries: {
 			How:
 				'''
 				Settings that need a rejoin say so. Online, only the host can change world rules.
-				Margin: The other options marked (M3) are not covered on this page.
+				Margin: The other options are not covered on this page.
 				'''
 		}
 
@@ -2338,7 +2353,7 @@ Entries: {
 			Title: Arcane Debugger
 			Hint: Turn on Debug tools in server settings, then craft the debugger.
 			Brief: A shortcut for testing; leave it off in normal play
-			Lore: A back door left by the bookmaker, not for the reader.
+			Lore: A back door left by the bookmaker. Readers have no use for it.
 			What: The debugger is a test item. Debug tools must be on in server settings to craft it (1 dirt block) and use it. Right click changes mode, left click runs it. Modes: +20 of every aspect; unlock all M1 research; give a Fire·Order crystal; set the cell's aura to 600; toggle day / night; toggle rain; give both sigils; give all M1 items; cell dissonance +400; give the Mountain Seal kit; unlock all M2 research; give all M2 items; toggle full / new moon; summon the next test boss; place an aura node overhead; give the Abyss Nail kit; soul jar +5 souls; give the next M2 arcanum kit.
 			How:
 				'''
