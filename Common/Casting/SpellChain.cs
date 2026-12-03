@@ -46,11 +46,31 @@ namespace ArcaneResonance.Common.Casting
 					return false;
 				if (Has(GlyphId.Delay) && Form != GlyphId.Bolt && Form != GlyphId.Strike && Form != GlyphId.Foot)
 					return false;
+				// M3-g3 (m3-glyph-combo 3.9 rule 5): a sentence carries at most one 引 (Trigger/Timer), and only on
+				// a form that can carry it (3.4's "谁能带"). Timer is bolt-only; the ray/orbit forms 触发 also allows
+				// are not implemented yet (m3-systems 5.2), so only bolt/touch/strike are accepted here.
+				int triggers = (IsTriggerKind(EffectA) ? 1 : 0) + (IsTriggerKind(EffectB) ? 1 : 0) + (IsTriggerKind(EffectC) ? 1 : 0);
+				if (triggers > 1)
+					return false;
+				if (Has(GlyphId.Trigger) && Form != GlyphId.Bolt && Form != GlyphId.Touch && Form != GlyphId.Strike)
+					return false;
+				if (Has(GlyphId.Timer) && Form != GlyphId.Bolt)
+					return false;
 				return true;
 			}
 		}
 
-		private static bool IsModOrNone(GlyphId g) => g == GlyphId.None || GlyphTable.Get(g)?.Kind is GlyphKind.Effect or GlyphKind.Enhance;
+		private static bool IsModOrNone(GlyphId g) =>
+			g == GlyphId.None || GlyphTable.Get(g)?.Kind is GlyphKind.Effect or GlyphKind.Enhance or GlyphKind.Trigger;
+
+		private static bool IsTriggerKind(GlyphId g) => g != GlyphId.None && GlyphTable.Get(g)?.Kind == GlyphKind.Trigger;
+
+		/// <summary>True when this sentence carries 触发 or 定时 (m3-glyph-combo 3.4): it reads one more item off the
+		/// page as its sub-clause (<see cref="GlyphPage"/>).</summary>
+		public bool HasSubClause => Has(GlyphId.Trigger) || Has(GlyphId.Timer);
+
+		/// <summary>Whether a chain with this form may itself be read as a sub-clause (m3-glyph-combo 3.4: "谁能当子句").</summary>
+		public static bool CanBeSubClause(GlyphId form) => form is GlyphId.Bolt or GlyphId.Strike or GlyphId.Foot or GlyphId.Touch;
 
 		public bool Has(GlyphId g) => g != GlyphId.None && (Form == g || EffectA == g || EffectB == g || EffectC == g);
 

@@ -105,6 +105,22 @@ namespace ArcaneResonance.Content.Glyphs
 			return Math.Max(1, (int)MathF.Round(baseMana * SpellBalance.StageMana[Math.Clamp(stage, 1, 3) - 1] * cap * (1f - cut)));
 		}
 
+		/// <summary>
+		/// M3-g3 overload: includes every attached sub-clause's own mana and its share of the arrangement cap (m3-glyph-combo
+		/// 3.7-3.8: "子句也是一个'句'"). <see cref="GlyphBook"/>'s tooltip still calls the sub-clause-less overload above
+		/// (GlyphBook.cs is out of this step's file list), so a page with a trigger shows a slightly low mana estimate
+		/// there until that call site is updated; the real charge below always uses this one.
+		/// </summary>
+		public static int ManaCost(SpellChain[] sentences, SubClause[] subs, int releaseDelay, int tier, int stage, CrystalData core)
+		{
+			if (sentences.Length == 0)
+				return 0;
+			float cap = GlyphPage.Cap(GlyphPage.Arrange(sentences, subs, releaseDelay));
+			float cut = CoreCut(sentences, core);
+			float baseMana = GlyphPage.SumManaBase(sentences, subs, tier);
+			return Math.Max(1, (int)MathF.Round(baseMana * SpellBalance.StageMana[Math.Clamp(stage, 1, 3) - 1] * cap * (1f - cut)));
+		}
+
 		/// <summary>Peeks at the release the active page's cursor would read right now, without casting or moving the cursor (<see cref="GlyphBook.CanUseItem"/> / its tooltip).</summary>
 		public static GlyphPage.Release PeekRelease(Player player, GlyphBook book, out GlyphPage.Parsed parsed)
 		{
@@ -132,9 +148,9 @@ namespace ArcaneResonance.Content.Glyphs
 
 			stage = Math.Clamp(stage, 1, 3);
 			// Not enough mana for the charged stage: fall back to what can be paid.
-			while (stage > 1 && player.statMana < ManaCost(rel.Sentences, rel.Delay, glyphBook.Tier, stage, core))
+			while (stage > 1 && player.statMana < ManaCost(rel.Sentences, rel.Subs, rel.Delay, glyphBook.Tier, stage, core))
 				stage--;
-			int mana = ManaCost(rel.Sentences, rel.Delay, glyphBook.Tier, stage, core);
+			int mana = ManaCost(rel.Sentences, rel.Subs, rel.Delay, glyphBook.Tier, stage, core);
 
 			bool anyCircle = false;
 			foreach (SpellChain c in rel.Sentences) {
@@ -159,16 +175,21 @@ namespace ArcaneResonance.Content.Glyphs
 				return false;
 			}
 
-			float capK = GlyphPage.Cap(GlyphPage.Arrange(rel.Sentences, rel.Delay));
+			float capK = GlyphPage.Cap(GlyphPage.Arrange(rel.Sentences, rel.Subs, rel.Delay));
 			float sigma = SpellBalance.StageFactor(stage, rel.Delay);
 			IEntitySource src = player.GetSource_ItemUse(book);
 			aim = aim.SafeNormalize(Vector2.UnitX * player.direction);
 			float kb = player.GetWeaponKnockback(book);
 			bool lead = true;
 			bool anySpawned = false;
+			// M3-g3 (m3-glyph-combo 7.2 必改 2, 6.1): one snapshot per release, used only as the owner-local Boss-ledger
+			// key (GlyphPayloads) and to bucket this release's own trigger count; never synced, never stored on a projectile's ai.
+			uint releaseTag = GlyphPayloads.NewReleaseTag();
+			int triggerDepthBudget = SpellBalance.PageTriggerDepthFor(glyphBook.Tier);
 
 			for (int si = 0; si < rel.Sentences.Length && room > 0; si++) {
 				SpellChain chain = rel.Sentences[si];
+				SubClause sub = si < rel.Subs.Length ? rel.Subs[si] : null;
 				int design = Math.Min(SpellBalance.ProjectileCount(chain.Form, stage), SpellBalance.MaxProjectilesPerCast);
 				int count = Math.Min(design, room);
 				if (count <= 0)
@@ -195,18 +216,31 @@ namespace ArcaneResonance.Content.Glyphs
 				int damage = Math.Max(1, (int)(total / design));
 				var code = new SpellCode(chain, stage, ColorAspect(chain, core), lead: false, children: children);
 
+				// M3-g3 (m3-glyph-combo 3.4, 3.7): a 触发/定时 sentence's sub-clause total is computed once here (the
+				// same W x r x k x σ x 区 formula as any sentence) and divided by this sentence's own primaries — "子句
+				// 伤害按母句分裂前的主弹幕数平分" — so every primary below gets the same per-trigger share registered.
+				int subDamage = 0;
+				if (sub != null) {
+					float subR = SpellBalance.FormDamage(sub.Chain.Form) * (sub.Chain.Has(GlyphId.Delay) ? SpellBalance.DelayDamage : 1f);
+					float subTotal = player.GetWeaponDamage(book) * subR * capK * sigma * DamageZone(player, sub.Chain, core);
+					subDamage = Math.Max(1, (int)(subTotal / Math.Max(1, count)));
+				}
+
 				switch (chain.Form) {
 					case GlyphId.Bolt: {
 						float spread = count == 1 ? 0f : 0.11f;
 						for (int i = 0; i < count; i++) {
 							float off = (i - (count - 1) / 2f) * spread;
-							Spawn<GlyphBoltProj>(src, hand, chainAim.RotatedBy(off) * GlyphBoltProj.Speed, damage, kb, player, code.WithLead(lead && i == 0));
+							int who = Spawn<GlyphBoltProj>(src, hand, chainAim.RotatedBy(off) * GlyphBoltProj.Speed, damage, kb, player, code.WithLead(lead && i == 0));
+							RegisterRelease(who, releaseTag, sub, triggerDepthBudget, subDamage, code.ColorAspect, kb, src);
 						}
 						break;
 					}
-					case GlyphId.Touch:
-						Spawn<GlyphTouchProj>(src, player.MountedCenter, Vector2.Zero, damage, kb * 1.3f, player, code.WithLead(lead), chainAim.ToRotation());
+					case GlyphId.Touch: {
+						int who = Spawn<GlyphTouchProj>(src, player.MountedCenter, Vector2.Zero, damage, kb * 1.3f, player, code.WithLead(lead), chainAim.ToRotation());
+						RegisterRelease(who, releaseTag, sub, triggerDepthBudget, subDamage, code.ColorAspect, kb, src);
 						break;
+					}
 					case GlyphId.Self: {
 						// One aura per player: a new one replaces the old.
 						KillOwn<GlyphSelfProj>(player);
@@ -228,7 +262,8 @@ namespace ArcaneResonance.Content.Glyphs
 							// Main strike on the cursor, side strikes alternate left / right and fall a little later.
 							int side = i == 0 ? 0 : (i % 2 == 1 ? -1 : 1) * ((i + 1) / 2);
 							Vector2 at = Ground(target + new Vector2(side * 16f * 4.5f, 0f));
-							Spawn<GlyphStrikeProj>(src, at, Vector2.Zero, damage, kb, player, code.WithLead(lead && i == 0), i * 7f);
+							int who = Spawn<GlyphStrikeProj>(src, at, Vector2.Zero, damage, kb, player, code.WithLead(lead && i == 0), i * 7f);
+							RegisterRelease(who, releaseTag, sub, triggerDepthBudget, subDamage, code.ColorAspect, kb, src);
 						}
 						break;
 					}
@@ -245,7 +280,7 @@ namespace ArcaneResonance.Content.Glyphs
 			player.manaRegenDelay = (int)player.maxRegenDelay;
 			casting.SetCursor(slot, rel.NextCursor);
 			// Pollution must use the un-scaled mana (SpellBalance.Pollution's doc), via tier 1 (see ManaCost's doc above).
-			int unscaledMana = ManaCost(rel.Sentences, rel.Delay, 1, stage, core);
+			int unscaledMana = ManaCost(rel.Sentences, rel.Subs, rel.Delay, 1, stage, core);
 			Dissonance.Pollute(player.Center, DissonanceSource.Spell, SpellBalance.Pollution(unscaledMana));
 			SoundEngine.PlaySound((stage == 3 ? SoundID.Item117 : SoundID.Item8) with { Volume = 0.5f + 0.15f * stage, Pitch = 0.15f * (stage - 1) }, player.Center);
 			return true;
@@ -286,8 +321,19 @@ namespace ArcaneResonance.Content.Glyphs
 			}
 		}
 
-		private static void Spawn<T>(IEntitySource src, Vector2 pos, Vector2 vel, int damage, float kb, Player player, SpellCode code, float ai1 = 0f) where T : ModProjectile =>
+		private static int Spawn<T>(IEntitySource src, Vector2 pos, Vector2 vel, int damage, float kb, Player player, SpellCode code, float ai1 = 0f) where T : ModProjectile =>
 			Projectile.NewProjectile(src, pos, vel, ModContent.ProjectileType<T>(), damage, kb, player.whoAmI, code.PackChain(), ai1, code.PackMeta());
+
+		/// <summary>M3-g3: registers a just-spawned primary with <see cref="GlyphPayloads"/> — every primary counts toward its release's Boss ledger; one with a sub-clause (<paramref name="sub"/>) may also fire it once (m3-glyph-combo 3.4, 6.1).</summary>
+		private static void RegisterRelease(int projWhoAmI, uint releaseTag, SubClause sub, int depthBudget, int subDamage, int colorAspect, float knockback, IEntitySource source)
+		{
+			if (projWhoAmI < 0)
+				return;
+			if (sub != null)
+				GlyphPayloads.Register(projWhoAmI, releaseTag, sub, depthBudget, subDamage, colorAspect, knockback, source);
+			else
+				GlyphPayloads.RegisterReleaseTag(projWhoAmI, releaseTag);
+		}
 
 		/// <summary>Snaps a point down to the first solid ground within 24 tiles; returns the point itself in mid-air.</summary>
 		public static Vector2 Ground(Vector2 world)
