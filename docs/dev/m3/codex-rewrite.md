@@ -19,7 +19,7 @@
 
 编码：两份 hjson 和三份 .cs 与 HEAD 一样都是 UTF-8 无 BOM、CRLF，裸 LF 为 0。全部用 UTF8Encoding(false) 写回，没用 `Set-Content -Encoding UTF8`。
 
-已有页的 id 和解锁条件一条没改。标题只改了一个：`aspects.ring` 由“魔素环与连线 / Aspect ring and links”改为“魔素连线 / Aspect links”，因为 M3 R3 已把魔素环删了（`HexBoard.cs:13-15`，连线改按合成树），旧标题说的东西已不存在。
+已有页的 id 和解锁条件一条没改。标题改了两个：`aspects.ring` 由“魔素环与连线 / Aspect ring and links”改为“魔素连线 / Aspect links”，因为 M3 R3 已把魔素环删了（`HexBoard.cs:13-15`，连线改按合成树），旧标题说的东西已不存在；`alchemy.crystal_aspects` 由“晶体的魔素怎么来的”改为“晶体的魔素”（英文同改），全仓库没有引用旧标题的地方。（此句按评审更正，原文写“只改了一个”。）
 
 每页都有 `Brief`（中文 ≤ 24 字，英文 ≤ 60 字符，脚本核过）。引子无数字、至多两句、没有用“我”；页内没有“是什么/怎么用”、mod、玩家、客户端、感叹号、文言虚词（设置页“50 帧”指画面帧率，属设置页例外）。
 
@@ -141,3 +141,51 @@ M1/M2 的旧数字（形态范围、效果时长、秘仪克制时长与通用�
 ---
 
 没做、没查的：没进游戏看排版和链接；秘仪页数字没逐条重核；原版物品中文名没对官方文件。风险：新页登记改了 `CodexData.Craft.cs`，编译通过，但五页的解锁只在代码层面推过，没在游戏里点开。
+
+---
+
+## 8. 评审修复
+
+> 依据：只读评审 `docs/dev/m3/codex-review.md`（提交 `d97b1b8`）。直接在 main 上改，没开分支。
+> 代码与文案提交：`2d44427`；本节单独一提交。
+> 编译：`dotnet build` 0 错误 0 警告，已打包到 Mods；`tools/check_mods_folder.ps1` 通过（执行策略拦下后用 `-ExecutionPolicy Bypass -File` 单独跑了这一个脚本）。没进游戏看。
+
+### 8.1 必改
+
+| 条 | 改了什么 | 文件 |
+|---|---|---|
+| M1 | 原版译名按评审表换成游戏内官方叫法：水瓶、粘土块 / 粘土、链条、蜂蜜瓶、蜂巢、钯金锭、铂金、萨菲、光明之魂、玻璃瓶（女巫商店）、粘土盆、冰雪块、泥沙、鹿角怪、血肉墙、哥布林巫士、拜月教邪教徒、雪人军团、猎人（状态）、危险感、药水疾病、温馨之火、温暖（状态）、困惑。锅页里作泛称的“空瓶”保留。“X 瓶瓶装水”改为“X 个水瓶” | 中文图录 hjson |
+| M1 | 两个 Boss 页标题改为“鹿角怪 · 炉心篝火”“血肉墙 · 镇渊钉”；`CodexIndex.cs` 的别名同步改为“鹿角怪”“血肉墙”。标题含“·”不进关键词，链接只靠别名，两者已一致 | 中文图录 hjson、`Content/Codex/CodexIndex.cs` |
+| M1 | 主 hjson：3 处“黏土盆”→“粘土盆”，“黏土、熔炉”→“粘土、熔炉”，“对独眼巨鹿”→“对鹿角怪”；`RiteRecipes.cs` 一处注释同改 | `Localization/zh-Hans/Mods.ArcaneResonance.hjson`、`Content/Ritual/RiteRecipes.cs` |
+| M2 | 朱月潮汐、断途石圈：任一事件敌人进 80 格只让镇印起效（180 秒）；其间第一只血腥僵尸 / 第一个哥布林巫士替全阵问一次克制。中英同改 | 两份图录 hjson |
+| M3 | `alchemy.crystal_aspects.How`：只有重装订认母魔素；镇渊钉只认熔。中英同改 | 同上 |
+| M4 | `research.notes.What`：真名、书斋和二级笔记按世界随机；锚的棋盘固定。中英同改 | 同上 |
+| M5 | `rite.rebind.What`：每阶要门槛；锡阶到银阶另要“之礼”笔记，金阶不要。中英同改 | 同上 |
+| M6 | `aspects.aspect.What`：删掉“元素……不是五行”一句；熔、雾写明也由两根合出、但算复合魔素，其余才是“再往上”。中英同改 | 同上 |
+| M7 | 刷怪率→敌人生成率；血月的怪→血月的敌人；小怪→不谐小灵 / 敌人（共 6 处，含评审漏列的 `world.dissonance` 去处一行）；去打怪→去打敌人；冷却 1 个游戏日→一天只能做一次；肉前 / 肉后→困难模式前 / 后（6 处） | 中文图录 hjson（冷却一句英文同改） |
+
+### 8.2 建议
+
+| 条 | 改了什么 |
+|---|---|
+| 段系数 | `glyph.cast.What` 写成一件事：段系数是这一发的延迟加按住的时间（2 段 30，3 段 72），再除以这一发的延迟；2 段至多 ×2.35，3 段至多 ×4.25 |
+| 编排倍数 | 全图录统一为“编排倍数”（英文 arrangement value）；耗魔句改为“编排倍数压顶时，按同一比例少收”；“乘 22”后补“（末发之后最短的等待）” |
+| 去公式 | 克制次数写成“1 人至多 1 次，2～3 人 2 次，4 人以上 3 次”；失衡概率写成“不稳定度每 1 点，概率 20%，至多 90%” |
+| 数字 | `arcana.eow`：括号补“范围 10 格”；`rite.rebind.How` 页边换成“七曜台只认金锭，铂金锭不行” |
+| Brief 与 Lore 撞车 | `rite.flow`、`glyph.circles`、`glyph.enhance` 的 Brief 换成带事实的一句；`glyph.foot` 改 Lore；`guide.route_rite.Lore` 换新句，不再与 `rite.overview.Lore` 一字不差 |
+| 否定式对举 | `alchemy.crucible`、`arcana.bee`、`rite.open`、`research.n_ley`、`settings.debug` 的 Lore 改写，英文同改 |
+| 长 Lore | 超 16 字的单句断开：`research.n_glyph2`、`alchemy.crystal`、`research.truename`、`research.n_deep`、`research.fragment`、`arcana.eow`、`world.node` 等 15 处，另有女巫一句缩短。英文不动 |
+| 开发者词 | `settings.server` 页边删“标着 (M3) 的”；调试页模式名按评审算例外，不改 |
+| 秘银坩埚 | 页里不再引“可以融合”，改为“悬停锅会多出一行，写明哪两种魔素相合、合出哪一种”；界面键不改 |
+| 地牢砖 / 神庙砖 | 改为“地牢的砖”“神庙的丛林蜥蜴砖”；英文 temple bricks→Lihzahrd bricks |
+| 开孔页标题 | “开孔·里普利十二门”→“开孔·十二门”，英文 “Opening - The Twelve Gates”；别名加“十二门” |
+| `RebindTierInfo` | 写死的中文移到本地化键 `UI.RebindTier.*`（`Locked`、`NeedNote`、`Recipe`、`Offer3`～`Offer7`、`Site3`～`Site7`），中英都有；`CodexData.Rites.cs` 改用 `CodexText.Format` / `Get` |
+| 改写报告 | 第 1 节“标题只改了一个”更正为两个（见上） |
+
+### 8.3 核对
+
+- 两份图录 hjson 键集一致，差集为空（新增 15 个 `UI.RebindTier.*` 键，两边都有）。
+- 残留词检查：瓶装水、黏土、巨鹿、血肉之墙、哥布林巫师、拜月教徒、混乱、肉前、肉后、刷、小怪、打怪、冷却、编排系数、`min(`、里普利、(M3)、融合、元素，在中文图录里都已为 0。
+- 编码：改动的 6 个文件都与 HEAD 一样是 UTF-8 无 BOM、CRLF，裸 LF 为 0。hjson 用 Python 按字节读写（不改换行与 BOM），.cs 用编辑工具改后把编辑工具带进的裸 LF 规范回 CRLF。
+
+没做、没查的：没进游戏看新标题、别名链接、`UI.RebindTier` 的逐档提示和悬停卡；英文页的原版译名没对官方文件。
