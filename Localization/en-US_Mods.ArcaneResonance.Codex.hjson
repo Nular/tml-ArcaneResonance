@@ -1308,7 +1308,7 @@ Entries: {
 				The first five are brewed, see Crucible recipes. The last three are crafted at a placed bottle after researching Second Brewing.
 				Margin: The Witch charges more than brewing costs. Buy only in a pinch.
 				'''
-			Obtain: "The last three: 1 bottled water each, plus: Bright Eye 2 lenses, 1 Shiverthorn; Order 2 Daybloom, 1 amethyst; Heartguard 1 Mossbell, 1 Daybloom. The Witch: Bright Eye 50 silver, Order 80 silver, once those potions are researched."
+			Obtain: "The last three: 1 bottled water each, plus: Bright Eye 2 lenses, 1 Blinkroot; Order 2 Daybloom, 1 amethyst; Heartguard 1 Mossbell, 1 Daybloom. The Witch: Bright Eye 50 silver, Order 80 silver, once those potions are researched."
 		}
 
 		soul_jar: {
