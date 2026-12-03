@@ -177,7 +177,6 @@ Research: {
 		TierTable: Table level 1 - aura {0}
 		TierDesk: Desk level 2 - aura {0}
 		AssistDesk: Assist (x1.5 cost)
-
 		Synth: Synthesis
 		SynthBack: Back to board
 		SynthTitle: Aspect Synthesis
@@ -442,7 +441,7 @@ Glyphs: {
 		TooLong: This chain is too long for your book yet (defeat a boss to write 4 glyphs).
 		NoCircle: The circle form cannot be cast yet.
 		SlotClosed: "{0}Slot {1}: opens after the Eye of Cthulhu, the Eater of Worlds / Brain of Cthulhu or Skeletron"
-		BindingLine: "Binding: {0} ({1}/8), base DPS {2:0.0}, mana x{3:0.0}"
+		BindingLine: Binding: {0} ({1}/8), base DPS {2:0.0}, mana x{3:0.0}
 		Tier1: Lead
 		Tier2: Tin
 		Tier3: Iron
@@ -452,7 +451,7 @@ Glyphs: {
 		Tier7: Gold
 		Tier8: Quintessence
 		NextTierLine: Next tier: {0}
-		NextTierUnknown: "?"
+		NextTierUnknown: ?
 	}
 
 	Assembly: {
@@ -504,7 +503,7 @@ Ritual: {
 		Node: node: {0}, {1} tiles
 		SlowRecover: " (recovers x1/{0})"
 		HighWarning: Dissonance is heavy here: spells weaken and aura recovers slower. Purifying speeds that up a lot.
-		DrainNotice: "Starting with this version, mana blooms past 6 per cell and casting / alchemy / rites draw on aura; aura also recovers slower where dissonance is high. Purifying speeds the recovery back up."
+		DrainNotice: Starting with this version, mana blooms past 6 per cell and casting / alchemy / rites draw on aura; aura also recovers slower where dissonance is high. Purifying speeds the recovery back up.
 	}
 
 	Recipes: {
@@ -656,7 +655,7 @@ Ritual: {
 		Ok: yes
 		No: NO
 		Preview: "{0}: {1} L{2} R{3} (>= {4} each) | chalk {5}/{6} | candles {7} | instability {8} | time {9} | site {10}"
-		PreviewWork: "Work item: {0}"
+		PreviewWork: Work item: {0}
 		UnstableParts: Unstable diagram (instability {0}): imbalance events may break the rite.
 		NeedPedestalsOf: "{0}: left {1}, right {2}; at least {3} on each side, mirrored around the core."
 		TendNoMana: Not enough mana to steady the pedestal ({0}).
@@ -946,7 +945,7 @@ Items: {
 		}
 
 		ArcanaKitGiven: Kit: {0}
-		BookTierSet: "Book bound to tier {0} ({1}): base DPS {2:0.0}, mana x{3:0.0}"
+		BookTierSet: Book bound to tier {0} ({1}): base DPS {2:0.0}, mana x{3:0.0}
 		NoBook: No glyph book in your inventory.
 	}
 
@@ -1281,6 +1280,7 @@ Tiles: {
 	ChainStakeTile.MapEntry: Chain Stake
 	BurstPedestalTile.MapEntry: Triangle Pedestal
 	BrokenPathStoneTile.MapEntry: Broken Path Stone
+	QiyaoAltarTile.MapEntry: Qiyao Altar Tile
 }
 
 NPCs: {
@@ -1677,9 +1677,9 @@ Configs: {
 Keybinds.GlyphAssembly.DisplayName: Glyph Assembly
 
 Inlay: {
-	Empty: "Socket {0}/{1}: empty. Hold a tier 2+ crystal on the cursor and right-click this weapon"
-	Filled: "Socket {0}/{1}: {2} T{3} Q{4}, gear zone +{5}% while held"
-	FilledLegacy: "Socket {0}/{1}: {2} T{3} Q{4} (old gear, flat bonus), gear zone +{5}% while held"
+	Empty: Socket {0}/{1}: empty. Hold a tier 2+ crystal on the cursor and right-click this weapon
+	Filled: Socket {0}/{1}: {2} T{3} Q{4}, gear zone +{5}% while held
+	FilledLegacy: Socket {0}/{1}: {2} T{3} Q{4} (old gear, flat bonus), gear zone +{5}% while held
 	NoSocket: No socket opened yet. An opening rite carves one out
 	Remove: Shift + right-click with an empty cursor to take a crystal out
 	Locked: Socket: research Inlay to use it

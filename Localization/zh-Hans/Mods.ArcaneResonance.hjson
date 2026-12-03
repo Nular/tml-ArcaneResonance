@@ -177,7 +177,6 @@ Research: {
 		TierTable: 1 级桌 · 灵气 {0}
 		TierDesk: 2 级书斋 · 灵气 {0}
 		AssistDesk: 辅助（花费 ×1.5）
-
 		Synth: 合成
 		SynthBack: 返回棋盘
 		SynthTitle: 魔素合成
@@ -452,7 +451,7 @@ Glyphs: {
 		Tier7: 金阶
 		Tier8: 精粹阶
 		NextTierLine: 下一阶：{0}
-		NextTierUnknown: "？"
+		NextTierUnknown: ？
 	}
 
 	Assembly: {
@@ -1281,6 +1280,7 @@ Tiles: {
 	ChainStakeTile.MapEntry: 锁链桩
 	BurstPedestalTile.MapEntry: 三角基座
 	BrokenPathStoneTile.MapEntry: 断途立石
+	// QiyaoAltarTile.MapEntry: Qiyao Altar Tile
 }
 
 NPCs: {
