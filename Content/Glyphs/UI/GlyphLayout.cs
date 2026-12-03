@@ -1,22 +1,22 @@
 using System;
-using System.Text;
+using System.Collections.Generic;
 using ArcaneResonance.Common.Casting;
 using ArcaneResonance.Common.Data;
-using ArcaneResonance.Common.Players;
 using Terraria;
 
 namespace ArcaneResonance.Content.Glyphs.UI
 {
 	/// <summary>
-	/// The assembly UI's view of a glyph book's slots (chosen-design 9, candidates A.3: 4 slots / chain length 4 before
-	/// Wall of Flesh). Since the M2-5 integration the book itself is the only store (GlyphBook chains, save v2): this
-	/// class reads <see cref="GlyphBook.ChainOf"/> and writes <see cref="GlyphBook.SetChain"/>, so the book, its tooltip,
-	/// its preset cycling and the UI never disagree.
+	/// The assembly UI's view of a glyph book's slots. M3-g2 (m3-glyph-combo 9, 10 step 2): a slot is a whole
+	/// <see cref="GlyphPage"/> now (M3-g1), not a single <see cref="SpellChain"/> — this reads <see cref="GlyphBook.PageOf"/>
+	/// and writes through <see cref="GlyphBook.SetPage"/>, so the book, its tooltip and the UI never disagree.
 	/// </summary>
 	public sealed class GlyphLayout
 	{
 		public const int MaxSlots = SpellBalance.Slots;
-		public const int MaxLength = SpellChain.MaxLength;
+
+		/// <summary>Physical cells per row (m3-glyph-combo 7.4); how many of them are usable now is <see cref="Capacity"/>.</summary>
+		public const int MaxCells = GlyphPage.MaxCells;
 
 		private readonly GlyphBook book;
 
@@ -24,128 +24,115 @@ namespace ArcaneResonance.Content.Glyphs.UI
 
 		public static GlyphLayout Of(Item item) => item?.ModItem is GlyphBook gb ? new GlyphLayout(gb) : null;
 
-		// ---------- progression (candidates A.3, M3 5.2) ----------
+		// ---------- progression (m3-glyph-combo 5): all by the book being edited, else tier 1 ----------
 
-		/// <summary>Slots open for the book currently in the assembly UI (M3 5.2: reads its binding tier, else tier 1).</summary>
-		public static int Slots() => SpellBalance.SlotsNow(GlyphAssemblySystem.Book?.Tier ?? 1);
+		private static int Tier => GlyphAssemblySystem.Book?.Tier ?? 1;
 
-		/// <summary>Chain length opens together with the slot (A.3 "4 槽 / 链长 4"; M3 5.2: by binding tier).</summary>
-		public static int ChainLength() => SpellBalance.ChainLengthNow(GlyphAssemblySystem.Book?.Tier ?? 1);
+		public static int Slots() => SpellBalance.SlotsNow(Tier);
+
+		/// <summary>页容量 (m3-glyph-combo 5): how many of the <see cref="MaxCells"/> physical cells a row can use now.</summary>
+		public static int Capacity() => SpellBalance.PageCapacityNow(Tier);
+
+		/// <summary>页首位 (m3-glyph-combo 3.3): leading cells of the row reserved for "apply to every sentence" modifiers.</summary>
+		public static int HeadSlots() => SpellBalance.PageHeadSlotsFor(Tier);
 
 		// ---------- read ----------
 
-		/// <summary>
-		/// Copies the slot's glyphs into into (length MaxLength); returns how many. M3-g1: a slot is a <see cref="GlyphPage"/>
-		/// now, not a single <see cref="SpellChain"/>; this (not yet rewritten for the M3-g2 page UI) reads only its first
-		/// sentence, which is everything a single-sentence page (every default / preset-cycled slot today) has.
-		/// </summary>
-		public int Read(int slot, Span<GlyphId> into)
+		/// <summary>Copies the slot's compact page into into (length MaxCells); returns how many cells are used.</summary>
+		public int ReadPage(int slot, Span<GlyphId> into)
 		{
-			GlyphPage.Parsed parsed = GlyphPage.Parse(book.PageOf(slot), 0);
-			return parsed.Sentences.Length > 0 ? parsed.Sentences[0].Glyphs(into) : 0;
+			GlyphId[] page = book.PageOf(slot);
+			int n = Math.Min(GlyphPage.LengthOf(page), into.Length);
+			for (int i = 0; i < n; i++)
+				into[i] = page[i];
+			return n;
 		}
 
 		// ---------- write (local client, from the UI) ----------
 
-		/// <summary>
-		/// Stores a chain that passed <see cref="ChainRules.Check"/>, as a single-sentence page (M3-g1: <see cref="GlyphBook.SetPage"/>).
-		/// False when the book refused it (closed slot, invalid chain).
-		/// </summary>
-		public bool SetSlot(int slot, ReadOnlySpan<GlyphId> glyphs) =>
-			glyphs.Length > 0 && glyphs.Length <= MaxLength && book.SetPage(slot, GlyphPage.OfSingle(ChainRules.ToChain(glyphs)), Main.LocalPlayer);
-	}
-
-	public enum ChainProblem
-	{
-		None,
-		Empty,
-		NoForm,
-		FormNotFirst,
-		Duplicate,
-		TooLong,
-		Unknown,
-		NotResearched,
-		TooManyProjectiles,
-		/// <summary>Broke one of SpellChain.IsValid's combination rules (Split with Chain, Seek / Delay with the wrong form).</summary>
-		Rule,
+		/// <summary>Stores a page after <see cref="PageRules.Check"/> passes (<see cref="GlyphBook.SetPage"/>'s own contract).</summary>
+		public bool SetPage(int slot, ReadOnlySpan<GlyphId> page, Player player) => book.SetPage(slot, page, player);
 	}
 
 	/// <summary>
-	/// Rules a chain must pass to be saved (candidates A.4): a form first, then effects / enhancements, each glyph once,
-	/// within the chain length, all researched, at most 12 projectiles per cast, and <see cref="SpellChain.IsValid"/>
-	/// (the single source of the combination rules). Mana and projectile counts come from SpellCaster / SpellBalance.
+	/// Rules and preview numbers for a whole page (m3-glyph-combo 3.9, 9), all forwarding to <see cref="GlyphPage"/> —
+	/// the same code the book actually casts with, so the UI's preview can never disagree with what releasing does.
 	/// </summary>
-	public static class ChainRules
+	public static class PageRules
 	{
-		public static SpellChain ToChain(ReadOnlySpan<GlyphId> g) => new(
-			g.Length > 0 ? g[0] : GlyphId.None,
-			g.Length > 1 ? g[1] : GlyphId.None,
-			g.Length > 2 ? g[2] : GlyphId.None,
-			g.Length > 3 ? g[3] : GlyphId.None);
+		private static int Tier => GlyphAssemblySystem.Book?.Tier ?? 1;
 
-		/// <param name="bad">Index of the offending glyph, or -1.</param>
-		public static ChainProblem Check(ReadOnlySpan<GlyphId> glyphs, Player player, int maxLength, out int bad)
+		public static PageProblem Check(ReadOnlySpan<GlyphId> page, Player player, out int badIndex) =>
+			GlyphPage.Check(page, player, Tier, out badIndex);
+
+		/// <summary>"投射·点燃｜投射·冰冻" (m3-glyph-combo 9: the book tooltip's own format, reused here for "Saved" feedback).</summary>
+		public static string Text(ReadOnlySpan<GlyphId> page) => GlyphPage.DisplayText(GlyphPage.Parse(page, SpellBalance.PageHeadSlotsFor(Tier)).Sentences);
+
+		/// <summary>One release's preview numbers (m3-glyph-combo 9's preview mock): pure read, nothing here casts anything.</summary>
+		public readonly struct ReleasePreview
 		{
-			bad = -1;
-			if (glyphs.Length == 0)
-				return ChainProblem.Empty;
-			for (int i = 0; i < glyphs.Length; i++) {
-				GlyphDef d = GlyphTable.Get(glyphs[i]);
-				if (d == null) {
-					bad = i;
-					return ChainProblem.Unknown;
-				}
-				if (i == 0 && d.Kind != GlyphKind.Form) {
-					bad = 0;
-					return ChainProblem.NoForm;
-				}
-				if (i > 0 && d.Kind == GlyphKind.Form) {
-					bad = i;
-					return ChainProblem.FormNotFirst;
-				}
-				for (int j = 0; j < i; j++) {
-					if (glyphs[j] == glyphs[i]) {
-						bad = i;
-						return ChainProblem.Duplicate;
-					}
-				}
+			public readonly int Sentences, Delay, Wait, Mana, Projectiles;
+			public readonly float Damage, Arrange, Cap;
+			public readonly bool Final, Capped;
+
+			public ReleasePreview(int sentences, int delay, int wait, int mana, int projectiles, float damage, float arrange, float cap, bool final)
+			{
+				Sentences = sentences;
+				Delay = delay;
+				Wait = wait;
+				Mana = mana;
+				Projectiles = projectiles;
+				Damage = damage;
+				Arrange = arrange;
+				Cap = cap;
+				Final = final;
+				Capped = cap < 0.999f;
 			}
-			if (glyphs.Length > Math.Min(maxLength, SpellChain.MaxLength)) {
-				bad = maxLength;
-				return ChainProblem.TooLong;
-			}
-			ArcanePlayer ap = player.Arcane();
-			for (int i = 0; i < glyphs.Length; i++) {
-				if (!ap.IsUnlocked(GlyphTable.Get(glyphs[i]).ResearchId)) {
-					bad = i;
-					return ChainProblem.NotResearched;
-				}
-			}
-			if (!ToChain(glyphs).IsValid)
-				return ChainProblem.Rule;
-			if (MaxProjectiles(glyphs) > SpellBalance.MaxProjectilesPerCast)
-				return ChainProblem.TooManyProjectiles;
-			return ChainProblem.None;
 		}
 
-		/// <summary>Projectiles of a full charge (stage 3), split / chain children included (candidates A.4).</summary>
-		public static int MaxProjectiles(ReadOnlySpan<GlyphId> glyphs) =>
-			glyphs.Length == 0 ? 0 : SpellBalance.MaxProjectiles(ToChain(glyphs));
-
-		/// <summary>Mana at stage 1..3 with the book core discount (SpellCaster.ManaCost).</summary>
-		public static int Mana(ReadOnlySpan<GlyphId> glyphs, int stage, CrystalData core) =>
-			glyphs.Length == 0 ? 0 : SpellCaster.ManaCost(ToChain(glyphs), Math.Clamp(stage, 1, 3), core);
-
-		/// <summary>"投射·点燃·推开" for up to 4 glyphs.</summary>
-		public static string Text(ReadOnlySpan<GlyphId> glyphs)
+		/// <summary>
+		/// Simulates one whole rotation (cursor 0 to wraparound, same loop as <see cref="GlyphPage.Check"/>'s "建议 2")
+		/// and returns one <see cref="ReleasePreview"/> per release, plus the rotation's single-target DPS and mana / s.
+		/// Stage 1 (no charge), zone = 1 (book-only, like the book's own "Stats" tooltip line) — the same convention
+		/// the design doc's section 4 examples use.
+		/// </summary>
+		public static List<ReleasePreview> Preview(ReadOnlySpan<GlyphId> page, CrystalData core, out float dps, out float manaPerSecond)
 		{
-			var sb = new StringBuilder();
-			foreach (GlyphId g in glyphs) {
-				if (sb.Length > 0)
-					sb.Append('·');
-				sb.Append(GlyphTable.Get(g)?.DisplayName.Value ?? "?");
+			var list = new List<ReleasePreview>();
+			dps = manaPerSecond = 0f;
+			int tier = Tier;
+			GlyphPage.Parsed parsed = GlyphPage.Parse(page, SpellBalance.PageHeadSlotsFor(tier));
+			if (parsed.Sentences.Length == 0)
+				return list;
+			int w = SpellBalance.BindingDamageFor(tier);
+			float totalDamage = 0f, totalWait = 0f;
+			int totalMana = 0;
+			int cursor = 0;
+			for (int guard = 0; guard <= parsed.Sentences.Length; guard++) {
+				GlyphPage.Release rel = GlyphPage.PlanRelease(parsed, tier, cursor);
+				if (rel.Sentences.Length == 0)
+					break;
+				float arrange = GlyphPage.Arrange(rel.Sentences, rel.Delay);
+				float cap = GlyphPage.Cap(arrange);
+				float damage = w * GlyphPage.SumDamageRatio(rel.Sentences) * cap;
+				int mana = SpellCaster.ManaCost(rel.Sentences, rel.Delay, tier, 1, core);
+				int projectiles = 0;
+				foreach (SpellChain c in rel.Sentences)
+					projectiles += SpellBalance.MaxProjectiles(c);
+				int wait = Math.Max(1, rel.Final ? Math.Max(rel.Delay, SpellBalance.MinCycle) : rel.Delay);
+				list.Add(new ReleasePreview(rel.Sentences.Length, rel.Delay, wait, mana, projectiles, damage, arrange, cap, rel.Final));
+				totalDamage += damage;
+				totalMana += mana;
+				totalWait += wait;
+				if (rel.Final)
+					break;
+				cursor = rel.NextCursor;
 			}
-			return sb.ToString();
+			if (totalWait > 0f) {
+				dps = totalDamage * 60f / totalWait;
+				manaPerSecond = totalMana * 60f / totalWait;
+			}
+			return list;
 		}
 	}
 }
