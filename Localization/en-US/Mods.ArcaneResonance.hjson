@@ -126,6 +126,13 @@ Research: {
 		A_M2g_Seek: Seek
 		A_M2g_Delay: Delay
 		A_M2g_Chain: Chain
+		A_M2g_Haste: Haste
+		A_M2g_Heavy: Weight
+		A_M2g_DoubleCast: Double Cast
+		A_M2g_TripleCast: Triple Cast
+		A_M2g_Pause: Pause
+		A_M2g_Trigger: Trigger
+		A_M2g_Timer: Timer
 		A_M2u_CircleTrap: Trap Circle
 		A_M2u_CircleAmp: Amplifying Ring
 		A_M2u_CircleZone: Blessing Zone

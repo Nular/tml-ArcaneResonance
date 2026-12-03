@@ -70,6 +70,16 @@ namespace ArcaneResonance.Content.Glyphs
 			}
 			if (code.Chain.Has(GlyphId.Purify) && IsDiscord(target))
 				modifiers.SourceDamage *= 1f + SpellBalance.PurifyBonus;
+			// M3-g3 (m3-glyph-combo 6.1, 已定问题 4): one release may deal at most 10% of a Boss's max life. Projectile.damage
+			// (its base, pre-modifier value) is the estimate the clamp is sized against — exact enough for a burst budget,
+			// not a promise that the ledger matches the final post-defense number dealt (that is only known after OnHitNPC).
+			if (Projectile.owner == Main.myPlayer && GlyphPayloads.TryGetReleaseTag(Projectile.whoAmI, out uint tag)) {
+				float allowed = GlyphPayloads.BossAllowance(tag, target);
+				if (allowed < float.MaxValue) {
+					float estimate = Math.Max(1f, Projectile.damage);
+					modifiers.SourceDamage *= allowed <= 0f ? 0f : Math.Min(1f, allowed / estimate);
+				}
+			}
 		}
 
 		/// <summary>Where Push pushes away from (and Pull pulls toward): the caster by default.</summary>
@@ -112,6 +122,16 @@ namespace ArcaneResonance.Content.Glyphs
 				chained = true;
 				GlyphArcProj.Jump(this, target, code);
 			}
+			// M3-g3 (m3-glyph-combo 3.4, 6.1): the Boss ledger counts every hit of a registered projectile (main or
+			// sub-clause alike); 触发 fires its sub-clause on its own primary's first hit only (分裂碎片/连锁电弧/
+			// 已是子句的 Child 不触发 — a shard or arc was never registered with a sub-clause in the first place, so
+			// this is the belt for the registration-side suspenders).
+			if (Projectile.owner == Main.myPlayer) {
+				if (GlyphPayloads.TryGetReleaseTag(Projectile.whoAmI, out uint releaseTag))
+					GlyphPayloads.AddBossDamage(releaseTag, target, damageDone);
+				if (c.Has(GlyphId.Trigger) && !code.Child)
+					GlyphPayloads.FireTrigger(Owner, Projectile.whoAmI, target.Center, Projectile.velocity);
+			}
 			GlyphFx.HitMark(target.Center, code, Projectile.owner, HitMarkSize);
 		}
 
@@ -119,6 +139,9 @@ namespace ArcaneResonance.Content.Glyphs
 
 		public sealed override void OnKill(int timeLeft)
 		{
+			// M3-g3: this whoAmI slot may be reused by an unrelated projectile right after; drop its ledger entry now.
+			if (Projectile.owner == Main.myPlayer)
+				GlyphPayloads.Forget(Projectile.whoAmI);
 			OnLand(timeLeft);
 			if (!Lands)
 				return;

@@ -34,6 +34,8 @@ namespace ArcaneResonance.Content.Glyphs
 		/// <summary>Owner-side: water tiles already frozen (was ai[2] in M1; ai[2] now carries the spell code).</summary>
 		private int frozen;
 		private bool worldDone;
+		/// <summary>M3-g3: 定时 already released its sub-clause (avoids re-checking GlyphPayloads every tick after it fired).</summary>
+		private bool timerFired;
 
 		protected override void Defaults()
 		{
@@ -63,6 +65,14 @@ namespace ArcaneResonance.Content.Glyphs
 
 			if (code.Chain.Has(GlyphId.Seek) && Projectile.localAI[0] > 8f && !IsMine)
 				Home(SpellBalance.SeekRange, SpellBalance.SeekTurn);
+
+			// M3-g3 (m3-glyph-combo 2.3, 3.4): 定时 — only 投射 may carry it — releases its sub-clause at its own
+			// position after SpellBalance.TimerTicks, regardless of whether it ever hits anything.
+			if (!timerFired && code.Chain.Has(GlyphId.Timer) && Projectile.localAI[0] >= SpellBalance.TimerTicks) {
+				timerFired = true;
+				if (Projectile.owner == Main.myPlayer)
+					GlyphPayloads.FireTrigger(Owner, Projectile.whoAmI, Projectile.Center, Projectile.velocity);
+			}
 			if (IsMine && Projectile.localAI[0] > 16f) {
 				Projectile.velocity *= 0.9f;
 				if (Projectile.velocity.LengthSquared() < 0.25f)
@@ -123,6 +133,9 @@ namespace ArcaneResonance.Content.Glyphs
 		public override bool OnTileCollide(Vector2 oldVelocity)
 		{
 			Point tile = (Projectile.Center + oldVelocity.SafeNormalize(Vector2.Zero) * 12f).ToTileCoordinates();
+			// M3-g3 (m3-glyph-combo 3.4): 触发 fires on the bolt's first hit, and a solid block counts as a hit.
+			if (Code.Chain.Has(GlyphId.Trigger) && Projectile.owner == Main.myPlayer)
+				GlyphPayloads.FireTrigger(Owner, Projectile.whoAmI, Projectile.Center, Projectile.velocity);
 			if (IsMine) {
 				// A mine sticks where it lands.
 				Projectile.velocity = Vector2.Zero;

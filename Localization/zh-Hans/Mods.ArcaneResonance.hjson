@@ -126,6 +126,13 @@ Research: {
 		A_M2g_Seek: 追踪
 		A_M2g_Delay: 延时
 		A_M2g_Chain: 连锁
+		A_M2g_Haste: 疾
+		A_M2g_Heavy: 重
+		A_M2g_DoubleCast: 双诵
+		A_M2g_TripleCast: 三诵
+		A_M2g_Pause: 顿
+		A_M2g_Trigger: 触发
+		A_M2g_Timer: 定时
 		A_M2u_CircleTrap: 陷阱阵
 		A_M2u_CircleAmp: 增幅环
 		A_M2u_CircleZone: 增益区

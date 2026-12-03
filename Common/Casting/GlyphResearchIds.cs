@@ -32,9 +32,24 @@ namespace ArcaneResonance.Common.Casting
 		public const string CircleAmp = "A.M2u.CircleAmp";
 		public const string CircleZone = "A.M2u.CircleZone";
 
+		// ---- M3-g3 (m3-glyph-combo 2.3, 5): 2 enhancements, 3 diviners (诵), 2 triggers (引). Research threshold
+		// (design 5: who sells/grants the note) is left to A1/integration same as every other M2g id above; the
+		// debugger's "unlock all M2" (ResearchIds.M2) covers them meanwhile. Intended stage gate, not yet wired to
+		// any note: Haste(疾)/Pause(顿)/Trigger(触发) at P1 (锡-铁阶), Heavy(重)/DoubleCast(双诵)/TripleCast(三诵)/
+		// Timer(定时) at P2 (铜阶+). DoubleCast at P1 would read oddly given its name mirrors TripleCast's P2, but
+		// design 5's own table groups 双诵 with P1 and 三诵 with P2, so DoubleCast is P1 here, not P2.
+		public const string Haste = "A.M2g.Haste";
+		public const string Heavy = "A.M2g.Heavy";
+		public const string DoubleCast = "A.M2g.DoubleCast";
+		public const string TripleCast = "A.M2g.TripleCast";
+		public const string Pause = "A.M2g.Pause";
+		public const string Trigger = "A.M2g.Trigger";
+		public const string Timer = "A.M2g.Timer";
+
 		public static readonly string[] All = {
 			Foot, Heal, Disrupt, Soak, Drain, Pull, Light, Corrode, Root, Gust, Shatter, Purify,
 			Area, Split, Seek, Delay, Chain,
+			Haste, Heavy, DoubleCast, TripleCast, Pause, Trigger, Timer,
 		};
 	}
 
@@ -42,6 +57,10 @@ namespace ArcaneResonance.Common.Casting
 	{
 		public override void OnModLoad() => ResearchIds.RegisterM2(GlyphResearchIds.All);
 
-		public override void Unload() => SpellCasterHooks.Unload();
+		public override void Unload()
+		{
+			SpellCasterHooks.Unload();
+			Content.Glyphs.GlyphPayloads.Unload();
+		}
 	}
 }

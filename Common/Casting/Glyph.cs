@@ -51,8 +51,25 @@ namespace ArcaneResonance.Common.Casting
 		CircleAmp = 26,
 		/// <summary>增益区: ground zone, buffs allies and pulses the chain's effects on enemies.</summary>
 		CircleZone = 27,
-		// 28-52 reserved for m3-glyph-combo's new forms/effects (M3-systems 5.2) and control glyphs (double/triple cast,
-		// pause, trigger, timer): not implemented yet (M3-g1 is step 1, "读序与存档", and adds no glyph).
+		// 28-31, 39-52 still reserved for m3-glyph-combo's content-group forms/effects/seals (M3-systems 5.2): not
+		// implemented yet. 32-38 are M3-g3's 5 control glyphs (双诵/三诵/顿) and 2 enhancements (疾/重) plus the 2
+		// trigger glyphs (触发/定时), m3-glyph-combo 2.3.
+		/// <summary>疾 (<see cref="GlyphKind.Enhance"/>): bolt speed x1.5, damage x0.9 (m3-glyph-combo 2.3).</summary>
+		Haste = 32,
+		/// <summary>重 (<see cref="GlyphKind.Enhance"/>): damage x1.25, bolt speed x0.8 (m3-glyph-combo 2.3).</summary>
+		Heavy = 33,
+		/// <summary>双诵 (<see cref="GlyphKind.Control"/>): the next 2 items read into this same release (m3-glyph-combo 3.2).</summary>
+		DoubleCast = 34,
+		/// <summary>三诵 (<see cref="GlyphKind.Control"/>): the next 3 items read into this same release.</summary>
+		TripleCast = 35,
+		/// <summary>顿 (<see cref="GlyphKind.Control"/>): ends the read that is currently running early.</summary>
+		Pause = 36,
+		/// <summary>触发 (<see cref="GlyphKind.Trigger"/>): the sentence's own primary projectiles each release a
+		/// sub-clause on their own first hit (m3-glyph-combo 3.4). Occupies one of the sentence's 3 modifier slots.</summary>
+		Trigger = 37,
+		/// <summary>定时 (<see cref="GlyphKind.Trigger"/>): releases a sub-clause <see cref="SpellBalance.TimerTicks"/>
+		/// ticks after the sentence's bolt is cast (投射 only).</summary>
+		Timer = 38,
 		None = 63,
 	}
 
@@ -62,6 +79,10 @@ namespace ArcaneResonance.Common.Casting
 		Effect,
 		/// <summary>增强: changes how the form and effects behave (range, split, homing, delay, chain).</summary>
 		Enhance,
+		/// <summary>诵 (M3-g3): a standalone page item between sentences, not a sentence modifier (double/triple cast, pause).</summary>
+		Control,
+		/// <summary>引 (M3-g3): a sentence modifier that attaches a sub-clause, read off the page right after this sentence (触发/定时).</summary>
+		Trigger,
 	}
 
 	/// <summary>Static data of one glyph.</summary>
@@ -75,6 +96,13 @@ namespace ArcaneResonance.Common.Casting
 		/// <summary>Mana at stage 1. Forms carry the base cost, effects and enhancements add to it.</summary>
 		public int Mana { get; }
 
+		/// <summary>
+		/// This glyph's own tick delay inside a release's D (m3-glyph-combo 2.2, 3.6, 7.3): every M1/M2 form defaults
+		/// to <see cref="SpellBalance.FormDelayTicks"/> and every other old glyph to 0, kept for every glyph added
+		/// before M3-g3. A new glyph (control / trigger / M3-g3's two enhancements) sets its own value in the table below.
+		/// </summary>
+		public int Delay { get; }
+
 		private readonly string english;
 
 		/// <summary>Rune frame: 0-7 in <see cref="Fx.FxTextures.Runes"/>, 8 and up in the glyph rune sheet (see Content/Glyphs/GlyphRunes).</summary>
@@ -84,7 +112,7 @@ namespace ArcaneResonance.Common.Casting
 		public LocalizedText DisplayName =>
 			ModContent.GetInstance<ArcaneResonance>().GetLocalization($"Research.Names.{ResearchId.Replace('.', '_')}", () => english);
 
-		internal GlyphDef(GlyphId id, GlyphKind kind, string research, int aspect, int mana, string englishName = null)
+		internal GlyphDef(GlyphId id, GlyphKind kind, string research, int aspect, int mana, string englishName = null, int? delay = null)
 		{
 			Id = id;
 			Kind = kind;
@@ -92,6 +120,7 @@ namespace ArcaneResonance.Common.Casting
 			Aspect = aspect;
 			Mana = mana;
 			english = englishName ?? id.ToString();
+			Delay = delay ?? (kind == GlyphKind.Form ? SpellBalance.FormDelayTicks : 0);
 		}
 	}
 
@@ -128,6 +157,14 @@ namespace ArcaneResonance.Common.Casting
 			new(GlyphId.CircleTrap, GlyphKind.Form, GlyphResearchIds.CircleTrap, AspectRegistry.Chaos, 8, "Trap Circle"),
 			new(GlyphId.CircleAmp, GlyphKind.Form, GlyphResearchIds.CircleAmp, AspectRegistry.Order, 10, "Amplifying Ring"),
 			new(GlyphId.CircleZone, GlyphKind.Form, GlyphResearchIds.CircleZone, AspectRegistry.Life, 10, "Blessing Zone"),
+			// ---- M3-g3 (m3-glyph-combo 2.3, 10 step 3): 2 enhancements, 3 diviners (诵), 2 triggers (引) ----
+			new(GlyphId.Haste, GlyphKind.Enhance, GlyphResearchIds.Haste, AspectRegistry.Air, 2, "Haste", delay: -4),
+			new(GlyphId.Heavy, GlyphKind.Enhance, GlyphResearchIds.Heavy, AspectRegistry.Earth, 4, "Weight", delay: 6),
+			new(GlyphId.DoubleCast, GlyphKind.Control, GlyphResearchIds.DoubleCast, AspectRegistry.Order, 3, "Double Cast", delay: 2),
+			new(GlyphId.TripleCast, GlyphKind.Control, GlyphResearchIds.TripleCast, AspectRegistry.Order, 6, "Triple Cast", delay: 4),
+			new(GlyphId.Pause, GlyphKind.Control, GlyphResearchIds.Pause, AspectRegistry.Void, 0, "Pause", delay: 0),
+			new(GlyphId.Trigger, GlyphKind.Trigger, GlyphResearchIds.Trigger, AspectRegistry.Chaos, 3, "Trigger", delay: 2),
+			new(GlyphId.Timer, GlyphKind.Trigger, GlyphResearchIds.Timer, AspectRegistry.Order, 3, "Timer", delay: 2),
 		};
 
 		/// <summary>Glyphs implemented by A1/A2: ids 0..24 (25 glyphs, counted by the body zone). The circles 25-27 come after.</summary>

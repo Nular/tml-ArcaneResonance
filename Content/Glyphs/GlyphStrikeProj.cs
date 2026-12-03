@@ -61,6 +61,10 @@ namespace ArcaneResonance.Content.Glyphs
 			float phase = Phase;
 
 			if (phase == TelegraphTicks) {
+				// M3-g3 (m3-glyph-combo 3.4): 落雷 counts its own landing as a hit for 触发, whether or not it actually
+				// strikes an enemy there.
+				if (code.Chain.Has(GlyphId.Trigger) && Projectile.owner == Main.myPlayer)
+					GlyphPayloads.FireTrigger(Owner, Projectile.whoAmI, Projectile.Center, Vector2.UnitY);
 				look.AddLight(Projectile.Center, 1.2f);
 				if (!Main.dedServ) {
 					SoundEngine.PlaySound(SoundID.Item94 with { Volume = 0.55f, Pitch = 0.1f * code.Stage }, Projectile.Center);

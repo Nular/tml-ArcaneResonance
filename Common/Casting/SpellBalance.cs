@@ -112,8 +112,20 @@ namespace ArcaneResonance.Common.Casting
 
 		// ---- forms ----
 		/// <summary>所有现有形的延迟 (m3-glyph-combo 2.2): 10 ticks; every existing effect / enhancement is 0. A new form added
-		/// later (m3-systems 5.2: ray, orbit, summon) sets its own value in <see cref="GlyphPage"/>'s per-glyph delay table.</summary>
+		/// later (m3-systems 5.2: ray, orbit, summon) sets its own value via <see cref="GlyphDef.Delay"/>.</summary>
 		public const int FormDelayTicks = 10;
+
+		// ---- M3-g3 (m3-glyph-combo 2.3, 6.1): control / trigger glyphs and their runtime caps ----
+		/// <summary>定时 (m3-glyph-combo 2.3): ticks after cast before a bolt carrying it releases its sub-clause.</summary>
+		public const int TimerTicks = 30;
+		/// <summary>每发触发上限 (m3-glyph-combo 6.1): at most this many sub-clauses may fire from one release.</summary>
+		public const int TriggerPerRelease = 6;
+		/// <summary>每人每秒触发上限 (m3-glyph-combo 6.1): at most this many sub-clauses may fire per player per second.</summary>
+		public const int TriggerPerSecond = 20;
+		/// <summary>一发打一个 Boss 的上限 (m3-glyph-combo 6.1, 已定问题 4): a fraction of the target's max life.</summary>
+		public const float BossBurstShare = 0.10f;
+		/// <summary>Below this max life a target is not "a Boss" for <see cref="BossBurstShare"/>'s purposes (m3-glyph-combo 6.1).</summary>
+		public const int BossBurstMinLife = 2000;
 
 		/// <summary>Damage multiplier of the form (whole cast, before splitting into several projectiles).</summary>
 		public static float FormDamage(GlyphId form) => form switch {
