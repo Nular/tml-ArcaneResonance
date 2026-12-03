@@ -90,6 +90,10 @@ namespace ArcaneResonance.Content.Glyphs
 			SpellCode code = Code;
 			SpellChain c = code.Chain;
 			int s = code.Stage;
+			// M3-g4 (m3-glyph-combo 3.10): reads what target already carries from an earlier hit, before this hit's
+			// own effect glyphs (right below) add anything of their own.
+			if (Projectile.owner == Main.myPlayer)
+				GlyphReactions.Apply(this, target, code, damageDone);
 			if (c.Has(GlyphId.Ignite))
 				target.AddBuff(BuffID.OnFire, SpellBalance.IgniteTicks(s));
 			if (c.Has(GlyphId.Freeze)) {

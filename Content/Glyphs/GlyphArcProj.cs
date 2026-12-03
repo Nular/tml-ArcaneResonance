@@ -32,20 +32,37 @@ namespace ArcaneResonance.Content.Glyphs
 
 		private NPC Target => Main.npc[Math.Clamp((int)Projectile.ai[1], 0, Main.maxNPCs - 1)];
 
-		/// <summary>Owner's client. from = the projectile that just hit <paramref name="hit"/>.</summary>
+		/// <summary>
+		/// Owner's client. from = the projectile that just hit <paramref name="hit"/>.
+		/// M3-g4 (m3-glyph-combo 3.10 引雷): among everything in range, a marked enemy (<see cref="GlyphMarked"/>) is
+		/// preferred over the plain nearest one — the jump count itself is unchanged (<see cref="SpellCode.Children"/>
+		/// is hard-clamped to 0-3, shared with Split's own shard count; widening it just for this one reaction's "+1
+		/// jump, still ≤4" would touch that shared packed format for every chain, not only this reaction, so it is
+		/// left as a follow-up rather than done here — see docs/dev/m3/g4-react.md).
+		/// </summary>
 		public static void Jump(GlyphSpellProj from, NPC hit, SpellCode code)
 		{
-			NPC next = null;
+			NPC next = null, marked = null;
 			float best = SpellBalance.ChainRange * SpellBalance.ChainRange;
+			float bestMarked = best;
 			foreach (NPC n in Main.ActiveNPCs) {
 				if (n.whoAmI == hit.whoAmI || !n.CanBeChasedBy(from.Projectile))
 					continue;
 				float d = Vector2.DistanceSquared(n.Center, hit.Center);
-				if (d < best && Collision.CanHitLine(hit.Center, 1, 1, n.Center, 1, 1)) {
+				if (d >= best && d >= bestMarked)
+					continue;
+				if (!Collision.CanHitLine(hit.Center, 1, 1, n.Center, 1, 1))
+					continue;
+				if (d < best) {
 					best = d;
 					next = n;
 				}
+				if (n.HasBuff<GlyphMarked>() && d < bestMarked) {
+					bestMarked = d;
+					marked = n;
+				}
 			}
+			next = marked ?? next;
 			if (next == null)
 				return;
 			Projectile p = from.Projectile;

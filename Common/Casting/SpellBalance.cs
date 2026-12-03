@@ -163,6 +163,24 @@ namespace ArcaneResonance.Common.Casting
 			return p + p * ChildrenPerPrimary(chain, p);
 		}
 
+		// ---- M3-g4 (m3-glyph-combo 3.10, 10 step 4): 配伍反应 — numbers only, GlyphReactions.cs applies them ----
+		/// <summary>浸湿+冰冻=冻结: 普通敌人定身 (vanilla Frozen debuff) 的 ticks.</summary>
+		public const int ReactionFreezeTicks = 60;
+		/// <summary>浸湿+冰冻=冻结: Boss 改为减速, ticks.</summary>
+		public const int ReactionSlowTicks = 90;
+		/// <summary>浸湿+冰冻=冻结: Boss 的减速幅度 (这条反应专属, 比普通冰冻/浸湿自带的 Boss 减速更深一点).</summary>
+		public const float ReactionBossSlow = 0.15f;
+		/// <summary>浸湿+点燃=蒸腾: 溅射给其他敌人的伤害, 占这一下伤害的比例.</summary>
+		public const float VaporShare = 0.3f;
+		public const float VaporRadius = 16f * 4f;
+		/// <summary>点燃+疾风=燎原: 点燃半径、最多波及的其他敌人数、着火 ticks (design 3.10 写的是固定 180, 不随蓄力段数变化).</summary>
+		public const float WildfireRadius = 16f * 6f;
+		public const int WildfireMaxTargets = 4;
+		public const int WildfireTicks = 180;
+		/// <summary>腐蚀+碎裂=溃甲: 普通敌人额外减防 (8 -> 12), ticks; Boss 不变 (design 3.10).</summary>
+		public const int CorrodeShatterExtraDefense = 4;
+		public const int CorrodeShatterTicks = 150;
+
 		// ---- effects (M1) ----
 		public static int IgniteTicks(int stage) => 180 * stage;
 		public static int ChillTicks(int stage) => 90 + 60 * stage;

@@ -717,6 +717,30 @@ Entries: {
 				'''
 			How: Binding is not crafted, it is rebound in a rite (see Rebinding). Each tier needs the world to reach a stage first (tin needs King Slime down), then the right materials and site.
 		}
+
+		reactions: {
+			Title: Reactions
+			Hint: Finish the Deep Glyphs note.
+			Lore:
+				'''
+				No effect stands alone.
+				Stack two, and a third wakes up.
+				'''
+			What:
+				'''
+				An effect already on an enemy, met by a fresh hit, counts for more — whichever sentence or release either came from:
+				· Soaked + Frozen = Frostlock: consumes the soak, roots a normal enemy 60 ticks; a Boss gets 15% slow for 90 ticks instead.
+				· Soaked + Ignited = Scald: consumes the soak, splashes 30% of this hit's damage onto other enemies within 4 tiles.
+				· Ignited + Updraft = Wildfire: ignites up to 4 other nearby enemies within 6 tiles, 180 ticks.
+				· Poisoned + Shatter = Crack Open: a normal enemy's defense drop goes from 8 to 12, 150 ticks; a Boss is unchanged.
+				· Marked + Chain = Lightning Call: a chain arc prefers a marked enemy over the nearest one.
+				'''
+			How:
+				'''
+				Nothing special to build for this — rotate a few pages, stack a couple of effects, and one of these fires on its own.
+				Margin: the splash from Scald still counts against that release's cap on a Boss. It is not free damage.
+				'''
+		}
 	}
 
 	alchemy: {
