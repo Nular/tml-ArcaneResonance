@@ -5,40 +5,53 @@ using Terraria.ModLoader;
 namespace ArcaneResonance.Content.Glyphs.UI
 {
 	/// <summary>
-	/// Assembly UI texts under Mods.ArcaneResonance.Glyphs.Assembly.*. The English defaults are used until integration
-	/// writes the keys into both hjson files (docs/dev/m2/m2-a3.md, section "文本").
+	/// Assembly UI texts under Mods.ArcaneResonance.Glyphs.Assembly.*. The English defaults below are used until a
+	/// hjson key is present; both hjson files carry the same keys (Localization/*.hjson).
+	/// M3-g2 (m3-glyph-combo 9, 10 step 2): the editor now works on whole pages, not one chain, so most keys here
+	/// talk about "发" (release), "编排" (arrangement) and the <see cref="Common.Casting.PageProblem"/> names.
 	/// </summary>
 	public sealed class GlyphUIText : ModSystem
 	{
 		private static readonly Dictionary<string, string> defaults = new() {
 			["Title"] = "Glyph Assembly",
 			["Palette"] = "Researched glyphs",
-			["Slot"] = "Slot {0}",
-			["SlotActive"] = "Slot {0} (active)",
-			["SlotLocked"] = "Slot {0}: opens after the Eye of Cthulhu, the Eater of Worlds / Brain of Cthulhu or Skeletron",
-			["Stats"] = "Mana {0} / {1} / {2}, up to {3} projectiles",
-			["Help"] = "Drag a glyph from the top into a slot. The first glyph is the form, the rest change it. Drag a glyph out of a slot or right-click it to take it out. Red rows are not saved: the book keeps its last working chain.",
-			["Saved"] = "Slot {0}: {1}",
-			["Cleared"] = "Slot {0} is empty: the book keeps its last chain",
 			["KindForm"] = "Form",
 			["KindEffect"] = "Effect",
-			["KindOther"] = "Modifier",
-			["Hover"] = "{0} ({1}), mana +{2}",
+			["KindEnhance"] = "Enhance",
+			["KindControl"] = "Control",
+			["KindTrigger"] = "Trigger",
+			["Slot"] = "Page {0}",
+			["SlotActive"] = "Page {0} (active)",
+			["SlotLocked"] = "Page {0}: opens after the Eye of Cthulhu, the Eater of Worlds / Brain of Cthulhu or Skeletron",
+			["Head"] = "Head",
+			["Hover"] = "{0} ({1}), delay {2}, mana +{3}, {4}",
 			["HoverLocked"] = "{0}: not researched",
+			["PlaceForm"] = "starts a sentence",
+			["PlaceModifier"] = "inside a sentence or the head",
+			["PlaceModifierBody"] = "inside a sentence",
+			["Help"] = "Drag a glyph from the top into a cell. A sentence starts with a form and takes up to 3 more glyphs. The head cells (left of the divider) apply to every sentence on the page. Drag a glyph out, or right-click it, to take it out. A red row is not saved: the page keeps its last working content.",
+			["Saved"] = "Page {0}: {1}",
+			["Cleared"] = "Page {0} is empty: it keeps its last page",
 			["CircleCount"] = "Circles placed: {0} / {1}",
 			["NoBook"] = "Carry a glyph book to assemble glyphs.",
-			["NeedTable"] = "Stand next to a research table to assemble glyphs.",
+			["NeedTable"] = "Stand next to a research table or a research desk to assemble glyphs.",
 			["Danger"] = "Too dangerous here: a boss or an event is near.",
+
 			["Problem.Empty"] = "Empty",
-			["Problem.NoForm"] = "The first glyph must be a form",
-			["Problem.FormNotFirst"] = "Only the first glyph can be a form",
-			["Problem.Duplicate"] = "Each glyph once per chain",
-			["Problem.TooLong"] = "Too long: at most {0} glyphs",
-			["Problem.Unknown"] = "Unknown glyph",
-			["Problem.NotResearched"] = "Not researched: {0}",
-			["Problem.TooManyProjectiles"] = "Too many projectiles: {0} (at most 12)",
-			["BookHint"] = "Press {0} next to a research table to assemble chains",
+			["Problem.TooLong"] = "Too long: at most {0} cells",
+			["Problem.NotResearched"] = "Not researched or unknown glyph",
+			["Problem.NoForm"] = "A sentence must start with a form",
 			["Problem.Rule"] = "Not allowed: Split and Chain together; Seek only with Bolt / Touch / Strike; Delay only with Bolt / Strike / Foot",
+			["Problem.HeadBad"] = "The head would push this sentence past 3 modifiers",
+			["Problem.GroupBad"] = "One release here would read more than 6 sentences",
+			["Problem.TooManyProjectiles"] = "One release here would fire more than 12 projectiles",
+
+			["ReleaseLine"] = "Release {0}: {1} sentence(s) | delay {2} | wait {3} | damage {4} | mana {5} | projectiles {6}/12",
+			["ArrangeLine"] = "arrangement x{0:0.00} (cap 1.61)",
+			["ArrangeCapped"] = " - capped",
+			["RotationLine"] = "Rotation: single-target DPS {0:0.0} | mana/s {1:0.0}",
+
+			["BookHint"] = "Press {0} next to a research table or desk to assemble pages",
 		};
 
 		private static readonly Dictionary<string, LocalizedText> cache = new();
