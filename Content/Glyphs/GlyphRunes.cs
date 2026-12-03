@@ -15,7 +15,8 @@ namespace ArcaneResonance.Content.Glyphs
 	/// </summary>
 	public sealed class GlyphRunes : ModSystem
 	{
-		public const int SheetFrames = 20;
+		/// <summary>M3-g3: 20 original frames (ids 8-27) + 4 blank reserved (ids 28-31, not implemented) + 7 new control/trigger glyphs (ids 32-38) = 31. Frame = id - <see cref="FxTextures.RuneCount"/>, no gap tolerance, so the reserved ids must be real blank frames.</summary>
+		public const int SheetFrames = 31;
 		private static Asset<Texture2D> sheet;
 
 		public override void Unload() => sheet = null;

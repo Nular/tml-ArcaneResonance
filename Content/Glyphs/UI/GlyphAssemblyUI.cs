@@ -69,8 +69,9 @@ namespace ArcaneResonance.Content.Glyphs.UI
 
 		// ---------- data ----------
 
-		/// <summary>0-2 = Form/Effect/Enhance (GlyphKind has no Control/Trigger member yet, M3-g3 adds the glyphs that need them); 3-4 (诵｜引) are always empty until then, but still get their own lane header.</summary>
-		private static int LaneOf(GlyphKind kind) => kind switch { GlyphKind.Form => 0, GlyphKind.Effect => 1, GlyphKind.Enhance => 2, _ => -1 };
+		/// <summary>0-4 = 形｜效｜增｜诵｜引 (M3-g3 added <see cref="GlyphKind.Control"/>/<see cref="GlyphKind.Trigger"/>).</summary>
+		private static int LaneOf(GlyphKind kind) =>
+			kind switch { GlyphKind.Form => 0, GlyphKind.Effect => 1, GlyphKind.Enhance => 2, GlyphKind.Control => 3, GlyphKind.Trigger => 4, _ => -1 };
 
 		private void BuildPalette()
 		{
@@ -156,16 +157,26 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			};
 		}
 
-		/// <summary>Cell index (into the compact draft) where each parsed sentence starts, and how many cells it spans — pure
+		/// <summary>
+		/// Cell index (into the compact draft) where each parsed sentence starts, and how many cells it spans — pure
 		/// re-derivation from <see cref="SpellChain.Length"/> (exposed), not a re-implementation of <see cref="GlyphPage.Parse"/>'s
-		/// own head/form walk, so this can never disagree with what Parse actually decided.</summary>
+		/// own head/form walk, so this can never disagree with what Parse actually decided.
+		/// M3-g3 fix: walks <see cref="GlyphPage.Parsed.Tokens"/> (not just summing sentence lengths back to back) so a
+		/// standalone 诵 cell between two sentences is correctly skipped — before Control glyphs existed, sentences were
+		/// always back to back, so the old sum-only version happened to agree; a page with a 诵 would have shifted every
+		/// later sentence's underline/shading one cell too far left.
+		/// </summary>
 		private static (int start, int count)[] SentenceRanges(GlyphPage.Parsed parsed)
 		{
 			var ranges = new (int, int)[parsed.Sentences.Length];
 			int pos = parsed.Head.Length;
-			for (int k = 0; k < parsed.Sentences.Length; k++) {
-				int len = parsed.Sentences[k].Length;
-				ranges[k] = (pos, len);
+			foreach (GlyphPage.ReadToken tok in parsed.Tokens) {
+				if (tok.IsControl) {
+					pos += 1;
+					continue;
+				}
+				int len = parsed.Sentences[tok.SentenceIndex].Length;
+				ranges[tok.SentenceIndex] = (pos, len);
 				pos += len;
 			}
 			return ranges;
@@ -534,33 +545,88 @@ namespace ArcaneResonance.Content.Glyphs.UI
 					if (bad && badIndex[s] == i && hovered)
 						Main.hoverItemName = ProblemText(s);
 				}
-				// 诵 (brackets) and 引 (arrows to a sub-clause) are not drawn: GlyphKind has no Control / Trigger member
-				// yet (no such glyph exists, M3-g3 adds them) and GlyphPage.Parsed carries no sub-clause of its own to
-				// point an arrow at. Left as the hook for M3-g3: once a sentence can own a sub-clause, draw it here.
+				// 诵 (control glyph cells get a tinted background plus a bracket toward the items they read) and 引 (a
+				// sentence carrying 触发/定时 gets a short accent line toward its sub-clause's first cell). M3-g3.
+				DrawControlAndSubClauseHints(sb, s, row, parsed, ranges);
 			}
 		}
 
-		/// <summary>One alternating shade per release in this row's rotation, so "同一发的句同一块浅底" (cell index -&gt; shade looked up by <see cref="ShadeFor"/>).</summary>
+		/// <summary>
+		/// One alternating shade per release in this row's rotation, so "同一发的句同一块浅底" (cell index -&gt; shade looked
+		/// up by <see cref="ShadeFor"/>). M3-g3 fix: a release's cursor range is a <em>token</em> range now (<see cref="GlyphPage.Parsed.Tokens"/>),
+		/// not a sentence-index range — before Control glyphs existed the two always coincided, so the old
+		/// "cursor..cursor+Sentences.Length" shortcut happened to agree; walking the token slice a release actually
+		/// consumed (which also covers any sub-clause sentence it read) is what stays correct with a 诵 on the page.
+		/// </summary>
 		private Color[] ReleaseShades(GlyphPage.Parsed parsed, int slot)
 		{
 			if (parsed.Sentences.Length == 0)
 				return Array.Empty<Color>();
 			var shade = new Color[parsed.Sentences.Length]; // per sentence index, not per release: filled below
+			int tier = GlyphAssemblySystem.Book?.Tier ?? 1;
+			int total = parsed.Tokens.Length;
 			int cursor = 0;
 			int tint = 0;
-			for (int guard = 0; guard <= parsed.Sentences.Length; guard++) {
-				GlyphPage.Release rel = GlyphPage.PlanRelease(parsed, GlyphAssemblySystem.Book?.Tier ?? 1, cursor);
+			for (int guard = 0; guard <= total; guard++) {
+				GlyphPage.Release rel = GlyphPage.PlanRelease(parsed, tier, cursor);
 				if (rel.Sentences.Length == 0)
 					break;
 				Color c = (tint % 2 == 0 ? new Color(255, 214, 120) : new Color(150, 200, 255)) * 0.16f;
-				for (int k = cursor; k < cursor + rel.Sentences.Length && k < shade.Length; k++)
-					shade[k] = c;
+				int hi = rel.Final ? total : rel.NextCursor;
+				for (int t = cursor; t < hi && t < total; t++) {
+					GlyphPage.ReadToken tok = parsed.Tokens[t];
+					if (!tok.IsControl && tok.SentenceIndex < shade.Length)
+						shade[tok.SentenceIndex] = c;
+				}
 				tint++;
 				if (rel.Final)
 					break;
 				cursor = rel.NextCursor;
 			}
 			return shade;
+		}
+
+		private static readonly Color ControlTint = new(150, 90, 255);
+		private static readonly Color TriggerTint = new(255, 70, 170);
+
+		/// <summary>
+		/// M3-g3: visual hints the m3-glyph-combo 9 mock asked for and M3-g2 left as a hook (no Control/Trigger
+		/// <see cref="GlyphKind"/> existed yet). A standalone 诵 cell gets a tinted glow and, for 双诵/三诵, a short
+		/// bracket spanning the 2/3 raw cells to its right — an approximation good enough as a reading hint (a nested
+		/// 诵 or 引 inside that span changes how many raw cells it really ends up covering; the bracket never feeds
+		/// any number, <see cref="PageRules.Preview"/> still does that). A sentence carrying 触发/定时 gets a short
+		/// accent line to the first cell of the very next sentence — its sub-clause, exactly what a page that already
+		/// passed <see cref="GlyphPage.Check"/> always reads there (m3-glyph-combo 3.4).
+		/// </summary>
+		private void DrawControlAndSubClauseHints(SpriteBatch sb, int s, List<GlyphId> row, GlyphPage.Parsed parsed, (int start, int count)[] ranges)
+		{
+			for (int i = HeadSlots; i < row.Count && i < Capacity; i++) {
+				GlyphDef def = GlyphTable.Get(row[i]);
+				if (def == null || def.Kind != GlyphKind.Control)
+					continue;
+				Vector2 c = CellCenter(s, i);
+				sb.Draw(FxTextures.Glow, c, null, FxColor.Glow(ControlTint, 0.4f), 0f, FxTextures.Glow.Size() / 2f, cellSize * 0.8f / 32f, SpriteEffects.None, 0f);
+				int span = row[i] == GlyphId.DoubleCast ? 2 : row[i] == GlyphId.TripleCast ? 3 : 0;
+				if (span <= 0 || i + span >= Capacity)
+					continue;
+				Vector2 to = CellCenter(s, i + span);
+				sb.Draw(FxTextures.Line, c + new Vector2(0f, cellSize / 2f + 6f), null, ControlTint * 0.85f, 0f, new Vector2(0f, FxTextures.Line.Height / 2f),
+					new Vector2((to.X - c.X) / FxTextures.Line.Width, 0.6f), SpriteEffects.None, 0f);
+			}
+			for (int k = 0; k < parsed.Sentences.Length - 1; k++) {
+				if (!parsed.Sentences[k].HasSubClause)
+					continue;
+				(int start, int count) from = ranges[k];
+				(int start, int count) to = ranges[k + 1];
+				int fromCell = from.start + from.count - 1;
+				if (fromCell < 0 || fromCell >= Capacity || to.start >= Capacity)
+					continue;
+				Vector2 a = CellCenter(s, fromCell);
+				Vector2 b = CellCenter(s, to.start);
+				sb.Draw(FxTextures.Line, a + new Vector2(0f, cellSize / 2f + 11f), null, TriggerTint * 0.9f, 0f, new Vector2(0f, FxTextures.Line.Height / 2f),
+					new Vector2((b.X - a.X) / FxTextures.Line.Width, 0.7f), SpriteEffects.None, 0f);
+				sb.Draw(FxTextures.Spark, b + new Vector2(0f, cellSize / 2f + 11f), null, TriggerTint, 0f, FxTextures.Spark.Size() / 2f, 0.45f, SpriteEffects.None, 0f);
+			}
 		}
 
 		/// <summary>Looks up the per-sentence shade (from <see cref="ReleaseShades"/>) for the sentence that owns compact-page index cellPos.</summary>

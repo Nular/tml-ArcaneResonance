@@ -65,8 +65,32 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		public static PageProblem Check(ReadOnlySpan<GlyphId> page, Player player, out int badIndex) =>
 			GlyphPage.Check(page, player, Tier, out badIndex);
 
-		/// <summary>"投射·点燃｜投射·冰冻" (m3-glyph-combo 9: the book tooltip's own format, reused here for "Saved" feedback).</summary>
-		public static string Text(ReadOnlySpan<GlyphId> page) => GlyphPage.DisplayText(GlyphPage.Parse(page, SpellBalance.PageHeadSlotsFor(Tier)).Sentences);
+		/// <summary>
+		/// "投射·点燃｜投射·冰冻" (m3-glyph-combo 9: the book tooltip's own format, reused here for "Saved" feedback).
+		/// M3-g3: walks the page release by release (same loop <see cref="Preview"/> and <see cref="GlyphPage.Check"/>'s
+		/// 建议 2 use) so a 触发/定时 sentence's sub-clause shows its "→" arrow, matching <see cref="GlyphBook"/>'s own tooltip format.
+		/// </summary>
+		public static string Text(ReadOnlySpan<GlyphId> page)
+		{
+			int tier = Tier;
+			GlyphPage.Parsed parsed = GlyphPage.Parse(page, SpellBalance.PageHeadSlotsFor(tier));
+			if (parsed.Sentences.Length == 0)
+				return "";
+			var sb = new System.Text.StringBuilder();
+			int cursor = 0;
+			for (int guard = 0; guard <= parsed.Tokens.Length; guard++) {
+				GlyphPage.Release rel = GlyphPage.PlanRelease(parsed, tier, cursor);
+				if (rel.Sentences.Length == 0)
+					break;
+				if (sb.Length > 0)
+					sb.Append('｜');
+				sb.Append(GlyphPage.DisplayText(rel.Sentences, rel.Subs));
+				if (rel.Final)
+					break;
+				cursor = rel.NextCursor;
+			}
+			return sb.ToString();
+		}
 
 		/// <summary>One release's preview numbers (m3-glyph-combo 9's preview mock): pure read, nothing here casts anything.</summary>
 		public readonly struct ReleasePreview
@@ -112,13 +136,17 @@ namespace ArcaneResonance.Content.Glyphs.UI
 				GlyphPage.Release rel = GlyphPage.PlanRelease(parsed, tier, cursor);
 				if (rel.Sentences.Length == 0)
 					break;
-				float arrange = GlyphPage.Arrange(rel.Sentences, rel.Delay);
+				float arrange = GlyphPage.Arrange(rel.Sentences, rel.Subs, rel.Delay);
 				float cap = GlyphPage.Cap(arrange);
-				float damage = w * GlyphPage.SumDamageRatio(rel.Sentences) * cap;
-				int mana = SpellCaster.ManaCost(rel.Sentences, rel.Delay, tier, 1, core);
+				float damage = w * GlyphPage.SumDamageRatio(rel.Sentences, rel.Subs) * cap;
+				int mana = SpellCaster.ManaCost(rel.Sentences, rel.Subs, rel.Delay, tier, 1, core);
 				int projectiles = 0;
 				foreach (SpellChain c in rel.Sentences)
 					projectiles += SpellBalance.MaxProjectiles(c);
+				foreach (SubClause sub in rel.Subs) {
+					for (SubClause sc = sub; sc != null; sc = sc.Sub)
+						projectiles += SpellBalance.MaxProjectiles(sc.Chain);
+				}
 				int wait = Math.Max(1, rel.Final ? Math.Max(rel.Delay, SpellBalance.MinCycle) : rel.Delay);
 				list.Add(new ReleasePreview(rel.Sentences.Length, rel.Delay, wait, mana, projectiles, damage, arrange, cap, rel.Final));
 				totalDamage += damage;

@@ -1,13 +1,19 @@
-"""M3-g3: appends 7 new 16x16 control/trigger glyph runes (ids 32-38, m3-glyph-combo 2.3) to
-Content/Glyphs/GlyphRunes.png, after the existing 20 frames (ids 8-27). Same style as the sheet already has:
-pure white (255,255,255,255) 1px strokes on a transparent background, alpha only 0 or 255 (pixel-guide.md rule 3).
+"""M3-g3: rebuilds Content/Glyphs/GlyphRunes.png as the first 20 original frames (ids 8-27) plus 4 blank reserved
+frames (ids 28-31: ray/orbit/summon/phase, m3-systems 5.2, not implemented yet) plus 7 new control/trigger glyph
+runes (ids 32-38, m3-glyph-combo 2.3). GlyphRunes.Draw indexes this sheet by frame = id - FxTextures.RuneCount (8)
+with NO gap tolerance, so the ids-28-31 gap must be real blank frames, not skipped — fixed after the first version
+of this script wrongly appended the 7 new icons straight after frame 19, landing them under ids 28-34 instead of
+32-38. Same style as the sheet already has: pure white (255,255,255,255) 1px strokes on a transparent background,
+alpha only 0 or 255 (pixel-guide.md rule 3).
 Run once from the repo root: python tools/art/g3_control_runes.py
 """
 from PIL import Image, ImageDraw
 
 SRC = "Content/Glyphs/GlyphRunes.png"
 FRAME = 16
-NEW_FRAMES = 7
+ORIGINAL_FRAMES = 20  # ids 8-27, untouched
+RESERVED_GAP = 4  # ids 28-31: not implemented yet, blank
+NEW_FRAMES = 7  # ids 32-38
 WHITE = (255, 255, 255, 255)
 
 
@@ -68,15 +74,20 @@ DRAWERS = [haste, heavy, double_cast, triple_cast, pause, trigger, timer]
 
 
 def main():
-	base = Image.open(SRC).convert("RGBA")
-	sheet = Image.new("RGBA", (base.width + FRAME * NEW_FRAMES, FRAME), (0, 0, 0, 0))
+	current = Image.open(SRC).convert("RGBA")
+	original_width = FRAME * ORIGINAL_FRAMES
+	base = current.crop((0, 0, original_width, FRAME))  # the known-good first 20 frames, whatever ran before
+	total_frames = ORIGINAL_FRAMES + RESERVED_GAP + NEW_FRAMES
+	sheet = Image.new("RGBA", (FRAME * total_frames, FRAME), (0, 0, 0, 0))
 	sheet.paste(base, (0, 0))
+	# ids 28-31: left blank (transparent), reserved for the content group's ray/orbit/summon/phase forms.
+	start = original_width + FRAME * RESERVED_GAP
 	for i, drawer in enumerate(DRAWERS):
 		frame = Image.new("RGBA", (FRAME, FRAME), (0, 0, 0, 0))
 		d = ImageDraw.Draw(frame)
 		drawer(d)
 		frame = hard_alpha(frame)
-		sheet.paste(frame, (base.width + i * FRAME, 0))
+		sheet.paste(frame, (start + i * FRAME, 0))
 	sheet.save(SRC)
 	print("saved", sheet.size)
 

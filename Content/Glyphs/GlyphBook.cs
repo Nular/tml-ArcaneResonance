@@ -30,6 +30,31 @@ namespace ArcaneResonance.Content.Glyphs
 	/// </summary>
 	public sealed class GlyphBook : ModItem
 	{
+		/// <summary>
+		/// "投射·触发·分裂 → 落雷·点燃·范围｜..." for a whole page (m3-glyph-combo 9's tooltip format): walks the page's
+		/// own token order release by release (same loop <see cref="GlyphPage.Check"/>'s 建议 2 and the assembly UI's
+		/// preview use) so a 触发/定时 sentence's sub-clause shows its "→" arrow, not just a flat sentence list.
+		/// </summary>
+		private static string PageDisplay(GlyphPage.Parsed parsed, int tier)
+		{
+			if (parsed.Sentences.Length == 0)
+				return "";
+			var sb = new System.Text.StringBuilder();
+			int cursor = 0;
+			for (int guard = 0; guard <= parsed.Tokens.Length; guard++) {
+				GlyphPage.Release rel = GlyphPage.PlanRelease(parsed, tier, cursor);
+				if (rel.Sentences.Length == 0)
+					break;
+				if (sb.Length > 0)
+					sb.Append('｜');
+				sb.Append(GlyphPage.DisplayText(rel.Sentences, rel.Subs));
+				if (rel.Final)
+					break;
+				cursor = rel.NextCursor;
+			}
+			return sb.ToString();
+		}
+
 		private static GlyphId[][] DefaultPages()
 		{
 			var p = new GlyphId[SpellBalance.Slots][];
@@ -188,7 +213,7 @@ namespace ArcaneResonance.Content.Glyphs
 				GlyphPage.Parsed parsed = ActiveParsed;
 				SpellChain preview = parsed.Sentences.Length > 0 ? parsed.Sentences[0] : SpellChain.Presets[0];
 				var look = new SpellLook(new SpellCode(preview, 1, SpellCaster.ColorAspect(preview, Core), false));
-				CombatText.NewText(player.Hitbox, look.Main, GlyphText.SlotSwitched.Format(active + 1, GlyphPage.DisplayText(parsed.Sentences)));
+				CombatText.NewText(player.Hitbox, look.Main, GlyphText.SlotSwitched.Format(active + 1, PageDisplay(parsed, tier)));
 				Terraria.Audio.SoundEngine.PlaySound(SoundID.MenuTick, player.Center);
 				if (Main.netMode == NetmodeID.MultiplayerClient)
 					NetMessage.SendData(MessageID.SyncEquipment, -1, -1, null, player.whoAmI, player.selectedItem);
@@ -343,7 +368,7 @@ namespace ArcaneResonance.Content.Glyphs
 					continue;
 				}
 				bool unlocked = GlyphPage.Check(pages[s], player, tier, out _) == PageProblem.None;
-				string display = GlyphPage.DisplayText(parsed.Sentences);
+				string display = PageDisplay(parsed, tier);
 				string text = (unlocked ? GlyphText.SlotLine : GlyphText.SlotLocked).Format(mark, s + 1, display);
 				Color color = Color.Gray;
 				if (unlocked) {
@@ -357,12 +382,16 @@ namespace ArcaneResonance.Content.Glyphs
 				tooltips.Add(new TooltipLine(Mod, "GlyphSlot" + s, text) { OverrideColor = color });
 			}
 			GlyphPage.Release rel = GlyphPage.PlanRelease(ActiveParsed, tier, Main.LocalPlayer?.Casting()?.CursorOf(active) ?? 0);
-			int m1 = SpellCaster.ManaCost(rel.Sentences, rel.Delay, tier, 1, Core);
-			int m2 = SpellCaster.ManaCost(rel.Sentences, rel.Delay, tier, 2, Core);
-			int m3 = SpellCaster.ManaCost(rel.Sentences, rel.Delay, tier, 3, Core);
+			int m1 = SpellCaster.ManaCost(rel.Sentences, rel.Subs, rel.Delay, tier, 1, Core);
+			int m2 = SpellCaster.ManaCost(rel.Sentences, rel.Subs, rel.Delay, tier, 2, Core);
+			int m3 = SpellCaster.ManaCost(rel.Sentences, rel.Subs, rel.Delay, tier, 3, Core);
 			int maxProj = 0;
 			foreach (SpellChain c in rel.Sentences)
 				maxProj += SpellBalance.MaxProjectiles(c);
+			foreach (SubClause sub in rel.Subs) {
+				for (SubClause s = sub; s != null; s = s.Sub)
+					maxProj += SpellBalance.MaxProjectiles(s.Chain);
+			}
 			tooltips.Add(new TooltipLine(Mod, "GlyphStats", GlyphText.StatsLine.Format(m1, m2, m3, maxProj)));
 			if (Core.IsEmpty)
 				tooltips.Add(new TooltipLine(Mod, "GlyphCore", GlyphText.NoCore.Value) { OverrideColor = Color.Gray });

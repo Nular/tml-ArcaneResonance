@@ -173,8 +173,24 @@ namespace ArcaneResonance.Common.Casting
 		/// <summary>Every defined glyph, circles included, in id order.</summary>
 		public static IReadOnlyList<GlyphDef> All => defs;
 
+		/// <summary>
+		/// Indexed by raw id (fix, found while wiring up M3-g3's palette lanes): <see cref="defs"/> is declared in a
+		/// mix of dense (0-27) and sparse (32-38, gap at 28-31) id order, so <c>defs[(int)id]</c> stopped being the
+		/// right lookup the moment a non-contiguous id was added. Built once from <see cref="defs"/>, keyed by
+		/// <see cref="GlyphDef.Id"/> itself, so a future gap (or reordering) can never silently return the wrong glyph.
+		/// </summary>
+		private static readonly GlyphDef[] byId = BuildById();
+
+		private static GlyphDef[] BuildById()
+		{
+			var table = new GlyphDef[(int)GlyphId.None]; // 63: every real id is < None
+			foreach (GlyphDef d in defs)
+				table[(int)d.Id] = d;
+			return table;
+		}
+
 		/// <summary>Null for <see cref="GlyphId.None"/> or an unknown value.</summary>
-		public static GlyphDef Get(GlyphId id) => (int)id < defs.Length ? defs[(int)id] : null;
+		public static GlyphDef Get(GlyphId id) => (int)id < byId.Length ? byId[(int)id] : null;
 
 		public static bool IsKind(GlyphId id, GlyphKind kind) => Get(id)?.Kind == kind;
 
