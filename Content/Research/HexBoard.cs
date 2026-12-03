@@ -8,8 +8,11 @@ namespace ArcaneResonance.Content.Research
 	/// <summary>
 	/// The research table board: a hexagon of radius 3 (37 cells, axial coordinates q, r) and the link rule
 	/// (brainstorm 02 section 1.2: "start and end aspects, lay a chain of aspects that may sit next to each other").
-	/// Two filled neighbours link when they are the same aspect, next to each other on the aspect ring,
-	/// or a composite and one of its parents. A note is solved when all its anchors are in one linked group.
+	/// Two filled neighbours link when they are the same aspect, or one is the other's direct parent in the
+	/// synthesis tree (design m3-systems.md 3.3 "相同，或'一个是另一个的直接父母'（树配方里的边，含 4–7 的配方）。
+	/// 没有环"). M3 R3: replaces the old fixed 8-aspect ring (<see cref="Ring"/> is kept only for
+	/// <see cref="RandomNotes"/>'s own distance heuristic, design 3.6 "随机笔记 ... 改成'树距离'" is E2's to finish
+	/// there; this file no longer reads it). A note is solved when all its anchors are in one linked group.
 	/// </summary>
 	public static class HexBoard
 	{
@@ -24,9 +27,11 @@ namespace ArcaneResonance.Content.Research
 		public static int Count => Cells.Length;
 
 		/// <summary>
-		/// The ring of base aspects. Each base aspect links to its two ring neighbours:
-		/// fire - order (light) - air (sky) - water (rain) - life - earth - void (the deep) - chaos - fire.
-		/// shortcut: a fixed M1 ring; when M2 adds random notes the ring may move into the aspect registry.
+		/// shortcut (kept for <see cref="RandomNotes.RingDistance"/> only, not used by <see cref="Related"/> below):
+		/// the old M1 ring of the 8 base aspects. It no longer matches the M3 tree (design 3.2's roots have no
+		/// direct edge to each other; 5 of its 8 adjacent pairs happen to equal a tree parent-child edge, 2 are
+		/// missing one, and Void-Chaos is actually an opposite pair, design 3.2.2), so it stays only as a rough
+		/// "how many hexes apart should these roll" estimate for random boards, same deltas design 3.6 already judged OK.
 		/// </summary>
 		public static readonly int[] Ring = {
 			AspectRegistry.Fire, AspectRegistry.Order, AspectRegistry.Air, AspectRegistry.Water,
@@ -81,22 +86,23 @@ namespace ArcaneResonance.Content.Research
 			return best;
 		}
 
+		/// <summary>True when b is a's direct parent in the synthesis tree (design 3.2.1; also covers 4-7, whose
+		/// recipe lives in <see cref="AspectTree"/> rather than <see cref="AspectDef.IsComposite"/>, design 3.1 #2).</summary>
+		private static bool IsParentOf(int a, int b)
+		{
+			if (a < 0 || a >= AspectRegistry.Count)
+				return false;
+			AspectRecipe r = AspectTree.RecipeOf(AspectRegistry.Get(a).Name);
+			return r != null && (r.ParentA == b || r.ParentB == b);
+		}
+
 		public static bool Related(int a, int b)
 		{
 			if (a == b)
 				return true;
 			if (a < 0 || b < 0 || a >= AspectRegistry.Count || b >= AspectRegistry.Count)
 				return false;
-			AspectDef da = AspectRegistry.Get(a), db = AspectRegistry.Get(b);
-			if (da.IsComposite && (da.ParentA == b || da.ParentB == b))
-				return true;
-			if (db.IsComposite && (db.ParentA == a || db.ParentB == a))
-				return true;
-			int ia = Array.IndexOf(Ring, a), ib = Array.IndexOf(Ring, b);
-			if (ia < 0 || ib < 0)
-				return false;
-			int diff = Math.Abs(ia - ib);
-			return diff == 1 || diff == Ring.Length - 1;
+			return IsParentOf(a, b) || IsParentOf(b, a);
 		}
 
 		/// <summary>The aspect in a cell: an anchor of the note, else what was placed, else <see cref="Empty"/>.</summary>

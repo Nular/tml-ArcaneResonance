@@ -23,8 +23,8 @@ M3 美术暂存清单（docs/art/m3/）
 | docs/art/m3/Binding/GlyphBook_T8_Quintessence.png | 28x30 | 1 | 5.7.1-5.7.2 装订 8 档 | 已接入：Content/Glyphs/GlyphBookTier8.png（按 tier 由 GlyphBook.cs 的 PreDrawInInventory/PreDrawInWorld 选帧） |
 | docs/art/m3/QiyaoAltar/QiyaoAltarTile.png | 18x36 | 1x2 瓦片 | 5.7.3 七曜阵共用基座 | 已接入：Content/Ritual/QiyaoAltarTile.png（1x2 多格物块，和开孔仪式共用） |
 | docs/art/m3/QiyaoAltar/QiyaoAltarItem.png | 16x30 | 1 | 5.7.3 七曜阵共用基座 | 已接入：Content/Ritual/QiyaoAltarItem.png |
-| docs/art/m3/MithrilCrucible/MithrilCrucibleItem.png | 28x24 | 1 | 3.3 坩埚三条合成渠道 | 未接入（推测）：Content/Alchemy/MithrilCrucibleItem.png（归 E2，秘银坩埚本身还没有任何任务做过） |
-| docs/art/m3/MithrilCrucible/MithrilCrucibleTile.png | 36x36 | 2x2 瓦片 | 3.3 坩埚三条合成渠道 | 未接入（推测）：Content/Alchemy/MithrilCrucibleTile.png（归 E2，同上） |
+| docs/art/m3/MithrilCrucible/MithrilCrucibleItem.png | 28x24 | 1 | 3.3 坩埚三条合成渠道 | 已接入：Content/Alchemy/MithrilCrucibleItem.png（M3 R3，MithrilCrucible.cs） |
+| docs/art/m3/MithrilCrucible/MithrilCrucibleTile.png | 36x36 | 2x2 瓦片 | 3.3 坩埚三条合成渠道 | 已接入：Content/Alchemy/MithrilCrucibleTile.png（M3 R3，同上） |
 | docs/art/m3/Mercury/EnchantedMercury.png | 20x26 | 1 | 5.7.4 汞阶祭品 | 已接入：Content/Alchemy/EnchantedMercury.png |
 | docs/art/m3/Runes/R1_晶泪_QueenSlime.png | 20x16 | 1 | 4.4 符文片 R1-R6 | 未接入（推测）：Content/Inlay/Runes/R1.png（归 E4，符文片系统还没有任何任务做过） |
 | docs/art/m3/Runes/R2_双瞳_Twins.png | 20x16 | 1 | 4.4 符文片 R1-R6 | 未接入（推测）：Content/Inlay/Runes/R2.png（归 E4，同上） |

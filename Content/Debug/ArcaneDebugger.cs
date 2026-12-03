@@ -351,6 +351,7 @@ namespace ArcaneResonance.Content.Debug
 			Give(ModContent.ItemType<ResearchDeskItem>());
 			// B1 breeding
 			Give(ModContent.ItemType<BrassCrucibleItem>());
+			Give(ModContent.ItemType<MithrilCrucibleItem>()); // M3 R3: fuse hand-test (design 3.3)
 			Give(ModContent.ItemType<EmptySoulJar>());
 			Give(ModContent.ItemType<SoulSealUndead>());
 			Give(ModContent.ItemType<SoulSealShatter>());
@@ -495,6 +496,12 @@ namespace ArcaneResonance.Content.Debug
 					Main.hardMode = true;
 					NPC.downedMechBoss1 = NPC.downedMechBoss2 = NPC.downedMechBoss3 = true;
 					NPC.downedPlantBoss = true;
+					// M3 R3: the rites now also need their research note (RiteRecipe.Research), so unlock the matching
+					// ones here too, otherwise this mode would stop working after flipping only the world flags.
+					player.Arcane().Unlock(M3cResearchIds.NoteRebindIron);
+					player.Arcane().Unlock(M3cResearchIds.NoteRebindCopper);
+					player.Arcane().Unlock(M3cResearchIds.NoteRebindMercury);
+					player.Arcane().Unlock(M3cResearchIds.NoteRebindSilver);
 					if (Main.netMode == NetmodeID.Server)
 						NetMessage.SendData(MessageID.WorldData);
 					break;

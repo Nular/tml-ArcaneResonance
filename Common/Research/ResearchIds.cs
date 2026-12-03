@@ -92,6 +92,7 @@ namespace ArcaneResonance.Common.Research
 			"C.M2b.", // C2 ley lines, weather
 			"C.M2r.", // R4 / R5 arcana and wards
 			"A.M3s4.", // M3 S4: aspect synthesis tree (design m3-systems.md 7 节 S4)
+			"A.M3c.", // M3 R3: real rebinding-tier research notes (design m3-systems.md 5.7.4, M3cResearchIds.cs)
 		};
 
 		private static readonly List<string> m2 = new() { NoteAnchor, DiagramAnchor, ArcanumAbyssNail };

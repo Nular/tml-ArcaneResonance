@@ -67,25 +67,35 @@ namespace ArcaneResonance.Content.Codex
 				.See("rite.core", "rite.diagram", "alchemy.inlay", "rite.rebind");
 		}
 
-		/// <summary>M3 S3c (design 5.7.4 步骤 2): one line per tier 3-7, revealed once that tier's stage gate is met.</summary>
-		private static readonly (int tier, string aspectName, string offerHint, string siteHint)[] RebindTierInfo = {
-			(3, "Magma", "铁锭、骨头、一枚魂印", "夜晚，在地下"),
-			(4, "Growth", "铜锭、光之魂、暗之魂、魔力花", "黎明或黄昏，地表林地"),
-			(5, "Mist", "魔化汞液、三种机械之魂", "不限时辰，身边要有水"),
-			(6, "Frost", "银锭、叶绿锭、玻璃", "满月的夜里，地表丛林"),
-			(7, "Light", "金锭、日耀碎片、神圣锭", "正午，头顶无遮挡（教徒与日耀柱之后，M4）"),
+		/// <summary>
+		/// M3 S3c (design 5.7.4 步骤 2): one line per tier 3-7, revealed once that tier's stage gate is met.
+		/// M3 R3: <c>note</c> is the M3cResearchIds note the rite itself now also requires (RebindRiteTiers.cs's
+		/// <see cref="RiteRecipe.Research"/>); null for 7 (金阶 is M4, no note). Reaching the stage without having
+		/// researched the note yet shows a line pointing at the note instead of the full recipe (design 5.7.4
+		/// step 2: "研究桌笔记池里出现该档的研究笔记").
+		/// </summary>
+		private static readonly (int tier, string aspectName, string offerHint, string siteHint, string note)[] RebindTierInfo = {
+			(3, "Magma", "铁锭、骨头、一枚魂印", "夜晚，在地下", M3cResearchIds.NoteRebindIron),
+			(4, "Growth", "铜锭、光之魂、暗之魂、魔力花", "黎明或黄昏，地表林地", M3cResearchIds.NoteRebindCopper),
+			(5, "Mist", "魔化汞液、三种机械之魂", "不限时辰，身边要有水", M3cResearchIds.NoteRebindMercury),
+			(6, "Frost", "银锭、叶绿锭、玻璃", "满月的夜里，地表丛林", M3cResearchIds.NoteRebindSilver),
+			(7, "Light", "金锭、日耀碎片、神圣锭", "正午，头顶无遮挡（教徒与日耀柱之后，M4）", null),
 		};
 
 		private static IEnumerable<(string, Color)> RebindDiscovery(Player player)
 		{
-			foreach ((int tier, string aspectName, string offerHint, string siteHint) in RebindTierInfo) {
+			foreach ((int tier, string aspectName, string offerHint, string siteHint, string note) in RebindTierInfo) {
 				string name = Content.Glyphs.GlyphText.TierNames[tier - 1].Value;
-				if (BindingStage.NextOpen(tier - 1)) {
+				if (!BindingStage.NextOpen(tier - 1)) {
+					yield return ($"{name}：门槛未到，暂无可见配方。", new Color(140, 120, 100));
+				}
+				else if (note != null && !R(note)(player)) {
+					yield return ($"{name}：门槛已到，去研究桌做一张对应的研究笔记才能看到配方。", new Color(180, 170, 140));
+				}
+				else {
 					string aspect = AspectRegistry.TryGet(aspectName, out AspectDef def) ? def.DisplayName.Value : aspectName;
 					yield return ($"{name}：阵核须含“{aspect}”；祭品 {offerHint}；{siteHint}。", new Color(222, 208, 164));
 				}
-				else
-					yield return ($"{name}：门槛未到，暂无可见配方。", new Color(140, 120, 100));
 			}
 		}
 

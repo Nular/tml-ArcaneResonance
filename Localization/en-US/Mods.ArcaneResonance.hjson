@@ -104,6 +104,11 @@ Research: {
 		A_M2a_Frag_Circles: Fragment: Second Circles
 		A_M2a_Frag_Purity: Fragment: Purity
 		A_M2a_Frag_Ley: Fragment: Ley Lines
+		A_M3c_Note_RebindTin: Note: Rite of the Tin Tier
+		A_M3c_Note_RebindIron: Note: Rite of the Iron Tier
+		A_M3c_Note_RebindCopper: Note: Rite of the Copper Tier
+		A_M3c_Note_RebindMercury: Note: Rite of the Mercury Tier
+		A_M3c_Note_RebindSilver: Note: Rite of the Silver Tier
 		A_M2g_Foot: Underfoot
 		A_M2g_Heal: Mend
 		A_M2g_Disrupt: Disrupt
@@ -312,6 +317,36 @@ Research: {
 			Name: First Note
 			Body: Everything shares one key. Two notes meet, and a new one rings out.
 		}
+
+		RebindTin: {
+			Name: Rite of the Tin Tier
+			Body: Order is fire shaped by wind. Bind it into tin, under the open sky.
+			Gate: defeat the Slime King
+		}
+
+		RebindIron: {
+			Name: Rite of the Iron Tier
+			Body: War tempers fire into iron. What the walking wall left behind remembers that heat.
+			Gate: defeat Skeletron
+		}
+
+		RebindCopper: {
+			Name: Rite of the Copper Tier
+			Body: Life drinks earth and water both. Copper grows green the same slow way.
+			Gate: enter hardmode
+		}
+
+		RebindMercury: {
+			Name: Rite of the Mercury Tier
+			Body: Wind keeps no shape; the deep keeps none either. Quicksilver is their cousin.
+			Gate: defeat all 3 mechanical bosses
+		}
+
+		RebindSilver: {
+			Name: Rite of the Silver Tier
+			Body: Water remembers the moon. Silver is water that stopped moving.
+			Gate: defeat Plantera
+		}
 	}
 
 	Clue: {
@@ -405,6 +440,7 @@ Alchemy: {
 		NoMana: The brass crucible needs {0} mana (from a mana pool nearby, or from you).
 		Transmuted: Transmuted: {0}
 		TransmuteHint: Brass: hold 3 ores or bars of one kind with 律 {0} in the pot to transmute them into their partner.
+		CanFuse: Can fuse: {0} + {1} -> {2} (right-click empty-handed)
 	}
 
 	Lingering.Count: Lingering plants in this area: {0}/{1}
@@ -973,6 +1009,11 @@ Items: {
 		Tooltip: Holds three aspects. Brews and transmutes for 20 mana
 	}
 
+	MithrilCrucibleItem: {
+		DisplayName: Mithril Crucible
+		Tooltip: Holds four aspects. Right-click empty-handed to fuse a matching pair into a higher aspect
+	}
+
 	WindbellSeeds: {
 		DisplayName: Windbell Seeds
 		Tooltip: ""
@@ -1258,6 +1299,7 @@ Tiles: {
 	RiteCandleTile.MapEntry: Steadying Candle
 	ResearchDeskTile.MapEntry: Research Desk
 	BrassCrucibleTile.MapEntry: Brass Crucible
+	MithrilCrucibleTile.MapEntry: Mithril Crucible
 	WindbellTile.MapEntry: Windbell
 	SnowpuffTile.MapEntry: Snowpuff
 	SandthornTile.MapEntry: Sandthorn
