@@ -28,6 +28,18 @@ namespace ArcaneResonance.Content.Alchemy
 		public override int Capacity => 60;
 		protected override int TileType => ModContent.TileType<MithrilCrucibleTile>();
 
+		/// <summary>Review 2 suggestion 5: how many aspect kinds the pot would hold after fusing a + b (2 + 2 points spent, 3 of the product added); a fuse that would pass <see cref="MaxAspects"/> is not offered.</summary>
+		private int KindsAfterFuse(int a, int b, int product)
+		{
+			int kinds = 0;
+			for (int i = 0; i < AspectRegistry.Count; i++) {
+				int left = Contents[i] - (i == a || i == b ? 2 : 0) + (i == product ? 3 : 0);
+				if (left > 0)
+					kinds++;
+			}
+			return kinds;
+		}
+
 		/// <summary>The first (by ascending id) pair this pot can fuse right now, or null.</summary>
 		public (int a, int b, AspectRecipe recipe)? FindFusable()
 		{
@@ -38,7 +50,7 @@ namespace ArcaneResonance.Content.Alchemy
 					if (Contents[b] < 2)
 						continue;
 					AspectRecipe r = AspectTree.RecipeFor(a, b);
-					if (r != null && AspectTree.IsLayerOpen(r.Layer) && AspectRegistry.TryGet(r.Product, out _))
+					if (r != null && AspectTree.IsLayerOpen(r.Layer) && AspectRegistry.TryGet(r.Product, out AspectDef product) && KindsAfterFuse(a, b, product.Id) <= MaxAspects)
 						return (a, b, r);
 				}
 			}

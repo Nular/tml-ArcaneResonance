@@ -241,7 +241,7 @@ namespace ArcaneResonance.Common.Casting
 
 	/// <summary>
 	/// Everything a remote client needs to draw and resolve a spell projectile, in two float ai slots (each exact up to 2^24):
-	///   ai[0] = <see cref="SpellChain.Packed"/> (20 bits);
+	///   ai[0] = <see cref="SpellChain.Packed"/> (24 bits);
 	///   ai[2] = bits 0-1 stage-1, 2 lead, 3-5 children (split shards / chain jumps left, 0-4 since M3-g4), 6 child, 7-14 colour aspect.
 	/// ai[1] stays free for the form.
 	/// Never saved: this whole struct is rebuilt fresh every cast and read back out of a live projectile's ai, so
