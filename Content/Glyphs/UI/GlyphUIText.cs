@@ -45,6 +45,11 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			["Problem.HeadBad"] = "The head would push this sentence past 3 modifiers",
 			["Problem.GroupBad"] = "One release here would read more than 6 sentences",
 			["Problem.TooManyProjectiles"] = "One release here would fire more than 12 projectiles",
+			["Problem.CastEmpty"] = "Nothing to chant: a Double or Triple Cast needs enough sentences after it, and the page does not wrap around",
+			["Problem.TriggerBad"] = "A trigger cannot reach it: Trigger fits Bolt / Touch / Strike, Timer fits Bolt; a sub-clause must be Bolt / Touch / Strike / Foot",
+			["Problem.TriggerEmpty"] = "Nothing follows the trigger: Trigger and Timer must be followed by a sentence, not the page end or a chant",
+			["Problem.TooDeep"] = "Triggers nested too deep: a trigger inside a sub-clause needs binding tier 4 or higher (tiers 1-3 allow one level)",
+			["HeadHint"] = "Head slot: drop an effect or enhancement here, it applies to every sentence on the page",
 
 			["ReleaseLine"] = "Release {0}: {1} sentence(s) | delay {2} | wait {3} | damage {4} | mana {5} | projectiles {6}/12",
 			["ArrangeLine"] = "arrangement x{0:0.00} (cap 1.61)",

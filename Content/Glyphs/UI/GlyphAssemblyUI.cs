@@ -212,7 +212,10 @@ namespace ArcaneResonance.Content.Glyphs.UI
 
 		private int PreviewSlot => Math.Clamp(GlyphAssemblySystem.Book?.ActiveSlot ?? 0, 0, GlyphLayout.MaxSlots - 1);
 
-		private float RowsBottom => SlotsTop + GlyphLayout.MaxSlots * RowHeight;
+		/// <summary>Review 2 suggestion 10: the open rows plus a single "not opened yet" row, not all six.</summary>
+		private int VisibleRows => Math.Min(GlyphLayout.MaxSlots, OpenSlots + 1);
+
+		private float RowsBottom => SlotsTop + VisibleRows * RowHeight;
 
 		private List<PageRules.ReleasePreview> previewCache;
 		private float previewDps, previewManaPerSecond;
@@ -226,7 +229,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		/// <summary>Lines the preview block needs: a header, one per release (capped so one page cannot push the panel off-screen), and the rotation summary.</summary>
 		private const int MaxPreviewLines = 7;
 
-		private float PreviewHeight => PalHeaderH + (Math.Min(previewCache?.Count ?? 0, MaxPreviewLines) + 1) * PreviewLineH + 6f;
+		private float PreviewHeight => PalHeaderH + (Math.Min(previewCache?.Count ?? 0, MaxPreviewLines) + 1 + ((previewCache?.Count ?? 0) > MaxPreviewLines ? 1 : 0)) * PreviewLineH + 6f;
 
 		/// <summary>Height the board needs in total: palette, rows, the preview block and up to 4 lines of help text.</summary>
 		public float NeededHeight => RowsBottom + 10f + PreviewHeight + 4 * 16f;
@@ -359,7 +362,8 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			dragSlot = -1;
 			if (HoverCell(out int s, out int i) && SlotOpen(s) && i < Capacity) {
 				List<GlyphId> row = drafts[s];
-				row.Remove(g); // moving inside a row, or re-adding: each glyph once
+				// Review 2 must-fix 2: the same glyph may appear many times on a page (m3-glyph-combo 3.3); a drag already
+				// lifted its own cell out of the row in Press, so nothing is removed here.
 				int at = Math.Min(i, row.Count);
 				if (row.Count >= Capacity)
 					row[Math.Min(at, row.Count - 1)] = g;
@@ -489,7 +493,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		{
 			int active = GlyphAssemblySystem.Book?.ActiveSlot ?? -1;
 			bool hoverCell = HoverCell(out int hs, out int hi);
-			for (int s = 0; s < GlyphLayout.MaxSlots; s++) {
+			for (int s = 0; s < VisibleRows; s++) {
 				bool open = SlotOpen(s);
 				List<GlyphId> row = drafts[s];
 				PageProblem p = problems[s];
@@ -509,16 +513,17 @@ namespace ArcaneResonance.Content.Glyphs.UI
 				(int start, int count)[] ranges = SentenceRanges(parsed);
 				Color[] groupShade = ReleaseShades(parsed, s);
 
-				// head divider
-				if (HeadSlots > 0) {
-					float x = d.Position().X + BodyX - HeadGapW / 2f;
+				// head divider: only after the head cells Parse really took (review 2 suggestion 9), not after every head slot
+				int headCount = parsed.Head.Length;
+				if (headCount > 0) {
+					float x = d.Position().X + (headCount == HeadSlots ? BodyX - HeadGapW / 2f : RowLabelW + headCount * cellStride - 3f);
 					sb.Draw(FxTextures.Line, new Vector2(x, d.Position().Y + SlotsTop + s * RowHeight + 14f), null, new Color(150, 140, 190) * 0.6f, MathHelper.PiOver2,
 						new Vector2(0f, FxTextures.Line.Height / 2f), new Vector2(cellSize + 6f, 0.5f), SpriteEffects.None, 0f);
 				}
 
 				for (int i = 0; i < Capacity; i++) {
 					Vector2 c = CellCenter(s, i);
-					bool isHead = i < HeadSlots;
+					bool isHead = i < headCount;
 					// background shade for the release the cell's sentence belongs to (only past the head: head applies to every release alike)
 					if (!isHead && i - HeadSlots < row.Count) {
 						int cellPos = i; // row index == compact page index here (head cells are also page index 0..HeadSlots-1)
@@ -540,8 +545,11 @@ namespace ArcaneResonance.Content.Glyphs.UI
 						if (hovered && !Dragging && g != null)
 							Main.hoverItemName = GlyphUIText.Format("Hover", g.DisplayName.Value, GlyphUIText.Get(LaneKeys[LaneOf(g.Kind)]).Value, GlyphPage.DelayOf(g.Id), g.Mana, PlacementText(g));
 					}
-					else if (hovered && Dragging)
+					else if (hovered && Dragging) {
 						sb.Draw(FxTextures.Glow, c, null, FxColor.Glow(Color.White, 0.25f), 0f, FxTextures.Glow.Size() / 2f, 0.8f, SpriteEffects.None, 0f);
+						if (i < HeadSlots)
+							Main.hoverItemName = GlyphUIText.Get("HeadHint").Value;
+					}
 					if (bad && badIndex[s] == i && hovered)
 						Main.hoverItemName = ProblemText(s);
 				}
@@ -600,7 +608,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		/// </summary>
 		private void DrawControlAndSubClauseHints(SpriteBatch sb, int s, List<GlyphId> row, GlyphPage.Parsed parsed, (int start, int count)[] ranges)
 		{
-			for (int i = HeadSlots; i < row.Count && i < Capacity; i++) {
+			for (int i = parsed.Head.Length; i < row.Count && i < Capacity; i++) {
 				GlyphDef def = GlyphTable.Get(row[i]);
 				if (def == null || def.Kind != GlyphKind.Control)
 					continue;
@@ -673,9 +681,12 @@ namespace ArcaneResonance.Content.Glyphs.UI
 				else
 					Utils.DrawBorderString(sb, GlyphUIText.Format("ArrangeLine", r.Arrange), lp + new Vector2(arrangeX, 0f), new Color(190, 190, 210), 0.65f);
 			}
-			if (list.Count > shown)
+			int summaryLine = shown + 1;
+			if (list.Count > shown) {
 				Utils.DrawBorderString(sb, $"... +{list.Count - shown}", pos + new Vector2(0f, (shown + 1) * PreviewLineH), Color.Gray, 0.6f);
-			Utils.DrawBorderString(sb, GlyphUIText.Format("RotationLine", previewDps, previewManaPerSecond), pos + new Vector2(0f, (shown + 1) * PreviewLineH), new Color(255, 214, 120), 0.68f);
+				summaryLine++; // review 2 must-fix 9: the summary gets its own line, not the "+N" line
+			}
+			Utils.DrawBorderString(sb, GlyphUIText.Format("RotationLine", previewDps, previewManaPerSecond), pos + new Vector2(0f, summaryLine * PreviewLineH), new Color(255, 214, 120), 0.68f);
 		}
 
 		private static void DrawCellFrame(SpriteBatch sb, Vector2 center, float size, Color color)
