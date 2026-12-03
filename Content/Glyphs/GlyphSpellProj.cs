@@ -144,8 +144,10 @@ namespace ArcaneResonance.Content.Glyphs
 		public sealed override void OnKill(int timeLeft)
 		{
 			// M3-g3: this whoAmI slot may be reused by an unrelated projectile right after; drop its ledger entry now.
-			if (Projectile.owner == Main.myPlayer)
+			if (Projectile.owner == Main.myPlayer) {
+				BeforeForget();
 				GlyphPayloads.Forget(Projectile.whoAmI);
+			}
 			OnLand(timeLeft);
 			if (!Lands)
 				return;
@@ -154,6 +156,9 @@ namespace ArcaneResonance.Content.Glyphs
 			if (Projectile.owner == Main.myPlayer && code.Chain.Has(GlyphId.Split) && code.Children > 0 && !code.Child)
 				GlyphShardProj.Release(this, LandPosition, ShardDirection, code);
 		}
+
+		/// <summary>Owner-side, just before this projectile's <see cref="GlyphPayloads"/> entry is dropped: last chance to release a sub-clause (评审建议 13: 定时 on a bolt that dies early).</summary>
+		protected virtual void BeforeForget() { }
 
 		/// <summary>The form's own end-of-life effect (was OnKill in M1).</summary>
 		protected virtual void OnLand(int timeLeft) { }
@@ -180,14 +185,21 @@ namespace ArcaneResonance.Content.Glyphs
 				radiusTiles = (int)MathF.Ceiling(radiusTiles * SpellBalance.AreaScale);
 
 			// ---- M1 ----
-			if (c.Has(GlyphId.Freeze))
-				GlyphWorld.FreezeWater(owner, at, radiusTiles + 1, SpellBalance.FreezeTiles(s));
+			// Review 2 suggestion 4 (m3-glyph-combo 6.1): dig / freeze / purify totals are capped per release.
+			if (c.Has(GlyphId.Freeze)) {
+				int granted = GlyphPayloads.TakeWorld(Projectile.whoAmI, GlyphPayloads.WorldUse.Freeze, SpellBalance.FreezeTiles(s));
+				if (granted > 0)
+					GlyphPayloads.RefundWorld(Projectile.whoAmI, GlyphPayloads.WorldUse.Freeze, granted - GlyphWorld.FreezeWater(owner, at, radiusTiles + 1, granted));
+			}
 			if (c.Has(GlyphId.Ignite))
 				GlyphWorld.Cut(owner, at, radiusTiles, TileID.Cobweb);
 			if (c.Has(GlyphId.Push))
 				GlyphWorld.Cut(owner, at, radiusTiles + 1);
-			if (c.Has(GlyphId.Dig) && digTile is Point d)
-				GlyphWorld.Dig(owner, d.X, d.Y, s, SpellBalance.DigTiles(s));
+			if (c.Has(GlyphId.Dig) && digTile is Point d) {
+				int granted = GlyphPayloads.TakeWorld(Projectile.whoAmI, GlyphPayloads.WorldUse.Dig, SpellBalance.DigTiles(s));
+				if (granted > 0)
+					GlyphPayloads.RefundWorld(Projectile.whoAmI, GlyphPayloads.WorldUse.Dig, granted - GlyphWorld.Dig(owner, d.X, d.Y, s, granted));
+			}
 
 			// ---- M2: every landing ----
 			if (c.Has(GlyphId.Heal)) {
@@ -211,7 +223,8 @@ namespace ArcaneResonance.Content.Glyphs
 				GlyphWorldNet.Request(owner, GlyphWorldUse.Grow, at, radiusTiles + 1, s);
 			if (c.Has(GlyphId.Root))
 				GlyphWorldNet.Request(owner, GlyphWorldUse.Grass, at, radiusTiles + 1, s);
-			if (c.Has(GlyphId.Purify))
+			// shortcut: a purify that does not fit the release's remaining budget is skipped whole, not shrunk; upgrade if partial purify is wanted.
+			if (c.Has(GlyphId.Purify) && GlyphPayloads.TakeWorld(Projectile.whoAmI, GlyphPayloads.WorldUse.Purify, SpellBalance.PurifyAmount(s)) == SpellBalance.PurifyAmount(s))
 				GlyphWorldNet.Request(owner, GlyphWorldUse.Purify, at, 0, s);
 			if (c.Has(GlyphId.Disrupt))
 				GlyphWorld.FlipSwitch(owner, at, radiusTiles + 1);

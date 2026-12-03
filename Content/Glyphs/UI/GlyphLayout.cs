@@ -136,10 +136,10 @@ namespace ArcaneResonance.Content.Glyphs.UI
 				GlyphPage.Release rel = GlyphPage.PlanRelease(parsed, tier, cursor);
 				if (rel.Sentences.Length == 0)
 					break;
-				float arrange = GlyphPage.Arrange(rel.Sentences, rel.Subs, rel.Delay);
+				float arrange = GlyphPage.Arrange(rel.Sentences, rel.Subs, rel.Delay, rel.Final);
 				float cap = GlyphPage.Cap(arrange);
 				float damage = w * GlyphPage.SumDamageRatio(rel.Sentences, rel.Subs) * cap;
-				int mana = SpellCaster.ManaCost(rel.Sentences, rel.Subs, rel.Delay, tier, 1, core);
+				int mana = SpellCaster.ManaCost(rel, tier, 1, core);
 				int projectiles = 0;
 				foreach (SpellChain c in rel.Sentences)
 					projectiles += SpellBalance.MaxProjectiles(c);

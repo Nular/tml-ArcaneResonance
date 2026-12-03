@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ArcaneResonance.Common.Casting;
+using ArcaneResonance.Common.Configs;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
@@ -101,13 +102,18 @@ namespace ArcaneResonance.Content.Glyphs
 
 		private static void SpawnSub(Player owner, Pending parent, SubClause sub, uint tag, int depthBudget, Vector2 at, Vector2 direction)
 		{
+			// 评审必改 10 (m3-glyph-combo 6.1): a sub-clause is not spawned when the player is already at the live cap
+			// (the design's 60 or the server's setting, whichever is lower); mana was paid at cast time either way.
+			int liveCap = System.Math.Min(SpellBalance.MaxLiveProjectilesPerPlayer, System.Math.Max(1, ArcaneServerConfig.Instance.MaxProjectilesPerPlayer));
+			if (owner.Casting().LiveModProjectiles() >= liveCap)
+				return;
 			SpellChain chain = sub.Chain;
 			var code = new SpellCode(chain, 1, parent.ColorAspect, lead: false);
 			Vector2 dir = direction.SafeNormalize(Vector2.UnitX * owner.direction);
 			int spawned = -1;
 			switch (chain.Form) {
 				case GlyphId.Bolt:
-					spawned = Projectile.NewProjectile(parent.Source, at, dir * GlyphBoltProj.Speed, ModContent.ProjectileType<GlyphBoltProj>(),
+					spawned = Projectile.NewProjectile(parent.Source, at, dir * GlyphBoltProj.Speed * SpellBalance.SpeedFactor(chain), ModContent.ProjectileType<GlyphBoltProj>(),
 						parent.Damage, parent.Knockback, owner.whoAmI, code.PackChain(), 0f, code.PackMeta());
 					break;
 				case GlyphId.Strike:
@@ -116,14 +122,14 @@ namespace ArcaneResonance.Content.Glyphs
 					break;
 				case GlyphId.Foot:
 					spawned = Projectile.NewProjectile(parent.Source, SpellCaster.Ground(at - new Vector2(0f, 8f)), Vector2.Zero, ModContent.ProjectileType<GlyphFootProj>(),
-						parent.Damage, parent.Knockback, owner.whoAmI, code.PackChain(), 0f, code.PackMeta());
+						System.Math.Max(1, parent.Damage / GlyphFootProj.Pulses), /* review 2 must-fix 7: the foot bursts Pulses times, each hit takes projectile.damage */ parent.Knockback, owner.whoAmI, code.PackChain(), 0f, code.PackMeta());
 					break;
 				case GlyphId.Touch:
 					spawned = Projectile.NewProjectile(parent.Source, owner.MountedCenter, Vector2.Zero, ModContent.ProjectileType<GlyphTouchProj>(),
 						parent.Damage, parent.Knockback, owner.whoAmI, code.PackChain(), dir.ToRotation(), code.PackMeta());
 					break;
 			}
-			if (spawned < 0)
+			if (spawned < 0 || spawned >= Main.maxProjectiles) // 评审建议 6: NewProjectile answers Main.maxProjectiles when there is no free slot
 				return;
 			// 孙句 (depth 2): the sub-clause we just spawned may itself carry one more trigger, one level less deep.
 			if (sub.Sub != null && depthBudget > 1)
@@ -132,11 +138,49 @@ namespace ArcaneResonance.Content.Glyphs
 				RegisterReleaseTag(spawned, tag);
 		}
 
+		// ---------- world-use totals per release (m3-glyph-combo 6.1, 评审建议 4) ----------
+
+		/// <summary>The three capped world uses: tiles dug, water tiles frozen, dissonance purified, summed over one release.</summary>
+		public enum WorldUse { Dig, Freeze, Purify }
+
+		private static readonly Dictionary<(uint tag, int use), int> worldUsed = new();
+
+		private static int WorldCap(WorldUse use) => use switch { WorldUse.Dig => 40, WorldUse.Freeze => 24, _ => 45 };
+
+		/// <summary>
+		/// Reserves up to <paramref name="wanted"/> of this release's budget for <paramref name="use"/> and returns what was
+		/// granted (0 = this sentence does no world use). A projectile with no release tag (a circle, a helper) is not
+		/// limited. Give back what the world call did not use with <see cref="RefundWorld"/>.
+		/// </summary>
+		public static int TakeWorld(int projWhoAmI, WorldUse use, int wanted)
+		{
+			if (wanted <= 0 || !TryGetReleaseTag(projWhoAmI, out uint tag))
+				return wanted;
+			var key = (tag, (int)use);
+			int used = worldUsed.TryGetValue(key, out int u) ? u : 0;
+			int granted = System.Math.Clamp(WorldCap(use) - used, 0, wanted);
+			worldUsed[key] = used + granted;
+			return granted;
+		}
+
+		public static void RefundWorld(int projWhoAmI, WorldUse use, int unused)
+		{
+			if (unused <= 0 || !TryGetReleaseTag(projWhoAmI, out uint tag))
+				return;
+			var key = (tag, (int)use);
+			if (worldUsed.TryGetValue(key, out int used))
+				worldUsed[key] = System.Math.Max(0, used - unused);
+		}
+
 		// ---------- Boss burst ledger (m3-glyph-combo 6.1, 已定问题 4: 一发打一个 Boss ≤ 10% 最大生命) ----------
+
+		/// <summary>评审建议 1: a segmented Boss (Destroyer, Eater of Worlds...) keeps one ledger and one max life, the head's, not one per segment.</summary>
+		private static NPC LedgerNpc(NPC target) => target.realLife >= 0 && target.realLife < Main.maxNPCs && Main.npc[target.realLife].active ? Main.npc[target.realLife] : target;
 
 		/// <summary>Damage still allowed from release <paramref name="tag"/> against <paramref name="target"/> right now; <see cref="float.MaxValue"/> when the target is not a Boss (below <see cref="SpellBalance.BossBurstMinLife"/>).</summary>
 		public static float BossAllowance(uint tag, NPC target)
 		{
+			target = LedgerNpc(target);
 			if (target.lifeMax < SpellBalance.BossBurstMinLife)
 				return float.MaxValue;
 			CleanupStale();
@@ -146,6 +190,7 @@ namespace ArcaneResonance.Content.Glyphs
 
 		public static void AddBossDamage(uint tag, NPC target, float dealt)
 		{
+			target = LedgerNpc(target);
 			if (target.lifeMax < SpellBalance.BossBurstMinLife || dealt <= 0f)
 				return;
 			var key = (tag, target.whoAmI);
@@ -165,6 +210,15 @@ namespace ArcaneResonance.Content.Glyphs
 				foreach (uint k in stale)
 					perRelease.Remove(k);
 			}
+			if (worldUsed.Count > 128) {
+				var stale = new List<(uint, int)>();
+				foreach (var kv in worldUsed) {
+					if (now - kv.Key.tag > StaleTicks)
+						stale.Add(kv.Key);
+				}
+				foreach (var k in stale)
+					worldUsed.Remove(k);
+			}
 			if (bossLedger.Count > 64) {
 				var stale = new List<(uint, int)>();
 				foreach (var kv in bossLedger) {
@@ -182,6 +236,7 @@ namespace ArcaneResonance.Content.Glyphs
 			pending.Clear();
 			perRelease.Clear();
 			perSecond.Clear();
+			worldUsed.Clear();
 			bossLedger.Clear();
 		}
 	}

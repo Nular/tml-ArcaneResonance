@@ -124,7 +124,7 @@ namespace ArcaneResonance.Content.Glyphs
 				// Stop at the next stage threshold when its mana cannot be paid.
 				int before = Stage;
 				bool blocked = before < 3 && Ticks + 1 >= SpellBalance.StageTicks[before] && rel.Sentences.Length > 0
-					&& owner.statMana < SpellCaster.ManaCost(rel.Sentences, rel.Delay, book.Tier, before + 1, book.Core);
+					&& owner.statMana < SpellCaster.ManaCost(rel, book.Tier, before + 1, book.Core);
 				if (Ticks < SpellBalance.StageTicks[2] && !blocked)
 					Projectile.ai[1]++;
 				if (Stage != before)

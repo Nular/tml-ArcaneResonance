@@ -213,14 +213,17 @@ namespace ArcaneResonance.Common.Casting
 			public readonly bool Final;
 			/// <summary>D: this release's own tick count (B plus every glyph's own delay, sub-clauses and 诵 included, m3-glyph-combo 3.6).</summary>
 			public readonly int Delay;
+			/// <summary>评审必改 6 (m3-glyph-combo 3.8): Σ the base mana of every 诵 read into this release; added to Σ每句实耗 before k, stage and core cut.</summary>
+			public readonly int ControlMana;
 
-			public Release(SpellChain[] sentences, SubClause[] subs, int nextCursor, bool final, int delay)
+			public Release(SpellChain[] sentences, SubClause[] subs, int nextCursor, bool final, int delay, int controlMana = 0)
 			{
 				Sentences = sentences;
 				Subs = subs;
 				NextCursor = nextCursor;
 				Final = final;
 				Delay = delay;
+				ControlMana = controlMana;
 			}
 		}
 
@@ -257,7 +260,7 @@ namespace ArcaneResonance.Common.Casting
 		/// (页尾 there means that 诵 did not get enough items — <see cref="PageProblem.CastEmpty"/>).
 		/// </summary>
 		private static Signal TakeOne(in Parsed parsed, ref int cursor, int nestLevel, int depthBudget,
-			List<SpellChain> mains, List<SubClause> subs, ref int delay, ref PageProblem problem, ref int badIndex)
+			List<SpellChain> mains, List<SubClause> subs, ref int delay, ref int ctl, ref PageProblem problem, ref int badIndex)
 		{
 			if (problem != PageProblem.None)
 				return Signal.PageEnd;
@@ -271,13 +274,14 @@ namespace ArcaneResonance.Common.Casting
 			ReadToken tok = parsed.Tokens[cursor++];
 			if (tok.IsControl) {
 				delay += DelayOf(tok.Control);
+				ctl += GlyphTable.Get(tok.Control)?.Mana ?? 0; // 评审必改 6: a 诵's own mana, charged at base price
 				switch (tok.Control) {
 					case GlyphId.Pause:
 						return Signal.Pause;
 					case GlyphId.DoubleCast:
-						return ReadN(parsed, ref cursor, 2, nestLevel + 1, depthBudget, mains, subs, ref delay, ref problem, ref badIndex);
+						return ReadN(parsed, ref cursor, 2, nestLevel + 1, depthBudget, mains, subs, ref delay, ref ctl, ref problem, ref badIndex);
 					case GlyphId.TripleCast:
-						return ReadN(parsed, ref cursor, 3, nestLevel + 1, depthBudget, mains, subs, ref delay, ref problem, ref badIndex);
+						return ReadN(parsed, ref cursor, 3, nestLevel + 1, depthBudget, mains, subs, ref delay, ref ctl, ref problem, ref badIndex);
 				}
 				return Signal.Normal;
 			}
@@ -292,10 +296,10 @@ namespace ArcaneResonance.Common.Casting
 		}
 
 		private static Signal ReadN(in Parsed parsed, ref int cursor, int n, int nestLevel, int depthBudget,
-			List<SpellChain> mains, List<SubClause> subs, ref int delay, ref PageProblem problem, ref int badIndex)
+			List<SpellChain> mains, List<SubClause> subs, ref int delay, ref int ctl, ref PageProblem problem, ref int badIndex)
 		{
 			for (int k = 0; k < n; k++) {
-				Signal sig = TakeOne(parsed, ref cursor, nestLevel, depthBudget, mains, subs, ref delay, ref problem, ref badIndex);
+				Signal sig = TakeOne(parsed, ref cursor, nestLevel, depthBudget, mains, subs, ref delay, ref ctl, ref problem, ref badIndex);
 				if (sig == Signal.PageEnd)
 					return Signal.PageEnd;
 				if (sig == Signal.Pause)
@@ -348,16 +352,31 @@ namespace ArcaneResonance.Common.Casting
 			if (total == 0)
 				return new Release(Array.Empty<SpellChain>(), Array.Empty<SubClause>(), 0, true, SpellBalance.ReleaseBaseDelayFor(tier));
 			cursor = ((cursor % total) + total) % total;
+			int startCursor = cursor;
 			var mains = new List<SpellChain>();
 			var subsList = new List<SubClause>();
 			int delay = SpellBalance.ReleaseBaseDelayFor(tier);
+			int ctl = 0;
 			int depthBudget = SpellBalance.PageTriggerDepthFor(tier);
 			PageProblem problem = PageProblem.None;
 			int badIndex = -1;
-			ReadN(parsed, ref cursor, s, 0, depthBudget, mains, subsList, ref delay, ref problem, ref badIndex);
+			// 评审必改 3: a read that came out empty (a 顿 first in the read, a 双诵 cut short by 顿) goes on reading
+			// until at least one sentence is out or the page ends, so a 顿 can never leave the cursor stuck on it.
+			do {
+				ReadN(parsed, ref cursor, s, 0, depthBudget, mains, subsList, ref delay, ref ctl, ref problem, ref badIndex);
+			} while (mains.Count == 0 && cursor < total && problem == PageProblem.None);
+			// Nothing but 顿 left after this release: the rotation is over now, not one empty release later.
+			bool onlyPause = cursor < total;
+			for (int k = cursor; k < total && onlyPause; k++)
+				onlyPause = parsed.Tokens[k].IsControl && parsed.Tokens[k].Control == GlyphId.Pause;
+			if (onlyPause)
+				cursor = total;
+			// Empty to the very end (a stale cursor into a tail of 顿): start the page over once.
+			if (mains.Count == 0 && startCursor != 0)
+				return PlanRelease(parsed, tier, 0);
 			bool final = cursor >= total;
 			int next = final ? 0 : cursor;
-			return new Release(mains.ToArray(), subsList.ToArray(), next, final, delay);
+			return new Release(mains.ToArray(), subsList.ToArray(), next, final, delay, ctl);
 		}
 
 		// ---------- damage / mana numbers (m3-glyph-combo 3.6-3.8): pure numbers, SpellCaster turns them into real projectiles ----------
@@ -366,22 +385,15 @@ namespace ArcaneResonance.Common.Casting
 		{
 			if (s == null)
 				return 0f;
-			float r = SpellBalance.FormDamage(s.Chain.Form);
-			if (s.Chain.Has(GlyphId.Delay))
-				r *= SpellBalance.DelayDamage;
-			return r + SubDamageRatio(s.Sub);
+			return SpellBalance.DamageRatio(s.Chain) + SubDamageRatio(s.Sub);
 		}
 
 		/// <summary>Σ r_i of a release: each sentence's form multiplier times its own damage modifiers (only Delay exists today).</summary>
 		public static float SumDamageRatio(SpellChain[] sentences)
 		{
 			float sum = 0f;
-			foreach (SpellChain c in sentences) {
-				float r = SpellBalance.FormDamage(c.Form);
-				if (c.Has(GlyphId.Delay))
-					r *= SpellBalance.DelayDamage;
-				sum += r;
-			}
+			foreach (SpellChain c in sentences)
+				sum += SpellBalance.DamageRatio(c);
 			return sum;
 		}
 
@@ -396,12 +408,16 @@ namespace ArcaneResonance.Common.Casting
 			return sum;
 		}
 
-		/// <summary>M = Σr_i × UseTime ÷ D (m3-glyph-combo 3.7). 0 for an empty release (nothing to cap).</summary>
-		public static float Arrange(SpellChain[] sentences, int delay) => delay <= 0 ? 0f : SumDamageRatio(sentences) * SpellBalance.UseTime / delay;
+		/// <summary>The wait after a release: the rotation's last one waits at least R (<see cref="SpellBalance.MinCycle"/>), any other waits D (m3-glyph-combo 3.6).</summary>
+		public static int WaitOf(int delay, bool final) => final ? Math.Max(delay, SpellBalance.MinCycle) : delay;
+
+		/// <summary>M = Σr_i × UseTime ÷ D (m3-glyph-combo 3.7). 0 for an empty release (nothing to cap). <paramref name="final"/>: the last release of a rotation divides by max(D, R), 评审必改 11.</summary>
+		public static float Arrange(SpellChain[] sentences, int delay, bool final = false) =>
+			delay <= 0 ? 0f : SumDamageRatio(sentences) * SpellBalance.UseTime / WaitOf(delay, final);
 
 		/// <summary>M3-g3 overload: includes sub-clauses in Σr_i (m3-glyph-combo 3.7).</summary>
-		public static float Arrange(SpellChain[] sentences, SubClause[] subs, int delay) =>
-			delay <= 0 ? 0f : SumDamageRatio(sentences, subs) * SpellBalance.UseTime / delay;
+		public static float Arrange(SpellChain[] sentences, SubClause[] subs, int delay, bool final = false) =>
+			delay <= 0 ? 0f : SumDamageRatio(sentences, subs) * SpellBalance.UseTime / WaitOf(delay, final);
 
 		/// <summary>k = min(1, T / M).</summary>
 		public static float Cap(float arrange) => arrange <= 0f ? 1f : Math.Min(1f, SpellBalance.ArrangeCap / arrange);
@@ -423,9 +439,9 @@ namespace ArcaneResonance.Common.Casting
 		}
 
 		/// <summary>M3-g3 overload: adds every attached sub-clause's own mana at base price too (m3-glyph-combo 3.8: "子句也是一个'句'").</summary>
-		public static float SumManaBase(SpellChain[] sentences, SubClause[] subs, int tier)
+		public static float SumManaBase(SpellChain[] sentences, SubClause[] subs, int tier, int controlMana = 0)
 		{
-			float sum = SumManaBase(sentences, tier);
+			float sum = SumManaBase(sentences, tier) + controlMana;
 			if (subs != null) {
 				float mult = SpellBalance.ManaMultiplierFor(tier);
 				foreach (SubClause s in subs)
@@ -480,19 +496,21 @@ namespace ArcaneResonance.Common.Casting
 			int cursor = 0;
 			int total = parsed.Tokens.Length;
 			int dummyDelay = 0;
+			int dummyCtl = 0;
 			for (int guard = 0; cursor < total && problem == PageProblem.None && guard <= total; guard++)
-				TakeOne(parsed, ref cursor, 0, depthBudget, null, null, ref dummyDelay, ref problem, ref badIndex);
+				TakeOne(parsed, ref cursor, 0, depthBudget, null, null, ref dummyDelay, ref dummyCtl, ref problem, ref badIndex);
 			return problem;
 		}
 
 		/// <param name="badIndex">A best-effort index into the raw page for the UI to point at (step 2); -1 when there is no single cell to blame.</param>
-		public static PageProblem Check(ReadOnlySpan<GlyphId> page, Player player, int tier, out int badIndex)
+		/// <param name="structureOnly">评审必改 1: for loading a saved / received page. Capacity is only checked against <see cref="MaxCells"/> (the tier-1 capacity depends on world flags that are not known yet while a character loads; the real capacity limit is enforced when a page is written by <see cref="Content.Glyphs.GlyphBook.SetPage"/>).</param>
+		public static PageProblem Check(ReadOnlySpan<GlyphId> page, Player player, int tier, out int badIndex, bool structureOnly = false)
 		{
 			badIndex = -1;
 			int n = LengthOf(page);
 			if (n == 0)
 				return PageProblem.Empty;
-			if (n > SpellBalance.PageCapacityNow(tier)) {
+			if (n > (structureOnly ? MaxCells : SpellBalance.PageCapacityNow(tier))) {
 				badIndex = SpellBalance.PageCapacityNow(tier);
 				return PageProblem.TooLong;
 			}
@@ -534,9 +552,18 @@ namespace ArcaneResonance.Common.Casting
 			int cursor = 0;
 			for (int guard = 0; guard <= parsed.Tokens.Length; guard++) {
 				Release rel = PlanRelease(parsed, tier, cursor);
+				if (rel.Sentences.Length == 0)
+					return PageProblem.Empty; // 评审必改 3: a release that reads nothing would leave the book stuck
 				int items = rel.Sentences.Length;
 				int projectiles = 0;
+				int selfCount = 0;
+				int footCount = 0;
 				for (int i = 0; i < rel.Sentences.Length; i++) {
+					// 评审建议 3 (m3-glyph-combo 3.9 rule 8): 自身/脚下 at most once each per release (a second would only kill the first).
+					if (rel.Sentences[i].Form == GlyphId.Self)
+						selfCount++;
+					else if (rel.Sentences[i].Form == GlyphId.Foot)
+						footCount++;
 					projectiles += SpellBalance.MaxProjectiles(rel.Sentences[i]);
 					SubClause s = i < rel.Subs.Length ? rel.Subs[i] : null;
 					while (s != null) {
@@ -545,7 +572,7 @@ namespace ArcaneResonance.Common.Casting
 						s = s.Sub;
 					}
 				}
-				if (items > 6)
+				if (items > 6 || selfCount > 1 || footCount > 1)
 					return PageProblem.GroupBad;
 				if (projectiles > SpellBalance.MaxProjectilesPerCast)
 					return PageProblem.TooManyProjectiles;

@@ -76,9 +76,27 @@ namespace ArcaneResonance.Common.Casting
 
 		private static int ClampSlot(int slot) => Math.Clamp(slot, 0, SpellBalance.Slots - 1);
 
-		public int CursorOf(int slot) => pageCursor[ClampSlot(slot)];
+		// 评审必改 4: the cursor belongs to one version of one page. pageKey is a hash of (binding tier, page cells) taken
+		// when the cursor was last used; when the page is edited, the book is re-bound or another book is held, the key
+		// no longer matches and the cursor starts over at 0 (a cursor into the old page could land inside a sub-clause).
+		private readonly int[] pageKey = new int[SpellBalance.Slots];
 
-		public void SetCursor(int slot, int cursor) => pageCursor[ClampSlot(slot)] = cursor;
+		public int CursorOf(int slot, int key)
+		{
+			slot = ClampSlot(slot);
+			if (pageKey[slot] != key) {
+				pageKey[slot] = key;
+				pageCursor[slot] = 0;
+			}
+			return pageCursor[slot];
+		}
+
+		public void SetCursor(int slot, int cursor, int key)
+		{
+			slot = ClampSlot(slot);
+			pageKey[slot] = key;
+			pageCursor[slot] = cursor;
+		}
 	}
 
 	public static class CastingPlayerExtensions

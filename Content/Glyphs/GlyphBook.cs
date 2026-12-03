@@ -99,6 +99,18 @@ namespace ArcaneResonance.Content.Glyphs
 
 		public GlyphId[] ActivePage => PageOf(active);
 
+		/// <summary>评审必改 4: identifies this slot's page and binding tier; <see cref="CastingPlayer"/> resets a read cursor whose key changed.</summary>
+		public int PageKey(int slot)
+		{
+			GlyphId[] page = PageOf(slot);
+			int h = 17 * 31 + tier;
+			for (int i = 0; i < page.Length; i++)
+				h = h * 31 + (int)page[i];
+			return h;
+		}
+
+		public int ActiveCursor(Player player) => player?.Casting().CursorOf(active, PageKey(active)) ?? 0;
+
 		/// <summary>Parses the active slot's page with this book's current head-slot count (m3-glyph-combo 3.3).</summary>
 		public GlyphPage.Parsed ActiveParsed => GlyphPage.Parse(ActivePage, SpellBalance.PageHeadSlotsFor(tier));
 
@@ -202,7 +214,7 @@ namespace ArcaneResonance.Content.Glyphs
 				return false;
 			}
 			Item.useTime = Item.useAnimation = Math.Max(1, rel.Final ? Math.Max(rel.Delay, SpellBalance.MinCycle) : rel.Delay);
-			int mana = SpellCaster.ManaCost(rel.Sentences, rel.Delay, tier, 1, Core);
+			int mana = SpellCaster.ManaCost(rel, tier, 1, Core);
 			return player.statMana >= mana || player.manaFlower;
 		}
 
@@ -381,10 +393,10 @@ namespace ArcaneResonance.Content.Glyphs
 				}
 				tooltips.Add(new TooltipLine(Mod, "GlyphSlot" + s, text) { OverrideColor = color });
 			}
-			GlyphPage.Release rel = GlyphPage.PlanRelease(ActiveParsed, tier, Main.LocalPlayer?.Casting()?.CursorOf(active) ?? 0);
-			int m1 = SpellCaster.ManaCost(rel.Sentences, rel.Subs, rel.Delay, tier, 1, Core);
-			int m2 = SpellCaster.ManaCost(rel.Sentences, rel.Subs, rel.Delay, tier, 2, Core);
-			int m3 = SpellCaster.ManaCost(rel.Sentences, rel.Subs, rel.Delay, tier, 3, Core);
+			GlyphPage.Release rel = GlyphPage.PlanRelease(ActiveParsed, tier, ActiveCursor(Main.LocalPlayer));
+			int m1 = SpellCaster.ManaCost(rel, tier, 1, Core);
+			int m2 = SpellCaster.ManaCost(rel, tier, 2, Core);
+			int m3 = SpellCaster.ManaCost(rel, tier, 3, Core);
 			int maxProj = 0;
 			foreach (SpellChain c in rel.Sentences)
 				maxProj += SpellBalance.MaxProjectiles(c);
@@ -431,10 +443,11 @@ namespace ArcaneResonance.Content.Glyphs
 		public override void LoadData(TagCompound tag)
 		{
 			ArcaneSave.Read(tag, "data", SaveVersion, t => {
+				// Review 2 must-fix 1: tier first, the pages are checked against it.
+				tier = (byte)Math.Clamp(t.ContainsKey("tier") ? (int)t.GetByte("tier") : 1, 1, SpellBalance.BindingDamage.Length);
 				if (t.ContainsKey("pages"))
 					LoadPages(t.GetByteArray("pages"));
 				active = (byte)Math.Clamp((int)t.GetByte("active"), 0, SpellBalance.Slots - 1);
-				tier = (byte)Math.Clamp(t.ContainsKey("tier") ? (int)t.GetByte("tier") : 1, 1, SpellBalance.BindingDamage.Length);
 				Core = t.ContainsKey("core") ? CrystalData.Load(t.GetCompound("core")) : default;
 			}, migrate: (t, from) => {
 				// v1-v3 (已定问题 5): chains are not converted to pages. "tier" / "active" keys are unchanged since v3,
@@ -476,7 +489,7 @@ namespace ArcaneResonance.Content.Glyphs
 				if (GlyphTable.Get(page[i]) == null && page[i] != GlyphId.None)
 					page[i] = GlyphId.None;
 			}
-			pages[slot] = GlyphPage.Check(page, null, tier, out _) == PageProblem.None ? page : DefaultPages()[Math.Clamp(slot, 0, SpellBalance.Slots - 1)];
+			pages[slot] = GlyphPage.Check(page, null, tier, out _, structureOnly: true) == PageProblem.None ? page : DefaultPages()[Math.Clamp(slot, 0, SpellBalance.Slots - 1)];
 		}
 
 		public override void NetSend(BinaryWriter writer)
@@ -490,9 +503,11 @@ namespace ArcaneResonance.Content.Glyphs
 
 		public override void NetReceive(BinaryReader reader)
 		{
-			LoadPages(reader.ReadBytes(SpellBalance.Slots * GlyphPage.MaxCells));
+			// Wire order is pages, active, tier (NetSend); the pages are only checked once tier is known (review 2 must-fix 1).
+			byte[] flat = reader.ReadBytes(SpellBalance.Slots * GlyphPage.MaxCells);
 			active = (byte)Math.Clamp((int)reader.ReadByte(), 0, SpellBalance.Slots - 1);
 			tier = (byte)Math.Clamp((int)reader.ReadByte(), 1, SpellBalance.BindingDamage.Length);
+			LoadPages(flat);
 			Core = CrystalData.Read(reader);
 		}
 

@@ -112,6 +112,15 @@ namespace ArcaneResonance.Content.Glyphs
 			}
 		}
 
+		/// <summary>评审建议 13: a 定时 bolt that dies before its timer (hit, tile, timeout) still releases its sub-clause where it ended.</summary>
+		protected override void BeforeForget()
+		{
+			if (!timerFired && Code.Chain.Has(GlyphId.Timer)) {
+				timerFired = true;
+				GlyphPayloads.FireTrigger(Owner, Projectile.whoAmI, Projectile.Center, Projectile.velocity);
+			}
+		}
+
 		private bool EnemyNear(float range)
 		{
 			foreach (NPC n in Main.ActiveNPCs) {

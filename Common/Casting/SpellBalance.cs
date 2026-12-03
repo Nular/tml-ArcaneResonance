@@ -246,6 +246,28 @@ namespace ArcaneResonance.Common.Casting
 		public const float DelayDamage = 1.15f;
 		public const int DelayTicks = 40;
 
+		/// <summary>M3 评审必改 5 (m3-glyph-combo 2.3/3.7): 疾 = 弹速 x1.5、伤害 x0.9; 重 = 弹速 x0.8、伤害 x1.25.</summary>
+		public const float HasteDamage = 0.9f;
+		public const float HasteSpeed = 1.5f;
+		public const float HeavyDamage = 1.25f;
+		public const float HeavySpeed = 0.8f;
+
+		/// <summary>r_i of one sentence: form multiplier times each damage modifier it carries (延时, 疾, 重). The single place every damage / arrangement number reads r from.</summary>
+		public static float DamageRatio(SpellChain c)
+		{
+			float r = FormDamage(c.Form);
+			if (c.Has(GlyphId.Delay))
+				r *= DelayDamage;
+			if (c.Has(GlyphId.Haste))
+				r *= HasteDamage;
+			if (c.Has(GlyphId.Heavy))
+				r *= HeavyDamage;
+			return r;
+		}
+
+		/// <summary>Projectile speed factor of a sentence (疾/重); 1 when it carries neither.</summary>
+		public static float SpeedFactor(SpellChain c) => (c.Has(GlyphId.Haste) ? HasteSpeed : 1f) * (c.Has(GlyphId.Heavy) ? HeavySpeed : 1f);
+
 		// ---- body zone (chosen-design 7.3): research level + book core, fed into ArcaneZones.Body ----
 		// The book core numbers live in Common/Data/BookCore (M1-4: one source, same value as the crystal tooltip).
 		public const float BodyZoneCap = 1f + Common.Players.ArcaneZones.BodyCap;

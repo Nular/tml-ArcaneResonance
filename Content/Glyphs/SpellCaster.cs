@@ -32,7 +32,7 @@ namespace ArcaneResonance.Content.Glyphs
 		/// <summary>
 		/// Mana of a single chain after the book core discount (capped at -35%). Kept tier-less for the not-yet-rewritten
 		/// single-chain assembly UI preview (<see cref="UI.ChainRules.Mana"/>); the real per-release cost a book charges
-		/// is <see cref="ManaCost(SpellChain[], int, int, int, CrystalData)"/>.
+		/// is <see cref="ManaCost(in GlyphPage.Release, int, int, CrystalData)"/>.
 		/// </summary>
 		public static int ManaCost(SpellChain chain, int stage, CrystalData core)
 		{
@@ -95,29 +95,14 @@ namespace ArcaneResonance.Content.Glyphs
 		/// (its own doc comment): <see cref="SpellBalance.ManaMultiplierFor"/>(1) is exactly 1.0, so that call reduces
 		/// to the pre-M3-g1 "Σ每句BaseMana" total, with the same stage / arrangement-cap / core-cut factors as the real cost.
 		/// </summary>
-		public static int ManaCost(SpellChain[] sentences, int releaseDelay, int tier, int stage, CrystalData core)
+		public static int ManaCost(in GlyphPage.Release rel, int tier, int stage, CrystalData core)
 		{
-			if (sentences.Length == 0)
+			// Review 2 must-fix 6 and 11: includes sub-clauses and every chant glyph's base cost, and the last release of a rotation uses max(D, R).
+			if (rel.Sentences.Length == 0)
 				return 0;
-			float cap = GlyphPage.Cap(GlyphPage.Arrange(sentences, releaseDelay));
-			float cut = CoreCut(sentences, core);
-			float baseMana = GlyphPage.SumManaBase(sentences, tier);
-			return Math.Max(1, (int)MathF.Round(baseMana * SpellBalance.StageMana[Math.Clamp(stage, 1, 3) - 1] * cap * (1f - cut)));
-		}
-
-		/// <summary>
-		/// M3-g3 overload: includes every attached sub-clause's own mana and its share of the arrangement cap (m3-glyph-combo
-		/// 3.7-3.8: "子句也是一个'句'"). <see cref="GlyphBook"/>'s tooltip still calls the sub-clause-less overload above
-		/// (GlyphBook.cs is out of this step's file list), so a page with a trigger shows a slightly low mana estimate
-		/// there until that call site is updated; the real charge below always uses this one.
-		/// </summary>
-		public static int ManaCost(SpellChain[] sentences, SubClause[] subs, int releaseDelay, int tier, int stage, CrystalData core)
-		{
-			if (sentences.Length == 0)
-				return 0;
-			float cap = GlyphPage.Cap(GlyphPage.Arrange(sentences, subs, releaseDelay));
-			float cut = CoreCut(sentences, core);
-			float baseMana = GlyphPage.SumManaBase(sentences, subs, tier);
+			float cap = GlyphPage.Cap(GlyphPage.Arrange(rel.Sentences, rel.Subs, rel.Delay, rel.Final));
+			float cut = CoreCut(rel.Sentences, core);
+			float baseMana = GlyphPage.SumManaBase(rel.Sentences, rel.Subs, tier, rel.ControlMana);
 			return Math.Max(1, (int)MathF.Round(baseMana * SpellBalance.StageMana[Math.Clamp(stage, 1, 3) - 1] * cap * (1f - cut)));
 		}
 
@@ -125,7 +110,7 @@ namespace ArcaneResonance.Content.Glyphs
 		public static GlyphPage.Release PeekRelease(Player player, GlyphBook book, out GlyphPage.Parsed parsed)
 		{
 			parsed = book.ActiveParsed;
-			int cursor = player?.whoAmI == Main.myPlayer ? player.Casting().CursorOf(book.ActiveSlot) : 0;
+			int cursor = player?.whoAmI == Main.myPlayer ? book.ActiveCursor(player) : 0;
 			return GlyphPage.PlanRelease(parsed, book.Tier, cursor);
 		}
 
@@ -141,16 +126,16 @@ namespace ArcaneResonance.Content.Glyphs
 			CastingPlayer casting = player.Casting();
 			int slot = glyphBook.ActiveSlot;
 			GlyphPage.Parsed parsed = glyphBook.ActiveParsed;
-			int cursor = casting.CursorOf(slot);
+			int cursor = casting.CursorOf(slot, glyphBook.PageKey(slot));
 			GlyphPage.Release rel = GlyphPage.PlanRelease(parsed, glyphBook.Tier, cursor);
 			if (rel.Sentences.Length == 0)
 				return false;
 
 			stage = Math.Clamp(stage, 1, 3);
 			// Not enough mana for the charged stage: fall back to what can be paid.
-			while (stage > 1 && player.statMana < ManaCost(rel.Sentences, rel.Subs, rel.Delay, glyphBook.Tier, stage, core))
+			while (stage > 1 && player.statMana < ManaCost(rel, glyphBook.Tier, stage, core))
 				stage--;
-			int mana = ManaCost(rel.Sentences, rel.Subs, rel.Delay, glyphBook.Tier, stage, core);
+			int mana = ManaCost(rel, glyphBook.Tier, stage, core);
 
 			bool anyCircle = false;
 			foreach (SpellChain c in rel.Sentences) {
@@ -175,7 +160,7 @@ namespace ArcaneResonance.Content.Glyphs
 				return false;
 			}
 
-			float capK = GlyphPage.Cap(GlyphPage.Arrange(rel.Sentences, rel.Subs, rel.Delay));
+			float capK = GlyphPage.Cap(GlyphPage.Arrange(rel.Sentences, rel.Subs, rel.Delay, rel.Final));
 			float sigma = SpellBalance.StageFactor(stage, rel.Delay);
 			IEntitySource src = player.GetSource_ItemUse(book);
 			aim = aim.SafeNormalize(Vector2.UnitX * player.direction);
@@ -195,7 +180,8 @@ namespace ArcaneResonance.Content.Glyphs
 				if (count <= 0)
 					continue;
 
-				float r = SpellBalance.FormDamage(chain.Form) * (chain.Has(GlyphId.Delay) ? SpellBalance.DelayDamage : 1f);
+				float r = SpellBalance.DamageRatio(chain);
+				float speed = SpellBalance.SpeedFactor(chain);
 				float total = player.GetWeaponDamage(book) * r * capK * sigma * DamageZone(player, chain, core);
 				Vector2 chainAim = aim;
 				if (chain.Has(GlyphId.Seek) && chain.Form == GlyphId.Touch && NearestEnemy(player.Center, 16f * 10f, out Vector2 foe))
@@ -221,7 +207,7 @@ namespace ArcaneResonance.Content.Glyphs
 				// 伤害按母句分裂前的主弹幕数平分" — so every primary below gets the same per-trigger share registered.
 				int subDamage = 0;
 				if (sub != null) {
-					float subR = SpellBalance.FormDamage(sub.Chain.Form) * (sub.Chain.Has(GlyphId.Delay) ? SpellBalance.DelayDamage : 1f);
+					float subR = SpellBalance.DamageRatio(sub.Chain);
 					float subTotal = player.GetWeaponDamage(book) * subR * capK * sigma * DamageZone(player, sub.Chain, core);
 					subDamage = Math.Max(1, (int)(subTotal / Math.Max(1, count)));
 				}
@@ -231,7 +217,7 @@ namespace ArcaneResonance.Content.Glyphs
 						float spread = count == 1 ? 0f : 0.11f;
 						for (int i = 0; i < count; i++) {
 							float off = (i - (count - 1) / 2f) * spread;
-							int who = Spawn<GlyphBoltProj>(src, hand, chainAim.RotatedBy(off) * GlyphBoltProj.Speed, damage, kb, player, code.WithLead(lead && i == 0));
+							int who = Spawn<GlyphBoltProj>(src, hand, chainAim.RotatedBy(off) * GlyphBoltProj.Speed * speed, damage, kb, player, code.WithLead(lead && i == 0));
 							RegisterRelease(who, releaseTag, sub, triggerDepthBudget, subDamage, code.ColorAspect, kb, src);
 						}
 						break;
@@ -245,13 +231,15 @@ namespace ArcaneResonance.Content.Glyphs
 						// One aura per player: a new one replaces the old.
 						KillOwn<GlyphSelfProj>(player);
 						int pulses = Math.Max(1, GlyphSelfProj.Duration(stage) / GlyphSelfProj.PulseTicks);
-						Spawn<GlyphSelfProj>(src, player.MountedCenter, Vector2.Zero, Math.Max(1, (int)(total / pulses)), kb, player, code.WithLead(lead));
+						int who = Spawn<GlyphSelfProj>(src, player.MountedCenter, Vector2.Zero, Math.Max(1, (int)(total / pulses)), kb, player, code.WithLead(lead));
+						RegisterRelease(who, releaseTag, null, 0, 0, code.ColorAspect, kb, src); // review 2 suggestion 2: counts toward the Boss ledger
 						break;
 					}
 					case GlyphId.Foot: {
 						// Cast at the feet; it stays where it was cast. One per player.
 						KillOwn<GlyphFootProj>(player);
-						Spawn<GlyphFootProj>(src, Ground(player.Bottom - new Vector2(0f, 8f)), Vector2.Zero, Math.Max(1, (int)(total / GlyphFootProj.Pulses)), kb, player, code.WithLead(lead));
+						int who = Spawn<GlyphFootProj>(src, Ground(player.Bottom - new Vector2(0f, 8f)), Vector2.Zero, Math.Max(1, (int)(total / GlyphFootProj.Pulses)), kb, player, code.WithLead(lead));
+						RegisterRelease(who, releaseTag, null, 0, 0, code.ColorAspect, kb, src);
 						break;
 					}
 					case GlyphId.Strike: {
@@ -278,9 +266,9 @@ namespace ArcaneResonance.Content.Glyphs
 			if (!player.CheckMana(book, mana, pay: true))
 				return false;
 			player.manaRegenDelay = (int)player.maxRegenDelay;
-			casting.SetCursor(slot, rel.NextCursor);
+			casting.SetCursor(slot, rel.NextCursor, glyphBook.PageKey(slot));
 			// Pollution must use the un-scaled mana (SpellBalance.Pollution's doc), via tier 1 (see ManaCost's doc above).
-			int unscaledMana = ManaCost(rel.Sentences, rel.Subs, rel.Delay, 1, stage, core);
+			int unscaledMana = ManaCost(rel, 1, stage, core);
 			Dissonance.Pollute(player.Center, DissonanceSource.Spell, SpellBalance.Pollution(unscaledMana));
 			SoundEngine.PlaySound((stage == 3 ? SoundID.Item117 : SoundID.Item8) with { Volume = 0.5f + 0.15f * stage, Pitch = 0.15f * (stage - 1) }, player.Center);
 			return true;
@@ -327,7 +315,7 @@ namespace ArcaneResonance.Content.Glyphs
 		/// <summary>M3-g3: registers a just-spawned primary with <see cref="GlyphPayloads"/> — every primary counts toward its release's Boss ledger; one with a sub-clause (<paramref name="sub"/>) may also fire it once (m3-glyph-combo 3.4, 6.1).</summary>
 		private static void RegisterRelease(int projWhoAmI, uint releaseTag, SubClause sub, int depthBudget, int subDamage, int colorAspect, float knockback, IEntitySource source)
 		{
-			if (projWhoAmI < 0)
+			if (projWhoAmI < 0 || projWhoAmI >= Main.maxProjectiles) // NewProjectile answers maxProjectiles when no slot is free
 				return;
 			if (sub != null)
 				GlyphPayloads.Register(projWhoAmI, releaseTag, sub, depthBudget, subDamage, colorAspect, knockback, source);
