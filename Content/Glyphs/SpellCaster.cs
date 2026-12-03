@@ -14,15 +14,26 @@ using Terraria.ModLoader;
 namespace ArcaneResonance.Content.Glyphs
 {
 	/// <summary>
-	/// The chain interpreter: turns (chain, stage, book core) into mana, damage and projectiles.
-	/// Runs on the caster's client only; projectiles are synced by vanilla (chosen-design 10.2, conventions 5).
-	/// Enforces chosen-design 9: at most 12 projectiles per cast (split shards and chain arcs included), no recursion,
-	/// at most 60 live per player. Damage goes through ArcaneZones (plan.md 2.2 #1): body zone from the book, the other
-	/// zones from gear, environment and potions, all capped by the stage cap. Every cast adds dissonance (2.2 #5).
+	/// The chain / page interpreter: turns (page, stage, book core) into mana, damage and projectiles. Runs on the
+	/// caster's client only; projectiles are synced by vanilla (chosen-design 10.2, conventions 5). Enforces
+	/// chosen-design 9: at most 12 projectiles per cast (split shards and chain arcs included), no recursion, at most
+	/// 60 live per player. Damage goes through ArcaneZones (plan.md 2.2 #1): body zone from the book, the other zones
+	/// from gear, environment and potions, all capped by the stage cap. Every cast adds dissonance (2.2 #5).
+	/// M3-g1 (m3-glyph-combo 10 step 1): <see cref="CastGroup"/> replaces the old single-chain "Cast" — it reads the
+	/// active page's next release (<see cref="GlyphPage.PlanRelease"/>) and casts every sentence in it, each sentence's
+	/// damage sharing the release's single arrangement cap (k) and stage factor (σ(stage, D), m3-glyph-combo 3.6/3.7).
+	/// A single-sentence page's D always equals the old <see cref="SpellBalance.UseTime"/> is NOT guaranteed by itself;
+	/// what makes a single-sentence page's DPS match the pre-M3-g1 numbers is that k stays 1 and σ's own cap (σmax)
+	/// always engages for D ≤ UseTime (every tier's single-sentence D is ≤ UseTime, m3-glyph-combo 3.6) — see
+	/// docs/dev/m3/g1-order.md for the worked comparison.
 	/// </summary>
 	public static class SpellCaster
 	{
-		/// <summary>Mana of a cast after the book core discount (capped at -35%).</summary>
+		/// <summary>
+		/// Mana of a single chain after the book core discount (capped at -35%). Kept tier-less for the not-yet-rewritten
+		/// single-chain assembly UI preview (<see cref="UI.ChainRules.Mana"/>); the real per-release cost a book charges
+		/// is <see cref="ManaCost(SpellChain[], int, int, int, CrystalData)"/>.
+		/// </summary>
 		public static int ManaCost(SpellChain chain, int stage, CrystalData core)
 		{
 			float cut = CoreMatches(chain, core) ? SpellBalance.CoreManaCut : 0f;
@@ -55,15 +66,6 @@ namespace ArcaneResonance.Content.Glyphs
 			return Math.Min(total, ArcaneZones.StageCap());
 		}
 
-		/// <summary>Total damage of one cast, before it is split between its projectiles.</summary>
-		public static float CastDamage(Player player, Item book, SpellChain chain, int stage, CrystalData core)
-		{
-			float d = player.GetWeaponDamage(book) * SpellBalance.FormDamage(chain.Form) * SpellBalance.StageDamage[stage - 1] * DamageZone(player, chain, core);
-			if (chain.Has(GlyphId.Delay))
-				d *= SpellBalance.DelayDamage;
-			return d;
-		}
-
 		public static int ColorAspect(SpellChain chain, CrystalData core)
 		{
 			if (core.IsEmpty)
@@ -74,104 +76,177 @@ namespace ArcaneResonance.Content.Glyphs
 			return core.AspectA;
 		}
 
-		/// <summary>Casts on the local client. Returns false when nothing was cast (locked, no mana, cap reached).</summary>
-		/// <param name="bookTier">The book's binding tier (M3 5.2), for slots / chain length; <see cref="Content.Glyphs.GlyphBook.Tier"/>.</param>
-		public static bool Cast(Player player, Item book, SpellChain chain, int stage, CrystalData core, Vector2 aim, int bookTier)
+		// ---------- M3-g1: release-level numbers (m3-glyph-combo 3.6-3.8) ----------
+
+		private static float CoreCut(SpellChain[] sentences, CrystalData core)
 		{
-			if (player.whoAmI != Main.myPlayer || !chain.IsValid)
-				return false;
-			if (!chain.IsUnlockedFor(player, bookTier)) {
-				Main.NewText(chain.Length > SpellBalance.ChainLengthNow(bookTier) ? GlyphText.TooLong.Value : GlyphText.Locked.Value, Color.Orange);
-				return false;
+			if (core.IsEmpty)
+				return 0f;
+			foreach (SpellChain c in sentences) {
+				if (CoreMatches(c, core))
+					return ArcaneLimits.ClampManaCut(SpellBalance.CoreManaCut);
 			}
-			if (CircleGlyphs.IsCircle(chain.Form) && SpellCasterHooks.CastCircle == null) {
+			return 0f;
+		}
+
+		/// <summary>
+		/// 每发耗魔 (m3-glyph-combo 3.8, 已定问题 2): only each sentence's form is scaled by the book's binding tier.
+		/// Pass <paramref name="tier"/> = 1 for the un-scaled number <see cref="SpellBalance.Pollution"/> must use
+		/// (its own doc comment): <see cref="SpellBalance.ManaMultiplierFor"/>(1) is exactly 1.0, so that call reduces
+		/// to the pre-M3-g1 "Σ每句BaseMana" total, with the same stage / arrangement-cap / core-cut factors as the real cost.
+		/// </summary>
+		public static int ManaCost(SpellChain[] sentences, int releaseDelay, int tier, int stage, CrystalData core)
+		{
+			if (sentences.Length == 0)
+				return 0;
+			float cap = GlyphPage.Cap(GlyphPage.Arrange(sentences, releaseDelay));
+			float cut = CoreCut(sentences, core);
+			float baseMana = GlyphPage.SumManaBase(sentences, tier);
+			return Math.Max(1, (int)MathF.Round(baseMana * SpellBalance.StageMana[Math.Clamp(stage, 1, 3) - 1] * cap * (1f - cut)));
+		}
+
+		/// <summary>Peeks at the release the active page's cursor would read right now, without casting or moving the cursor (<see cref="GlyphBook.CanUseItem"/> / its tooltip).</summary>
+		public static GlyphPage.Release PeekRelease(Player player, GlyphBook book, out GlyphPage.Parsed parsed)
+		{
+			parsed = book.ActiveParsed;
+			int cursor = player?.whoAmI == Main.myPlayer ? player.Casting().CursorOf(book.ActiveSlot) : 0;
+			return GlyphPage.PlanRelease(parsed, book.Tier, cursor);
+		}
+
+		/// <summary>
+		/// Casts the active page's next release on the local client (m3-glyph-combo 10 step 1; replaces the old
+		/// single-chain Cast). Returns false when nothing was cast (empty page, no mana, cap reached); advances the
+		/// page's cursor exactly when something was.
+		/// </summary>
+		public static bool CastGroup(Player player, Item book, GlyphBook glyphBook, int stage, CrystalData core, Vector2 aim)
+		{
+			if (player.whoAmI != Main.myPlayer)
+				return false;
+			CastingPlayer casting = player.Casting();
+			int slot = glyphBook.ActiveSlot;
+			GlyphPage.Parsed parsed = glyphBook.ActiveParsed;
+			int cursor = casting.CursorOf(slot);
+			GlyphPage.Release rel = GlyphPage.PlanRelease(parsed, glyphBook.Tier, cursor);
+			if (rel.Sentences.Length == 0)
+				return false;
+
+			stage = Math.Clamp(stage, 1, 3);
+			// Not enough mana for the charged stage: fall back to what can be paid.
+			while (stage > 1 && player.statMana < ManaCost(rel.Sentences, rel.Delay, glyphBook.Tier, stage, core))
+				stage--;
+			int mana = ManaCost(rel.Sentences, rel.Delay, glyphBook.Tier, stage, core);
+
+			bool anyCircle = false;
+			foreach (SpellChain c in rel.Sentences) {
+				if (CircleGlyphs.IsCircle(c.Form))
+					anyCircle = true;
+			}
+			if (anyCircle && SpellCasterHooks.CastCircle == null) {
 				Main.NewText(GlyphText.NoCircle.Value, Color.Orange);
 				return false;
 			}
-			stage = Math.Clamp(stage, 1, 3);
-			// Not enough mana for the charged stage: fall back to what can be paid.
-			while (stage > 1 && player.statMana < ManaCost(chain, stage, core))
-				stage--;
-			int mana = ManaCost(chain, stage, core);
+			if (!player.CheckMana(book, mana, pay: false))
+				return false;
 
-			// Caps: the book's own design caps and the server settings, whichever is lower (M1 review 2.2).
-			// ArcaneServerConfig is server-side, so this client reads the server's synced copy.
+			// Caps: the book's own design caps and the server settings, whichever is lower (M1 review 2.2), shared
+			// across every sentence in this release (m3-glyph-combo 3.9 rule 9: the whole release stays within 12).
 			var cfg = ArcaneServerConfig.Instance;
-			int design = Math.Min(SpellBalance.ProjectileCount(chain.Form, stage), SpellBalance.MaxProjectilesPerCast);
-			int perCast = Math.Min(SpellBalance.MaxProjectilesPerCast, Math.Max(1, cfg.MaxProjectilesPerCast));
-			int planned = Math.Min(design, perCast);
+			int perCastCap = Math.Min(SpellBalance.MaxProjectilesPerCast, Math.Max(1, cfg.MaxProjectilesPerCast));
 			int livePerPlayer = Math.Min(SpellBalance.MaxLiveProjectilesPerPlayer, Math.Max(1, cfg.MaxProjectilesPerPlayer));
-			int room = livePerPlayer - player.Casting().LiveModProjectiles();
-			int count = Math.Min(planned, room);
-			if (count <= 0) {
+			int room = Math.Min(perCastCap, livePerPlayer - casting.LiveModProjectiles());
+			if (room <= 0) {
 				Main.NewText(GlyphText.TooMany.Value, Color.Orange);
 				return false;
 			}
-			// Split / chain children: primaries + children stay within the per-cast cap and the live room.
-			int children = SpellBalance.ChildrenPerPrimary(chain, count);
-			int childRoom = Math.Max(0, Math.Min(perCast, room) - count) / count;
-			children = Math.Min(children, childRoom);
 
-			// Damage per projectile uses the design count (before any setting or live cap),
-			// so a lower cap only removes projectiles and never makes the remaining ones hit harder.
-			float total = CastDamage(player, book, chain, stage, core);
-			int damage = Math.Max(1, (int)(total / design));
-			float kb = player.GetWeaponKnockback(book);
-			var code = new SpellCode(chain, stage, ColorAspect(chain, core), lead: false, children: children);
+			float capK = GlyphPage.Cap(GlyphPage.Arrange(rel.Sentences, rel.Delay));
+			float sigma = SpellBalance.StageFactor(stage, rel.Delay);
 			IEntitySource src = player.GetSource_ItemUse(book);
 			aim = aim.SafeNormalize(Vector2.UnitX * player.direction);
-			if (chain.Has(GlyphId.Seek) && chain.Form == GlyphId.Touch && NearestEnemy(player.Center, 16f * 10f, out Vector2 foe))
-				aim = (foe - player.Center).SafeNormalize(aim);
-			Vector2 hand = player.MountedCenter + aim * 16f;
+			float kb = player.GetWeaponKnockback(book);
+			bool lead = true;
+			bool anySpawned = false;
 
-			if (CircleGlyphs.IsCircle(chain.Form)) {
-				if (!player.CheckMana(book, mana, pay: false) || !SpellCasterHooks.CastCircle(player, src, code.WithLead(true), Math.Max(1, (int)total), kb, ClampedCursor(player, 32)))
-					return false;
+			for (int si = 0; si < rel.Sentences.Length && room > 0; si++) {
+				SpellChain chain = rel.Sentences[si];
+				int design = Math.Min(SpellBalance.ProjectileCount(chain.Form, stage), SpellBalance.MaxProjectilesPerCast);
+				int count = Math.Min(design, room);
+				if (count <= 0)
+					continue;
+
+				float r = SpellBalance.FormDamage(chain.Form) * (chain.Has(GlyphId.Delay) ? SpellBalance.DelayDamage : 1f);
+				float total = player.GetWeaponDamage(book) * r * capK * sigma * DamageZone(player, chain, core);
+				Vector2 chainAim = aim;
+				if (chain.Has(GlyphId.Seek) && chain.Form == GlyphId.Touch && NearestEnemy(player.Center, 16f * 10f, out Vector2 foe))
+					chainAim = (foe - player.Center).SafeNormalize(aim);
+				Vector2 hand = player.MountedCenter + chainAim * 16f;
+
+				if (CircleGlyphs.IsCircle(chain.Form)) {
+					if (SpellCasterHooks.CastCircle(player, src, new SpellCode(chain, stage, ColorAspect(chain, core), lead), Math.Max(1, (int)total), kb, ClampedCursor(player, 32))) {
+						lead = false;
+						anySpawned = true;
+					}
+					continue; // CastCircle keeps its own cap (at most 3 per player); it does not draw from room.
+				}
+
+				int children = SpellBalance.ChildrenPerPrimary(chain, count);
+				int childRoom = Math.Max(0, Math.Min(room, perCastCap) - count) / Math.Max(1, count);
+				children = Math.Min(children, childRoom);
+				int damage = Math.Max(1, (int)(total / design));
+				var code = new SpellCode(chain, stage, ColorAspect(chain, core), lead: false, children: children);
+
+				switch (chain.Form) {
+					case GlyphId.Bolt: {
+						float spread = count == 1 ? 0f : 0.11f;
+						for (int i = 0; i < count; i++) {
+							float off = (i - (count - 1) / 2f) * spread;
+							Spawn<GlyphBoltProj>(src, hand, chainAim.RotatedBy(off) * GlyphBoltProj.Speed, damage, kb, player, code.WithLead(lead && i == 0));
+						}
+						break;
+					}
+					case GlyphId.Touch:
+						Spawn<GlyphTouchProj>(src, player.MountedCenter, Vector2.Zero, damage, kb * 1.3f, player, code.WithLead(lead), chainAim.ToRotation());
+						break;
+					case GlyphId.Self: {
+						// One aura per player: a new one replaces the old.
+						KillOwn<GlyphSelfProj>(player);
+						int pulses = Math.Max(1, GlyphSelfProj.Duration(stage) / GlyphSelfProj.PulseTicks);
+						Spawn<GlyphSelfProj>(src, player.MountedCenter, Vector2.Zero, Math.Max(1, (int)(total / pulses)), kb, player, code.WithLead(lead));
+						break;
+					}
+					case GlyphId.Foot: {
+						// Cast at the feet; it stays where it was cast. One per player.
+						KillOwn<GlyphFootProj>(player);
+						Spawn<GlyphFootProj>(src, Ground(player.Bottom - new Vector2(0f, 8f)), Vector2.Zero, Math.Max(1, (int)(total / GlyphFootProj.Pulses)), kb, player, code.WithLead(lead));
+						break;
+					}
+					case GlyphId.Strike: {
+						Vector2 target = ClampedCursor(player, 32);
+						if (chain.Has(GlyphId.Seek) && NearestEnemy(target, 16f * 8f, out Vector2 foe2))
+							target = foe2;
+						for (int i = 0; i < count; i++) {
+							// Main strike on the cursor, side strikes alternate left / right and fall a little later.
+							int side = i == 0 ? 0 : (i % 2 == 1 ? -1 : 1) * ((i + 1) / 2);
+							Vector2 at = Ground(target + new Vector2(side * 16f * 4.5f, 0f));
+							Spawn<GlyphStrikeProj>(src, at, Vector2.Zero, damage, kb, player, code.WithLead(lead && i == 0), i * 7f);
+						}
+						break;
+					}
+				}
+				lead = false;
+				room -= count + count * children;
+				anySpawned = true;
 			}
+
+			if (!anySpawned)
+				return false;
 			if (!player.CheckMana(book, mana, pay: true))
 				return false;
 			player.manaRegenDelay = (int)player.maxRegenDelay;
-
-			switch (chain.Form) {
-				case GlyphId.Bolt: {
-					float spread = count == 1 ? 0f : 0.11f;
-					for (int i = 0; i < count; i++) {
-						float off = (i - (count - 1) / 2f) * spread;
-						Spawn<GlyphBoltProj>(src, hand, aim.RotatedBy(off) * GlyphBoltProj.Speed, damage, kb, player, code.WithLead(i == 0));
-					}
-					break;
-				}
-				case GlyphId.Touch:
-					Spawn<GlyphTouchProj>(src, player.MountedCenter, Vector2.Zero, damage, kb * 1.3f, player, code.WithLead(true), aim.ToRotation());
-					break;
-				case GlyphId.Self: {
-					// One aura per player: a new one replaces the old.
-					KillOwn<GlyphSelfProj>(player);
-					int pulses = Math.Max(1, GlyphSelfProj.Duration(stage) / GlyphSelfProj.PulseTicks);
-					Spawn<GlyphSelfProj>(src, player.MountedCenter, Vector2.Zero, Math.Max(1, (int)(total / pulses)), kb, player, code.WithLead(true));
-					break;
-				}
-				case GlyphId.Foot: {
-					// Cast at the feet; it stays where it was cast. One per player.
-					KillOwn<GlyphFootProj>(player);
-					Spawn<GlyphFootProj>(src, Ground(player.Bottom - new Vector2(0f, 8f)), Vector2.Zero, Math.Max(1, (int)(total / GlyphFootProj.Pulses)), kb, player, code.WithLead(true));
-					break;
-				}
-				case GlyphId.Strike: {
-					Vector2 target = ClampedCursor(player, 32);
-					if (chain.Has(GlyphId.Seek) && NearestEnemy(target, 16f * 8f, out Vector2 foe2))
-						target = foe2;
-					for (int i = 0; i < count; i++) {
-						// Main strike on the cursor, side strikes alternate left / right and fall a little later.
-						int side = i == 0 ? 0 : (i % 2 == 1 ? -1 : 1) * ((i + 1) / 2);
-						Vector2 at = Ground(target + new Vector2(side * 16f * 4.5f, 0f));
-						Spawn<GlyphStrikeProj>(src, at, Vector2.Zero, damage, kb, player, code.WithLead(i == 0), i * 7f);
-					}
-					break;
-				}
-			}
-			// M3 S2 (design 2.4 R2): mana here must stay unscaled by the book's binding tier (SpellBalance.Pollution's doc).
-			Dissonance.Pollute(player.Center, DissonanceSource.Spell, SpellBalance.Pollution(mana));
+			casting.SetCursor(slot, rel.NextCursor);
+			// Pollution must use the un-scaled mana (SpellBalance.Pollution's doc), via tier 1 (see ManaCost's doc above).
+			int unscaledMana = ManaCost(rel.Sentences, rel.Delay, 1, stage, core);
+			Dissonance.Pollute(player.Center, DissonanceSource.Spell, SpellBalance.Pollution(unscaledMana));
 			SoundEngine.PlaySound((stage == 3 ? SoundID.Item117 : SoundID.Item8) with { Volume = 0.5f + 0.15f * stage, Pitch = 0.15f * (stage - 1) }, player.Center);
 			return true;
 		}

@@ -1,3 +1,4 @@
+using System;
 using Terraria;
 using Terraria.ModLoader;
 
@@ -64,6 +65,20 @@ namespace ArcaneResonance.Common.Casting
 			}
 			return n;
 		}
+
+		// ---------- M3-g1 (m3-glyph-combo 3.2, 3.6, 8): per-page read cursor. Local only, by design: "只有本人需要知道
+		//下一发是什么" (联机 table). The wait between releases itself rides the vanilla item-use cooldown
+		// (SpellCaster.CastGroup calls Player.SetDummyItemTime with this release's own D / max(D, R)), not a timer here.
+		// Not saved: a relog simply starts every page back at cursor 0, which is also where a finished rotation leaves
+		// it, so this never desyncs a page's own content from GlyphBook.
+
+		private readonly int[] pageCursor = new int[SpellBalance.Slots];
+
+		private static int ClampSlot(int slot) => Math.Clamp(slot, 0, SpellBalance.Slots - 1);
+
+		public int CursorOf(int slot) => pageCursor[ClampSlot(slot)];
+
+		public void SetCursor(int slot, int cursor) => pageCursor[ClampSlot(slot)] = cursor;
 	}
 
 	public static class CastingPlayerExtensions

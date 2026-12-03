@@ -117,11 +117,14 @@ namespace ArcaneResonance.Content.Glyphs
 			}
 
 			bool holding = owner.channel && !owner.noItems && !owner.CCed;
+			// M3-g1: the mana-affordability check (and the actual cast below) now looks at the whole release the
+			// page's cursor would read, not a single chain; peeking does not move the cursor (SpellCaster.PeekRelease).
+			GlyphPage.Release rel = SpellCaster.PeekRelease(owner, book, out _);
 			if (holding) {
 				// Stop at the next stage threshold when its mana cannot be paid.
 				int before = Stage;
-				bool blocked = before < 3 && Ticks + 1 >= SpellBalance.StageTicks[before]
-					&& owner.statMana < SpellCaster.ManaCost(Code.Chain, before + 1, book.Core);
+				bool blocked = before < 3 && Ticks + 1 >= SpellBalance.StageTicks[before] && rel.Sentences.Length > 0
+					&& owner.statMana < SpellCaster.ManaCost(rel.Sentences, rel.Delay, book.Tier, before + 1, book.Core);
 				if (Ticks < SpellBalance.StageTicks[2] && !blocked)
 					Projectile.ai[1]++;
 				if (Stage != before)
@@ -129,10 +132,9 @@ namespace ArcaneResonance.Content.Glyphs
 				return;
 			}
 
-			// Released: cast the chain that was in the slot when charging began.
-			SpellChain chain = Code.Chain;
-			if (SpellCaster.Cast(owner, book.Item, chain, Stage, book.Core, aim, book.Tier))
-				owner.SetDummyItemTime(SpellBalance.UseTime);
+			// Released: cast the active page's next release (m3-glyph-combo 10 step 1).
+			if (SpellCaster.CastGroup(owner, book.Item, book, Stage, book.Core, aim))
+				owner.SetDummyItemTime(Math.Max(1, rel.Final ? Math.Max(rel.Delay, SpellBalance.MinCycle) : rel.Delay));
 			Projectile.Kill();
 		}
 

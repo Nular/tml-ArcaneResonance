@@ -34,14 +34,25 @@ namespace ArcaneResonance.Content.Glyphs.UI
 
 		// ---------- read ----------
 
-		/// <summary>Copies the slot's glyphs into into (length MaxLength); returns how many.</summary>
-		public int Read(int slot, Span<GlyphId> into) => book.ChainOf(slot).Glyphs(into);
+		/// <summary>
+		/// Copies the slot's glyphs into into (length MaxLength); returns how many. M3-g1: a slot is a <see cref="GlyphPage"/>
+		/// now, not a single <see cref="SpellChain"/>; this (not yet rewritten for the M3-g2 page UI) reads only its first
+		/// sentence, which is everything a single-sentence page (every default / preset-cycled slot today) has.
+		/// </summary>
+		public int Read(int slot, Span<GlyphId> into)
+		{
+			GlyphPage.Parsed parsed = GlyphPage.Parse(book.PageOf(slot), 0);
+			return parsed.Sentences.Length > 0 ? parsed.Sentences[0].Glyphs(into) : 0;
+		}
 
 		// ---------- write (local client, from the UI) ----------
 
-		/// <summary>Stores a chain that passed <see cref="ChainRules.Check"/>. False when the book refused it (closed slot, invalid chain).</summary>
+		/// <summary>
+		/// Stores a chain that passed <see cref="ChainRules.Check"/>, as a single-sentence page (M3-g1: <see cref="GlyphBook.SetPage"/>).
+		/// False when the book refused it (closed slot, invalid chain).
+		/// </summary>
 		public bool SetSlot(int slot, ReadOnlySpan<GlyphId> glyphs) =>
-			glyphs.Length > 0 && glyphs.Length <= MaxLength && book.SetChain(slot, ChainRules.ToChain(glyphs));
+			glyphs.Length > 0 && glyphs.Length <= MaxLength && book.SetPage(slot, GlyphPage.OfSingle(ChainRules.ToChain(glyphs)), Main.LocalPlayer);
 	}
 
 	public enum ChainProblem
