@@ -2,6 +2,7 @@ using System;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Content.Alchemy;
 using ArcaneResonance.Content.Glyphs;
+using ArcaneResonance.Content.Research;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -13,8 +14,10 @@ namespace ArcaneResonance.Content.Ritual
 	/// 七曜台 pedestal (<see cref="QiyaoAltarTile"/>). S3 registers only 装订2 (锡阶, the teaching tier, design 5.7.4);
 	/// the other 7 rebinding tiers (and the 3 opening rites, S3b/S4+) share the same pedestal and are each "one more
 	/// RiteRecipes.Register call" once their own aspect/material/site requirements are written (design 5.7.7).
-	/// shortcut: no research-note gate yet (the hex board is mid-rework elsewhere, design 6.1); gated by
-	/// <see cref="NPC.downedSlimeKing"/> directly through ExtraBlock, same stage as the design calls for.
+	/// M3 R3: gated by <see cref="M3cResearchIds.NoteRebindTin"/> through <see cref="RiteRecipe.Research"/> (checked
+	/// generically by RiteDiagram.CheckStart before ExtraBlock, design 5.7.4's "完成后...下一阶"); the world-stage
+	/// check (<see cref="NPC.downedSlimeKing"/>) stays in ExtraBlock as a second, independent gate (the note itself
+	/// is already only offered once the stage is met, ResearchData.cs's WorldGate, so this is belt and suspenders).
 	/// </summary>
 	public sealed class RebindRite : ModSystem
 	{
@@ -23,7 +26,7 @@ namespace ArcaneResonance.Content.Ritual
 		private static RiteRecipe BuildTier2() => new() {
 			Kind = RiteKind.Rebind2,
 			Key = "Rebind2",
-			Research = Array.Empty<string>(),
+			Research = new[] { M3cResearchIds.NoteRebindTin },
 			Form = RiteForm.Qiyao,
 			PedestalTile = ModContent.TileType<QiyaoAltarTile>,
 			Part = RitePartKind.QiyaoAltar,

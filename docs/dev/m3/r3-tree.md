@@ -31,9 +31,18 @@
 
 锚点没有直接用设计 5.7.2 表里的星曜魔素本身（育、雾、霜这几个是复合魔素，id≥8，`ResearchData.Validate()` 要求锚点必须是 `aspect < AspectRegistry.BaseCount`，复合魔素做不了锚），改成"星曜魔素的直系父母 + 一个在树上离它一步的邻居"，在新的 `Related()` 下三点互相距离都 ≤2 步，和 M1/M2 现有笔记的难度在同一档，不会比旧笔记更难摆。这是"按设计做真实门槛"里唯一不清楚、取了最简单合理做法的地方，写在这里备查。
 
-**这些笔记目前只是"研究侧真的能做"，还没有接回仪式门槛本身**：`Content/Ritual/RebindRiteTiers.cs`/`RebindRite.cs` 的 `ExtraBlock` 仍然直接判断世界旗标（`BindingStage.Gate[...]`、`NPC.downedSlimeKing` 等），完全没有改，因为改那两个文件、以及它们读的 `Common/Casting/BindingStage.cs`，都在本任务"不要改"的范围（`Content/Ritual/`、`Common/Casting/`）。完成一张笔记后 `player.Arcane().IsUnlocked(note.Id)` 会变 true（`ResearchTableNet.ClientCompleted` 已经对每张笔记这样做，不用再改代码），后续谁拿到 Ritual/Casting 的改动权，只要把 `ExtraBlock` 的判断从"只看旗标"改成"旗标 && 笔记已完成"就接上了，不用再碰 Research 侧。这是本任务能在不碰禁改文件的前提下做到的最接近设计的版本；完整闭环（笔记真的挡住仪式）留给负责 Ritual/Casting 的任务。
-
 笔记文案（中英文都写了，在 `Localization/zh-Hans|en-US/Mods.ArcaneResonance.hjson` 的 `Research.Notes.*`、`Research.Names.*`）按 `docs/design/copy-style.md` 的取意风格，各用该档星曜/金属的一句隐喻。
+
+### 2.1（R3 续，这次允许改 `Content/Ritual/` 之后）：笔记接回仪式门槛
+
+上一轮报告写的"还没接回仪式门槛"在这次续做的任务里补上了。做法比预想的简单：`RiteRecipe.Research`（字符串数组）本来就有一条**通用**机制——`Content/Ritual/RiteDiagram.cs` 的 `CheckStart` 对每条配方都会遍历 `recipe.Research`，逐个 `ap.IsUnlocked(id)`，不全部满足就把 `check.Block` 设成 `RiteBlock.NotResearched`（优先级在 `ExtraBlock`/`StageLocked` 之前）。所以**不用新写任何判断逻辑**，只要把 5 个重装订配方的 `Research` 字段从 `Array.Empty<string>()` 换成 `new[] { 对应笔记 id }`：
+
+- `Content/Ritual/RebindRite.cs`（锡阶，tier 2）：`Research = new[] { M3cResearchIds.NoteRebindTin }`。`ExtraBlock` 的 `NPC.downedSlimeKing` 判断**保留**，和笔记门槛是两道独立的检查（笔记本身也只在打过史莱姆王后才会出现在笔记池里，双重判断是"双保险"不是矛盾）。
+- `Content/Ritual/RebindRiteTiers.cs`（铁/铜/汞/银，tier 3-6）：`Build(...)` 新增一个 `note` 参数，`Research = note == null ? Array.Empty<string>() : new[] { note }`；铁传 `NoteRebindIron`，铜传 `NoteRebindCopper`，汞传 `NoteRebindMercury`，银传 `NoteRebindSilver`。**金阶（tier 7，M4）传 `note: null`**，不加笔记门槛：`M3cResearchIds` 本来就没给金阶/精粹阶登记笔记（M4 范围），金阶继续只靠自己的 `ExtraBlock`（教徒+日耀柱）挡住，和之前行为一致。
+
+图录发现线索同步改了一处：`Content/Codex/CodexData.Rites.cs` 的 `RebindDiscovery`（`rite.rebind` 页的 `.Live` 回调）。原来只分两种情况（门槛未到 / 门槛已到给全配方），现在分三种：门槛未到（不变）→ 门槛已到但笔记未研究，提示"门槛已到，去研究桌做一张对应的研究笔记才能看到配方"→ 门槛已到且笔记已研究，才显示完整配方（阵核、祭品、天时地利）。金阶没有笔记，始终走"门槛已到即显示"这条分支（`note == null` 直接跳过笔记检查）。
+
+调试器 `Content/Debug/ArcaneDebugger.cs` 的 `RebindStagesAll`：原来只翻 4 个世界旗标（骷髅王、肉山、三机械王、世纪之花），现在加完笔记门槛后翻旗标不够用了，所以同一处补了 `player.Arcane().Unlock(...)` 四张笔记（锡阶的史莱姆王旗标这个模式本来就没翻，保持原样，要测锡阶改用下面手测步骤里的 `UnlockAllM2` 或正常打史莱姆王）。
 
 ## 3. 秘银坩埚
 
@@ -51,7 +60,7 @@
 ## 4. 已知限制 / 没做的
 
 - 随机笔记（`RandomNotes.cs`）的可解性启发式仍用旧的 8 元素环估算距离，和新的树连通规则不完全对应；它本来就是近似+60 次重试失败回退固定盘的 shortcut，这次没有改它（文件不在本任务允许改动范围），理论上可能偶尔把某张随机盘判得偏松或偏紧，没有进游戏实测，建议之后随 M3 整体手测一并看一眼真名/研习/四个 2 级分支笔记的随机盘。
-- 5 张新笔记只做到"能研究、会解锁 `IsUnlocked`"，没有接回 `RebindRiteTiers.cs`/`RebindRite.cs` 的 `ExtraBlock`，仪式本身现在依然只看世界旗标，笔记暂时是"摆件"（第 2 节已写清楚接口在哪、怎么接）。
+- 5 张新笔记已经接回仪式门槛（第 2.1 节），锡/铁/铜/汞/银 5 档重装订现在都要求"世界旗标 **且** 对应笔记已研究"才能开始；金阶（M4）没有笔记，不变。
 - 秘银坩埚的融合没有选择 UI，只自动选第一对可行配方；没有把"融合"计入不谐（`Dissonance.Pollute`）——design 3.3 没有要求融合产生不谐，黄铜坩埚的熬药/嬗变才有，这里判断不需要。
 - 以太（月后，M4）的合成树第 4 层继续按设计留白，没有在本任务里提前注册。
 - 7/8 档（金阶、精粹阶）属于 M4，没有补笔记。
@@ -63,6 +72,14 @@
 3. `ArcaneDebugger` 左键循环到 `UnlockAllM2`：5 张新笔记（`A.M3c.Note.RebindXxx`）应该随其余 M2 笔记一起直接解锁；或者正常打 Boss，到对应阶段后在研究桌左侧笔记列表应该看到"锡阶之礼"等新笔记出现，正常摆六角棋盘解开。
 4. 图录 `aspects.tree` 页：打过任一前期 Boss 后，层 2 的育/晶构/腐/暴/光应该从"更高处的东西，还没显出形状"变成可以在研究桌"合成"页里实际合出来；没打 Boss 前仍然锁着。这条验证"层 2-4 其实已经做完"的判断，不是本任务改的，顺手复核一遍。
 5. 研究桌六角棋盘：随便挑一张旧笔记（比如"山"）摆盘，确认仍然能正常连通解开（新 `Related()` 没有让旧笔记变得摆不出来）。
+
+### 笔记门槛接回仪式（第 2.1 节）的手测
+
+6. **门槛挡住、笔记也挡住**：全新存档，不用调试器。打过骷髅王后（铁阶旗标满足），直接去摆铁阶重装订的七曜阵：阵预览应该提示"未研究"（`RiteBlock.NotResearched`），而不是直接能开始——此时还没研究"铁阶之礼"笔记。图录 `rite.rebind` 页此时应该显示"铁阶之礼：门槛已到，去研究桌做一张对应的研究笔记才能看到配方"，不是完整配方。
+7. 在研究桌解开"铁阶之礼"笔记后，回到同一个七曜阵：应该能正常开始仪式；图录页此时显示完整配方（阵核须含"熔"、祭品、天时地利）。
+8. **只翻旗标、不解锁笔记**会怎样（验证门槛是真的两道而不是旗标说了算）：用 `ArcaneDebugger` 但只在 `RebindStagesAll` **之前**手动清掉某张笔记的解锁状态是做不到的（没有调试模式单独撤销），所以用新存档测 7 即可；或者反过来验证：先用 `UnlockAllM2` 解锁全部笔记但不打 Boss，摆铜阶的阵——应该被 `RiteBlock.StageLocked` 挡住（旗标没到，笔记已研究也不能开始），确认两道门槛都在生效，不是只剩一道。
+9. `RebindStagesAll`（翻 4 个旗标 + 解锁铁/铜/汞/银 4 张笔记）：用后应该能直接把书从铁阶一路升到银阶，不再卡在"未研究"；锡阶不受这个模式影响，按步骤 6-7 单独测或用 `UnlockAllM2`。
+10. 金阶（M4，教徒+日耀柱门槛）：确认它没有被误加笔记门槛——图录页按旧逻辑"门槛已到即显示完整配方"，不会卡在"去研究笔记"这句（因为它没有对应的笔记）。
 
 ## 6. 编译
 

@@ -4,6 +4,7 @@ using ArcaneResonance.Common.Casting;
 using ArcaneResonance.Common.Data;
 using ArcaneResonance.Content.Alchemy;
 using ArcaneResonance.Content.Glyphs;
+using ArcaneResonance.Content.Research;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -18,6 +19,11 @@ namespace ArcaneResonance.Content.Ritual
 	/// condition, so it stays unreachable in M3 play without any extra code (design's "按门槛不可用").
 	/// 精粹阶 (8) is NOT registered here: design calls it "只登记数据", and 以太 has no aspect id yet (M4), so there
 	/// is no real aspect a CoreOk could check; see docs/dev/m3/s3c-tiers.md.
+	/// M3 R3 (design 5.7.4 步骤 2-3): 铁/铜/汞/银 (3-6) now also need their M3cResearchIds note through
+	/// <see cref="RiteRecipe.Research"/>, same mechanism as everywhere else in the ritual system (RiteDiagram's
+	/// generic check, not special-cased here). 金 (7) gets no note: it has no M3cResearchIds entry (M4 scope,
+	/// same cutoff <see cref="Content.Research.M3cResearchIds"/> itself documents), so it keeps only its ExtraBlock
+	/// world-stage gate, exactly as before.
 	/// </summary>
 	public sealed class RebindRiteTiers : ModSystem
 	{
@@ -26,21 +32,21 @@ namespace ArcaneResonance.Content.Ritual
 			// design 5.7.4 的祭品表；design 5.7.2 的星曜魔素；design 5.7.4 的天时/地利；design 5.7.3 的时长.
 			RiteRecipes.Register(Build(3, "Magma",
 				new (int, int)[] { (ItemID.IronBar, 15), (ItemID.Bone, 40), (ModContent.ItemType<SoulSealUndead>(), 1) },
-				time: () => !Main.dayTime, site: Underground, ticks: 60));
+				time: () => !Main.dayTime, site: Underground, ticks: 60, note: M3cResearchIds.NoteRebindIron));
 			RiteRecipes.Register(Build(4, "Growth",
 				new (int, int)[] { (ItemID.CopperBar, 20), (ItemID.SoulofLight, 5), (ItemID.SoulofNight, 5), (ItemID.ManaFlower, 8) },
-				time: DawnOrDusk, site: te => te.Position.Y < Main.worldSurface, ticks: 75));
+				time: DawnOrDusk, site: te => te.Position.Y < Main.worldSurface, ticks: 75, note: M3cResearchIds.NoteRebindCopper));
 			RiteRecipes.Register(Build(5, "Mist",
 				new (int, int)[] { (ModContent.ItemType<EnchantedMercury>(), 3), (ItemID.SoulofMight, 5), (ItemID.SoulofSight, 5), (ItemID.SoulofFright, 5) },
-				time: () => true, site: NearWater, ticks: 90));
+				time: () => true, site: NearWater, ticks: 90, note: M3cResearchIds.NoteRebindMercury));
 			RiteRecipes.Register(Build(6, "Frost",
 				new (int, int)[] { (ItemID.SilverBar, 25), (ItemID.ChlorophyteBar, 15), (ItemID.Glass, 20) },
-				time: NightFullMoon, site: te => te.Position.Y < Main.worldSurface, ticks: 105));
+				time: NightFullMoon, site: te => te.Position.Y < Main.worldSurface, ticks: 105, note: M3cResearchIds.NoteRebindSilver));
 			RiteRecipes.Register(Build(7, "Light",
 				new (int, int)[] { (ItemID.GoldBar, 30), (ItemID.FragmentSolar, 12), (ItemID.HallowedBar, 10) },
 				// design 5.7.4 金阶: 正午 (noon, read as a ~50s window around Main.time 27000 on a 54000-tick day).
 				time: () => Main.dayTime && Main.time > 24300 && Main.time < 27300,
-				site: te => te.Position.Y < Main.worldSurface, ticks: 120));
+				site: te => te.Position.Y < Main.worldSurface, ticks: 120, note: null));
 		}
 
 		private static bool Underground(RiteCoreTE te) => te.Position.Y >= Main.worldSurface;
@@ -65,7 +71,7 @@ namespace ArcaneResonance.Content.Ritual
 		/// at tier >= 3 (design 5.7.3).
 		/// </summary>
 		private static RiteRecipe Build(int newTier, string aspectName, (int type, int stack)[] offerings,
-			Func<bool> time, Func<RiteCoreTE, bool> site, int ticks)
+			Func<bool> time, Func<RiteCoreTE, bool> site, int ticks, string note)
 		{
 			if (!AspectRegistry.TryGet(aspectName, out AspectDef aspect))
 				throw new InvalidOperationException($"RebindRiteTiers: unknown aspect '{aspectName}'.");
@@ -74,7 +80,7 @@ namespace ArcaneResonance.Content.Ritual
 			return new RiteRecipe {
 				Kind = kind,
 				Key = "Rebind" + newTier,
-				Research = Array.Empty<string>(),
+				Research = note == null ? Array.Empty<string>() : new[] { note },
 				Form = RiteForm.Qiyao,
 				PedestalTile = ModContent.TileType<QiyaoAltarTile>,
 				Part = RitePartKind.QiyaoAltar,
