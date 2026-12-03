@@ -242,8 +242,10 @@ namespace ArcaneResonance.Common.Casting
 	/// <summary>
 	/// Everything a remote client needs to draw and resolve a spell projectile, in two float ai slots (each exact up to 2^24):
 	///   ai[0] = <see cref="SpellChain.Packed"/> (20 bits);
-	///   ai[2] = bits 0-1 stage-1, 2 lead, 3-4 children (split shards / chain jumps left), 5 child, 6-13 colour aspect.
+	///   ai[2] = bits 0-1 stage-1, 2 lead, 3-5 children (split shards / chain jumps left, 0-4 since M3-g4), 6 child, 7-14 colour aspect.
 	/// ai[1] stays free for the form.
+	/// Never saved: this whole struct is rebuilt fresh every cast and read back out of a live projectile's ai, so
+	/// widening a field here (as M3-g4 did, 2 bits -> 3) touches no save file and needs no migration.
 	/// </summary>
 	public readonly struct SpellCode
 	{
@@ -254,10 +256,18 @@ namespace ArcaneResonance.Common.Casting
 		public readonly int ColorAspect;
 		/// <summary>First projectile of a cast: plays the cast flash.</summary>
 		public readonly bool Lead;
-		/// <summary>Split: shards this projectile may release. Chain: jumps left. 0..3.</summary>
+		/// <summary>Split: shards this projectile may release. Chain: jumps left. 0..<see cref="MaxChildren"/>.</summary>
 		public readonly int Children;
 		/// <summary>A shard or chain arc: never splits again (chosen-design 9: no recursion).</summary>
 		public readonly bool Child;
+
+		/// <summary>
+		/// M3-g4 (m3-glyph-combo 3.10 引雷): widened from 3 to 4 so a chain that jumps to a marked enemy on its very
+		/// first hop can run one extra jump ("跳数 +1，仍 ≤3+1") — <see cref="Content.Glyphs.GlyphArcProj.Jump"/> is
+		/// the only place that ever asks for 4; Split's own shard count (<see cref="SpellBalance.ChildrenPerPrimary"/>)
+		/// still caps itself at 3 on its own, this ceiling only had to move to let the one case through.
+		/// </summary>
+		public const int MaxChildren = 4;
 
 		public SpellCode(SpellChain chain, int stage, int colorAspect, bool lead, int children = 0, bool child = false)
 		{
@@ -265,7 +275,7 @@ namespace ArcaneResonance.Common.Casting
 			Stage = Math.Clamp(stage, 1, 3);
 			ColorAspect = Math.Clamp(colorAspect, 0, 255);
 			Lead = lead;
-			Children = Math.Clamp(children, 0, 3);
+			Children = Math.Clamp(children, 0, MaxChildren);
 			Child = child;
 		}
 
@@ -276,7 +286,7 @@ namespace ArcaneResonance.Common.Casting
 		public float PackChain() => Chain.Packed;
 
 		public float PackMeta() =>
-			(Stage - 1) | (Lead ? 1 << 2 : 0) | Children << 3 | (Child ? 1 << 5 : 0) | ColorAspect << 6;
+			(Stage - 1) | (Lead ? 1 << 2 : 0) | Children << 3 | (Child ? 1 << 6 : 0) | ColorAspect << 7;
 
 		public static SpellCode Unpack(float chain, float meta)
 		{
@@ -284,7 +294,7 @@ namespace ArcaneResonance.Common.Casting
 			if (!c.IsValid)
 				c = SpellChain.Presets[0];
 			int m = (int)meta;
-			return new SpellCode(c, (m & 3) + 1, m >> 6 & 255, (m >> 2 & 1) != 0, m >> 3 & 3, (m >> 5 & 1) != 0);
+			return new SpellCode(c, (m & 3) + 1, m >> 7 & 255, (m >> 2 & 1) != 0, m >> 3 & 7, (m >> 6 & 1) != 0);
 		}
 	}
 }

@@ -67,7 +67,13 @@ namespace ArcaneResonance.Content.Glyphs
 				return;
 			Projectile p = from.Projectile;
 			int damage = from is GlyphArcProj ? p.damage : Math.Max(1, (int)(p.damage * SpellBalance.ChainDamage));
-			int who = SpawnFrom<GlyphArcProj>(p, hit.Center, Vector2.Zero, damage, code.AsChild(code.Children - 1), next.whoAmI);
+			// M3-g4 (m3-glyph-combo 3.10 引雷): +1 jump, granted at most once per chain (only on the very first hop,
+			// "from" not yet a GlyphArcProj) and only when that first hop actually lands on a marked enemy — a later
+			// hop landing on another marked enemy does not grant it again, so the chain is still bounded (SpellCode's
+			// own Math.Clamp(..., MaxChildren) is the hard backstop either way).
+			bool isFirstJump = from is not GlyphArcProj;
+			int nextChildren = code.Children - 1 + (isFirstJump && next == marked ? 1 : 0);
+			int who = SpawnFrom<GlyphArcProj>(p, hit.Center, Vector2.Zero, damage, code.AsChild(nextChildren), next.whoAmI);
 			// M3-g3: a chain arc still counts toward its release's Boss 10% ledger (m3-glyph-combo 6.1); it never
 			// carries a sub-clause (RegisterReleaseTag only), matching 3.4's "连锁电弧...不触发".
 			if (who >= 0 && GlyphPayloads.TryGetReleaseTag(p.whoAmI, out uint tag))

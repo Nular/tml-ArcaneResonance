@@ -156,11 +156,19 @@ namespace ArcaneResonance.Common.Casting
 			return Math.Clamp((MaxProjectilesPerCast - primaries) / primaries, 0, 3);
 		}
 
-		/// <summary>Most projectiles a chain can make at stage 3 (shown in the book; A.4 "算出本链最大弹幕数").</summary>
+		/// <summary>
+		/// Most projectiles a chain can make at stage 3 (shown in the book; A.4 "算出本链最大弹幕数"; also what
+		/// <see cref="Casting.GlyphPage.Check"/> rule 9 sums per release). M3-g4 (引雷): a Chain enhancement's very
+		/// first jump may land on a marked enemy and get +1 (<see cref="Content.Glyphs.GlyphArcProj.Jump"/>), once
+		/// per primary projectile — counted here too, so this estimate never undershoots what a release can actually produce.
+		/// </summary>
 		public static int MaxProjectiles(SpellChain chain)
 		{
 			int p = Math.Min(ProjectileCount(chain.Form, 3), MaxProjectilesPerCast);
-			return p + p * ChildrenPerPrimary(chain, p);
+			int total = p + p * ChildrenPerPrimary(chain, p);
+			if (chain.Has(GlyphId.Chain))
+				total += p;
+			return Math.Min(total, MaxProjectilesPerCast);
 		}
 
 		// ---- M3-g4 (m3-glyph-combo 3.10, 10 step 4): 配伍反应 — numbers only, GlyphReactions.cs applies them ----
