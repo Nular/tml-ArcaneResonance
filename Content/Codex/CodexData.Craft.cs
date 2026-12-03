@@ -31,6 +31,8 @@ namespace ArcaneResonance.Content.Codex
 			E("glyph.limits", "glyph").Locked(GlyphOpen).See("aspects.zones", "glyph.cast", "settings.server");
 			// M3 S1/S3: binding tiers (书的装订阶梯) and the rite that raises them.
 			E("glyph.binding", "glyph").Locked(GlyphOpen).Item<GlyphBook>().See("glyph.book", "rite.rebind");
+			// M3-g4 (m3-glyph-combo 3.10, 10 step 4): 配伍反应, emergent from existing effect glyphs only (no new glyph id).
+			E("glyph.reactions", "glyph").Locked(R(GlyphResearchIds.Soak)).See("glyph.effects", "glyph.effects2", "glyph.enhance");
 		}
 
 		private static void Alchemy()
