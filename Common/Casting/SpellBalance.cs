@@ -35,6 +35,43 @@ namespace ArcaneResonance.Common.Casting
 		/// <summary>M3 5.2: chain length stays 4 structurally (<see cref="Common.Casting.SpellChain.MaxLength"/>); only tier 1 can be 3.</summary>
 		public static int ChainLengthNow(int tier) => tier <= 1 ? (PreHardmodeTier ? 4 : 3) : 4;
 
+		// ---- M3-g1 (m3-glyph-combo 5, 7.3): page table. A page replaces "one slot, one chain" with "one slot, one page of
+		// up to 12 glyphs, read left to right" (m3-glyph-combo 3.1). Index 0 = binding tier 1. Capacity, head slots and
+		// trigger depth are read-only in this step (no control / trigger glyph exists yet to use head slots or a depth > 0),
+		// but the table is written in full now so step 3 (control glyphs) only has to use it, not add to it.
+
+		/// <summary>Page capacity by tier, tier 2-8 (tier 1 keeps the pre-hardmode flag rule, see <see cref="PageCapacityNow"/>).</summary>
+		public static readonly int[] PageCapacity = { 3, 5, 6, 7, 8, 9, 10, 12 };
+
+		/// <summary>每次施放数 S: sentences (or control items) read per release, before a diviner/诵 reads more (m3-glyph-combo 3.2).</summary>
+		public static readonly int[] CastsPerRelease = { 1, 1, 1, 2, 2, 2, 3, 3 };
+
+		/// <summary>施放延迟 B (ticks): a release's own delay, before the glyphs read into it add theirs (m3-glyph-combo 3.6).</summary>
+		public static readonly int[] ReleaseBaseDelay = { 12, 12, 11, 10, 9, 8, 7, 6 };
+
+		/// <summary>充能 R (ticks): the shortest a full rotation's last release can wait, same at every tier (m3-glyph-combo 3.6).</summary>
+		public const int MinCycle = UseTime;
+
+		/// <summary>页首位: head modifiers that apply to every sentence on the page (m3-glyph-combo 3.3). 0 before tier 3.</summary>
+		public static readonly int[] PageHeadSlots = { 0, 0, 1, 1, 1, 2, 2, 2 };
+
+		/// <summary>引深度: how many levels of trigger/timer sub-clause a page may nest (m3-glyph-combo 3.4). Reserved for step 3.</summary>
+		public static readonly int[] PageTriggerDepth = { 1, 1, 1, 2, 2, 2, 2, 2 };
+
+		/// <summary>M3-g1 5.2: page capacity now (tier 1 keeps the M2 world-flag rule, same as <see cref="SlotsNow"/>).</summary>
+		public static int PageCapacityNow(int tier) => tier <= 1 ? (PreHardmodeTier ? 4 : 3) : PageCapacity[Math.Clamp(tier, 2, 8) - 1];
+
+		public static int CastsPerReleaseFor(int tier) => CastsPerRelease[Math.Clamp(tier, 1, 8) - 1];
+
+		public static int ReleaseBaseDelayFor(int tier) => ReleaseBaseDelay[Math.Clamp(tier, 1, 8) - 1];
+
+		public static int PageHeadSlotsFor(int tier) => PageHeadSlots[Math.Clamp(tier, 1, 8) - 1];
+
+		public static int PageTriggerDepthFor(int tier) => PageTriggerDepth[Math.Clamp(tier, 1, 8) - 1];
+
+		/// <summary>T (m3-glyph-combo 3.7): the single-target arrangement multiplier's ceiling, same at every tier (已定问题 1).</summary>
+		public const float ArrangeCap = 1.61f;
+
 		/// <summary>M3 5.4 binding table (装订 1-8): base <see cref="Terraria.Item.damage"/> at full quality, 铅阶..精粹阶.</summary>
 		public static readonly int[] BindingDamage = { 12, 18, 37, 68, 76, 100, 123, 162 };
 
@@ -60,7 +97,24 @@ namespace ArcaneResonance.Common.Casting
 
 		public static int StageFor(int chargeTicks) => chargeTicks >= StageTicks[2] ? 3 : chargeTicks >= StageTicks[1] ? 2 : 1;
 
+		/// <summary>
+		/// σ(s, D) (m3-glyph-combo 3.6): charging is DPS-neutral per <paramref name="releaseDelay"/> (D, this release's own
+		/// tick count), not per the fixed <see cref="UseTime"/> any more. Reuses <see cref="StageTicks"/> (H) and
+		/// <see cref="StageDamage"/> (σmax) so a single-sentence release (D always ≤ <see cref="UseTime"/>, m3-glyph-combo
+		/// 3.6) lands on exactly the old per-stage multiplier: the σmax cap is what makes that true, not the division itself.
+		/// </summary>
+		public static float StageFactor(int stage, int releaseDelay)
+		{
+			int i = Math.Clamp(stage, 1, 3) - 1;
+			float d = Math.Max(1, releaseDelay);
+			return Math.Min((d + StageTicks[i]) / d, StageDamage[i]);
+		}
+
 		// ---- forms ----
+		/// <summary>所有现有形的延迟 (m3-glyph-combo 2.2): 10 ticks; every existing effect / enhancement is 0. A new form added
+		/// later (m3-systems 5.2: ray, orbit, summon) sets its own value in <see cref="GlyphPage"/>'s per-glyph delay table.</summary>
+		public const int FormDelayTicks = 10;
+
 		/// <summary>Damage multiplier of the form (whole cast, before splitting into several projectiles).</summary>
 		public static float FormDamage(GlyphId form) => form switch {
 			GlyphId.Bolt => 1f,

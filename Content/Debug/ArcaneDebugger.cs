@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Aura;
@@ -54,6 +55,10 @@ namespace ArcaneResonance.Content.Debug
 			ArcanaKit,
 			// M3 S1 (design 5.4, 5.7): no player-facing way to raise a book's binding tier exists yet (the rite is S3b)
 			BookTier,
+			// M3-g1 (m3-glyph-combo 10 step 1): no assembly UI writes a multi-sentence page yet; writes one into the
+			// held book's active slot so B (施放延迟), the rotation and the per-release numbers can be hand-tested
+			// across binding tiers (together with BookTier).
+			PageTest,
 			// M3 S4 (design 3.2, 3.3): research the synthesis note and give 20 of each root aspect, for hand-testing the tree.
 			AspectSynthKit,
 			// M3 S3c (design 5.7.4): flip the non-M4 rebinding stage gates (downedBoss3, hardmode, the 3 mech bosses,
@@ -62,7 +67,7 @@ namespace ArcaneResonance.Content.Debug
 			RebindStagesAll,
 		}
 
-		private const int ModeCount = 22;
+		private const int ModeCount = 23;
 
 		/// <summary>Bosses "summon test boss" cycles through, one per use (M1 and M2 bosses).</summary>
 		internal static readonly int[] TestBosses = {
@@ -99,6 +104,8 @@ namespace ArcaneResonance.Content.Debug
 			Mod.GetLocalization("Items.ArcaneDebugger.NoBook", () => "No glyph book in your inventory.");
 			Mod.GetLocalization("Items.ArcaneDebugger.Modes.AspectSynthKit", () => "Research 'Aspect Synthesis' and give 20 of each root aspect");
 			Mod.GetLocalization("Items.ArcaneDebugger.Modes.RebindStagesAll", () => "Flip the stage gates for rebinding tiers 3-6 (not the M4 ones)");
+			Mod.GetLocalization("Items.ArcaneDebugger.Modes.PageTest", () => "Write a 2-sentence test page into the held book's active slot");
+			Mod.GetLocalization("Items.ArcaneDebugger.PageTestDone", () => "Test page written to slot {0}: {1} | {2}. D={3} B={4} S={5} wait={6}");
 		}
 
 		public override bool AltFunctionUse(Player player) => true;
@@ -189,6 +196,40 @@ namespace ArcaneResonance.Content.Debug
 					if (Main.netMode == NetmodeID.MultiplayerClient)
 						NetMessage.SendData(MessageID.SyncEquipment, -1, -1, null, player.whoAmI, player.selectedItem);
 					Main.NewText(Text("BookTierSet").Format(next, GlyphText.TierNames[next - 1].Value, SpellBalance.BindingBaseDps(next), SpellBalance.ManaMultiplierFor(next)), Color.LightSkyBlue);
+					return;
+				}
+				case Mode.PageTest: {
+					// M3-g1 (m3-glyph-combo 10 step 1): "投射·点燃" then "投射·推开", so the rotation and the per-release
+					// numbers (D, wait) are visible without the M3-g2 page UI. Both glyphs are in the M1 starter set,
+					// so this never needs its own research unlock.
+					GlyphBook book = FindBook(player);
+					if (book == null) {
+						Main.NewText(Text("NoBook").Value, Color.Orange);
+						return;
+					}
+					var sentenceA = new SpellChain(GlyphId.Bolt, GlyphId.Ignite);
+					var sentenceB = new SpellChain(GlyphId.Bolt, GlyphId.Push);
+					var page = new GlyphId[GlyphPage.MaxCells];
+					Span<GlyphId> g = stackalloc GlyphId[SpellChain.MaxLength];
+					int n = sentenceA.Glyphs(g);
+					for (int i = 0; i < n; i++)
+						page[i] = g[i];
+					int m = sentenceB.Glyphs(g);
+					for (int i = 0; i < m; i++)
+						page[n + i] = g[i];
+					int slot = book.ActiveSlot;
+					if (!book.SetPage(slot, page, player)) {
+						// shortcut: reuses "NoBook"'s wording for "refused" too (tier 1 pre-boss's capacity is 3, this page is
+						// 4): a debug tool, upgrade to its own message only if that is ever confusing in practice.
+						Main.NewText(Text("NoBook").Value, Color.Orange);
+						return;
+					}
+					if (Main.netMode == NetmodeID.MultiplayerClient)
+						NetMessage.SendData(MessageID.SyncEquipment, -1, -1, null, player.whoAmI, player.selectedItem);
+					GlyphPage.Release rel = SpellCaster.PeekRelease(player, book, out _);
+					int wait = rel.Final ? Math.Max(rel.Delay, SpellBalance.MinCycle) : rel.Delay;
+					Main.NewText(Text("PageTestDone").Format(slot + 1, sentenceA.DisplayText, sentenceB.DisplayText,
+						rel.Delay, SpellBalance.ReleaseBaseDelayFor(book.Tier), SpellBalance.CastsPerReleaseFor(book.Tier), wait), Color.LightSkyBlue);
 					return;
 				}
 				case Mode.SoulJarFill:

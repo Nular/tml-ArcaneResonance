@@ -6,9 +6,11 @@ using Terraria;
 namespace ArcaneResonance.Common.Casting
 {
 	/// <summary>
-	/// A glyph chain: one form plus up to three more glyphs (effects or enhancements), chain length 1-4
-	/// (chosen-design A.3: length 3 at the start, 4 after the first pre-hardmode boss; M3 5.2: 4 from binding tier 2 on;
-	/// see <see cref="SpellBalance.ChainLengthNow"/>).
+	/// A "句" (sentence, m3-glyph-combo 3.1): one form plus up to three more glyphs (effects / enhancements / an M3-g3
+	/// trigger once that exists), length 1-4 (chosen-design A.3: length 3 at the start, 4 after the first pre-hardmode
+	/// boss; M3 5.2: 4 from binding tier 2 on; see <see cref="SpellBalance.ChainLengthNow"/>). M3-g1: a page
+	/// (<see cref="GlyphPage"/>) is a sequence of these, read left to right; a single-sentence page behaves exactly
+	/// like the old one-chain-per-slot model (m3-glyph-combo 10 step 1).
 	/// Rules (chosen-design 9, candidates A.4), all in <see cref="IsValid"/>:
 	///   the first glyph is a form, the others effects / enhancements, no glyph twice;
 	///   at most one splitting glyph (Split or Chain);
@@ -72,11 +74,14 @@ namespace ArcaneResonance.Common.Casting
 
 		public int Length => 1 + (EffectA != GlyphId.None ? 1 : 0) + (EffectB != GlyphId.None ? 1 : 0) + (EffectC != GlyphId.None ? 1 : 0);
 
-		/// <summary>All glyphs researched by the player and the chain short enough for the book's binding tier (M3 5.2).</summary>
-		public bool IsUnlockedFor(Player player, int bookTier)
+		/// <summary>
+		/// All glyphs researched by the player (M3-g1: the only per-sentence gate; whether the sentence fits in the
+		/// page is <see cref="GlyphPage.Check"/>'s job now, checked once when the page is saved, not every sentence
+		/// every use). The sentence-length-vs-tier gate this used to apply (<see cref="SpellBalance.ChainLengthNow"/>)
+		/// stays only for the not-yet-rewritten single-chain assembly UI (<see cref="Content.Glyphs.UI.GlyphLayout"/>).
+		/// </summary>
+		public bool IsUnlockedFor(Player player)
 		{
-			if (Length > SpellBalance.ChainLengthNow(bookTier))
-				return false;
 			ArcanePlayer ap = player.Arcane();
 			Span<GlyphId> g = stackalloc GlyphId[MaxLength];
 			int n = Glyphs(g);
@@ -118,6 +123,12 @@ namespace ArcaneResonance.Common.Casting
 			}
 		}
 
+		/// <summary>The form's own mana (m3-glyph-combo 3.8, 待定问题 2): only this part is multiplied by the book's binding tier.</summary>
+		public int FormMana => GlyphTable.Get(Form).Mana;
+
+		/// <summary>Effects, enhancements and the long-chain +3 penalty (m3-glyph-combo 3.8): charged at base price, not by tier.</summary>
+		public int OtherMana => BaseMana - FormMana;
+
 		/// <summary>"投射·点燃" from the localized glyph names.</summary>
 		public string DisplayText
 		{
@@ -134,11 +145,11 @@ namespace ArcaneResonance.Common.Casting
 			}
 		}
 
-		/// <summary>20 bits, 5 per glyph: exact in a float.</summary>
-		public int Packed => (int)Form | (int)EffectA << 5 | (int)EffectB << 10 | (int)EffectC << 15;
+		/// <summary>24 bits, 6 per glyph (M3-g1, m3-glyph-combo 7.2: id widened to fit 45+ glyphs, None = 63): exact in a float.</summary>
+		public int Packed => (int)Form | (int)EffectA << 6 | (int)EffectB << 12 | (int)EffectC << 18;
 
 		public static SpellChain FromPacked(int v) =>
-			new((GlyphId)(v & 31), (GlyphId)(v >> 5 & 31), (GlyphId)(v >> 10 & 31), (GlyphId)(v >> 15 & 31));
+			new((GlyphId)(v & 63), (GlyphId)(v >> 6 & 63), (GlyphId)(v >> 12 & 63), (GlyphId)(v >> 18 & 63));
 
 		public bool Equals(SpellChain o) => Form == o.Form && EffectA == o.EffectA && EffectB == o.EffectB && EffectC == o.EffectC;
 		public override bool Equals(object obj) => obj is SpellChain o && Equals(o);

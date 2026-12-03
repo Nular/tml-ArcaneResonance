@@ -8,7 +8,9 @@ namespace ArcaneResonance.Common.Casting
 {
 	/// <summary>
 	/// Glyph ids (chosen-design 9, 11.1). M1 had 0-7; M2-A2 adds 8-24 (25 glyphs in all) and reserves 25 for A3's circle form.
-	/// Values are packed into projectile ai (5 bits each) and saved in books as packed chains: never renumber.
+	/// Values are packed into projectile ai (6 bits each since M3-g1, m3-glyph-combo 7.2: ids 28-52 are reserved for the
+	/// combination system's new forms, effects and control glyphs, none of them added yet) and saved in books as packed
+	/// chains: never renumber.
 	/// </summary>
 	public enum GlyphId : byte
 	{
@@ -49,7 +51,9 @@ namespace ArcaneResonance.Common.Casting
 		CircleAmp = 26,
 		/// <summary>增益区: ground zone, buffs allies and pulses the chain's effects on enemies.</summary>
 		CircleZone = 27,
-		None = 31,
+		// 28-52 reserved for m3-glyph-combo's new forms/effects (M3-systems 5.2) and control glyphs (double/triple cast,
+		// pause, trigger, timer): not implemented yet (M3-g1 is step 1, "读序与存档", and adds no glyph).
+		None = 63,
 	}
 
 	public enum GlyphKind : byte
