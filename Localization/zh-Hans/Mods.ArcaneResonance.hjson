@@ -104,6 +104,11 @@ Research: {
 		A_M2a_Frag_Circles: 残页：阵学二层
 		A_M2a_Frag_Purity: 残页：净化
 		A_M2a_Frag_Ley: 残页：灵脉
+		A_M3c_Note_RebindTin: 笔记：锡阶之礼
+		A_M3c_Note_RebindIron: 笔记：铁阶之礼
+		A_M3c_Note_RebindCopper: 笔记：铜阶之礼
+		A_M3c_Note_RebindMercury: 笔记：汞阶之礼
+		A_M3c_Note_RebindSilver: 笔记：银阶之礼
 		A_M2g_Foot: 脚下
 		A_M2g_Heal: 治疗
 		A_M2g_Disrupt: 干扰
@@ -312,6 +317,36 @@ Research: {
 			Name: 初音
 			Body: 万物同调。两音相遇，换出新音。
 		}
+
+		RebindTin: {
+			Name: 锡阶之礼
+			Body: 律是被风塑过的火。在旷野之下，把它装订进锡。
+			Gate: 打败史莱姆王
+		}
+
+		RebindIron: {
+			Name: 铁阶之礼
+			Body: 战争把火锤成铁。行墙倒下后，留下的灰里还记得那热。
+			Gate: 打败骷髅王
+		}
+
+		RebindCopper: {
+			Name: 铜阶之礼
+			Body: 生同时饮下水与土。铜锈成绿，也是这样慢慢长成的。
+			Gate: 进入肉山
+		}
+
+		RebindMercury: {
+			Name: 汞阶之礼
+			Body: 风不肯定形，深渊也不肯。水银是它们共有的亲族。
+			Gate: 打败三位机械boss
+		}
+
+		RebindSilver: {
+			Name: 银阶之礼
+			Body: 水记得月光。银，是停下来的水。
+			Gate: 打败世纪之花
+		}
 	}
 
 	Clue: {
@@ -405,6 +440,7 @@ Alchemy: {
 		NoMana: 黄铜坩埚需要 {0} 点魔力（附近的魔力池或你自己）。
 		Transmuted: 嬗变得到：{0}
 		TransmuteHint: 黄铜：锅里有律 {0} 时，手拿同种矿或锭 3 个右键，换成它的搭档。
+		CanFuse: 可以融合：{0} + {1} → {2}（空手右键）
 	}
 
 	Lingering.Count: 本区域余韵植物：{0}/{1}
@@ -973,6 +1009,11 @@ Items: {
 		Tooltip: 能装三种魔素。熬药和嬗变各要 20 魔力
 	}
 
+	MithrilCrucibleItem: {
+		DisplayName: 秘银坩埚
+		Tooltip: 能装四种魔素。空手右键可以把两种相配的魔素融合成更高一层的魔素
+	}
+
 	WindbellSeeds: {
 		DisplayName: 风铃草种子
 		// Tooltip: ""
@@ -1258,6 +1299,7 @@ Tiles: {
 	RiteCandleTile.MapEntry: 稳定烛台
 	ResearchDeskTile.MapEntry: 研究书斋
 	BrassCrucibleTile.MapEntry: 黄铜坩埚
+	MithrilCrucibleTile.MapEntry: 秘银坩埚
 	WindbellTile.MapEntry: 风铃草
 	SnowpuffTile.MapEntry: 雪绒花
 	SandthornTile.MapEntry: 沙棘

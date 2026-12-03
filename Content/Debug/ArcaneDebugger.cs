@@ -351,6 +351,7 @@ namespace ArcaneResonance.Content.Debug
 			Give(ModContent.ItemType<ResearchDeskItem>());
 			// B1 breeding
 			Give(ModContent.ItemType<BrassCrucibleItem>());
+			Give(ModContent.ItemType<MithrilCrucibleItem>()); // M3 R3: fuse hand-test (design 3.3)
 			Give(ModContent.ItemType<EmptySoulJar>());
 			Give(ModContent.ItemType<SoulSealUndead>());
 			Give(ModContent.ItemType<SoulSealShatter>());

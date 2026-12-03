@@ -172,6 +172,54 @@ namespace ArcaneResonance.Content.Research
 				new string[0],
 				new[] { (C(-3, 1), Fire), (C(0, -3), Water), (C(3, 0), Earth) },
 				new[] { C(0, 0), C(1, 0) }),
+
+			// ---- M3 R3 (design 5.7.4, m3-review.md 建议 #7): a real note per rebinding tier 2-6 (7/8 are M4).
+			// Same corner-anchor shape as NoteCrystals, so the reachability math is already proven; only the 3
+			// anchor aspects differ per tier, picked as the tier's star aspect (design 5.7.2) plus two aspects
+			// one tree-edge away from it (design 3.3's "一个是另一个的直接父母"), so every pair links directly
+			// and the puzzle does not get harder than the M1/M2 notes it is modelled on. WorldGate repeats the
+			// exact stage test RebindRite / RebindRiteTiers already use, so the note surfaces no earlier or later
+			// than the rite itself unlocks (see M3cResearchIds.cs for why the rite does not read this note yet). ----
+			new(M3cResearchIds.NoteRebindTin, "RebindTin",
+				new[] { (Order, 3) },
+				new string[0],
+				new string[0],
+				new[] { (C(-3, 0), Fire), (C(3, 0), Order), (C(0, 3), Air) },
+				new[] { C(0, -1), C(0, 0) },
+				() => NPC.downedSlimeKing,
+				"Notes.RebindTin.Gate"),
+			new(M3cResearchIds.NoteRebindIron, "RebindIron",
+				new[] { (Fire, 3), (Chaos, 2) },
+				new string[0],
+				new string[0],
+				new[] { (C(-3, 0), Fire), (C(3, 0), Order), (C(0, 3), Chaos) },
+				new[] { C(0, -1), C(0, 0) },
+				() => NPC.downedBoss3,
+				"Notes.RebindIron.Gate"),
+			new(M3cResearchIds.NoteRebindCopper, "RebindCopper",
+				new[] { (Life, 3), (Water, 2) },
+				new string[0],
+				new string[0],
+				new[] { (C(-3, 0), Earth), (C(3, 0), Life), (C(0, 3), Water) },
+				new[] { C(0, -1), C(0, 0) },
+				() => Main.hardMode,
+				"Notes.RebindCopper.Gate"),
+			new(M3cResearchIds.NoteRebindMercury, "RebindMercury",
+				new[] { (Air, 3), (Void, 2) },
+				new string[0],
+				new string[0],
+				new[] { (C(-3, 0), Air), (C(3, 0), Order), (C(0, 3), Void) },
+				new[] { C(0, -1), C(0, 0) },
+				() => NPC.downedMechBoss1 && NPC.downedMechBoss2 && NPC.downedMechBoss3,
+				"Notes.RebindMercury.Gate"),
+			new(M3cResearchIds.NoteRebindSilver, "RebindSilver",
+				new[] { (Water, 3), (Life, 2) },
+				new string[0],
+				new string[0],
+				new[] { (C(-3, 0), Water), (C(3, 0), Life), (C(0, 3), Chaos) },
+				new[] { C(0, -1), C(0, 0) },
+				() => NPC.downedPlantBoss,
+				"Notes.RebindSilver.Gate"),
 		};
 
 		/// <summary>Aura of the table's cell a tier 2 note needs (chosen-design 8.3 "高阶笔记要灵气 ≥ 某值"). Default aura is 200.</summary>
