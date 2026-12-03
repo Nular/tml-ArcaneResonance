@@ -493,18 +493,23 @@ Glyphs: {
 	Assembly: {
 		Title: 字形拼装
 		Palette: 已研究的字形
-		Slot: 槽 {0}
-		SlotActive: 槽 {0}（当前）
-		SlotLocked: 槽 {0}：打败克苏鲁之眼、世界吞噬怪 / 克苏鲁之脑或骷髅王后开放
-		Stats: 耗蓝 {0} / {1} / {2}，最多 {3} 个弹幕
-		Help: 把上面的字形拖进槽里。第一个是形态，后面的改变它。把字形拖出槽或右键它就能拿掉。红色的行不会保存，书里留着上一条能用的链。
-		Saved: 槽 {0}：{1}
-		Cleared: 槽 {0} 是空的：书里留着上一条链
-		KindForm: 形态
-		KindEffect: 效果
-		KindOther: 增强
-		Hover: "{0}（{1}），耗蓝 +{2}"
+		KindForm: 形
+		KindEffect: 效
+		KindEnhance: 增
+		KindControl: 诵
+		KindTrigger: 引
+		Slot: 页 {0}
+		SlotActive: 页 {0}（当前）
+		SlotLocked: 页 {0}：打败克苏鲁之眼、世界吞噬怪 / 克苏鲁之脑或骷髅王后开放
+		Head: 页首
+		Hover: "{0}（{1}），延迟 {2}，耗蓝 +{3}，{4}"
 		HoverLocked: "{0}：未研究"
+		PlaceForm: 开启一句
+		PlaceModifier: 可放句内或页首
+		PlaceModifierBody: 可放句内
+		Help: 把上面的字形拖进格子。一句以形态开头，后面最多再带 3 个。页首格（竖线左边）对这一页每一句都生效。把字形拖出格子或右键它就能拿掉。红色的行不会保存，这一页留着上一次能用的内容。
+		Saved: 页 {0}：{1}
+		Cleared: 页 {0} 是空的：留着上一页
 		CircleCount: 已放阵：{0} / {1}
 		NoBook: 身上要带一本字形书才能拼装。
 		NeedTable: 站到研究桌或研究书斋旁边才能拼装。
@@ -512,17 +517,21 @@ Glyphs: {
 
 		Problem: {
 			Empty: 空
-			NoForm: 第一个字形必须是形态
-			FormNotFirst: 只有第一个字形能是形态
-			Duplicate: 一条链里每个字形只能用一次
-			TooLong: 太长：最多 {0} 个字形
-			Unknown: 未知字形
-			NotResearched: 未研究：{0}
-			TooManyProjectiles: 弹幕太多：{0}（最多 12）
-			Rule: 不允许：分裂和连锁不能同链；追踪只配投射 / 触碰 / 落雷；延时只配投射 / 落雷 / 脚下
+			TooLong: 太长：最多 {0} 格
+			NotResearched: 未研究或未知字形
+			NoForm: 一句必须以形态开头
+			Rule: 不允许：分裂和连锁不能同句；追踪只配投射 / 触碰 / 落雷；延时只配投射 / 落雷 / 脚下
+			HeadBad: 页首合并进这一句会超过 3 个修饰
+			GroupBad: 这一发的句数会超过 6 句
+			TooManyProjectiles: 这一发的弹幕会超过 12 个
 		}
 
-		BookHint: 在研究桌或研究书斋旁按 {0} 拼装字形链
+		ReleaseLine: "发 {0}：{1} 句｜延迟 {2}｜等待 {3}｜伤害 {4}｜耗魔 {5}｜弹幕 {6}/12"
+		ArrangeLine: "编排 ×{0:0.00}（上限 1.61）"
+		ArrangeCapped: "，已到顶"
+		RotationLine: "一轮：单体 DPS {0:0.0}｜每秒耗魔 {1:0.0}"
+
+		BookHint: 在研究桌或研究书斋旁按 {0} 拼装字形页
 	}
 }
 

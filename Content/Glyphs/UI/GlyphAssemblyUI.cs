@@ -17,18 +17,27 @@ using Terraria.UI;
 
 namespace ArcaneResonance.Content.Glyphs.UI
 {
-	/// <summary>Palette, slot rows, links and drag state, drawn and hit-tested by hand.</summary>
+	/// <summary>
+	/// Palette, page rows, links, preview and drag state, drawn and hit-tested by hand. M3-g2 (m3-glyph-combo 9,
+	/// 10 step 2): a row is a whole page now (up to <see cref="GlyphLayout.Capacity"/> cells, not a fixed 4-glyph
+	/// chain); the palette is grouped into 5 lanes by <see cref="GlyphKind"/> (形｜效｜增｜诵｜引); a preview block
+	/// below the rows lists the selected page's releases, numbers only from <see cref="PageRules.Preview"/>.
+	/// </summary>
 	internal sealed class AssemblyBoard : UIElement
 	{
-		private const float PalTop = 22f;
+		private const float PalTop = 18f, PalHeaderH = 16f;
+		private const int Lanes = 5;
 
-		// M3-UI: palette cell size and stride, shrunk by Fit() when the palette would not fit the panel height
-		private float palCell = 38f, palStride = 42f;
-		private const float RowHeight = 62f, RowLabel = 8f, Cell = 44f, CellStride = 72f;
+		// Shrunk by Fit() when the palette or a row would not fit the panel.
+		private float palCell = 34f, palStride = 38f;
+		private float cellSize = 30f, cellStride = 34f;
+		private const float RowHeight = 54f, RowLabelW = 48f, HeadGapW = 12f, UnderlineH = 3f;
+		private const float PreviewLineH = 15f;
 
-		private readonly List<GlyphDef> palette = new();
+		/// <summary>Glyphs of one <see cref="GlyphKind"/> lane, laid out in their own little grid.</summary>
+		private readonly List<GlyphDef>[] lanes = new List<GlyphDef>[Lanes];
 		private readonly List<GlyphId>[] drafts = new List<GlyphId>[GlyphLayout.MaxSlots];
-		private readonly ChainProblem[] problems = new ChainProblem[GlyphLayout.MaxSlots];
+		private readonly PageProblem[] problems = new PageProblem[GlyphLayout.MaxSlots];
 		private readonly int[] badIndex = new int[GlyphLayout.MaxSlots];
 
 		private GlyphId drag = GlyphId.None;
@@ -53,40 +62,47 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		public AssemblyBoard()
 		{
 			for (int s = 0; s < drafts.Length; s++)
-				drafts[s] = new List<GlyphId>(GlyphLayout.MaxLength);
+				drafts[s] = new List<GlyphId>(GlyphLayout.MaxCells);
+			for (int l = 0; l < Lanes; l++)
+				lanes[l] = new List<GlyphDef>();
 		}
 
 		// ---------- data ----------
 
-		/// <summary>Palette = every glyph GlyphTable knows (A2's new ones appear after the merge) plus the circle forms.</summary>
+		/// <summary>0-2 = Form/Effect/Enhance (GlyphKind has no Control/Trigger member yet, M3-g3 adds the glyphs that need them); 3-4 (诵｜引) are always empty until then, but still get their own lane header.</summary>
+		private static int LaneOf(GlyphKind kind) => kind switch { GlyphKind.Form => 0, GlyphKind.Effect => 1, GlyphKind.Enhance => 2, _ => -1 };
+
 		private void BuildPalette()
 		{
-			palette.Clear();
+			foreach (List<GlyphDef> lane in lanes)
+				lane.Clear();
 			for (int i = 0; i < 64; i++) {
 				var id = (GlyphId)i;
 				if (id == GlyphId.None)
 					continue;
 				GlyphDef d = GlyphTable.Get(id);
-				if (d != null)
-					palette.Add(d);
+				int lane = d != null ? LaneOf(d.Kind) : -1;
+				if (lane >= 0)
+					lanes[lane].Add(d);
 			}
 			foreach (GlyphDef c in CircleGlyphs.Defs) {
-				if (!palette.Exists(d => d.Id == c.Id))
-					palette.Add(c);
+				int lane = LaneOf(c.Kind);
+				if (lane >= 0 && !lanes[lane].Exists(d => d.Id == c.Id))
+					lanes[lane].Add(c);
 			}
-			// Forms first, then the rest, each by id.
-			palette.Sort((a, b) => a.Kind == b.Kind ? ((int)a.Id).CompareTo((int)b.Id) : a.Kind == GlyphKind.Form ? -1 : b.Kind == GlyphKind.Form ? 1 : ((int)a.Kind).CompareTo((int)b.Kind));
+			foreach (List<GlyphDef> lane in lanes)
+				lane.Sort((a, b) => ((int)a.Id).CompareTo((int)b.Id));
 		}
 
 		public void Reload()
 		{
 			BuildPalette();
 			GlyphLayout layout = GlyphAssemblySystem.Layout;
-			Span<GlyphId> g = stackalloc GlyphId[GlyphLayout.MaxLength];
+			Span<GlyphId> g = stackalloc GlyphId[GlyphLayout.MaxCells];
 			for (int s = 0; s < drafts.Length; s++) {
 				drafts[s].Clear();
 				if (layout != null) {
-					int n = layout.Read(s, g);
+					int n = layout.ReadPage(s, g);
 					for (int i = 0; i < n; i++)
 						drafts[s].Add(g[i]);
 				}
@@ -102,7 +118,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		private void Recheck(int s)
 		{
 			ReadOnlySpan<GlyphId> span = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(drafts[s]);
-			problems[s] = ChainRules.Check(span, Main.LocalPlayer, GlyphLayout.ChainLength(), out badIndex[s]);
+			problems[s] = PageRules.Check(span, Main.LocalPlayer, out badIndex[s]);
 		}
 
 		/// <summary>Writes a passing or empty row into the book and syncs the item.</summary>
@@ -113,15 +129,15 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			if (layout == null)
 				return;
 			ReadOnlySpan<GlyphId> span = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(drafts[s]);
-			// The book always holds a castable chain in every slot, so an empty row is not saved either (it keeps the last one).
-			if (problems[s] != ChainProblem.None) {
-				SetStatus(problems[s] == ChainProblem.Empty ? GlyphUIText.Format("Cleared", s + 1) : ProblemText(s), problems[s] == ChainProblem.Empty ? Color.LightGray : Color.IndianRed);
+			// The book always holds a castable page in every slot, so an empty row is not saved either (it keeps the last one).
+			if (problems[s] != PageProblem.None) {
+				SetStatus(problems[s] == PageProblem.Empty ? GlyphUIText.Format("Cleared", s + 1) : ProblemText(s), problems[s] == PageProblem.Empty ? Color.LightGray : Color.IndianRed);
 				return;
 			}
-			if (!layout.SetSlot(s, span))
+			if (!layout.SetPage(s, span, Main.LocalPlayer))
 				return;
 			GlyphAssemblySystem.SyncBook();
-			SetStatus(GlyphUIText.Format("Saved", s + 1, ChainRules.Text(span)), new Color(255, 214, 120));
+			SetStatus(GlyphUIText.Format("Saved", s + 1, PageRules.Text(span)), new Color(255, 214, 120));
 		}
 
 		private void SetStatus(string text, Color color)
@@ -133,66 +149,137 @@ namespace ArcaneResonance.Content.Glyphs.UI
 
 		private string ProblemText(int s)
 		{
-			ChainProblem p = problems[s];
+			PageProblem p = problems[s];
 			return p switch {
-				ChainProblem.TooLong => GlyphUIText.Format("Problem.TooLong", GlyphLayout.ChainLength()),
-				ChainProblem.NotResearched => GlyphUIText.Format("Problem.NotResearched", CircleGlyphs.Get(drafts[s][badIndex[s]])?.DisplayName.Value ?? "?"),
-				ChainProblem.TooManyProjectiles => GlyphUIText.Format("Problem.TooManyProjectiles",
-					ChainRules.MaxProjectiles(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(drafts[s]))),
+				PageProblem.TooLong => GlyphUIText.Format("Problem.TooLong", GlyphLayout.Capacity()),
 				_ => GlyphUIText.Get("Problem." + p).Value,
 			};
 		}
 
+		/// <summary>Cell index (into the compact draft) where each parsed sentence starts, and how many cells it spans — pure
+		/// re-derivation from <see cref="SpellChain.Length"/> (exposed), not a re-implementation of <see cref="GlyphPage.Parse"/>'s
+		/// own head/form walk, so this can never disagree with what Parse actually decided.</summary>
+		private static (int start, int count)[] SentenceRanges(GlyphPage.Parsed parsed)
+		{
+			var ranges = new (int, int)[parsed.Sentences.Length];
+			int pos = parsed.Head.Length;
+			for (int k = 0; k < parsed.Sentences.Length; k++) {
+				int len = parsed.Sentences[k].Length;
+				ranges[k] = (pos, len);
+				pos += len;
+			}
+			return ranges;
+		}
+
 		// ---------- layout ----------
 
-		private int PalCols => Math.Max(1, (int)(GetInnerDimensions().Width / palStride));
+		private float InnerWidth => GetInnerDimensions().Width;
 
-		private float SlotsTop => PalTop + (palette.Count + PalCols - 1) / PalCols * palStride + 30f;
+		private float LaneWidth => InnerWidth / Lanes;
 
-		/// <summary>Height the board needs: palette, the slot rows, and up to 4 lines of help text.</summary>
-		public float NeededHeight => SlotsTop + GlyphLayout.MaxSlots * RowHeight + 4f + 4 * 16f;
+		private int LaneCols(int lane) => Math.Max(1, (int)(LaneWidth / palStride));
 
-		/// <summary>Picks the largest palette cell size whose total height fits <paramref name="available"/> (the smallest if none does).</summary>
-		public void Fit(float available)
+		private float LaneHeight(int lane) => lanes[lane].Count == 0 ? palStride : ((lanes[lane].Count + LaneCols(lane) - 1) / LaneCols(lane)) * palStride;
+
+		private float PaletteHeight
 		{
-			if (palette.Count == 0)
+			get {
+				float h = 0f;
+				for (int l = 0; l < Lanes; l++)
+					h = Math.Max(h, LaneHeight(l));
+				return PalHeaderH + h;
+			}
+		}
+
+		private float SlotsTop => PalTop + PaletteHeight + 26f;
+
+		private int OpenSlots => GlyphLayout.Slots();
+
+		private int Capacity => GlyphLayout.Capacity();
+
+		private int HeadSlots => GlyphLayout.HeadSlots();
+
+		private int PreviewSlot => Math.Clamp(GlyphAssemblySystem.Book?.ActiveSlot ?? 0, 0, GlyphLayout.MaxSlots - 1);
+
+		private float RowsBottom => SlotsTop + GlyphLayout.MaxSlots * RowHeight;
+
+		private List<PageRules.ReleasePreview> previewCache;
+		private float previewDps, previewManaPerSecond;
+
+		private void RebuildPreview()
+		{
+			ReadOnlySpan<GlyphId> span = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(drafts[PreviewSlot]);
+			previewCache = PageRules.Preview(span, GlyphAssemblySystem.Book?.Core ?? default, out previewDps, out previewManaPerSecond);
+		}
+
+		/// <summary>Lines the preview block needs: a header, one per release (capped so one page cannot push the panel off-screen), and the rotation summary.</summary>
+		private const int MaxPreviewLines = 7;
+
+		private float PreviewHeight => PalHeaderH + (Math.Min(previewCache?.Count ?? 0, MaxPreviewLines) + 1) * PreviewLineH + 6f;
+
+		/// <summary>Height the board needs in total: palette, rows, the preview block and up to 4 lines of help text.</summary>
+		public float NeededHeight => RowsBottom + 10f + PreviewHeight + 4 * 16f;
+
+		private float RowContentWidth => RowLabelW + (HeadSlots > 0 ? HeadSlots * cellStride + HeadGapW : 0f) + Capacity * cellStride + 16f;
+
+		/// <summary>Shrinks palette and row cells (in that order) until both fit; widens the row content up to <paramref name="available"/> first (m3-glyph-combo 9: "容量 > 8 时加宽面板，放不下就缩格").</summary>
+		public void Fit(float availableWidth, float availableHeight)
+		{
+			if (lanes[0].Count == 0 && lanes[1].Count == 0 && lanes[2].Count == 0)
 				BuildPalette();
-			foreach (float stride in new[] { 42f, 38f, 34f, 30f, 27f }) {
+			foreach (float stride in new[] { 34f, 30f, 27f, 24f, 21f, 19f }) {
+				cellStride = stride;
+				cellSize = stride - 4f;
+				if (RowContentWidth <= availableWidth)
+					break;
+			}
+			foreach (float stride in new[] { 38f, 34f, 30f, 27f }) {
 				palStride = stride;
 				palCell = stride - 4f;
-				if (NeededHeight <= available)
+				if (NeededHeight <= availableHeight)
 					break;
 			}
 		}
 
-		private Vector2 PalCenter(int k)
+		private Vector2 LanePos(int lane, int k)
 		{
 			CalculatedStyle d = GetInnerDimensions();
-			return d.Position() + new Vector2(k % PalCols * palStride + palCell / 2f, PalTop + k / PalCols * palStride + palCell / 2f);
+			int cols = LaneCols(lane);
+			return d.Position() + new Vector2(lane * LaneWidth + k % cols * palStride + palCell / 2f, PalTop + PalHeaderH + k / cols * palStride + palCell / 2f);
 		}
+
+		/// <summary>x of the first body cell (after the head cells and their divider), relative to the board.</summary>
+		private float BodyX => RowLabelW + (HeadSlots > 0 ? HeadSlots * cellStride + HeadGapW : 0f);
 
 		private Vector2 CellCenter(int s, int i)
 		{
 			CalculatedStyle d = GetInnerDimensions();
-			return d.Position() + new Vector2(RowLabel + i * CellStride + Cell / 2f, SlotsTop + s * RowHeight + 18f + Cell / 2f);
+			float x = i < HeadSlots ? RowLabelW + i * cellStride : BodyX + (i - HeadSlots) * cellStride;
+			return d.Position() + new Vector2(x + cellSize / 2f, SlotsTop + s * RowHeight + 16f + cellSize / 2f);
 		}
 
-		private int HoverPalette()
+		private bool HoverLane(out int lane, out int k)
 		{
-			for (int k = 0; k < palette.Count; k++) {
-				Vector2 c = PalCenter(k);
-				if (Math.Abs(Main.MouseScreen.X - c.X) <= palCell / 2f && Math.Abs(Main.MouseScreen.Y - c.Y) <= palCell / 2f)
-					return k;
+			for (int l = 0; l < Lanes; l++) {
+				for (int i = 0; i < lanes[l].Count; i++) {
+					Vector2 c = LanePos(l, i);
+					if (Math.Abs(Main.MouseScreen.X - c.X) <= palCell / 2f && Math.Abs(Main.MouseScreen.Y - c.Y) <= palCell / 2f) {
+						lane = l;
+						k = i;
+						return true;
+					}
+				}
 			}
-			return -1;
+			lane = k = -1;
+			return false;
 		}
 
 		private bool HoverCell(out int slot, out int index)
 		{
 			for (int s = 0; s < GlyphLayout.MaxSlots; s++) {
-				for (int i = 0; i < GlyphLayout.MaxLength; i++) {
+				for (int i = 0; i < Capacity; i++) {
 					Vector2 c = CellCenter(s, i);
-					if (Math.Abs(Main.MouseScreen.X - c.X) <= Cell / 2f + 6f && Math.Abs(Main.MouseScreen.Y - c.Y) <= Cell / 2f + 6f) {
+					if (Math.Abs(Main.MouseScreen.X - c.X) <= cellSize / 2f + 5f && Math.Abs(Main.MouseScreen.Y - c.Y) <= cellSize / 2f + 5f) {
 						slot = s;
 						index = i;
 						return true;
@@ -203,7 +290,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			return false;
 		}
 
-		private static bool SlotOpen(int s) => s < GlyphLayout.Slots();
+		private bool SlotOpen(int s) => s < OpenSlots;
 
 		private static bool Researched(GlyphDef d) => Main.LocalPlayer.Arcane().IsUnlocked(d.ResearchId);
 
@@ -228,17 +315,18 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			if (statusTicks > 0)
 				statusTicks--;
 			UpdateSparks();
+			RebuildPreview();
 		}
 
 		private void Press()
 		{
-			int k = HoverPalette();
-			if (k >= 0) {
-				if (!Researched(palette[k])) {
-					SetStatus(GlyphUIText.Format("HoverLocked", palette[k].DisplayName.Value), Color.Gray);
+			if (HoverLane(out int lane, out int k)) {
+				GlyphDef d = lanes[lane][k];
+				if (!Researched(d)) {
+					SetStatus(GlyphUIText.Format("HoverLocked", d.DisplayName.Value), Color.Gray);
 					return;
 				}
-				drag = palette[k].Id;
+				drag = d.Id;
 				dragSlot = -1;
 				SoundEngine.PlaySound(SoundID.MenuTick);
 				return;
@@ -258,11 +346,11 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			int from = dragSlot;
 			drag = GlyphId.None;
 			dragSlot = -1;
-			if (HoverCell(out int s, out int i) && SlotOpen(s) && i < GlyphLayout.ChainLength()) {
+			if (HoverCell(out int s, out int i) && SlotOpen(s) && i < Capacity) {
 				List<GlyphId> row = drafts[s];
 				row.Remove(g); // moving inside a row, or re-adding: each glyph once
 				int at = Math.Min(i, row.Count);
-				if (row.Count >= GlyphLayout.ChainLength())
+				if (row.Count >= Capacity)
 					row[Math.Min(at, row.Count - 1)] = g;
 				else
 					row.Insert(at, g);
@@ -323,6 +411,8 @@ namespace ArcaneResonance.Content.Glyphs.UI
 
 		private static Color AspectColor(GlyphDef d) => d != null ? AspectRegistry.Get(d.Aspect).Color : Color.Gray;
 
+		private static readonly string[] LaneKeys = { "KindForm", "KindEffect", "KindEnhance", "KindControl", "KindTrigger" };
+
 		protected override void DrawSelf(SpriteBatch sb)
 		{
 			if (FxTextures.Runes == null)
@@ -331,80 +421,12 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			float time = (float)Main.timeForVisualEffects / 60f;
 			Color gold = AspectRegistry.Get(AspectRegistry.Order).Color;
 
-			// palette
-			Utils.DrawBorderString(sb, GlyphUIText.Get("Palette").Value, d.Position(), Color.LightGray, 0.8f);
-			Utils.DrawBorderString(sb, GlyphUIText.Format("CircleCount", CircleCaster.Live(Main.LocalPlayer), CircleGlyphs.MaxPerPlayer),
-				d.Position() + new Vector2(d.Width, 0f), Color.LightGray, 0.75f, 1f);
-			int hoverPal = Dragging ? -1 : HoverPalette();
-			for (int k = 0; k < palette.Count; k++) {
-				GlyphDef g = palette[k];
-				bool known = Researched(g);
-				Vector2 c = PalCenter(k);
-				DrawCellFrame(sb, c, palCell, known ? (g.Kind == GlyphKind.Form ? gold : new Color(150, 140, 190)) * (k == hoverPal ? 1f : 0.75f) : new Color(60, 55, 80));
-				DrawGlyph(sb, c, g, known ? 1f : 0.25f, 1.6f * palCell / 38f, time, k == hoverPal);
-				if (k == hoverPal)
-					Main.hoverItemName = known ? GlyphUIText.Format("Hover", g.DisplayName.Value, KindName(g), g.Mana) : GlyphUIText.Format("HoverLocked", g.DisplayName.Value);
-			}
+			DrawPalette(sb, d, time, gold);
+			DrawRows(sb, d, time, gold);
+			DrawPreview(sb, d, gold);
 
-			// slot rows
-			int slots = GlyphLayout.Slots(), length = GlyphLayout.ChainLength();
-			int active = GlyphAssemblySystem.Book?.ActiveSlot ?? -1;
-			bool hoverCell = HoverCell(out int hs, out int hi);
-			Span<GlyphId> span = stackalloc GlyphId[GlyphLayout.MaxLength];
-			for (int s = 0; s < GlyphLayout.MaxSlots; s++) {
-				bool open = SlotOpen(s);
-				List<GlyphId> row = drafts[s];
-				ChainProblem p = problems[s];
-				bool bad = p != ChainProblem.None && p != ChainProblem.Empty;
-				Vector2 labelPos = d.Position() + new Vector2(0f, SlotsTop + s * RowHeight);
-				string label = !open ? GlyphUIText.Format("SlotLocked", s + 1) : GlyphUIText.Format(s == active ? "SlotActive" : "Slot", s + 1);
-				Utils.DrawBorderString(sb, label, labelPos, !open ? Color.Gray : s == active ? gold : Color.White, 0.8f);
-
-				Color rowColor = bad ? Color.IndianRed : new Color(255, 214, 120);
-				// links between filled cells: the placeholder strip plus a glow pulse running along it
-				for (int i = 0; i + 1 < row.Count; i++) {
-					Vector2 a = CellCenter(s, i) + new Vector2(Cell / 2f, 0f), b = CellCenter(s, i + 1) - new Vector2(Cell / 2f, 0f);
-					DrawLink(sb, a, b, rowColor, time + s * 0.4f + i * 0.25f, s == active);
-				}
-				for (int i = 0; i < GlyphLayout.MaxLength; i++) {
-					Vector2 c = CellCenter(s, i);
-					bool usable = open && i < length;
-					bool hovered = hoverCell && hs == s && hi == i && usable;
-					Color frame = !usable ? new Color(40, 36, 56) : bad && badIndex[s] == i ? Color.IndianRed : hovered ? Color.White : i == 0 ? gold * 0.8f : new Color(150, 140, 190) * 0.8f;
-					DrawCellFrame(sb, c, Cell, frame);
-					if (i < row.Count) {
-						GlyphDef g = CircleGlyphs.Get(row[i]);
-						DrawGlyph(sb, c, g, bad ? 0.6f : 1f, 2f, time, s == active);
-						if (s == active)
-							DrawOrbit(sb, c, AspectColor(g), time + i);
-						if (hovered && !Dragging && g != null)
-							Main.hoverItemName = GlyphUIText.Format("Hover", g.DisplayName.Value, KindName(g), g.Mana);
-					}
-					else if (hovered && Dragging) {
-						sb.Draw(FxTextures.Glow, c, null, FxColor.Glow(Color.White, 0.25f), 0f, FxTextures.Glow.Size() / 2f, 0.8f, SpriteEffects.None, 0f);
-					}
-				}
-				if (!open)
-					continue;
-				// stats or problem, right of the cells
-				Vector2 statPos = d.Position() + new Vector2(RowLabel + 4 * CellStride - 8f, SlotsTop + s * RowHeight + 22f);
-				if (bad)
-					Utils.DrawBorderString(sb, ProblemText(s), statPos, Color.IndianRed, 0.72f);
-				else if (row.Count > 0) {
-					int n = 0;
-					foreach (GlyphId g in row)
-						span[n++] = g;
-					var core = GlyphAssemblySystem.Book?.Core ?? default;
-					string text = GlyphUIText.Format("Stats", ChainRules.Mana(span[..n], 1, core), ChainRules.Mana(span[..n], 2, core), ChainRules.Mana(span[..n], 3, core), ChainRules.MaxProjectiles(span[..n]));
-					Utils.DrawBorderString(sb, ChainRules.Text(span[..n]), statPos, rowColor, 0.75f);
-					Utils.DrawBorderString(sb, text, statPos + new Vector2(0f, 18f), Color.LightGray, 0.68f);
-				}
-				else
-					Utils.DrawBorderString(sb, GlyphUIText.Get("Problem.Empty").Value, statPos, Color.Gray, 0.72f);
-			}
-
-			// help and status
-			float bottom = SlotsTop + GlyphLayout.MaxSlots * RowHeight + 4f;
+			// help text, under everything else
+			float bottom = RowsBottom + 10f + PreviewHeight;
 			string help = GlyphUIText.Get("Help").Value;
 			string[] lines = Utils.WordwrapString(help, Terraria.GameContent.FontAssets.MouseText.Value, (int)(d.Width / 0.7f), 4, out int count);
 			for (int i = 0; i <= count && i < lines.Length; i++) {
@@ -412,7 +434,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 					Utils.DrawBorderString(sb, lines[i], d.Position() + new Vector2(0f, bottom + i * 16f), new Color(180, 180, 200), 0.7f);
 			}
 			if (statusTicks > 0 && status.Length > 0)
-				Utils.DrawBorderString(sb, status, d.Position() + new Vector2(d.Width / 2f, SlotsTop - 22f), statusColor * Math.Min(1f, statusTicks / 30f), 0.8f, 0.5f);
+				Utils.DrawBorderString(sb, status, d.Position() + new Vector2(d.Width / 2f, SlotsTop - 20f), statusColor * Math.Min(1f, statusTicks / 30f), 0.8f, 0.5f);
 
 			// sparks and the dragged glyph on top
 			foreach (Spark p in sparks) {
@@ -426,8 +448,169 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			}
 		}
 
-		private static string KindName(GlyphDef g) =>
-			GlyphUIText.Get(g.Kind == GlyphKind.Form ? "KindForm" : g.Kind == GlyphKind.Effect ? "KindEffect" : "KindOther").Value;
+		private void DrawPalette(SpriteBatch sb, CalculatedStyle d, float time, Color gold)
+		{
+			Utils.DrawBorderString(sb, GlyphUIText.Get("Palette").Value, d.Position(), Color.LightGray, 0.8f);
+			Utils.DrawBorderString(sb, GlyphUIText.Format("CircleCount", CircleCaster.Live(Main.LocalPlayer), CircleGlyphs.MaxPerPlayer),
+				d.Position() + new Vector2(d.Width, 0f), Color.LightGray, 0.75f, 1f);
+			bool hoverFound = HoverLane(out int hoverLane, out int hoverK);
+			bool hovering = !Dragging && hoverFound;
+			for (int l = 0; l < Lanes; l++) {
+				Vector2 headerPos = d.Position() + new Vector2(l * LaneWidth, PalTop);
+				Utils.DrawBorderString(sb, GlyphUIText.Get(LaneKeys[l]).Value, headerPos, new Color(170, 160, 210), 0.65f);
+				for (int k = 0; k < lanes[l].Count; k++) {
+					GlyphDef g = lanes[l][k];
+					bool known = Researched(g);
+					Vector2 c = LanePos(l, k);
+					bool hovered = hovering && hoverLane == l && hoverK == k;
+					DrawCellFrame(sb, c, palCell, known ? (g.Kind == GlyphKind.Form ? gold : new Color(150, 140, 190)) * (hovered ? 1f : 0.75f) : new Color(60, 55, 80));
+					DrawGlyph(sb, c, g, known ? 1f : 0.25f, 1.4f * palCell / 34f, time, hovered);
+					if (hovered)
+						Main.hoverItemName = known ? GlyphUIText.Format("Hover", g.DisplayName.Value, GlyphUIText.Get(LaneKeys[LaneOf(g.Kind)]).Value, GlyphPage.DelayOf(g.Id), g.Mana, PlacementText(g)) : GlyphUIText.Format("HoverLocked", g.DisplayName.Value);
+				}
+			}
+		}
+
+		private static string PlacementText(GlyphDef g) =>
+			g.Kind == GlyphKind.Form ? GlyphUIText.Get("PlaceForm").Value : GlyphUIText.Get(GlyphLayout.HeadSlots() > 0 ? "PlaceModifier" : "PlaceModifierBody").Value;
+
+		private void DrawRows(SpriteBatch sb, CalculatedStyle d, float time, Color gold)
+		{
+			int active = GlyphAssemblySystem.Book?.ActiveSlot ?? -1;
+			bool hoverCell = HoverCell(out int hs, out int hi);
+			for (int s = 0; s < GlyphLayout.MaxSlots; s++) {
+				bool open = SlotOpen(s);
+				List<GlyphId> row = drafts[s];
+				PageProblem p = problems[s];
+				bool bad = p != PageProblem.None && p != PageProblem.Empty;
+				Vector2 labelPos = d.Position() + new Vector2(0f, SlotsTop + s * RowHeight);
+				string label = !open ? GlyphUIText.Format("SlotLocked", s + 1) : GlyphUIText.Format(s == active ? "SlotActive" : "Slot", s + 1);
+				Color labelColor = !open ? Color.Gray : bad ? Color.IndianRed : s == active ? gold : Color.White;
+				Utils.DrawBorderString(sb, label, labelPos, labelColor, 0.72f);
+				// GroupBad / TooManyProjectiles are whole-row problems with no single bad cell (badIndex stays -1):
+				// hovering the label is how their reason reaches the player, same text a bad cell would show.
+				if (bad && Math.Abs(Main.MouseScreen.X - (labelPos.X + 16f)) <= 24f && Math.Abs(Main.MouseScreen.Y - (labelPos.Y + 6f)) <= 10f)
+					Main.hoverItemName = ProblemText(s);
+				if (!open)
+					continue;
+
+				GlyphPage.Parsed parsed = GlyphPage.Parse(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(row), HeadSlots);
+				(int start, int count)[] ranges = SentenceRanges(parsed);
+				Color[] groupShade = ReleaseShades(parsed, s);
+
+				// head divider
+				if (HeadSlots > 0) {
+					float x = d.Position().X + BodyX - HeadGapW / 2f;
+					sb.Draw(FxTextures.Line, new Vector2(x, d.Position().Y + SlotsTop + s * RowHeight + 14f), null, new Color(150, 140, 190) * 0.6f, MathHelper.PiOver2,
+						new Vector2(0f, FxTextures.Line.Height / 2f), new Vector2(cellSize + 6f, 0.5f), SpriteEffects.None, 0f);
+				}
+
+				for (int i = 0; i < Capacity; i++) {
+					Vector2 c = CellCenter(s, i);
+					bool isHead = i < HeadSlots;
+					// background shade for the release the cell's sentence belongs to (only past the head: head applies to every release alike)
+					if (!isHead && i - HeadSlots < row.Count) {
+						int cellPos = i; // row index == compact page index here (head cells are also page index 0..HeadSlots-1)
+						Color shade = ShadeFor(ranges, groupShade, cellPos);
+						if (shade != Color.Transparent)
+							sb.Draw(FxTextures.Glow, c, null, shade, 0f, FxTextures.Glow.Size() / 2f, cellSize * 0.62f / 32f, SpriteEffects.None, 0f);
+					}
+					bool hovered = hoverCell && hs == s && hi == i;
+					Color frame = bad && badIndex[s] == i ? Color.IndianRed : isHead ? gold * 0.7f : hovered ? Color.White : new Color(150, 140, 190) * 0.8f;
+					DrawCellFrame(sb, c, cellSize, frame);
+					if (i < row.Count) {
+						GlyphDef g = CircleGlyphs.Get(row[i]);
+						DrawGlyph(sb, c, g, bad ? 0.6f : 1f, 1.7f, time, s == active);
+						// underline: this cell's sentence's aspect colour (none for head cells, which colour every sentence instead)
+						if (!isHead) {
+							Color line = SentenceColor(parsed, ranges, i);
+							sb.Draw(FxTextures.Line, c + new Vector2(-cellSize / 2f, cellSize / 2f + 2f), null, line, 0f, Vector2.Zero, new Vector2(cellSize / FxTextures.Line.Width, UnderlineH / FxTextures.Line.Height), SpriteEffects.None, 0f);
+						}
+						if (hovered && !Dragging && g != null)
+							Main.hoverItemName = GlyphUIText.Format("Hover", g.DisplayName.Value, GlyphUIText.Get(LaneKeys[LaneOf(g.Kind)]).Value, GlyphPage.DelayOf(g.Id), g.Mana, PlacementText(g));
+					}
+					else if (hovered && Dragging)
+						sb.Draw(FxTextures.Glow, c, null, FxColor.Glow(Color.White, 0.25f), 0f, FxTextures.Glow.Size() / 2f, 0.8f, SpriteEffects.None, 0f);
+					if (bad && badIndex[s] == i && hovered)
+						Main.hoverItemName = ProblemText(s);
+				}
+				// 诵 (brackets) and 引 (arrows to a sub-clause) are not drawn: GlyphKind has no Control / Trigger member
+				// yet (no such glyph exists, M3-g3 adds them) and GlyphPage.Parsed carries no sub-clause of its own to
+				// point an arrow at. Left as the hook for M3-g3: once a sentence can own a sub-clause, draw it here.
+			}
+		}
+
+		/// <summary>One alternating shade per release in this row's rotation, so "同一发的句同一块浅底" (cell index -&gt; shade looked up by <see cref="ShadeFor"/>).</summary>
+		private Color[] ReleaseShades(GlyphPage.Parsed parsed, int slot)
+		{
+			if (parsed.Sentences.Length == 0)
+				return Array.Empty<Color>();
+			var shade = new Color[parsed.Sentences.Length]; // per sentence index, not per release: filled below
+			int cursor = 0;
+			int tint = 0;
+			for (int guard = 0; guard <= parsed.Sentences.Length; guard++) {
+				GlyphPage.Release rel = GlyphPage.PlanRelease(parsed, GlyphAssemblySystem.Book?.Tier ?? 1, cursor);
+				if (rel.Sentences.Length == 0)
+					break;
+				Color c = (tint % 2 == 0 ? new Color(255, 214, 120) : new Color(150, 200, 255)) * 0.16f;
+				for (int k = cursor; k < cursor + rel.Sentences.Length && k < shade.Length; k++)
+					shade[k] = c;
+				tint++;
+				if (rel.Final)
+					break;
+				cursor = rel.NextCursor;
+			}
+			return shade;
+		}
+
+		/// <summary>Looks up the per-sentence shade (from <see cref="ReleaseShades"/>) for the sentence that owns compact-page index cellPos.</summary>
+		private static Color ShadeFor((int start, int count)[] ranges, Color[] shadeBySentence, int cellPos)
+		{
+			for (int k = 0; k < ranges.Length; k++) {
+				if (cellPos >= ranges[k].start && cellPos < ranges[k].start + ranges[k].count)
+					return k < shadeBySentence.Length ? shadeBySentence[k] : Color.Transparent;
+			}
+			return Color.Transparent;
+		}
+
+		private static Color SentenceColor(GlyphPage.Parsed parsed, (int start, int count)[] ranges, int cellPos)
+		{
+			for (int k = 0; k < ranges.Length; k++) {
+				if (cellPos >= ranges[k].start && cellPos < ranges[k].start + ranges[k].count)
+					return AspectRegistry.Get(parsed.Sentences[k].MainAspect).Color;
+			}
+			return Color.Gray;
+		}
+
+		private void DrawPreview(SpriteBatch sb, CalculatedStyle d, Color gold)
+		{
+			Vector2 pos = d.Position() + new Vector2(0f, RowsBottom + 10f);
+			Utils.DrawBorderString(sb, GlyphUIText.Format("Slot", PreviewSlot + 1), pos, Color.LightGray, 0.72f);
+			List<PageRules.ReleasePreview> list = previewCache;
+			if (list == null || list.Count == 0) {
+				Utils.DrawBorderString(sb, GlyphUIText.Get("Problem.Empty").Value, pos + new Vector2(0f, PreviewLineH), Color.Gray, 0.68f);
+				return;
+			}
+			int shown = Math.Min(list.Count, MaxPreviewLines);
+			for (int i = 0; i < shown; i++) {
+				PageRules.ReleasePreview r = list[i];
+				string line = GlyphUIText.Format("ReleaseLine", i + 1, r.Sentences, r.Delay, r.Wait, (int)MathF.Round(r.Damage), r.Mana, r.Projectiles);
+				Vector2 lp = pos + new Vector2(0f, (i + 1) * PreviewLineH);
+				Utils.DrawBorderString(sb, line, lp, Color.White, 0.65f);
+				float arrangeX = d.Width - 150f;
+				if (r.Capped) {
+					// 评审建议 1: the arrangement cap glows gold once a release hits it, instead of only a plain number.
+					float glow = 0.5f + 0.3f * MathF.Sin((float)Main.timeForVisualEffects / 10f);
+					sb.Draw(FxTextures.Glow, lp + new Vector2(arrangeX, 6f), null, FxColor.Glow(gold, glow * 0.6f), 0f, FxTextures.Glow.Size() / 2f, 0.5f, SpriteEffects.None, 0f);
+					Utils.DrawBorderString(sb, GlyphUIText.Format("ArrangeLine", r.Arrange) + GlyphUIText.Get("ArrangeCapped").Value, lp + new Vector2(arrangeX, 0f), gold, 0.65f);
+				}
+				else
+					Utils.DrawBorderString(sb, GlyphUIText.Format("ArrangeLine", r.Arrange), lp + new Vector2(arrangeX, 0f), new Color(190, 190, 210), 0.65f);
+			}
+			if (list.Count > shown)
+				Utils.DrawBorderString(sb, $"... +{list.Count - shown}", pos + new Vector2(0f, (shown + 1) * PreviewLineH), Color.Gray, 0.6f);
+			Utils.DrawBorderString(sb, GlyphUIText.Format("RotationLine", previewDps, previewManaPerSecond), pos + new Vector2(0f, (shown + 1) * PreviewLineH), new Color(255, 214, 120), 0.68f);
+		}
 
 		private static void DrawCellFrame(SpriteBatch sb, Vector2 center, float size, Color color)
 		{
@@ -442,32 +625,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			Color c = AspectColor(g);
 			float glow = (lit ? 0.45f + 0.15f * MathF.Sin(time * 4f) : 0.25f) * alpha;
 			sb.Draw(FxTextures.Glow, center, null, FxColor.Glow(c, glow), 0f, FxTextures.Glow.Size() / 2f, 0.55f * scale / 2f, SpriteEffects.None, 0f);
-			GlyphRunes.Draw(sb, g.Id, center, Color.Lerp(c, Color.White, 0.35f) * alpha, 0f, scale); // 20-frame sheet for glyphs 8+
-		}
-
-		private static void DrawLink(SpriteBatch sb, Vector2 a, Vector2 b, Color color, float time, bool active)
-		{
-			Texture2D tex = LinkTexture;
-			Vector2 dlt = b - a;
-			float len = dlt.Length();
-			sb.Draw(tex, a, null, color * 0.85f, dlt.ToRotation(), new Vector2(0f, tex.Height / 2f), new Vector2(len / tex.Width, 2f), SpriteEffects.None, 0f);
-			// soft glow strip and two pulses travelling forward along the chain
-			sb.Draw(FxTextures.Line, a, null, FxColor.Glow(color, active ? 0.5f : 0.25f), dlt.ToRotation(), new Vector2(0f, FxTextures.Line.Height / 2f), new Vector2(len / FxTextures.Line.Width, 0.6f), SpriteEffects.None, 0f);
-			for (int k = 0; k < 2; k++) {
-				float t = (time * 0.9f + k * 0.5f) % 1f;
-				sb.Draw(FxTextures.Glow, Vector2.Lerp(a, b, t), null, FxColor.Glow(color, (active ? 0.8f : 0.4f) * MathF.Sin(t * MathHelper.Pi)), 0f, FxTextures.Glow.Size() / 2f, 0.3f, SpriteEffects.None, 0f);
-			}
-		}
-
-		/// <summary>Active slot: small motes circling each glyph.</summary>
-		private static void DrawOrbit(SpriteBatch sb, Vector2 center, Color color, float time)
-		{
-			int dots = Math.Clamp(FxQuality.Particles(6), 2, 10);
-			for (int i = 0; i < dots; i++) {
-				float a = time * 2f + MathHelper.TwoPi * i / dots;
-				Vector2 p = center + new Vector2(MathF.Cos(a) * Cell * 0.58f, MathF.Sin(a) * Cell * 0.58f);
-				sb.Draw(FxTextures.Glow, p, null, FxColor.Glow(color, 0.55f), 0f, FxTextures.Glow.Size() / 2f, 0.12f, SpriteEffects.None, 0f);
-			}
+			GlyphRunes.Draw(sb, g.Id, center, Color.Lerp(c, Color.White, 0.35f) * alpha, 0f, scale);
 		}
 	}
 }

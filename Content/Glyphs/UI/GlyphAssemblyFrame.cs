@@ -54,16 +54,19 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		{
 			base.Update(gameTime);
 			Vector2 scr = UiDraw.UiScreen(this);
-			float w = Math.Clamp(scr.X - 24f, 580f, 700f);
+			// M3-g2 (m3-glyph-combo 9): capacity > 8 (binding tier 7-8) widens the panel before Fit() starts shrinking
+			// cells; the base width (620) already covers capacity <= 8 at the default cell size.
+			float capacityWidth = 620f + Math.Max(0, GlyphLayout.Capacity() - 8) * 34f;
+			float w = Math.Clamp(scr.X - 24f, 580f, Math.Max(700f, capacityWidth));
 			float maxH = Math.Max(440f, scr.Y - 80f);
 			float inner = w - 2 * Pad - 12f;
-			// size the board's width first, so the palette knows how many columns it has
+			// size the board's width first, so the palette and the rows know how much room they have
 			board.Width.Set(inner, 0f);
 			board.Left.Set(Pad + 6f, 0f);
 			board.Top.Set(Pad + HeadH + 6f, 0f);
 			board.Height.Set(400f, 0f);
 			board.Recalculate();
-			board.Fit(maxH - 2 * Pad - HeadH - 14f); // shortcut: not hand-tested with 5-6 open slots (binding tier 4+); add a scrollbar if rows overflow maxH
+			board.Fit(inner, maxH - 2 * Pad - HeadH - 14f); // 1366x768 / 1920x1080: shrinks cells before the panel would overlap the screen edge or another panel
 			float h = Math.Clamp(2 * Pad + HeadH + board.NeededHeight + 14f, 440f, maxH);
 			if (root.Width.Pixels != w || root.Height.Pixels != h) {
 				root.Width.Set(w, 0f);
