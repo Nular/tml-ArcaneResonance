@@ -18,13 +18,21 @@ namespace ArcaneResonance.Content.Codex
 
 		private static void Glyphs()
 		{
-			E("glyph.book", "glyph").Locked(GlyphOpen).Item<GlyphBook>().See("glyph.cast", "glyph.assembly", "glyph.core", "glyph.binding");
-			E("glyph.cast", "glyph").Locked(GlyphOpen).See("glyph.limits", "glyph.forms", "glyph.effects");
+			E("glyph.book", "glyph").Locked(GlyphOpen).Item<GlyphBook>().See("glyph.cast", "glyph.order", "glyph.assembly", "glyph.core", "glyph.binding");
+			E("glyph.cast", "glyph").Locked(GlyphOpen).See("glyph.order", "glyph.limits", "glyph.forms");
+			// M3 图录改写 (m3-glyph-combo 3.1-3.3): 读序 and 页首 are how every book reads, so they open with the book.
+			E("glyph.order", "glyph").Locked(GlyphOpen).See("glyph.head", "glyph.chant", "glyph.binding", "glyph.limits");
+			E("glyph.head", "glyph").Locked(GlyphOpen).See("glyph.order", "glyph.binding", "glyph.enhance");
 			E("glyph.forms", "glyph").Locked(GlyphOpen).See("glyph.foot", "glyph.circles", "glyph.effects");
 			E("glyph.effects", "glyph").Locked(GlyphOpen).See("glyph.effects2", "glyph.enhance", "glyph.forms");
 			E("glyph.foot", "glyph").Locked(R(GlyphResearchIds.Foot)).See("glyph.forms", "research.n_deep");
 			E("glyph.effects2", "glyph").Locked(R(GlyphResearchIds.Heal)).See("glyph.effects", "glyph.enhance", "research.n_deep");
 			E("glyph.enhance", "glyph").Locked(R(GlyphResearchIds.Area)).See("glyph.limits", "glyph.assembly");
+			// M3 图录改写 (m3-glyph-combo 2.3, 3.2, 3.4): 诵 and 引 open with their own glyphs (both come from 字形深层).
+			E("glyph.chant", "glyph").Locked(Any(R(GlyphResearchIds.DoubleCast), R(GlyphResearchIds.TripleCast), R(GlyphResearchIds.Pause)))
+				.See("glyph.order", "glyph.trigger", "glyph.limits");
+			E("glyph.trigger", "glyph").Locked(Any(R(GlyphResearchIds.Trigger), R(GlyphResearchIds.Timer)))
+				.See("glyph.order", "glyph.chant", "glyph.forms", "glyph.limits");
 			E("glyph.circles", "glyph").Locked(R(GlyphResearchIds.CircleTrap)).See("glyph.assembly", "research.n_circles");
 			E("glyph.assembly", "glyph").Locked(GlyphOpen).Item<GlyphBook>().See("glyph.enhance", "research.table", "settings.keys");
 			E("glyph.core", "glyph").Locked(R(ResearchIds.CrystalBookCore)).Item<GlyphBook>().See("alchemy.crystal_use", "aspects.zones");
@@ -51,6 +59,9 @@ namespace ArcaneResonance.Content.Codex
 				.See("alchemy.crucible", "alchemy.potions", "alchemy.brass");
 			E("alchemy.brass", "alchemy").Locked(R(B1ResearchIds.BrassCrucible)).Item<BrassCrucibleItem>()
 				.See("alchemy.transmute", "alchemy.recipes", "world.dissonance");
+			// M3 图录改写 (m3-systems 3.3): 秘银坩埚's recipe needs the brass crucible research, so the page opens with it.
+			E("alchemy.mithril", "alchemy").Locked(R(B1ResearchIds.BrassCrucible)).Item<MithrilCrucibleItem>().Tile<MithrilCrucibleTile>()
+				.See("alchemy.brass", "aspects.tree", "alchemy.recipes");
 			E("alchemy.transmute", "alchemy").Locked(R(B1ResearchIds.BrassCrucible)).See("alchemy.brass", "aspects.points");
 			E("alchemy.potions", "alchemy").Locked(R(ResearchIds.CrucibleClay))
 				.Item<BrightEyeDraught>().Item<OrderDraught>().Item<HeartguardDraught>()

@@ -75,11 +75,11 @@ namespace ArcaneResonance.Content.Codex
 		/// step 2: "研究桌笔记池里出现该档的研究笔记").
 		/// </summary>
 		private static readonly (int tier, string aspectName, string offerHint, string siteHint, string note)[] RebindTierInfo = {
-			(3, "Magma", "铁锭、骨头、一枚魂印", "夜晚，在地下", M3cResearchIds.NoteRebindIron),
-			(4, "Growth", "铜锭、光之魂、暗之魂、魔力花", "黎明或黄昏，地表林地", M3cResearchIds.NoteRebindCopper),
-			(5, "Mist", "魔化汞液、三种机械之魂", "不限时辰，身边要有水", M3cResearchIds.NoteRebindMercury),
-			(6, "Frost", "银锭、叶绿锭、玻璃", "满月的夜里，地表丛林", M3cResearchIds.NoteRebindSilver),
-			(7, "Light", "金锭、日耀碎片、神圣锭", "正午，头顶无遮挡（教徒与日耀柱之后，M4）", null),
+			(3, "Magma", "15 块铁锭、40 根骨头、1 枚亡灵魂印", "夜晚，地表层以下", M3cResearchIds.NoteRebindIron),
+			(4, "Growth", "20 块铜锭、5 个光明之魂、5 个暗影之魂、8 朵魔力花", "黎明或黄昏（白天的头尾各半小时），地表", M3cResearchIds.NoteRebindCopper),
+			(5, "Mist", "3 瓶魔化汞液，力量、视域、恐惧之魂各 5 个", "不限时辰，阵心 4 格内至少 20 格水", M3cResearchIds.NoteRebindMercury),
+			(6, "Frost", "25 块银锭、15 块叶绿锭、20 块玻璃", "满月的夜里，地表", M3cResearchIds.NoteRebindSilver),
+			(7, "Light", "30 块金锭、12 个日耀碎片、10 块神圣锭", "正午前后，地表", null),
 		};
 
 		private static IEnumerable<(string, Color)> RebindDiscovery(Player player)
