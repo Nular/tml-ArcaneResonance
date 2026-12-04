@@ -56,7 +56,8 @@ namespace ArcaneResonance.Content.Alchemy
 			Main.tileObsidianKill[Type] = true;
 			TileID.Sets.SwaysInWindBasic[Type] = true;
 			TileObjectData.newTile.CopyFrom(TileObjectData.StyleAlch);
-			TileObjectData.newTile.AnchorValidTiles = Soil;
+			// M3 T3 (T2-B): the grove's grass and leaf block take every herb too.
+			TileObjectData.newTile.AnchorValidTiles = new List<int>(Soil) { ModContent.TileType<World.Grove.GroveGrassTile>(), ModContent.TileType<World.Grove.GroveLeafTile>() }.ToArray();
 			TileObjectData.newTile.AnchorAlternateTiles = new int[] { TileID.ClayPot, TileID.PlanterBox };
 			TileObjectData.newTile.CoordinateHeights = new[] { 16 }; // placeholder sheet is 16 px frames, not vanilla's 20
 			TileObjectData.newTile.DrawYOffset = 2;

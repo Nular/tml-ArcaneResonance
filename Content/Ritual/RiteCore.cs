@@ -337,7 +337,7 @@ namespace ArcaneResonance.Content.Ritual
 					else
 						recipe.Complete(this, present ? p : null, result == RiteResult.Residual);
 					// A finished rite leaves discord behind (plan.md 2.2 #5); purification is the one that takes it away.
-					if (recipe.Kind != RiteKind.Purify)
+					if (recipe.Kind != RiteKind.Purify && recipe.Kind != RiteKind.GroveAltar) // the grove altar is a purifying rite too (T3: T2-B's suggestion)
 						Dissonance.Pollute(Center, DissonanceSource.Rite, CompleteDissonance);
 					break;
 				case RiteResult.Failed: {

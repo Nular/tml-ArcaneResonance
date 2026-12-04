@@ -81,7 +81,7 @@ Entries: {
 				Hold it on the cursor and right-click the weapon. Take it out like a crystal: empty cursor, Shift and right-click.
 				Margin: the Rust stacks are kept on your own account; a companion's damage does not benefit.
 				'''
-			Obtain: The casting rite turns a boss shard into a rune shard.
+			Obtain: Finish the note "Rune Casting" (after hardmode begins), then craft them at a mythril or orichalcum anvil from souls and materials. Once the casting rite exists, they are cast from boss shards instead.
 		}
 	}
 }

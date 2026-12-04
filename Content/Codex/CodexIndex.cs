@@ -38,6 +38,7 @@ namespace ArcaneResonance.Content.Codex
 			["aspects.ring"] = new[] { "连线" },
 			["aspects.zones"] = new[] { "乘区", "伤害乘区" },
 			["research.desk"] = new[] { "书斋" },
+			["research.n_grove"] = new[] { "林地之种" }, // T2-B: the title has a colon, so it cannot be a keyword itself
 			["research.fragment"] = new[] { "残页" },
 			["research.truename"] = new[] { "真名" },
 			["research.signature"] = new[] { "签名", "线索" },

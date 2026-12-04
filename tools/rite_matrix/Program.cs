@@ -42,7 +42,7 @@ RiteRecipe Rec(RiteKind kind, string part, Func<CrystalData, bool> coreOk, Func<
 		Site = _ => siteOk(),
 		Offerings = () => offers.Select(o => (o.GetHashCode(), 1)).ToArray(),
 		Fallback = fallback,
-		Part = part == "Stone" ? RitePartKind.StonePedestal : RitePartKind.MirrorPedestal,
+		Part = part == "Stone" ? RitePartKind.StonePedestal : part == "Purify" ? RitePartKind.PurifyCore : RitePartKind.MirrorPedestal,
 	};
 
 var offerNames = new Dictionary<RiteKind, string[]>();
@@ -77,6 +77,12 @@ var mirror = new List<RiteRecipe> {
 	Make(RiteKind.TrueSight, "Mirror", c => Has(c, Void), () => !day, () => site.Contains("crimson"), new[] { "Vertebrae", "Crimtane", "BrightEye", "Deathweed" }),
 	Make(RiteKind.TwinPrism, "Mirror", c => Matches(c, Fire, Order) >= 2 && c.Tier >= 3, () => !day, () => site.Contains("surface"), new[] { "SoulOfLight", "CrystalShard", "Glass" }),
 	Make(RiteKind.FalseSun, "Mirror", c => Matches(c, Fire, Order) >= 2, () => day, () => site.Contains("surface"), new[] { "GoldBar", "Fireblossom", "FireOrderDraught" }),
+};
+
+// ---- Purify core (shared by the purification rite and the grove altar, T2-B) ----
+var purify = new List<RiteRecipe> {
+	Make(RiteKind.Purify, "Purify", null, () => true, () => true, new[] { "PurificationPowder", "Daybloom", "BottledWater" }),
+	Make(RiteKind.GroveAltar, "Purify", c => Has(c, Life), () => true, () => true, new[] { "Acorn", "GrassSeeds", "Daybloom", "FallenStar" }),
 };
 
 // ---- the selection under test, and the order before M3 T0 ----
@@ -160,5 +166,16 @@ void Grid(string title, List<RiteRecipe> list)
 }
 Grid("领域形（石座）", domain);
 Grid("镜像形（镜座）", mirror);
+Grid("净化基座（净化与林地祭坛）", purify);
+
+// Both offerings sets in the bag (the grove and the purification rite share Daybloom): the core decides, then the registration order.
+P();
+P("### 净化基座：两套祭品都带着");
+P("| 阵核 | 选中 |");
+P("|---|---|");
+day = true; rain = false; site.Clear();
+carried.Clear(); foreach (string o in offerNames[RiteKind.Purify].Concat(offerNames[RiteKind.GroveAltar])) carried.Add(o);
+foreach ((string name, CrystalData core) in cores)
+	P($"| {name} | {New(purify, core).Kind} |");
 
 File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "matrix.md"), sb.ToString(), new UTF8Encoding(false));

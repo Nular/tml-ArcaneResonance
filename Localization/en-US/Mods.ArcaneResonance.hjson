@@ -113,6 +113,13 @@ Research: {
 		B_M3h_Witherbloom: Witherbloom crossing
 		B_M3x_WitherCrystal: Life-Void crystal
 		C_M3r_ArcanumWithering: Arcanum: Wheel of Wither and Bloom
+		C_M3t_Tower: Tuning tower
+		B_M3e_PoolTune: Tuned mana pool
+		B_M3e_DeepPool: Deep pool
+		C_M3g_Note_Grove: Note: The Grove Seed
+		C_M3g_RiteGrove: Rite: Arcane Grove
+		B_M3i_Note_Runes: Note: Rune Casting
+		B_M3i_Runes: Rune shards
 		A_M2g_Foot: Underfoot
 		A_M2g_Heal: Mend
 		A_M2g_Disrupt: Disrupt
@@ -363,6 +370,18 @@ Research: {
 			Name: Dawn and Dusk
 			Body: A flower that blooms and a flower that rots are one flower. Set life against the void, and let order turn the wheel.
 			Gate: defeat any mechanical boss
+		}
+
+		Grove: {
+			Name: The Grove Seed
+			Body: Ground that is asked to stay green will stay green. Set life between water and earth, and give it a place to stand.
+			Gate: defeat the Wall of Flesh
+		}
+
+		Runes: {
+			Name: Rune Casting
+			Body: A shard remembers its owner. Press a soul into it and it will sing the owner's one line.
+			Gate: enter hardmode
 		}
 	}
 
@@ -718,6 +737,11 @@ Ritual: {
 		Withering: {
 			Name: Wheel of Wither and Bloom
 			Success: The wheel turns once. A sigil of bloom and rot settles in your hands.
+		}
+
+		Grove: {
+			Name: Arcane Grove
+			Success: The rite is complete. A small altar, green at the edges, rests in your hands.
 		}
 	}
 

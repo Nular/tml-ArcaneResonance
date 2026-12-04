@@ -24,7 +24,7 @@ namespace ArcaneResonance.Content.Codex
 				.Locked(All(R(B2ResearchIds.Inlay), CodexCond.World(() => Main.hardMode)))
 				.See("inlay.effects", "inlay.runes", "aspects.tree", "alchemy.crystal_use");
 			E("inlay.runes", "alchemy").TextPrefix("M3F")
-				.Locked(Any(Owned<RuneCrystalTear>(), Owned<RuneTwinEye>(), Owned<RuneRust>(), Owned<RuneTenon>(), Owned<RuneThorn>(), Owned<RuneBrick>()))
+				.Locked(Any(R(Inlay.Runes.RuneResearch.Recipes), Owned<RuneCrystalTear>(), Owned<RuneTwinEye>(), Owned<RuneRust>(), Owned<RuneTenon>(), Owned<RuneThorn>(), Owned<RuneBrick>()))
 				.Item<RuneCrystalTear>().Item<RuneTwinEye>().Item<RuneRust>().Item<RuneTenon>().Item<RuneThorn>().Item<RuneBrick>()
 				.See("inlay.effects", "inlay.unique", "alchemy.inlay");
 

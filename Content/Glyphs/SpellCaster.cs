@@ -79,13 +79,27 @@ namespace ArcaneResonance.Content.Glyphs
 
 		private static float CoreCut(SpellChain[] sentences, CrystalData core)
 		{
-			if (core.IsEmpty)
-				return 0f;
-			foreach (SpellChain c in sentences) {
-				if (CoreMatches(c, core))
-					return ArcaneLimits.ClampManaCut(SpellBalance.CoreManaCut);
+			float cut = 0f;
+			if (!core.IsEmpty) {
+				foreach (SpellChain c in sentences) {
+					if (CoreMatches(c, core)) {
+						cut = SpellBalance.CoreManaCut;
+						break;
+					}
+				}
 			}
-			return 0f;
+			// M3 R7 (T2-A, round3-plan 6.2): a mana pool beside the caster that tunes a glyph's aspect cuts its cost by 10%.
+			// Takes the larger of the two, they do not add (design 5.3.3); the 35% mod-wide cap still applies. Local player only.
+			Span<GlyphId> g = stackalloc GlyphId[SpellChain.MaxLength];
+			Span<int> aspects = stackalloc int[SpellChain.MaxLength * Math.Max(1, sentences.Length)];
+			int n = 0;
+			foreach (SpellChain c in sentences) {
+				int m = c.Glyphs(g);
+				for (int i = 0; i < m; i++)
+					aspects[n++] = GlyphTable.Get(g[i]).Aspect;
+			}
+			cut = Math.Max(cut, Mana.ManaPoolTuning.LocalCutOf(aspects.Slice(0, n)));
+			return ArcaneLimits.ClampManaCut(cut);
 		}
 
 		/// <summary>

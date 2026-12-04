@@ -34,7 +34,8 @@ namespace ArcaneResonance.Content.Mana
 			Main.tileLighted[Type] = true;
 			TileID.Sets.SwaysInWindBasic[Type] = true;
 			TileObjectData.newTile.CopyFrom(TileObjectData.StyleAlch);
-			TileObjectData.newTile.AnchorValidTiles = new int[] { TileID.Grass, TileID.HallowedGrass, TileID.JungleGrass, TileID.Dirt, TileID.Mud };
+			TileObjectData.newTile.AnchorValidTiles = new int[] { TileID.Grass, TileID.HallowedGrass, TileID.JungleGrass, TileID.Dirt, TileID.Mud,
+				ModContent.TileType<World.Grove.GroveGrassTile>(), ModContent.TileType<World.Grove.GroveLeafTile>() }; // M3 T3: the grove too (T2-B)
 			TileObjectData.newTile.AnchorAlternateTiles = new int[] { TileID.ClayPot, TileID.PlanterBox };
 			TileObjectData.newTile.CoordinateHeights = new[] { 16 };
 			TileObjectData.newTile.DrawYOffset = 2;

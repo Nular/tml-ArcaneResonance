@@ -113,6 +113,13 @@ Research: {
 		B_M3h_Witherbloom: 枯荣花杂交法
 		B_M3x_WitherCrystal: 生·虚晶
 		C_M3r_ArcanumWithering: 秘仪：枯荣轮转
+		C_M3t_Tower: 调律塔
+		B_M3e_PoolTune: 调谐池
+		B_M3e_DeepPool: 深池
+		C_M3g_Note_Grove: 笔记：林地之种
+		C_M3g_RiteGrove: 仪式：奥术林地
+		B_M3i_Note_Runes: 笔记：符文铸造
+		B_M3i_Runes: 符文片
 		A_M2g_Foot: 脚下
 		A_M2g_Heal: 治疗
 		A_M2g_Disrupt: 干扰
@@ -363,6 +370,18 @@ Research: {
 			Name: 晨昏二分
 			Body: 开的花与谢的花，原是一朵花。把生放在虚的对面，让律转动它。
 			Gate: 打败任一机械 Boss
+		}
+
+		Grove: {
+			Name: 林地之种
+			Body: 地被要求一直绿，便肯一直绿。把生放在水与土之间，再给它一个立足处。
+			Gate: 打败肉山
+		}
+
+		Runes: {
+			Name: 符文铸造
+			Body: 碎片记得它的主人。把一缕魂压进去，它便替主人唱那一句。
+			Gate: 进入困难模式
 		}
 	}
 
@@ -718,6 +737,11 @@ Ritual: {
 		Withering: {
 			Name: 枯荣轮转
 			Success: 轮转一圈，一枚花谢与花开并存的秘印落入你手中。
+		}
+
+		Grove: {
+			Name: 林地祭坛
+			Success: 仪式成了。一座边缘泛绿的小祭坛落在你手里。
 		}
 	}
 
