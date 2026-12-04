@@ -1,0 +1,18 @@
+Items: {
+	CoreLine: "Core: {0}"
+	ResidualLine: "Residual sigil: no counter effect"
+
+	GenericMirrorSigil: {
+		DisplayName: Universal Mirror Sigil
+		Tooltip:
+			'''
+			Stands a mirror curtain in front of you toward the cursor for 8 s: it absorbs shots fired by non-boss enemies, and enemies touching it take damage
+			A boss takes at most 6% of its max life; it knows no signature and counters nothing
+			"A mirror holds no grudge, only who came by"
+			'''
+	}
+}
+
+Projectiles: {
+	MirrorCurtainProj.DisplayName: Mirror Curtain
+}

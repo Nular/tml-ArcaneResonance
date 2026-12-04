@@ -116,7 +116,7 @@ mirror = new List<RiteRecipe> {
 	Make(RiteKind.TwinPrism, "Mirror", c => Matches(c, Fire, Order) >= 2 && c.Tier >= 3, () => !day, () => site.Contains("surface"), new[] { "SoulOfLight", "CrystalShard", "Glass" }),
 	Make(RiteKind.FalseSun, "Mirror", c => Matches(c, Fire, Order) >= 2, () => day, () => site.Contains("surface"), new[] { "GoldBar", "Fireblossom", "FireOrderDraught" }),
 	// M4 T0: the generic mirror (T5-c): tier 2+, and a core no mirror-form recipe wants. Fallback.
-	Make(RiteKind.MirrorBasic, "Mirror", c => !c.IsEmpty && c.Tier >= 2 && !OtherAccepts(() => mirror, c, RiteKind.MirrorBasic), () => true, () => true, new[] { "Glass", "Gem" }, fallback: true),
+	Make(RiteKind.MirrorBasic, "Mirror", c => !c.IsEmpty && c.Tier >= 2 && !OtherAccepts(() => mirror, c, RiteKind.MirrorBasic), () => true, () => true, new[] { "Glass", "Sapphire" }, fallback: true), // M4 T5-c: the real offerings (20 glass, 1 sapphire)
 };
 
 // ---- Seal form (chain stake). T4-a added GearLock (律·土, night, a wire between the stakes, cogs / soul of fright / wire). The other three are the M2 recipes. ----
@@ -155,7 +155,7 @@ summon = new List<RiteRecipe> {
 	Make(RiteKind.PillarVortex, "Summon", c => M(c, RiteForm.Summon, Air, Order) >= 2, () => true, () => true, new[] { "VortexFragment", "SoulOfFright", "SoulOfMight", "SoulOfSight" }),
 	Make(RiteKind.PillarNebula, "Summon", c => M(c, RiteForm.Summon, Chaos, Void) >= 2, () => true, () => true, new[] { "NebulaFragment", "SoulOfFright", "SoulOfMight", "SoulOfSight" }),
 	Make(RiteKind.PillarStardust, "Summon", c => M(c, RiteForm.Summon, Order, Void) >= 2, () => true, () => true, new[] { "StardustFragment", "SoulOfFright", "SoulOfMight", "SoulOfSight" }),
-	Make(RiteKind.SummonBasic, "Summon", c => !c.IsEmpty && c.Tier >= 2 && !OtherAccepts(() => summon, c, RiteKind.SummonBasic), () => true, () => true, new[] { "AnySoul", "Mossbell" }, fallback: true),
+	Make(RiteKind.SummonBasic, "Summon", c => !c.IsEmpty && c.Tier >= 2 && !OtherAccepts(() => summon, c, RiteKind.SummonBasic), () => true, () => true, new[] { "SoulOfNight", "ManaFlower" }, fallback: true), // M4 T5-c: the real offerings (3 souls of night, 1 mana flower)
 };
 
 // ---- Anchor form (镇渊铁桩): the M2 abyss nail (core has 熔), the node-creating rite (conditions are T2-D's: a stub that takes a tier 3 crystal), the generic anchor ----
@@ -164,7 +164,7 @@ anchor = new List<RiteRecipe> {
 	Make(RiteKind.AbyssNail, "Anchor", c => c.Has(AspectId("Magma")), () => true, () => site.Contains("underworld"), new[] { "Hellstone", "Obsidian" }),
 	// M4 T3: the real node-creating rite of T2-D (RiteKind 90): tier 3+, no 熔 in the core, no time, site = 60 tiles from another node (always true here), offerings 5 lunar bars + 2 ley stakes + 1 order draught.
 	Make(RiteKind.NodeCreate, "Anchor", c => !c.IsEmpty && c.Tier >= 3 && !c.Has(AspectId("Magma")), () => true, () => true, new[] { "LunarBar", "LeyStake", "OrderDraught" }),
-	Make(RiteKind.AnchorBasic, "Anchor", c => !c.IsEmpty && c.Tier >= 2 && !OtherAccepts(() => anchor, c, RiteKind.AnchorBasic), () => true, () => true, new[] { "Stone", "IronBar" }, fallback: true),
+	Make(RiteKind.AnchorBasic, "Anchor", c => !c.IsEmpty && c.Tier >= 2 && !OtherAccepts(() => anchor, c, RiteKind.AnchorBasic), () => true, () => true, new[] { "Stone", "IronBar" }, fallback: true), // M4 T5-c: the real offerings (50 stone, 5 iron bars)
 };
 
 // ---- Sky dial (M4 T2-D, rites 91-93): the real conditions. One pedestal type, no core; the offerings part the rites, then the time. Two complete sets: the first one registered (all three come from one OnModLoad, in this order, so the result is fixed). ----
@@ -550,6 +550,34 @@ Case2(177, "水·风 阶3（海雾帷、静风咒都是领域形，不抢封锁�
 Case2(178, "星核晶 虚·律·乱＋锁链桩＋带通用封锁祭品（阵核被天穹封印占着，祭品先于阵核：通用封锁，成残印）", seal, Star(Void, Order, Chaos), true, false, new[] { "surface" }, bindBag, RiteKind.BindBasic);
 Case2(179, "火·水 阶2＋只带古砖密令祭品＋白天神庙（别的秘仪的祭品先于通用封锁）", seal, Core(Fire, Water, 2), true, false, new[] { "temple" }, BagOf(RiteKind.GolemBrickWrit), RiteKind.GolemBrickWrit);
 
+// ---- M4 T5-c: the generic mirror, anchor and summon, real offerings. Cells 180-199. ----
+P();
+P("### M4 T5-c 新增格：通用镜像（117）、通用锚定（118）、通用唤引（119）；格号 180–199");
+P("| # | 情形 | 新顺序选中 | 旧顺序选中 | 反注册顺序选中 | 期望 |");
+P("|---|---|---|---|---|---|");
+string[] mirrorBag = BagOf(RiteKind.MirrorBasic), anchorBag = BagOf(RiteKind.AnchorBasic), summonBag = BagOf(RiteKind.SummonBasic), nodeBag = BagOf(RiteKind.NodeCreate), nailBag = BagOf(RiteKind.AbyssNail);
+string[] veilBag2 = BagOf(RiteKind.MirrorVeil), prismBag = BagOf(RiteKind.TwinPrism), chantBag = BagOf(RiteKind.TrueNameSong);
+Case2(180, "风·土 阶2＋镜面基座＋背包空（谁都不要这颗阵核，通用镜像）", mirror, Core(Air, Earth, 2), true, false, new[] { "surface" }, Array.Empty<string>(), RiteKind.MirrorBasic);
+Case2(181, "同阵核＋只带通用镜像祭品（玻璃 20、蓝宝石 1）", mirror, Core(Air, Earth, 2), true, false, new[] { "surface" }, mirrorBag, RiteKind.MirrorBasic);
+Case2(182, "火·律 阶3＋夜晚地表＋只带通用镜像祭品（阵核被双镜棱光、伪日轮占着；祭品先于阵核：通用镜像，成残印，阵核不耗）", mirror, Core(Fire, Order, 3), false, false, new[] { "surface" }, mirrorBag, RiteKind.MirrorBasic);
+Case2(183, "火·律 阶3＋夜晚地表＋镜光帷幕和通用镜像两套祭品都带（通用镜像的阵核规则拒绝 火·律，镜光帷幕没有阵核规则，留下）", mirror, Core(Fire, Order, 3), false, false, new[] { "surface" }, veilBag2.Concat(mirrorBag).ToArray(), RiteKind.MirrorVeil);
+Case2(184, "水·风 阶3＋夜晚地表＋镜光帷幕和通用镜像两套祭品都带（没人要这颗阵核：通用镜像有阵核规则且接受，镜光帷幕没有阵核规则，先看接受的一边，所以通用镜像）", mirror, Core(Water, Air, 3), false, false, new[] { "surface" }, veilBag2.Concat(mirrorBag).ToArray(), RiteKind.MirrorBasic);
+Case2(185, "火·律 阶3＋夜晚地表＋双镜棱光和通用镜像两套祭品都带", mirror, Core(Fire, Order, 3), false, false, new[] { "surface" }, prismBag.Concat(mirrorBag).ToArray(), RiteKind.TwinPrism);
+Case2(186, "水·虚 阶3＋夜晚猩红之地＋背包空（真视之眼接受含虚的阵核，通用镜像让路）", mirror, Core(Water, Void, 3), false, false, new[] { "crimson" }, Array.Empty<string>(), RiteKind.TrueSight);
+Case2(187, "水·风 阶2＋镇渊铁桩＋背包空（谁都不要，通用锚定）", anchor, Core(Water, Air, 2), true, false, new[] { "surface" }, Array.Empty<string>(), RiteKind.AnchorBasic);
+Case2(188, "同阵核＋只带通用锚定祭品（石块 50、铁锭 5）", anchor, Core(Water, Air, 2), true, false, new[] { "surface" }, anchorBag, RiteKind.AnchorBasic);
+Case2(189, "地·律 阶3＋背包空（立枢要阶 3 且不含熔，接受这颗阵核，通用锚定让路）", anchor, Core(Earth, Order, 3), true, false, new[] { "surface" }, Array.Empty<string>(), RiteKind.NodeCreate);
+Case2(190, "地·律 阶2＋立枢和通用锚定两套祭品都带（立枢要阶 3，拒绝；只剩通用锚定接受）", anchor, Core(Earth, Order, 2), true, false, new[] { "surface" }, nodeBag.Concat(anchorBag).ToArray(), RiteKind.AnchorBasic);
+Case2(191, "熔晶 阶3＋地狱＋镇渊钉和通用锚定两套祭品都带（熔晶是镇渊钉的阵核）", anchor, Core(AspectId("Magma"), -1, 3), true, false, new[] { "underworld" }, nailBag.Concat(anchorBag).ToArray(), RiteKind.AbyssNail);
+Case2(192, "水·火 阶2＋唤引铃座＋背包空（谁都不要，通用唤引）", summon, Core(Water, Fire, 2), true, false, new[] { "surface" }, Array.Empty<string>(), RiteKind.SummonBasic);
+Case2(193, "同阵核＋只带通用唤引祭品（暗影之魂 3、魔力花 1）", summon, Core(Water, Fire, 2), true, false, new[] { "surface" }, summonBag, RiteKind.SummonBasic);
+Case2(194, "火·律 阶3＋只带通用唤引祭品（阵核被日耀柱占着；祭品先于阵核：通用唤引，成残印，阵核不耗）", summon, Core(Fire, Order, 3), true, false, new[] { "surface" }, summonBag, RiteKind.SummonBasic);
+Case2(195, "火·律 阶3＋日耀柱和通用唤引两套祭品都带（通用唤引只在没有别的可选时才选）", summon, Core(Fire, Order, 3), true, false, new[] { "surface" }, solarBag.Concat(summonBag).ToArray(), RiteKind.PillarSolar);
+Case2(196, "水·火 阶2＋四根柱的碎片套和通用唤引祭品全带（没有柱接受这颗阵核，通用唤引接受）", summon, Core(Water, Fire, 2), true, false, new[] { "surface" }, allPillarBags.Concat(summonBag).ToArray(), RiteKind.SummonBasic);
+Case2(197, "律·虚 阶3＋地牢＋真名点唱和通用唤引两套祭品都带", summon, Core(Order, Void, 3), true, false, new[] { "dungeon" }, chantBag.Concat(summonBag).ToArray(), RiteKind.TrueNameSong);
+Case2(198, "风·土 阶2＋唤引铃座＋背包空（没人要，通用唤引）", summon, Core(Air, Earth, 2), true, false, new[] { "surface" }, Array.Empty<string>(), RiteKind.SummonBasic);
+Case2(199, "水·火 阶2＋四根柱的碎片套都带、没有通用祭品（没有谁接受阵核，四条都有祭品，只能按登记顺序：日耀在前；四条在同一个 OnModLoad 循环里登记，顺序固定）", summon, Core(Water, Fire, 2), true, false, new[] { "surface" }, allPillarBags, RiteKind.PillarSolar, fixedOrder: true);
+
 // ---- the cell of plan-review S6 / plan 0-15: 水·风 core on the stone pedestal, no offerings, still-wind curse vs sea veil (same pedestal, same signature) ----
 P();
 P("### 评审 S6 那一格：阵核 水·风 阶3＋重岩基座＋两边祭品都不带（静风咒 vs 海雾帷）");
@@ -799,6 +827,34 @@ void Check(string name, bool ok, string detail = "")
 		new[] { TrueNameSongRite.MoveDevotee1, TrueNameSongRite.MoveDevotee2, TrueNameSongRite.MoveArcher, TrueNameSongRite.MoveScholar }.Distinct().Count() == CultistRules.Need
 		&& TrueNameSongRite.MoveDevotee1 > 10000 + 32);
 	Check("T4-b 克制 2 轮分身、最长 60 秒", CultistRules.Rounds == 2 && TrueNameSongRite.CounterTicks == 60 * 60);
+}
+// M4 T5-b / T5-c: the numbers of the four generic arcana (m4-systems 10.2) and the shared core rule (GenericCore is the mod's own code), no world needed
+{
+	Check("T5 通用封锁：定身 1.5 秒（90 刻）、Boss 慢一成 8 秒；非 Boss 整步拉回，Boss 只拉回 10%", ArcaneResonance.Content.Ritual.Arcana.BasicBind.BindDebuff.EnemyTicks == 90 && ArcaneResonance.Content.Ritual.Arcana.BasicBind.BindDebuff.BossTicks == 480
+		&& ArcaneResonance.Content.Ritual.Arcana.BasicBind.BindDebuff.PullEnemy == 1f && ArcaneResonance.Content.Ritual.Arcana.BasicBind.BindDebuff.PullBoss == 0.10f);
+	Check("T5 通用镜像：镜幕 8 秒（镜光帷幕 12 秒，少 4 秒）", ArcaneResonance.Content.Ritual.Arcana.BasicMirror.MirrorCurtainProj.Duration == 8 * 60 && ArcaneResonance.Content.Ritual.MirrorVeilProj.Duration - ArcaneResonance.Content.Ritual.Arcana.BasicMirror.MirrorCurtainProj.Duration == 4 * 60);
+	Check("T5 通用锚定：20 秒、半径 20 格、非 Boss 慢 20%", ArcaneResonance.Content.Ritual.Arcana.BasicAnchor.AnchorProj.Duration == 20 * 60 && ArcaneResonance.Content.Ritual.Arcana.BasicAnchor.AnchorProj.Radius == 20 * 16f && ArcaneResonance.Content.Ritual.Arcana.BasicAnchor.AnchorDebuff.Pull == 0.20f);
+	Check("T5 通用唤引：2 秒拉、40 格内、收尾炸一次半径 8 格", ArcaneResonance.Content.Ritual.Arcana.BasicSummon.SummonProj.PullTicks == 2 * 60 && ArcaneResonance.Content.Ritual.Arcana.BasicSummon.SummonProj.PullRadius == 40 * 16f && ArcaneResonance.Content.Ritual.Arcana.BasicSummon.SummonProj.BurstRadius == 8 * 16f);
+	Check("T5 四个通用秘仪的号是 116–119，且都是 Fallback 配方（这里的桩）", (int)RiteKind.BindBasic == 116 && (int)RiteKind.MirrorBasic == 117 && (int)RiteKind.AnchorBasic == 118 && (int)RiteKind.SummonBasic == 119
+		&& new[] { RiteKind.BindBasic, RiteKind.MirrorBasic, RiteKind.AnchorBasic, RiteKind.SummonBasic }.All(k => new[] { domain, mirror, seal, burst, summon, anchor }.SelectMany(l => l).Any(r => r.Kind == k && r.Fallback)));
+	try {
+		new ArcaneResonance.Content.Ritual.Arcana.GenericArcana.BasicsNote().OnModLoad();
+		ArcaneResonance.Content.Research.ResearchData.Validate(); // the note table's own load-time check: anchors on the board, reachable, known requirements
+		Check("T5 笔记「五形之余」：登记成功，整张笔记表的加载检查（锚点、可达、前置）通过", ArcaneResonance.Content.Research.ResearchData.Notes.Any(n => n.Id == ArcaneResonance.Content.Ritual.Arcana.GenericArcana.BasicsNote.NoteId));
+		ArcaneResonance.Content.Research.ResearchData.RegisterUnlock(ArcaneResonance.Content.Ritual.Arcana.GenericArcana.BasicsNote.NoteId, "C.M4r.BasicBind", "C.M4r.BasicMirror", "C.M4r.BasicAnchor", "C.M4r.BasicSummon");
+		Check("T5 笔记「五形之余」一次解锁四个通用秘仪", ArcaneResonance.Content.Research.ResearchData.Notes.First(n => n.Id == ArcaneResonance.Content.Ritual.Arcana.GenericArcana.BasicsNote.NoteId).Unlocks.Length == 4);
+	}
+	catch (Exception e) {
+		Check("T5 笔记「五形之余」的登记与加载检查", false, e.GetType().Name + ": " + e.Message);
+	}
+	CrystalData free = Core(Water, Fire, 2);
+	Check("T5 GenericCoreOk：空晶、阶 1 不过；没有登记签名与配方时阶 2 过",
+		!ArcaneResonance.Content.Ritual.Arcana.Shared.GenericCore.GenericCoreOk(default(CrystalData), RiteForm.Seal, RitePartKind.ChainStake)
+		&& !ArcaneResonance.Content.Ritual.Arcana.Shared.GenericCore.GenericCoreOk(Core(Water, Fire, 1), RiteForm.Seal, RitePartKind.ChainStake)
+		&& ArcaneResonance.Content.Ritual.Arcana.Shared.GenericCore.GenericCoreOk(free, RiteForm.Seal, RitePartKind.ChainStake));
+	Check("T5 四柱的签名对子：日耀 火·律、星旋 风·律、星云 乱·虚、星尘 律·虚（行表与 m4-systems 10.1 一致）",
+		ArcaneResonance.Content.Ritual.Arcana.PillarResonance.PillarResonanceRite.Rows.Select(r => (r.Kind, r.AspectA, r.AspectB)).SequenceEqual(new[] {
+			(RiteKind.PillarSolar, Fire, Order), (RiteKind.PillarVortex, Air, Order), (RiteKind.PillarNebula, Chaos, Void), (RiteKind.PillarStardust, Order, Void) }));
 }
 // signature stubs: a stub gives way to the real registration, whichever comes first
 {

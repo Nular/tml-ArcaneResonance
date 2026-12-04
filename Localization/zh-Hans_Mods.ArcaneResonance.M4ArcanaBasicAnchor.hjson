@@ -1,0 +1,25 @@
+Items: {
+	CoreLine: 阵核：{0}
+	ResidualLine: 残印：没有克制效果
+
+	GenericAnchorSigil: {
+		DisplayName: 通用锚定秘印
+		Tooltip:
+			'''
+			在脚下钉一根锚，持续 20 秒：20 格内的非 Boss 敌人移动慢 20%，范围里的玩家不被击退
+			不认任何签名，没有克制效果，也不影响 Boss
+			“锚不管风向，只管不走”
+			'''
+	}
+}
+
+Buffs: {
+	AnchorDebuff: {
+		DisplayName: 定锚
+		Description: 脚下像被钉住，移动慢了两成
+	}
+}
+
+Projectiles: {
+	AnchorProj.DisplayName: 定锚
+}

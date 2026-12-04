@@ -1,0 +1,18 @@
+Items: {
+	CoreLine: "Core: {0}"
+	ResidualLine: "Residual sigil: no counter effect"
+
+	GenericSummonSigil: {
+		DisplayName: Universal Summon Sigil
+		Tooltip:
+			'''
+			Stands a bell at the cursor and for 2 s draws non-boss enemies within 40 tiles toward it, then bursts once (radius 8 tiles, 60 base damage)
+			A boss takes at most 6% of its max life and is never drawn; it knows no signature and counters nothing
+			"When the bell rings, only idlers come"
+			'''
+	}
+}
+
+Projectiles: {
+	SummonProj.DisplayName: Summoning Bell
+}

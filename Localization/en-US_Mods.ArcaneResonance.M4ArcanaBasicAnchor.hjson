@@ -1,0 +1,25 @@
+Items: {
+	CoreLine: "Core: {0}"
+	ResidualLine: "Residual sigil: no counter effect"
+
+	GenericAnchorSigil: {
+		DisplayName: Universal Anchor Sigil
+		Tooltip:
+			'''
+			Drives an anchor into the ground at your feet for 20 s: non-boss enemies within 20 tiles move 20% slower, and players inside are not knocked back
+			It knows no signature, counters nothing and leaves bosses alone
+			"An anchor cares nothing for the wind, only for staying put"
+			'''
+	}
+}
+
+Buffs: {
+	AnchorDebuff: {
+		DisplayName: Anchored
+		Description: Your feet feel pinned; you move a fifth slower
+	}
+}
+
+Projectiles: {
+	AnchorProj.DisplayName: Anchor
+}

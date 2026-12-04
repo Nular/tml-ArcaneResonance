@@ -1,0 +1,18 @@
+Items: {
+	CoreLine: 阵核：{0}
+	ResidualLine: 残印：没有克制效果
+
+	GenericMirrorSigil: {
+		DisplayName: 通用镜像秘印
+		Tooltip:
+			'''
+			朝鼠标方向在身前立起一面镜幕，持续 8 秒：吸收非 Boss 射出的敌弹，碰到镜幕的敌人受伤
+			对 Boss 至多伤其最大生命的 6%；不认任何签名，没有克制效果
+			“镜子不记仇，只记得谁来过”
+			'''
+	}
+}
+
+Projectiles: {
+	MirrorCurtainProj.DisplayName: 镜幕
+}

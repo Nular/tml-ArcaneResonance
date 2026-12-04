@@ -1,4 +1,7 @@
+using ArcaneResonance.Content.Ritual.Arcana.BasicAnchor;
 using ArcaneResonance.Content.Ritual.Arcana.BasicBind;
+using ArcaneResonance.Content.Ritual.Arcana.BasicMirror;
+using ArcaneResonance.Content.Ritual.Arcana.BasicSummon;
 using ArcaneResonance.Content.Ritual.Arcana.GenericArcana;
 
 namespace ArcaneResonance.Content.Codex
@@ -15,7 +18,8 @@ namespace ArcaneResonance.Content.Codex
 		private static void M4ArcanaBasicBind()
 		{
 			E("arcana.basics", "arcana").TextPrefix("M4ArcanaBasicBind")
-				.Locked(Any(R(BasicsNote.NoteId), R(BindRite.ArcanumId), Owned<GenericBlockSigil>()))
+				.Locked(Any(R(BasicsNote.NoteId), R(BindRite.ArcanumId), R(MirrorRite.ArcanumId), R(AnchorRite.ArcanumId), R(SummonRite.ArcanumId),
+					Owned<GenericBlockSigil>(), Owned<GenericMirrorSigil>(), Owned<GenericAnchorSigil>(), Owned<GenericSummonSigil>()))
 				.Item<GenericBlockSigil>()
 				.See("arcana.burst", "arcana.domain", "arcana.signature", "rite.pedestal");
 
