@@ -1,0 +1,34 @@
+Ritual: {
+	CounterLine: Wet wood will not catch - the tree only smokes.
+	Unlocked: You have read the burning tree: the arcanum "Wet Wood Curse" is noted down.
+}
+
+Rumor: {
+	Rain: In the Pumpkin Moon a tree burns of its own accord. Rain on it, and the fire goes hoarse.
+}
+
+Items: {
+	CoreLine: Core: {0}
+	ResidualLine: Residual sigil: no counter effect
+
+	WetWoodSigil: {
+		DisplayName: Wet Wood Curse Sigil
+		Tooltip:
+			'''
+			Rains for 4 s where you point: enemies inside are hurt and soaked for 10 s
+			Against Mourning Wood in the Pumpkin Moon: about 3 in 10 of its flames never leave it, the rest are 30% weaker
+			"Wet wood will not catch"
+			'''
+	}
+}
+
+Buffs: {
+	WetWoodDebuff: {
+		DisplayName: Wet Wood Curse
+		Description: Its flames come and go, and the ones that come are weak
+	}
+}
+
+Projectiles: {
+	WetRainProj.DisplayName: Wet Wood Curse
+}

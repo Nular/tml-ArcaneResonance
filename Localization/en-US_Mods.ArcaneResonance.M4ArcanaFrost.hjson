@@ -1,0 +1,16 @@
+Ritual: {
+	CounterLine: The hearth glows - her ice comes slow.
+	Unlocked: You have read the queen of the frost: the arcanum "Hearth Core" is noted down.
+	Triggered: The hearth core lights: a warm place in the frost!
+}
+
+Rumor: {
+	Coals: In the deepest cold the fire must be banked in a hearth, or it dies.
+}
+
+Buffs: {
+	HearthDebuff: {
+		DisplayName: Hearth Core
+		Description: Her ice flies slow, and cannot freeze those at the hearth
+	}
+}

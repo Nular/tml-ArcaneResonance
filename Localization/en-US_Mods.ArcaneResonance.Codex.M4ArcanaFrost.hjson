@@ -1,0 +1,32 @@
+Entries: {
+	arcana: {
+		frost: {
+			Title: Ice Queen - Hearth Core
+			Hint: Scan the Ice Queen once (she only comes in the last waves of the Frost Moon), and learn the domain diagram.
+			Brief: Fire-Earth, domain ward; warmth and healing, her ice a quarter slower
+			Lore: Ice is the back of fire. The hearth keeps one warm place.
+			What:
+				'''
+				Signature: Fire-Earth, fixed, domain form. A core with both is enough to start the rite.
+				Ward: it does nothing when it is made. It waits until the Frost Moon is on and an enemy stands within 100 tiles of the core, then lights, and stays awake for 30 minutes.
+				Ward effect: for 180 s after it lights, players within 60 tiles of the core are warm (no Chilled, no Frostburn) and heal a little more: at most 4 life a second in all.
+				Counter "hearth core", 180 s (expert 144 s, master 117 s): put on the Ice Queen once she stands within 60 tiles of the core (she only comes in the last waves, so the window starts when she does):
+				· The frost waves and frost shards she throws fly at 75% of their speed.
+				· While she is marked, players within 60 tiles of the core cannot be frozen.
+				· Santa-NK1 and Everscream are as they were.
+				When the counter ends it has adapted: it will not work a second time in the same Frost Moon.
+				'''
+			How:
+				'''
+				Preparation:
+				· Research: scan the Ice Queen once and the arcanum is noted down; the domain diagram is needed too.
+				· Diagram: at least 2 stone pedestals per side, at least 6 chalk marks (round); the core holds both Fire and Earth.
+				· Offerings: 20 hellstone, 1 bowl of soup, 1 soul seal.
+				· Time and place: any night; the core stands on the surface, best beside your base. The rite takes 60 s. A wrong time, place or core makes a residual ward.
+				Use: build it and leave. The ward waits by itself; when the Frost Moon is on and an enemy comes near, it lights.
+				Margin: after the Deerclops's hearthfire has been used, in colder nights the fire must become a hearth core.
+				'''
+			Obtain: The ward is made by the rite, not crafted. Hellstone is mined in the Underworld; soup is vanilla food, cooked at a cooking pot; soul seals come from the soul jar.
+		}
+	}
+}
