@@ -18,7 +18,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TwinPrism
 	///
 	/// Why a copy and not a flipped laser (M1 shortcut, MirrorVeilProj, now answered here): vanilla does not sync a change of owner or team of a projectile, and the laser
 	/// belongs to the server, so a flipped one would stay hostile on the clients. Why the owner's client makes the copy: a player's projectile is the player's client's (chosen-design
-	/// 10.2), so its hits, its damage and the 6% budget (<see cref="TwinPrismProj.SharedCap"/>) all live in one place.
+	/// 10.2), so its hits, its damage and the 6% budget (<see cref="TwinPrismProj.CapOfNewest"/>) all live in one place.
 	///
 	/// Server / single player only (clients do nothing here but receive <see cref="EventRefract"/>):
 	///   OnSpawn      notes which laser eye made the shot (EntitySource_Parent of the NPC, set by vanilla's GetSource_FromAI);

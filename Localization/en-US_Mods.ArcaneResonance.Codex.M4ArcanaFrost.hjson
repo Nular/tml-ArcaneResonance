@@ -8,7 +8,7 @@ Entries: {
 			What:
 				'''
 				Signature: Fire-Earth, fixed, domain form. A core with both is enough to start the rite.
-				Ward: it does nothing when it is made. It waits until the Frost Moon is on and an enemy stands within 100 tiles of the core, then lights, and stays awake for 30 minutes.
+				Ward: it does nothing when it is made. It waits until the Frost Moon is on and an enemy stands within 100 tiles of the core, then lights, and stays awake for up to 30 minutes. It is taken away the moment the Frost Moon ends.
 				Ward effect: for 180 s after it lights, players within 60 tiles of the core are warm (no Chilled, no Frostburn) and heal a little more: at most 4 life a second in all.
 				Counter "hearth core", 180 s (expert 144 s, master 117 s): put on the Ice Queen once she stands within 60 tiles of the core (she only comes in the last waves, so the window starts when she does):
 				· The frost waves and frost shards she throws fly at 75% of their speed.

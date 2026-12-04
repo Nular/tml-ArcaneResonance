@@ -59,6 +59,8 @@ namespace ArcaneResonance.Content.Ritual
 			public Action<WardData, NPC> OnTrigger;
 			/// <summary>Every side: each tick while active (band effects on NPCs and players).</summary>
 			public Action<WardData> WhileActive;
+			/// <summary>Server (M5): checked each tick while the ward is active; true = the event it belongs to is over, so the ward is taken away now, not when its effect time ends.</summary>
+			public Func<WardData, bool> IsOver;
 		}
 
 		private static readonly List<WardData> wards = new();
@@ -66,11 +68,13 @@ namespace ArcaneResonance.Content.Ritual
 
 		public static IReadOnlyList<WardData> All => wards;
 
-		public static void RegisterKind(RiteKind kind, Action<WardData, NPC> onTrigger, Action<WardData> whileActive = null, Func<WardData, NPC, bool> triggers = null)
+		/// <param name="isOver">M5: optional "the event is over" test (server, each tick while active). Without it the ward lasts its EffectTicks, as before.</param>
+		public static void RegisterKind(RiteKind kind, Action<WardData, NPC> onTrigger, Action<WardData> whileActive = null, Func<WardData, NPC, bool> triggers = null,
+			Func<WardData, bool> isOver = null)
 		{
 			if (kinds.ContainsKey(kind))
 				throw new InvalidOperationException($"Ward kind {kind} registered twice.");
-			kinds[kind] = new KindDef { OnTrigger = onTrigger, WhileActive = whileActive, Triggers = triggers };
+			kinds[kind] = new KindDef { OnTrigger = onTrigger, WhileActive = whileActive, Triggers = triggers, IsOver = isOver };
 		}
 
 		/// <summary>Server / single player: a rite left a ward. False when the world already has the maximum.</summary>
@@ -100,8 +104,8 @@ namespace ArcaneResonance.Content.Ritual
 				WardData w = wards[i];
 				kinds.TryGetValue(w.Kind, out KindDef def);
 				if (w.ActiveTicks > 0) {
-					if (--w.ActiveTicks <= 0) {
-						wards.RemoveAt(i); // a ward triggers once, then fades
+					if (--w.ActiveTicks <= 0 || def?.IsOver?.Invoke(w) == true) {
+						wards.RemoveAt(i); // a ward triggers once, then fades (or goes with its event, M5)
 						changed = true;
 						continue;
 					}

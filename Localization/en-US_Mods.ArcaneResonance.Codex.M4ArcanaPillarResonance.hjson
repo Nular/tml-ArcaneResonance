@@ -3,7 +3,7 @@ Entries: {
 		pillar: {
 			Title: Pillar Resonance
 			Hint: Open the summon diagram, gather a two-aspect crystal and 10 fragments of one pillar, and wait for the moon event.
-			Brief: Aim at a pillar: shield -25%; leaves an ember
+			Brief: Aim at a pillar: shield -25%; aimed at a pillar, it earns an ember
 			Lore: Four pillars, four lights. Pluck one and the rest stay still.
 			What:
 				'''
@@ -11,7 +11,7 @@ Entries: {
 				Counter "resonance": the sigil lands on a pillar and that pillar's shield count drops by 25% of the shield maximum (rounded down, at least 1 is left, so it never breaks the shield outright). The maximum is 100, or 50 once the Moon Lord has fallen.
 				Each pillar is its own target: it can be struck once per moon event, by anyone. It does not use the team counter slots of a boss fight, so one player can counter all four in a row.
 				Sigil effect: a square in the pillar's colours stands up at the cursor, charges for 0.5 s and bursts once, radius 12 tiles, 70 base damage. Damage to a boss totals at most 6% of its max life.
-				A used sigil leaves a resonance ember, only while the moon event is running, residual sigils too. One of each of the four is an offering of the sky seal.
+				Resonance ember: while the moon event is running, release a sigil aimed at a pillar whose signature the core matches in two aspects, and you get that pillar's ember. Residual sigils count, and it does not matter whether the pillar was countered before. The ember follows the pillar you aimed at, not the row of the sigil: four sigils of one row aimed at one pillar give one ember. One per player per pillar per event, counted anew when the event ends. One of each of the four is an offering of the sky seal.
 				'''
 			How:
 				'''
@@ -19,9 +19,9 @@ Entries: {
 				· Research: the note "Three Stars as One" opens the summon diagram and this arcanum.
 				· Diagram: at least 2 summon bell stands per side, at least 6 chalk marks; the core matches the pillar's signature in two aspects: a Fire-Order crystal for the solar pillar, Air-Order for vortex, Chaos-Void for nebula, Order-Void for stardust.
 				· Offerings: 10 fragments of that pillar (solar, vortex, nebula or stardust fragments) and 1 each of the souls of fright, might and sight. The offerings come first when the diagram picks a recipe, then the core.
-				· Time and place: any. The rite takes 30 s. A core that does not match makes a residual sigil: no counter, but it still leaves an ember.
+				· Time and place: any. The rite takes 30 s. A core that does not match makes a residual sigil: no counter; a residual sigil whose core matches the pillar still earns an ember.
 				Use: while the moon event runs, point the cursor at a pillar and use the sigil. The pillar within 150 tiles of you and nearest your cursor takes it.
-				Margin: the ember is only left while the pillars still stand.
+				Margin: aimed at empty ground, a core that does not match the pillar you aimed at, or a pillar whose ember is already in your hands: no ember, and a grey line says so. If a pillar has already been felled and you never took its ember, a matching sigil released anywhere earns it once.
 				'''
 			Obtain: The sigil is made by the rite, not crafted. The summon bell stand is crafted at a mythril or orichalcum anvil: 10 stone, 2 souls of night, 3 silk.
 		}

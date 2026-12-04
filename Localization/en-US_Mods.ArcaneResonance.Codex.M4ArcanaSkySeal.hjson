@@ -8,7 +8,7 @@ Entries: {
 			What:
 				'''
 				Signature: Void-Order-Chaos, fixed, seal form. The core must be a star core with all three aspects matching; two is not enough, the preview says why, and no residual sigil is made.
-				Counter "sky seal", 60 s (expert 48 s, master 39 s, 30% longer when all three aspects match):
+				Counter "sky seal": its clock stands still until a ray appears, for at most 3 minutes; if no ray comes, after those 3 minutes it runs out its 60 s (expert 48 s, master 39 s, 30% longer when all three aspects match):
 				· The next death ray that the Moon Lord's head or a free eye fires turns at only 70% of its usual angle per tick, the whole ray long.
 				· The counter ends the moment that one ray is fired; the ray after it is as before.
 				· The counter sits on the core and passes to the head, hands and free eyes, so aiming at any of them works.
@@ -22,7 +22,7 @@ Entries: {
 				· Diagram: at least 2 chain stakes per side, at least 8 chalk marks (double ring), mirrored left and right; the core is a Void-Order-Chaos star core.
 				· Offerings: 10 each of the solar, vortex, nebula and stardust fragments, 1 each of the four resonance embers, and 1 celestial draught (brewed in the philosopher's cauldron).
 				· Time and place: a new moon night, in space; the Lunatic Cultist defeated. The rite takes 120 s. A wrong time or place makes a residual sigil.
-				Timing: 60 seconds after the last celestial pillar falls the Moon Lord arrives, and the moon event ends at the same moment. Embers can only be had while the pillars stand, and the 120 s rite must be finished before the last pillar falls: leave one pillar alone, wait for a new moon night, prepare the seal, then fell it.
+				Timing: 60 seconds after the last celestial pillar falls the Moon Lord arrives, and the moon event ends at the same moment. Embers can only be had during the moon event, which is over once the Moon Lord arrives, so the 120 s rite must be finished before the last pillar falls: leave one pillar alone, wait for a new moon night, prepare the seal, then fell it.
 				Use: once the Moon Lord has come, point the cursor at its head, a hand or a free eye and use the sigil.
 				Margin: it slows the first ray only. Do not count on the second.
 				'''

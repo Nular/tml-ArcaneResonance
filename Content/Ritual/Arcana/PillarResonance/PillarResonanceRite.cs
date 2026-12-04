@@ -90,7 +90,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 	///   diagram part  唤引铃座 (<see cref="SummonBellTile"/>, the summon form's pedestal) as <see cref="RitePartKind.SummonBell"/>, at least 2 per side, 6 chalk marks;
 	///   core          <see cref="CoreOk"/>: matches the pillar's signature in 2 aspects (日耀 火·律, 星旋 风·律, 星云 乱·虚, 星尘 律·虚);
 	///   offerings     10 fragments of the pillar, one soul each of fright, might and sight; any time, any place; 30 s; a wrong core makes a 残印;
-	///   output        the pillar's sigil (<see cref="PillarSigilBase"/>), and a 共振余烬 is left behind when it is used while the moon event runs;
+	///   output        the pillar's sigil (<see cref="PillarSigilBase"/>); a 共振余烬 comes from aiming it at a pillar its core matches (M5 S4, <see cref="EmberGrant"/>);
 	///   signature     the pillar's tower NPC, summon form, fixed pair;
 	///   counter       not a debuff effect: the shield count of that pillar goes down by 25% of the maximum (<see cref="PillarShield"/>), once per pillar per event, through
 	///                 <see cref="SigilSystem.TryApplyPillar"/>, which does not touch the team counter cap (plan-review M1). The shield is cut by the
@@ -176,6 +176,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 			PillarText.Get("Rumor.FirstPillar", "One pillar has gone dark and its light went somewhere. The others burn brighter for the loss.");
 			PillarText.Get("Rumor.AllPillars", "All four pillars are down. Sixty heartbeats of quiet, then something comes down from the moon.");
 			PillarText.Get("Ember.None", "The pillars are not standing. The sigil burns out and leaves no ember.");
+			PillarText.Get("Ember.NotAimed", "That cast was not aimed at a matching pillar. No ember.");
+			PillarText.Get("Ember.Already", "This pillar's ember is already in your hands.");
 		}
 
 		public static bool AnyPillarDown => NPC.downedTowerSolar || NPC.downedTowerVortex || NPC.downedTowerNebula || NPC.downedTowerStardust;
