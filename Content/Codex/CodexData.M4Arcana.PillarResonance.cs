@@ -15,14 +15,15 @@ namespace ArcaneResonance.Content.Codex
 			p => SigilSystem.PillarTypes.Any(t => p.Research().CodexKeys.Contains(ScanTargets.NpcKey(t)));
 
 		/// <summary>
-		/// M4 arcana of the four pillars (T1 builds the family, T5-b adds three rows) (M4 plan 2.2 0-12): its page. Text in Localization/*_Mods.ArcaneResonance.Codex.M4ArcanaPillarResonance.hjson (TextPrefix "M4ArcanaPillarResonance").
+		/// M4 arcana of the four pillars (T1 built the family, T5-b added the other three rows) (M4 plan 2.2 0-12): its page. Text in Localization/*_Mods.ArcaneResonance.Codex.M4ArcanaPillarResonance.hjson (TextPrefix "M4ArcanaPillarResonance").
 		/// arcana.pillar is led out of arcana.overview and unlocks when a pillar was scanned, the arcanum is researched or a resonance sigil is in the bag.
 		/// P on a pillar, the sigils, the embers or the summon bell opens it.
 		/// </summary>
 		private static void M4ArcanaPillarResonance()
 		{
 			E("arcana.pillar", "arcana").TextPrefix("M4ArcanaPillarResonance")
-				.Locked(Any(R(PillarResonanceRite.ArcanumId), ScannedAnyPillar, Owned<PillarStardustSigil>()))
+				.Locked(Any(R(PillarResonanceRite.ArcanumId), ScannedAnyPillar,
+					Owned<PillarSolarSigil>(), Owned<PillarVortexSigil>(), Owned<PillarNebulaSigil>(), Owned<PillarStardustSigil>()))
 				.Item<PillarSolarSigil>().Item<PillarVortexSigil>().Item<PillarNebulaSigil>().Item<PillarStardustSigil>()
 				.Item<EmberSolar>().Item<EmberVortex>().Item<EmberNebula>().Item<EmberStardust>()
 				.Item<SummonBellItem>().Tile<SummonBellTile>()

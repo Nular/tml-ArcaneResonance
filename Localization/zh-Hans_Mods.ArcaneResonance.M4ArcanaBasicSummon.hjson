@@ -1,0 +1,18 @@
+Items: {
+	CoreLine: 阵核：{0}
+	ResidualLine: 残印：没有克制效果
+
+	GenericSummonSigil: {
+		DisplayName: 通用唤引秘印
+		Tooltip:
+			'''
+			在鼠标处立一座铃，2 秒内把 40 格内的非 Boss 敌人拉向它，收尾炸一次（半径 8 格，基础伤害 60）
+			对 Boss 至多伤其最大生命的 6%，Boss 不会被拉动；不认任何签名，没有克制效果
+			“铃一响，来的都是闲人”
+			'''
+	}
+}
+
+Projectiles: {
+	SummonProj.DisplayName: 唤引之铃
+}

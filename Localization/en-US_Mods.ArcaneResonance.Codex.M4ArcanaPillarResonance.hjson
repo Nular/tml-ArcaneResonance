@@ -2,7 +2,7 @@ Entries: {
 	arcana: {
 		pillar: {
 			Title: Pillar Resonance
-			Hint: Open the summon diagram, gather an Order-Void crystal and stardust fragments, and wait for the moon event.
+			Hint: Open the summon diagram, gather a two-aspect crystal and 10 fragments of one pillar, and wait for the moon event.
 			Brief: Aim at a pillar: shield -25%; leaves an ember
 			Lore: Four pillars, four lights. Pluck one and the rest stay still.
 			What:
@@ -17,8 +17,8 @@ Entries: {
 				'''
 				Preparation:
 				· Research: the note "Three Stars as One" opens the summon diagram and this arcanum.
-				· Diagram: at least 2 summon bell stands per side, at least 6 chalk marks; the core matches the pillar's signature in two aspects, an Order-Void crystal for the stardust pillar.
-				· Offerings: 10 fragments of that pillar and 1 each of the souls of fright, might and sight.
+				· Diagram: at least 2 summon bell stands per side, at least 6 chalk marks; the core matches the pillar's signature in two aspects: a Fire-Order crystal for the solar pillar, Air-Order for vortex, Chaos-Void for nebula, Order-Void for stardust.
+				· Offerings: 10 fragments of that pillar (solar, vortex, nebula or stardust fragments) and 1 each of the souls of fright, might and sight. The offerings come first when the diagram picks a recipe, then the core.
 				· Time and place: any. The rite takes 30 s. A core that does not match makes a residual sigil: no counter, but it still leaves an ember.
 				Use: while the moon event runs, point the cursor at a pillar and use the sigil. The pillar within 150 tiles of you and nearest your cursor takes it.
 				Margin: the ember is only left while the pillars still stand.
