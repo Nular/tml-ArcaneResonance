@@ -148,6 +148,7 @@ namespace ArcaneResonance.Content.Ritual.Craft.StarCore
 				ResidualAllowed = false,
 				Output = RiteOutput.Craft,
 				ReturnCore = false,
+				Preferred = true, // M4 T3: wins the one cell where fusing is just as ready (both offering sets, night, space, aura 500), whatever OnModLoad order
 				Offerings = () => new (int, int)[] { (ItemID.FragmentStardust, 5), (ItemID.FragmentNebula, 5), (ModContent.ItemType<SoulSealCommon>(), 1) },
 				Time = () => !Main.dayTime,
 				Site = te => InSpace(te.Position.Y),

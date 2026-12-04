@@ -204,6 +204,8 @@ namespace ArcaneResonance.Content.Ritual
 			RiteKind kind = recipe.Kind;
 			if (Weather.WeatherRites.IsWeather(kind) && RiteRecipes.Get(Weather.WeatherRites.LastVariant)?.Part == recipe.Part)
 				kind = Weather.WeatherRites.LastVariant;
+			if (Sky.SkyRiteSystem.IsSky(kind)) // M4 T3 (t2-d.md 8.1): the sky rites (91-93) keep their own cooldowns
+				return Sky.SkyRiteSystem.CooldownOf(kind);
 			return RainRiteSystem.CooldownOf(kind);
 		}
 
@@ -226,7 +228,7 @@ namespace ArcaneResonance.Content.Ritual
 				RiteBlock.Invalid when check.Refusal != null => string.Empty, // the preview already said why, in red (M4 T1)
 				RiteBlock.NoChalk => Text("Rite.Block.NoChalk", "Not enough chalk marks.").Value,
 				RiteBlock.WrongConditions => Text("Rite.Block.WrongConditions", "Wrong time or place for this rite.").Value,
-				RiteBlock.Disabled => Text("Rite.Block.Disabled", "Weather rites are turned off in the server settings.").Value,
+				RiteBlock.Disabled => Text("Rite.Block.Disabled", "Weather and world rites are turned off in the server settings.").Value,
 				RiteBlock.HostOnly => Text("Rite.Block.HostOnly", "Only the host may start this rite.").Value,
 				RiteBlock.RecipeChanged => Text("Rite.Block.RecipeChanged", "The server reads this diagram as another rite. Your offerings are returned; check the preview and try again.").Value,
 				_ => Text("Rite.Block." + block).Value,

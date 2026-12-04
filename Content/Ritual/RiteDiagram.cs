@@ -238,7 +238,7 @@ namespace ArcaneResonance.Content.Ritual
 			Narrow(tied, r => r.Time == null || r.Time());
 			if (siteOk != null)
 				Narrow(tied, siteOk);
-			return tied.Find(r => !r.Fallback) ?? tied[0]; // a Fallback recipe only wins when nothing else is left
+			return tied.Find(r => r.Preferred && !r.Fallback) ?? tied.Find(r => !r.Fallback) ?? tied[0]; // a Fallback recipe only wins when nothing else is left
 		}
 
 		/// <summary>Keeps only the recipes that pass, unless none would be left.</summary>

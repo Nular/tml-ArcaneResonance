@@ -14,7 +14,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SkySeal
 	/// <summary>
 	/// 天穹封印 debugger actions (plan 2.3 step 7). Server / single player, DebugTools on only:
 	///   天穹：全套   sets the Lunatic Cultist as defeated and a new moon night, gives a star core 虚·律·乱 (and a 虚·律 pair crystal to see the refusal), the chain stakes,
-	///                the rite core, chalk, the offerings (4 x 10 fragments, 4 embers, 10 souls of light for the potion's place), the summon bells and a ready sigil;
+	///                the rite core, chalk, the offerings (4 x 10 fragments, 4 embers, 1 celestial draught), the summon bells and a ready sigil;
 	///                in single player it also opens the seal diagram and the arcanum.
 	///   天穹：传送到太空层（单人）   puts the player in the sky layer (the star core rite and the seal are made there).
 	///   天穹：补齐共振余烬   gives the embers the bag lacks (what the four pillar sigils would leave).

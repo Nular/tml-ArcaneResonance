@@ -100,8 +100,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 
 		public override void SetDefaults()
 		{
-			Item.width = 20;
-			Item.height = 24;
+			Item.width = 26;
+			Item.height = 26;
 			Item.maxStack = 1;
 			Item.rare = ItemRarityID.Cyan;
 			Item.value = Item.sellPrice(gold: 1);

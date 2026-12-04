@@ -190,6 +190,10 @@ Research: {
 		C_M2r_BrokenPath: 秘仪：断途石圈
 		B_M4x_Note_StarCore: 笔记：三星同照
 		B_M4x_StarCore: 星核仪式
+		B_M4p_Cauldron: 笔记：大业
+		B_M4p_Transmute: 点金
+		B_M4p_Recipe_Celestial: 天穹药剂
+		B_M4p_Recipe_Clarity: 清明剂
 		C_M4r_DiagramSummon: 阵图：唤引
 		C_M4r_Pillar: 秘仪：四柱共振
 		C_M4r_SkySeal: 秘仪：天穹封印
@@ -423,6 +427,12 @@ Research: {
 			Name: 淬晶
 			Body: 晶体在催化剂的火里走一遭，便记得那团火。把 Boss 的残片按上去，它就唱 Boss 的那一句。
 			Gate: 进入困难模式
+		}
+
+		Cauldron: {
+			Name: 大业
+			Body: 光与灵，由律托住，放进同一口锅。书上对铅许的愿，这口锅想试一试。
+			Gate: 拜月教邪教徒已被击败
 		}
 
 		StarCore: {
@@ -908,7 +918,7 @@ Ritual: {
 			NoChalk: 粉笔印不够。
 			WrongConditions: 这个仪式时间或地点不对。
 			Cooldown: 天象还没平息。约 {0} 分钟后再试。
-			Disabled: 服务器设置关掉了天象仪式。
+			Disabled: 服务器设置关掉了天象与改动世界的仪式。
 			HostOnly: 只有房主能开始这个仪式。
 			None: ""
 			RecipeChanged: 服务器把这个法阵认成了另一个仪式。祭品已退回，看一下预览再试。

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Data;
 using ArcaneResonance.Common.Research;
+using ArcaneResonance.Content.Potions2;
 using ArcaneResonance.Content.Research;
 using ArcaneResonance.Content.Ritual.Arcana.PillarResonance;
 using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
@@ -41,8 +42,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SkySeal
 	///   diagram part  锁链桩 (the seal form's pedestal, read only), 2 per side, 8 chalk marks (double ring), left and right mirrored;
 	///   core          <see cref="CoreOk"/>: a star core whose three aspects are all the signature's (虚·律·乱, <see cref="Signatures.Match"/> = 3). Anything else is refused
 	///                 with a reason (<see cref="RiteRecipe.Refusal"/>): this rite does not make a lesser sigil for a wrong core;
-	///   offerings     10 fragments of each of the four pillars, the four resonance embers (one each), and the celestial potion (placeholder until T2-C / T3:
-	///                 10 souls of light);
+	///   offerings     10 fragments of each of the four pillars, the four resonance embers (one each), and one celestial draught;
 	///   time / site   a new moon night (Main.moonPhase == 4) / space (Player.ZoneSkyHeight's line); the Lunatic Cultist is down; 120 s;
 	///                 a wrong time or site makes a 残印 (no counter);
 	///   output        <see cref="SkySealSigil"/>;
@@ -66,7 +66,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SkySeal
 		/// <summary>Factor on the ray's turn per tick: 70% (m4-systems 10.3 path A).</summary>
 		public const float RaySlow = 0.7f;
 		public const int DeathRay = ProjectileID.PhantasmalDeathray;
-		public const int PotionPlaceholderCount = 10;
+		public const int PotionCount = 1;
 
 		/// <summary>Parts the counter reaches (K1). The core is the mother.</summary>
 		public static readonly int[] Parts = { NPCID.MoonLordHead, NPCID.MoonLordHand, NPCID.MoonLordFreeEye };
@@ -124,11 +124,11 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SkySeal
 			Mod.GetLocalization("Research.Names." + ArcanumId.Replace('.', '_'), () => "Arcanum: Sky Seal");
 		}
 
-		/// <summary>The four fragments, the four embers and the potion placeholder (10 souls of light, until the celestial potion exists: plan 2.3 step 5).</summary>
+		/// <summary>The four fragments, the four embers and one celestial draught (T2-C; M4 T3 replaced the 10 souls of light placeholder).</summary>
 		public static (int type, int stack)[] Offerings() => new (int, int)[] {
 			(ItemID.FragmentSolar, 10), (ItemID.FragmentVortex, 10), (ItemID.FragmentNebula, 10), (ItemID.FragmentStardust, 10),
 			(ModContent.ItemType<EmberSolar>(), 1), (ModContent.ItemType<EmberVortex>(), 1), (ModContent.ItemType<EmberNebula>(), 1), (ModContent.ItemType<EmberStardust>(), 1),
-			(ItemID.SoulofLight, PotionPlaceholderCount),
+			(ModContent.ItemType<CelestialDraught>(), PotionCount),
 		};
 
 		/// <summary>A star core that matches all three aspects of the Moon Lord's signature (m4-systems 10.3: "only 2 does not count").</summary>

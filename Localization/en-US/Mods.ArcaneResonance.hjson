@@ -190,6 +190,10 @@ Research: {
 		C_M2r_BrokenPath: Arcanum: Broken Path Ring
 		B_M4x_Note_StarCore: Note: Three Stars as One
 		B_M4x_StarCore: Star Core Rite
+		B_M4p_Cauldron: Note: The Great Work
+		B_M4p_Transmute: Transmutation of metals
+		B_M4p_Recipe_Celestial: Celestial Draught
+		B_M4p_Recipe_Clarity: Clarity Potion
 		C_M4r_DiagramSummon: Summon Diagram
 		C_M4r_Pillar: Arcanum: Pillar Resonance
 		C_M4r_SkySeal: Arcanum: Sky Seal
@@ -423,6 +427,12 @@ Research: {
 			Name: Quenching
 			Body: A crystal held in the fire of a catalyst remembers the fire. Press a boss's shard against it and it will sing the boss's line.
 			Gate: enter hardmode
+		}
+
+		Cauldron: {
+			Name: The Great Work
+			Body: Light and spirit, held by order in one vessel. What the old books promised of lead, the fifth pot can try.
+			Gate: the Lunatic Cultist is defeated
 		}
 
 		StarCore: {
@@ -908,7 +918,7 @@ Ritual: {
 			NoChalk: Not enough chalk marks.
 			WrongConditions: Wrong time or place for this rite.
 			Cooldown: The sky is still settling. Try again in about {0} min.
-			Disabled: Weather rites are turned off in the server settings.
+			Disabled: Weather and world rites are turned off in the server settings.
 			HostOnly: Only the host may start this rite.
 			None: ""
 			RecipeChanged: The server reads this diagram as another rite. Your offerings are returned; check the preview and try again.

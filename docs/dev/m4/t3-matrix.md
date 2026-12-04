@@ -1,0 +1,274 @@
+### 必测情形（1–5 是 T0 的五条，6 起是各批 worker 往后加的）
+| # | 情形 | 新顺序选中 | 旧顺序选中 | 反注册顺序选中 | 期望 |
+|---|---|---|---|---|---|
+| 1 | 土·水阵核＋重岩基座＋晴天＋只带重山印祭品 | MountainSeal | RustRain | MountainSeal | MountainSeal ✓ |
+| 2 | 同阵核＋雨夜地下＋带锈药（锈蚀雨祭品） | RustRain | RustRain | RustRain | RustRain ✓ |
+| 3 | 火·律阶3＋镜面基座＋夜晚地表＋只带镜光帷幕祭品 | MirrorVeil | TwinPrism | MirrorVeil | MirrorVeil ✓ |
+| 4 | 同上＋带光明之魂（双镜棱光祭品） | TwinPrism | TwinPrism | TwinPrism | TwinPrism ✓ |
+| 5 | 任意阶2晶体（风·土）＋重岩基座＋只带石块和苔铃 | DomainBasic | DomainBasic | DomainBasic | DomainBasic ✓ |
+| 6 | 乱·律阶3＋三角基座＋白天神圣地＋只带碎晶音叉祭品 | CrystalFork | CrystalFork | CrystalFork | CrystalFork ✓ |
+| 7 | 同上，但夜晚（时辰不对，做出的是残印，仍选碎晶音叉） | CrystalFork | CrystalFork | CrystalFork | CrystalFork ✓ |
+| 8 | 乱·律阶3＋白天神圣地＋两套祭品都带（通用爆发与碎晶音叉） | CrystalFork | CrystalFork | CrystalFork | CrystalFork ✓ |
+| 9 | 无阵核＋只带通用爆发祭品 | BurstBasic | BurstBasic | BurstBasic | BurstBasic ✓ |
+| 10 | 乱·律阶3＋只带通用爆发祭品（祭品先于阵核） | BurstBasic | CrystalFork | BurstBasic | BurstBasic ✓ |
+| 11 | 乱·律阶3＋重岩基座＋只带石块和苔铃（乱·律没有领域形签名要它） | DomainBasic | DomainBasic | DomainBasic | DomainBasic ✓ |
+| 12 | 土·水阶3＋只带石块和苔铃（阵核被重山印占着：只有通用领域有祭品，成残印，阵核不耗） | DomainBasic | RustRain | DomainBasic | DomainBasic ✓ |
+| 13 | 土·水阶3＋雨天＋同时带重山印和通用领域的祭品（通用领域只在没有别的时才选） | MountainSeal | RustRain | MountainSeal | MountainSeal ✓ |
+| 14 | 土·水阶3＋雨夜地下＋锈蚀雨和通用领域的祭品都带 | RustRain | RustRain | RustRain | RustRain ✓ |
+| 15 | 生·虚阶3＋两套祭品（枯荣轮转和通用领域），地下丛林 | Withering | Withering | Withering | Withering ✓ |
+| 16 | 风阶1＋只带石块和苔铃（阶1不够，成残印） | DomainBasic | MountainSeal | DomainBasic | DomainBasic ✓ |
+| 17 | 乱·律阶3＋重岩基座＋背包空（没有别的秘仪要这颗阵核，通用领域是唯一接受它的） | DomainBasic | DomainBasic | DomainBasic | DomainBasic ✓ |
+| 18 | 生·虚阶3＋重岩基座＋背包空＋夜晚地下丛林（枯荣轮转接受这颗阵核，通用领域拒绝它；白天的安眠香云也接受生，要靠时辰分开） | Withering | Withering | Withering | Withering ✓ |
+| 19 | 律·土阶3＋锁链桩＋夜晚＋电线＋只带齿轮卡锁祭品 | GearLock | GearLock | GearLock | GearLock ✓ |
+| 20 | 同阵核＋白天地表＋只带断途石圈祭品（同一种锁链桩） | BrokenPath | BrokenPath | BrokenPath | BrokenPath ✓ |
+| 21 | 同阵核＋夜晚＋没有电线＋只带齿轮卡锁祭品（地利不对，仍是它，成残印） | GearLock | GearLock | GearLock | GearLock ✓ |
+| 22 | 土·水阵核＋雨夜地下＋只带锈蚀雨祭品，同时带着重山印祭品 | RustRain | RustRain | RustRain | RustRain ✓ |
+| 23 | 同上，但晴天地表、两套祭品都带（已知限制：两套祭品都在包里时由阵核判，看下面一行） | RustRain | RustRain | RustRain | RustRain ✓ |
+| 24 | 火·律阶3＋镜面基座＋夜晚地表＋只带双镜棱光祭品 | TwinPrism | TwinPrism | TwinPrism | TwinPrism ✓ |
+| 25 | 火·律阶3＋镜面基座＋白天地表＋只带伪日轮祭品 | FalseSun | FalseSun | FalseSun | FalseSun ✓ |
+| 26 | 火·律阶3＋夜晚地表＋双镜棱光和伪日轮两套祭品都带（时辰分开：夜晚） | TwinPrism | TwinPrism | TwinPrism | TwinPrism ✓ |
+| 27 | 同上，但白天（时辰分开：白天） | FalseSun | FalseSun | FalseSun | FalseSun ✓ |
+| 28 | 火·律阶3＋夜晚地表＋镜光帷幕和伪日轮祭品都带（共用火·律药剂；阵核合格，选新的） | FalseSun | TwinPrism | FalseSun | FalseSun ✓ |
+| 29 | 火·律阶3＋白天地表＋只带镜光帷幕祭品（时辰不对，仍选它，成残印；镜光帷幕照旧） | MirrorVeil | FalseSun | MirrorVeil | MirrorVeil ✓ |
+| 30 | 火·律阶2＋夜晚地表＋只带双镜棱光祭品（阶不够，仍选它，成残印） | TwinPrism | FalseSun | TwinPrism | TwinPrism ✓ |
+| 31 | 火·律阶2＋夜晚地表＋镜光帷幕和双镜棱光祭品都带（阶 2 过不了双镜棱光的阵核，镜光帷幕照旧） | MirrorVeil | FalseSun | MirrorVeil | MirrorVeil ✓ |
+| 32 | 虚·乱阶3＋夜晚猩红地＋真视之眼祭品（同一种镜座，真视之眼照旧） | TrueSight | TrueSight | TrueSight | TrueSight ✓ |
+| 33 | 无阵核＋夜晚地表＋只带镜光帷幕祭品（M1 的原样：没有阵核就是镜光帷幕） | MirrorVeil | MirrorVeil | MirrorVeil | MirrorVeil ✓ |
+| 34 | 水·风阶3＋重岩基座＋雨天地表＋只带海雾帷祭品 | SeaVeil | SeaVeil | SeaVeil | SeaVeil ✓ |
+| 35 | 同阵核＋晴天地表＋只带海雾帷祭品（时辰不对，仍选它，成残印） | SeaVeil | SeaVeil | SeaVeil | SeaVeil ✓ |
+| 36 | 水·风阶3＋雨天地表＋同时带重山印和海雾帷的祭品（重山印没有 CoreOk，海雾帷的阵核对上了） | SeaVeil | SeaVeil | SeaVeil | SeaVeil ✓ |
+| 37 | 水·风阶3＋背包空（没有别的秘仪要这颗阵核，通用领域让路） | SeaVeil | SeaVeil | SeaVeil | SeaVeil ✓ |
+| 38 | 律·土阶3＋锁链桩＋阵旁有水晶座＋只带守晶叠阵祭品 | CrystalGuard | CrystalGuard | CrystalGuard | CrystalGuard ✓ |
+| 39 | 同阵核＋白天地表、没有水晶座＋只带守晶叠阵祭品（地利不对，仍选它，成残印） | CrystalGuard | BrokenPath | CrystalGuard | CrystalGuard ✓ |
+| 40 | 同阵核＋白天地表＋只带断途石圈祭品（同一种锁链桩，守晶叠阵的祭品不全） | BrokenPath | BrokenPath | BrokenPath | BrokenPath ✓ |
+| 41 | 同阵核＋夜晚＋有电线、没有水晶座＋齿轮卡锁和守晶叠阵两套祭品都带（地利分开） | GearLock | GearLock | GearLock | GearLock ✓ |
+| 42 | 乱·虚阶3＋重岩基座＋塔旁＋只带调律长鸣祭品 | TuneToll | TuneToll | TuneToll | TuneToll ✓ |
+| 43 | 同阵核＋20 格内没有塔＋只带调律长鸣祭品（地利不对，仍选它，成残印） | TuneToll | TuneToll | TuneToll | TuneToll ✓ |
+| 44 | 乱·虚阶3＋背包空（调律长鸣接受这颗阵核，通用领域让路） | TuneToll | TuneToll | TuneToll | TuneToll ✓ |
+| 45 | 乱·虚阶3＋夜晚地下丛林＋同时带枯荣轮转和调律长鸣的祭品（枯荣轮转只认生·虚，乱·虚只有调律长鸣接受） | TuneToll | TuneToll | TuneToll | TuneToll ✓ |
+
+### M4 T0 新增格（桩配方，条件是 plan 3.2 的默认）
+| # | 情形 | 新顺序选中 | 旧顺序选中 | 反注册顺序选中 | 期望 |
+|---|---|---|---|---|---|
+| 46 | 星核晶 虚·律·乱＋锁链桩＋新月夜＋太空层＋天穹封印祭品 | SkySeal | SkySeal | SkySeal | SkySeal ✓ |
+| 47 | 同上，但阵核只是 虚·律 双晶（对上 2 个，CoreOk 拒绝，仍选它，成残印） | SkySeal | VeinChain | SkySeal | SkySeal ✓ |
+| 48 | 星核晶 虚·律·乱＋背包空（只有天穹封印接受它，通用封锁让路） | SkySeal | SkySeal | SkySeal | SkySeal ✓ |
+| 49 | 火·水 阶2＋锁链桩＋背包空（没有别的秘仪要这颗阵核，通用封锁是唯一接受它的） | BindBasic | BindBasic | BindBasic | BindBasic ✓ |
+| 50 | 土·火·律 星核晶＋锁链桩＋白天＋神庙＋古砖密令祭品（星核晶对石巨人也满 3） | GolemBrickWrit | GolemBrickWrit | GolemBrickWrit | GolemBrickWrit ✓ |
+| 51 | 律·土 阶3＋锁链桩＋夜晚＋有电线＋齿轮卡锁祭品（古砖密令要土·火·律中的 2 个，也接受它；祭品分开） | GearLock | GearLock | GearLock | GearLock ✓ |
+| 52 | 同阵核＋白天神庙＋只带古砖密令祭品 | GolemBrickWrit | GolemBrickWrit | GolemBrickWrit | GolemBrickWrit ✓ |
+| 53 | 乱·律 阶3＋锁链桩＋高处＋磁乱结界祭品 | MagnetChaosWard | MagnetChaosWard | MagnetChaosWard | MagnetChaosWard ✓ |
+| 54 | 律·虚 阶3＋唤引铃座＋只带星尘柱祭品 | PillarStardust | PillarStardust | PillarStardust | PillarStardust ✓ |
+| 55 | 同阵核＋地牢＋只带真名点唱祭品 | TrueNameSong | TrueNameSong | TrueNameSong | TrueNameSong ✓ |
+| 56 | 火·律 阶3＋唤引铃座＋只带日耀柱祭品 | PillarSolar | PillarSolar | PillarSolar | PillarSolar ✓ |
+| 57 | 乱·虚 阶3＋唤引铃座＋只带星云柱祭品 | PillarNebula | PillarNebula | PillarNebula | PillarNebula ✓ |
+| 58 | 风·律 阶3＋唤引铃座＋背包空（只有星旋柱接受它，通用唤引让路） | PillarVortex | PillarVortex | PillarVortex | PillarVortex ✓ |
+| 59 | 水·火 阶2＋唤引铃座＋背包空（没人要，通用唤引） | SummonBasic | SummonBasic | SummonBasic | SummonBasic ✓ |
+| 60 | 水·生 阶3＋三角基座＋夜雨地表＋湿木咒祭品 | WetWoodCurse | WetWoodCurse | WetWoodCurse | WetWoodCurse ✓ |
+| 61 | 水·生 阶3＋三角基座＋背包空（湿木咒接受这颗阵核，通用爆发没有 CoreOk，仍可能抢；看下一行） | WetWoodCurse | WetWoodCurse | WetWoodCurse | WetWoodCurse ✓ |
+| 62 | 火·土 阶3＋重岩基座＋夜晚地表＋炉心（霜月）祭品 | FrostHearth | FrostHearth | FrostHearth | FrostHearth ✓ |
+| 63 | 律·火·风 星核晶＋重岩基座＋夜晚神圣地＋暮帘祭品 | TwilightVeil | TwilightVeil | TwilightVeil | TwilightVeil ✓ |
+| 64 | 镜面基座＋阶 2 的 风·土 晶＋背包空（谁都不要，通用镜像） | MirrorBasic | MirrorBasic | MirrorBasic | MirrorBasic ✓ |
+| 65 | 镜面基座＋火·律 阶3＋背包空（镜光帷幕、双镜棱光、伪日轮接受它，通用镜像让路） | TwinPrism | TwinPrism | TwinPrism | TwinPrism ✓ |
+| 66 | 镇渊铁桩＋熔晶＋地狱＋镇渊钉祭品 | AbyssNail | AbyssNail | AbyssNail | AbyssNail ✓ |
+| 67 | 镇渊铁桩＋水·风 阶2＋背包空（只有通用锚定接受） | AnchorBasic | AnchorBasic | AnchorBasic | AnchorBasic ✓ |
+| 68 | 七曜台＋虚晶阵核＋工件水晶＋夜晚太空层＋只带星核仪式祭品 | StarCore | - | StarCore | StarCore ✓ |
+| 69 | 同上，但只带融晶祭品（水晶＋晶体；融晶要灵气 500，这里补上） | Fuse | - | Fuse | Fuse ✓ |
+| 70 | 同上，但两套祭品都带，夜晚太空层、灵气不到 500（融晶地利不满足，星核仪式满足） | StarCore | - | StarCore | StarCore ✓ |
+| 71 | 同上，但白天（星核仪式的天时不满足，融晶没有天时，带两套祭品时融晶先） | Fuse | - | Fuse | Fuse ✓ |
+| 72 | 星核晶放进阵核＋工件水晶＋带星核仪式祭品（星核晶不是普通阶 3，没有谁接受它，星核仪式仍是唯一有祭品的） | StarCore | - | StarCore | StarCore ✓ |
+| 73 | 律·虚 阶3 双晶＋锁链桩＋新月夜太空层＋天穹封印祭品（对上 2 个：CoreOk 拒绝，仍选它，预览写原因） | SkySeal | VeinChain | SkySeal | SkySeal ✓ |
+| 74 | 星核晶 虚·律·乱＋唤引铃座＋地表＋星尘柱祭品（星核晶对星尘柱的 律·虚 也满，选星尘柱） | PillarStardust | PillarStardust | PillarStardust | PillarStardust ✓ |
+| 75 | 星核晶 虚·律·乱＋锁链桩＋白天地表＋天穹封印祭品（天时地利都不对，仍选它，成残印） | SkySeal | MagnetChaosWard | SkySeal | SkySeal ✓ |
+
+### M4 T3 新增格：立枢（90）、唤陨／星雨／终月（91–93）、星核仪式与融晶的次序格
+| # | 情形 | 新顺序选中 | 旧顺序选中 | 反注册顺序选中 | 期望 |
+|---|---|---|---|---|---|
+| 76 | 镇渊铁桩＋地·律 阶3＋只带立枢祭品（阶 ≥ 3、不含熔） | NodeCreate | NodeCreate | NodeCreate | NodeCreate ✓ |
+| 77 | 镇渊铁桩＋熔晶 阶3＋立枢和镇渊钉两套祭品都带、地狱（阵核含熔：立枢拒绝，镇渊钉） | AbyssNail | AbyssNail | AbyssNail | AbyssNail ✓ |
+| 78 | 同上，阵核换成 地·律（不含熔：镇渊钉拒绝，立枢） | NodeCreate | NodeCreate | NodeCreate | NodeCreate ✓ |
+| 79 | 星核晶 火·土·律＋镇渊铁桩＋只带立枢祭品（星核晶不含熔，阶 3，被收下） | NodeCreate | NodeCreate | NodeCreate | NodeCreate ✓ |
+| 80 | 熔晶 阶3＋镇渊铁桩＋只带立枢祭品（祭品先于阵核：选立枢，由 Refusal 拒绝并写原因） | NodeCreate | AbyssNail | NodeCreate | NodeCreate ✓ |
+| 81 | 天穹盘＋夜晚太空层＋只带唤陨祭品 | CallMeteor | CallMeteor | CallMeteor | CallMeteor ✓ |
+| 82 | 同上＋只带星雨祭品 | StarShower | StarShower | StarShower | StarShower ✓ |
+| 83 | 天穹盘＋夜晚太空层＋月亮事件进行中＋只带终月祭品 | FinalMoon | FinalMoon | FinalMoon | FinalMoon ✓ |
+| 84 | 同上，但没有月亮事件（天时不对，仍选终月，预览写原因） | FinalMoon | CallMeteor | FinalMoon | FinalMoon ✓ |
+| 85 | 同上，但白天（只带唤陨祭品：天时不对，仍选唤陨） | CallMeteor | CallMeteor | CallMeteor | CallMeteor ✓ |
+| 86 | 夜晚太空层＋唤陨和星雨两套祭品都带（天时地利相同，只能按登记顺序：唤陨在前） | CallMeteor | CallMeteor | （登记顺序固定） | CallMeteor ✓ |
+| 87 | 夜晚太空层＋月亮事件进行中＋唤陨和终月两套祭品都带（两条天时都成立，按登记顺序：唤陨在前） | CallMeteor | CallMeteor | （登记顺序固定） | CallMeteor ✓ |
+| 88 | 夜晚太空层＋唤陨和星雨两套祭品、没有太空层（地利都不满足，仍按登记顺序：唤陨） | CallMeteor | CallMeteor | （登记顺序固定） | CallMeteor ✓ |
+| 89 | 星核仪式与融晶：阵核 虚晶＋工件水晶＋两套祭品都带＋夜晚＋太空层＋灵气 500（两条都满足：星核仪式 Preferred，不看登记顺序） | StarCore | - | StarCore | StarCore ✓ |
+| 90 | 同上，但白天（星核仪式的天时不满足，融晶） | Fuse | - | Fuse | Fuse ✓ |
+| 91 | 同上，但夜晚、不在太空层（星核仪式的地利不满足，融晶） | Fuse | - | Fuse | Fuse ✓ |
+
+### 评审 S6 那一格：阵核 水·风 阶3＋重岩基座＋两边祭品都不带（静风咒 vs 海雾帷）
+静风咒的天时是"无风"（`windless`），海雾帷的天时是"雨天"。表中每行一个世界；`注册顺序` 是 静风咒先／海雾帷先 两种加载顺序下选中的配方。
+
+| 无风 | 雨 | 地点 | 静风咒先注册 | 海雾帷先注册 | 结论 |
+|---|---|---|---|---|---|
+| 是 | 是 | 海洋 | StillWind | SeaVeil | ⚠ 顺序相关（两边天时都不满足，地利也都满足） |
+| 是 | 是 | 内陆地表 | SeaVeil | SeaVeil | 确定：SeaVeil |
+| 是 | 否 | 海洋 | StillWind | StillWind | 确定：StillWind |
+| 是 | 否 | 内陆地表 | StillWind | StillWind | 确定：StillWind |
+| 否 | 是 | 海洋 | SeaVeil | SeaVeil | 确定：SeaVeil |
+| 否 | 是 | 内陆地表 | SeaVeil | SeaVeil | 确定：SeaVeil |
+| 否 | 否 | 海洋 | StillWind | SeaVeil | ⚠ 顺序相关（两边天时都不满足，地利也都满足） |
+| 否 | 否 | 内陆地表 | SeaVeil | SeaVeil | 确定：SeaVeil |
+
+### 律·虚 阶3＋唤引铃座：真名点唱与星尘柱共用签名，两套祭品都带
+| 地点 | 星尘柱先注册 | 真名点唱先注册 | 结论 |
+|---|---|---|---|
+| 地表 | PillarStardust | PillarStardust | 确定：PillarStardust |
+| 地牢 | PillarStardust | TrueNameSong | ⚠ 顺序相关 |
+
+### 领域形（石座）：打算做的配方（祭品、天时、地利都按它自己的）× 阵核 → 新顺序选中（旧顺序不同时括号写旧）
+| 打算做 | 土·水 T3 | 火·生 T3 | 生 T3 | 水·风 T3 | 乱·虚 T3 | 生·虚 T3 | 火·律 T3 | 乱·律 T3 | 风·土 T2 | 风 T1 | 无阵核 | 律·土 T3 | 星核 虚·律·乱 | 星核 火·土·律 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| DomainBasic | DomainBasic (旧:RustRain) | DomainBasic (旧:Hearth) | DomainBasic (旧:SleepCloud) | DomainBasic (旧:SeaVeil) | DomainBasic (旧:TuneToll) | DomainBasic (旧:Withering) | DomainBasic (旧:TwilightVeil) | DomainBasic | DomainBasic | DomainBasic (旧:MountainSeal) | DomainBasic | DomainBasic | DomainBasic (旧:TuneToll) | DomainBasic (旧:FrostHearth) |
+| MountainSeal | MountainSeal (旧:RustRain) | MountainSeal (旧:Hearth) | MountainSeal (旧:SleepCloud) | MountainSeal (旧:SeaVeil) | MountainSeal (旧:TuneToll) | MountainSeal (旧:Withering) | MountainSeal (旧:TwilightVeil) | MountainSeal (旧:DomainBasic) | MountainSeal (旧:DomainBasic) | MountainSeal | MountainSeal | MountainSeal (旧:DomainBasic) | MountainSeal (旧:TuneToll) | MountainSeal (旧:FrostHearth) |
+| Hearth | Hearth (旧:RustRain) | Hearth | Hearth (旧:SleepCloud) | Hearth (旧:SeaVeil) | Hearth (旧:TuneToll) | Hearth (旧:Withering) | Hearth (旧:TwilightVeil) | Hearth (旧:DomainBasic) | Hearth (旧:DomainBasic) | Hearth (旧:MountainSeal) | Hearth | Hearth (旧:DomainBasic) | Hearth (旧:TuneToll) | Hearth (旧:TwilightVeil) |
+| SleepCloud | SleepCloud (旧:RustRain) | SleepCloud | SleepCloud | SleepCloud (旧:SeaVeil) | SleepCloud (旧:TuneToll) | SleepCloud | SleepCloud (旧:TwilightVeil) | SleepCloud (旧:DomainBasic) | SleepCloud (旧:DomainBasic) | SleepCloud (旧:MountainSeal) | SleepCloud | SleepCloud (旧:DomainBasic) | SleepCloud (旧:TuneToll) | SleepCloud (旧:TwilightVeil) |
+| CrimsonTide | CrimsonTide (旧:RustRain) | CrimsonTide (旧:Hearth) | CrimsonTide (旧:SleepCloud) | CrimsonTide (旧:SeaVeil) | CrimsonTide (旧:TuneToll) | CrimsonTide (旧:Withering) | CrimsonTide (旧:TwilightVeil) | CrimsonTide (旧:DomainBasic) | CrimsonTide (旧:DomainBasic) | CrimsonTide (旧:MountainSeal) | CrimsonTide | CrimsonTide (旧:DomainBasic) | CrimsonTide (旧:TuneToll) | CrimsonTide (旧:FrostHearth) |
+| Withering | Withering (旧:RustRain) | Withering (旧:Hearth) | Withering (旧:SleepCloud) | Withering (旧:SeaVeil) | Withering (旧:TuneToll) | Withering | Withering (旧:TwilightVeil) | Withering (旧:DomainBasic) | Withering (旧:DomainBasic) | Withering (旧:MountainSeal) | Withering | Withering (旧:DomainBasic) | Withering (旧:TuneToll) | Withering (旧:TwilightVeil) |
+| RustRain | RustRain | RustRain (旧:Hearth) | RustRain (旧:SleepCloud) | RustRain (旧:SeaVeil) | RustRain (旧:TuneToll) | RustRain (旧:Withering) | RustRain (旧:TwilightVeil) | RustRain (旧:DomainBasic) | RustRain (旧:DomainBasic) | RustRain (旧:MountainSeal) | RustRain | RustRain (旧:DomainBasic) | RustRain (旧:TuneToll) | RustRain (旧:TwilightVeil) |
+| SeaVeil | SeaVeil (旧:RustRain) | SeaVeil (旧:Hearth) | SeaVeil (旧:SleepCloud) | SeaVeil | SeaVeil (旧:TuneToll) | SeaVeil (旧:Withering) | SeaVeil (旧:TwilightVeil) | SeaVeil (旧:DomainBasic) | SeaVeil (旧:DomainBasic) | SeaVeil (旧:MountainSeal) | SeaVeil | SeaVeil (旧:DomainBasic) | SeaVeil (旧:TuneToll) | SeaVeil (旧:FrostHearth) |
+| TuneToll | TuneToll (旧:RustRain) | TuneToll (旧:Hearth) | TuneToll (旧:SleepCloud) | TuneToll (旧:SeaVeil) | TuneToll | TuneToll (旧:Withering) | TuneToll (旧:TwilightVeil) | TuneToll (旧:DomainBasic) | TuneToll (旧:DomainBasic) | TuneToll (旧:MountainSeal) | TuneToll | TuneToll (旧:DomainBasic) | TuneToll | TuneToll (旧:TwilightVeil) |
+| StillWind | StillWind (旧:RustRain) | StillWind (旧:Hearth) | StillWind (旧:SleepCloud) | StillWind (旧:SeaVeil) | StillWind (旧:TuneToll) | StillWind (旧:Withering) | StillWind (旧:TwilightVeil) | StillWind (旧:DomainBasic) | StillWind (旧:DomainBasic) | StillWind (旧:MountainSeal) | StillWind (旧:CrimsonTide) | StillWind (旧:DomainBasic) | StillWind (旧:TuneToll) | StillWind (旧:FrostHearth) |
+| TwilightVeil | TwilightVeil (旧:RustRain) | TwilightVeil (旧:Hearth) | TwilightVeil (旧:SleepCloud) | TwilightVeil (旧:SeaVeil) | TwilightVeil (旧:TuneToll) | TwilightVeil (旧:Withering) | TwilightVeil | TwilightVeil (旧:DomainBasic) | TwilightVeil (旧:DomainBasic) | TwilightVeil (旧:MountainSeal) | TwilightVeil (旧:CrimsonTide) | TwilightVeil (旧:DomainBasic) | TwilightVeil (旧:TuneToll) | TwilightVeil (旧:FrostHearth) |
+| FrostHearth | FrostHearth (旧:RustRain) | FrostHearth (旧:Hearth) | FrostHearth (旧:SleepCloud) | FrostHearth (旧:SeaVeil) | FrostHearth (旧:TuneToll) | FrostHearth (旧:Withering) | FrostHearth (旧:TwilightVeil) | FrostHearth (旧:DomainBasic) | FrostHearth (旧:DomainBasic) | FrostHearth (旧:MountainSeal) | FrostHearth | FrostHearth (旧:DomainBasic) | FrostHearth (旧:TuneToll) | FrostHearth |
+
+### 镜像形（镜座）：打算做的配方（祭品、天时、地利都按它自己的）× 阵核 → 新顺序选中（旧顺序不同时括号写旧）
+| 打算做 | 土·水 T3 | 火·生 T3 | 生 T3 | 水·风 T3 | 乱·虚 T3 | 生·虚 T3 | 火·律 T3 | 乱·律 T3 | 风·土 T2 | 风 T1 | 无阵核 | 律·土 T3 | 星核 虚·律·乱 | 星核 火·土·律 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| MirrorVeil | MirrorVeil (旧:MirrorBasic) | MirrorVeil (旧:MirrorBasic) | MirrorVeil (旧:MirrorBasic) | MirrorVeil (旧:MirrorBasic) | MirrorVeil (旧:TrueSight) | MirrorVeil (旧:TrueSight) | MirrorVeil (旧:TwinPrism) | MirrorVeil (旧:MirrorBasic) | MirrorVeil (旧:MirrorBasic) | MirrorVeil | MirrorVeil | MirrorVeil (旧:MirrorBasic) | MirrorVeil (旧:TrueSight) | MirrorVeil (旧:TwinPrism) |
+| TrueSight | TrueSight (旧:MirrorBasic) | TrueSight (旧:MirrorBasic) | TrueSight (旧:MirrorBasic) | TrueSight (旧:MirrorBasic) | TrueSight | TrueSight | TrueSight (旧:TwinPrism) | TrueSight (旧:MirrorBasic) | TrueSight (旧:MirrorBasic) | TrueSight (旧:MirrorVeil) | TrueSight | TrueSight (旧:MirrorBasic) | TrueSight | TrueSight (旧:TwinPrism) |
+| TwinPrism | TwinPrism (旧:MirrorBasic) | TwinPrism (旧:MirrorBasic) | TwinPrism (旧:MirrorBasic) | TwinPrism (旧:MirrorBasic) | TwinPrism (旧:TrueSight) | TwinPrism (旧:TrueSight) | TwinPrism | TwinPrism (旧:MirrorBasic) | TwinPrism (旧:MirrorBasic) | TwinPrism (旧:MirrorVeil) | TwinPrism | TwinPrism (旧:MirrorBasic) | TwinPrism (旧:TrueSight) | TwinPrism |
+| FalseSun | FalseSun (旧:MirrorBasic) | FalseSun (旧:MirrorBasic) | FalseSun (旧:MirrorBasic) | FalseSun (旧:MirrorBasic) | FalseSun (旧:TrueSight) | FalseSun (旧:TrueSight) | FalseSun | FalseSun (旧:MirrorBasic) | FalseSun (旧:MirrorBasic) | FalseSun (旧:MirrorVeil) | FalseSun | FalseSun (旧:MirrorBasic) | FalseSun (旧:TrueSight) | FalseSun |
+| MirrorBasic | MirrorBasic | MirrorBasic | MirrorBasic | MirrorBasic | MirrorBasic (旧:TrueSight) | MirrorBasic (旧:TrueSight) | MirrorBasic (旧:TwinPrism) | MirrorBasic | MirrorBasic | MirrorBasic (旧:MirrorVeil) | MirrorBasic | MirrorBasic | MirrorBasic (旧:TrueSight) | MirrorBasic (旧:TwinPrism) |
+
+### 封锁形（锁链桩）：打算做的配方（祭品、天时、地利都按它自己的）× 阵核 → 新顺序选中（旧顺序不同时括号写旧）
+| 打算做 | 土·水 T3 | 火·生 T3 | 生 T3 | 水·风 T3 | 乱·虚 T3 | 生·虚 T3 | 火·律 T3 | 乱·律 T3 | 风·土 T2 | 风 T1 | 无阵核 | 律·土 T3 | 星核 虚·律·乱 | 星核 火·土·律 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| VeinChain | VeinChain (旧:BindBasic) | VeinChain (旧:Requiem) | VeinChain (旧:Requiem) | VeinChain (旧:BindBasic) | VeinChain | VeinChain | VeinChain (旧:GolemBrickWrit) | VeinChain (旧:MagnetChaosWard) | VeinChain (旧:BindBasic) | VeinChain | VeinChain | VeinChain (旧:GearLock) | VeinChain | VeinChain (旧:GearLock) |
+| Requiem | Requiem (旧:BindBasic) | Requiem | Requiem | Requiem (旧:BindBasic) | Requiem (旧:VeinChain) | Requiem | Requiem (旧:GolemBrickWrit) | Requiem (旧:MagnetChaosWard) | Requiem (旧:BindBasic) | Requiem | Requiem | Requiem (旧:GearLock) | Requiem (旧:MagnetChaosWard) | Requiem (旧:GearLock) |
+| BrokenPath | BrokenPath (旧:BindBasic) | BrokenPath (旧:Requiem) | BrokenPath (旧:Requiem) | BrokenPath (旧:BindBasic) | BrokenPath (旧:VeinChain) | BrokenPath (旧:VeinChain) | BrokenPath (旧:GolemBrickWrit) | BrokenPath (旧:MagnetChaosWard) | BrokenPath (旧:BindBasic) | BrokenPath | BrokenPath | BrokenPath | BrokenPath (旧:MagnetChaosWard) | BrokenPath |
+| GearLock | GearLock (旧:BindBasic) | GearLock (旧:Requiem) | GearLock (旧:Requiem) | GearLock (旧:BindBasic) | GearLock (旧:VeinChain) | GearLock (旧:VeinChain) | GearLock (旧:GolemBrickWrit) | GearLock (旧:MagnetChaosWard) | GearLock (旧:BindBasic) | GearLock | GearLock | GearLock | GearLock (旧:MagnetChaosWard) | GearLock |
+| CrystalGuard | CrystalGuard (旧:BindBasic) | CrystalGuard (旧:Requiem) | CrystalGuard (旧:Requiem) | CrystalGuard (旧:BindBasic) | CrystalGuard (旧:VeinChain) | CrystalGuard (旧:VeinChain) | CrystalGuard (旧:GolemBrickWrit) | CrystalGuard (旧:MagnetChaosWard) | CrystalGuard (旧:BindBasic) | CrystalGuard | CrystalGuard | CrystalGuard | CrystalGuard (旧:MagnetChaosWard) | CrystalGuard |
+| SkySeal | SkySeal (旧:BindBasic) | SkySeal (旧:Requiem) | SkySeal (旧:Requiem) | SkySeal (旧:BindBasic) | SkySeal (旧:VeinChain) | SkySeal (旧:VeinChain) | SkySeal (旧:GolemBrickWrit) | SkySeal (旧:MagnetChaosWard) | SkySeal (旧:BindBasic) | SkySeal (旧:BindBasic) | SkySeal (旧:BindBasic) | SkySeal (旧:GearLock) | SkySeal (旧:MagnetChaosWard) | SkySeal (旧:GearLock) |
+| GolemBrickWrit | GolemBrickWrit (旧:BindBasic) | GolemBrickWrit (旧:Requiem) | GolemBrickWrit (旧:Requiem) | GolemBrickWrit (旧:BindBasic) | GolemBrickWrit (旧:VeinChain) | GolemBrickWrit (旧:VeinChain) | GolemBrickWrit | GolemBrickWrit (旧:MagnetChaosWard) | GolemBrickWrit (旧:BindBasic) | GolemBrickWrit (旧:BindBasic) | GolemBrickWrit (旧:BindBasic) | GolemBrickWrit (旧:GearLock) | GolemBrickWrit (旧:MagnetChaosWard) | GolemBrickWrit (旧:GearLock) |
+| MagnetChaosWard | MagnetChaosWard (旧:BindBasic) | MagnetChaosWard (旧:Requiem) | MagnetChaosWard (旧:Requiem) | MagnetChaosWard (旧:BindBasic) | MagnetChaosWard (旧:VeinChain) | MagnetChaosWard (旧:VeinChain) | MagnetChaosWard (旧:GolemBrickWrit) | MagnetChaosWard | MagnetChaosWard (旧:BindBasic) | MagnetChaosWard (旧:BindBasic) | MagnetChaosWard (旧:BindBasic) | MagnetChaosWard (旧:GearLock) | MagnetChaosWard | MagnetChaosWard (旧:GearLock) |
+| BindBasic | BindBasic | BindBasic (旧:Requiem) | BindBasic (旧:Requiem) | BindBasic | BindBasic (旧:VeinChain) | BindBasic (旧:VeinChain) | BindBasic (旧:GolemBrickWrit) | BindBasic (旧:MagnetChaosWard) | BindBasic | BindBasic | BindBasic | BindBasic (旧:GearLock) | BindBasic (旧:MagnetChaosWard) | BindBasic (旧:GearLock) |
+
+### 爆发形（三角基座）：打算做的配方（祭品、天时、地利都按它自己的）× 阵核 → 新顺序选中（旧顺序不同时括号写旧）
+| 打算做 | 土·水 T3 | 火·生 T3 | 生 T3 | 水·风 T3 | 乱·虚 T3 | 生·虚 T3 | 火·律 T3 | 乱·律 T3 | 风·土 T2 | 风 T1 | 无阵核 | 律·土 T3 | 星核 虚·律·乱 | 星核 火·土·律 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| BurstBasic | BurstBasic | BurstBasic | BurstBasic | BurstBasic | BurstBasic | BurstBasic | BurstBasic | BurstBasic (旧:CrystalFork) | BurstBasic | BurstBasic | BurstBasic | BurstBasic | BurstBasic (旧:CrystalFork) | BurstBasic |
+| CrystalFork | CrystalFork (旧:BurstBasic) | CrystalFork (旧:BurstBasic) | CrystalFork (旧:BurstBasic) | CrystalFork (旧:BurstBasic) | CrystalFork (旧:BurstBasic) | CrystalFork (旧:BurstBasic) | CrystalFork (旧:BurstBasic) | CrystalFork | CrystalFork (旧:BurstBasic) | CrystalFork (旧:BurstBasic) | CrystalFork | CrystalFork (旧:BurstBasic) | CrystalFork | CrystalFork (旧:BurstBasic) |
+| WetWoodCurse | WetWoodCurse (旧:BurstBasic) | WetWoodCurse (旧:BurstBasic) | WetWoodCurse (旧:BurstBasic) | WetWoodCurse (旧:BurstBasic) | WetWoodCurse (旧:BurstBasic) | WetWoodCurse (旧:BurstBasic) | WetWoodCurse (旧:BurstBasic) | WetWoodCurse (旧:CrystalFork) | WetWoodCurse (旧:BurstBasic) | WetWoodCurse (旧:BurstBasic) | WetWoodCurse (旧:BurstBasic) | WetWoodCurse (旧:BurstBasic) | WetWoodCurse (旧:CrystalFork) | WetWoodCurse (旧:BurstBasic) |
+
+### 唤引形（唤引铃座，M4 新）：打算做的配方（祭品、天时、地利都按它自己的）× 阵核 → 新顺序选中（旧顺序不同时括号写旧）
+| 打算做 | 土·水 T3 | 火·生 T3 | 生 T3 | 水·风 T3 | 乱·虚 T3 | 生·虚 T3 | 火·律 T3 | 乱·律 T3 | 风·土 T2 | 风 T1 | 无阵核 | 律·土 T3 | 星核 虚·律·乱 | 星核 火·土·律 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| TrueNameSong | TrueNameSong (旧:SummonBasic) | TrueNameSong (旧:SummonBasic) | TrueNameSong (旧:SummonBasic) | TrueNameSong (旧:SummonBasic) | TrueNameSong (旧:PillarNebula) | TrueNameSong (旧:SummonBasic) | TrueNameSong (旧:PillarSolar) | TrueNameSong (旧:SummonBasic) | TrueNameSong (旧:SummonBasic) | TrueNameSong (旧:PillarSolar) | TrueNameSong (旧:PillarSolar) | TrueNameSong (旧:SummonBasic) | TrueNameSong (旧:PillarNebula) | TrueNameSong (旧:PillarSolar) |
+| PillarSolar | PillarSolar (旧:SummonBasic) | PillarSolar (旧:SummonBasic) | PillarSolar (旧:SummonBasic) | PillarSolar (旧:SummonBasic) | PillarSolar (旧:PillarNebula) | PillarSolar (旧:SummonBasic) | PillarSolar | PillarSolar (旧:SummonBasic) | PillarSolar (旧:SummonBasic) | PillarSolar | PillarSolar | PillarSolar (旧:SummonBasic) | PillarSolar (旧:PillarNebula) | PillarSolar |
+| PillarVortex | PillarVortex (旧:SummonBasic) | PillarVortex (旧:SummonBasic) | PillarVortex (旧:SummonBasic) | PillarVortex (旧:SummonBasic) | PillarVortex (旧:PillarNebula) | PillarVortex (旧:SummonBasic) | PillarVortex (旧:PillarSolar) | PillarVortex (旧:SummonBasic) | PillarVortex (旧:SummonBasic) | PillarVortex | PillarVortex | PillarVortex (旧:SummonBasic) | PillarVortex (旧:PillarNebula) | PillarVortex (旧:PillarSolar) |
+| PillarNebula | PillarNebula (旧:SummonBasic) | PillarNebula (旧:SummonBasic) | PillarNebula (旧:SummonBasic) | PillarNebula (旧:SummonBasic) | PillarNebula | PillarNebula (旧:SummonBasic) | PillarNebula (旧:PillarSolar) | PillarNebula (旧:SummonBasic) | PillarNebula (旧:SummonBasic) | PillarNebula | PillarNebula | PillarNebula (旧:SummonBasic) | PillarNebula | PillarNebula (旧:PillarSolar) |
+| PillarStardust | PillarStardust (旧:SummonBasic) | PillarStardust (旧:SummonBasic) | PillarStardust (旧:SummonBasic) | PillarStardust (旧:SummonBasic) | PillarStardust (旧:PillarNebula) | PillarStardust (旧:SummonBasic) | PillarStardust (旧:PillarSolar) | PillarStardust (旧:SummonBasic) | PillarStardust (旧:SummonBasic) | PillarStardust | PillarStardust | PillarStardust (旧:SummonBasic) | PillarStardust | PillarStardust (旧:PillarSolar) |
+| SummonBasic | SummonBasic | SummonBasic | SummonBasic | SummonBasic | SummonBasic (旧:PillarNebula) | SummonBasic | SummonBasic (旧:PillarSolar) | SummonBasic | SummonBasic | SummonBasic | SummonBasic | SummonBasic | SummonBasic (旧:PillarNebula) | SummonBasic (旧:PillarSolar) |
+
+### 锚定形（镇渊铁桩）：打算做的配方（祭品、天时、地利都按它自己的）× 阵核 → 新顺序选中（旧顺序不同时括号写旧）
+| 打算做 | 土·水 T3 | 火·生 T3 | 生 T3 | 水·风 T3 | 乱·虚 T3 | 生·虚 T3 | 火·律 T3 | 乱·律 T3 | 风·土 T2 | 风 T1 | 无阵核 | 律·土 T3 | 星核 虚·律·乱 | 星核 火·土·律 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| AbyssNail | AbyssNail (旧:NodeCreate) | AbyssNail (旧:NodeCreate) | AbyssNail (旧:NodeCreate) | AbyssNail (旧:NodeCreate) | AbyssNail (旧:NodeCreate) | AbyssNail (旧:NodeCreate) | AbyssNail (旧:NodeCreate) | AbyssNail (旧:NodeCreate) | AbyssNail (旧:AnchorBasic) | AbyssNail (旧:NodeCreate) | AbyssNail (旧:NodeCreate) | AbyssNail (旧:NodeCreate) | AbyssNail (旧:NodeCreate) | AbyssNail (旧:NodeCreate) |
+| NodeCreate | NodeCreate | NodeCreate | NodeCreate | NodeCreate | NodeCreate | NodeCreate | NodeCreate | NodeCreate | NodeCreate (旧:AnchorBasic) | NodeCreate | NodeCreate | NodeCreate | NodeCreate | NodeCreate |
+| AnchorBasic | AnchorBasic (旧:NodeCreate) | AnchorBasic (旧:NodeCreate) | AnchorBasic (旧:NodeCreate) | AnchorBasic (旧:NodeCreate) | AnchorBasic (旧:NodeCreate) | AnchorBasic (旧:NodeCreate) | AnchorBasic (旧:NodeCreate) | AnchorBasic (旧:NodeCreate) | AnchorBasic | AnchorBasic | AnchorBasic | AnchorBasic (旧:NodeCreate) | AnchorBasic (旧:NodeCreate) | AnchorBasic (旧:NodeCreate) |
+
+### 净化基座（净化与林地祭坛）：打算做的配方（祭品、天时、地利都按它自己的）× 阵核 → 新顺序选中（旧顺序不同时括号写旧）
+| 打算做 | 土·水 T3 | 火·生 T3 | 生 T3 | 水·风 T3 | 乱·虚 T3 | 生·虚 T3 | 火·律 T3 | 乱·律 T3 | 风·土 T2 | 风 T1 | 无阵核 | 律·土 T3 | 星核 虚·律·乱 | 星核 火·土·律 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Purify | Purify | Purify (旧:GroveAltar) | Purify (旧:GroveAltar) | Purify | Purify | Purify (旧:GroveAltar) | Purify | Purify | Purify | Purify | Purify | Purify | Purify | Purify |
+| GroveAltar | GroveAltar (旧:Purify) | GroveAltar | GroveAltar | GroveAltar (旧:Purify) | GroveAltar (旧:Purify) | GroveAltar | GroveAltar (旧:Purify) | GroveAltar (旧:Purify) | GroveAltar (旧:Purify) | GroveAltar (旧:Purify) | GroveAltar | GroveAltar (旧:Purify) | GroveAltar (旧:Purify) | GroveAltar (旧:Purify) |
+
+### 七曜台：打算做的仪式（带着它自己的工件和祭品、天时地利都按它自己的）× 阵核 → 选中
+| 打算做 | 土·水 T3 | 火·生 T3 | 生 T3 | 水·风 T3 | 乱·虚 T3 | 生·虚 T3 | 火·律 T3 | 乱·律 T3 | 风·土 T2 | 风 T1 | 无阵核 | 律·土 T3 | 星核 虚·律·乱 | 星核 火·土·律 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Rebind2 | Rebind2 | Rebind2 | Rebind2 | Rebind2 | Rebind2 | Rebind2 | Rebind2 | Rebind2 | Rebind2 | Rebind2 | Rebind2 | Rebind2 | Rebind2 | Rebind2 |
+| Open1 | Open1 | Open1 | Open1 | Open1 | Open1 | Open1 | Open1 | Open1 | Open1 | Open1 | Open1 | Open1 | Open1 | Open1 |
+| Open2 | Open2 | Open2 | Open2 | Open2 | Open2 | Open2 | Open2 | Open2 | Open2 | Open2 | Open2 | Open2 | Open2 | Open2 |
+| GeoFuseLight | GeoFuseLight | GeoFuseLight | GeoFuseLight | GeoFuseLight | GeoFuseLight | GeoFuseLight | GeoFuseLight | GeoFuseLight | GeoFuseLight | GeoFuseLight | GeoFuseLight | GeoFuseLight | GeoFuseLight | GeoFuseLight |
+| GeoFuseSpirit | GeoFuseSpirit | GeoFuseSpirit | GeoFuseSpirit | GeoFuseSpirit | GeoFuseSpirit | GeoFuseSpirit | GeoFuseSpirit | GeoFuseSpirit | GeoFuseSpirit | GeoFuseSpirit | GeoFuseSpirit | GeoFuseSpirit | GeoFuseSpirit | GeoFuseSpirit |
+| StarCore | StarCore | StarCore | StarCore | StarCore | StarCore | StarCore | StarCore | StarCore | StarCore | StarCore | StarCore | StarCore | StarCore | StarCore |
+| Quench | Quench | Quench | Quench | Quench | Quench | Quench | Quench | Quench | Quench | Quench | Quench | Quench | Quench | Quench |
+| ForgeRune | ForgeRune | ForgeRune | ForgeRune | ForgeRune | ForgeRune | ForgeRune | ForgeRune | ForgeRune | ForgeRune | ForgeRune | ForgeRune | ForgeRune | ForgeRune | ForgeRune |
+| Fuse | Fuse | Fuse | Fuse | Fuse | Fuse | Fuse | Fuse | Fuse | Fuse | Fuse | Fuse | Fuse | Fuse | Fuse |
+
+### 七曜台：腐晶阵核＋雾晶工件，带两套祭品（融晶、地利融晶·灵）
+| 地点 | 选中 |
+|---|---|
+| 地牢 | GeoFuseSpirit |
+| 灵气 500 的普通地 | Fuse |
+
+### 净化基座：两套祭品都带着
+| 阵核 | 选中 |
+|---|---|
+| 土·水 T3 | Purify |
+| 火·生 T3 | GroveAltar |
+| 生 T3 | GroveAltar |
+| 水·风 T3 | Purify |
+| 乱·虚 T3 | Purify |
+| 生·虚 T3 | GroveAltar |
+| 火·律 T3 | Purify |
+| 乱·律 T3 | Purify |
+| 风·土 T2 | Purify |
+| 风 T1 | Purify |
+| 无阵核 | Purify |
+| 律·土 T3 | Purify |
+| 星核 虚·律·乱 | Purify |
+| 星核 火·土·律 | Purify |
+
+### T0 验收：能在游戏外跑的检查
+| 项 | 结果 |
+|---|---|
+| 2 ArcaneZones.stageCaps 有 8 项 | ✓ 1.25 / 1.3 / 1.35 / 1.4 / 1.42 / 1.45 / 1.5 / 1.55 |
+| 2 ArcaneZones.bodyCaps 有 8 项 | ✓ 0.25 / 0.25 / 0.25 / 0.26 / 0.3 / 0.33 / 0.33 / 0.33 |
+| 2 ArcaneZones.gearCaps 有 8 项 | ✓ 0.12 / 0.12 / 0.12 / 0.12 / 0.12 / 0.16 / 0.2 / 0.2 |
+| 2 ArcaneZones.potionCaps 有 8 项 | ✓ 0.08 / 0.08 / 0.08 / 0.08 / 0.08 / 0.08 / 0.1 / 0.1 |
+| 2 ArcaneZones.poolRegens 有 8 项 | ✓ 2 / 2 / 2 / 4 / 4 / 6 / 6 / 8 |
+| 2 P0-H3 阶段上限与旧代码逐档相同 | ✓  |
+| 2 P0-H3 身体区上限相同 | ✓  |
+| 2 P0-H3 装备区上限相同 | ✓  |
+| 2 P0-H3 药剂区上限相同（8%） | ✓  |
+| 2 P0-H3 池旁回魔相同 | ✓  |
+| 2 H4 = 阶段 1.50 / 身体 33% / 装备 20% / 药剂 10% / 回魔 6 | ✓  |
+| 2 H5 = 阶段 1.55 / 身体 33% / 装备 20% / 药剂 10% / 回魔 8 | ✓  |
+| 3 星核晶三槽按 id 升序、阶 3、无特性 | ✓  |
+| 3 两槽晶体 AspectC = None、不是星核晶 | ✓  |
+| 3 旧档（v2，没有 c 键）读出 AspectC = None，内容与原晶体相等 | ✓  |
+| 3 星核晶存读档往返：三魔素、相等；两槽晶体不写 c 键 | ✓  |
+| 3 网络往返：6 字节，三魔素、相等 | ✓ （6 字节） |
+| 3 堆叠：星核晶 ≠ 同 A、B 的两槽晶体；两颗同样的星核晶相等 | ✓  |
+| 3 三个槽要是三个不同的基础魔素：重复或带复合时丢掉第三槽 | ✓  |
+| 3 WithTier / WithTrait 带上第三槽，阶仍是 3、不带特性 | ✓  |
+| 3 Signatures.Match：星核晶 虚·律·乱 对月总签名 = 3 | ✓  |
+| 3 同签名，虚·律 双晶 = 2、虚晶 = 1 | ✓  |
+| 3 星核晶 火·土·律 对石巨人签名 土·火·律 = 3 | ✓  |
+| 9 Has：三个槽都认；Satisfies 认以槽中两个基础魔素为父母的复合 | ✓  |
+| 9 IsPlain3 拒收星核晶（融晶、地利融晶、淬晶的阵核和工件都过它） | ✓  |
+| 9 TryFuse 拒收星核晶 | ✓  |
+| 9 铸符 RuneCoreOk 拒收星核晶 | ✓  |
+| 9 镶嵌件 InlayPiece.OfCrystal 拒收星核晶 | ✓  |
+| 3 default(CrystalData) 空、AspectC = None | ✓  |
+| 以太：id 17，父母 光·灵（本表由反射按 EnsureBase 的顺序灌入，真实登记要进游戏看） | ✓  |
+| T1-4 虚晶＋律·乱晶 → 虚·律·乱 星核晶，阶 3、品质 = 均值 − 10 | ✓  |
+| T1-4 熔晶（火·土）＋律晶 → 火·土·律 | ✓  |
+| T1-4 虚晶＋虚晶 → 只有 1 种魔素，星数不合（不做） | ✓  |
+| T1-4 火·水＋土·风 → 4 种魔素，星数不合（不封顶） | ✓  |
+| T1-4 复合魔素一直拆到底：灵（腐＋雾）与 光 的并集 | ✓  |
+| T1-4 星核晶或带特性的晶体不能做输入 | ✓  |
+| T1-3 天穹封印的阵核：星核晶 虚·律·乱 过；虚·律 双晶、星核晶 火·土·律、虚·律·乱 的复合替身都不过 | ✓  |
+| T1 星尘柱：律·虚 双晶对上 2；星核晶 虚·律·乱 也是 2（够）；火·律 只有 1 | ✓  |
+| 登记：桩可被真签名替换；真签名重复仍抛错；真签名之后的桩被忽略 | ✓  |
+| 0-9 M3 的学者传闻挪成登记后仍是 8 条（2 条常驻、5 条按进度互斥、1 条真名书） | ✓ （8 条） |
+| 0-9 同一个 key 登记两次抛错 | ✓  |
+
+**游戏外检查：全部通过。**

@@ -191,6 +191,12 @@ namespace ArcaneResonance.Content.Ritual
 		public bool Fallback;
 
 		/// <summary>
+		/// M4 T3: the recipe that wins the last tie (every narrowing step passed by several recipes) whatever the registration order. Used where two rites on one
+		/// pedestal can both be fully prepared (star core vs fusing: both offering sets carried, night, space, aura 500): the one with the narrower conditions wins.
+		/// </summary>
+		public bool Preferred;
+
+		/// <summary>
 		/// M4 T1 (star core: "星数不合"; sky seal: only a star core with all three aspects). Null = none. Otherwise called with the core once a core and,
 		/// for a Craft recipe, a work item are in: a non-null text is the reason this diagram cannot start. <see cref="RiteDiagram.Evaluate"/> then
 		/// blocks with <see cref="RiteBlock.Invalid"/> and the preview and the block message show the text instead of a bare "no". Client and server both

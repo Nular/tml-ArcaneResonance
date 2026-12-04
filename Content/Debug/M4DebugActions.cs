@@ -162,7 +162,7 @@ namespace ArcaneResonance.Content.Debug
 			ArcaneDebugger.Reply(player, "新月夜");
 		}
 
-		// ---- insight (the body is T2-A's; until then Get is always 0 and this only shows that) ----
+		// ---- insight (the body is T2-A's InsightApi / InsightPlayer; Get is 0 for a non-local player) ----
 
 		private static void CycleInsight(Player player)
 		{
@@ -175,7 +175,7 @@ namespace ArcaneResonance.Content.Debug
 					break;
 				}
 			InsightApi.Add(player, next - now, InsightSource.Debug);
-			ArcaneDebugger.Reply(player, $"洞见：{now} → 要求 {next}，现在 {InsightApi.Get(player)}（档 {InsightApi.Tier(player)}）" + (InsightApi.Get(player) == now && next != now ? "（洞见系统由 T2-A 实现，T0 只有接口桩）" : ""));
+			ArcaneDebugger.Reply(player, $"洞见：{now} → 要求 {next}，现在 {InsightApi.Get(player)}（档 {InsightApi.Tier(player)}）" + (InsightApi.Get(player) == now && next != now ? "（洞见只存在本人客户端，专用服务器上读不到，值已发给本人）" : ""));
 		}
 
 		// ---- crystals ----

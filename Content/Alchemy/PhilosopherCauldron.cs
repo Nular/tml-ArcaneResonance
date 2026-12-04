@@ -90,6 +90,16 @@ namespace ArcaneResonance.Content.Alchemy
 			TileObjectData.addTile(Type);
 			AddMapEntry(MapColor, CreateMapEntryName());
 			DustType = DustID.PurpleTorch;
+			AnimationFrameHeight = 36; // M4 T3: the art has 4 frames of 54x36 stacked (docs/art/m4/Cauldron), the golden liquid moves
+		}
+
+		/// <summary>Advances by game ticks (never by draw frames): 4 frames, a new one every 12 ticks.</summary>
+		public override void AnimateTile(ref int frame, ref int frameCounter)
+		{
+			if (++frameCounter >= 12) {
+				frameCounter = 0;
+				frame = (frame + 1) % 4;
+			}
 		}
 
 		public override bool RightClick(int i, int j)
@@ -117,8 +127,8 @@ namespace ArcaneResonance.Content.Alchemy
 		public override void SetDefaults()
 		{
 			Item.DefaultToPlaceableTile(ModContent.TileType<PhilosopherCauldronTile>());
-			Item.width = 34;
-			Item.height = 26;
+			Item.width = 38;
+			Item.height = 28;
 			Item.rare = ItemRarityID.Cyan;
 			Item.value = Item.sellPrice(gold: 8);
 		}
