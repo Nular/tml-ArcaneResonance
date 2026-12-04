@@ -1,0 +1,24 @@
+Items: {
+	DomainSigil: {
+		DisplayName: 通用领域秘印
+		Tooltip:
+			'''
+			脚下一片 20 秒的领域，半径 22 格：敌人每 0.75 秒受一次伤，非 Boss 敌人移动慢 25%
+			没有克制效果，什么 Boss 都能用
+			“不问是谁，先压住。”
+			'''
+		CoreLine: 阵核：{0}
+		ResidualLine: 残印：没有克制效果
+	}
+}
+
+Buffs: {
+	DomainDebuff: {
+		DisplayName: 压域
+		Description: 在领域里，移动慢 25%
+	}
+}
+
+Projectiles: {
+	DomainFieldProj.DisplayName: 通用领域
+}

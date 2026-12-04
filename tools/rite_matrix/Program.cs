@@ -42,7 +42,7 @@ RiteRecipe Rec(RiteKind kind, string part, Func<CrystalData, bool> coreOk, Func<
 		Site = _ => siteOk(),
 		Offerings = () => offers.Select(o => (o.GetHashCode(), 1)).ToArray(),
 		Fallback = fallback,
-		Part = part == "Stone" ? RitePartKind.StonePedestal : part == "Purify" ? RitePartKind.PurifyCore : part == "Qiyao" ? RitePartKind.QiyaoAltar : RitePartKind.MirrorPedestal,
+		Part = part == "Stone" ? RitePartKind.StonePedestal : part == "Purify" ? RitePartKind.PurifyCore : part == "Qiyao" ? RitePartKind.QiyaoAltar : part == "Burst" ? RitePartKind.BurstPedestal : RitePartKind.MirrorPedestal,
 	};
 
 var offerNames = new Dictionary<RiteKind, string[]>();
@@ -66,7 +66,7 @@ domain = new List<RiteRecipe> {
 	Make(RiteKind.SeaVeil, "Stone", c => Matches(c, Water, Air) >= 2, () => rain, () => site.Contains("surface"), new[] { "WaterBucket", "MistDraught", "SoulOfFlight" }),
 	Make(RiteKind.TuneToll, "Stone", c => Matches(c, Chaos, Void) >= 2, () => true, () => site.Contains("nearTower"), new[] { "DiscordShard", "CalmHerb" }),
 	// DomainBasic is registered here first on purpose: Fallback must keep it last whatever the order.
-	Make(RiteKind.DomainBasic, "Stone", c => !c.IsEmpty && c.Tier >= 2 && !OtherDomainAccepts(c, RiteKind.DomainBasic), () => true, () => true, new[] { "Stone", "Herb" }, fallback: true),
+	Make(RiteKind.DomainBasic, "Stone", c => !c.IsEmpty && c.Tier >= 2 && !OtherDomainAccepts(c, RiteKind.DomainBasic), () => true, () => true, new[] { "Stone", "Mossbell" }, fallback: true),
 };
 domain.Insert(0, domain[^1]);
 domain.RemoveAt(domain.Count - 1);
@@ -79,6 +79,11 @@ var mirror = new List<RiteRecipe> {
 	Make(RiteKind.FalseSun, "Mirror", c => Matches(c, Fire, Order) >= 2, () => day, () => site.Contains("surface"), new[] { "GoldBar", "Fireblossom", "FireOrderDraught" }),
 };
 
+// ---- Burst form (三角基座). T4-b: the basic burst (M2, no core, no CoreOk) and the Queen Slime's shard chime. ----
+var burst = new List<RiteRecipe> {
+	Make(RiteKind.BurstBasic, "Burst", null, () => true, () => true, new[] { "FallenStar", "Bomb", "Torch" }),
+	Make(RiteKind.CrystalFork, "Burst", c => Matches(c, Chaos, Order) >= 2 && c.Tier >= 3, () => day, () => site.Contains("hallow"), new[] { "PinkGel", "CrystalShard" }),
+};
 // ---- Purify core (shared by the purification rite and the grove altar, T2-B) ----
 var purify = new List<RiteRecipe> {
 	Make(RiteKind.Purify, "Purify", null, () => true, () => true, new[] { "PurificationPowder", "Daybloom", "BottledWater" }),
@@ -152,25 +157,41 @@ void P(string s = "") { sb.AppendLine(s); Console.WriteLine(s); }
 
 var cores = new (string name, CrystalData core)[] {
 	("土·水 T3", Core(Earth, Water, 3)), ("火·生 T3", Core(Fire, Life, 3)), ("生 T3", Core(Life, -1, 3)), ("水·风 T3", Core(Water, Air, 3)),
-	("乱·虚 T3", Core(Chaos, Void, 3)), ("生·虚 T3", Core(Life, Void, 3)), ("火·律 T3", Core(Fire, Order, 3)), ("风·土 T2", Core(Air, Earth, 2)), ("风 T1", Core(Air, -1, 1)), ("无阵核", default),
+	("乱·虚 T3", Core(Chaos, Void, 3)), ("生·虚 T3", Core(Life, Void, 3)), ("火·律 T3", Core(Fire, Order, 3)), ("乱·律 T3", Core(Chaos, Order, 3)), ("风·土 T2", Core(Air, Earth, 2)), ("风 T1", Core(Air, -1, 1)), ("无阵核", default),
 };
 
 // ---- the five cases named in round3-plan 2.2 ----
-P("### 必测五条");
-P("| # | 情形 | 新顺序选中 | 旧顺序选中 | 期望 |");
-P("|---|---|---|---|---|");
+P("### 必测情形（1–5 是 T0 的五条，6 起是各批 worker 往后加的）");
+P("| # | 情形 | 新顺序选中 | 旧顺序选中 | 反注册顺序选中 | 期望 |");
+P("|---|---|---|---|---|---|");
 void Case(int n, string text, List<RiteRecipe> list, CrystalData core, bool d, bool r, string[] sites, string[] bag, RiteKind expect)
 {
 	day = d; rain = r; site.Clear(); foreach (string s in sites) site.Add(s);
 	carried.Clear(); foreach (string b in bag) carried.Add(b);
-	RiteKind now = New(list, core).Kind, was = Old(list, core).Kind;
-	P($"| {n} | {text} | {now} | {was} | {expect} {(now == expect ? "✓" : "✗")} |");
+	RiteKind now = New(list, core).Kind, was = Old(list, core).Kind, rev = New(Enumerable.Reverse(list).ToList(), core).Kind;
+	P($"| {n} | {text} | {now} | {was} | {rev} | {expect} {(now == expect && rev == expect ? "✓" : "✗")} |");
 }
 Case(1, "土·水阵核＋重岩基座＋晴天＋只带重山印祭品", domain, Core(Earth, Water, 3), true, false, new[] { "surface" }, offerNames[RiteKind.MountainSeal], RiteKind.MountainSeal);
 Case(2, "同阵核＋雨夜地下＋带锈药（锈蚀雨祭品）", domain, Core(Earth, Water, 3), false, true, new[] { "underground" }, offerNames[RiteKind.RustRain], RiteKind.RustRain);
 Case(3, "火·律阶3＋镜面基座＋夜晚地表＋只带镜光帷幕祭品", mirror, Core(Fire, Order, 3), false, false, new[] { "surface" }, offerNames[RiteKind.MirrorVeil], RiteKind.MirrorVeil);
 Case(4, "同上＋带光明之魂（双镜棱光祭品）", mirror, Core(Fire, Order, 3), false, false, new[] { "surface" }, offerNames[RiteKind.MirrorVeil].Concat(offerNames[RiteKind.TwinPrism]).ToArray(), RiteKind.TwinPrism);
-Case(5, "任意阶2晶体（风·土）＋重岩基座＋只带石块和草药", domain, Core(Air, Earth, 2), true, false, new[] { "surface" }, offerNames[RiteKind.DomainBasic], RiteKind.DomainBasic);
+Case(5, "任意阶2晶体（风·土）＋重岩基座＋只带石块和苔铃", domain, Core(Air, Earth, 2), true, false, new[] { "surface" }, offerNames[RiteKind.DomainBasic], RiteKind.DomainBasic);
+
+// ---- T4-b: the shard chime and the universal domain ----
+string[] forkBag = offerNames[RiteKind.CrystalFork], burstBag = offerNames[RiteKind.BurstBasic], domainBag = offerNames[RiteKind.DomainBasic];
+Case(6, "乱·律阶3＋三角基座＋白天神圣地＋只带碎晶音叉祭品", burst, Core(Chaos, Order, 3), true, false, new[] { "hallow" }, forkBag, RiteKind.CrystalFork);
+Case(7, "同上，但夜晚（时辰不对，做出的是残印，仍选碎晶音叉）", burst, Core(Chaos, Order, 3), false, false, new[] { "hallow" }, forkBag, RiteKind.CrystalFork);
+Case(8, "乱·律阶3＋白天神圣地＋两套祭品都带（通用爆发与碎晶音叉）", burst, Core(Chaos, Order, 3), true, false, new[] { "hallow" }, forkBag.Concat(burstBag).ToArray(), RiteKind.CrystalFork);
+Case(9, "无阵核＋只带通用爆发祭品", burst, default, true, false, new[] { "surface" }, burstBag, RiteKind.BurstBasic);
+Case(10, "乱·律阶3＋只带通用爆发祭品（祭品先于阵核）", burst, Core(Chaos, Order, 3), true, false, new[] { "hallow" }, burstBag, RiteKind.BurstBasic);
+Case(11, "乱·律阶3＋重岩基座＋只带石块和苔铃（乱·律没有领域形签名要它）", domain, Core(Chaos, Order, 3), true, false, new[] { "surface" }, domainBag, RiteKind.DomainBasic);
+Case(12, "土·水阶3＋只带石块和苔铃（阵核被重山印占着：只有通用领域有祭品，成残印，阵核不耗）", domain, Core(Earth, Water, 3), true, false, new[] { "surface" }, domainBag, RiteKind.DomainBasic);
+Case(13, "土·水阶3＋雨天＋同时带重山印和通用领域的祭品（通用领域只在没有别的时才选）", domain, Core(Earth, Water, 3), false, true, new[] { "surface" }, offerNames[RiteKind.MountainSeal].Concat(domainBag).ToArray(), RiteKind.MountainSeal);
+Case(14, "土·水阶3＋雨夜地下＋锈蚀雨和通用领域的祭品都带", domain, Core(Earth, Water, 3), false, true, new[] { "underground" }, offerNames[RiteKind.RustRain].Concat(domainBag).ToArray(), RiteKind.RustRain);
+Case(15, "生·虚阶3＋两套祭品（枯荣轮转和通用领域），地下丛林", domain, Core(Life, Void, 3), true, false, new[] { "undergroundJungle" }, offerNames[RiteKind.Withering].Concat(domainBag).ToArray(), RiteKind.Withering);
+Case(16, "风阶1＋只带石块和苔铃（阶1不够，成残印）", domain, Core(Air, -1, 1), true, false, new[] { "surface" }, domainBag, RiteKind.DomainBasic);
+Case(17, "乱·律阶3＋重岩基座＋背包空（没有别的秘仪要这颗阵核，通用领域是唯一接受它的）", domain, Core(Chaos, Order, 3), true, false, new[] { "surface" }, Array.Empty<string>(), RiteKind.DomainBasic);
+Case(18, "生·虚阶3＋重岩基座＋背包空＋夜晚地下丛林（枯荣轮转接受这颗阵核，通用领域拒绝它；白天的安眠香云也接受生，要靠时辰分开）", domain, Core(Life, Void, 3), false, false, new[] { "undergroundJungle" }, Array.Empty<string>(), RiteKind.Withering);
 
 // ---- intended recipe x core grid ----
 void Grid(string title, List<RiteRecipe> list)
@@ -182,11 +203,11 @@ void Grid(string title, List<RiteRecipe> list)
 	foreach (RiteRecipe want in list) {
 		var cells = new List<string>();
 		foreach ((string _, CrystalData core) in cores) {
-			bool d = want.Kind is RiteKind.SleepCloud or RiteKind.FalseSun;
+			bool d = want.Kind is RiteKind.SleepCloud or RiteKind.FalseSun or RiteKind.CrystalFork;
 			bool r = want.Kind is RiteKind.MountainSeal or RiteKind.Hearth or RiteKind.RustRain or RiteKind.SeaVeil;
 			string[] sites = want.Kind switch {
 				RiteKind.Hearth => new[] { "snow" }, RiteKind.SleepCloud => new[] { "jungle" }, RiteKind.Withering => new[] { "undergroundJungle" },
-				RiteKind.RustRain => new[] { "underground" }, RiteKind.TuneToll => new[] { "nearTower" }, RiteKind.TrueSight => new[] { "crimson" },
+				RiteKind.RustRain => new[] { "underground" }, RiteKind.TuneToll => new[] { "nearTower" }, RiteKind.TrueSight => new[] { "crimson" }, RiteKind.CrystalFork => new[] { "hallow" },
 				_ => new[] { "surface" },
 			};
 			Setup(want.Kind, d, r, sites);
@@ -198,6 +219,7 @@ void Grid(string title, List<RiteRecipe> list)
 }
 Grid("领域形（石座）", domain);
 Grid("镜像形（镜座）", mirror);
+Grid("爆发形（三角基座）", burst);
 Grid("净化基座（净化与林地祭坛）", purify);
 
 // ---- Qiyao altar: intended rite (its own work item, offerings, time and site) x core ----

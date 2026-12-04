@@ -1,0 +1,28 @@
+Ritual: {
+	CounterLine: 音叉一响，晶体碎在出生那一刻。
+}
+
+Items: {
+	QueenSlimeSigil: {
+		DisplayName: 碎晶音叉秘印
+		Tooltip:
+			'''
+			脚下一声共振，半径 30 格内的敌人受伤，晶体类敌人伤害翻倍
+			对史莱姆皇后：水晶史莱姆出生即碎，晶刺约少一半
+			“她的一切都是晶体。”
+			'''
+		CoreLine: 阵核：{0}
+		ResidualLine: 残印：没有克制效果
+	}
+}
+
+Buffs: {
+	ShardChimeDebuff: {
+		DisplayName: 碎晶音叉
+		Description: 水晶史莱姆出生即碎，晶刺约少放一半
+	}
+}
+
+Projectiles: {
+	ForkChimeProj.DisplayName: 碎晶共振
+}

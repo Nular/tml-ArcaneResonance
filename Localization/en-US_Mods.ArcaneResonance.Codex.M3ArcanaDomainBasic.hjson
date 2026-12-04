@@ -1,0 +1,26 @@
+Entries: {
+	arcana: {
+		domain: {
+			Title: Universal Domain
+			Hint: Finish the note "Mountain" and the tier 2 note "Second Circles".
+			Brief: Any boss: a 20 s domain, radius 22 tiles
+			Lore: Whoever you are, down first.
+			What:
+				'''
+				The universal domain has no signature and counters no boss; it is only a handy press of the ground. Sigil effect: a domain at the caster's feet, radius 22 tiles, 20 s. Enemies inside take 30 damage every 0.75 s; enemies that are not bosses also move 25% slower (up to 1.5 s more after they leave). Damage to a boss totals at most 6% of its max life, and a boss is never slowed.
+				The core's aspects only colour the two lights of the domain; they change nothing else.
+				'''
+			How:
+				'''
+				Preparation:
+				· Research: the note "Mountain" (the domain diagram) and the tier 2 note "Second Circles" (the arcanum).
+				· Diagram: at least 2 stone pedestals per side, at least 6 chalk marks; the core is any crystal of tier 2 or more that no other arcanum wants: if a domain-form signature matches 2 of its aspects, or another domain arcanum's core rule accepts it, the crystal is kept for that one.
+				· Offerings: 50 stone blocks, 2 mossbell.
+				· Time and site: any. The rite takes 30 s. When another arcanum holds the core, the result is a residual sigil and the crystal is not used up.
+				Choosing the rite: if you carry the offerings of another domain arcanum, the diagram picks that one; the universal domain is made only when nothing else is left.
+				Margin: when someone else's arcanum lacks one offering, this is the fallback. Keep stone and mossbell as a back-up set.
+				'''
+			Obtain: The sigil is made by the rite, not crafted. The stone pedestal has its own page.
+		}
+	}
+}
