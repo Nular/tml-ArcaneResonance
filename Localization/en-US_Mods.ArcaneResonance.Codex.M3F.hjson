@@ -1,0 +1,87 @@
+Entries: {
+	inlay: {
+		effects: {
+			Title: What the Inlay Sings
+			Hint: Finish the Inlay research and keep a crystal of tier 2 or higher.
+			Brief: The crystal's aspect decides its line
+			Lore: Whatever sits in the socket sings. Each of the eight strings has a line.
+			What:
+				'''
+				A crystal set in a magic weapon's socket gives an effect by its aspect. It works only while the weapon is in your hand. One line for each base aspect:
+				· Fire, Embers: on a kill, other enemies within 6 tiles burn for 3 s. Once per 2 s.
+				· Water, Soaking: a hit makes the enemy wet for 3 s.
+				· Earth, Bulwark: damage taken -3%.
+				· Air, Fleet Foot: movement speed +6%.
+				· Life, Lifedraw: a hit heals 1 life. Once per 0.5 s.
+				· Void, Gnawing Void: the first strike on each enemy ignores 8 defense (4 on a boss). Once per 8 s.
+				· Order, Steadfast: for 1.5 s after being hurt, immune to knockback. Once per 8 s.
+				· Chaos, Turbulence: a hit has a 3% chance (1.5% on a boss) of one random debuff for 3 s.
+				Rules:
+				· Tier 2 halves the numbers, tier 3 is as listed, tier 4 is x1.25; quality 0-100 scales between half and full. Chances and cooldowns do not change with tier.
+				· On one weapon the same effect counts once, the strongest. Different effects stack.
+				· A crystal with two aspects gives both effects. If both would be damage effects, only one stays.
+				· Inlay triggers happen at most 6 times a second. In multiplayer the server counts again.
+				'''
+			How:
+				'''
+				Hold the crystal on the cursor and right-click the weapon: it drops into the first empty socket. With an empty cursor, hold Shift and right-click to take the last one out. Sockets are opened one by one by the opening rite; only magic weapons have them.
+				Margin: Gnawing Void keeps its count on your own account; another player's first strike gets nothing from it.
+				'''
+			Obtain: See "Uses of Crystals" for crystals. Sockets come from the opening rite.
+		}
+		unique: {
+			Title: The Composite Lines
+			Hint: Composite aspects sing only after the Wall of Flesh.
+			Brief: A composite crystal sings its own line
+			Lore: Two strings sound together and a ninth note is born. It borrows no voice from its parents.
+			What:
+				'''
+				A crystal with a composite aspect gives one of the effects below and no longer gives its parents'. Each wakes when the world reaches a stage; an effect not yet awake is grey in the tooltip.
+				· Magma, Molten Heart (after the Wall of Flesh): every 12th hit leaves a molten pool for 3 s; enemies in it take 20% of the weapon's damage a second. Once per 4 s.
+				· Crystalline, Prism (after the Wall of Flesh): every 6th time a shot ends on a block or an enemy it refracts once at 70% damage. Melee swings do not count.
+				· Growth, Bloom (after the Wall of Flesh): on a kill, magic herbs, mana blooms and lingering plants in the 3x3 around it ripen one stage. Once per 8 s.
+				· Mist, Veil (after all three mechanical bosses): after 3 s of unbroken attacking, aggro -400 for 5 s. No effect while a boss is alive. Once per 15 s.
+				· Storm, Thunder Lure (after all three mechanical bosses): a crit has a 15% chance to call a bolt for 80% weapon damage in a 4 tile radius. Once per 5 s.
+				· Decay, Devour Discord (after all three mechanical bosses): on a kill, clears up to 4 dissonance in the cell and returns no aura. Once per 3 s. Does nothing if the cell has none.
+				· Frost, Night Rime (after Plantera): below light 0.35, use speed +6%.
+				· Light, Radiance (after Plantera): the weapon glows; a hit marks one enemy, which takes +3% damage for 8 s. One mark at a time.
+				· Spirit, Soulbound (after Plantera): every 6 kills kindle a soul fire, one stored. The next attack or cast costs no mana or ammo. Once per 10 s.
+				What each trait does on an inlay:
+				· Resonance: effect numbers x1.15.
+				· Fixation: cooldown of world effects such as Bloom and Devour -30%.
+				· Pool Draw: +2 mana on a kill.
+				· Loop: cooldowns -10%.
+				· Radiance: shots and circles are brighter. No number.
+				· Heft: Bulwark and Steadfast numbers x1.3.
+				'''
+			How:
+				'''
+				Bloom and Devour change the world: the player only reports it, and the server checks the distance (within 30 tiles), the cooldown and at most 6 requests a minute per tile before it acts.
+				Margin: pools and bolts are separate damage; no body or gear bonus applies, and they never set off another inlay effect.
+				'''
+			Obtain: Composite crystals come from fusing, see "Uses of Crystals".
+		}
+		runes: {
+			Title: Rune Shards
+			Hint: Hold a rune shard.
+			Brief: No aspect, one line each
+			Lore: A shard remembers its owner. Set it in a socket and it sings for him.
+			What:
+				'''
+				A rune shard is cast from a boss shard and gives one fixed effect, whatever the aspects. It sits in a socket like a crystal but adds no flat number.
+				· Crystal Tear (Queen Slime): hits on gel enemies deal +10% damage, on crystal enemies +20%.
+				· Twin Eyes (the Twins): a crit has an 8% chance to strike again for half damage.
+				· Rust (the Destroyer): a hit lowers defense by 3, up to 4 stacks, 5 s.
+				· Tenon (Skeletron Prime): immune to knockback while held; being hurt does not interrupt attacks.
+				· Thorns (Plantera): being hurt deals 15 damage to enemies close by; below 40% life, regenerate 2 a second.
+				· Old Brick (Golem): while held, one random kind of lava, spike, spear or dart trap damage is ignored, rerolled when you switch weapons; lava still ignites you.
+				'''
+			How:
+				'''
+				Hold it on the cursor and right-click the weapon. Take it out like a crystal: empty cursor, Shift and right-click.
+				Margin: the Rust stacks are kept on your own account; a companion's damage does not benefit.
+				'''
+			Obtain: The casting rite turns a boss shard into a rune shard.
+		}
+	}
+}

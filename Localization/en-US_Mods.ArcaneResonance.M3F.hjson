@@ -1,0 +1,183 @@
+Tooltip: {
+	RuneSlot: Socket {0}/{1}: {2} (rune shard)
+	Trait: Trait {0}: {1}
+	Effect: "  {0}: {1} (numbers {2}%)"
+	Asleep: " (wakes after {0})"
+}
+
+Stage: {
+	H1: the Wall of Flesh
+	H2: all three mechanical bosses
+	H3: Plantera
+}
+
+Effects: {
+	Ember: {
+		Name: Embers
+		Desc: On a kill, other enemies within 6 tiles burn for 3 s; once per 2 s
+	}
+	Soak: {
+		Name: Soaking
+		Desc: A hit makes the enemy wet for 3 s
+	}
+	Bulwark: {
+		Name: Bulwark
+		Desc: While held, damage taken -3%
+	}
+	Fleet: {
+		Name: Fleet Foot
+		Desc: While held, movement speed +6%
+	}
+	Leech: {
+		Name: Lifedraw
+		Desc: A hit heals 1 life; once per 0.5 s
+	}
+	Gnaw: {
+		Name: Gnawing Void
+		Desc: The first strike on each enemy ignores 8 defense (4 on a boss); once per 8 s per enemy
+	}
+	Steady: {
+		Name: Steadfast
+		Desc: For 1.5 s after being hurt, immune to knockback; once per 8 s
+	}
+	Turbulence: {
+		Name: Turbulence
+		Desc: A hit has a 3% chance (1.5% on a boss) of one random debuff for 3 s
+	}
+	MoltenHeart: {
+		Name: Molten Heart
+		Desc: Every 12th hit leaves a molten pool for 3 s; enemies in it take 20% of the weapon's damage a second; once per 4 s
+	}
+	Prism: {
+		Name: Prism
+		Desc: Every 6th time a shot ends on a block or an enemy it refracts once at 70% damage; shots only
+	}
+	Bloom: {
+		Name: Bloom
+		Desc: On a kill, magic herbs, mana blooms and lingering plants in the 3x3 around it ripen one stage; once per 8 s
+	}
+	Veil: {
+		Name: Veil
+		Desc: After 3 s of unbroken attacking, aggro -400 for 5 s; no effect while a boss is alive; once per 15 s
+	}
+	Thunder: {
+		Name: Thunder Lure
+		Desc: A crit has a 15% chance to call a bolt for 80% weapon damage in a 4 tile radius; once per 5 s
+	}
+	Devour: {
+		Name: Devour Discord
+		Desc: On a kill, clears up to 4 dissonance in the cell; returns no aura; once per 3 s
+	}
+	Nightrime: {
+		Name: Night Rime
+		Desc: Below light 0.35, use speed +6%
+	}
+	Radiant: {
+		Name: Radiance
+		Desc: The weapon glows; a hit marks one enemy, which takes +3% damage for 8 s; one mark at a time
+	}
+	Soulbound: {
+		Name: Soulbound
+		Desc: Every 6 kills kindle a soul fire (one stored); the next attack or cast costs no mana or ammo; once per 10 s
+	}
+	CrystalTear: {
+		Name: Crystal Tear
+		Desc: Hits on gel enemies deal +10% damage, on crystal enemies +20%
+	}
+	TwinEye: {
+		Name: Twin Eyes
+		Desc: A crit has an 8% chance to strike again for half damage
+	}
+	Rust: {
+		Name: Rust
+		Desc: A hit lowers the enemy's defense by 3, up to 4 stacks, 5 s
+	}
+	Tenon: {
+		Name: Tenon
+		Desc: While held, immune to knockback; being hurt does not interrupt attacks
+	}
+	Thorn: {
+		Name: Thorns
+		Desc: Being hurt deals 15 damage to enemies close by; below 40% life, regenerate 2 a second
+	}
+	Brick: {
+		Name: Old Brick
+		Desc: While held, immune to one random kind of lava, spike, spear or dart trap damage, rerolled when you switch weapons; lava still ignites you
+	}
+}
+
+Items: {
+	RuneCrystalTear: {
+		DisplayName: Crystal Tear Rune Shard
+		Tooltip:
+			'''
+			Right-click a magic weapon to set it in a socket
+			"One crystal drop, on the gel"
+			'''
+	}
+	RuneTwinEye: {
+		DisplayName: Twin Eyes Rune Shard
+		Tooltip:
+			'''
+			Right-click a magic weapon to set it in a socket
+			"Two eyes, one place"
+			'''
+	}
+	RuneRust: {
+		DisplayName: Rust Rune Shard
+		Tooltip:
+			'''
+			Right-click a magic weapon to set it in a socket
+			"Iron fears more than fire"
+			'''
+	}
+	RuneTenon: {
+		DisplayName: Tenon Rune Shard
+		Tooltip:
+			'''
+			Right-click a magic weapon to set it in a socket
+			"Once the joint bites, it holds"
+			'''
+	}
+	RuneThorn: {
+		DisplayName: Thorn Rune Shard
+		Tooltip:
+			'''
+			Right-click a magic weapon to set it in a socket
+			"A flower's thorn is its answer"
+			'''
+	}
+	RuneBrick: {
+		DisplayName: Old Brick Rune Shard
+		Tooltip:
+			'''
+			Right-click a magic weapon to set it in a socket
+			"In the mortar, a trap sleeps"
+			'''
+	}
+}
+
+Buffs: {
+	InlayMarkDebuff: {
+		DisplayName: Radiant Mark
+		Description: The marked enemy takes more damage
+	}
+	InlayMoltenPoolDebuff: {
+		DisplayName: Molten Pool
+		Description: Standing in molten rock
+	}
+	InlayThunderLureDebuff: {
+		DisplayName: Thunder Lure
+		Description: Just struck by lightning
+	}
+	InlaySoulFireBuff: {
+		DisplayName: Soul Fire
+		Description: The next attack or cast costs no mana or ammo
+	}
+}
+
+Projectiles: {
+	InlayMoltenPoolProj.DisplayName: Molten Pool
+	InlayBoltProj.DisplayName: Thunder Lure
+	InlayPrismProj.DisplayName: Refracted Shot
+}
