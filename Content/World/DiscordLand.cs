@@ -5,6 +5,7 @@ using ArcaneResonance.Common.Aura;
 using ArcaneResonance.Common.Configs;
 using ArcaneResonance.Common.Net;
 using ArcaneResonance.Common.Save;
+using ArcaneResonance.Content.Ritual.Purify;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -34,8 +35,12 @@ namespace ArcaneResonance.Content.World
 	///   settings    DiscordLand Off = nothing converts (restoring still runs); AllowWorldChanges off or Dissonance off = no
 	///               new conversion.
 	/// Restoring (purification) runs as jobs: a circle scanned a few rows per tick, discord blocks swapped back.
-	/// shortcut: DiscordLand Standard behaves like Mild in M2; cross-cell spread through GlobalTile.RandomUpdate is M3 (11.1).
-	/// </summary>
+	/// M3 T2-C (round3-plan 2.4, chosen-design 8.2):
+	///   spread     Standard only: a discord block picked by the vanilla random tile update (<see cref="DiscordSpread"/>) queues its neighbours here
+	///              (<see cref="QueueSpread"/>), drained a few tiles per tick like a conversion batch. Needs hardmode (nothing spreads before the Wall
+	///              of Flesh), the same settings as converting, and the same "never" list plus <see cref="DiscordProtection.IsShielded"/> (towers, grove altars, groves);
+	///   purify     after Plantera (<see cref="NPC.downedPlantBoss"/>) a purification circle reaches twice as far (<see cref="PurifyRadius"/>).
+	/// shortcut: the spread covers the 4 whitelisted blocks only (stone, dirt, sand, snow); grass, mud and ice get discord blocks when art for them exists.	/// </summary>
 	public sealed class DiscordLand : ModSystem
 	{
 		public const int MildThreshold = 800;
@@ -43,7 +48,10 @@ namespace ArcaneResonance.Content.World
 		public const int BatchInterval = 20;
 		public const int Window = 8;
 		public const int MaxJobs = 16;
-		public const int MaxRestoreRadius = 60;
+		/// <summary>Twice the purification rite's 40 (the high-tier purification after Plantera).</summary>
+		public const int MaxRestoreRadius = 80;
+		/// <summary>Most tiles waiting to be converted by the spread; extra picks are dropped (the random update will pick again).</summary>
+		public const int MaxSpreadQueue = 96;
 		public const int RestoreRowsPerTick = 4;
 		public const int SaveVersion = 1;
 		private const int ScanInterval = 60;
@@ -54,6 +62,7 @@ namespace ArcaneResonance.Content.World
 		private static readonly List<int> hot = new();
 		private static readonly List<RestoreJob> jobs = new();
 		private static readonly List<Point> changed = new();
+		private static readonly Queue<Point> spreadQueue = new();
 		private static int scanTimer, batchTimer, cursor;
 
 		private struct RestoreJob
@@ -94,6 +103,7 @@ namespace ArcaneResonance.Content.World
 			toOriginal = Array.Empty<int>();
 			hot.Clear();
 			jobs.Clear();
+			spreadQueue.Clear();
 		}
 
 		public override void ClearWorld()
@@ -101,6 +111,7 @@ namespace ArcaneResonance.Content.World
 			hot.Clear();
 			jobs.Clear();
 			changed.Clear();
+			spreadQueue.Clear();
 			scanTimer = batchTimer = cursor = 0;
 			DiscordProtection.Invalidate();
 		}
@@ -111,12 +122,29 @@ namespace ArcaneResonance.Content.World
 		/// <summary>The original block of a discord block, or 0.</summary>
 		public static int OriginalOf(int tileType) => tileType >= 0 && tileType < toOriginal.Length ? toOriginal[tileType] : 0;
 
-		/// <summary>Server / single player: swap discord blocks back within radius tiles of center, a few rows per tick.</summary>
+		/// <summary>The radius a purification circle of this base radius really reaches: doubled once Plantera is down (chosen-design 8.2 "世纪花后解锁高阶净化"), else unchanged.</summary>
+		public static int PurifyRadius(int baseRadius) => NPC.downedPlantBoss ? baseRadius * 2 : baseRadius;
+
+		/// <summary>
+		/// Server / single player: swap discord blocks back within radius tiles of center, a few rows per tick. The radius goes through
+		/// <see cref="PurifyRadius"/> here, so the purification rite (40) reaches 80 after Plantera without its own code changing; the aura cells in
+		/// the extra ring lose the rite's <see cref="PurifyRite.Calm"/> too, so the next conversion pass does not take the blocks straight back.
+		/// The rite's own calm loop and wave FX still use 40 (integration: read <see cref="PurifyRadius"/> there; the wave FX clamps at 60).
+		/// </summary>
 		public static void QueueRestore(Point center, int radius)
 		{
 			if (Main.netMode == NetmodeID.MultiplayerClient)
 				return;
-			radius = Math.Clamp(radius, 1, MaxRestoreRadius);
+			int baseRadius = radius;
+			radius = Math.Clamp(PurifyRadius(radius), 1, MaxRestoreRadius);
+			if (radius > baseRadius && AuraSystem.Grid != null) {
+				Point o0 = AuraGrid.CellOfTile(center.X - baseRadius, center.Y - baseRadius), o1 = AuraGrid.CellOfTile(center.X + baseRadius, center.Y + baseRadius);
+				Point c0 = AuraGrid.CellOfTile(center.X - radius, center.Y - radius), c1 = AuraGrid.CellOfTile(center.X + radius, center.Y + radius);
+				for (int cx = c0.X; cx <= c1.X; cx++)
+					for (int cy = c0.Y; cy <= c1.Y; cy++)
+						if (cx < o0.X || cx > o1.X || cy < o0.Y || cy > o1.Y)
+							AuraSystem.AddDissonance(cx, cy, -PurifyRite.Calm);
+			}
 			if (jobs.Count >= MaxJobs)
 				jobs.RemoveAt(0);
 			jobs.Add(new RestoreJob { Center = center, Radius = radius });
@@ -128,7 +156,54 @@ namespace ArcaneResonance.Content.World
 				return;
 			if (RunRestore())
 				return; // a restore batch used this tick's packet; converting waits a tick
-			RunConvert();
+			if (!RunConvert())
+				RunSpread();
+		}
+
+		// ---------- spread (Standard) ----------
+
+		/// <summary>
+		/// Server / single player, from <see cref="DiscordSpread"/>: the discord block at <paramref name="source"/> was picked by the random tile update; queue the
+		/// 8 neighbours that may turn discord. They are checked again when drained, because a bed or an altar may appear in between.
+		/// </summary>
+		public static void QueueSpread(Point source)
+		{
+			if (!SpreadAllowed())
+				return;
+			for (int dx = -1; dx <= 1; dx++) {
+				for (int dy = -1; dy <= 1; dy++) {
+					if ((dx != 0 || dy != 0) && spreadQueue.Count < MaxSpreadQueue && CanConvert(source.X + dx, source.Y + dy, out _))
+						spreadQueue.Enqueue(new Point(source.X + dx, source.Y + dy));
+				}
+			}
+		}
+
+		/// <summary>Standard setting, after the Wall of Flesh, and the same switches as converting.</summary>
+		public static bool SpreadAllowed()
+		{
+			var cfg = ArcaneServerConfig.Instance;
+			return cfg.DiscordLand == DiscordLandMode.Standard && Main.hardMode && cfg.AllowWorldChanges && AuraSystem.DissonanceEnabled
+				&& Main.netMode != NetmodeID.MultiplayerClient && toDiscord.Length > 0;
+		}
+
+		private static void RunSpread()
+		{
+			if (spreadQueue.Count == 0)
+				return;
+			if (!SpreadAllowed()) {
+				spreadQueue.Clear();
+				return;
+			}
+			int budget = MaxTilesPerTick;
+			changed.Clear();
+			while (budget > 0 && spreadQueue.Count > 0) {
+				Point p = spreadQueue.Dequeue();
+				if (!CanConvert(p.X, p.Y, out int to))
+					continue;
+				SetTile(p.X, p.Y, to);
+				budget--;
+			}
+			Flush(purify: false);
 		}
 
 		// ---------- restore ----------
@@ -167,24 +242,25 @@ namespace ArcaneResonance.Content.World
 
 		// ---------- convert ----------
 
-		private static void RunConvert()
+		/// <summary>True when this tick sent a conversion batch (so the spread waits a tick).</summary>
+		private static bool RunConvert()
 		{
 			var cfg = ArcaneServerConfig.Instance;
 			if (cfg.DiscordLand == DiscordLandMode.Off || !cfg.AllowWorldChanges || !AuraSystem.DissonanceEnabled || AuraSystem.Grid == null)
-				return;
+				return false;
 			if (++scanTimer >= ScanInterval) {
 				scanTimer = 0;
 				RebuildHot();
 			}
 			if (hot.Count == 0 || ++batchTimer < BatchInterval)
-				return;
+				return false;
 			batchTimer = 0;
 			AuraGrid g = AuraSystem.Grid;
 			int idx = hot[cursor++ % hot.Count];
 			if (cursor >= hot.Count)
 				cursor = 0;
 			if (idx >= g.Dissonance.Length || g.Dissonance[idx] < MildThreshold)
-				return;
+				return false;
 			int cx = idx % g.Width, cy = idx / g.Width;
 			int x0 = cx * AuraGrid.CellSize + Main.rand.Next(AuraGrid.CellSize - Window + 1);
 			int y0 = cy * AuraGrid.CellSize + Main.rand.Next(AuraGrid.CellSize - Window + 1);
@@ -199,7 +275,7 @@ namespace ArcaneResonance.Content.World
 				SetTile(x, y, to);
 				budget--;
 			}
-			Flush(purify: false);
+			return Flush(purify: false);
 		}
 
 		private static void RebuildHot()
@@ -228,7 +304,7 @@ namespace ArcaneResonance.Content.World
 			Tile above = Main.tile[x, y - 1];
 			if (above.HasTile && Main.tileFrameImportant[above.TileType])
 				return false; // carries furniture, a chest, a pot or a plant
-			return !Dissonance.Protected(new Point(x, y));
+			return !DiscordProtection.IsShielded(new Point(x, y));
 		}
 
 		// ---------- tiles and sync ----------

@@ -1,0 +1,72 @@
+Entries: {
+	world: {
+		discord_spread: {
+			Title: Spreading Discord Land
+			Hint: Defeat the Wall of Flesh.
+			Brief: After the Wall of Flesh, on Standard: discord land creeps outward; after Plantera purification reaches twice as far
+			Lore: Discord does not stop by itself. It only falls quiet where someone is listening.
+			What:
+				'''
+				Once the Wall of Flesh is down and the server setting "Discord Land" is Standard, discord land no longer stays in its own cell. It creeps to the neighbours. Mild keeps the old rule: no spread.
+				· How: every tick the game picks random tiles, the same pick vanilla corruption uses. A picked discord block acts half of the time: the stone, dirt, sand and snow blocks in the 8 tiles around it turn discord. That is half of vanilla's pace: about 6 minutes per block on the surface, about 25 underground (rough, depends on world height).
+				· At most 8 tiles per tick; the rest wait in a queue of 96.
+				· Never: blocks behind house walls, blocks with furniture or plants on top; within 25 tiles of a bed, a town NPC's home or a purification circle; within 25 tiles of a tuning tower or a grove altar; inside an Arcane Grove.
+				· The spread stops with Discord Land off, Allow World Changes off, or Dissonance off.
+				· Purification: after Plantera falls, a purification rite cleans a radius of 80 tiles instead of 40. The extra ring loses 500 dissonance in its aura cells too, so the restored blocks are not taken straight back.
+				'''
+			How:
+				'''
+				To guard land: put a bed in a house, or stand a tuning tower or a grove altar nearby.
+				To clean land: perform the purification rite, see "Purification Rite". Before Plantera it cannot reach 80 tiles, so build several.
+				Margin: discord blocks drop the original block when mined; there is no need to purify before digging.
+				'''
+		}
+
+		discord_tide: {
+			Title: The Discord Tide
+			Hint: Witness one discord tide, or pick up an Off-Key Shard.
+			Brief: When dissonance is high the tide comes in: rifts open, fill the bar, the Off-Key One steps out
+			Lore: The ground listened too long to a wrong note, and began to sing it.
+			What:
+				'''
+				The discord tide is a hardmode event.
+				· When it comes: the server setting "Discord Tide" is on; the Wall of Flesh is down; at least 5 game days since the last start; among the cells you have been near, 8% or more have dissonance 300 or higher (at least 6 cells, with at least 40 cells visited); no other boss or invasion is running. Checked every 10 seconds.
+				· Rifts: 3 to 5 open near you on discord land (on plain ground nearby if there is none). While a player is within 120 tiles, each rift lets a monster out every 2.5 to 4 seconds. At most 6 + 3 x players tide monsters at once, 18 at most. A rift can be destroyed: 800 life, 20 defence.
+				· The bar fills to 100: Dissonant Ghost and Flat Bat 3 points, Noise Crystal 5, Shattered Golem 6, a closed rift 10.
+				· The Off-Key One: when the bar is full all rifts close and it steps out. Defeating it wins the tide.
+				· Loss: 20 minutes without finishing, or everyone down for more than 10 seconds. The rifts and monsters vanish, no reward.
+				· Win: every cell in the world at dissonance 300 or higher loses 150. Off-Key Shards drop from monsters, rifts and the Off-Key One.
+				'''
+			How:
+				'''
+				Closing rifts is fastest: 10 points each, and it cuts off the monsters. If there are too many, back into a walled place; Noise Crystals throw notes from afar.
+				Off-Key Shards are material for rites such as the Tuning Toll; see "Tide Creatures" and the rite pages.
+				Margin: to slow the tide, purify more. To bring it, let dissonance build a while.
+				'''
+			Obtain: Off-Key Shard: dropped by monsters and rifts at a chance; the Off-Key One always drops 14 to 20.
+		}
+
+		tide_creatures: {
+			Title: Tide Creatures
+			Hint: Witness one discord tide, or pick up an Off-Key Shard.
+			Brief: Four tide monsters, the rift and the Off-Key One
+			Lore: They did not come to fight. They came to finish a song.
+			What:
+				'''
+				Numbers are for Classic mode; Expert and Master scale as vanilla does.
+				· Dissonant Ghost: 140 life, 42 damage, 10 defence. Drifts through walls toward you with a slow bob.
+				· Flat Bat: 90 life, 44 damage, 6 defence. Fast, zigzags in; easy to miss.
+				· Shattered Golem: 320 life, 56 damage, 20 defence. Stone body, walks and jumps, the toughest hide.
+				· Noise Crystal: 200 life, 30 damage, 12 defence. Hangs 200 to 300 pixels away and throws an Off-Key Note every 2.5 seconds.
+				· Rift: does not move or touch-hurt, only lets monsters out. 800 life, 20 defence.
+				· The Off-Key One: 4200 life, 60 damage, 18 defence. Hovers over you, throws a fan of 3 notes every 1.8 seconds, blinks to another spot near you every 7 seconds. Below half life the fan is 5 notes every 1.3 seconds, and it lets out two Noise Crystals.
+				Each monster that dies lowers the dissonance of its aura cell by 10.
+				'''
+			How:
+				'''
+				Notes burst on blocks. Dodging a note is easier than dodging a body: the Off-Key One's fan is wide, one step diagonally up is enough.
+				Margin: Noise Crystals do not chase. Clear the ones in your face first.
+				'''
+		}
+	}
+}

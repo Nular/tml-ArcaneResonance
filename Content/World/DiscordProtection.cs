@@ -1,5 +1,8 @@
 using System.Collections.Generic;
+using ArcaneResonance.Common.Aura;
+using ArcaneResonance.Common.World;
 using ArcaneResonance.Content.Ritual.Purify;
+using ArcaneResonance.Content.World.Grove;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -12,6 +15,9 @@ namespace ArcaneResonance.Content.World
 	/// Beds and pylons are found by scanning tiles around a 16x16 block once and caching the result for 10 s, so a
 	/// conversion batch costs one scan of (16 + 50)^2 tiles at most, never a world scan. Town NPC homes are read from the
 	/// NPC list with the same refresh.
+	/// M3 T2-C: <see cref="IsShielded"/> is what the discord land asks (conversion and spread). It is <see cref="IsProtected"/> plus the same 25 tiles around a tuning tower or a
+	/// grove altar, plus the inside of an arcane grove (<see cref="GroveQuery.InGrove"/>). It is a separate question on purpose: "Dissonance.Protected" is also read by the wild herbs
+	/// (BiomeHerbs), and herbs must keep growing next to towers and altars.
 	/// shortcut: a bed or pylon placed inside the 10 s cache window is seen up to 10 s late; fine for a slow, mild spread.
 	/// </summary>
 	public static class DiscordProtection
@@ -36,6 +42,29 @@ namespace ArcaneResonance.Content.World
 				blocks[key] = found;
 			}
 			return AnyNear(found, tile) || AnyNear(homes, tile) || AnyNear(PurifyWorld.Points, tile);
+		}
+
+		/// <summary>
+		/// Server / single player: true when discord land must not take this tile: <see cref="IsProtected"/>, 25 tiles around a tuning tower or a grove altar, or inside an arcane grove.
+		/// Towers and altars are tile entities and are the same on every side, so a client could ask too. Read live (a handful of entries), never cached.
+		/// </summary>
+		public static bool IsShielded(Point tile)
+		{
+			if (IsProtected(tile) || GroveQuery.InGrove(tile))
+				return true;
+			IReadOnlyList<TowerInfo> towers = TuningTowers.All;
+			for (int i = 0; i < towers.Count; i++) {
+				int dx = towers[i].Tile.X + TuningTowers.CenterOffset.X - tile.X, dy = towers[i].Tile.Y + TuningTowers.CenterOffset.Y - tile.Y;
+				if (dx * dx + dy * dy <= Radius * Radius)
+					return true;
+			}
+			System.Collections.Generic.List<GroveAltarTE> altars = GroveAltarTE.All;
+			for (int i = 0; i < altars.Count; i++) {
+				int dx = altars[i].Middle.X - tile.X, dy = altars[i].Middle.Y - tile.Y;
+				if (dx * dx + dy * dy <= Radius * Radius)
+					return true;
+			}
+			return false;
 		}
 
 		/// <summary>Drops the cache (world unload, or a purification circle added or removed).</summary>

@@ -1,0 +1,32 @@
+Items: {
+	OffKeyShard: {
+		DisplayName: Off-Key Shard
+		Tooltip:
+			'''
+			Residue of the discord tide, still leaking a little sour light from its cracks
+			"It wants to ring. It rings wrong."
+			'''
+	}
+}
+
+NPCs: {
+	DiscordRift.DisplayName: Rift
+	DiscordGhost.DisplayName: Dissonant Ghost
+	DiscordGolem.DisplayName: Shattered Golem
+	DiscordBat.DisplayName: Flat Bat
+	DiscordShard.DisplayName: Noise Crystal
+	OffKeyOne.DisplayName: The Off-Key One
+}
+
+Projectiles: {
+	OffKeyNote.DisplayName: Off-Key Note
+}
+
+Tide: {
+	Start: A low, sour note rises from the ground. The discord tide is coming in!
+	Boss: The rifts snap shut. The Off-Key One has stepped out of the noise.
+	Victory: The Off-Key One falls silent. The tide ebbs, and the land is a little quieter.
+	Defeat: The discord tide draws back, unfinished.
+	BarTitle: Discord Tide
+	BarBoss: The Off-Key One
+}
