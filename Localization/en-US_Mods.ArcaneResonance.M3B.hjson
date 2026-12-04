@@ -1,0 +1,34 @@
+Items: {
+	GroveAltarItem: {
+		DisplayName: Grove Altar
+		Tooltip:
+			'''
+			Place on the ground to grow an Arcane Grove outward
+			"Green begins on one small altar."
+			'''
+	}
+}
+
+Tiles: {
+	GroveGrassTile.MapEntry: Grove Grass
+	GroveStoneTile.MapEntry: Grove Stone
+	GroveLeafTile.MapEntry: Grove Leaf Block
+	GroveAltarTile.MapEntry: Grove Altar
+}
+
+Walls: {
+	GroveWall.MapEntry: Grove Wall
+}
+
+NPCs: {
+	GroveHare.DisplayName: Grove Hare
+	GroveWisp.DisplayName: Grove Wisp
+}
+
+Biomes: {
+	GroveBiome.DisplayName: Arcane Grove
+}
+
+Altar: {
+	Hover: "Grove: {0} / {1} tiles"
+}
