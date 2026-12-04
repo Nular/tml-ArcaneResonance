@@ -13,8 +13,10 @@ using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
+using ArcaneResonance.Content.Inlay.Runes;
 
 namespace ArcaneResonance.Content.Inlay
 {
@@ -90,57 +92,71 @@ namespace ArcaneResonance.Content.Inlay
 			float total = 0f;
 			for (int i = 0; i < inlay.Sockets; i++) {
 				InlayPiece p = inlay.PieceAt(i);
-				if (p.IsEmpty)
-					continue;
+				if (p.IsEmpty || p.IsRune)
+					continue; // a rune shard gives its effect only, no flat share (round3-plan 6.2)
 				total += p.Kind == InlayPieceKind.LegacyCrystal ? LegacyBonus(p.Crystal) : Bonus(p.Crystal);
 			}
 			return total;
 		}
 
-		private static bool CursorGem(out CrystalData gem)
+		/// <summary>What the cursor holds that fits a socket: a tier 2+ crystal, or a rune shard (M3 T2-F).</summary>
+		private static bool CursorPiece(out InlayPiece piece)
 		{
-			gem = Main.mouseItem?.ModItem is ICrystalCarrier c ? c.Data : default;
-			return !gem.IsEmpty && gem.Tier >= MinTier;
+			piece = default;
+			Item cursor = Main.mouseItem;
+			if (cursor == null || cursor.IsAir)
+				return false;
+			if (cursor.ModItem is ICrystalCarrier c) {
+				CrystalData gem = c.Data;
+				if (!gem.IsEmpty && gem.Tier >= MinTier)
+					piece = InlayPiece.OfCrystal(gem);
+			}
+			else if (cursor.ModItem is RuneShardBase rune) {
+				piece = InlayPiece.OfRune(rune.RuneIndex);
+			}
+			return !piece.IsEmpty;
 		}
 
 		private static bool Researched(Player p) => p.Arcane().IsUnlocked(B2ResearchIds.Inlay);
 
 		public override bool CanRightClick(Item item)
 		{
-			if (CursorGem(out _))
+			if (CursorPiece(out _))
 				return Researched(Main.LocalPlayer) && Inlay.FirstEmptySlot() >= 0;
 			return Main.mouseItem.IsAir && Main.keyState.PressingShift() && Researched(Main.LocalPlayer) && Inlay.LastFilledSlot() >= 0;
 		}
 
 		public override void RightClick(Item item, Player player)
 		{
-			if (CursorGem(out CrystalData gem)) {
+			if (CursorPiece(out InlayPiece piece)) {
 				int slot = Inlay.FirstEmptySlot();
 				if (slot < 0)
 					return; // CanRightClick already gates this; defensive only
-				Inlay = Inlay.WithPiece(slot, InlayPiece.OfCrystal(gem));
+				Inlay = Inlay.WithPiece(slot, piece);
 				if (--Main.mouseItem.stack <= 0)
 					Main.mouseItem.TurnToAir();
-				Feedback(player, gem, B2Text.Get("Inlay.Set").Value);
+				Feedback(player, piece.Color, B2Text.Get("Inlay.Set").Value);
 			}
 			else {
 				int slot = Inlay.LastFilledSlot();
 				if (slot < 0)
 					return;
-				CrystalData out_ = Inlay.PieceAt(slot).Crystal;
+				InlayPiece taken = Inlay.PieceAt(slot);
 				Inlay = Inlay.WithPiece(slot, default);
-				Main.mouseItem = ArcaneCrystal.Make(out_);
-				Feedback(player, out_, B2Text.Get("Inlay.Taken").Value);
+				Main.mouseItem = taken.IsRune
+					? new Item(RuneNames.TryItemType(taken.Rune - 1, out int runeType) ? runeType : ItemID.None)
+					: ArcaneCrystal.Make(taken.Crystal);
+				Feedback(player, taken.Color, B2Text.Get("Inlay.Taken").Value);
 			}
 		}
 
 		public override bool ConsumeItem(Item item, Player player) => false;
 
-		private static void Feedback(Player player, CrystalData gem, string text)
+		private static void Feedback(Player player, Color color, string text)
 		{
 			SoundEngine.PlaySound(SoundID.Item37, player.Center);
-			Main.NewText(text, gem.Color);
-			InlayFx.SetBurst(player, gem.Color);
+			Main.NewText(text, color);
+			InlayFx.SetBurst(player, color);
 		}
 
 		public override void ModifyTooltips(Item item, List<TooltipLine> tooltips)
@@ -158,10 +174,26 @@ namespace ArcaneResonance.Content.Inlay
 					tooltips.Add(new TooltipLine(Mod, "InlaySlot" + i, B2Text.Get("Inlay.Empty").Format(i + 1, Inlay.Sockets)) { OverrideColor = Color.LightSkyBlue });
 					continue;
 				}
-				CrystalData g = p.Crystal;
-				float pct = (p.Kind == InlayPieceKind.LegacyCrystal ? LegacyBonus(g) : Bonus(g)) * 100f;
-				string key = p.Kind == InlayPieceKind.LegacyCrystal ? "Inlay.FilledLegacy" : "Inlay.Filled";
-				tooltips.Add(new TooltipLine(Mod, "InlaySlot" + i, B2Text.Get(key).Format(i + 1, Inlay.Sockets, g.AspectText, g.Tier, g.Quality, pct.ToString("0.#"))) { OverrideColor = g.Color });
+				if (p.IsRune) {
+					string runeName = RuneNames.TryItemType(p.Rune - 1, out int rt) ? Lang.GetItemNameValue(rt) : "?";
+					tooltips.Add(new TooltipLine(Mod, "InlaySlot" + i, Language.GetTextValue("Mods.ArcaneResonance.M3F.Tooltip.RuneSlot", i + 1, Inlay.Sockets, runeName)) { OverrideColor = p.Color });
+				}
+				else {
+					CrystalData g = p.Crystal;
+					float pct = (p.Kind == InlayPieceKind.LegacyCrystal ? LegacyBonus(g) : Bonus(g)) * 100f;
+					string key = p.Kind == InlayPieceKind.LegacyCrystal ? "Inlay.FilledLegacy" : "Inlay.Filled";
+					tooltips.Add(new TooltipLine(Mod, "InlaySlot" + i, B2Text.Get(key).Format(i + 1, Inlay.Sockets, g.AspectText, g.Tier, g.Quality, pct.ToString("0.#"))) { OverrideColor = g.Color });
+					if (g.Trait != 0)
+						tooltips.Add(new TooltipLine(Mod, "InlayTrait" + i, Language.GetTextValue("Mods.ArcaneResonance.M3F.Tooltip.Trait", CrystalTraits.Name(g.TraitValue), CrystalTraits.Line(g.TraitValue, "Inlay"))) { OverrideColor = Color.Lerp(g.Color, Color.White, 0.5f) });
+				}
+				// One line per effect of this socket (T2-F): name, class, the numbers of its tier and quality, and a dim note when the world is not there yet.
+				foreach ((InlayEffect e, float s, float _) in InlayLoadout.EffectsOf(p, out int _, out bool _)) {
+					bool awake = InlayEffects.Awake(e);
+					string line = Language.GetTextValue("Mods.ArcaneResonance.M3F.Tooltip.Effect", InlayEffects.Name(e), InlayEffects.Desc(e), (s * 100f).ToString("0"));
+					if (!awake)
+						line += Language.GetTextValue("Mods.ArcaneResonance.M3F.Tooltip.Asleep", Language.GetTextValue(InlayEffects.StageKey(e)));
+					tooltips.Add(new TooltipLine(Mod, $"InlayEffect{i}_{e}", line) { OverrideColor = awake ? Color.White : Color.Gray });
+				}
 			}
 			if (researched && Inlay.LastFilledSlot() >= 0)
 				tooltips.Add(new TooltipLine(Mod, "InlayRemove", B2Text.Get("Inlay.Remove").Value) { OverrideColor = Color.Gray });
@@ -178,7 +210,7 @@ namespace ArcaneResonance.Content.Inlay
 				bool open = i < Inlay.Sockets;
 				InlayPiece p = Inlay.PieceAt(i);
 				Texture2D tex = !open ? socketLocked.Value : p.IsEmpty ? socketEmpty.Value : socketFilled.Value;
-				Color c = !open ? new Color(90, 85, 100) : p.IsEmpty ? new Color(150, 150, 160) : p.Crystal.Color;
+				Color c = !open ? new Color(90, 85, 100) : p.IsEmpty ? new Color(150, 150, 160) : p.Color;
 				Vector2 at = position + new Vector2(-15f, 7f + i * 11f) * Main.inventoryScale;
 				spriteBatch.Draw(tex, at, null, c, 0f, tex.Size() / 2f, Main.inventoryScale, SpriteEffects.None, 0f);
 			}
@@ -189,7 +221,7 @@ namespace ArcaneResonance.Content.Inlay
 			// A small spark of the first filled socket's colour at the muzzle; client of the shooter only.
 			int slot = Inlay.LastFilledSlot();
 			if (slot >= 0 && !Main.dedServ)
-				InlayFx.Muzzle(player, position, velocity, Inlay.PieceAt(slot).Crystal.Color);
+				InlayFx.Muzzle(player, position, velocity, InlayFx.Tint(Inlay.PieceAt(slot).Color, InlayLoadout.For(Inlay).Bright));
 			return true;
 		}
 
@@ -207,38 +239,5 @@ namespace ArcaneResonance.Content.Inlay
 		public override void NetSend(Item item, BinaryWriter writer) => Inlay.Write(writer);
 
 		public override void NetReceive(Item item, BinaryReader reader) => Inlay = InlayData.Read(reader);
-	}
-
-	/// <summary>
-	/// Feeds the gear zone from the held weapon's inlay, and applies the gear and potion zones to weapons that are not this mod's.
-	/// This mod's own spells (glyph book) get the four zones from A2 (<see cref="ArcaneZones.Final"/>), not here.
-	/// Vanilla and other-mod weapons: magic = (1 + gear) x (1 + potion), capped by the stage cap; other classes = Final(false), ≤ x1.2.
-	/// The environment zone is left out on purpose: aura tuning only touches this mod's spells by default (chosen-design 2.4).
-	/// </summary>
-	public sealed class InlayPlayer : ModPlayer
-	{
-		public override void PostUpdateEquips()
-		{
-			if (InlayData.TryGet(Player.HeldItem, out InlayData inlay))
-				Player.Zones().AddGear(InlayGlobalItem.TotalBonus(inlay));
-		}
-
-		public override void ModifyWeaponDamage(Item item, ref StatModifier damage)
-		{
-			if (item.ModItem != null && item.ModItem.Mod == Mod)
-				return;
-			ArcaneZones z = Player.Zones();
-			// Magic: gear x potion cut by the stage cap, no body or environment zone (body 0 / env 0 in Compose). Others: x1.2 cap.
-			float f = item.CountsAsClass(DamageClass.Magic) ? ArcaneZones.Compose(0f, z.Gear, z.Potion, 0f, true) : z.Final(false);
-			if (f != 1f)
-				damage *= f;
-		}
-
-		public override void PostUpdate()
-		{
-			int slot = InlayData.TryGet(Player.HeldItem, out InlayData inlay) ? inlay.LastFilledSlot() : -1;
-			if (!Main.dedServ && slot >= 0)
-				InlayFx.HeldGlint(Player, inlay.PieceAt(slot).Crystal.Color);
-		}
 	}
 }

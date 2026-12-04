@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ModLoader.IO;
 
 namespace ArcaneResonance.Common.Data
 {
-	/// <summary>How one socket's piece is read (M3 S5, design 4.3/4.6). Rune is reserved for future 符文片 items: none exist yet.</summary>
+	/// <summary>How one socket's piece is read (M3 S5, design 4.3/4.6). Rune = a 符文片 item (M3 T2-F, Content/Inlay/Runes).</summary>
 	public enum InlayPieceKind : byte
 	{
 		Crystal,
@@ -15,52 +16,90 @@ namespace ArcaneResonance.Common.Data
 		LegacyCrystal,
 	}
 
-	/// <summary>One socket's contents (M3 S5, design 4.6). default = empty socket.</summary>
+	/// <summary>
+	/// One socket's contents (M3 S5, design 4.6). default = empty socket.
+	/// M3 T2-F: a Rune piece (符文片, design 4.3 class 2) carries <see cref="Rune"/> (1-6 = R1-R6, the order of <see cref="RuneNames.All"/>) and
+	/// <see cref="RuneTier"/> (1-4, 3 for every rune item built in M3); it has no <see cref="Crystal"/>.
+	/// </summary>
 	public readonly struct InlayPiece : IEquatable<InlayPiece>
 	{
-		public readonly InlayPieceKind Kind;
-		/// <summary>Kind Crystal / LegacyCrystal only; empty for Rune (no rune item exists in M3 S5).</summary>
-		public readonly CrystalData Crystal;
+		public const int MaxRuneTier = 4;
 
-		public InlayPiece(InlayPieceKind kind, CrystalData crystal)
+		public readonly InlayPieceKind Kind;
+		/// <summary>Kind Crystal / LegacyCrystal only; empty for Rune.</summary>
+		public readonly CrystalData Crystal;
+		/// <summary>Kind Rune only: 1-6 = R1-R6, 0 = none.</summary>
+		public readonly byte Rune;
+		/// <summary>Kind Rune only: 1-4.</summary>
+		public readonly byte RuneTier;
+
+		public InlayPiece(InlayPieceKind kind, CrystalData crystal, int rune = 0, int runeTier = 0)
 		{
 			Kind = kind;
-			Crystal = crystal;
+			Crystal = kind == InlayPieceKind.Rune ? default : crystal;
+			Rune = kind == InlayPieceKind.Rune ? (byte)Math.Clamp(rune, 0, RuneNames.Count) : (byte)0;
+			RuneTier = kind == InlayPieceKind.Rune && Rune != 0 ? (byte)Math.Clamp(runeTier, 1, MaxRuneTier) : (byte)0;
 		}
 
 		public static InlayPiece OfCrystal(CrystalData c) => c.IsEmpty ? default : new InlayPiece(InlayPieceKind.Crystal, c);
 
 		public static InlayPiece OfLegacy(CrystalData c) => c.IsEmpty ? default : new InlayPiece(InlayPieceKind.LegacyCrystal, c);
 
-		public bool IsEmpty => Kind != InlayPieceKind.Rune && Crystal.IsEmpty;
+		/// <summary>A rune shard piece; <paramref name="rune"/> 1-6.</summary>
+		public static InlayPiece OfRune(int rune, int tier = 3) => rune < 1 || rune > RuneNames.Count ? default : new InlayPiece(InlayPieceKind.Rune, default, rune, tier);
 
-		public TagCompound Save() => new() { ["kind"] = (byte)Kind, ["crystal"] = Crystal.Save() };
+		private static readonly Color[] runeColors = {
+			new(255, 160, 215), new(130, 235, 165), new(205, 125, 75), new(195, 195, 210), new(115, 205, 95), new(205, 155, 95),
+		};
+
+		/// <summary>Colour of the piece in effects and on the item: the crystal's colour, or the rune's own.</summary>
+		public Color Color => IsRune ? runeColors[Rune - 1] : Crystal.Color;
+		public bool IsRune => Kind == InlayPieceKind.Rune && Rune != 0;
+
+		public bool IsEmpty => Kind == InlayPieceKind.Rune ? Rune == 0 : Crystal.IsEmpty;
+
+		public TagCompound Save()
+		{
+			var tag = new TagCompound { ["kind"] = (byte)Kind, ["crystal"] = Crystal.Save() };
+			if (Kind == InlayPieceKind.Rune) {
+				tag["rune"] = Rune;
+				tag["rt"] = RuneTier;
+			}
+			return tag;
+		}
 
 		public static InlayPiece Load(TagCompound tag)
 		{
 			if (tag == null)
 				return default;
 			byte kind = tag.ContainsKey("kind") ? tag.GetByte("kind") : (byte)InlayPieceKind.Crystal;
+			InlayPieceKind k = kind <= (byte)InlayPieceKind.LegacyCrystal ? (InlayPieceKind)kind : InlayPieceKind.Crystal;
+			if (k == InlayPieceKind.Rune)
+				return OfRune(tag.ContainsKey("rune") ? tag.GetByte("rune") : 0, tag.ContainsKey("rt") ? tag.GetByte("rt") : 3);
 			CrystalData c = tag.ContainsKey("crystal") ? CrystalData.Load(tag.GetCompound("crystal")) : default;
-			return new InlayPiece(kind <= (byte)InlayPieceKind.LegacyCrystal ? (InlayPieceKind)kind : InlayPieceKind.Crystal, c);
+			return new InlayPiece(k, c);
 		}
 
 		public void Write(BinaryWriter w)
 		{
 			w.Write((byte)Kind);
 			Crystal.Write(w);
+			w.Write(Rune);
+			w.Write(RuneTier);
 		}
 
 		public static InlayPiece Read(BinaryReader r)
 		{
 			byte kind = r.ReadByte();
 			CrystalData c = CrystalData.Read(r);
-			return new InlayPiece(kind <= (byte)InlayPieceKind.LegacyCrystal ? (InlayPieceKind)kind : InlayPieceKind.Crystal, c);
+			byte rune = r.ReadByte(), runeTier = r.ReadByte();
+			InlayPieceKind k = kind <= (byte)InlayPieceKind.LegacyCrystal ? (InlayPieceKind)kind : InlayPieceKind.Crystal;
+			return k == InlayPieceKind.Rune ? OfRune(rune, runeTier) : new InlayPiece(k, c);
 		}
 
-		public bool Equals(InlayPiece o) => Kind == o.Kind && Crystal == o.Crystal;
+		public bool Equals(InlayPiece o) => Kind == o.Kind && Crystal == o.Crystal && Rune == o.Rune && RuneTier == o.RuneTier;
 		public override bool Equals(object obj) => obj is InlayPiece o && Equals(o);
-		public override int GetHashCode() => HashCode.Combine(Kind, Crystal);
+		public override int GetHashCode() => HashCode.Combine(Kind, Crystal, Rune, RuneTier);
 	}
 
 	/// <summary>
@@ -70,7 +109,7 @@ namespace ArcaneResonance.Common.Data
 	/// v1 (M2): one slot, no "sockets" field (every researched magic weapon could always take 1 crystal).
 	/// v2 (M3): v1's single crystal becomes socket 0, kind LegacyCrystal, Sockets=1 (design 4.6: old gear never regresses,
 	/// keeps the flat M2 bonus and no aspect effect; take it out and re-insert a new crystal to get the M3 rules).
-	/// shortcut: only Crystal and LegacyCrystal pieces exist in M3 S5 (no 符文片 item is built yet); Rune is reserved data.
+	/// T2-F: Rune pieces exist now (six 符文片 items); a piece network format is kind, crystal (5), rune, rune tier.
 	/// </summary>
 	public readonly struct InlayData : IEquatable<InlayData>
 	{

@@ -1,0 +1,183 @@
+Tooltip: {
+	RuneSlot: 孔 {0}/{1}：{2}（符文片）
+	Trait: 特性 {0}：{1}
+	Effect: "  {0}：{1}（数值 {2}%）"
+	Asleep: （待{0}之后）
+}
+
+Stage: {
+	H1: 肉山
+	H2: 三机械 Boss
+	H3: 世纪之花
+}
+
+Effects: {
+	Ember: {
+		Name: 余烬
+		Desc: 击杀时，6 格内其余敌人点燃 3 秒；2 秒一次
+	}
+	Soak: {
+		Name: 潮润
+		Desc: 命中使敌人湿润 3 秒
+	}
+	Bulwark: {
+		Name: 坚壁
+		Desc: 手持时，所受伤害 -3%
+	}
+	Fleet: {
+		Name: 轻足
+		Desc: 手持时，移动速度 +6%
+	}
+	Leech: {
+		Name: 汲命
+		Desc: 命中回复 1 点生命；0.5 秒一次
+	}
+	Gnaw: {
+		Name: 蚀骨
+		Desc: 对每个敌人的第一击无视 8 点防御，Boss 为 4 点；8 秒一次
+	}
+	Steady: {
+		Name: 稳固
+		Desc: 受击后 1.5 秒内免疫击退；8 秒一次
+	}
+	Turbulence: {
+		Name: 紊流
+		Desc: 命中有 3% 概率附一种随机减益 3 秒，Boss 为 1.5%
+	}
+	MoltenHeart: {
+		Name: 熔心
+		Desc: 每第 12 次命中，在目标脚下留熔池 3 秒，池内敌人每秒受武器伤害的 20%；4 秒一次
+	}
+	Prism: {
+		Name: 棱镜
+		Desc: 每第 6 次弹幕撞到方块或敌人，折射一发，伤害 70%；近战无效
+	}
+	Bloom: {
+		Name: 盛放
+		Desc: 击杀时，3×3 格内的魔法草药、产能花、余韵植物催熟 1 阶；8 秒一次
+	}
+	Veil: {
+		Name: 隐雾
+		Desc: 连续攻击 3 秒后，5 秒内仇恨 -400；有 Boss 在场无效；15 秒一次
+	}
+	Thunder: {
+		Name: 雷引
+		Desc: 暴击时 15% 概率引一道雷，伤害为武器的 80%，范围 4 格；5 秒一次
+	}
+	Devour: {
+		Name: 吞谐
+		Desc: 击杀时，清除所在格最多 4 点不谐，不返还灵气；3 秒一次
+	}
+	Nightrime: {
+		Name: 夜凛
+		Desc: 光照低于 0.35 时，攻速 +6%
+	}
+	Radiant: {
+		Name: 圣辉
+		Desc: 武器发光；命中标记一个敌人，8 秒内其所受伤害 +3%；同时只标 1 个
+	}
+	Soulbound: {
+		Name: 魂归
+		Desc: 每击杀 6 个敌人，凝一枚魂火，至多存 1 枚；下一次攻击或施法免耗魔力、弹药；10 秒凝一次
+	}
+	CrystalTear: {
+		Name: 晶泪
+		Desc: 命中凝胶类敌人，伤害 +10%；水晶类敌人 +20%
+	}
+	TwinEye: {
+		Name: 双瞳
+		Desc: 暴击时 8% 概率再打一次，伤害为一半
+	}
+	Rust: {
+		Name: 锈蚀
+		Desc: 命中使敌人防御 -3，至多 4 层，5 秒
+	}
+	Tenon: {
+		Name: 卡榫
+		Desc: 手持时免疫击退；受击不打断攻击
+	}
+	Thorn: {
+		Name: 荆刺
+		Desc: 受击时，对近身敌人造成 15 点反伤；生命低于 40% 时，每秒回复 2 点
+	}
+	Brick: {
+		Name: 古砖
+		Desc: 手持时，免疫岩浆、尖刺、矛、飞镖陷阱中随机一类的伤害，换手后重选；岩浆仍会点燃
+	}
+}
+
+Items: {
+	RuneCrystalTear: {
+		DisplayName: 晶泪符文片
+		Tooltip:
+			'''
+			右键镶入魔法武器的孔
+			“一滴水晶，落在凝胶上”
+			'''
+	}
+	RuneTwinEye: {
+		DisplayName: 双瞳符文片
+		Tooltip:
+			'''
+			右键镶入魔法武器的孔
+			“两只眼，看同一处”
+			'''
+	}
+	RuneRust: {
+		DisplayName: 锈蚀符文片
+		Tooltip:
+			'''
+			右键镶入魔法武器的孔
+			“铁怕的不是火”
+			'''
+	}
+	RuneTenon: {
+		DisplayName: 卡榫符文片
+		Tooltip:
+			'''
+			右键镶入魔法武器的孔
+			“榫卯咬住，便不松手”
+			'''
+	}
+	RuneThorn: {
+		DisplayName: 荆刺符文片
+		Tooltip:
+			'''
+			右键镶入魔法武器的孔
+			“花有刺，是它的话”
+			'''
+	}
+	RuneBrick: {
+		DisplayName: 古砖符文片
+		Tooltip:
+			'''
+			右键镶入魔法武器的孔
+			“砖缝里，机关睡着”
+			'''
+	}
+}
+
+Buffs: {
+	InlayMarkDebuff: {
+		DisplayName: 圣辉标记
+		Description: 被标记的敌人，受伤增加
+	}
+	InlayMoltenPoolDebuff: {
+		DisplayName: 熔池
+		Description: 脚下是一池熔岩
+	}
+	InlayThunderLureDebuff: {
+		DisplayName: 雷引
+		Description: 刚被雷击中
+	}
+	InlaySoulFireBuff: {
+		DisplayName: 魂火
+		Description: 下一次攻击或施法，免耗魔力、弹药
+	}
+}
+
+Projectiles: {
+	InlayMoltenPoolProj.DisplayName: 熔池
+	InlayBoltProj.DisplayName: 雷引
+	InlayPrismProj.DisplayName: 折射弹
+}
