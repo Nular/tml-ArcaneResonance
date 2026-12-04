@@ -1,0 +1,11 @@
+Ritual: {
+	CounterLine: 石上叠石，水晶立住了！
+	Triggered: 守晶叠阵合拢：水晶身前立起一层晶壁。
+}
+
+Buffs: {
+	CrystalGuardDebuff: {
+		DisplayName: 守晶叠阵
+		Description: 第一波里，水晶受到的伤害减半
+	}
+}

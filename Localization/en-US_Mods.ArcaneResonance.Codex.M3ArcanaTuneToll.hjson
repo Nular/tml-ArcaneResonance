@@ -1,0 +1,28 @@
+Entries: {
+	arcana: {
+		tide: {
+			Title: Discord Tide - Tune Toll
+			Hint: Finish the tier 2 note "Purity", then bring a Chaos-Void crystal, and put a tuning tower within 20 tiles of the circle.
+			Brief: One true note: rifts wait about 1.67 times longer
+			Lore: What is out of tune fears one true note. Once it rings, the noise slows.
+			What:
+				'''
+				Signature: Chaos fixed, the other aspect depends on the world (Void or Order), domain form.
+				This is a ward: it stays where it was laid and never enters your bag. It wakes when the discord tide runs and its first rift opens within 80 tiles, and stays awake for 180 s.
+				· General "long toll": at the moment it wakes, every aura cell within 60 tiles loses 20% of its dissonance. It only clears dissonance and gives no aura back.
+				· Counter "true note", for 180 s from waking (144 s in Expert, 117 s in Master): rifts within 120 tiles are marked, and a rift that opens later is marked every 1/6 s. A marked rift waits about 1.67 times as long between two monsters.
+				When the counter ends the tide has adapted: it cannot be hit by the same counter again in the same run.
+				'''
+			How:
+				'''
+				Preparation:
+				· Research: the tier 2 note "Purity", plus the domain diagram.
+				· Diagram: at least 2 stone pedestals per side and 6 chalk marks. The core is a Chaos-Void crystal, which only grows on discord blocks; if this world's second aspect is Order, a Chaos-Order crystal.
+				· Offerings: 10 Off-Key Shards, 20 Purification Powder.
+				· Hour: any. Site: a tuning tower within 20 tiles of the core. With no tower, or a wrong core, the ward is residual: it stays, with the toll only and no counter. The rite takes 45 s.
+				Margin: The ward watches the rifts. When the Off-Key One steps out, the rifts are already shut.
+				'''
+			Obtain: The ward is left in the world by the rite. It never enters your bag and cannot be crafted. Off-Key Shards come from the tide: 1-2 from a rift, 14-20 from the Off-Key One, now and then from a tide monster. Purification Powder is a vanilla item sold by the Dryad.
+		}
+	}
+}

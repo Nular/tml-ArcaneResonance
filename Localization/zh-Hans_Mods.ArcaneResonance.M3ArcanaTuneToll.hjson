@@ -1,0 +1,11 @@
+Ritual: {
+	CounterLine: 一个准音落下，裂隙全慢了！
+	Triggered: 调律长鸣响起，这片地安静了几分。
+}
+
+Buffs: {
+	HarmonyDebuff: {
+		DisplayName: 调律长鸣
+		Description: 裂隙放怪的间隔变长
+	}
+}

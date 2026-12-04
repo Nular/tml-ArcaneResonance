@@ -1,0 +1,11 @@
+Ritual: {
+	CounterLine: Fog on the water - the guns shoot blind!
+	Triggered: The sea veil lifts, and fog rolls over the water.
+}
+
+Buffs: {
+	SeaFogDebuff: {
+		DisplayName: Sea Veil
+		Description: The fog hides the target, and the shot lands wide
+	}
+}

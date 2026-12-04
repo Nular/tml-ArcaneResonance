@@ -1,0 +1,11 @@
+Ritual: {
+	CounterLine: Stone upon stone - the crystal stands!
+	Triggered: The rings close: a wall of crystal rises before the Eternia Crystal.
+}
+
+Buffs: {
+	CrystalGuardDebuff: {
+		DisplayName: Crystal Guard
+		Description: In the first wave, the crystal takes half damage
+	}
+}

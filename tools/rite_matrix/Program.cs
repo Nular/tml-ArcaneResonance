@@ -64,7 +64,7 @@ domain = new List<RiteRecipe> {
 	Make(RiteKind.Withering, "Stone", c => Matches(c, Life, Void) >= 2, () => true, () => site.Contains("undergroundJungle"), new[] { "WitherBloom", "Chlorophyte", "Bone" }),
 	Make(RiteKind.RustRain, "Stone", c => Matches(c, Earth, Water) >= 2, () => rain && !day, () => site.Contains("underground"), new[] { "IronBar", "RustDraught", "SoulOfMight" }),
 	Make(RiteKind.SeaVeil, "Stone", c => Matches(c, Water, Air) >= 2, () => rain, () => site.Contains("surface"), new[] { "WaterBucket", "MistDraught", "SoulOfFlight" }),
-	Make(RiteKind.TuneToll, "Stone", c => Matches(c, Chaos, Void) >= 2, () => true, () => site.Contains("nearTower"), new[] { "DiscordShard", "CalmHerb" }),
+	Make(RiteKind.TuneToll, "Stone", c => Matches(c, Chaos, Void) >= 2, () => true, () => site.Contains("nearTower"), new[] { "OffKeyShard", "PurificationPowder" }),
 	// DomainBasic is registered here first on purpose: Fallback must keep it last whatever the order.
 	Make(RiteKind.DomainBasic, "Stone", c => !c.IsEmpty && c.Tier >= 2 && !OtherDomainAccepts(c, RiteKind.DomainBasic), () => true, () => true, new[] { "Stone", "Mossbell" }, fallback: true),
 };
@@ -85,6 +85,8 @@ var seal = new List<RiteRecipe> {
 	Make(RiteKind.Requiem, "Chain", c => Has(c, Life), () => dusk, () => site.Contains("dungeon"), new[] { "Bone", "HealingPotion" }),
 	Make(RiteKind.BrokenPath, "Chain", c => Matches(c, Order, Earth) >= 2, () => day, () => site.Contains("surface"), new[] { "Stone", "TatteredCloth", "OrderDraught" }),
 	Make(RiteKind.GearLock, "Chain", c => Matches(c, Order, Earth) >= 2, () => !day, () => site.Contains("wire"), new[] { "Cog", "SoulOfFright", "Wire" }),
+	// T5-b: the guard of the Old One's Army ward: 律·土 as well, any hour, an Eternia Crystal stand within 30 tiles, guard draught and stone.
+	Make(RiteKind.CrystalGuard, "Chain", c => Matches(c, Order, Earth) >= 2, () => true, () => site.Contains("stand"), new[] { "GuardDraught", "Stone" }),
 };
 
 // ---- Burst form (三角基座). T4-b: the basic burst (M2, no core, no CoreOk) and the Queen Slime's shard chime. ----
@@ -224,6 +226,21 @@ Case(31, "火·律阶2＋夜晚地表＋镜光帷幕和双镜棱光祭品都带�
 Case(32, "虚·乱阶3＋夜晚猩红地＋真视之眼祭品（同一种镜座，真视之眼照旧）", mirror, Core(Void, Chaos, 3), false, false, new[] { "crimson" }, eyeBag, RiteKind.TrueSight);
 Case(33, "无阵核＋夜晚地表＋只带镜光帷幕祭品（M1 的原样：没有阵核就是镜光帷幕）", mirror, default, false, false, new[] { "surface" }, veilBag, RiteKind.MirrorVeil);
 
+// T5-b: the three event wards. SeaVeil and TuneToll stand on the stone pedestal (domain form) with the real conditions; CrystalGuard on the chain stakes (seal form).
+string[] seaBag = offerNames[RiteKind.SeaVeil], tollBag = offerNames[RiteKind.TuneToll], guardBag = offerNames[RiteKind.CrystalGuard];
+Case(34, "水·风阶3＋重岩基座＋雨天地表＋只带海雾帷祭品", domain, Core(Water, Air, 3), false, true, new[] { "surface" }, seaBag, RiteKind.SeaVeil);
+Case(35, "同阵核＋晴天地表＋只带海雾帷祭品（时辰不对，仍选它，成残印）", domain, Core(Water, Air, 3), true, false, new[] { "surface" }, seaBag, RiteKind.SeaVeil);
+Case(36, "水·风阶3＋雨天地表＋同时带重山印和海雾帷的祭品（重山印没有 CoreOk，海雾帷的阵核对上了）", domain, Core(Water, Air, 3), false, true, new[] { "surface" }, offerNames[RiteKind.MountainSeal].Concat(seaBag).ToArray(), RiteKind.SeaVeil);
+Case(37, "水·风阶3＋背包空（没有别的秘仪要这颗阵核，通用领域让路）", domain, Core(Water, Air, 3), false, true, new[] { "surface" }, Array.Empty<string>(), RiteKind.SeaVeil);
+Case(38, "律·土阶3＋锁链桩＋阵旁有水晶座＋只带守晶叠阵祭品", seal, Core(Order, Earth, 3), false, false, new[] { "stand" }, guardBag, RiteKind.CrystalGuard);
+Case(39, "同阵核＋白天地表、没有水晶座＋只带守晶叠阵祭品（地利不对，仍选它，成残印）", seal, Core(Order, Earth, 3), true, false, new[] { "surface" }, guardBag, RiteKind.CrystalGuard);
+Case(40, "同阵核＋白天地表＋只带断途石圈祭品（同一种锁链桩，守晶叠阵的祭品不全）", seal, Core(Order, Earth, 3), true, false, new[] { "surface" }, offerNames[RiteKind.BrokenPath], RiteKind.BrokenPath);
+Case(41, "同阵核＋夜晚＋有电线、没有水晶座＋齿轮卡锁和守晶叠阵两套祭品都带（地利分开）", seal, Core(Order, Earth, 3), false, false, new[] { "wire" }, offerNames[RiteKind.GearLock].Concat(guardBag).ToArray(), RiteKind.GearLock);
+Case(42, "乱·虚阶3＋重岩基座＋塔旁＋只带调律长鸣祭品", domain, Core(Chaos, Void, 3), true, false, new[] { "nearTower" }, tollBag, RiteKind.TuneToll);
+Case(43, "同阵核＋20 格内没有塔＋只带调律长鸣祭品（地利不对，仍选它，成残印）", domain, Core(Chaos, Void, 3), true, false, new[] { "surface" }, tollBag, RiteKind.TuneToll);
+Case(44, "乱·虚阶3＋背包空（调律长鸣接受这颗阵核，通用领域让路）", domain, Core(Chaos, Void, 3), true, false, new[] { "nearTower" }, Array.Empty<string>(), RiteKind.TuneToll);
+Case(45, "乱·虚阶3＋夜晚地下丛林＋同时带枯荣轮转和调律长鸣的祭品（枯荣轮转只认生·虚，乱·虚只有调律长鸣接受）", domain, Core(Chaos, Void, 3), false, false, new[] { "undergroundJungle", "nearTower" }, offerNames[RiteKind.Withering].Concat(tollBag).ToArray(), RiteKind.TuneToll);
+
 // ---- intended recipe x core grid ----
 void Grid(string title, List<RiteRecipe> list)
 {
@@ -240,7 +257,7 @@ void Grid(string title, List<RiteRecipe> list)
 				RiteKind.Hearth => new[] { "snow" }, RiteKind.SleepCloud => new[] { "jungle" }, RiteKind.Withering => new[] { "undergroundJungle" },
 				RiteKind.RustRain => new[] { "underground" }, RiteKind.TuneToll => new[] { "nearTower" }, RiteKind.TrueSight => new[] { "crimson" },
 				RiteKind.VeinChain => new[] { "corrupt" }, RiteKind.Requiem => new[] { "dungeon" }, RiteKind.GearLock => new[] { "wire" },
-				RiteKind.CrystalFork => new[] { "hallow" },
+				RiteKind.CrystalFork => new[] { "hallow" }, RiteKind.CrystalGuard => new[] { "stand" },
 				_ => new[] { "surface" },
 			};
 			Setup(want.Kind, d, r, sites);
