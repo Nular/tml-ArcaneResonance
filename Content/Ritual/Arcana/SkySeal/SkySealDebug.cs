@@ -27,6 +27,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SkySeal
 			ArcaneDebugger.RegisterAction("天穹：全套（新月夜、星核晶、锁链桩、祭品、四枚余烬、铃座、现成秘印）", Kit);
 			ArcaneDebugger.RegisterAction("天穹：传送到太空层（仅单人）", ToSpace);
 			ArcaneDebugger.RegisterAction("天穹：补齐共振余烬（背包里没有的才给）", Embers);
+			ArcaneDebugger.RegisterAction("天穹：报告克制冻结（核心上剩几秒、已冻结几秒）", p => ArcaneDebugger.Reply(p, Counters.CounterLinkSync.HoldReport()));
 		}
 
 		private static void Kit(Player player)

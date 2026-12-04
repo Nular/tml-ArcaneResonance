@@ -135,7 +135,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Martian
 			CounterKit.SummonBlock(SignatureNpc, buff, BubbleNpc, BubbleBlock);
 			// Slow: the saucer's core (the part that flies; its turrets follow).
 			CounterKit.Slow(SaucerCore, buff, SaucerKeep);
-			WardSystem.RegisterKind(RiteKind.MagnetChaosWard, OnTrigger, WhileActive, Triggers);
+			// M5 (t5a shortcut 1): the ward goes when the Martian Madness does, not 25 minutes after it woke.
+			WardSystem.RegisterKind(RiteKind.MagnetChaosWard, OnTrigger, WhileActive, Triggers, isOver: _ => Main.invasionType != InvasionID.MartianMadness);
 
 			// Discovery (chosen-design 5.2): scanning the officer, the saucer or a probe reads the fixed aspect (律). The probe is the first of them to be seen (it flees).
 			if (!ResearchData.BossClues.ContainsKey(SignatureNpc))

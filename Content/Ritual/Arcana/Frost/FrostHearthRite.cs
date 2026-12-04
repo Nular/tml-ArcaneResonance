@@ -134,7 +134,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Frost
 			// K3: the queen's two kinds of ice fly slower while she is marked (no drop). Server / single player (CounterKitProjectiles).
 			CounterKit.ProjectileTweak(SignatureNpc, buff, ProjectileID.FrostWave, 0f, Slower);
 			CounterKit.ProjectileTweak(SignatureNpc, buff, ProjectileID.FrostShard, 0f, Slower);
-			WardSystem.RegisterKind(RiteKind.FrostHearth, OnTrigger, WhileActive, Triggers);
+			// M5 (t5a shortcut 1): the ward goes when the Frost Moon does, not 30 minutes after it woke.
+			WardSystem.RegisterKind(RiteKind.FrostHearth, OnTrigger, WhileActive, Triggers, isOver: _ => !Main.snowMoon);
 
 			// Discovery (chosen-design 5.2): scanning the Ice Queen or the Naughty Present reads the fixed aspect (火).
 			if (!ResearchData.BossClues.ContainsKey(SignatureNpc))

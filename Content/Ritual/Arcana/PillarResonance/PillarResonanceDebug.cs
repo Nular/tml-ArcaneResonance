@@ -22,6 +22,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 		public override void OnModLoad()
 		{
 			ArcaneDebugger.RegisterAction("四柱共振：全套（唤引铃座、四柱各一颗阵核晶与祭品、四枚现成秘印）", Kit);
+			ArcaneDebugger.RegisterAction("余烬：报告领取记账、本事件已倒的柱、本机已领", p => ArcaneDebugger.Reply(p, EmberGrant.Report()));
+			ArcaneDebugger.RegisterAction("余烬：给四枚残印（阵核配对，用来验“残印也给余烬”）", ResidualSigils);
 			ArcaneDebugger.RegisterAction("柱：报告四根柱的护盾值", Report);
 			ArcaneDebugger.RegisterAction("柱：四根柱护盾清零 / 复原（开关）", Shields);
 		}
@@ -61,6 +63,18 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 			ArcaneDebugger.Reply(player, "四柱共振全套：已设教徒已败并发放物品（四柱各一颗双晶：日耀 火·律、星旋 风·律、星云 乱·虚、星尘 律·虚；各 10 个碎片；三种魂各 4 个）。" + tail
 				+ "布阵：唤引铃座每边 2 座，粉笔 6 枚，阵核放哪颗晶就做哪根柱的秘印（选配方先看祭品再看阵核，四套碎片都带着时由阵核定）；仪式 30 秒，任何时间地点。"
 				+ "先用“事件：月亮事件”开四根柱，再把鼠标指向某一根柱放秘印：那根柱的护盾少 25%，背包里多一枚余烬。四枚现成秘印各对一根柱。");
+		}
+
+		/// <summary>M5 S4: four residual sigils whose cores match their pillars (the rite itself only makes a residual one from a wrong core, so this is the only way to try the rule).</summary>
+		private static void ResidualSigils(Player player)
+		{
+			var src = player.GetSource_Misc("ArcaneDebugger");
+			for (int i = 0; i < PillarResonanceRite.Rows.Length; i++) {
+				var sigil = new Item(PillarResonanceRite.Rows[i].Sigil());
+				((SigilItemBase)sigil.ModItem).SetData(new SigilData(PillarSigilBase.Perfect(i).Core, RiteForm.Summon, true));
+				player.QuickSpawnItem(src, sigil);
+			}
+			ArcaneDebugger.Reply(player, "四枚残印已发（日耀、星旋、星云、星尘各一，阵核配对，没有克制效果）。月亮事件里对准对应的柱放：不削盾，但仍得那根柱的余烬。");
 		}
 
 		private static void Shields(Player player)

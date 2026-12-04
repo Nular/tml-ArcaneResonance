@@ -16,10 +16,11 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TwinPrism
 	/// 双镜棱光 base effect (chosen-design 5.3): for 16 s two prisms float in front of the caster, on the cursor's side, and every 40 ticks each throws a light bolt at the
 	/// nearest enemy within 36 tiles (<see cref="PrismBoltProj"/>, 30 base damage). The prisms are also what the counter works on: where one touches a laser
 	/// of the laser eye, <see cref="PrismLaserGlobal"/> turns it back (server side; the prisms' places are computed from this projectile's synced state, <see cref="PrismPos"/>).
-	/// Who counts: the owner's client (the bolts and their hits are client-authoritative; one 6% budget per boss for the whole cast, <see cref="SharedCap"/>, bolts and
-	/// turned lasers together); the server and single player read the prism places for the refraction. Timers run on the tick; Draw only reads.
-	/// shortcut: the cap tracker is one static of the owner's client, replaced when a new sigil is cast; two prisms from two casts overlapping share the newer one. Upgrade to
-	/// a per-cast tracker passed through ai[] when two sigils at once matter.
+	/// Who counts: the owner's client (the bolts and their hits are client-authoritative; one 6% budget per boss for the whole cast, one <see cref="ArcanaBossCap"/> per
+	/// director, bolts and turned lasers together); the server and single player read the prism places for the refraction. Timers run on the tick; Draw only reads.
+	/// M5 S4 (M3 t7-fix): the budget belongs to the director that made the bolt (its whoAmI is the bolt's ai[1]); two casts overlapping each keep their own 6%. A turned laser goes
+	/// to the owner's newest living director (<see cref="CapOfNewest"/>).
+	/// shortcut: a turned laser whose director has already ended gets a fresh budget of its own (the server judged it against a live prism, the owner's client may see it a moment later).
 	/// </summary>
 	public sealed class TwinPrismProj : ModProjectile
 	{
@@ -33,8 +34,23 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TwinPrism
 		public const float HitRadius = 30f;
 		private const int FadeTicks = 30;
 
-		/// <summary>The 6% budget of the cast (owner's client). New cast = new budget. Bolts, turned lasers and nothing else count against it.</summary>
-		internal static ArcanaBossCap SharedCap = new();
+		/// <summary>The 6% budgets of the living casts (owner's client), by director whoAmI. A bolt takes its cast's budget at its spawn and keeps it, so it still counts after the director is gone.</summary>
+		private static readonly System.Collections.Generic.Dictionary<int, ArcanaBossCap> caps = new();
+
+		private ArcanaBossCap cap;
+
+		internal static ArcanaBossCap CapOf(int director) => caps.TryGetValue(director, out ArcanaBossCap c) ? c : null;
+
+		/// <summary>The budget of the owner's newest living cast (the one with the most time left), or null.</summary>
+		internal static ArcanaBossCap CapOfNewest(int owner)
+		{
+			int type = ModContent.ProjectileType<TwinPrismProj>();
+			Projectile best = null;
+			foreach (Projectile p in Main.ActiveProjectiles)
+				if (p.type == type && p.owner == owner && (best == null || p.timeLeft > best.timeLeft))
+					best = p;
+			return best == null ? null : CapOf(best.whoAmI);
+		}
 
 		public override string LocalizationCategory => "M3ArcanaTwinPrism.Projectiles";
 
@@ -67,7 +83,13 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TwinPrism
 		public override void OnSpawn(IEntitySource source)
 		{
 			if (Projectile.owner == Main.myPlayer)
-				SharedCap = new ArcanaBossCap();
+				caps[Projectile.whoAmI] = cap = new ArcanaBossCap();
+		}
+
+		public override void OnKill(int timeLeft)
+		{
+			if (cap != null && caps.TryGetValue(Projectile.whoAmI, out ArcanaBossCap c) && c == cap)
+				caps.Remove(Projectile.whoAmI);
 		}
 
 		public override void AI()
@@ -110,7 +132,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TwinPrism
 			NPC best = null;
 			float bestDist = BoltRange;
 			foreach (NPC npc in Main.ActiveNPCs) {
-				if (!ArcanaBossCap.Target(npc) || SharedCap.Spent(npc))
+				if (!ArcanaBossCap.Target(npc) || (cap ??= new ArcanaBossCap()).Spent(npc))
 					continue;
 				float d = Vector2.Distance(from, npc.Center);
 				if (d < bestDist) {
@@ -122,7 +144,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TwinPrism
 				return;
 			Vector2 vel = (best.Center - from).SafeNormalize(Vector2.UnitX) * PrismBoltProj.Speed;
 			Projectile.NewProjectile(Projectile.GetSource_FromThis(), from, vel, ModContent.ProjectileType<PrismBoltProj>(), Projectile.damage, Projectile.knockBack,
-				Projectile.owner, PrismBoltProj.ModeBase);
+				Projectile.owner, PrismBoltProj.ModeBase, Projectile.whoAmI);
 		}
 
 		/// <summary>Colour of the light split by a prism: hue from t (turns), fixed saturation and lightness.</summary>
@@ -194,7 +216,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TwinPrism
 
 	/// <summary>
 	/// The friendly bolt of 双镜棱光: ai[0] = <see cref="ModeBase"/> a bolt a prism throws, <see cref="ModeRefract"/> a laser turned back (<see cref="PrismLaserGlobal"/>).
-	/// Both deal their damage inside the cast's 6% budget (<see cref="TwinPrismProj.SharedCap"/>); a boss group is the laser eye or the fire eye by itself.
+	/// Both deal their damage inside the cast's 6% budget (<see cref="TwinPrismProj.CapOf"/>); a boss group is the laser eye or the fire eye by itself. A bolt a prism throws has the
+	/// director's whoAmI in ai[1].
 	/// Who counts: the owner's client. Timers run on the tick.
 	/// </summary>
 	public sealed class PrismBoltProj : ModProjectile
@@ -229,10 +252,17 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TwinPrism
 			Projectile.alpha = 255;
 		}
 
+		private ArcanaBossCap cap;
+
+		/// <summary>The budget of the cast this bolt belongs to (owner's client; a lazy fresh one when the cast is already gone, see the director's shortcut).</summary>
+		private ArcanaBossCap Cap => cap ??= new ArcanaBossCap();
+
 		public override void OnSpawn(IEntitySource source)
 		{
 			if (Refracted)
 				Projectile.penetrate = 2; // a turned laser keeps part of the laser's reach (the original laser pierces 3)
+			if (Projectile.owner == Main.myPlayer)
+				cap = Refracted ? TwinPrismProj.CapOfNewest(Projectile.owner) : TwinPrismProj.CapOf((int)Projectile.ai[1]);
 		}
 
 		public override void AI()
@@ -241,18 +271,18 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TwinPrism
 			Lighting.AddLight(Projectile.Center, TwinPrismProj.Spectrum(Projectile.timeLeft / 40f).ToVector3() * 0.5f);
 		}
 
-		public override bool? CanHitNPC(NPC target) => TwinPrismProj.SharedCap.Spent(target) ? false : null;
+		public override bool? CanHitNPC(NPC target) => Cap.Spent(target) ? false : null;
 
 		public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
 		{
-			int allow = TwinPrismProj.SharedCap.Allow(target, int.MaxValue);
+			int allow = Cap.Allow(target, int.MaxValue);
 			if (allow < int.MaxValue)
 				modifiers.SetMaxDamage(Math.Max(1, allow));
 		}
 
 		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
 		{
-			TwinPrismProj.SharedCap.Add(target, damageDone);
+			Cap.Add(target, damageDone);
 			if (Main.dedServ)
 				return;
 			float k = FxSafety.Intensity(Projectile.owner, target.Center, 120f);

@@ -30,6 +30,8 @@ namespace ArcaneResonance.Content.Codex
 				.Npc(NPCID.LunarTowerSolar).Npc(NPCID.LunarTowerVortex).Npc(NPCID.LunarTowerNebula).Npc(NPCID.LunarTowerStardust)
 				.See("arcana.skyseal", "alchemy.starcore", "arcana.signature", "rite.pedestal");
 
+			// TODO(M5 T2 integrator, plan 3.3): the "合页" button of this page opens B's four-pillar spread class (name and open method come from B's report b.md); the entry
+			// goes right here, on the arcana.pillar page. The spread reads EmberGrant.Claimed(row) for "this event's ember taken" (local flag, not saved; row = PillarResonanceRite.Rows index).
 			CodexIndex.RegisterAlias("arcana.pillar", "四柱共振", "共振余烬", "共振秘印", "唤引铃座");
 
 			CodexRegistry.Get("arcana.overview")?.See("arcana.pillar");

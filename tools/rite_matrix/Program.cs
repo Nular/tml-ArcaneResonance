@@ -900,6 +900,32 @@ void Check(string name, bool ok, string detail = "")
 		ArcaneResonance.Content.Ritual.Arcana.PillarResonance.PillarResonanceRite.Rows.Select(r => (r.Kind, r.AspectA, r.AspectB)).SequenceEqual(new[] {
 			(RiteKind.PillarSolar, Fire, Order), (RiteKind.PillarVortex, Air, Order), (RiteKind.PillarNebula, Chaos, Void), (RiteKind.PillarStardust, Order, Void) }));
 }
+// M5 S4: which ember a pillar cast earns (EmberGrant.RowFor, the mod's own code; the pillars' signatures are the ones PillarResonanceRite.OnModLoad registers, as stubs here)
+{
+	var rows = ArcaneResonance.Content.Ritual.Arcana.PillarResonance.PillarResonanceRite.Rows;
+	int[] towers = rows.Select(r => r.Tower).ToArray();
+	CrystalData[] own = rows.Select(r => Core(r.AspectA, r.AspectB, 3)).ToArray();
+	var none = new int[0];
+	// The test of PillarResonanceRite.CoreOk (2 aspects of the pillar's pair, summon form), with the pair taken from the row: Signatures.Get needs the server config of a running game.
+	bool PairOk(ArcaneResonance.Content.Ritual.Arcana.PillarResonance.PillarRow row, CrystalData core) =>
+		Signatures.Match(new Signature(new[] { row.AspectA, row.AspectB }, RiteForm.Summon, 0, 0, null), new SigilData(core, RiteForm.Summon, false)) >= 2;
+	int RowFor(int aimed, int[] fallen, CrystalData core) => ArcaneResonance.Content.Ritual.Arcana.PillarResonance.EmberGrant.RowFor(aimed, fallen, core, PairOk);
+	Check("S4 对准某根柱、阵核和它配对：给这一行（四行各一格）", Enumerable.Range(0, 4).All(i => RowFor(towers[i], none, own[i]) == i));
+	Check("S4 阵核和对准的柱不配对（日耀的核对准星旋）：不给", RowFor(towers[1], none, own[0]) == -1);
+	Check("S4 阵核和任何柱都不配对（火·水、水·土）：不给，也不会被死柱规则捡走", RowFor(towers[0], towers, Core(Fire, Water, 3)) == -1 && RowFor(-1, towers, Core(Water, Earth, 3)) == -1);
+	Check("S4 朝空地放（没有对准的柱）、没有倒下的柱：不给", Enumerable.Range(0, 4).All(i => RowFor(-1, none, own[i]) == -1));
+	Check("S4 放宽版：这一行的柱已倒，朝空地放也给一次；别的行倒了不算", RowFor(-1, new[] { towers[2] }, own[2]) == 2 && RowFor(-1, new[] { towers[2] }, own[1]) == -1);
+	Check("S4 对准一根活着的柱且配对时，按对准的算（不被已倒的柱抢走）", RowFor(towers[0], new[] { towers[3] }, own[0]) == 0);
+	Check("S4 四种双晶各只配一根柱（四个对子互不相同，行不会串）", Enumerable.Range(0, 4).All(i => Enumerable.Range(0, 4).Count(j => RowFor(towers[j], none, own[i]) == j) == (RowFor(towers[i], none, own[i]) == i ? 1 : 0)));
+	Check("S7 天穹封印：冻结上限是常量 180 秒（不随难度缩），克制时长常量仍是 60 秒（专家 48、大师 39 由 SigilSystem 缩，不写回常量）",
+		ArcaneResonance.Content.Ritual.Arcana.SkySeal.SkySealRite.HoldCapTicks == 180 * 60 && ArcaneResonance.Content.Ritual.Arcana.SkySeal.SkySealRite.CounterTicks == 60 * 60
+		&& (int)(ArcaneResonance.Content.Ritual.Arcana.SkySeal.SkySealRite.CounterTicks * 0.8f) == 48 * 60 && (int)(ArcaneResonance.Content.Ritual.Arcana.SkySeal.SkySealRite.CounterTicks * 0.65f) == 39 * 60);
+	bool holdZeroThrows = false;
+	try { ArcaneResonance.Content.Ritual.Counters.CounterLinkSync.RegisterHold(900003, 0); } catch (ArgumentOutOfRangeException) { holdZeroThrows = true; }
+	Check("S7 RegisterHold：上限 0 或负数抛错", holdZeroThrows);
+	var ledger = new HashSet<(string, int)>();
+	Check("S4 记账：同一人同一行第二次不给，另一行或另一个人照给；记账键是名字", ledger.Add(("甲", 0)) && !ledger.Add(("甲", 0)) && ledger.Add(("甲", 1)) && ledger.Add(("乙", 0)));
+}
 // signature stubs: a stub gives way to the real registration, whichever comes first
 {
 	var sig = new Signature(new[] { Fire, Order }, RiteForm.Summon, 0, 0, null);

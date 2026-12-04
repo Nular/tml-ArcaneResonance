@@ -9,6 +9,8 @@ Rumor: {
 
 Ember: {
 	None: The pillars are not standing. The sigil burns out and leaves no ember.
+	NotAimed: That cast was not aimed at a matching pillar. No ember.
+	Already: This pillar's ember is already in your hands.
 }
 
 Items: {
@@ -20,7 +22,7 @@ Items: {
 		Tooltip:
 			'''
 			Bursts a square in the pillar's colours at the cursor; a boss takes at most 6% of its max life
-			In the moon event, aim at the solar pillar: its shield is 25% lower, and a used sigil leaves an ember
+			In the moon event, aim at the solar pillar: its shield is 25% lower, and a matching core earns you its ember
 			"Ring the bell and the pillar bows"
 			'''
 	}
@@ -30,7 +32,7 @@ Items: {
 		Tooltip:
 			'''
 			Bursts a square in the pillar's colours at the cursor; a boss takes at most 6% of its max life
-			In the moon event, aim at the vortex pillar: its shield is 25% lower, and a used sigil leaves an ember
+			In the moon event, aim at the vortex pillar: its shield is 25% lower, and a matching core earns you its ember
 			"Ring the bell and the pillar bows"
 			'''
 	}
@@ -40,7 +42,7 @@ Items: {
 		Tooltip:
 			'''
 			Bursts a square in the pillar's colours at the cursor; a boss takes at most 6% of its max life
-			In the moon event, aim at the nebula pillar: its shield is 25% lower, and a used sigil leaves an ember
+			In the moon event, aim at the nebula pillar: its shield is 25% lower, and a matching core earns you its ember
 			"Ring the bell and the pillar bows"
 			'''
 	}
@@ -50,7 +52,7 @@ Items: {
 		Tooltip:
 			'''
 			Bursts a square in the pillar's colours at the cursor; a boss takes at most 6% of its max life
-			In the moon event, aim at the stardust pillar: its shield is 25% lower, and a used sigil leaves an ember
+			In the moon event, aim at the stardust pillar: its shield is 25% lower, and a matching core earns you its ember
 			"Ring the bell and the pillar bows"
 			'''
 	}

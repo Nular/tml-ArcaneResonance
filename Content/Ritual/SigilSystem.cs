@@ -102,6 +102,7 @@ namespace ArcaneResonance.Content.Ritual
 			pillarCasts.Clear();
 			pillarDone.Clear();
 			PillarCounterApplied = null;
+			PillarCastSeen = null;
 		}
 
 		public override void ClearWorld()
@@ -260,6 +261,12 @@ namespace ArcaneResonance.Content.Ritual
 		public static event Action<NPC> PillarCounterApplied;
 
 		/// <summary>
+		/// M5 S4: raised (server / single player) for every sigil cast while the moon event is up, after <see cref="CastAim"/> is set and before the pillar handlers run.
+		/// Observers only: they cannot stop the cast. The ember (<c>EmberGrant</c>) hangs here.
+		/// </summary>
+		public static event Action<Player, SigilData> PillarCastSeen;
+
+		/// <summary>
 		/// M4 T1: the cursor of the sigil cast being handled, valid while a <see cref="RegisterPillarCast"/> handler runs (the handler signature has no aim).
 		/// The pillars are 100+ tiles apart, so the cursor picks the pillar (K2), as it picks the part of a boss.
 		/// </summary>
@@ -277,6 +284,7 @@ namespace ArcaneResonance.Content.Ritual
 				if (!float.IsFinite(aim.X) || !float.IsFinite(aim.Y))
 					aim = caster.Center;
 				CastAim = aim;
+				PillarCastSeen?.Invoke(caster, sigil); // M5 S4: the ember, independent of whether a handler counters anything
 				foreach (Func<Player, SigilData, bool> handler in pillarCasts)
 					if (handler(caster, sigil))
 						return; // a pillar was countered: no team slot, no other counter for this sigil

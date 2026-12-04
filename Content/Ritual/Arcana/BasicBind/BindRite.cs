@@ -38,9 +38,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BasicBind
 
 		public override void Update(NPC npc, ref int buffIndex)
 		{
-			// M4 review S5: only the side that owns NPC movement (server / single player) takes the move back; a client that does it too fights the position the server syncs and the enemy jitters.
-			if (Main.netMode != NetmodeID.MultiplayerClient)
-				npc.position -= npc.velocity * (IsBoss(npc) ? PullBoss : PullEnemy);
+			// M5-C: every side takes the move back, like every other slow here. Clients also move NPCs and the server syncs velocity, not the pulled-back one, so a server-only pull lets a client's NPC run on and get dragged back (M4 S5 undone).
+			npc.position -= npc.velocity * (IsBoss(npc) ? PullBoss : PullEnemy);
 			if (Main.dedServ || npc.buffTime[buffIndex] % 5 != 0)
 				return;
 			// A ring of small sparks turns round the held enemy: the chain the mark closed.

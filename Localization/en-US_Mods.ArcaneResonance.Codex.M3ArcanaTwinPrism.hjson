@@ -11,7 +11,7 @@ Entries: {
 				· It lands only on the laser eye. The fire eye has no signature, so its cursed flames are not touched; if your cursor is on the fire eye when you cast, the laser eye is tried instead.
 				· A laser of the laser eye (the laser of phase 1, the death laser of phase 2) that touches one of your prisms is taken away.
 				· Where it touched, a beam of your own appears and flies at the laser eye, with half of that laser's damage.
-				· The turned beams and the prisms' own bolts share one limit: damage to each boss totals at most 6% of its max life. The Twins are two bosses, each counted by itself.
+				· The turned beams and the prisms' own bolts share one limit per cast: damage to each boss totals at most 6% of its max life. The Twins are two bosses, each counted by itself.
 				· If the laser eye falls first, the counter has nowhere to land.
 				When the counter ends it has adapted: it will not work a second time in the same fight.
 				Sigil effect: for 16 s two prisms float in front of you, toward the cursor. Each prism throws a bolt at the nearest enemy within 36 tiles every 2/3 s, the two half a beat apart, 30 base damage each.

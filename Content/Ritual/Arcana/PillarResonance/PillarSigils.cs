@@ -11,8 +11,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 	/// <summary>
 	/// The four resonance sigils share everything but the pillar: the row number picks the tower, the two aspects of the core and the ember
 	/// (<see cref="PillarResonanceRite.Rows"/>). Base effect = a burst of that pillar's colours at the cursor (<see cref="PillarBurstProj"/>, "对应魔素的大爆发").
-	/// Used while the moon event runs, the sigil leaves a 共振余烬 of its pillar behind, countered or not, residual or not, so a residual sigil never blocks the way
-	/// to the sky seal (plan 2.1 / m4-systems 10.1). Used when no pillar stands there is no ember: they can only be had while the pillars are up.
+	/// M5 S4: used while the moon event runs, a cast aimed at a pillar its core matches earns that pillar's 共振余烬, countered or not, residual or not, so a residual sigil
+	/// never blocks the way to the sky seal (plan 2.1 / m4-systems 10.1). The server decides which ember (<see cref="EmberGrant"/>); the row is the pillar's, not the item's.
+	/// Used when the event is not up there is no ember.
 	/// Use rules, codex record and save live in <see cref="SigilItemBase"/>.
 	/// </summary>
 	public abstract class PillarSigilBase : SigilItemBase
@@ -21,8 +22,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 
 		/// <summary>Index into <see cref="PillarResonanceRite.Rows"/>.</summary>
 		protected abstract int RowIndex { get; }
-
-		private PillarRow Row => PillarResonanceRite.Rows[RowIndex];
 
 		/// <summary>What the debugger hands out: a core matching the pillar's pair, summon form.</summary>
 		public static SigilData Perfect(int rowIndex)
@@ -62,13 +61,10 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 		public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
 		{
 			bool result = base.Shoot(player, source, position, velocity, type, damage, knockback);
-			// Owner's client, once per use. The ember is a gift of the lit pillars: only while the moon event is up (m4-systems 10.1, plan-review S2).
-			if (player.whoAmI == Main.myPlayer) {
-				if (NPC.LunarApocalypseIsUp)
-					player.QuickSpawnItem(player.GetSource_ItemUse(Item), Row.Ember());
-				else
-					Main.NewText(PillarText.Get("Ember.None", "The pillars are not standing. The sigil burns out and leaves no ember.").Value, Color.Gray);
-			}
+			// Owner's client, once per use. The ember is a gift of the lit pillars, only while the moon event is up (m4-systems 10.1, plan-review S2).
+			// M5 S4: the server decides which ember (the row of the pillar this cast aimed at, <see cref="EmberGrant"/>) and sends it back, so nothing is given here.
+			if (player.whoAmI == Main.myPlayer && !NPC.LunarApocalypseIsUp)
+				Main.NewText(PillarText.Get("Ember.None", "The pillars are not standing. The sigil burns out and leaves no ember.").Value, Color.Gray);
 			return result;
 		}
 

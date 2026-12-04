@@ -161,7 +161,49 @@ namespace ArcaneResonance.Content.Ritual.Counters
 		private static readonly HashSet<int> had = new();
 		private static readonly List<int> gone = new();
 
-		public override void ClearWorld() => had.Clear();
+		// M5 S7 (plan 3.2): bosses whose counter clock stands still until it is ended some other way. holdCaps = boss type -> most ticks it may stand still;
+		// held = boss whoAmI -> ticks it has stood still so far (kept while the boss's counter debuff is on, dropped when it ends or the boss goes).
+		private static readonly Dictionary<int, int> holdCaps = new();
+		private static readonly Dictionary<int, int> held = new();
+
+		/// <summary>
+		/// M5 S7. Server / single player. From OnModLoad: while this boss has its signature's counter debuff, every tick adds one tick to the debuff's time on the boss and on every
+		/// part that has it (cancelling the one vanilla takes off), for at most <paramref name="capTicks"/> ticks in all. The time left is never written back to the arcanum's
+		/// constant, so a difficulty-shortened counter keeps its length; after the cap the debuff runs out as usual. The arcanum ends the standstill itself by taking the debuff off
+		/// (the Moon Lord's first ray, SkySealRite.SlowOneRay).
+		/// </summary>
+		public static void RegisterHold(int bossType, int capTicks)
+		{
+			if (capTicks <= 0)
+				throw new ArgumentOutOfRangeException(nameof(capTicks));
+			holdCaps[bossType] = capTicks;
+		}
+
+		/// <summary>Debugger: each boss with a hold registered, whether its counter is on, the time left on the core and how long it has stood still.</summary>
+		internal static string HoldReport()
+		{
+			var sb = new System.Text.StringBuilder();
+			foreach (NPC boss in Main.ActiveNPCs) {
+				if (!holdCaps.TryGetValue(boss.type, out int cap) || Signatures.Get(boss.type) is not Signature sig)
+					continue;
+				int idx = boss.FindBuffIndex(sig.CounterBuff);
+				held.TryGetValue(boss.whoAmI, out int used);
+				sb.Append($"[{Lang.GetNPCNameValue(boss.type)} #{boss.whoAmI}] 克制{(idx >= 0 ? $"在，核心上剩 {boss.buffTime[idx] / 60} 秒" : "不在")}，已冻结 {used / 60}/{cap / 60} 秒。");
+			}
+			return sb.Length == 0 ? "场上没有登记过冻结的 Boss" : sb.ToString();
+		}
+
+		public override void ClearWorld()
+		{
+			had.Clear();
+			held.Clear();
+		}
+
+		public override void Unload()
+		{
+			holdCaps.Clear();
+			held.Clear();
+		}
 
 		public override void PostUpdateNPCs()
 		{
@@ -177,6 +219,23 @@ namespace ArcaneResonance.Content.Ritual.Counters
 					if (link.BossType == boss.type && link.SinglePart)
 						single = true;
 				int idx = boss.FindBuffIndex(buff);
+				if (idx < 0)
+					held.Remove(boss.whoAmI);
+				else if (holdCaps.TryGetValue(boss.type, out int cap)) {
+					held.TryGetValue(boss.whoAmI, out int used);
+					if (used < cap) {
+						// Runs after this tick's NPC updates (which took one tick off): put it back, on the boss and on every part that carries the debuff.
+						held[boss.whoAmI] = used + 1;
+						boss.buffTime[idx]++;
+						foreach (NPC part in Main.ActiveNPCs) {
+							if (!CounterLinks.IsPartType(part.type) || !CounterLinks.IsPartOf(boss, part))
+								continue;
+							int pi = part.FindBuffIndex(buff);
+							if (pi >= 0)
+								part.buffTime[pi]++;
+						}
+					}
+				}
 				if (spread && !single && idx >= 0) {
 					int left = boss.buffTime[idx];
 					foreach (NPC part in Main.ActiveNPCs)
@@ -195,6 +254,14 @@ namespace ArcaneResonance.Content.Ritual.Counters
 					gone.Add(who);
 			foreach (int who in gone)
 				had.Remove(who);
+			if (held.Count > 0) {
+				gone.Clear();
+				foreach (int who in held.Keys)
+					if (!Main.npc[who].active || !holdCaps.ContainsKey(Main.npc[who].type))
+						gone.Add(who);
+				foreach (int who in gone)
+					held.Remove(who);
+			}
 		}
 	}
 }

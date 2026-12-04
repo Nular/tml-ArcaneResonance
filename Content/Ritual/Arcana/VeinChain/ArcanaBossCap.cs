@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ArcaneResonance.Common;
+using ArcaneResonance.Content.Ritual.Counters;
 using Terraria;
 using Terraria.ID;
 
@@ -12,7 +13,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.VeinChain
 	///   Eater of Worlds: every segment shares one budget, 6% of all segments' max life at the first hit (each segment has its
 	///   own life, realLife = -1);
 	///   worms and multi-part bosses with realLife: the part's owner;
-	///   anything else with BossFight.Counts: itself. Skeletron's hands are not boss NPCs in vanilla, so they are not capped.
+	///   K1 parts (<see cref="CounterLinks"/>; M5 S13): the mother's budget, 6% of the mother's max life;
+	///   anything else with BossFight.Counts: itself. Skeletron's hands are not boss NPCs in vanilla and are no K1 part, so they are not capped.
 	/// </summary>
 	public sealed class ArcanaBossCap
 	{
@@ -41,6 +43,13 @@ namespace ArcaneResonance.Content.Ritual.Arcana.VeinChain
 					return false;
 				key = main.whoAmI;
 				life = main.lifeMax;
+				return true;
+			}
+			// M5 S13: a K1 part (Skeletron Prime's arms, Plantera's hooks, the Moon Lord's head, hands and free eyes) draws on its mother's budget, 6% of the mother's max life,
+			// whether or not the part is a boss NPC itself. Before, a non-boss part was not capped at all and a boss-NPC part had a budget of its own.
+			if (CounterLinks.TryGetParent(npc, out NPC mother, out _) && BossFight.Counts(mother)) {
+				key = mother.whoAmI;
+				life = mother.lifeMax;
 				return true;
 			}
 			return BossFight.Counts(npc);

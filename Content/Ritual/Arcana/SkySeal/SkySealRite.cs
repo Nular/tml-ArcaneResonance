@@ -63,11 +63,15 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SkySeal
 		/// <summary>
 		/// How long the counter waits for a ray [estimate: one head ray in about 10 s of an attack cycle, MoonLordAttacksArray; a free eye fires on its own cycle].
 		/// M4 review S7: 40 s -> 60 s, because the head may be in another attack and both free eyes may not be out yet when the counter lands.
-		/// shortcut: the clock runs from the moment the counter is applied (the vanilla buff timer); it is NOT held back until the head's ray attack begins. Holding it would
-		/// need the head's attack index (decompiled, not verified in game) and a buff that never expires if no ray ever comes. Upgrade (M5) only if hand tests still lose the counter
-		/// to the clock: then freeze the buff time of the core and its parts in a GlobalNPC while no ray has been fired.
+		/// M5 S7: the clock does not run until the first ray (see <see cref="HoldCapTicks"/>), then this much is left (x0.8 expert, x0.65 master, as the sigil system sets it).
 		/// </summary>
 		public const int CounterTicks = 60 * 60;
+		/// <summary>
+		/// M5 S7 (plan 3.2): the counter's clock stands still until a ray is fired, for at most this long (a constant, not scaled by difficulty); after that the rest of the counter
+		/// time runs out. Done in <see cref="CounterLinkSync"/> (one tick added per tick), never written back to <see cref="CounterTicks"/>.
+		/// shortcut: the 3 minutes are a round number, not measured; upgrade when a hand test shows the head or the free eyes take longer than that to fire the first ray.
+		/// </summary>
+		public const int HoldCapTicks = 180 * 60;
 		public const int BuildTicks = 120 * 60;
 		/// <summary>Factor on the ray's turn per tick: 70% (m4-systems 10.3 path A).</summary>
 		public const float RaySlow = 0.7f;
@@ -115,6 +119,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SkySeal
 
 			// K1: the parts belong to the core by ai[3] (a free eye is spawned by the dying head or hand, so the spawn source alone would not say whose it is).
 			CounterLinks.Register(NPCID.MoonLordCore, Parts, OwnedByCore);
+			// M5 S7: the clock stands still until the first ray takes the debuff off (SlowOneRay), at most HoldCapTicks.
+			CounterLinkSync.RegisterHold(NPCID.MoonLordCore, HoldCapTicks);
 			// K3: only the two NPCs that fire the ray, and only the ray. The tweak runs once, in OnSpawn on the server / single player (CounterKitProjectiles).
 			CounterKit.ProjectileTweak(NPCID.MoonLordHead, buff, DeathRay, 0f, SlowOneRay);
 			CounterKit.ProjectileTweak(NPCID.MoonLordFreeEye, buff, DeathRay, 0f, SlowOneRay);
