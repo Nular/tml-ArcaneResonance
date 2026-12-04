@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Fx;
 using ArcaneResonance.Common.Net;
+using ArcaneResonance.Content.Ritual.Counters;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -20,6 +22,9 @@ namespace ArcaneResonance.Content.Ritual
 	///   others last half as long;
 	///   duration x0.8 in expert, x0.65 in master, x1.3 when 3 aspects match.
 	/// Clients only send SigilCast; the server decides and broadcasts.
+	/// M3 round 3 tool kit (round3-plan 3.2): K2 the cast carries the caster's cursor, and among the bosses and K1 parts
+	/// (<see cref="CounterLinks"/>) in range the one nearest to it is tried first; K4 <see cref="TryApplyArea"/> counters
+	/// event monsters in an area, and <see cref="RegisterEventCast"/> lets an arcanum answer a sigil cast during an event.
 	/// </summary>
 	/// <summary>Who asked for a counter: a sigil released by a player, or a ward (镇印) triggered by a boss.</summary>
 	public enum CounterSource : byte
@@ -39,6 +44,13 @@ namespace ArcaneResonance.Content.Ritual
 		private static int fightKey;
 		private static int teamCounters;
 
+		// K4 (server / single player). One entry per running area counter; shortcut: areaAdapted is cleared when the fight changes
+		// (a boss or an event starts or ends), not per event type.
+		private sealed record Area(int Buff, uint End, Vector2 Center, float Radius, int[] Types, int Rescan, int Rep);
+		private static readonly List<Area> areas = new();
+		private static readonly HashSet<int> areaAdapted = new();
+		private static readonly List<Func<Player, SigilData, bool>> eventCasts = new();
+
 		public static LocalizedText CounterLine { get; private set; }
 
 		public static int TeamCounterCap
@@ -53,7 +65,10 @@ namespace ArcaneResonance.Content.Ritual
 
 		public override void OnModLoad()
 		{
-			ArcaneNet.Register(RitualMsg.SigilCast, NetReceiver.Server, (r, from) => ServerCast(from, SigilData.Read(r)));
+			ArcaneNet.Register(RitualMsg.SigilCast, NetReceiver.Server, (r, from) => {
+				SigilData data = SigilData.Read(r);
+				ServerCast(from, data, new Vector2(r.ReadSingle(), r.ReadSingle()));
+			});
 			ArcaneNet.Register(RitualMsg.SigilCounter, NetReceiver.Client, HandleCounter);
 			ArcaneNet.Register(RitualMsg.SigilFightState, NetReceiver.Client, HandleFightState);
 			// OnModLoad, not SetStaticDefaults: GlobalNPC.AppliesToEntity reads Signatures.Has while NPCs are set up.
@@ -65,7 +80,13 @@ namespace ArcaneResonance.Content.Ritual
 			CounterLine = Mod.GetLocalization("Ritual.MirrorVeil.CounterLine");
 		}
 
-		public override void Unload() => Signatures.Unload();
+		public override void Unload()
+		{
+			Signatures.Unload();
+			areas.Clear();
+			areaAdapted.Clear();
+			eventCasts.Clear();
+		}
 
 		public override void ClearWorld()
 		{
@@ -74,7 +95,17 @@ namespace ArcaneResonance.Content.Ritual
 			fightKey = 0;
 			Array.Clear(stateSent);
 			teamCounters = 0;
+			areas.Clear();
+			areaAdapted.Clear();
 		}
+
+		/// <summary>
+		/// K4: an arcanum that works in an event (no boss alive) registers here from OnModLoad. A sigil cast during a running event
+		/// calls each handler (server / single player; caster, sigil) until one returns true; the handler decides whether the
+		/// sigil fits and counters through <see cref="TryApplyArea"/> or <see cref="TryApplyCounter"/>. Without a handler a sigil
+		/// outside a boss fight is only its base effect, as in M2.
+		/// </summary>
+		public static void RegisterEventCast(Func<Player, SigilData, bool> handler) => eventCasts.Add(handler ?? throw new ArgumentNullException(nameof(handler)));
 
 		// Server: which player slots already got the fight state (M1 review 1.8: someone who joins mid-fight gets it once).
 		private static readonly bool[] stateSent = new bool[Main.maxPlayers];
@@ -95,6 +126,8 @@ namespace ArcaneResonance.Content.Ritual
 				fightKey = key;
 				fightActive = key != 0;
 				teamCounters = 0;
+				areas.Clear();
+				areaAdapted.Clear();
 				BroadcastState(); // everyone online is now up to date
 				for (int i = 0; i < Main.maxPlayers; i++)
 					stateSent[i] = Main.player[i].active;
@@ -132,34 +165,84 @@ namespace ArcaneResonance.Content.Ritual
 			return m;
 		}
 
-		/// <summary>Client entry: called by the sigil item on the owner's client after the base effect is spawned.</summary>
-		public static void RequestCast(SigilData sigil)
+		/// <summary>Client entry: called by the sigil item on the owner's client after the base effect is spawned. aim = cursor in the world (K2).</summary>
+		public static void RequestCast(SigilData sigil, Vector2 aim)
 		{
 			if (Main.netMode == NetmodeID.SinglePlayer) {
-				ServerCast(Main.myPlayer, sigil);
+				ServerCast(Main.myPlayer, sigil, aim);
 				return;
 			}
 			ModPacket p = ArcaneNet.Start(RitualMsg.SigilCast);
 			sigil.Write(p);
+			p.Write(aim.X);
+			p.Write(aim.Y);
 			p.Send();
 		}
 
-		private static void ServerCast(int from, SigilData sigil)
+		private static void ServerCast(int from, SigilData sigil, Vector2 aim)
 		{
 			if (from < 0 || from >= Main.maxPlayers || !Main.player[from].active)
 				return;
-			if (!bossActive)
-				return; // outside boss fights a sigil is just its base effect (events count for wards only)
+			// Outside boss fights a sigil is just its base effect, unless an arcanum registered an event cast (K4) and an event runs.
+			bool inEvent = eventCasts.Count > 0 && EventMask() != 0;
+			if (!bossActive && !inEvent)
+				return;
 			if (teamCounters >= TeamCounterCap)
 				return;
 
 			Player player = Main.player[from];
+			if (!float.IsFinite(aim.X) || !float.IsFinite(aim.Y)) // untrusted: only used to sort, but keep NaN out of the sort
+				aim = player.Center;
+			if (bossActive && CastOnNearest(player, from, sigil, aim))
+				return; // one counter per sigil
+			if (inEvent)
+				foreach (Func<Player, SigilData, bool> handler in eventCasts)
+					if (handler(player, sigil))
+						return;
+		}
+
+		/// <summary>
+		/// K2: bosses and K1 parts within <see cref="CounterRange"/>, nearest to the cursor first. A boss group is tried once;
+		/// parts of a singlePart group go before their boss, which then only counts when no part is in range.
+		/// </summary>
+		private static bool CastOnNearest(Player player, int from, SigilData sigil, Vector2 aim)
+		{
+			var found = new List<(NPC npc, float dist)>();
+			HashSet<int> hasParts = null;
 			foreach (NPC npc in Main.ActiveNPCs) {
-				if (!Common.BossFight.Counts(npc) || npc.Distance(player.Center) > CounterRange)
+				if (npc.Distance(player.Center) > CounterRange)
+					continue;
+				if (CounterLinks.TryGetParent(npc, out NPC owner, out bool single)) {
+					found.Add((npc, Vector2.DistanceSquared(npc.Center, aim)));
+					if (single)
+						(hasParts ??= new HashSet<int>()).Add(owner.whoAmI);
+				}
+				else if (Common.BossFight.Counts(npc))
+					found.Add((npc, Vector2.DistanceSquared(npc.Center, aim)));
+			}
+			if (found.Count == 0)
+				return false;
+			// Stable by nearest first (the NPC order breaks ties, as M2 tried them in array order).
+			var order = new List<int>(found.Count);
+			for (int i = 0; i < found.Count; i++)
+				order.Add(i);
+			order.Sort((a, b) => found[a].dist != found[b].dist ? found[a].dist.CompareTo(found[b].dist) : a.CompareTo(b));
+
+			var tried = new HashSet<int>();
+			foreach (int i in order) {
+				NPC npc = found[i].npc;
+				NPC boss = npc;
+				bool single = false;
+				if (CounterLinks.TryGetParent(npc, out NPC parent, out single))
+					boss = parent;
+				else if (hasParts != null && hasParts.Contains(npc.whoAmI))
+					continue; // a singlePart boss is not the target while one of its parts is in range
+				if (!single && !tried.Add(boss.whoAmI))
 					continue;
 				if (TryApplyCounter(npc, sigil, from, CounterSource.Sigil))
-					break; // one counter per sigil
+					return true;
 			}
+			return false;
 		}
 
 		/// <summary>
@@ -175,20 +258,27 @@ namespace ArcaneResonance.Content.Ritual
 				return false;
 			if (teamCounters >= TeamCounterCap)
 				return false;
-			Signature sig = Signatures.Get(npc.type);
+			// K1: a part resolves to its boss (signature, adaptation and "one at a time" are the boss's); the debuff goes on the boss,
+			// and the sync spreads it to the parts, or on the part itself when its link is singlePart (K2).
+			NPC boss = npc, target = npc;
+			if (CounterLinks.TryGetParent(npc, out NPC parent, out bool single)) {
+				boss = parent;
+				target = single ? npc : parent;
+			}
+			Signature sig = Signatures.Get(boss.type);
 			int matches = Signatures.Match(sig, sigil);
-			if (matches < 2 || !TryApply(npc, sig, matches))
+			if (matches < 2 || !TryApply(target, boss, sig, matches))
 				return false;
 			teamCounters++;
 			BroadcastState();
 			return true;
 		}
 
-		private static bool TryApply(NPC npc, Signature sig, int matches)
+		private static bool TryApply(NPC target, NPC boss, Signature sig, int matches)
 		{
-			if (!npc.TryGetGlobalNPC(out CounterGlobalNPC g))
+			if (!boss.TryGetGlobalNPC(out CounterGlobalNPC g))
 				return false;
-			if (npc.HasBuff(sig.CounterBuff) || g.Adapted.Contains(sig.CounterBuff))
+			if (CounterLinks.GroupHasBuff(boss, sig.CounterBuff) || g.Adapted.Contains(sig.CounterBuff))
 				return false; // no stacking; adapted
 			float ticks = sig.BaseTicks;
 			if (Main.masterMode)
@@ -200,33 +290,113 @@ namespace ArcaneResonance.Content.Ritual
 			if (g.AnyAdapted)
 				ticks *= 0.5f;
 			int duration = Math.Max(60, (int)ticks);
-			npc.AddBuff(sig.CounterBuff, duration); // the server's AddBuff syncs the NPC's buffs
+			target.AddBuff(sig.CounterBuff, duration); // the server's AddBuff syncs the NPC's buffs
+			AnnounceCounter(target, boss.type, duration);
+			return true;
+		}
 
+		/// <summary>
+		/// K4. Server / single player. Counters event monsters in an area with one team-cap slot for the whole run: every NPC of
+		/// <paramref name="npcTypes"/> within <paramref name="radius"/> of <paramref name="center"/> gets the signature's counter debuff
+		/// now, and every <paramref name="rescanEvery"/> ticks the ones that appeared since get it too (with the time left), until the
+		/// window ends. The signature is the one registered on <paramref name="repType"/>, the event's representative (eclipse Mothron
+		/// 477, pirates Flying Dutchman 491, Old One's Army Eternia Crystal 548), which need not be one of npcTypes (pirate cannons).
+		/// Rules as <see cref="TryApplyCounter"/>: 2+ matching aspects, team cap, no stacking (one run of a counter at a time),
+		/// adaptation (the next run of the same counter in the same fight is refused, other counters last half as long), difficulty.
+		/// ticks 0 = the signature's own length. Returns false when nothing was started.
+		/// </summary>
+		public static bool TryApplyArea(int repType, Vector2 center, float radius, int[] npcTypes, SigilData sigil, int owner, CounterSource src,
+			int ticks = 0, int rescanEvery = 10)
+		{
+			if (Main.netMode == NetmodeID.MultiplayerClient || npcTypes == null || npcTypes.Length == 0)
+				return false;
+			if (src == CounterSource.Ward && !fightActive)
+				return false;
+			if (teamCounters >= TeamCounterCap)
+				return false;
+			Signature sig = Signatures.Get(repType);
+			int matches = Signatures.Match(sig, sigil);
+			if (matches < 2 || areaAdapted.Contains(sig.CounterBuff) || areas.Exists(a => a.Buff == sig.CounterBuff))
+				return false;
+			float length = ticks > 0 ? ticks : sig.BaseTicks;
+			if (Main.masterMode)
+				length *= 0.65f;
+			else if (Main.expertMode)
+				length *= 0.8f;
+			if (matches >= 3)
+				length *= 1.3f;
+			if (areaAdapted.Count > 0)
+				length *= 0.5f;
+			int duration = Math.Max(60, (int)length);
+			var area = new Area(sig.CounterBuff, Main.GameUpdateCount + (uint)duration, center, Math.Max(16f, radius), (int[])npcTypes.Clone(),
+				Math.Clamp(rescanEvery, 1, 60), repType);
+			areas.Add(area);
+			teamCounters++;
+			BroadcastState();
+			NPC first = ApplyArea(area, duration);
+			if (first != null)
+				AnnounceCounter(first, repType, duration);
+			return true;
+		}
+
+		/// <summary>Gives the area's debuff to every matching NPC that lacks it; returns the first one hit (the line and burst go there).</summary>
+		private static NPC ApplyArea(Area area, int ticksLeft)
+		{
+			NPC first = null;
+			foreach (NPC n in Main.ActiveNPCs) {
+				if (n.HasBuff(area.Buff) || Array.IndexOf(area.Types, n.type) < 0 || n.Distance(area.Center) > area.Radius)
+					continue;
+				n.AddBuff(area.Buff, Math.Max(1, ticksLeft));
+				first ??= n;
+			}
+			return first;
+		}
+
+		public override void PostUpdateNPCs()
+		{
+			if (Main.netMode == NetmodeID.MultiplayerClient || areas.Count == 0)
+				return;
+			uint now = Main.GameUpdateCount;
+			for (int i = areas.Count - 1; i >= 0; i--) {
+				Area a = areas[i];
+				if (now >= a.End) {
+					areaAdapted.Add(a.Buff); // the window is over: the event has adapted
+					areas.RemoveAt(i);
+				}
+				else if (now % (uint)a.Rescan == 0)
+					ApplyArea(a, (int)(a.End - now));
+			}
+		}
+
+		/// <summary>Server: tells clients to play the counter's line and burst at an NPC; single player plays it. sigOwner = the NPC type whose signature it is.</summary>
+		private static void AnnounceCounter(NPC at, int sigOwner, int duration)
+		{
 			if (Main.netMode == NetmodeID.Server) {
 				ModPacket p = ArcaneNet.Start(RitualMsg.SigilCounter);
-				p.Write((byte)npc.whoAmI);
+				p.Write((byte)at.whoAmI);
 				p.Write((ushort)duration);
+				p.Write(sigOwner);
 				p.Send();
 			}
 			else
-				CounterFx(npc);
-			return true;
+				CounterFx(at, sigOwner);
 		}
 
 		private static void HandleCounter(BinaryReader r, int from)
 		{
 			int who = r.ReadByte();
 			r.ReadUInt16();
+			int sigOwner = r.ReadInt32();
 			if (who < Main.maxNPCs && Main.npc[who].active)
-				CounterFx(Main.npc[who]);
+				CounterFx(Main.npc[who], sigOwner);
 		}
 
-		/// <summary>Client: the boss's line above its head and a burst in its signature's first aspect colour.</summary>
-		private static void CounterFx(NPC npc)
+		/// <summary>Client: the boss's line above its head and a burst in its signature's first aspect colour. sigOwner = NPC type that holds the signature (a part shows its boss's line).</summary>
+		private static void CounterFx(NPC npc, int sigOwner)
 		{
 			if (Main.dedServ)
 				return;
-			Signature sig = Signatures.Get(npc.type);
+			Signature sig = Signatures.Get(sigOwner);
 			Color gold = AspectRegistry.Get(sig?.Aspects[0] ?? AspectRegistry.Order).Color;
 			CombatText.NewText(npc.Hitbox, gold, (sig?.Line ?? CounterLine).Value, dramatic: true);
 			FxParticles.Burst(npc.Center, 60, 6f, gold, 0.4f, 40, layer: FxLayer.BehindProjectiles);

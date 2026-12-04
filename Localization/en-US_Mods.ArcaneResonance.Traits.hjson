@@ -1,0 +1,36 @@
+Resonance: {
+	Name: Resonance
+	Book: Same-aspect glyph mana cost -15% (replaces -10%)
+	Inlay: Effect numbers x1.15
+	Core: Counter duration +10%
+}
+Fixation: {
+	Name: Fixation
+	Book: Dissonance from casting -40%
+	Inlay: Class C effect cooldown -30%
+	Core: Instability -1
+}
+PoolDraw: {
+	Name: Pool Draw
+	Book: Extra mana cost -5% next to a pool
+	Inlay: Mana on kill +2
+	Core: Building draws mana from a pool first
+}
+Loop: {
+	Name: Loop
+	Book: 6% chance a full-stage cast costs no mana
+	Inlay: Cooldowns -10%
+	Core: Failure refunds 25% more offerings
+}
+Radiance: {
+	Name: Radiance
+	Book: Time per charge stage -10%
+	Inlay: Brighter bolts and circles
+	Core: ""
+}
+Heft: {
+	Name: Heft
+	Book: Charge slowdown -20% becomes -10%
+	Inlay: G3 and G7 effect numbers x1.3
+	Core: ""
+}

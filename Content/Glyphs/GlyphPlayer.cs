@@ -27,7 +27,7 @@ namespace ArcaneResonance.Content.Glyphs
 		public override void PostUpdate()
 		{
 			healBudget = Math.Min(SpellBalance.HealBank, healBudget + ArcaneLimits.MaxLifeRegen / 60f);
-			manaBudget = Math.Min(SpellBalance.DrainBank, manaBudget + ArcaneLimits.MaxManaRegen / 60f);
+			manaBudget = Math.Min(SpellBalance.DrainBank, manaBudget + ArcaneLimits.CastBudgetRegen / 60f);
 		}
 
 		/// <summary>Research share + core share of the body zone, as a fraction.</summary>

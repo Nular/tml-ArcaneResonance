@@ -14,7 +14,8 @@ namespace ArcaneResonance.Content.Ritual
 	/// <summary>
 	/// Rite ids. Saved in the core and sent over the network; never renumber, only add.
 	/// M2 values are reserved here once (plan.md 2.2 #16) so groups only register recipes, never edit this enum:
-	///   0-7 M1; 8-15 C1 (purify); 16-31 C2 (weather); 32-39 anchor gate (R1); 40-63 M2 arcana and wards (R4 / R5).
+	///   0-7 M1; 8-15 C1 (purify); 16-31 C2 (weather); 32-39 anchor gate (R1); 40-63 M2 arcana and wards (R4 / R5);
+	///   64-77 M3 crafting rites; 80-89 M3 arcana and wards; 96 grove altar.
 	/// </summary>
 	public enum RiteKind : byte
 	{
@@ -60,6 +61,28 @@ namespace ArcaneResonance.Content.Ritual
 		Rebind5 = 70,       // 重装订·汞阶
 		Rebind6 = 71,       // 重装订·银阶
 		Rebind7 = 72,       // 重装订·金阶 (M4 门槛，M3 里打不到)
+
+		// M3 round 3 (round3-plan 0-2), reserved once in T0; groups only register recipes. Crafting rites on 七曜台 (T2-E):
+		Fuse = 73,          // 融晶 C1
+		GeoFuseLight = 74,  // 地利融晶·光 C2
+		GeoFuseSpirit = 75, // 地利融晶·灵 C2
+		Quench = 76,        // 淬晶 C3 (阶 4 + 特性)
+		ForgeRune = 77,     // 铸符 C6
+
+		// M3 arcana and wards, 80-89 (T1 / T4 / T5). Names follow the arcanum, the boss is in the comment.
+		Withering = 80,     // 世纪之花 枯荣轮转 (T1)
+		RustRain = 81,      // 毁灭者 锈蚀雨
+		GearLock = 82,      // 机械骷髅王 齿轮卡锁
+		CrystalFork = 83,   // 史莱姆皇后 碎晶音叉
+		DomainBasic = 84,   // 通用领域
+		TwinPrism = 85,     // 双子魔眼 双镜棱光
+		FalseSun = 86,      // 日食 伪日轮
+		SeaVeil = 87,       // 海盗入侵 海雾帷（镇印）
+		CrystalGuard = 88,  // 旧日军团 守晶叠阵（镇印）
+		TuneToll = 89,      // 不谐潮 调律长鸣（镇印）
+
+		// 96: 林地祭坛 (T2-B). 90-95 and 97-127 stay free for M4 / M5.
+		GroveAltar = 96,
 	}
 
 	/// <summary>What a finished rite leaves: an item for the starter (sigil) or a ward kept in the world (镇印).</summary>
@@ -129,6 +152,12 @@ namespace ArcaneResonance.Content.Ritual
 
 		/// <summary>Output == Craft only: give Core back to the starter when the rite finishes (success or residual) instead of consuming it.</summary>
 		public bool ReturnCore;
+
+		/// <summary>
+		/// M3 round 3 (0-3): a catch-all recipe (the generic domain). <see cref="RiteDiagram.PickRecipe"/> takes it only when no other
+		/// recipe is left after all narrowing steps, whatever the registration order (groups register in an order nobody controls).
+		/// </summary>
+		public bool Fallback;
 	}
 
 	/// <summary>

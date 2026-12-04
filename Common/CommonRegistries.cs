@@ -21,6 +21,7 @@ namespace ArcaneResonance.Common
 			TrueNames.Unload();
 			ResearchIds.UnloadM2();
 			Content.Ritual.Counters.CounterKit.Unload();
+			Content.Ritual.Counters.CounterLinks.Unload();
 		}
 	}
 }

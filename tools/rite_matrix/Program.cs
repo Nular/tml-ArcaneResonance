@@ -1,0 +1,164 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using ArcaneResonance.Common.Data;
+using ArcaneResonance.Content.Ritual;
+
+// Rite selection matrix (round3-plan 2.2, T0 acceptance 4). Stub recipes carry the conditions of the real ones (M1 / M2 from the code,
+// M3 from round3-plan 3.1); the selection itself is the mod's real RiteDiagram.PickAmong. OldPick is the order before M3 T0, to show
+// which cells changed. T4 / T5 workers: add your recipe to the Domain / Mirror / Seal lists below and run again:
+//   dotnet run --project tools\rite_matrix
+
+const int Fire = 0, Water = 1, Earth = 2, Air = 3, Life = 4, Void = 5, Order = 6, Chaos = 7;
+
+// ---- the world of one scenario (stub recipes read it) ----
+bool day = false, rain = false;
+var site = new HashSet<string>();
+var carried = new HashSet<string>();
+
+// ---- helpers ----
+CrystalData Core(int a, int b, int tier)
+{
+	object box = default(CrystalData);
+	void Set(string f, object v) => typeof(CrystalData).GetField(f, BindingFlags.Public | BindingFlags.Instance).SetValue(box, v);
+	Set("AspectA", (byte)a);
+	Set("AspectB", (byte)(b < 0 ? 255 : b));
+	Set("Quality", (byte)80);
+	Set("Tier", (byte)tier);
+	return (CrystalData)box;
+}
+bool Has(CrystalData c, int a) => !c.IsEmpty && (c.AspectA == a || c.AspectB == a);
+int Matches(CrystalData c, params int[] aspects) => aspects.Count(a => Has(c, a));
+
+RiteRecipe Rec(RiteKind kind, string part, Func<CrystalData, bool> coreOk, Func<bool> time, Func<bool> siteOk, string[] offers, bool fallback = false) =>
+	new RiteRecipe {
+		Kind = kind,
+		Key = kind.ToString(),
+		CoreOk = coreOk,
+		Time = time,
+		Site = _ => siteOk(),
+		Offerings = () => offers.Select(o => (o.GetHashCode(), 1)).ToArray(),
+		Fallback = fallback,
+		Part = part == "Stone" ? RitePartKind.StonePedestal : RitePartKind.MirrorPedestal,
+	};
+
+var offerNames = new Dictionary<RiteKind, string[]>();
+RiteRecipe Make(RiteKind kind, string part, Func<CrystalData, bool> coreOk, Func<bool> time, Func<bool> siteOk, string[] offers, bool fallback = false)
+{
+	offerNames[kind] = offers;
+	return Rec(kind, part, coreOk, time, siteOk, offers, fallback);
+}
+
+// ---- Domain form (stone pedestal). Registration order: M1, M2, then M3. ----
+List<RiteRecipe> domain = null;
+bool OtherDomainAccepts(CrystalData core, RiteKind self) =>
+	domain.Any(r => r.Kind != self && !r.Fallback && r.CoreOk != null && r.CoreOk(core)) || Matches(core, Earth, Water) >= 2; // 重山印 has no CoreOk: its signature (土·水) is what counts
+domain = new List<RiteRecipe> {
+	Make(RiteKind.MountainSeal, "Stone", null, () => rain, () => site.Contains("surface"), new[] { "Gel", "Mud", "MossTonic" }),
+	Make(RiteKind.Hearth, "Stone", c => Has(c, Fire) && Has(c, Life), () => rain, () => site.Contains("snow"), new[] { "Wood", "Fireblossom", "HeartyBroth" }),
+	Make(RiteKind.SleepCloud, "Stone", c => Has(c, Life), () => day, () => site.Contains("jungle"), new[] { "JungleSpores", "Hive", "Honey", "Smokedew" }),
+	Make(RiteKind.CrimsonTide, "Stone", c => Matches(c, Chaos, Life) >= 2, () => !day, () => site.Contains("surface"), new[] { "BloodWater", "ZombieArm", "SoulSealCommon" }),
+	Make(RiteKind.Withering, "Stone", c => Matches(c, Life, Void) >= 2, () => true, () => site.Contains("undergroundJungle"), new[] { "WitherBloom", "Chlorophyte", "Bone" }),
+	Make(RiteKind.RustRain, "Stone", c => Matches(c, Earth, Water) >= 2, () => rain && !day, () => site.Contains("underground"), new[] { "IronBar", "RustDraught", "SoulOfMight" }),
+	Make(RiteKind.SeaVeil, "Stone", c => Matches(c, Water, Air) >= 2, () => rain, () => site.Contains("surface"), new[] { "WaterBucket", "MistDraught", "SoulOfFlight" }),
+	Make(RiteKind.TuneToll, "Stone", c => Matches(c, Chaos, Void) >= 2, () => true, () => site.Contains("nearTower"), new[] { "DiscordShard", "CalmHerb" }),
+	// DomainBasic is registered here first on purpose: Fallback must keep it last whatever the order.
+	Make(RiteKind.DomainBasic, "Stone", c => !c.IsEmpty && c.Tier >= 2 && !OtherDomainAccepts(c, RiteKind.DomainBasic), () => true, () => true, new[] { "Stone", "Herb" }, fallback: true),
+};
+domain.Insert(0, domain[^1]);
+domain.RemoveAt(domain.Count - 1);
+
+// ---- Mirror form (mirror pedestal) ----
+var mirror = new List<RiteRecipe> {
+	Make(RiteKind.MirrorVeil, "Mirror", null, () => !day, () => site.Contains("surface"), new[] { "Glass", "Amethyst", "FireOrderDraught" }),
+	Make(RiteKind.TrueSight, "Mirror", c => Has(c, Void), () => !day, () => site.Contains("crimson"), new[] { "Vertebrae", "Crimtane", "BrightEye", "Deathweed" }),
+	Make(RiteKind.TwinPrism, "Mirror", c => Matches(c, Fire, Order) >= 2 && c.Tier >= 3, () => !day, () => site.Contains("surface"), new[] { "SoulOfLight", "CrystalShard", "Glass" }),
+	Make(RiteKind.FalseSun, "Mirror", c => Matches(c, Fire, Order) >= 2, () => day, () => site.Contains("surface"), new[] { "GoldBar", "Fireblossom", "FireOrderDraught" }),
+};
+
+// ---- the selection under test, and the order before M3 T0 ----
+RiteRecipe New(List<RiteRecipe> list, CrystalData core) =>
+	RiteDiagram.PickAmong(new List<RiteRecipe>(list), null, core, r => r.Site(null), r => r.Offerings().All(o => carried.Any(c => c.GetHashCode() == o.Item1)));
+
+RiteRecipe Old(List<RiteRecipe> list, CrystalData core)
+{
+	var tied = new List<RiteRecipe>(list.Where(r => !r.Fallback).Concat(list.Where(r => r.Fallback))); // plain registration order, as before
+	void Narrow(Func<RiteRecipe, bool> keep)
+	{
+		if (tied.Count <= 1) return;
+		var pass = tied.FindAll(r => keep(r));
+		if (pass.Count == 0) return;
+		tied.Clear(); tied.AddRange(pass);
+	}
+	bool hasCore = !core.IsEmpty;
+	Narrow(r => hasCore && r.CoreOk != null && r.CoreOk(core));
+	Narrow(r => !hasCore || r.CoreOk == null || r.CoreOk(core));
+	Narrow(r => r.Time == null || r.Time());
+	Narrow(r => r.Site(null));
+	Narrow(r => r.Offerings().All(o => carried.Any(c => c.GetHashCode() == o.Item1)));
+	return tied[0];
+}
+
+void Setup(RiteKind kind, bool wantDay, bool wantRain, params string[] sites)
+{
+	day = wantDay; rain = wantRain;
+	site.Clear(); foreach (string s in sites) site.Add(s);
+	carried.Clear(); foreach (string o in offerNames[kind]) carried.Add(o);
+}
+
+var sb = new StringBuilder();
+void P(string s = "") { sb.AppendLine(s); Console.WriteLine(s); }
+
+var cores = new (string name, CrystalData core)[] {
+	("土·水 T3", Core(Earth, Water, 3)), ("火·生 T3", Core(Fire, Life, 3)), ("生 T3", Core(Life, -1, 3)), ("水·风 T3", Core(Water, Air, 3)),
+	("乱·虚 T3", Core(Chaos, Void, 3)), ("生·虚 T3", Core(Life, Void, 3)), ("火·律 T3", Core(Fire, Order, 3)), ("风·土 T2", Core(Air, Earth, 2)), ("风 T1", Core(Air, -1, 1)), ("无阵核", default),
+};
+
+// ---- the five cases named in round3-plan 2.2 ----
+P("### 必测五条");
+P("| # | 情形 | 新顺序选中 | 旧顺序选中 | 期望 |");
+P("|---|---|---|---|---|");
+void Case(int n, string text, List<RiteRecipe> list, CrystalData core, bool d, bool r, string[] sites, string[] bag, RiteKind expect)
+{
+	day = d; rain = r; site.Clear(); foreach (string s in sites) site.Add(s);
+	carried.Clear(); foreach (string b in bag) carried.Add(b);
+	RiteKind now = New(list, core).Kind, was = Old(list, core).Kind;
+	P($"| {n} | {text} | {now} | {was} | {expect} {(now == expect ? "✓" : "✗")} |");
+}
+Case(1, "土·水阵核＋重岩基座＋晴天＋只带重山印祭品", domain, Core(Earth, Water, 3), true, false, new[] { "surface" }, offerNames[RiteKind.MountainSeal], RiteKind.MountainSeal);
+Case(2, "同阵核＋雨夜地下＋带锈药（锈蚀雨祭品）", domain, Core(Earth, Water, 3), false, true, new[] { "underground" }, offerNames[RiteKind.RustRain], RiteKind.RustRain);
+Case(3, "火·律阶3＋镜面基座＋夜晚地表＋只带镜光帷幕祭品", mirror, Core(Fire, Order, 3), false, false, new[] { "surface" }, offerNames[RiteKind.MirrorVeil], RiteKind.MirrorVeil);
+Case(4, "同上＋带光明之魂（双镜棱光祭品）", mirror, Core(Fire, Order, 3), false, false, new[] { "surface" }, offerNames[RiteKind.MirrorVeil].Concat(offerNames[RiteKind.TwinPrism]).ToArray(), RiteKind.TwinPrism);
+Case(5, "任意阶2晶体（风·土）＋重岩基座＋只带石块和草药", domain, Core(Air, Earth, 2), true, false, new[] { "surface" }, offerNames[RiteKind.DomainBasic], RiteKind.DomainBasic);
+
+// ---- intended recipe x core grid ----
+void Grid(string title, List<RiteRecipe> list)
+{
+	P();
+	P($"### {title}：打算做的配方（祭品、天时、地利都按它自己的）× 阵核 → 新顺序选中（旧顺序不同时括号写旧）");
+	P("| 打算做 | " + string.Join(" | ", cores.Select(c => c.name)) + " |");
+	P("|---|" + string.Concat(cores.Select(_ => "---|")));
+	foreach (RiteRecipe want in list) {
+		var cells = new List<string>();
+		foreach ((string _, CrystalData core) in cores) {
+			bool d = want.Kind is RiteKind.SleepCloud or RiteKind.FalseSun;
+			bool r = want.Kind is RiteKind.MountainSeal or RiteKind.Hearth or RiteKind.RustRain or RiteKind.SeaVeil;
+			string[] sites = want.Kind switch {
+				RiteKind.Hearth => new[] { "snow" }, RiteKind.SleepCloud => new[] { "jungle" }, RiteKind.Withering => new[] { "undergroundJungle" },
+				RiteKind.RustRain => new[] { "underground" }, RiteKind.TuneToll => new[] { "nearTower" }, RiteKind.TrueSight => new[] { "crimson" },
+				_ => new[] { "surface" },
+			};
+			Setup(want.Kind, d, r, sites);
+			RiteKind now = New(list, core).Kind, was = Old(list, core).Kind;
+			cells.Add(now == was ? now.ToString() : $"{now} (旧:{was})");
+		}
+		P($"| {want.Kind} | " + string.Join(" | ", cells) + " |");
+	}
+}
+Grid("领域形（石座）", domain);
+Grid("镜像形（镜座）", mirror);
+
+File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "matrix.md"), sb.ToString(), new UTF8Encoding(false));

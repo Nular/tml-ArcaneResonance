@@ -159,7 +159,7 @@ namespace ArcaneResonance.Content.Ritual.Counters
 	}
 
 	/// <summary>
-	/// Projectile block (拦弹幕) and summon block (拦召唤): server / single player only (chosen-design 4.9). A blocked
+	/// Projectile block (拦弹幕, and the K3 drop-or-tweak rule) and summon block (拦召唤): server / single player only (chosen-design 4.9). A blocked
 	/// projectile or child is decided in OnSpawn. OnSpawn runs before vanilla sends the spawn but cannot stop the send:
 	/// Projectile.NewProjectile sends message 27 for every projectile the server owns (NPC projectiles too, no active check),
 	/// and a client receiving it sets the projectile up again. So (M2-8, review 2.1):
@@ -189,7 +189,7 @@ namespace ArcaneResonance.Content.Ritual.Counters
 
 		public override void OnSpawn(Projectile projectile, IEntitySource source)
 		{
-			if (Main.netMode == NetmodeID.MultiplayerClient || CounterKit.Projectiles.Count == 0
+			if (Main.netMode == NetmodeID.MultiplayerClient || (CounterKit.Projectiles.Count == 0 && CounterKit.Tweaks.Count == 0)
 				|| source is not EntitySource_Parent { Entity: NPC boss })
 				return;
 			foreach (CounterKit.ProjectileRule r in CounterKit.Projectiles) {
@@ -201,6 +201,18 @@ namespace ArcaneResonance.Content.Ritual.Counters
 					return;
 				}
 				projectile.damage = Math.Max(1, (int)(projectile.damage * r.Keep));
+				return;
+			}
+			// K3: drop a share, change the rest. Same server-only decision as above, so every side gets the one outcome.
+			foreach (CounterKit.TweakRule r in CounterKit.Tweaks) {
+				if (projectile.type != r.ProjType || !CounterKitNPC.Active(boss, r.NpcType, r.Buff, null))
+					continue;
+				if (r.DropChance > 0f && Main.rand.NextFloat() < r.DropChance) {
+					projectile.damage = 0;
+					blocked = true;
+				}
+				else
+					r.Tweak?.Invoke(projectile);
 				return;
 			}
 		}

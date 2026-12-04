@@ -36,7 +36,8 @@ namespace ArcaneResonance.Content.Mana
 		public const int MaxBlooms = 12;
 		public const float ManaPerBloom = 1f;
 		public const int RegenRange = 6;
-		public const float RegenPerSecond = ArcaneLimits.MaxManaRegen;
+		/// <summary>By stage since M3 T0 (P0-P2 2, H1 4, H3 6); the pool pays and the player gets the same value (both read this).</summary>
+		public static float RegenPerSecond => ArcaneLimits.MaxManaRegen;
 
 		/// <summary>R1 (M3 S2, design 2.4/2.4.1): the first this many mature blooms per aura cell never drain it.</summary>
 		public const int FreeBloomsPerCell = 6;

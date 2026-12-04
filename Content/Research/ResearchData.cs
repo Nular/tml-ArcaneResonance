@@ -79,8 +79,11 @@ namespace ArcaneResonance.Content.Research
 
 		// ---------- notes ----------
 
-		/// <summary>Index = network id of the note (byte). Append only; never reorder a shipped note.</summary>
-		public static readonly ResearchNote[] Notes = {
+		/// <summary>
+		/// Index = network id of the note (byte, 255 = none). Append only; never reorder a shipped note.
+		/// Not readonly since M3 T0: <see cref="RegisterNote"/> appends (the array is replaced, so read it through this field each time).
+		/// </summary>
+		public static ResearchNote[] Notes = {
 			new(ResearchIds.NoteMirror, "Mirror",
 				new[] { (Fire, 3), (Order, 3) },
 				// The Mirror Veil offering is a Fire-Order Draught, so this note also opens the clay crucible (M1-B report 3.3).
@@ -251,6 +254,50 @@ namespace ArcaneResonance.Content.Research
 			RandomNotes.Invalidate();
 		}
 
+		/// <summary>
+		/// M3 round 3 (0-6): the registration entry for a group's research note, from OnModLoad. Appends at the end, so the
+		/// network id (index) is the registration order; client and server run the same mod code, so it is the same on both.
+		/// Checks the note like <see cref="Validate"/> does (known requirements, anchors on the board). Throws on a repeated id.
+		/// Tier 2 notes and the random boards (RandomBoard) work as for M2: the per-world roll covers every note in the array.
+		/// </summary>
+		public static void RegisterNote(ResearchNote note)
+		{
+			if (note == null)
+				throw new System.ArgumentNullException(nameof(note));
+			if (NoteIndex(note.Id) >= 0)
+				throw new System.InvalidOperationException($"Research note {note.Id} registered twice.");
+			if (Notes.Length >= 254)
+				throw new System.InvalidOperationException("Too many research notes: the table sends the note as a byte (255 = none).");
+			ValidateNote(note);
+			System.Array.Resize(ref Notes, Notes.Length + 1);
+			Notes[^1] = note;
+			RandomNotes.Invalidate();
+		}
+
+		/// <summary>M3 round 3 (0-6): the registration entry for unlock ids of a note (replaces editing M2Unlocks.cs). Same as <see cref="AddUnlocks"/>.</summary>
+		public static void RegisterUnlock(string noteId, params string[] ids) => AddUnlocks(noteId, ids);
+
+		/// <summary>M3 round 3 (0-6): scan points of an NPC (per first scan, see <see cref="ScanGain"/>). Throws when the NPC already has an entry.</summary>
+		public static void AddNpcPoints(int npcType, params (int aspect, int amount)[] points)
+		{
+			if (!Npcs.TryAdd(npcType, points))
+				throw new System.InvalidOperationException($"Scan points for NPC {npcType} registered twice.");
+		}
+
+		/// <summary>M3 round 3 (0-6): scanning this boss reveals this aspect of its signature (-1 = the signature's fixed aspect, see ScanTargets.ClueAspect).</summary>
+		public static void AddBossClue(int bossType, int aspect)
+		{
+			if (!BossClues.TryAdd(bossType, aspect))
+				throw new System.InvalidOperationException($"Boss clue for NPC {bossType} registered twice.");
+		}
+
+		/// <summary>M3 round 3 (0-6): scanning this summon item reveals one aspect of the boss's signature (aspect -1 = the signature's fixed aspect).</summary>
+		public static void AddItemClue(int itemType, int bossType, int aspect)
+		{
+			if (!ItemClues.TryAdd(itemType, (bossType, aspect)))
+				throw new System.InvalidOperationException($"Item clue for item {itemType} registered twice.");
+		}
+
 		/// <summary>Kept for the slice code that referred to the single note.</summary>
 		public static ResearchNote MirrorNote => Notes[0];
 
@@ -258,30 +305,34 @@ namespace ArcaneResonance.Content.Research
 		/// and every anchor reachable from the first through open cells. Throws so a bad table fails at mod load.</summary>
 		public static void Validate()
 		{
-			foreach (ResearchNote n in Notes) {
-				foreach ((int cell, int aspect) in n.Anchors)
-					if (cell < 0 || aspect < 0 || aspect >= AspectRegistry.BaseCount || System.Array.IndexOf(n.Blocked, cell) >= 0)
-						throw new System.InvalidOperationException($"Research note {n.Id}: bad anchor {cell}/{aspect}.");
-				foreach (int b in n.Blocked)
-					if (b < 0)
-						throw new System.InvalidOperationException($"Research note {n.Id}: bad blocked cell.");
-				foreach (string r in n.Requires)
-					if (NoteIndex(r) < 0)
-						throw new System.InvalidOperationException($"Research note {n.Id}: unknown requirement {r}.");
-				var seen = new bool[HexBoard.Count];
-				var stack = new Stack<int>();
-				stack.Push(n.Anchors[0].cell);
-				seen[n.Anchors[0].cell] = true;
-				while (stack.Count > 0)
-					foreach (int k in HexBoard.Neighbours(stack.Pop()))
-						if (!seen[k] && System.Array.IndexOf(n.Blocked, k) < 0) {
-							seen[k] = true;
-							stack.Push(k);
-						}
-				foreach ((int cell, _) in n.Anchors)
-					if (!seen[cell])
-						throw new System.InvalidOperationException($"Research note {n.Id}: anchor {cell} cut off.");
-			}
+			foreach (ResearchNote n in Notes)
+				ValidateNote(n);
+		}
+
+		private static void ValidateNote(ResearchNote n)
+		{
+			foreach ((int cell, int aspect) in n.Anchors)
+				if (cell < 0 || aspect < 0 || aspect >= AspectRegistry.BaseCount || System.Array.IndexOf(n.Blocked, cell) >= 0)
+					throw new System.InvalidOperationException($"Research note {n.Id}: bad anchor {cell}/{aspect}.");
+			foreach (int b in n.Blocked)
+				if (b < 0)
+					throw new System.InvalidOperationException($"Research note {n.Id}: bad blocked cell.");
+			foreach (string r in n.Requires)
+				if (NoteIndex(r) < 0)
+					throw new System.InvalidOperationException($"Research note {n.Id}: unknown requirement {r}.");
+			var seen = new bool[HexBoard.Count];
+			var stack = new Stack<int>();
+			stack.Push(n.Anchors[0].cell);
+			seen[n.Anchors[0].cell] = true;
+			while (stack.Count > 0)
+				foreach (int k in HexBoard.Neighbours(stack.Pop()))
+					if (!seen[k] && System.Array.IndexOf(n.Blocked, k) < 0) {
+						seen[k] = true;
+						stack.Push(k);
+					}
+			foreach ((int cell, _) in n.Anchors)
+				if (!seen[cell])
+					throw new System.InvalidOperationException($"Research note {n.Id}: anchor {cell} cut off.");
 		}
 
 		public static int NoteIndex(string id)

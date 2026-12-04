@@ -44,6 +44,22 @@ namespace ArcaneResonance.Content.Codex
 			Category = category;
 		}
 
+		/// <summary>
+		/// Full key root of this page's text when it is not the main codex file (set by <see cref="TextPrefix"/>), else null.
+		/// <see cref="CodexText"/> reads "Entries.{id}.*" under it.
+		/// </summary>
+		public string TextRoot { get; private set; }
+
+		/// <summary>
+		/// M3 round 3 (round3-plan 2.1): this page's text is in Localization/{culture}_Mods.ArcaneResonance.Codex.{group}.hjson, for example
+		/// TextPrefix("M3A") for the file ...Codex.M3A.hjson whose top-level key is Entries. M2 pages do not call it and keep reading Codex.hjson.
+		/// </summary>
+		public CodexEntry TextPrefix(string group)
+		{
+			TextRoot = "Mods.ArcaneResonance.Codex." + group.Trim('.') + ".";
+			return this;
+		}
+
 		public CodexEntry Locked(Func<Player, bool> unlock)
 		{
 			Unlock = unlock;

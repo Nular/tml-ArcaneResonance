@@ -14,8 +14,13 @@ namespace ArcaneResonance.Common.Players
 		public const float MaxMoveSpeed = 0.20f;
 		/// <summary>Life per second.</summary>
 		public const float MaxLifeRegen = 4f;
-		/// <summary>Mana per second. Not in 7.4; set by the M2 plan (user may change).</summary>
-		public const float MaxManaRegen = 2f;
+		/// <summary>
+		/// Mana per second a mana pool gives a nearby player, by stage (M3 T0, m3-systems 5.3.3): P0-P2 2, H1 4, H3 6.
+		/// Pool-side regen only: <see cref="CastBudgetRegen"/> is the fixed rate of the spell mana-return budget.
+		/// </summary>
+		public static float MaxManaRegen => ArcaneZones.PoolRegenNow();
+		/// <summary>Refill rate of the glyph Drain mana budget (GlyphPlayer). Does not follow the stage (round3-plan 5.2 #19).</summary>
+		public const float CastBudgetRegen = 2f;
 		/// <summary>Non-magic classes: gear and potion zones together.</summary>
 		public const float NonMagicDamageCap = ArcaneZones.NonMagicCap;
 

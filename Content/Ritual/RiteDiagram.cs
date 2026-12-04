@@ -185,12 +185,16 @@ namespace ArcaneResonance.Content.Ritual
 
 		/// <summary>
 		/// The pedestal type with the most pieces decides. Recipes on that type (and on other types with as many pieces) are
-		/// tied, and the tie is narrowed step by step; a step that would leave nothing is skipped (M2-5b):
-		///   1. CoreOk exists and accepts the core in the core slot;
-		///   1b. drop recipes whose CoreOk refuses that core (keeps M1: a recipe without CoreOk, such as Mirror Veil or
+		/// tied, and the tie is narrowed step by step; a step that would leave nothing is skipped (M2-5b).
+		/// Order since M3 T0 (round3-plan 0-3, review M3): WorkFilter, then the offerings, then the core, time and site, so a
+		/// recipe whose CoreOk is narrower than its neighbours' cannot hide one the player brought offerings for:
+		///   0. the work item qualifies (craft rites);
+		///   1. the starter carries every offering;
+		///   2. CoreOk exists and accepts the core in the core slot;
+		///   2b. drop recipes whose CoreOk refuses that core (keeps M1: a recipe without CoreOk, such as Mirror Veil or
 		///       Mountain Seal, is not lost to a newer recipe just because its own time is wrong);
-		///   2. Time() holds;  3. Site(te) holds;  4. the starter carries every offering;
-		///   then the first in registration order.
+		///   3. Time() holds;  4. Site(te) holds;
+		///   then the first in registration order. Register a catch-all recipe (the generic domain) last.
 		/// </summary>
 		public static RiteRecipe PickRecipe(Dictionary<RitePartKind, List<Point>> parts, RiteCoreTE te, Player starter)
 		{
@@ -203,19 +207,32 @@ namespace ArcaneResonance.Content.Ritual
 			foreach (RiteRecipe r in RiteRecipes.All)
 				if (parts[r.Part].Count == most)
 					tied.Add(r);
+			return PickAmong(tied, r => r.WorkFilter == null || (te != null && r.WorkFilter(te.Work)), te?.Core ?? default,
+				te != null ? r => r.Site == null || r.Site(te) : null,
+				starter != null ? r => r.Offerings == null || HasOfferings(starter, r) : null);
+		}
+
+		/// <summary>
+		/// The narrowing of <see cref="PickRecipe"/> without the world: <paramref name="tied"/> is changed in place and its first
+		/// entry is returned. A null predicate skips that step. Kept separate so the selection matrix (docs/dev/m3/t0-base.md,
+		/// tools/rite_matrix) can run it on stub recipes outside the game.
+		/// </summary>
+		public static RiteRecipe PickAmong(List<RiteRecipe> tied, Func<RiteRecipe, bool> workOk, CrystalData core,
+			Func<RiteRecipe, bool> siteOk, Func<RiteRecipe, bool> offeringsOk)
+		{
 			// M3 S3 (design 5.6.6/5.7.3): several recipes can share one pedestal type (七曜台's 8 rebinding tiers).
-			// The work item (if any is placed) is the real disambiguator, so it narrows first, before core/time/site.
-			Narrow(tied, r => r.WorkFilter == null || (te != null && r.WorkFilter(te.Work)));
-			CrystalData core = te?.Core ?? default;
+			// The work item (if any is placed) is the real disambiguator, so it narrows first.
+			if (workOk != null)
+				Narrow(tied, workOk);
+			if (offeringsOk != null)
+				Narrow(tied, offeringsOk);
 			bool hasCore = !core.IsEmpty;
 			Narrow(tied, r => hasCore && r.CoreOk != null && r.CoreOk(core));
 			Narrow(tied, r => !hasCore || r.CoreOk == null || r.CoreOk(core));
 			Narrow(tied, r => r.Time == null || r.Time());
-			if (te != null)
-				Narrow(tied, r => r.Site == null || r.Site(te));
-			if (starter != null)
-				Narrow(tied, r => r.Offerings == null || HasOfferings(starter, r));
-			return tied[0];
+			if (siteOk != null)
+				Narrow(tied, siteOk);
+			return tied.Find(r => !r.Fallback) ?? tied[0]; // a Fallback recipe only wins when nothing else is left
 		}
 
 		/// <summary>Keeps only the recipes that pass, unless none would be left.</summary>

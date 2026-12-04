@@ -54,7 +54,7 @@ namespace ArcaneResonance.Content.Alchemy
 		public override void Update()
 		{
 			// TileEntity.Update only runs on the server / single player.
-			if (++tick < 60 || Tier >= CrystalData.MaxTier)
+			if (++tick < 60 || Tier >= CrystalData.MaxGrowTier)
 				return;
 			tick = 0;
 			Point cell = AuraGrid.CellOfTile(Position.X, Position.Y);
@@ -246,7 +246,7 @@ namespace ArcaneResonance.Content.Alchemy
 		public override void LoadData(TagCompound tag)
 		{
 			ArcaneSave.Read(tag, "data", SaveVersion, t => {
-				Tier = Math.Clamp(t.GetInt("tier"), 1, CrystalData.MaxTier);
+				Tier = Math.Clamp(t.GetInt("tier"), 1, CrystalData.MaxGrowTier);
 				Progress = t.GetInt("progress");
 				AuraSum = t.GetInt("auraSum");
 				AuraSamples = t.GetInt("auraN");
@@ -263,7 +263,7 @@ namespace ArcaneResonance.Content.Alchemy
 
 		public override void NetReceive(BinaryReader reader)
 		{
-			Tier = Math.Clamp((int)reader.ReadByte(), 1, CrystalData.MaxTier);
+			Tier = Math.Clamp((int)reader.ReadByte(), 1, CrystalData.MaxGrowTier);
 			Progress = reader.ReadUInt16();
 			Data = CrystalData.Read(reader);
 		}
@@ -319,7 +319,7 @@ namespace ArcaneResonance.Content.Alchemy
 			if (te == null)
 				return;
 			string aspects = te.Data.IsEmpty ? "?" : te.Data.AspectText;
-			player.cursorItemIconText = te.Tier >= CrystalData.MaxTier
+			player.cursorItemIconText = te.Tier >= CrystalData.MaxGrowTier
 				? $"{aspects} T{te.Tier} Q{te.Data.Quality}"
 				: $"{aspects} T{te.Tier} {te.Progress * 100 / CrystalTE.ProgressPerTier}%";
 		}

@@ -1,0 +1,36 @@
+Resonance: {
+	Name: 共鸣
+	Book: 同魔素字形耗魔 -15%（取代 -10%）
+	Inlay: 效果数值 ×1.15
+	Core: 克制时长 +10%
+}
+Fixation: {
+	Name: 固灵
+	Book: 施法产生的不谐 -40%
+	Inlay: C 类效果冷却 -30%
+	Core: 不稳定度 -1
+}
+PoolDraw: {
+	Name: 汲池
+	Book: 池旁额外耗魔 -5%
+	Inlay: 击杀回魔 +2
+	Core: 构建时优先从池抽魔
+}
+Loop: {
+	Name: 回环
+	Book: 满段施法 6% 概率不耗魔
+	Inlay: 冷却 -10%
+	Core: 失败时多退 25% 祭品
+}
+Radiance: {
+	Name: 明辉
+	Book: 蓄力每段所需时间 -10%
+	Inlay: 弹幕与法阵颜色加亮
+	Core: ""
+}
+Heft: {
+	Name: 厚重
+	Book: 蓄力减速 -20% 变为 -10%
+	Inlay: 坚壁与另一项效果数值 ×1.3
+	Core: ""
+}

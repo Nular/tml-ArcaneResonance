@@ -93,6 +93,18 @@ namespace ArcaneResonance.Common.Research
 			"C.M2r.", // R4 / R5 arcana and wards
 			"A.M3s4.", // M3 S4: aspect synthesis tree (design m3-systems.md 7 节 S4)
 			"A.M3c.", // M3 R3: real rebinding-tier research notes (design m3-systems.md 5.7.4, M3cResearchIds.cs)
+			// M3 round 3 (round3-plan 0-6), reserved once so no group edits this file again. Each group defines its ids as
+			// constants in its own folder and registers them with RegisterM2.
+			"A.M3d.", // Dualism notes (T1, T2-D)
+			"A.M3s.", // seal slot and new glyphs (T2-G)
+			"B.M3h.", // herbs (T1, T2-D)
+			"B.M3x.", // crystals and infusion rites (T2-E)
+			"B.M3i.", // inlay effects, rune shards (T2-F)
+			"B.M3e.", // mana pool: tuning, deep pool (T2-A)
+			"C.M3t.", // tuning towers (T2-A)
+			"C.M3g.", // arcane grove (T2-B)
+			"C.M3d.", // discord spread and tide (T2-C)
+			"C.M3r.", // M3 arcana and wards (T1, T4, T5)
 		};
 
 		private static readonly List<string> m2 = new() { NoteAnchor, DiagramAnchor, ArcanumAbyssNail };

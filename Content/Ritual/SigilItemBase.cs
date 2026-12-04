@@ -47,7 +47,7 @@ namespace ArcaneResonance.Content.Ritual
 		public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
 		{
 			SpawnBase(player, source, type, damage, knockback);
-			SigilSystem.RequestCast(Data);
+			SigilSystem.RequestCast(Data, Main.MouseWorld); // the cursor picks the target among several (K2)
 			// Codex "tries" page (A1 report 3.3): how well this sigil matched each boss in range.
 			foreach (NPC npc in Main.ActiveNPCs) {
 				if (!Common.BossFight.Counts(npc) || npc.Distance(player.Center) > SigilSystem.CounterRange || Signatures.Get(npc.type) is not Signature sig)

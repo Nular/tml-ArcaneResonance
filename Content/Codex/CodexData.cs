@@ -37,6 +37,26 @@ namespace ArcaneResonance.Content.Codex
 			Npcs();
 			Settings();
 			Records();
+
+			// M3 round 3 (round3-plan 0-10): one file per group so groups never share a file. Each group fills its own method;
+			// a page that reads its own hjson calls .TextPrefix("M3X") (see CodexEntry).
+			M3A();
+			M3B();
+			M3C();
+			M3D();
+			M3E();
+			M3F();
+			M3G();
+			M3ArcanaWithering();
+			M3ArcanaRustRain();
+			M3ArcanaGearLock();
+			M3ArcanaCrystalFork();
+			M3ArcanaDomainBasic();
+			M3ArcanaTwinPrism();
+			M3ArcanaFalseSun();
+			M3ArcanaSeaVeil();
+			M3ArcanaCrystalGuard();
+			M3ArcanaTuneToll();
 		}
 
 		// ---- short helpers used by the data files ----

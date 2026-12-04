@@ -54,7 +54,7 @@ namespace ArcaneResonance.Common.Data
 		{
 			if (core.IsEmpty || core.Tier < MinTier)
 				return 0f;
-			float tierPart = core.Tier >= CrystalData.MaxTier ? 1f : 0.5f;
+			float tierPart = core.Tier >= CrystalData.MaxGrowTier ? 1f : 0.5f;
 			float qualityPart = 0.5f + Math.Clamp((int)core.Quality, 0, CrystalData.MaxQuality) / (2f * CrystalData.MaxQuality);
 			return MaxBodyBonus * tierPart * qualityPart;
 		}

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<!--
+		Rite selection matrix (round3-plan 2.2 T0 acceptance 4). Runs RiteDiagram.PickAmong from the built mod assembly on stub recipes,
+		outside the game. Build the mod first (tools\build_locked.ps1), then run dotnet run on this folder
+		Not part of the mod build (the mod csproj removes tools\**).
+	-->
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net8.0</TargetFramework>
+		<Nullable>disable</Nullable>
+		<TmlDir>C:\NGame\steam\steamapps\common\tModLoader</TmlDir>
+	</PropertyGroup>
+	<ItemGroup>
+		<Reference Include="ArcaneResonance"><HintPath>..\..\bin\Debug\net8.0\ArcaneResonance.dll</HintPath></Reference>
+		<Reference Include="tModLoader"><HintPath>$(TmlDir)\tModLoader.dll</HintPath></Reference>
+		<Reference Include="FNA"><HintPath>$(TmlDir)\Libraries\FNA\1.0.0\FNA.dll</HintPath></Reference>
+		<Reference Include="ReLogic"><HintPath>$(TmlDir)\Libraries\ReLogic\1.0.0\ReLogic.dll</HintPath></Reference>
+	</ItemGroup>
+</Project>

@@ -61,9 +61,8 @@ namespace ArcaneResonance.Content.Glyphs
 		public static float DamageZone(Player player, SpellChain chain, CrystalData core)
 		{
 			ArcaneZones z = player.Zones();
-			float body = Math.Clamp(GlyphPlayer.BodyBonus(player, core), 0f, ArcaneZones.BodyCap);
-			float total = (1f + body) * (1f + z.Gear) * (1f + z.Env) * (1f + z.Potion);
-			return Math.Min(total, ArcaneZones.StageCap());
+			float body = Math.Max(0f, GlyphPlayer.BodyBonus(player, core));
+			return ArcaneZones.Compose(body, z.Gear, z.Potion, z.Env, true);
 		}
 
 		public static int ColorAspect(SpellChain chain, CrystalData core)

@@ -20,6 +20,14 @@ namespace ArcaneResonance.Content.Ritual.Counters
 		/// <summary>拦弹幕: projectiles of projType spawned by the boss are removed (keep = 0) or weakened (damage x keep).</summary>
 		public sealed record ProjectileRule(int NpcType, int Buff, int ProjType, float Keep, Func<NPC, bool> When);
 
+		/// <summary>
+		/// M3 round 3 K3 (弹幕按概率减量、改落点): projectiles of projType spawned by the boss are dropped with DropChance; the
+		/// ones that stay are changed by Tweak (new velocity, a landing point moved by a few tiles...). Tweak runs in OnSpawn on the
+		/// server / single player, before the spawn is sent, so every side gets the changed projectile. Either part may be absent
+		/// (DropChance 0, Tweak null).
+		/// </summary>
+		public sealed record TweakRule(int NpcType, int Buff, int ProjType, float DropChance, Action<Projectile> Tweak);
+
 		/// <summary>拦召唤: children of childType spawned by the boss are removed with this chance.</summary>
 		public sealed record SummonRule(int NpcType, int Buff, int ChildType, float Chance);
 
@@ -34,12 +42,14 @@ namespace ArcaneResonance.Content.Ritual.Counters
 
 		private static readonly List<SlowRule> slows = new();
 		private static readonly List<ProjectileRule> projectiles = new();
+		private static readonly List<TweakRule> tweaks = new();
 		private static readonly List<SummonRule> summons = new();
 		private static readonly List<RevealRule> reveals = new();
 		private static readonly List<MarkRule> marks = new();
 
 		public static IReadOnlyList<SlowRule> Slows => slows;
 		public static IReadOnlyList<ProjectileRule> Projectiles => projectiles;
+		public static IReadOnlyList<TweakRule> Tweaks => tweaks;
 		public static IReadOnlyList<SummonRule> Summons => summons;
 		public static IReadOnlyList<RevealRule> Reveals => reveals;
 		public static IReadOnlyList<MarkRule> Marks => marks;
@@ -50,6 +60,10 @@ namespace ArcaneResonance.Content.Ritual.Counters
 		/// <summary>Server / single player only (chosen-design 4.9).</summary>
 		public static void ProjectileBlock(int npcType, int buff, int projType, float keep, Func<NPC, bool> when = null) =>
 			projectiles.Add(new ProjectileRule(npcType, buff, projType, Math.Clamp(keep, 0f, 1f), when));
+
+		/// <summary>Server / single player only. K3: drop a share of the boss's projectiles of this type and/or change the rest.</summary>
+		public static void ProjectileTweak(int npcType, int buff, int projType, float dropChance, Action<Projectile> tweak) =>
+			tweaks.Add(new TweakRule(npcType, buff, projType, Math.Clamp(dropChance, 0f, 1f), tweak));
 
 		public static void SummonBlock(int npcType, int buff, int childType, float chance) =>
 			summons.Add(new SummonRule(npcType, buff, childType, Math.Clamp(chance, 0f, 1f)));
@@ -79,6 +93,7 @@ namespace ArcaneResonance.Content.Ritual.Counters
 		{
 			slows.Clear();
 			projectiles.Clear();
+			tweaks.Clear();
 			summons.Clear();
 			reveals.Clear();
 			marks.Clear();

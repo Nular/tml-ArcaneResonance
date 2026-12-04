@@ -79,7 +79,7 @@ namespace ArcaneResonance.Content.Inlay
 		{
 			if (gem.IsEmpty || gem.Tier < MinTier)
 				return 0f;
-			float tierPart = gem.Tier >= CrystalData.MaxTier ? 1f : 0.5f;
+			float tierPart = gem.Tier >= CrystalData.MaxGrowTier ? 1f : 0.5f;
 			float qualityPart = 0.5f + Math.Clamp((int)gem.Quality, 0, CrystalData.MaxQuality) / (2f * CrystalData.MaxQuality);
 			return maxBonus * tierPart * qualityPart;
 		}
@@ -228,11 +228,8 @@ namespace ArcaneResonance.Content.Inlay
 			if (item.ModItem != null && item.ModItem.Mod == Mod)
 				return;
 			ArcaneZones z = Player.Zones();
-			float f;
-			if (item.CountsAsClass(DamageClass.Magic))
-				f = Math.Min((1f + z.Gear) * (1f + z.Potion), ArcaneZones.StageCap());
-			else
-				f = z.Final(false);
+			// Magic: gear x potion cut by the stage cap, no body or environment zone (body 0 / env 0 in Compose). Others: x1.2 cap.
+			float f = item.CountsAsClass(DamageClass.Magic) ? ArcaneZones.Compose(0f, z.Gear, z.Potion, 0f, true) : z.Final(false);
 			if (f != 1f)
 				damage *= f;
 		}

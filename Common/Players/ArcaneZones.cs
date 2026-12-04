@@ -10,27 +10,39 @@ namespace ArcaneResonance.Common.Players
 	/// Sources add every tick (they are reset in ResetEffects):
 	///   body, gear, environment: added up, then clamped to the zone cap;
 	///   potion: <see cref="AddPotion"/> keeps one value per buff, at most 3 buffs, and the zone takes the highest.
-	/// <see cref="Final"/> = product of the four zones, clamped to <see cref="StageCap"/>.
-	/// Non-magic damage only gets gear and potion, together at most x1.2 (7.4).
-	/// shortcut: R0a stub. A2 moves the glyph book's body zone here in R2; B2 fills gear and potion; C1 fills environment.
+	/// M3 T0 (round3-plan 0-4, m3-systems 5.3.1): <see cref="Compose"/> is the one formula,
+	///   magic = min((1+body)(1+gear)(1+potion), stage cap) x (1+env),   env in [-10%, +12%] (outside the cut),
+	///   non-magic = min((1+gear)(1+potion), 1.20).
+	/// Body and gear caps grow with the stage (<see cref="BodyCapNow"/>, <see cref="GearCapNow"/>); P0-P2 values equal M2's.
 	/// </summary>
 	public sealed class ArcaneZones : ModPlayer
 	{
+		// Base (P0-P2) zone caps; the stage tables below raise body and gear later. Never lowered.
 		public const float BodyCap = 0.25f;
 		public const float GearCap = 0.12f;
 		public const float EnvCap = 0.12f;
+		/// <summary>Environment floor: drained and dissonant cells together never cost more than this (was -0.5).</summary>
+		public const float EnvFloor = -0.10f;
 		public const float PotionCap = 0.08f;
 		public const int MaxPotionSources = 3;
 		public const float NonMagicCap = 1.20f;
+
+		// Stage tables (m3-systems 5.3.1), index = <see cref="Stage"/>: P0, P1, P2, H1, H2, H3, after the Lunatic Cultist.
+		// shortcut: the last entry keeps M2's 1.50 cap with H3's zone caps; M4 (H4/H5) raises it with gear 20% / potion 10%.
+		private static readonly float[] stageCaps = { 1.25f, 1.30f, 1.35f, 1.40f, 1.42f, 1.45f, 1.50f };
+		private static readonly float[] bodyCaps = { 0.25f, 0.25f, 0.25f, 0.26f, 0.30f, 0.33f, 0.33f };
+		private static readonly float[] gearCaps = { 0.12f, 0.12f, 0.12f, 0.12f, 0.12f, 0.16f, 0.16f };
+		/// <summary>Mana per second a pool gives a player nearby (ArcaneLimits.MaxManaRegen reads it): P0-P2 2, H1-H2 4, H3 6.</summary>
+		private static readonly float[] poolRegens = { 2f, 2f, 2f, 4f, 4f, 6f, 6f };
 
 		/// <summary>Bonuses as fractions (0.05 = +5%). Read the clamped values through the properties.</summary>
 		private float body, gear, env;
 		private readonly List<(int buff, float bonus)> potions = new();
 
-		public float Body => Math.Clamp(body, -0.5f, BodyCap);
-		public float Gear => Math.Clamp(gear, -0.5f, GearCap);
-		/// <summary>Environment may be negative (drained or dissonant cells, chosen-design 8.3).</summary>
-		public float Env => Math.Clamp(env, -0.5f, EnvCap);
+		public float Body => Math.Clamp(body, -0.5f, BodyCapNow());
+		public float Gear => Math.Clamp(gear, -0.5f, GearCapNow());
+		/// <summary>Environment may be negative (drained or dissonant cells, chosen-design 8.3), at most -10% together.</summary>
+		public float Env => Math.Clamp(env, EnvFloor, EnvCap);
 
 		public float Potion
 		{
@@ -68,32 +80,52 @@ namespace ArcaneResonance.Common.Players
 		}
 
 		/// <summary>Damage multiplier. magic = this mod's spells and DamageClass.Magic weapons.</summary>
-		public float Final(bool magic)
+		public float Final(bool magic) => Compose(Body, Gear, Potion, Env, magic);
+
+		/// <summary>
+		/// The one damage formula (m3-systems 5.3.1). Every zone is clamped to its cap for the current stage first, so a caller may
+		/// pass raw sums. Pass 0 for a zone that does not apply (a vanilla magic weapon has no body or environment zone).
+		/// </summary>
+		public static float Compose(float body, float gear, float potion, float env, bool magic)
 		{
+			gear = Math.Clamp(gear, -0.5f, GearCapNow());
+			potion = Math.Clamp(potion, 0f, PotionCap);
 			if (!magic)
-				return Math.Min((1f + Gear) * (1f + Potion), NonMagicCap);
-			float total = (1f + Body) * (1f + Gear) * (1f + Env) * (1f + Potion);
-			return Math.Min(total, StageCap());
+				return Math.Min((1f + gear) * (1f + potion), NonMagicCap);
+			body = Math.Clamp(body, -0.5f, BodyCapNow());
+			env = Math.Clamp(env, EnvFloor, EnvCap);
+			return Math.Min((1f + body) * (1f + gear) * (1f + potion), StageCap()) * (1f + env);
 		}
 
 		/// <summary>
-		/// Stage total cap of chosen-design 7.2, read from vanilla flags (moved from SpellBalance in M2-2).
+		/// World stage as an index into the stage tables: 0 P0, 1 P1 (King Slime), 2 P2 (any of the three first bosses),
+		/// 3 H1 (hardmode), 4 H2 (all three mechanical bosses), 5 H3 (Plantera), 6 after the Lunatic Cultist.
 		/// shortcut: "克眼前" is read as "King Slime down".
 		/// </summary>
-		public static float StageCap()
+		public static int Stage()
 		{
 			if (NPC.downedAncientCultist || NPC.downedMoonlord)
-				return 1.50f;
+				return 6;
 			if (NPC.downedPlantBoss)
-				return 1.45f;
+				return 5;
+			if (NPC.downedMechBoss1 && NPC.downedMechBoss2 && NPC.downedMechBoss3)
+				return 4;
 			if (Main.hardMode)
-				return 1.40f;
+				return 3;
 			if (NPC.downedBoss1 || NPC.downedBoss2 || NPC.downedBoss3)
-				return 1.35f;
-			if (NPC.downedSlimeKing)
-				return 1.30f;
-			return 1.25f;
+				return 2;
+			return NPC.downedSlimeKing ? 1 : 0;
 		}
+
+		/// <summary>Stage total cap of chosen-design 7.2 on (body x gear x potion); the environment zone is outside it.</summary>
+		public static float StageCap() => stageCaps[Stage()];
+
+		public static float BodyCapNow() => bodyCaps[Stage()];
+
+		public static float GearCapNow() => gearCaps[Stage()];
+
+		/// <summary>Mana per second from a pool, by stage (m3-systems 5.3.3).</summary>
+		public static float PoolRegenNow() => poolRegens[Stage()];
 	}
 
 	public static class ArcaneZonesExtensions

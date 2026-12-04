@@ -48,8 +48,9 @@ namespace ArcaneResonance.Content.Glyphs
 	/// "任何魔法弹幕穿过增幅环会变强" (candidates 03 quick-cast circles): a friendly magic projectile, from any weapon, that
 	/// flies through a working amp ring of an ally hits harder, once per projectile. The bonus is part of the owner's
 	/// environment zone: it is cut so that the owner's environment zone plus the bonus stays within ArcaneZones.EnvCap.
-	/// shortcut: the bonus is applied in ModifyHitNPC on top of the projectile's own damage, not through ArcaneZones.Final,
-	/// so the stage cap (7.2) is not re-checked for it; upgrade when integration routes all spell damage through Final.
+	/// The bonus is applied in ModifyHitNPC on top of the projectile's own damage. Since M3 T0 the environment zone sits outside
+	/// the stage cap (<see cref="ArcaneZones.Compose"/>: min(body x gear x potion, cap) x (1 + env)), so multiplying by (1 + bonus)
+	/// afterwards is the same as putting it in the env zone; the stage cap needs no re-check.
 	/// </summary>
 	public sealed class CircleAmpGlobal : GlobalProjectile
 	{

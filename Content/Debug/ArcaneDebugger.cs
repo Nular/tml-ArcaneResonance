@@ -67,7 +67,51 @@ namespace ArcaneResonance.Content.Debug
 			RebindStagesAll,
 		}
 
-		private const int ModeCount = 23;
+		/// <summary>Number of built-in modes (the enum above). Registered actions (<see cref="RegisterAction"/>) follow them.</summary>
+		internal const int BuiltInModes = 23;
+
+		private static int ModeCount => BuiltInModes + registered.Count;
+
+		private static readonly System.Collections.Generic.List<(string name, Action<Player> act)> registered = new();
+
+		/// <summary>
+		/// M3 round 3 (round3-plan 0-9): a group's own debugger action, registered from OnModLoad. It appears after the built-in modes,
+		/// right-click cycles to it, left-click runs <paramref name="act"/> on the server / single player (multiplayer goes through the
+		/// DebugAction message, checked against the DebugTools config on the server like every other mode). So the action must only
+		/// change world or player state through server-safe calls (QuickSpawnItem, NetMessage, ...) and say its result with <see cref="Reply"/>.
+		/// <paramref name="name"/> is shown as it is (debug only, not localized). Order of registration = mode number, same on both sides.
+		/// </summary>
+		public static void RegisterAction(string name, Action<Player> act)
+		{
+			if (string.IsNullOrWhiteSpace(name) || act == null)
+				throw new ArgumentException("A debugger action needs a name and a body.");
+			if (BuiltInModes + registered.Count >= 255)
+				throw new InvalidOperationException("Too many debugger actions: the mode is sent as a byte.");
+			registered.Add((name, act));
+		}
+
+		/// <summary>Says a line to a player: in single player into the chat, on the server as a chat message to that client.</summary>
+		public static void Reply(Player player, string text)
+		{
+			if (Main.netMode == NetmodeID.Server)
+				Terraria.Chat.ChatHelper.SendChatMessageToClient(NetworkText.FromLiteral(text), Color.LightSkyBlue, player.whoAmI);
+			else if (player.whoAmI == Main.myPlayer)
+				Main.NewText(text, Color.LightSkyBlue);
+		}
+
+		internal static void RunRegistered(int index, Player player)
+		{
+			if (index >= 0 && index < registered.Count)
+				registered[index].act(player);
+		}
+
+		private string ModeName(Mode mode)
+		{
+			int i = (int)mode - BuiltInModes;
+			return i >= 0 && i < registered.Count ? registered[i].name : Text("Modes." + mode).Value;
+		}
+
+		public override void Unload() => registered.Clear();
 
 		/// <summary>Bosses "summon test boss" cycles through, one per use (M1 and M2 bosses).</summary>
 		internal static readonly int[] TestBosses = {
@@ -130,19 +174,19 @@ namespace ArcaneResonance.Content.Debug
 				return null;
 			if (player.altFunctionUse == 2) {
 				Current = (Mode)(((int)Current + 1) % ModeCount);
-				Main.NewText(Text("Mode").Format(Text("Modes." + Current).Value), Color.LightSkyBlue);
+				Main.NewText(Text("Mode").Format(ModeName(Current)), Color.LightSkyBlue);
 				return true;
 			}
-			Run(player, Current);
+			Run(player, Current, ModeName(Current));
 			return true;
 		}
 
 		public override void ModifyTooltips(System.Collections.Generic.List<TooltipLine> tooltips)
 		{
-			tooltips.Add(new TooltipLine(Mod, "DebugMode", Text("Mode").Format(Text("Modes." + Current).Value)) { OverrideColor = Color.LightSkyBlue });
+			tooltips.Add(new TooltipLine(Mod, "DebugMode", Text("Mode").Format(ModeName(Current))) { OverrideColor = Color.LightSkyBlue });
 		}
 
-		private static void Run(Player player, Mode mode)
+		private static void Run(Player player, Mode mode, string modeName)
 		{
 			ArcanePlayer ap = player.Arcane();
 			var src = player.GetSource_Misc("ArcaneDebugger");
@@ -311,7 +355,7 @@ namespace ArcaneResonance.Content.Debug
 					break;
 				}
 			}
-			Main.NewText(Text("Done").Format(Text("Modes." + mode).Value), Color.LightSkyBlue);
+			Main.NewText(Text("Done").Format(modeName), Color.LightSkyBlue);
 		}
 
 		private static int nextArcanum;
@@ -481,6 +525,10 @@ namespace ArcaneResonance.Content.Debug
 		{
 			if (!ArcaneServerConfig.Instance.DebugTools)
 				return;
+			if ((int)mode >= ArcaneDebugger.BuiltInModes) {
+				ArcaneDebugger.RunRegistered((int)mode - ArcaneDebugger.BuiltInModes, player);
+				return;
+			}
 			switch (mode) {
 				case ArcaneDebugger.Mode.Aura600: {
 					Point c = AuraGrid.CellOfWorld(player.Center);

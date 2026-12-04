@@ -19,7 +19,8 @@ namespace ArcaneResonance.Common.Net
 	/// ModPacket dispatch. Every packet starts with one id byte. Each module owns an id range and its own
 	/// byte enum, and registers its handlers from its own ModSystem.OnModLoad (plan-review 1.4), so no
 	/// shared table is edited:
-	///   0-31 core (<see cref="ArcaneMessageType"/>), 32-79 A research, 80-127 B alchemy, 128-191 C ritual, 192-254 later.
+	///   0-31 core (<see cref="ArcaneMessageType"/>), 32-79 A research, 80-127 B alchemy, 128-191 C ritual,
+	///   192-213 M3 round 3 (see the constants below), 214-254 M4 / M5.
 	/// Server rule (chosen-design 10.2): a server handler treats every field as untrusted, clamps it,
 	/// and checks that <c>from</c> may do the action; the server then applies and broadcasts the result.
 	/// </summary>
@@ -38,6 +39,26 @@ namespace ArcaneResonance.Common.Net
 		public const byte A1First = 40, A1Last = 55, A2First = 56, A2Last = 67, A3First = 68, A3Last = 79;
 		public const byte B1First = 86, B1Last = 105, B2First = 106, B2Last = 127;
 		public const byte C1First = 137, C1Last = 160, C2First = 161, C2Last = 180, ArcanaFirst = 181, ArcanaLast = 191;
+
+		// M3 round 3 number plan (round3-plan 0-7), reserved once in T0. A group registers inside its own range from OnModLoad.
+		/// <summary>Tool kit K1-K4. Unused so far: K1 and K3 send nothing, K2 rides on SigilCast, K4 on SigilCounter (kept free for later kit messages).</summary>
+		public const byte KitFirst = 192, KitLast = 195;
+		/// <summary>T2-A tuning towers, mana pool tuning.</summary>
+		public const byte TuningFirst = 196, TuningLast = 199;
+		/// <summary>T2-B arcane grove.</summary>
+		public const byte GroveFirst = 200, GroveLast = 201;
+		/// <summary>T2-C discord spread and tide.</summary>
+		public const byte TideFirst = 202, TideLast = 205;
+		/// <summary>T2-E crafting rites and crystal traits.</summary>
+		public const byte CraftFirst = 206, CraftLast = 207;
+		/// <summary>T2-F inlay effects and rune shards.</summary>
+		public const byte InlayFxFirst = 208, InlayFxLast = 209;
+		/// <summary>T2-G seal slot and new glyphs.</summary>
+		public const byte GlyphExFirst = 210, GlyphExLast = 211;
+		/// <summary>Every M3 arcanum shares these two ids (<see cref="Content.Ritual.ArcanaMsg"/>): byte 1 is the RiteKind, byte 2 the arcanum's own subtype.</summary>
+		public const byte ArcanaEventId = 212, ArcanaRequestId = 213;
+		/// <summary>M4 / M5 (13 more arcana ride on the two arcanum messages, ultimate glyphs, the sky rite).</summary>
+		public const byte LaterFirst = 214, LaterLast = 254;
 
 		private static readonly Handler[] handlers = new Handler[256];
 		private static readonly NetReceiver[] receivers = new NetReceiver[256];
