@@ -70,6 +70,35 @@ namespace ArcaneResonance.Common.Casting
 		/// <summary>定时 (<see cref="GlyphKind.Trigger"/>): releases a sub-clause <see cref="SpellBalance.TimerTicks"/>
 		/// ticks after the sentence's bolt is cast (投射 only).</summary>
 		Timer = 38,
+		// ---- M3-g5 / T2-G (m3-glyph-combo 2.3, m3-systems 5.2): 4 forms / enhancements, 6 effects, 4 seals ----
+		/// <summary>射线 (<see cref="GlyphKind.Form"/>, H1): a held beam in front of the caster for a short time.</summary>
+		Ray = 28,
+		/// <summary>环绕 (<see cref="GlyphKind.Form"/>, H1): runes circling the caster for a few seconds.</summary>
+		Orbit = 29,
+		/// <summary>召唤 (<see cref="GlyphKind.Form"/>, H3): a familiar that throws the sentence's effects as small bolts.</summary>
+		Summon = 30,
+		/// <summary>相位 (<see cref="GlyphKind.Enhance"/>, H3): the bolt / ray passes through walls.</summary>
+		Phase = 31,
+		/// <summary>霜凝 (<see cref="GlyphKind.Effect"/>, 霜): stacking cold; the third stack freezes.</summary>
+		Frost = 39,
+		/// <summary>雾隐 (<see cref="GlyphKind.Effect"/>, 雾): blinds the enemy (less contact damage) and thins the caster's aggro.</summary>
+		Mist = 40,
+		/// <summary>晶刺 (<see cref="GlyphKind.Effect"/>, 晶构): crystal spikes rise under the enemy a moment later and pin it.</summary>
+		Thorn = 41,
+		/// <summary>腐朽 (<see cref="GlyphKind.Effect"/>, 腐): the enemy's defense melts one point per second, up to 10.</summary>
+		Decay = 42,
+		/// <summary>雷殛 (<see cref="GlyphKind.Effect"/>, 暴): charges the enemy; the next hit arcs to other enemies nearby.</summary>
+		Thunder = 43,
+		/// <summary>灵缚 (<see cref="GlyphKind.Effect"/>, 灵): leashes the enemy to where it was hit.</summary>
+		Bind = 44,
+		/// <summary>回响 (<see cref="GlyphKind.Seal"/>, H1): a chance to replay the release 0.6 s later at half damage.</summary>
+		Echo = 45,
+		/// <summary>超载 (<see cref="GlyphKind.Seal"/>, H2): allows a 4th charge stage.</summary>
+		Overload = 46,
+		/// <summary>转魔 (<see cref="GlyphKind.Seal"/>, H2): adds the book core's aspect effect to every sentence of the page.</summary>
+		Convert = 47,
+		/// <summary>契约 (<see cref="GlyphKind.Seal"/>, H3): casting costs 3% of max life, damage +3%.</summary>
+		Pact = 48,
 		None = 63,
 	}
 
@@ -83,6 +112,8 @@ namespace ArcaneResonance.Common.Casting
 		Control,
 		/// <summary>引 (M3-g3): a sentence modifier that attaches a sub-clause, read off the page right after this sentence (触发/定时).</summary>
 		Trigger,
+		/// <summary>印 (M3-g5 / T2-G): lives in the page's seal slot (<see cref="SpellBalance.SealSlotsFor"/>), not in a cell; acts on the whole page.</summary>
+		Seal,
 	}
 
 	/// <summary>Static data of one glyph.</summary>
@@ -110,7 +141,9 @@ namespace ArcaneResonance.Common.Casting
 
 		/// <summary>Shared with the research condition text: Research.Names.A_Glyph_Bolt, Research.Names.A_M2g_Foot etc.</summary>
 		public LocalizedText DisplayName =>
-			ModContent.GetInstance<ArcaneResonance>().GetLocalization($"Research.Names.{ResearchId.Replace('.', '_')}", () => english);
+			ResearchId.StartsWith(M3GText.GlyphPrefix, System.StringComparison.Ordinal)
+				? M3GText.Get("Glyph." + Id, english) // T2-G's own hjson (Mods.ArcaneResonance.M3G.Glyph.*), not the shared Research.Names block
+				: ModContent.GetInstance<ArcaneResonance>().GetLocalization($"Research.Names.{ResearchId.Replace('.', '_')}", () => english);
 
 		internal GlyphDef(GlyphId id, GlyphKind kind, string research, int aspect, int mana, string englishName = null, int? delay = null)
 		{
@@ -165,6 +198,22 @@ namespace ArcaneResonance.Common.Casting
 			new(GlyphId.Pause, GlyphKind.Control, GlyphResearchIds.Pause, AspectRegistry.Void, 0, "Pause", delay: 0),
 			new(GlyphId.Trigger, GlyphKind.Trigger, GlyphResearchIds.Trigger, AspectRegistry.Chaos, 3, "Trigger", delay: 2),
 			new(GlyphId.Timer, GlyphKind.Trigger, GlyphResearchIds.Timer, AspectRegistry.Order, 3, "Timer", delay: 2),
+			// ---- M3-g5 / T2-G (m3-glyph-combo 2.3 table; ids 28-31 and 39-48). Aspect ids 10-16 are fixed by AspectRegistry.EnsureBase's registration order. ----
+			new(GlyphId.Ray, GlyphKind.Form, M3GIds.Ray, AspectRegistry.Order, 6, "Ray"),
+			new(GlyphId.Orbit, GlyphKind.Form, M3GIds.Orbit, AspectRegistry.Air, 6, "Orbit"),
+			new(GlyphId.Summon, GlyphKind.Form, M3GIds.Summon, AspectRegistry.Life, 9, "Familiar"),
+			new(GlyphId.Phase, GlyphKind.Enhance, M3GIds.Phase, AspectRegistry.Void, 3, "Phase"),
+			new(GlyphId.Frost, GlyphKind.Effect, M3GIds.Frost, M3GIds.AspectFrost, 3, "Rime"),
+			new(GlyphId.Mist, GlyphKind.Effect, M3GIds.Mist, M3GIds.AspectMist, 2, "Veil of Mist"),
+			new(GlyphId.Thorn, GlyphKind.Effect, M3GIds.Thorn, M3GIds.AspectCrystalline, 3, "Crystal Thorn"),
+			new(GlyphId.Decay, GlyphKind.Effect, M3GIds.Decay, M3GIds.AspectDecay, 3, "Decay"),
+			new(GlyphId.Thunder, GlyphKind.Effect, M3GIds.Thunder, M3GIds.AspectStorm, 3, "Stormstrike"),
+			new(GlyphId.Bind, GlyphKind.Effect, M3GIds.Bind, M3GIds.AspectSpirit, 3, "Spirit Bind"),
+			// Seals carry no mana of their own (they are not part of a sentence); they never enter a page cell, so Delay stays 0.
+			new(GlyphId.Echo, GlyphKind.Seal, M3GIds.Echo, AspectRegistry.Order, 0, "Echo"),
+			new(GlyphId.Overload, GlyphKind.Seal, M3GIds.Overload, AspectRegistry.Chaos, 0, "Overload"),
+			new(GlyphId.Convert, GlyphKind.Seal, M3GIds.Convert, AspectRegistry.Life, 0, "Transmute"),
+			new(GlyphId.Pact, GlyphKind.Seal, M3GIds.Pact, AspectRegistry.Void, 0, "Pact"),
 		};
 
 		/// <summary>Glyphs implemented by A1/A2: ids 0..24 (25 glyphs, counted by the body zone). The circles 25-27 come after.</summary>

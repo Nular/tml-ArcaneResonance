@@ -58,6 +58,8 @@ namespace ArcaneResonance.Content.Glyphs
 		{
 			CastFlashOnce();
 			SpellCode code = Code;
+			// M3-g5 相位: a phasing bolt flies through blocks (it still hits enemies and times out as usual).
+			Projectile.tileCollide = !code.Chain.Has(GlyphId.Phase);
 			if (Projectile.localAI[0] == 0f && IsMine)
 				Projectile.timeLeft = Life + SpellBalance.DelayTicks * 2 + 60;
 			Projectile.localAI[0]++;

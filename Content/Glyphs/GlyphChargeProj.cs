@@ -49,17 +49,24 @@ namespace ArcaneResonance.Content.Glyphs
 
 		protected override bool Lands => false;
 
+		/// <summary>Stage 1-3 as drawn (circles, particles). The 4th stage of 超载 only adds a glow, see <see cref="CastStage"/>.</summary>
 		public int Stage => SpellBalance.StageFor((int)Projectile.ai[1]);
+
+		/// <summary>M3-g5: the owner's held book has 超载 on its active page (the held item's data reaches every client through SyncEquipment).</summary>
+		private bool OverloadSeal => Owner.HeldItem?.ModItem is GlyphBook b && b.ActiveHasSeal(GlyphId.Overload);
+
+		/// <summary>1-3 normally, 4 once 超载 is on the page and <see cref="SpellBalance.OverloadTicks"/> have been held: what <see cref="SpellCaster.CastGroup"/> receives.</summary>
+		private int CastStage => SpellBalance.StageFor((int)Projectile.ai[1], OverloadSeal);
 
 		private float Ticks => Projectile.ai[1];
 
 		public void DropStage()
 		{
-			int stage = Stage;
+			int stage = CastStage;
 			if (stage <= 1)
 				return;
-			Projectile.ai[1] = SpellBalance.StageTicks[stage - 2];
-			lastStage = stage - 1;
+			Projectile.ai[1] = stage == 4 ? SpellBalance.StageTicks[2] : SpellBalance.StageTicks[stage - 2];
+			lastStage = Stage;
 			Projectile.netUpdate = true;
 			Player owner = Owner;
 			CombatText.NewText(owner.Hitbox, Color.OrangeRed, GlyphText.StageLost.Value);
@@ -122,18 +129,21 @@ namespace ArcaneResonance.Content.Glyphs
 			GlyphPage.Release rel = SpellCaster.PeekRelease(owner, book, out _);
 			if (holding) {
 				// Stop at the next stage threshold when its mana cannot be paid.
-				int before = Stage;
-				bool blocked = before < 3 && Ticks + 1 >= SpellBalance.StageTicks[before] && rel.Sentences.Length > 0
+				int before = CastStage;
+				bool overload = book.ActiveHasSeal(GlyphId.Overload);
+				int top = overload ? 4 : 3;
+				int nextTicks = before < 3 ? SpellBalance.StageTicks[before] : SpellBalance.OverloadTicks;
+				bool blocked = before < top && Ticks + 1 >= nextTicks && rel.Sentences.Length > 0
 					&& owner.statMana < SpellCaster.ManaCost(rel, book.Tier, before + 1, book.Core);
-				if (Ticks < SpellBalance.StageTicks[2] && !blocked)
+				if (Ticks < (overload ? SpellBalance.OverloadTicks : SpellBalance.StageTicks[2]) && !blocked)
 					Projectile.ai[1]++;
-				if (Stage != before)
+				if (CastStage != before)
 					Projectile.netUpdate = true;
 				return;
 			}
 
 			// Released: cast the active page's next release (m3-glyph-combo 10 step 1).
-			if (SpellCaster.CastGroup(owner, book.Item, book, Stage, book.Core, aim))
+			if (SpellCaster.CastGroup(owner, book.Item, book, CastStage, book.Core, aim))
 				owner.SetDummyItemTime(Math.Max(1, rel.Final ? Math.Max(rel.Delay, SpellBalance.MinCycle) : rel.Delay));
 			Projectile.Kill();
 		}
@@ -251,6 +261,12 @@ namespace ArcaneResonance.Content.Glyphs
 			if (f2 > 0f)
 				StageCircles[2].DrawRunes(sb, foot, time, 1f, f2, look.Core(k * 0.8f), squash);
 			sb.Draw(FxTextures.Glow, hand - Main.screenPosition, null, look.Core(k * (0.2f + 0.12f * stage)), 0f, FxTextures.Glow.Size() / 2f, 0.4f + 0.2f * stage, SpriteEffects.None, 0f);
+			// 超载 (M3-g5): the 4th stage shows as a second, larger pulsing glow at the hand and a wide faint halo on the ground.
+			if (CastStage == 4) {
+				float pulse = 0.8f + 0.2f * MathF.Sin(time * 9f);
+				sb.Draw(FxTextures.Glow, hand - Main.screenPosition, null, look.AccentGlow(k * 0.5f * pulse), 0f, FxTextures.Glow.Size() / 2f, 1.5f, SpriteEffects.None, 0f);
+				sb.Draw(FxTextures.Glow, foot - Main.screenPosition, null, look.AccentGlow(k * 0.25f * pulse), 0f, FxTextures.Glow.Size() / 2f, new Vector2(7f, 7f * Squash), SpriteEffects.None, 0f);
+			}
 
 			// The chain's glyphs, standing in a row in front of the hand, light up one after another.
 			Span<GlyphId> g = stackalloc GlyphId[SpellChain.MaxLength];

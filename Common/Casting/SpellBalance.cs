@@ -105,10 +105,18 @@ namespace ArcaneResonance.Common.Casting
 		/// </summary>
 		public static float StageFactor(int stage, int releaseDelay)
 		{
-			int i = Math.Clamp(stage, 1, 3) - 1;
 			float d = Math.Max(1, releaseDelay);
+			if (stage >= 4) // M3-g5 超载: the 4th stage, same shape: (D + held ticks) / D, capped at x6.0
+				return Math.Min((d + OverloadTicks) / d, OverloadDamage);
+			int i = Math.Clamp(stage, 1, 3) - 1;
 			return Math.Min((d + StageTicks[i]) / d, StageDamage[i]);
 		}
+
+		/// <summary>Per-cast mana factor of stage 1..4 (stage 4 = 超载, x5.0).</summary>
+		public static float StageManaOf(int stage) => stage >= 4 ? OverloadMana : StageMana[Math.Clamp(stage, 1, 3) - 1];
+
+		/// <summary>Stage reached after holding <paramref name="chargeTicks"/>; 4 only when the page carries 超载 (<paramref name="overload"/>).</summary>
+		public static int StageFor(int chargeTicks, bool overload) => overload && chargeTicks >= OverloadTicks ? 4 : StageFor(chargeTicks);
 
 		// ---- forms ----
 		/// <summary>所有现有形的延迟 (m3-glyph-combo 2.2): 10 ticks; every existing effect / enhancement is 0. A new form added
@@ -127,6 +135,96 @@ namespace ArcaneResonance.Common.Casting
 		/// <summary>Below this max life a target is not "a Boss" for <see cref="BossBurstShare"/>'s purposes (m3-glyph-combo 6.1).</summary>
 		public const int BossBurstMinLife = 2000;
 
+		// ---- M3-g5 / T2-G: seal slot, 4 seals, 4 forms / enhancements, 6 effects (m3-glyph-combo 2.3, m3-systems 5.2). All [estimate]. ----
+
+		/// <summary>印位 per page by binding tier 1-8 (m3-glyph-combo 5: 0 / 0 / 0 / 1 / 1 / 1 / 2 / 2; tier 4 is 铜阶 = H1).</summary>
+		public static readonly int[] SealSlots = { 0, 0, 0, 1, 1, 1, 2, 2 };
+
+		/// <summary>Most seal slots one page can ever have (the save keeps this many bytes per page, so a raised tier never needs a new save version).</summary>
+		public const int MaxSealSlots = 2;
+
+		public static int SealSlotsFor(int tier) => SealSlots[Math.Clamp(tier, 1, 8) - 1];
+
+		/// <summary>回响 (m3-systems 5.2): chance per release to replay the whole release, delay in ticks (0.6 s), damage share. Expected +3% (6% x 50%), counted in the body-zone budget, not added to it.</summary>
+		public const float EchoChance = 0.06f;
+		public const int EchoDelayTicks = 36;
+		public const float EchoDamage = 0.5f;
+
+		/// <summary>超载: the 4th charge stage (m3-systems 5.2): held ticks, damage factor (single hit x6.0, DPS-neutral to within the cap), mana factor.</summary>
+		public const int OverloadTicks = 120;
+		public const float OverloadDamage = 6f;
+		public const float OverloadMana = 5f;
+
+		/// <summary>契约: casting costs this share of max life, is refused below <see cref="PactMinLife"/> of max life, never kills; damage bonus fed into the body zone (m3-systems 5.3.2).</summary>
+		public const float PactLifeCost = 0.03f;
+		public const float PactMinLife = 0.5f;
+		public const float PactBodyBonus = 0.03f;
+
+		/// <summary>射线: hits per target (the beam hits every <see cref="RayHitTicks"/> ticks while it lives) and how long it lives, by stage.</summary>
+		public const int RayHitTicks = 5;
+		public static int RayHits(int stage) => 2 + 2 * Math.Clamp(stage, 1, 3);
+		public static int RayLife(int stage) => RayHits(stage) * RayHitTicks;
+		/// <summary>Beam reach in pixels (20 tiles) and half-width.</summary>
+		public const float RayLength = 16f * 20f;
+		public const float RayWidth = 14f;
+
+		/// <summary>环绕: life by stage, rune count, orbit radius in pixels, per-target hit interval. Hits per target = life / interval.</summary>
+		public static int OrbitLife(int stage) => 120 + 60 * Math.Clamp(stage, 1, 3);
+		public static int OrbitRunes(int stage) => 2 + Math.Clamp(stage, 1, 3);
+		public const float OrbitRadius = 16f * 3.5f;
+		public const int OrbitHitTicks = 15;
+
+		/// <summary>召唤: the familiar's life (6 s), time between its shots and how many shots that is; each shot is 1/<see cref="FamiliarShots"/> of the sentence's damage.</summary>
+		public const int FamiliarLife = 360;
+		public const int FamiliarInterval = 40;
+		public const int FamiliarShots = 9;
+		public const float FamiliarRange = 16f * 22f;
+
+		// ---- the six new effects ----
+		/// <summary>霜凝: slow share and duration; a second hit while still frosted freezes a normal enemy once per <see cref="FrostCoolTicks"/>.</summary>
+		public const float FrostSlow = 0.35f, FrostBossSlow = 0.1f;
+		public static int FrostTicks(int stage) => 150 + 60 * stage;
+		public const int FrostFreezeTicks = 30, FrostCoolTicks = 360;
+		/// <summary>雾隐: contact damage of a misted enemy x0.75 (boss x0.9), duration; the caster's aggro -300 for the same time.</summary>
+		public const float MistDamage = 0.75f, MistBossDamage = 0.9f;
+		public static int MistTicks(int stage) => 150 + 60 * stage;
+		public const int MistAggro = 300;
+		/// <summary>晶刺: ticks until the spikes rise, how long they pin a normal enemy (boss: <see cref="ThornBossSlow"/>).</summary>
+		public const int ThornFuseTicks = 30, ThornPinTicks = 36;
+		public const float ThornBossSlow = 0.15f;
+		/// <summary>腐朽: duration, defense lost right away, then +1 every <see cref="DecayStepTicks"/> ticks, at most <see cref="DecayMaxDefense"/>.</summary>
+		public static int DecayTicks(int stage) => 240 + 60 * stage;
+		public const int DecayStartDefense = 2, DecayMaxDefense = 10, DecayStepTicks = 45;
+		/// <summary>雷殛: how long the charge lasts; the next hit arcs to up to <see cref="ThunderTargets"/> other enemies in range for this share of that hit, not on the hit enemy itself.</summary>
+		public static int ThunderTicks(int stage) => 180 + 60 * stage;
+		public const float ThunderShare = 0.25f, ThunderRadius = 16f * 6f;
+		public const int ThunderTargets = 2;
+		/// <summary>灵缚: duration and the leash radius around where the enemy was bound (boss: slowed instead).</summary>
+		public static int BindTicks(int stage) => 120 + 60 * stage;
+		public const float BindRadius = 16f * 5f, BindBossSlow = 0.1f;
+
+		/// <summary>
+		/// 转魔 (m3-systems 5.2: "按书芯魔素附加该魔素的状态效果"): the status effect glyph a book core of this aspect adds to every sentence of
+		/// the page; <see cref="GlyphId.None"/> for an aspect with none. Status effects only: no heal, dig or purify.
+		/// </summary>
+		public static GlyphId ConvertGlyph(int aspect) => aspect switch {
+			0 or 8 => GlyphId.Ignite,        // fire, 熔
+			1 => GlyphId.Freeze,             // water
+			2 => GlyphId.Shatter,            // earth
+			3 => GlyphId.Gust,               // air
+			4 or 9 => GlyphId.Root,          // 生, 育
+			5 => GlyphId.Corrode,            // 虚
+			6 or 14 => GlyphId.Light,        // 律, 光
+			7 => GlyphId.Disrupt,            // 乱
+			M3GIds.AspectMist => GlyphId.Mist,
+			M3GIds.AspectCrystalline => GlyphId.Thorn,
+			M3GIds.AspectDecay => GlyphId.Decay,
+			M3GIds.AspectStorm => GlyphId.Thunder,
+			M3GIds.AspectSpirit => GlyphId.Bind,
+			M3GIds.AspectFrost => GlyphId.Frost,
+			_ => GlyphId.None,
+		};
+
 		/// <summary>Damage multiplier of the form (whole cast, before splitting into several projectiles).</summary>
 		public static float FormDamage(GlyphId form) => form switch {
 			GlyphId.Bolt => 1f,
@@ -134,6 +232,9 @@ namespace ArcaneResonance.Common.Casting
 			GlyphId.Self => 1.2f,    // spread over the pulses of the aura
 			GlyphId.Strike => 1.4f,  // delayed, needs aim
 			GlyphId.Foot => 1.3f,    // fixed spot, 3 pulses
+			GlyphId.Ray => 1.2f,     // M3-g5: spread over RayHits(stage) hits, like the aura's pulses
+			GlyphId.Orbit => 1.2f,   // M3-g5: spread over life / OrbitHitTicks hits
+			GlyphId.Summon => 1.2f,  // M3-g5: spread over FamiliarShots shots
 			_ => 1f,
 		};
 

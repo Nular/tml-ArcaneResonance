@@ -46,6 +46,12 @@ namespace ArcaneResonance.Common.Casting
 					return false;
 				if (Has(GlyphId.Delay) && Form != GlyphId.Bolt && Form != GlyphId.Strike && Form != GlyphId.Foot)
 					return false;
+				// M3-g5 / T2-G: 射线, 环绕 and 召唤 never land, so they have no shards or arcs to release. 相位 only
+				// makes sense on something that flies through walls: the bolt and the beam.
+				if ((Form == GlyphId.Ray || Form == GlyphId.Orbit || Form == GlyphId.Summon) && (Has(GlyphId.Split) || Has(GlyphId.Chain)))
+					return false;
+				if (Has(GlyphId.Phase) && Form != GlyphId.Bolt && Form != GlyphId.Ray)
+					return false;
 				// M3-g3 (m3-glyph-combo 3.9 rule 5): a sentence carries at most one 引 (Trigger/Timer), and only on
 				// a form that can carry it (3.4's "谁能带"). Timer is bolt-only; the ray/orbit forms 触发 also allows
 				// are not implemented yet (m3-systems 5.2), so only bolt/touch/strike are accepted here.
@@ -234,6 +240,17 @@ namespace ArcaneResonance.Common.Casting
 			new(GlyphId.Bolt, GlyphId.Ignite, GlyphId.Split, GlyphId.Seek),   // 51 (length 4)
 			new(GlyphId.Strike, GlyphId.Light, GlyphId.Area, GlyphId.Chain),  // 52 (length 4)
 			new(GlyphId.Foot, GlyphId.Root, GlyphId.Delay, GlyphId.Area),     // 53 (length 4)
+			// ---- M3-g5 / T2-G: the new forms, 相位 and the six new effects each appear in at least one preset ----
+			new(GlyphId.Ray, GlyphId.Ignite),                     // 54
+			new(GlyphId.Orbit, GlyphId.Freeze),                   // 55
+			new(GlyphId.Summon, GlyphId.Light),                   // 56
+			new(GlyphId.Bolt, GlyphId.Frost),                     // 57
+			new(GlyphId.Bolt, GlyphId.Mist),                      // 58
+			new(GlyphId.Touch, GlyphId.Thorn),                    // 59
+			new(GlyphId.Bolt, GlyphId.Decay),                     // 60
+			new(GlyphId.Strike, GlyphId.Thunder),                 // 61
+			new(GlyphId.Bolt, GlyphId.Bind),                      // 62
+			new(GlyphId.Bolt, GlyphId.Ignite, GlyphId.Phase),     // 63
 		};
 
 		public static SpellChain Preset(int index) => Presets[Math.Clamp(index, 0, Presets.Length - 1)];

@@ -58,10 +58,10 @@ namespace ArcaneResonance.Content.Glyphs
 		/// Damage multiplier of the four zones with this book's body zone, capped by the stage cap (chosen-design 7.2 / 7.3).
 		/// While the book is held this equals <see cref="ArcaneZones.Final"/>(true); it also works for the tooltip of a book that is not held.
 		/// </summary>
-		public static float DamageZone(Player player, SpellChain chain, CrystalData core)
+		public static float DamageZone(Player player, SpellChain chain, CrystalData core, float sealBody = 0f)
 		{
 			ArcaneZones z = player.Zones();
-			float body = Math.Max(0f, GlyphPlayer.BodyBonus(player, core));
+			float body = Math.Max(0f, GlyphPlayer.BodyBonus(player, core) + sealBody); // sealBody: 契约 +3%, m3-systems 5.3.2
 			return ArcaneZones.Compose(body, z.Gear, z.Potion, z.Env, true);
 		}
 
@@ -116,7 +116,7 @@ namespace ArcaneResonance.Content.Glyphs
 			float cap = GlyphPage.Cap(GlyphPage.Arrange(rel.Sentences, rel.Subs, rel.Delay, rel.Final));
 			float cut = CoreCut(rel.Sentences, core);
 			float baseMana = GlyphPage.SumManaBase(rel.Sentences, rel.Subs, tier, rel.ControlMana);
-			return Math.Max(1, (int)MathF.Round(baseMana * SpellBalance.StageMana[Math.Clamp(stage, 1, 3) - 1] * cap * (1f - cut)));
+			return Math.Max(1, (int)MathF.Round(baseMana * SpellBalance.StageManaOf(stage) * cap * (1f - cut)));
 		}
 
 		/// <summary>Peeks at the release the active page's cursor would read right now, without casting or moving the cursor (<see cref="GlyphBook.CanUseItem"/> / its tooltip).</summary>
@@ -132,23 +132,33 @@ namespace ArcaneResonance.Content.Glyphs
 		/// single-chain Cast). Returns false when nothing was cast (empty page, no mana, cap reached); advances the
 		/// page's cursor exactly when something was.
 		/// </summary>
-		public static bool CastGroup(Player player, Item book, GlyphBook glyphBook, int stage, CrystalData core, Vector2 aim)
+		public static bool CastGroup(Player player, Item book, GlyphBook glyphBook, int stage, CrystalData core, Vector2 aim, EchoReplay replay = null)
 		{
 			if (player.whoAmI != Main.myPlayer)
 				return false;
+			// M3-g5 回响: a replay re-spawns an earlier release's sentences (no sub-clauses), at half damage, for no mana, without moving the cursor.
+			bool replaying = replay != null;
 			CastingPlayer casting = player.Casting();
 			int slot = glyphBook.ActiveSlot;
 			GlyphPage.Parsed parsed = glyphBook.ActiveParsed;
-			int cursor = casting.CursorOf(slot, glyphBook.PageKey(slot));
-			GlyphPage.Release rel = GlyphPage.PlanRelease(parsed, glyphBook.Tier, cursor);
+			int cursor = replaying ? 0 : casting.CursorOf(slot, glyphBook.PageKey(slot));
+			GlyphPage.Release rel = replaying ? replay.Rel : GlyphPage.PlanRelease(parsed, glyphBook.Tier, cursor);
 			if (rel.Sentences.Length == 0)
 				return false;
+			if (!replaying && !PactAllows(player, glyphBook))
+				return false;
 
-			stage = Math.Clamp(stage, 1, 3);
+			// Stage 4 (超载) exists only on a page that carries the seal; everything else tops out at 3.
+			stage = replaying ? stage : Math.Clamp(stage, 1, glyphBook.ActiveHasSeal(GlyphId.Overload) ? 4 : 3);
 			// Not enough mana for the charged stage: fall back to what can be paid.
-			while (stage > 1 && player.statMana < ManaCost(rel, glyphBook.Tier, stage, core))
+			while (!replaying && stage > 1 && player.statMana < ManaCost(rel, glyphBook.Tier, stage, core))
 				stage--;
-			int mana = ManaCost(rel, glyphBook.Tier, stage, core);
+			int mana = replaying ? 0 : ManaCost(rel, glyphBook.Tier, stage, core);
+			float damageScale = replaying ? SpellBalance.EchoDamage : 1f;
+			float pactBonus = glyphBook.ActiveHasSeal(GlyphId.Pact) ? SpellBalance.PactBodyBonus : 0f;
+			int rawStage = stage; // mana, sigma and pollution use it; everything the projectiles read (colour, counts, durations) tops out at 3
+			float sigma = SpellBalance.StageFactor(rawStage, rel.Delay);
+			stage = Math.Min(stage, 3);
 
 			bool anyCircle = false;
 			foreach (SpellChain c in rel.Sentences) {
@@ -159,7 +169,7 @@ namespace ArcaneResonance.Content.Glyphs
 				Main.NewText(GlyphText.NoCircle.Value, Color.Orange);
 				return false;
 			}
-			if (!player.CheckMana(book, mana, pay: false))
+			if (!replaying && !player.CheckMana(book, mana, pay: false))
 				return false;
 
 			// Caps: the book's own design caps and the server settings, whichever is lower (M1 review 2.2), shared
@@ -174,7 +184,6 @@ namespace ArcaneResonance.Content.Glyphs
 			}
 
 			float capK = GlyphPage.Cap(GlyphPage.Arrange(rel.Sentences, rel.Subs, rel.Delay, rel.Final));
-			float sigma = SpellBalance.StageFactor(stage, rel.Delay);
 			IEntitySource src = player.GetSource_ItemUse(book);
 			aim = aim.SafeNormalize(Vector2.UnitX * player.direction);
 			float kb = player.GetWeaponKnockback(book);
@@ -182,12 +191,12 @@ namespace ArcaneResonance.Content.Glyphs
 			bool anySpawned = false;
 			// M3-g3 (m3-glyph-combo 7.2 必改 2, 6.1): one snapshot per release, used only as the owner-local Boss-ledger
 			// key (GlyphPayloads) and to bucket this release's own trigger count; never synced, never stored on a projectile's ai.
-			uint releaseTag = GlyphPayloads.NewReleaseTag();
+			uint releaseTag = replaying ? replay.Tag : GlyphPayloads.NewReleaseTag();
 			int triggerDepthBudget = SpellBalance.PageTriggerDepthFor(glyphBook.Tier);
 
 			for (int si = 0; si < rel.Sentences.Length && room > 0; si++) {
 				SpellChain chain = rel.Sentences[si];
-				SubClause sub = si < rel.Subs.Length ? rel.Subs[si] : null;
+				SubClause sub = !replaying && si < rel.Subs.Length ? rel.Subs[si] : null; // 必改 3: a replay never fires a trigger
 				int design = Math.Min(SpellBalance.ProjectileCount(chain.Form, stage), SpellBalance.MaxProjectilesPerCast);
 				int count = Math.Min(design, room);
 				if (count <= 0)
@@ -195,7 +204,7 @@ namespace ArcaneResonance.Content.Glyphs
 
 				float r = SpellBalance.DamageRatio(chain);
 				float speed = SpellBalance.SpeedFactor(chain);
-				float total = player.GetWeaponDamage(book) * r * capK * sigma * DamageZone(player, chain, core);
+				float total = player.GetWeaponDamage(book) * r * capK * sigma * damageScale * DamageZone(player, chain, core, pactBonus);
 				Vector2 chainAim = aim;
 				if (chain.Has(GlyphId.Seek) && chain.Form == GlyphId.Touch && NearestEnemy(player.Center, 16f * 10f, out Vector2 foe))
 					chainAim = (foe - player.Center).SafeNormalize(aim);
@@ -221,7 +230,7 @@ namespace ArcaneResonance.Content.Glyphs
 				int subDamage = 0;
 				if (sub != null) {
 					float subR = SpellBalance.DamageRatio(sub.Chain);
-					float subTotal = player.GetWeaponDamage(book) * subR * capK * sigma * DamageZone(player, sub.Chain, core);
+					float subTotal = player.GetWeaponDamage(book) * subR * capK * sigma * damageScale * DamageZone(player, sub.Chain, core, pactBonus);
 					subDamage = Math.Max(1, (int)(subTotal / Math.Max(1, count)));
 				}
 
@@ -268,6 +277,26 @@ namespace ArcaneResonance.Content.Glyphs
 						}
 						break;
 					}
+					// ---- M3-g5 / T2-G forms: each one's total damage is the sentence's own, spread over the hits it can make ----
+					case GlyphId.Ray: {
+						// Velocity = the aim direction (unit); the owner keeps it pointed at the cursor while the beam lives.
+						int who = Spawn<GlyphRayProj>(src, player.MountedCenter, chainAim, Math.Max(1, (int)(total / SpellBalance.RayHits(stage))), kb, player, code.WithLead(lead));
+						RegisterRelease(who, releaseTag, null, 0, 0, code.ColorAspect, kb, src);
+						break;
+					}
+					case GlyphId.Orbit: {
+						KillOwn<GlyphOrbitProj>(player);
+						int hits = Math.Max(1, SpellBalance.OrbitLife(stage) / SpellBalance.OrbitHitTicks);
+						int who = Spawn<GlyphOrbitProj>(src, player.MountedCenter, Vector2.Zero, Math.Max(1, (int)(total / hits)), kb, player, code.WithLead(lead));
+						RegisterRelease(who, releaseTag, null, 0, 0, code.ColorAspect, kb, src);
+						break;
+					}
+					case GlyphId.Summon: {
+						KillOwn<GlyphFamiliarProj>(player);
+						int who = Spawn<GlyphFamiliarProj>(src, player.MountedCenter - new Vector2(0f, 40f), Vector2.Zero, Math.Max(1, (int)(total / SpellBalance.FamiliarShots)), kb, player, code.WithLead(lead));
+						RegisterRelease(who, releaseTag, null, 0, 0, code.ColorAspect, kb, src);
+						break;
+					}
 				}
 				lead = false;
 				room -= count + count * children;
@@ -276,15 +305,38 @@ namespace ArcaneResonance.Content.Glyphs
 
 			if (!anySpawned)
 				return false;
+			if (replaying) {
+				SoundEngine.PlaySound(SoundID.Item8 with { Volume = 0.35f, Pitch = 0.4f }, player.Center);
+				return true;
+			}
 			if (!player.CheckMana(book, mana, pay: true))
 				return false;
 			player.manaRegenDelay = (int)player.maxRegenDelay;
 			casting.SetCursor(slot, rel.NextCursor, glyphBook.PageKey(slot));
+			PayPact(player, glyphBook);
 			// Pollution must use the un-scaled mana (SpellBalance.Pollution's doc), via tier 1 (see ManaCost's doc above).
-			int unscaledMana = ManaCost(rel, 1, stage, core);
+			int unscaledMana = ManaCost(rel, 1, rawStage, core);
 			Dissonance.Pollute(player.Center, DissonanceSource.Spell, SpellBalance.Pollution(unscaledMana));
+			// 回响: a chance to replay this release 0.6 s later. A replay never rolls again, and carries no sub-clauses (so none are queued from a replayed release).
+			if (glyphBook.ActiveHasSeal(GlyphId.Echo) && Main.rand.NextFloat() < SpellBalance.EchoChance)
+				player.GetModPlayer<GlyphSealPlayer>().QueueEcho(new EchoReplay(new GlyphPage.Release(rel.Sentences, new SubClause[rel.Sentences.Length], rel.NextCursor, rel.Final, rel.Delay, rel.ControlMana), releaseTag), rawStage);
 			SoundEngine.PlaySound((stage == 3 ? SoundID.Item117 : SoundID.Item8) with { Volume = 0.5f + 0.15f * stage, Pitch = 0.15f * (stage - 1) }, player.Center);
 			return true;
+		}
+
+		/// <summary>契约: false below <see cref="SpellBalance.PactMinLife"/> of max life (only for a page carrying the seal).</summary>
+		public static bool PactAllows(Player player, GlyphBook glyphBook) =>
+			!glyphBook.ActiveHasSeal(GlyphId.Pact) || player.statLife >= player.statLifeMax2 * SpellBalance.PactMinLife;
+
+		/// <summary>契约: pays 3% of max life per release, never below 1 (the cast gate above already keeps it at half life or more).</summary>
+		private static void PayPact(Player player, GlyphBook glyphBook)
+		{
+			if (!glyphBook.ActiveHasSeal(GlyphId.Pact))
+				return;
+			int cost = Math.Max(1, (int)(player.statLifeMax2 * SpellBalance.PactLifeCost));
+			player.statLife = Math.Max(1, player.statLife - cost);
+			player.netLife = true; // vanilla syncs the life change to other clients
+			CombatText.NewText(player.Hitbox, new Color(190, 60, 80), -cost);
 		}
 
 		private static Vector2 ClampedCursor(Player player, int tiles)

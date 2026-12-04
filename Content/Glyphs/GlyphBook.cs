@@ -55,6 +55,14 @@ namespace ArcaneResonance.Content.Glyphs
 			return sb.ToString();
 		}
 
+		private static GlyphId[][] DefaultSeals()
+		{
+			var s = new GlyphId[SpellBalance.Slots][];
+			for (int i = 0; i < s.Length; i++)
+				s[i] = new[] { GlyphId.None, GlyphId.None };
+			return s;
+		}
+
 		private static GlyphId[][] DefaultPages()
 		{
 			var p = new GlyphId[SpellBalance.Slots][];
@@ -68,6 +76,8 @@ namespace ArcaneResonance.Content.Glyphs
 		}
 
 		private GlyphId[][] pages = DefaultPages();
+		/// <summary>M3-g5 / T2-G (m3-glyph-combo 7.4 "seals"): <see cref="SpellBalance.MaxSealSlots"/> seal glyphs per page; only the first <see cref="SpellBalance.SealSlotsFor"/> are in play at the current tier.</summary>
+		private GlyphId[][] seals = DefaultSeals();
 		private byte active;
 		private byte tier = 1;
 		private static uint lockedMessageTick;
@@ -81,6 +91,24 @@ namespace ArcaneResonance.Content.Glyphs
 
 		/// <summary>Debug only (no player-facing way to change the tier exists yet, Q2's rite is S3b): sets the binding tier directly.</summary>
 		public void DebugSetTier(int newTier) => tier = (byte)Math.Clamp(newTier, 1, SpellBalance.BindingDamage.Length);
+
+		/// <summary>Debug only (T2-G's "字形全套" action): sets the tier and writes pages and seals directly, skipping every check (the debugger is the only caller).</summary>
+		public void DebugFill(int newTier, GlyphId[][] debugPages, GlyphId[][] debugSeals)
+		{
+			DebugSetTier(newTier);
+			for (int s = 0; s < SpellBalance.Slots; s++) {
+				if (s < debugPages.Length) {
+					var padded = new GlyphId[GlyphPage.MaxCells];
+					for (int i = 0; i < padded.Length; i++)
+						padded[i] = i < debugPages[s].Length ? debugPages[s][i] : GlyphId.None;
+					pages[s] = padded;
+				}
+				if (s < debugSeals.Length) {
+					for (int c = 0; c < SpellBalance.MaxSealSlots; c++)
+						seals[s][c] = c < debugSeals[s].Length ? debugSeals[s][c] : GlyphId.None;
+				}
+			}
+		}
 
 		/// <summary>
 		/// M3 S3b (design 5.7.5): the rebinding rite's result. Raises the tier by exactly one; pages, book core and
@@ -99,6 +127,57 @@ namespace ArcaneResonance.Content.Glyphs
 
 		public GlyphId[] ActivePage => PageOf(active);
 
+		// ---------- M3-g5 / T2-G: the page's seal slots ----------
+
+		/// <summary>Raw seal cells of a page (length <see cref="SpellBalance.MaxSealSlots"/>); only the first <see cref="SpellBalance.SealSlotsFor"/> count.</summary>
+		public GlyphId[] SealsOf(int slot) => seals[Math.Clamp(slot, 0, SpellBalance.Slots - 1)];
+
+		/// <summary>True when the page carries this seal in a seal slot this book's tier actually has open.</summary>
+		public bool HasSeal(int slot, GlyphId seal)
+		{
+			GlyphId[] cells = SealsOf(slot);
+			int open = Math.Min(cells.Length, SpellBalance.SealSlotsFor(tier));
+			for (int i = 0; i < open; i++) {
+				if (cells[i] == seal)
+					return true;
+			}
+			return false;
+		}
+
+		public bool ActiveHasSeal(GlyphId seal) => HasSeal(active, seal);
+
+		/// <summary>
+		/// Puts <paramref name="seal"/> (or <see cref="GlyphId.None"/> to empty the cell) into one seal cell of a page, same refuse-or-write contract
+		/// as <see cref="SetPage"/>: the slot must be open, the cell must exist at this tier, the glyph must be a seal the player has researched
+		/// and not already on that page. False (no change) otherwise.
+		/// </summary>
+		public bool SetSeal(int slot, int cell, GlyphId seal, Player player)
+		{
+			if (slot < 0 || slot >= SpellBalance.SlotsNow(tier) || cell < 0 || cell >= SpellBalance.SealSlotsFor(tier))
+				return false;
+			if (seal != GlyphId.None) {
+				GlyphDef def = GlyphTable.Get(seal);
+				if (def == null || def.Kind != GlyphKind.Seal || (player != null && !player.Arcane().IsUnlocked(def.ResearchId)))
+					return false;
+				for (int i = 0; i < seals[slot].Length; i++) {
+					if (i != cell && seals[slot][i] == seal)
+						return false;
+				}
+			}
+			seals[slot][cell] = seal;
+			return true;
+		}
+
+		/// <summary>
+		/// 转魔: the effect glyph this page's 转魔 seal adds to every sentence, from the book core's main aspect; <see cref="GlyphId.None"/> without the seal or without a core.
+		/// </summary>
+		public GlyphId ConvertGlyphOf(int slot) =>
+			HasSeal(slot, GlyphId.Convert) && !Core.IsEmpty ? SpellBalance.ConvertGlyph(Core.AspectA) : GlyphId.None;
+
+		/// <summary>A slot's page parsed with this book's head slots and its 转魔 seal merged in: what casting, the tooltip and the preview all read.</summary>
+		public GlyphPage.Parsed ParsedOf(int slot) =>
+			GlyphPage.Parse(PageOf(slot), SpellBalance.PageHeadSlotsFor(tier)).WithConvert(ConvertGlyphOf(slot));
+
 		/// <summary>评审必改 4: identifies this slot's page and binding tier; <see cref="CastingPlayer"/> resets a read cursor whose key changed.</summary>
 		public int PageKey(int slot)
 		{
@@ -106,13 +185,17 @@ namespace ArcaneResonance.Content.Glyphs
 			int h = 17 * 31 + tier;
 			for (int i = 0; i < page.Length; i++)
 				h = h * 31 + (int)page[i];
+			// M3-g5: a changed seal (or core, for 转魔) changes what the page reads, so the cursor starts over too.
+			foreach (GlyphId s in SealsOf(slot))
+				h = h * 31 + (int)s;
+			h = h * 31 + (int)ConvertGlyphOf(slot);
 			return h;
 		}
 
 		public int ActiveCursor(Player player) => player?.Casting().CursorOf(active, PageKey(active)) ?? 0;
 
 		/// <summary>Parses the active slot's page with this book's current head-slot count (m3-glyph-combo 3.3).</summary>
-		public GlyphPage.Parsed ActiveParsed => GlyphPage.Parse(ActivePage, SpellBalance.PageHeadSlotsFor(tier));
+		public GlyphPage.Parsed ActiveParsed => ParsedOf(active);
 
 		/// <summary>
 		/// For the (not yet rewritten) assembly UI and the debugger: writes a page after <see cref="GlyphPage.Check"/>
@@ -214,6 +297,14 @@ namespace ArcaneResonance.Content.Glyphs
 				return false;
 			}
 			Item.useTime = Item.useAnimation = Math.Max(1, rel.Final ? Math.Max(rel.Delay, SpellBalance.MinCycle) : rel.Delay);
+			// M3-g5 契约: below half life the page cannot be cast (it never kills, m3-systems 5.2).
+			if (!SpellCaster.PactAllows(player, this)) {
+				if (Main.GameUpdateCount - lockedMessageTick > 60) {
+					lockedMessageTick = Main.GameUpdateCount;
+					Main.NewText(M3GText.Get("Pact.TooWeak", "The Pact seal will not answer below half life.").Value, Color.Orange);
+				}
+				return false;
+			}
 			int mana = SpellCaster.ManaCost(rel, tier, 1, Core);
 			return player.statMana >= mana || player.manaFlower;
 		}
@@ -359,6 +450,18 @@ namespace ArcaneResonance.Content.Glyphs
 
 		// ---------- tooltip ----------
 
+		/// <summary>"回响、超载" for the seals a page carries in the slots this tier has open; empty when none.</summary>
+		private string SealText(int slot)
+		{
+			var names = new List<string>();
+			GlyphId[] cells = SealsOf(slot);
+			for (int i = 0; i < Math.Min(cells.Length, SpellBalance.SealSlotsFor(tier)); i++) {
+				if (cells[i] != GlyphId.None)
+					names.Add(GlyphTable.Get(cells[i]).DisplayName.Value);
+			}
+			return string.Join("、", names);
+		}
+
 		public override void ModifyTooltips(List<TooltipLine> tooltips)
 		{
 			Player player = Main.LocalPlayer;
@@ -373,7 +476,7 @@ namespace ArcaneResonance.Content.Glyphs
 			}
 			int headSlots = SpellBalance.PageHeadSlotsFor(tier);
 			for (int s = 0; s < SpellBalance.Slots; s++) {
-				GlyphPage.Parsed parsed = GlyphPage.Parse(pages[s], headSlots);
+				GlyphPage.Parsed parsed = ParsedOf(s);
 				string mark = s == active ? GlyphText.ActiveMark.Value : "";
 				if (s >= open) {
 					tooltips.Add(new TooltipLine(Mod, "GlyphSlot" + s, GlyphText.SlotClosed.Format(mark, s + 1)) { OverrideColor = Color.Gray });
@@ -392,6 +495,10 @@ namespace ArcaneResonance.Content.Glyphs
 					}
 				}
 				tooltips.Add(new TooltipLine(Mod, "GlyphSlot" + s, text) { OverrideColor = color });
+				// M3-g5: the page's seals, one short indented line, only for a tier that has seal slots and a page that carries one.
+				string sealText = SealText(s);
+				if (sealText.Length > 0)
+					tooltips.Add(new TooltipLine(Mod, "GlyphSeal" + s, M3GText.Get("Tooltip.Seals", "  Seals: {0}").Format(sealText)) { OverrideColor = new Color(190, 170, 230) });
 			}
 			GlyphPage.Release rel = GlyphPage.PlanRelease(ActiveParsed, tier, ActiveCursor(Main.LocalPlayer));
 			int m1 = SpellCaster.ManaCost(rel, tier, 1, Core);
@@ -427,12 +534,18 @@ namespace ArcaneResonance.Content.Glyphs
 		/// flattened) replaces "chains"; an older save's chains are not converted (已定问题 5), every slot just starts
 		/// on <see cref="DefaultPages"/> — "tier" and "active" read exactly as before, those keys did not change.
 		/// </summary>
-		public const int SaveVersion = 4;
+		/// <remarks>
+		/// v5 (M3-g5 / T2-G, round3-plan 2.4): "seals" = <see cref="SpellBalance.Slots"/> x <see cref="SpellBalance.MaxSealSlots"/> bytes, the seal glyph of
+		/// every page (63 = empty). An older book simply has no "seals" key and reads as no seals, so its pages, tier and core come through untouched
+		/// and nothing needs a manual rebuild; an unknown or non-seal id in the key reads as empty.
+		/// </remarks>
+		public const int SaveVersion = 5;
 
 		public override void SaveData(TagCompound tag)
 		{
 			ArcaneSave.Write(tag, "data", SaveVersion, t => {
 				t["pages"] = Flatten(pages);
+				t["seals"] = FlattenSeals(seals);
 				t["active"] = active;
 				t["tier"] = tier;
 				if (!Core.IsEmpty)
@@ -447,6 +560,7 @@ namespace ArcaneResonance.Content.Glyphs
 				tier = (byte)Math.Clamp(t.ContainsKey("tier") ? (int)t.GetByte("tier") : 1, 1, SpellBalance.BindingDamage.Length);
 				if (t.ContainsKey("pages"))
 					LoadPages(t.GetByteArray("pages"));
+				LoadSeals(t.ContainsKey("seals") ? t.GetByteArray("seals") : null);
 				active = (byte)Math.Clamp((int)t.GetByte("active"), 0, SpellBalance.Slots - 1);
 				Core = t.ContainsKey("core") ? CrystalData.Load(t.GetCompound("core")) : default;
 			}, migrate: (t, from) => {
@@ -466,6 +580,33 @@ namespace ArcaneResonance.Content.Glyphs
 					flat[s * GlyphPage.MaxCells + c] = (byte)p[s][c];
 			}
 			return flat;
+		}
+
+		private static byte[] FlattenSeals(GlyphId[][] s)
+		{
+			var flat = new byte[SpellBalance.Slots * SpellBalance.MaxSealSlots];
+			for (int p = 0; p < SpellBalance.Slots; p++) {
+				for (int c = 0; c < SpellBalance.MaxSealSlots; c++)
+					flat[p * SpellBalance.MaxSealSlots + c] = (byte)s[p][c];
+			}
+			return flat;
+		}
+
+		/// <summary>Trust boundary for the seal bytes (save and net): only a real seal glyph survives, and one seal appears at most once per page. Null (an older save) reads as no seals.</summary>
+		private void LoadSeals(byte[] flat)
+		{
+			seals = DefaultSeals();
+			if (flat == null)
+				return;
+			for (int p = 0; p < SpellBalance.Slots; p++) {
+				for (int c = 0; c < SpellBalance.MaxSealSlots; c++) {
+					int i = p * SpellBalance.MaxSealSlots + c;
+					var g = i < flat.Length ? (GlyphId)flat[i] : GlyphId.None;
+					if (GlyphTable.Get(g)?.Kind != GlyphKind.Seal || Array.IndexOf(seals[p], g) >= 0)
+						g = GlyphId.None;
+					seals[p][c] = g;
+				}
+			}
 		}
 
 		private void LoadPages(byte[] flat)
@@ -498,6 +639,7 @@ namespace ArcaneResonance.Content.Glyphs
 			writer.Write(flat);
 			writer.Write(active);
 			writer.Write(tier);
+			writer.Write(FlattenSeals(seals));
 			Core.Write(writer);
 		}
 
@@ -508,6 +650,7 @@ namespace ArcaneResonance.Content.Glyphs
 			active = (byte)Math.Clamp((int)reader.ReadByte(), 0, SpellBalance.Slots - 1);
 			tier = (byte)Math.Clamp((int)reader.ReadByte(), 1, SpellBalance.BindingDamage.Length);
 			LoadPages(flat);
+			LoadSeals(reader.ReadBytes(SpellBalance.Slots * SpellBalance.MaxSealSlots));
 			Core = CrystalData.Read(reader);
 		}
 
@@ -517,6 +660,9 @@ namespace ArcaneResonance.Content.Glyphs
 			b.pages = new GlyphId[SpellBalance.Slots][];
 			for (int s = 0; s < SpellBalance.Slots; s++)
 				b.pages[s] = (GlyphId[])pages[s].Clone(); // the array is a reference: the clone gets its own copy
+			b.seals = new GlyphId[SpellBalance.Slots][];
+			for (int s = 0; s < SpellBalance.Slots; s++)
+				b.seals[s] = (GlyphId[])seals[s].Clone();
 			b.tier = tier;
 			return b;
 		}

@@ -121,6 +121,29 @@ namespace ArcaneResonance.Content.Glyphs
 			if (c.Has(GlyphId.Shatter))
 				target.AddBuff(ModContent.BuffType<GlyphShattered>(), SpellBalance.ShatterTicks(s));
 
+			// ---- M3-g5 / T2-G: the six new effects. Control and set-up only, no damage of their own. ----
+			if (c.Has(GlyphId.Frost)) {
+				// A second hit while still frosted freezes a normal enemy, at most once per FrostCoolTicks.
+				if (target.HasBuff<GlyphFrosted>() && !target.boss && !target.HasBuff<GlyphFrostCool>()) {
+					target.AddBuff(BuffID.Frozen, SpellBalance.FrostFreezeTicks);
+					target.AddBuff(ModContent.BuffType<GlyphFrostCool>(), SpellBalance.FrostCoolTicks);
+				}
+				target.AddBuff(ModContent.BuffType<GlyphFrosted>(), SpellBalance.FrostTicks(s));
+			}
+			if (c.Has(GlyphId.Mist)) {
+				target.AddBuff(ModContent.BuffType<GlyphMisted>(), SpellBalance.MistTicks(s));
+				if (Projectile.owner == Main.myPlayer)
+					Owner.AddBuff(ModContent.BuffType<GlyphMistCloak>(), SpellBalance.MistTicks(s));
+			}
+			if (c.Has(GlyphId.Thorn) && !target.HasBuff<GlyphThorned>())
+				target.AddBuff(ModContent.BuffType<GlyphThorned>(), SpellBalance.ThornFuseTicks + 10);
+			if (c.Has(GlyphId.Decay))
+				target.AddBuff(ModContent.BuffType<GlyphDecayed>(), SpellBalance.DecayTicks(s));
+			if (c.Has(GlyphId.Thunder))
+				target.AddBuff(ModContent.BuffType<GlyphCharged>(), SpellBalance.ThunderTicks(s));
+			if (c.Has(GlyphId.Bind))
+				target.AddBuff(ModContent.BuffType<GlyphBound>(), SpellBalance.BindTicks(s));
+
 			// Chain: the first hit starts an arc to the next enemy; arcs pass the jumps left along (no recursion beyond 3 jumps).
 			if (c.Has(GlyphId.Chain) && Projectile.owner == Main.myPlayer && !chained && code.Children > 0 && (!code.Child || this is GlyphArcProj)) {
 				chained = true;
@@ -186,7 +209,8 @@ namespace ArcaneResonance.Content.Glyphs
 
 			// ---- M1 ----
 			// Review 2 suggestion 4 (m3-glyph-combo 6.1): dig / freeze / purify totals are capped per release.
-			if (c.Has(GlyphId.Freeze)) {
+			// M3-g5: 霜凝's only world use is the same water-freezing as 冰冻, from the same per-release budget.
+			if (c.Has(GlyphId.Freeze) || c.Has(GlyphId.Frost)) {
 				int granted = GlyphPayloads.TakeWorld(Projectile.whoAmI, GlyphPayloads.WorldUse.Freeze, SpellBalance.FreezeTiles(s));
 				if (granted > 0)
 					GlyphPayloads.RefundWorld(Projectile.whoAmI, GlyphPayloads.WorldUse.Freeze, granted - GlyphWorld.FreezeWater(owner, at, radiusTiles + 1, granted));

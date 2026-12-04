@@ -1,0 +1,55 @@
+Entries: {
+	glyph: {
+		seal: {
+			Title: "The Seal Slot and the Four Seals"
+			Hint: "Bind the book to the copper tier and each page row gains a cell at its start."
+			Brief: "Takes no glyph cell, rules the whole page"
+			Lore: "A glyph is a sentence. A seal is the stamp in the corner of the paper."
+			What:
+				'''
+				From the copper tier (binding 4) every page has one seal slot at the start of its row; from the gold tier (binding 7) it has two. A seal takes no glyph cell and belongs to no sentence: it acts on the whole page. A page holds each seal once.
+				- Echo (after the Wall of Flesh): each release has a 6% chance to replay itself 0.6 s later at half damage. A replay fires no trigger or timer sub-clause and cannot echo again; it still counts against the original release's 12 projectiles and the Boss 10% cap.
+				- Overload (after the mechanical bosses): allows a fourth charge stage, held 2 s in all. One hit x6.0, mana x5.0, about the same damage per second as the first three stages.
+				- Transmute (after the mechanical bosses): adds the book core's aspect effect to every sentence of the page, taking no glyph cell. Fire and magma give Ignite, water Freeze, earth Shatter, air Updraft, life and growth Root, void Corrode, order and light Radiance, chaos Disrupt, mist Veil of Mist, crystalline Crystal Thorn, decay Decay, storm Stormstrike, spirit Spirit Bind, frost Rime. A sentence that already has three modifiers gets nothing. No core, no effect.
+				- Pact (after Plantera): each release costs 3% of max life, and below half life you cannot cast; it never kills. Damage +3% (counted in the body zone).
+				'''
+			How: "In the assembly screen, drag a seal from the Seal column above into the seal cell at the start of a page row. Right-click the cell to take it out. Changing a seal sends that page's reading back to its first item."
+			Obtain: "Research notes Seals and the Open Hand (after the Wall of Flesh), Seals of Weight (after the mechanical bosses), The Seal of Debt (after Plantera)."
+		}
+		forms3: {
+			Title: "Ray, Orbit, Familiar and Phase"
+			Hint: "After the Wall of Flesh the forms list grows."
+			Brief: "Three new forms and an enhancement that walks through walls"
+			Lore: "Some spells are a stone thrown, some are a lamp left burning."
+			What:
+				'''
+				- Ray (form, after the Wall of Flesh): a beam from your hand along the aim, 20 tiles long, lasting 0.3 to 0.7 s (more when charged), hitting every enemy on the line every 5 ticks. It stops at the first solid block unless Phase is on it. The charged damage is shared out over the hits.
+				- Orbit (form, after the Wall of Flesh): 3, 4 or 5 runes circle you for 3, 4 or 5 s; an enemy can be hit once per 0.25 s. One ring at a time; a new one replaces the old.
+				- Familiar (form, after Plantera): a spirit stays by your side for 6 s and every 0.67 s throws a bolt with the sentence's effects at the nearest enemy, 9 in all. The sentence's damage is shared over the 9. One at a time.
+				- Phase (enhancement, after Plantera): only on a bolt or a ray; it passes through blocks.
+				Ray, Orbit and Familiar cannot carry Split, Chain, Trigger or Timer. A release holds one Orbit and one Familiar at most.
+				'''
+			How: "Ray and Orbit charge like a bolt; once cast, the Familiar needs no more attention."
+			Obtain: "Seals and the Open Hand opens Ray and Orbit; The Seal of Debt opens Familiar and Phase."
+		}
+		effects3: {
+			Title: "Six New Effects"
+			Hint: "Once composite aspects are in hand, the effects column grows."
+			Brief: "Control only, no extra damage"
+			Lore: "The new aspects are not fiercer, only better at choosing the moment."
+			What:
+				'''
+				The six new effects only control or set up; they add no damage to the hit.
+				- Rime (frost): slowed 35% (boss 10%). A second hit while still rimed freezes a normal enemy for half a second, once per 6 s. On a wet enemy it counts as Freeze, so it triggers the freeze reaction.
+				- Veil of Mist (mist): the enemy's contact damage x0.75 (boss x0.9); your own aggro -300, so enemies find you harder to target.
+				- Crystal Thorn (crystalline): half a second after the hit, thorns break the ground and pin a normal enemy for 0.6 s (a boss is only slowed 15%).
+				- Decay (decay): defense -2 at once, then -1 more every 0.75 s, at most -10.
+				- Stormstrike (storm): the enemy is charged for 3 to 5 s; the next spell hit it takes arcs 25% of that hit to the 2 nearest other enemies within 6 tiles, never to the charged one.
+				- Spirit Bind (spirit): the enemy is leashed to within 5 tiles of where it was bound (a boss is only slowed 10%).
+				World use: only Rime freezes water, from the same 24-tile budget per release as Freeze.
+				'''
+			How: "Place them in a sentence in the assembly screen; a Transmute seal adds the matching one from the book core's aspect."
+			Obtain: "Seals and the Open Hand opens Veil of Mist and Decay; Seals of Weight opens Crystal Thorn and Stormstrike; The Seal of Debt opens Rime and Spirit Bind."
+		}
+	}
+}

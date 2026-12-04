@@ -28,7 +28,15 @@ namespace ArcaneResonance.Content.Glyphs
 			SpellChain c = code.Chain;
 
 			// 浸湿 + 冰冻 = 冻结 (design 3.10): consumes the wet; 普通敌人定身，Boss 改为减速更深一点.
-			if (c.Has(GlyphId.Freeze)) {
+			// 雷殛: an enemy charged by an earlier 雷殛 hit passes this hit's strike on to others (the charge is spent).
+			int charged = target.FindBuffIndex(ModContent.BuffType<GlyphCharged>());
+			if (charged >= 0) {
+				target.DelBuff(charged);
+				Conduct(source, target, damageDone);
+			}
+
+			// 浸湿 + 霜凝 counts as 冰冻 here too (M3-g5): 霜凝 is the colder cousin of 冰冻.
+			if (c.Has(GlyphId.Freeze) || c.Has(GlyphId.Frost)) {
 				int wet = target.FindBuffIndex(BuffID.Wet);
 				if (wet >= 0) {
 					target.DelBuff(wet);
@@ -84,6 +92,44 @@ namespace ArcaneResonance.Content.Glyphs
 				int dealt = n.SimpleStrikeNPC(allowed, hitDirection, false, 0f, DamageClass.Magic);
 				if (hasTag && dealt > 0)
 					GlyphPayloads.AddBossDamage(tag, n, dealt);
+			}
+		}
+
+		/// <summary>
+		/// 雷殛 (M3-g5 / T2-G): the <see cref="SpellBalance.ThunderTargets"/> nearest other enemies within <see cref="SpellBalance.ThunderRadius"/>
+		/// of the charged enemy take <see cref="SpellBalance.ThunderShare"/> of this hit. Never the charged enemy itself, so it adds
+		/// reach, not single-target damage; goes through the source's release tag, so the Boss 10% ledger sees it like a splash.
+		/// </summary>
+		private static void Conduct(GlyphSpellProj source, NPC origin, int baseDamage)
+		{
+			if (source.Projectile.owner != Main.myPlayer)
+				return;
+			int dmg = Math.Max(1, (int)(baseDamage * SpellBalance.ThunderShare));
+			bool hasTag = GlyphPayloads.TryGetReleaseTag(source.Projectile.whoAmI, out uint tag);
+			var near = new System.Collections.Generic.List<(float d, NPC n)>();
+			foreach (NPC n in Main.ActiveNPCs) {
+				if (n.whoAmI == origin.whoAmI || !n.CanBeChasedBy(source.Projectile))
+					continue;
+				float d = Vector2.DistanceSquared(n.Center, origin.Center);
+				if (d <= SpellBalance.ThunderRadius * SpellBalance.ThunderRadius)
+					near.Add((d, n));
+			}
+			near.Sort((a, b) => a.d.CompareTo(b.d));
+			for (int i = 0; i < near.Count && i < SpellBalance.ThunderTargets; i++) {
+				NPC n = near[i].n;
+				int allowed = dmg;
+				if (hasTag) {
+					float allowance = GlyphPayloads.BossAllowance(tag, n);
+					if (allowance < float.MaxValue)
+						allowed = Math.Min(allowed, (int)allowance);
+				}
+				if (allowed <= 0)
+					continue;
+				int dealt = n.SimpleStrikeNPC(allowed, n.Center.X >= origin.Center.X ? 1 : -1, false, 0f, DamageClass.Magic);
+				if (hasTag && dealt > 0)
+					GlyphPayloads.AddBossDamage(tag, n, dealt);
+				if (!Main.dedServ)
+					Terraria.Dust.QuickDustLine(origin.Center, n.Center, 6f, AspectRegistry.Get(M3GIds.AspectStorm).Color);
 			}
 		}
 

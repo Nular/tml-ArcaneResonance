@@ -120,12 +120,12 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		/// Stage 1 (no charge), zone = 1 (book-only, like the book's own "Stats" tooltip line) — the same convention
 		/// the design doc's section 4 examples use.
 		/// </summary>
-		public static List<ReleasePreview> Preview(ReadOnlySpan<GlyphId> page, CrystalData core, out float dps, out float manaPerSecond)
+		public static List<ReleasePreview> Preview(ReadOnlySpan<GlyphId> page, CrystalData core, out float dps, out float manaPerSecond, GlyphId convert = GlyphId.None)
 		{
 			var list = new List<ReleasePreview>();
 			dps = manaPerSecond = 0f;
 			int tier = Tier;
-			GlyphPage.Parsed parsed = GlyphPage.Parse(page, SpellBalance.PageHeadSlotsFor(tier));
+			GlyphPage.Parsed parsed = GlyphPage.Parse(page, SpellBalance.PageHeadSlotsFor(tier)).WithConvert(convert); // convert: the page's 转魔 seal (M3-g5)
 			if (parsed.Sentences.Length == 0)
 				return list;
 			int w = SpellBalance.BindingDamageFor(tier);
