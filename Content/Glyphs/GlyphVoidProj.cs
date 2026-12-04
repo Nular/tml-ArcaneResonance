@@ -115,7 +115,9 @@ namespace ArcaneResonance.Content.Glyphs
 			SpriteBatch sb = Main.spriteBatch;
 			Vector2 s = c - Main.screenPosition;
 			sb.Draw(FxTextures.Glow, s, null, look.AccentGlow(k * 0.6f), 0f, FxTextures.Glow.Size() / 2f, 0.7f, SpriteEffects.None, 0f);
-			GlyphRunes.Draw(sb, GlyphId.VoidStep, s, look.Core(k), Projectile.rotation, 0.7f);
+			// M4 T4: the art session's void point (VoidDotProj 16x16: dark core, bright violet ring) instead of the rune, so it reads on a dark background too.
+			Texture2D dot = GlyphFxArt.VoidDot;
+			sb.Draw(dot, s, null, Color.White * Math.Min(1f, k * 1.2f), Projectile.rotation, dot.Size() / 2f, 1f, SpriteEffects.None, 0f);
 			return false;
 		}
 	}

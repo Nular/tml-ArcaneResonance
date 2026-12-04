@@ -197,7 +197,9 @@ namespace ArcaneResonance.Content.Glyphs
 			float size = (0.5f + 0.9f * grow) * pulse;
 			sb.Draw(FxTextures.Glow, s, null, FxColor.Glow(tint, k * 0.7f), 0f, FxTextures.Glow.Size() / 2f, size * 2.2f, SpriteEffects.None, 0f);
 			sb.Draw(FxTextures.Glow, s, null, FxColor.Glow(Color.White, k * 0.9f), 0f, FxTextures.Glow.Size() / 2f, size * 0.9f, SpriteEffects.None, 0f);
-			GlyphRunes.Draw(sb, GlyphId.Sunfall, s, FxColor.Glow(Color.White, k * 0.8f), age * 0.04f, 1.6f * grow);
+			// M4 T4: the art session's small sun (UltSunProj 30x30) instead of the rune; the glow, beam and rings above stay code.
+			Texture2D sun = GlyphFxArt.Sun;
+			sb.Draw(sun, s, null, Color.White * Math.Min(1f, k * 1.2f), 0f, sun.Size() / 2f, (0.35f + 0.65f * grow) * (0.95f + 0.05f * pulse), SpriteEffects.None, 0f);
 			return false;
 		}
 	}
@@ -291,8 +293,10 @@ namespace ArcaneResonance.Content.Glyphs
 			});
 			SpriteBatch sb = Main.spriteBatch;
 			Vector2 s = c - Main.screenPosition;
-			sb.Draw(FxTextures.Spark, s, null, FxColor.Glow(Color.White, k * 0.9f), Projectile.rotation, FxTextures.Spark.Size() / 2f, 0.5f, SpriteEffects.None, 0f);
 			sb.Draw(FxTextures.Glow, s, null, FxColor.Glow(tint, k * 0.5f), 0f, FxTextures.Glow.Size() / 2f, 0.4f, SpriteEffects.None, 0f);
+			// M4 T4: the art session's star-dust shard (UltStarProj 18x18), spinning with the age.
+			Texture2D shard = GlyphFxArt.Star;
+			sb.Draw(shard, s, null, Color.White * Math.Min(1f, k * 1.2f), Age * 0.2f, shard.Size() / 2f, 0.9f, SpriteEffects.None, 0f);
 			return false;
 		}
 	}
@@ -395,6 +399,9 @@ namespace ArcaneResonance.Content.Glyphs
 			float core = 0.6f + 0.5f * Math.Clamp(age / SpellBalance.NebulaPullTicks, 0f, 1f) + 2.5f * blast;
 			sb.Draw(FxTextures.Glow, c - Main.screenPosition, null, FxColor.Glow(tint, k * 0.6f), 0f, FxTextures.Glow.Size() / 2f, core * 1.6f, SpriteEffects.None, 0f);
 			sb.Draw(FxTextures.Glow, c - Main.screenPosition, null, FxColor.Glow(Color.White, k * 0.7f), 0f, FxTextures.Glow.Size() / 2f, core * 0.7f, SpriteEffects.None, 0f);
+			// M4 T4: the art session's cloud (UltNebulaProj 40x40): it draws in with the pull and swells with the burst, then goes with the fade.
+			Texture2D cloud = GlyphFxArt.Nebula;
+			sb.Draw(cloud, c - Main.screenPosition, null, Color.White * Math.Min(1f, k * 1.1f) * (1f - 0.7f * blast), time * 0.4f, cloud.Size() / 2f, scale * (1f + 1.6f * blast) * Math.Max(0.2f, draw), SpriteEffects.None, 0f);
 			return false;
 		}
 	}
@@ -490,7 +497,9 @@ namespace ArcaneResonance.Content.Glyphs
 				});
 				Vector2 s = c - Main.screenPosition;
 				sb.Draw(FxTextures.Glow, s, null, FxColor.Glow(tint, k * 0.7f), 0f, FxTextures.Glow.Size() / 2f, 0.9f, SpriteEffects.None, 0f);
-				sb.Draw(FxTextures.Spark, s, null, FxColor.Glow(Color.White, k), Projectile.rotation, FxTextures.Spark.Size() / 2f, 0.9f, SpriteEffects.None, 0f);
+				// M4 T4: the art session's meteor (UltMeteorProj 32x36): head at the lower left, tail at the upper right, so it turns by the flight angle minus 135 degrees.
+				Texture2D rock = GlyphFxArt.Meteor;
+				sb.Draw(rock, s, null, Color.White * Math.Min(1f, k * 1.2f), Projectile.rotation - MathHelper.PiOver4 * 3f, rock.Size() / 2f, 1f, SpriteEffects.None, 0f);
 				return false;
 			}
 			float t = Math.Clamp((Age - Projectile.localAI[2]) / 16f, 0f, 1f);

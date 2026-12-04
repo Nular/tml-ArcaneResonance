@@ -4,6 +4,7 @@ using ArcaneResonance.Common;
 using ArcaneResonance.Common.Players;
 using ArcaneResonance.Common.Research;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ModLoader;
@@ -14,35 +15,17 @@ namespace ArcaneResonance.Content.Research.Insight
 	/// <summary>
 	/// The insight icon (m4-systems 1.2, "显示"): a small eye, its iris coloured by the tier; hover shows the number and the tier. Client only, drawn from state,
 	/// nothing is made in Draw. It shows once the first forbidden note is done or insight is above 0, and hides while one of this mod's big panels is open.
-	/// The eye is a pixel grid drawn with filled rectangles, so there is no texture (placeholder; the art session may replace it with a 3-colour sheet).
+	/// The eye is the art session's 3-frame sheet InsightEye.png (M4 T4).
 	/// shortcut: the aura has no bar in this mod, so the icon sits at the top of the screen centre (below the Aura HUD line's row is free) instead of "beside the aura bar";
 	/// if the integrator adds a bar, change <see cref="Anchor"/>.
 	/// </summary>
 	public sealed class InsightHud : ModSystem
 	{
-		// ' ' outside, 'X' outline, '.' white of the eye, 'O' iris, 'P' pupil. 15 x 7 cells, drawn at 2 px each.
-		private static readonly string[] Eye = {
-			"    XXXXXXX    ",
-			"  XX.......XX  ",
-			" X....OOO....X ",
-			"X....OOPOO....X",
-			" X....OOO....X ",
-			"  XX.......XX  ",
-			"    XXXXXXX    ",
-		};
-
-		private const int Cell = 2;
-		private const int IconW = 15 * Cell, IconH = 7 * Cell;
+		// M4 T4: the art session's InsightEye.png (112x22): three 36x22 frames 2 px apart, hearing / seeing / overflow. The still tier draws the first frame dimmed.
+		private const int IconW = 36, IconH = 22, FrameStride = 38;
 
 		/// <summary>Top-left of the icon in UI pixels.</summary>
 		private static Point Anchor => new(Main.screenWidth / 2 - IconW / 2, 44);
-
-		private static readonly Color[] Iris = {
-			new(120, 120, 145), // still
-			new(130, 165, 255), // hearing
-			new(190, 120, 255), // seeing
-			new(255, 85, 150),  // overflow
-		};
 
 		private static bool Visible(Player p) =>
 			p != null && p.active && !Main.gameMenu && !ArcaneUi.AnyOpen
@@ -101,19 +84,13 @@ namespace ArcaneResonance.Content.Research.Insight
 			// a dark plate behind it so it reads on any sky, like the aura line's plate
 			sb.Draw(px, new Rectangle(a.X - 4, a.Y - 3, IconW + 8, IconH + 6), one, new Color(20, 12, 32) * 0.7f);
 			float pulse = tier >= InsightApi.TierSeeing ? 0.85f + 0.15f * MathF.Sin(Main.GlobalTimeWrappedHourly * 3f) : 1f;
-			for (int y = 0; y < Eye.Length; y++) {
-				for (int x = 0; x < Eye[y].Length; x++) {
-					Color c = Eye[y][x] switch {
-						'X' => new Color(215, 200, 245),
-						'.' => new Color(60, 50, 85),
-						'O' => Iris[tier] * pulse,
-						'P' => new Color(10, 5, 20),
-						_ => Color.Transparent,
-					};
-					if (c.A > 0)
-						sb.Draw(px, new Rectangle(a.X + x * Cell, a.Y + y * Cell, Cell, Cell), one, c);
-				}
-			}
+			int frame = Math.Max(0, tier - InsightApi.TierHearing);
+			Color tint = tier == InsightApi.TierStill ? new Color(150, 150, 165) : Color.White * pulse;
+			sb.Draw(EyeSheet, new Vector2(a.X, a.Y), new Rectangle(frame * FrameStride, 0, IconW, IconH), tint);
 		}
+
+		private static Texture2D eyeSheet;
+
+		private static Texture2D EyeSheet => eyeSheet ??= ModContent.Request<Texture2D>("ArcaneResonance/Content/Research/Insight/InsightEye").Value;
 	}
 }

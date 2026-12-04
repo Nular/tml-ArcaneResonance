@@ -138,7 +138,7 @@ namespace ArcaneResonance.Content.Alchemy
 		/// <summary>Distance in pixels between two frames of the 光 / 灵 sheet.</summary>
 		public const int FrameStride = 18;
 
-		private static Texture2D tier4, lightSpirit;
+		private static Texture2D tier4, lightSpirit, aether;
 		private static readonly Texture2D[] marks = new Texture2D[CrystalTraits.Count + 1];
 
 		public static Texture2D Tier4Sheet => tier4 ??= ModContent.Request<Texture2D>("ArcaneResonance/Content/Alchemy/ArcaneCrystal_Tier4").Value;
@@ -153,7 +153,7 @@ namespace ArcaneResonance.Content.Alchemy
 			return marks[(int)trait] ??= ModContent.Request<Texture2D>(CrystalTraits.IconPath(trait)).Value;
 		}
 
-		/// <summary>Frame 0 = 光, 1 = 灵 for a single-aspect crystal of that aspect.</summary>
+		/// <summary>Frame 0 = 光, 1 = 灵, 2 = 以太 (M4 T4: its own 18x18 sheet, <see cref="AetherFrame"/>) for a single-aspect crystal of that aspect.</summary>
 		public static bool TryColoredFrame(in CrystalData data, out int frame)
 		{
 			frame = 0;
@@ -165,7 +165,73 @@ namespace ArcaneResonance.Content.Alchemy
 				frame = 1;
 				return true;
 			}
+			if (AspectRegistry.TryGet("Aether", out AspectDef aether) && data.AspectA == aether.Id) {
+				frame = AetherFrame;
+				return true;
+			}
 			return false;
+		}
+
+		/// <summary>The frame index <see cref="TryColoredFrame"/> gives an aether crystal; it lives on <see cref="AetherSheet"/>, not on the 光 / 灵 sheet.</summary>
+		public const int AetherFrame = 2;
+
+		public static Texture2D AetherSheet => aether ??= ModContent.Request<Texture2D>("ArcaneResonance/Content/Alchemy/CrystalClusterTile_Aether").Value;
+
+		/// <summary>The sheet a coloured frame (from <see cref="TryColoredFrame"/>) is on.</summary>
+		public static Texture2D ColoredSheet(int frame) => frame == AetherFrame ? AetherSheet : LightSpiritSheet;
+
+		/// <summary>The 16x16 source rectangle of a coloured frame on <see cref="ColoredSheet"/>.</summary>
+		public static Rectangle ColoredSource(int frame) => new(frame == AetherFrame ? 0 : frame * FrameStride, 0, 16, 16);
+
+		// ---------- star core (M4 T4, docs/art/m4/manifest.md: grey sprite + zones map) ----------
+
+		private static readonly Dictionary<int, Texture2D> starCoreCache = new();
+
+		/// <summary>
+		/// The star core item sprite (32x38, final pixels) with its three faces tinted by the core's three aspects: the zones map says which pixel belongs to
+		/// face A (red), B (green) or C (blue); white (outline) and the star glint outside the zones keep the grey sprite as it is. Built once per aspect trio.
+		/// </summary>
+		public static Texture2D StarCoreTexture(in CrystalData data)
+		{
+			int key = data.AspectA | data.AspectB << 8 | data.AspectC << 16;
+			if (starCoreCache.TryGetValue(key, out Texture2D cached))
+				return cached;
+			Texture2D grey = ModContent.Request<Texture2D>("ArcaneResonance/Content/Alchemy/StarCoreCrystal").Value;
+			Texture2D zones = ModContent.Request<Texture2D>("ArcaneResonance/Content/Alchemy/StarCoreCrystal_Zones").Value;
+			if (grey.Width != zones.Width || grey.Height != zones.Height)
+				return null;
+			var pix = new Color[grey.Width * grey.Height];
+			var map = new Color[pix.Length];
+			grey.GetData(pix);
+			zones.GetData(map);
+			Color a = AspectColor(data.AspectA), b = AspectColor(data.AspectB), c = AspectColor(data.AspectC);
+			for (int i = 0; i < pix.Length; i++) {
+				if (pix[i].A == 0 || map[i].A == 0)
+					continue;
+				Color face = map[i].R > 200 && map[i].G < 60 && map[i].B < 60 ? a
+					: map[i].G > 200 && map[i].R < 60 && map[i].B < 60 ? b
+					: map[i].B > 200 && map[i].R < 60 && map[i].G < 60 ? c
+					: Color.White;
+				pix[i] = pix[i].MultiplyRGB(face);
+			}
+			var tex = new Texture2D(Main.graphics.GraphicsDevice, grey.Width, grey.Height);
+			tex.SetData(pix);
+			starCoreCache[key] = tex;
+			return tex;
+		}
+
+		private static Color AspectColor(int id) => id == AspectRegistry.None ? Color.White : AspectRegistry.Get(id).Color;
+
+		/// <summary>Frees the built star core textures on mod unload (<see cref="CrystalArtSystem"/>).</summary>
+		internal static void Unload()
+		{
+			Texture2D[] built = new Texture2D[starCoreCache.Count];
+			starCoreCache.Values.CopyTo(built, 0);
+			starCoreCache.Clear();
+			Main.QueueMainThreadAction(() => {
+				foreach (Texture2D t in built)
+					t.Dispose();
+			});
 		}
 
 		/// <summary>The sheet, the source rectangle, how many screen pixels one art pixel is (2 = the vanilla scale) and the tint, for a crystal with its own art.</summary>
@@ -177,9 +243,14 @@ namespace ArcaneResonance.Content.Alchemy
 			tint = Color.White;
 			if (data.IsEmpty || Main.dedServ)
 				return false;
+			if (data.IsStarCore && StarCoreTexture(data) is Texture2D star) {
+				tex = star;
+				src = new Rectangle(0, 0, star.Width, star.Height);
+				return true;
+			}
 			if (TryColoredFrame(data, out int frame)) {
-				tex = LightSpiritSheet;
-				src = new Rectangle(frame * FrameStride, 0, 16, 16);
+				tex = ColoredSheet(frame);
+				src = ColoredSource(frame);
 				pixelScale = 2f;
 				return true;
 			}
@@ -191,5 +262,11 @@ namespace ArcaneResonance.Content.Alchemy
 			}
 			return false;
 		}
+	}
+
+	/// <summary>Frees the textures <see cref="CrystalArt"/> builds at run time (star core item sprites) when the mod unloads.</summary>
+	public sealed class CrystalArtSystem : ModSystem
+	{
+		public override void Unload() => CrystalArt.Unload();
 	}
 }

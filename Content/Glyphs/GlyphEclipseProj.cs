@@ -121,6 +121,16 @@ namespace ArcaneResonance.Content.Glyphs
 			});
 			SpriteBatch sb = Main.spriteBatch;
 			Base.DrawRunes(sb, c, time, 1f, rise, look.Core(k * 0.9f), squash);
+			// M4 T4: the art session's column (EclipsePillar 24x96, repeats every 16 px vertically) stacked from the foot up to the height h, stretched to the beam width.
+			Texture2D col = GlyphFxArt.Pillar;
+			float colWidth = w * 1.6f * (0.9f + 0.1f * beat);
+			for (float y = 0f; y < h; y += col.Height) {
+				int seg = (int)Math.Min(col.Height, h - y);
+				if (seg <= 0)
+					break;
+				Vector2 at = c - Main.screenPosition + new Vector2(-colWidth / 2f, -y - seg);
+				sb.Draw(col, at, new Rectangle(0, col.Height - seg, col.Width, seg), Color.White * Math.Min(1f, k * 0.9f), 0f, Vector2.Zero, new Vector2(colWidth / col.Width, 1f), SpriteEffects.None, 0f);
+			}
 			// The eclipse itself: a dark disc ringed by light at the top of the column.
 			Vector2 top = c - new Vector2(0f, h);
 			sb.Draw(FxTextures.Glow, top - Main.screenPosition, null, look.AccentGlow(k * 0.7f * beat), 0f, FxTextures.Glow.Size() / 2f, 1.5f * rise, SpriteEffects.None, 0f);

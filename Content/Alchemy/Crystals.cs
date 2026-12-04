@@ -427,7 +427,7 @@ namespace ArcaneResonance.Content.Alchemy
 			Vector2 pos = new Vector2(i * 16, j * 16 + 2) - Main.screenPosition + zero;
 			// 光晶 and 灵晶 (a tower can set 光 or 灵 as the main aspect) have a coloured frame of their own: not tinted again (art manifest, T2-E).
 			if (te != null && CrystalArt.TryColoredFrame(te.Data, out int coloredFrame)) {
-				spriteBatch.Draw(CrystalArt.LightSpiritSheet, pos, new Rectangle(coloredFrame * CrystalArt.FrameStride, 0, 16, 16), light);
+				spriteBatch.Draw(CrystalArt.ColoredSheet(coloredFrame), pos, CrystalArt.ColoredSource(coloredFrame), light);
 				return false;
 			}
 			Color tint = te == null || te.Data.IsEmpty ? light : light.MultiplyRGB(te.Data.Color);

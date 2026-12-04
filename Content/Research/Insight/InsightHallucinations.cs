@@ -24,8 +24,7 @@ namespace ArcaneResonance.Content.Research.Insight
 	///  - never within 4 tiles of the player; a silhouette also fades out when the player walks up to it (within 12 tiles);
 	///  - brightness at most 40% white, scaled by the client setting; none during a boss fight unless the client setting says so;
 	///  - everything advances in game ticks (PostUpdateEverything); the draw layer only reads state (FrameClock rules, docs/dev/m3/r4-frametime.md).
-	/// Art: there are no new textures. The silhouette is a few filled rectangles, the runes are the generated rune sheet of the effect system
-	/// (<see cref="FxTextures.Runes"/>) and the far light is its generated glow, so the placeholder art of the plan (4.1, "洞见") is not needed for this to run.
+	/// Art (M4 T4): the silhouette is HallucinationFigureA / B, the runes are FlowRunes.png (4 frames); the far light is still the generated glow of the effect system.
 	/// </summary>
 	public sealed class InsightHallucinations : ModSystem
 	{
@@ -41,6 +40,7 @@ namespace ArcaneResonance.Content.Research.Insight
 			public float Kill = 1f;        // 1 = alive, falls to 0 when it has to go
 			public bool Dying;
 			public int Side;               // Figure: -1 left of the player, 1 right
+			public int Variant;            // Figure: 0 = HallucinationFigureA, 1 = B
 			public float Seed;
 			public Color Tint;
 		}
@@ -214,6 +214,7 @@ namespace ArcaneResonance.Content.Research.Insight
 						FadeIn = 60,
 						FadeOut = 90,
 						Side = side,
+						Variant = Main.rand.Next(2),
 						Seed = Main.rand.NextFloat(MathHelper.TwoPi),
 					};
 				}
@@ -235,7 +236,7 @@ namespace ArcaneResonance.Content.Research.Insight
 				tiles.Add(new Point(tx + n, ty));
 			var runes = new int[tiles.Count];
 			for (int i = 0; i < runes.Length; i++)
-				runes[i] = Main.rand.Next(FxTextures.RuneCount);
+				runes[i] = Main.rand.Next(FlowRuneCount);
 			return new Ghost {
 				Kind = Kind.Rune,
 				Pos = new Vector2(tx * 16 + 8, ty * 16 + 8),
@@ -308,29 +309,28 @@ namespace ArcaneResonance.Content.Research.Insight
 		{
 			if (a <= 0.004f)
 				return;
-			Texture2D px = TextureAssets.MagicPixel.Value;
-			Rectangle one = new(0, 0, 1, 1);
+			// M4 T4: the art session's two opaque grey figures (20x44, feet at the bottom middle); a is at most 0.4, so they stay a faint white.
+			Texture2D tex = g.Variant == 0 ? FigureA : FigureB;
 			int sway = (int)MathF.Round(MathF.Sin(Main.GlobalTimeWrappedHourly * 1.3f + g.Seed) * 1.5f);
-			Point o = new((int)(g.Pos.X - Main.screenPosition.X) + sway, (int)(g.Pos.Y - Main.screenPosition.Y));
-			Color body = new Color(150, 130, 200) * a;
-			sb.Draw(px, new Rectangle(o.X - 4, o.Y - 42, 8, 8), one, body);   // head
-			sb.Draw(px, new Rectangle(o.X - 6, o.Y - 34, 12, 16), one, body); // torso
-			sb.Draw(px, new Rectangle(o.X - 9, o.Y - 33, 3, 13), one, body);  // arms
-			sb.Draw(px, new Rectangle(o.X + 6, o.Y - 33, 3, 13), one, body);
-			sb.Draw(px, new Rectangle(o.X - 6, o.Y - 18, 5, 18), one, body);  // legs
-			sb.Draw(px, new Rectangle(o.X + 1, o.Y - 18, 5, 18), one, body);
-			int look = -g.Side;
-			Color eye = Color.White * a;
-			sb.Draw(px, new Rectangle(o.X - 3 + look, o.Y - 40, 2, 2), one, eye);
-			sb.Draw(px, new Rectangle(o.X + 1 + look, o.Y - 40, 2, 2), one, eye);
+			Vector2 o = new((int)(g.Pos.X - Main.screenPosition.X) + sway, (int)(g.Pos.Y - Main.screenPosition.Y));
+			sb.Draw(tex, o, null, Color.White * a, 0f, new Vector2(tex.Width / 2f, tex.Height), 1f, g.Side > 0 ? SpriteEffects.FlipHorizontally : SpriteEffects.None, 0f);
 		}
+
+		private static Texture2D figureA, figureB, flowRunes;
+
+		private static Texture2D FigureA => figureA ??= ModContent.Request<Texture2D>("ArcaneResonance/Content/Research/Insight/HallucinationFigureA").Value;
+
+		private static Texture2D FigureB => figureB ??= ModContent.Request<Texture2D>("ArcaneResonance/Content/Research/Insight/HallucinationFigureB").Value;
+
+		/// <summary>FlowRunes.png: 4 frames of 16x16, white 1 px lines (like the generated sheet); drawn tinted.</summary>
+		private static Texture2D FlowRunes => flowRunes ??= ModContent.Request<Texture2D>("ArcaneResonance/Content/Research/Insight/FlowRunes").Value;
+
+		private const int FlowRuneCount = 4;
 
 		/// <summary>Runes of the generated sheet laid over the blocks one after the other. A tint with alpha 0 draws additive.</summary>
 		private static void DrawRunes(SpriteBatch sb, Ghost g, float top)
 		{
-			Texture2D tex = FxTextures.Runes;
-			if (tex == null)
-				return;
+			Texture2D tex = FlowRunes;
 			for (int i = 0; i < g.Tiles.Length; i++) {
 				float a = FadeOf(g, g.Age - 20 * i) * top;
 				if (a <= 0.004f)
