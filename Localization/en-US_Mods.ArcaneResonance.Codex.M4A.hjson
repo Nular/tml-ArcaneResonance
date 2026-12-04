@@ -1,0 +1,78 @@
+Entries: {
+	research: {
+		insight: {
+			Title: Insight
+			Hint: Finish the note "Forbidden I".
+			Brief: 0-100; falls 1 per game hour, 5 asleep
+			Lore: The clearer you hear, the more noise. What you see sees you back.
+			What:
+				'''
+				Insight lives on you alone: 0-100, no damage, in no multiplier, told to no one. Until the note "Forbidden I" is done it stays 0.
+				It rises by:
+				· Finishing a forbidden note: +10 each, 5 notes.
+				· The first scan of a moon-event thing: +1 each, 6 things (the four celestial pillars, the Lunatic Cultist, the Moon Lord). Scans made before Forbidden I count when it is done.
+				· Casting a shot with a forbidden glyph: a few points per glyph, at most +6 per minute in all.
+				It falls: 1 per game hour, 5 per game hour asleep in a bed. A clarity potion takes 25 at once, and insight does not rise for the next 60 seconds.
+				Notes and scans add up to 56 at most. Seeing and Overflow can only be reached by casting forbidden glyphs.
+				Four tiers:
+				· Still 0-29: nothing.
+				· Hearing 30-59: whispers.
+				· Seeing 60-89: whisper points x1.5, light hallucinations.
+				· Overflow 90-100: whisper points x2, heavy hallucinations; casting a forbidden glyph also costs 3% of max life, and below 30% life the shot does not leave.
+				'''
+			How:
+				'''
+				Once "Forbidden I" is done, a small eye icon shows at the top centre of the screen; its iris changes colour with the tier. Hover it for the number and the tier.
+				Margin: Keep it under 90 and forbidden glyphs cost no life.
+				'''
+			Obtain: Finish the note "Forbidden I". Insight is not an item and takes no inventory slot.
+		}
+		whisper: {
+			Title: Whispers and Hallucinations
+			Hint: Reach insight 30 once.
+			Brief: A whisper every 4 minutes, 1-3 aspect points
+			Lore: Sound where it is quiet, shape where it is dark.
+			What:
+				'''
+				Whispers: at insight 30 or more, one every 4 minutes (real time). A grey-violet line in the chat, with 1-3 aspect points of a random aspect you have discovered. Seeing x1.5, Overflow x2, rounded down. At most 30 points per game day.
+				The first whisper of each game day has a 30% chance to be a signature riddle: a boss with a signature in this world whose second aspect you have not read yet. The riddle names it and the clue goes into the true name book. With no such boss it is an ordinary whisper.
+				Hallucinations: at insight 60 or more, on your own screen only. They are not enemies, not projectiles, and send no network message. Four kinds:
+				· A figure at the edge of sight: it fades when you come within 12 tiles.
+				· Runes on block surfaces: they light one after another and fade over 3 seconds.
+				· A far glow of a node that is not there.
+				· A lowered whisper sound.
+				Seeing: one every 40-80 seconds. Overflow: one every 15-30 seconds. At most 3 on screen.
+				They stay out of the way: at most 40% white; never within 4 tiles of you; never within 8 tiles of an enemy or enemy projectile, and they fade at once when one comes near; off during boss fights by default.
+				The settings page has three options: hallucination strength, hallucinations in boss fights, whisper sound.
+				'''
+			How:
+				'''
+				Nothing to do; they come with the tier. To be rid of them, keep insight under 30, or set the strength to 0.
+				Margin: The riddle gives the second aspect only. For the first, read the true name book.
+				'''
+			Obtain: Appears by itself at insight 30 or more.
+		}
+		forbidden: {
+			Title: Forbidden Research
+			Hint: The Lunatic Cultist is down.
+			Brief: Five notes, +10 insight each
+			Lore: Some pages were torn out on purpose.
+			What:
+				'''
+				Forbidden research sits at the end of the glyph branch: 5 notes, one after another:
+				· Forbidden I "Veil": appears once the Lunatic Cultist is down. Opens insight, unlocks the clarity potion recipe and the forbidden glyphs Rewind and Void Step.
+				· Forbidden II "Blind Crowd": Forbidden I done, and any celestial pillar scanned. Unlocks Blind Crowd.
+				· Forbidden III "Soul Eater": the Moon Lord is down. Unlocks Soul Eater.
+				· Forbidden IV "Eclipse": Forbidden III done. Unlocks Eclipse.
+				· Forbidden V "Life for Mana": Forbidden IV done. Unlocks Name Seal.
+				Each note done gives +10 insight. All five give +50 and stop in Hearing; Seeing and Overflow come only from casting forbidden glyphs.
+				'''
+			How:
+				'''
+				Done at the research table as usual. Insight only starts counting once Forbidden I is done.
+				Margin: To stay in Hearing, stop when the notes are done.
+				'''
+			Obtain: At the research table; no item needed.
+		}
+	}
+}

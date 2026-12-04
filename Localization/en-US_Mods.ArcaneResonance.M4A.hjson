@@ -1,0 +1,58 @@
+Tier: {
+	Rise: {
+		T1: A faint noise settles in your ear.
+		T2: Something moves at the edge of your sight.
+		T3: There is more behind your eyes than in front of them.
+	}
+}
+
+Hud: {
+	Hover: Insight {0} / 100
+	Clarity: "Clear-headed: no rise for {0} s"
+	Tier: {
+		T0: "Still: nothing heard, nothing seen"
+		T1: "Hearing: whispers"
+		T2: "Seeing: whispers and hallucinations"
+		T3: "Overflow: heavier whispers and hallucinations, forbidden glyphs cost health"
+	}
+}
+
+Whisper: {
+	Gain: "({0} +{1})"
+	Riddle: "{0}: {1}"
+	L01: There is a string that does not sound in your ear.
+	L02: Someone behind the wall is counting your steps.
+	L03: Say a name halfway, and someone finishes it for you.
+	L04: You hear one cell more than was written.
+	L05: Where the lamp went out, the letters still glow.
+	L06: Do not turn. Only when you turn does it count as there.
+	L07: The stone laid wrong is remembered too.
+	L08: The empty is not empty. It only made no sound.
+	L09: That door has stood open. You never went through.
+	L10: A page nobody wrote has filled itself.
+	L11: Someone far off is tuning a string. It is you.
+	L12: Keep still long enough and the stillness starts to talk.
+	L13: Your shadow got there a step before you.
+	L14: The clearer you see, the clearer you are seen.
+	L15: At the ninth count, do not answer.
+	L16: It knew your note before you did.
+	L17: Letters under the water rise when you look away.
+	L18: What you have read is reading you.
+	L19: In the black cell, something waits for your move.
+	L20: One line in the echo was not yours.
+}
+
+Config: {
+	HallucinationStrength: {
+		Label: Hallucination strength (%)
+		Tooltip: Brightness of the hallucinations that only you see, at the Seeing insight tier and above. 0 turns them off. They never show within 8 tiles of an enemy or an enemy projectile.
+	}
+	HallucinationInBossFights: {
+		Label: Hallucinations in boss fights
+		Tooltip: Off by default. When on, hallucinations keep coming during a boss fight.
+	}
+	WhisperSound: {
+		Label: Whisper sound
+		Tooltip: One of the hallucinations: a lowered whisper from far off (a vanilla sound, pitched down).
+	}
+}

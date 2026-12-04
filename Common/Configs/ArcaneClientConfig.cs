@@ -47,5 +47,29 @@ namespace ArcaneResonance.Common.Configs
 		/// <summary>Distortion screen shaders; also off on the Low tier.</summary>
 		[DefaultValue(true)]
 		public bool Distortion { get; set; } = true;
+
+		// M4 T2-A (m4-systems 1.4): the three insight settings. Their texts are in Localization/*_Mods.ArcaneResonance.M4A.hjson (LabelKey / TooltipKey),
+		// so the shared hjson is not touched. They sit under the Effects header above.
+
+		/// <summary>How strongly the local hallucinations show, in percent of their brightness cap (40% white). 0 turns them off.</summary>
+		[LabelKey("$Mods.ArcaneResonance.M4A.Config.HallucinationStrength.Label")]
+		[TooltipKey("$Mods.ArcaneResonance.M4A.Config.HallucinationStrength.Tooltip")]
+		[Range(0, 100)]
+		[Increment(5)]
+		[Slider]
+		[DefaultValue(100)]
+		public int HallucinationStrength { get; set; } = 100;
+
+		/// <summary>Keep the hallucinations coming while a boss fight is on (default off).</summary>
+		[LabelKey("$Mods.ArcaneResonance.M4A.Config.HallucinationInBossFights.Label")]
+		[TooltipKey("$Mods.ArcaneResonance.M4A.Config.HallucinationInBossFights.Tooltip")]
+		[DefaultValue(false)]
+		public bool HallucinationInBossFights { get; set; } = false;
+
+		/// <summary>The lowered, far-off whisper sound that is one of the four hallucinations (default on).</summary>
+		[LabelKey("$Mods.ArcaneResonance.M4A.Config.WhisperSound.Label")]
+		[TooltipKey("$Mods.ArcaneResonance.M4A.Config.WhisperSound.Tooltip")]
+		[DefaultValue(true)]
+		public bool WhisperSound { get; set; } = true;
 	}
 }
