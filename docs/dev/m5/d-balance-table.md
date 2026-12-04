@@ -1,7 +1,7 @@
 # D 组离线重算表（tools/balance_check）
 
 > **这不是平衡实测。** 本表只读已编译的 `ArcaneResonance.dll` 里的常量，按设计文档的公式重算，再和设计文档里印的数比较，只能发现"常量与设计表抄写不一致"。没进过游戏，不能说明书打起来强不强。
-> 读的 dll：`C:\Dev\projects\misc_prj\tml_prj\ArcaneResonance-wt\m5-d\ArcaneResonance\tools\balance_check\bin\Debug\net8.0\ArcaneResonance.dll`（2026-12-05 05:14:11）。重算方法：`dotnet run --project tools\balance_check -- docs\dev\m5\d-balance-table.md`（先 `dotnet build --no-incremental`）。
+> 读的 dll：`C:\Dev\projects\misc_prj\tml_prj\ArcaneResonance\tools\balance_check\bin\Debug\net8.0\ArcaneResonance.dll`（2026-12-05 05:23:11）。重算方法：`dotnet run --project tools\balance_check -- docs\dev\m5\d-balance-table.md`（先 `dotnet build --no-incremental`）。
 > 判定：代码值与设计值差不超过设计数的印刷舍入允许量（每表写明）记 ✓，否则 ✗ 并写偏差。偏差超 ±15% 的才在 P9 门槛内（只有设计表写明锚点的格才改常量）。看过并决定保留的差异记 ≠（已知），原因在文末第 9 节；程序退出码＝没有解释的 ✗ 的个数。
 
 ## 1. 阶段上限与各区上限（m3-systems 5.3.1、m4-systems 11.1）
