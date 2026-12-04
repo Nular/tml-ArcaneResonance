@@ -114,7 +114,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SleepCloud
 
 		/// <summary>True when the crystal holds the base aspect, directly or inside a composite (生 is in 育 = 生 + 水).</summary>
 		public static bool HasBase(CrystalData core, int baseAspect) =>
-			!core.IsEmpty && (AspectHas(core.AspectA, baseAspect) || AspectHas(core.AspectB, baseAspect));
+			!core.IsEmpty && (AspectHas(core.AspectA, baseAspect) || AspectHas(core.AspectB, baseAspect) || AspectHas(core.AspectC, baseAspect));
 
 		private static bool AspectHas(int aspect, int baseAspect)
 		{

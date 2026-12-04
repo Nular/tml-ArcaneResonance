@@ -60,6 +60,23 @@ namespace ArcaneResonance.Common.Net
 		/// <summary>M4 / M5 (13 more arcana ride on the two arcanum messages, ultimate glyphs, the sky rite).</summary>
 		public const byte LaterFirst = 214, LaterLast = 254;
 
+		// M4 number plan (M4 plan 2.2 0-3), reserved once in T0. The 13 M4 arcana add no ids: they use ArcanaEventId / ArcanaRequestId
+		// (212-213) with their own subtype byte. A group registers inside its own range from OnModLoad.
+		/// <summary>T2-A insight and forbidden glyph costs.</summary>
+		public const byte InsightFirst = 214, InsightLast = 215;
+		/// <summary>T2-B ultimate glyphs and the pool swallow payment (PoolPay; not "PoolDraw", that is a crystal trait name).</summary>
+		public const byte UltimateFirst = 216, UltimateLast = 217;
+		/// <summary>T2-C philosopher's cauldron (transmutation request / confirm).</summary>
+		public const byte CauldronFirst = 218, CauldronLast = 219;
+		/// <summary>T2-D node transplant (220), node creation rite (221), sky rites (222).</summary>
+		public const byte NodeMoveFirst = 220, NodeMoveLast = 222;
+		/// <summary>T2-E accessories (reserved, may stay unused).</summary>
+		public const byte AccessoryFirst = 223, AccessoryLast = 223;
+		/// <summary>T2-F star core and forge-ultimate rites.</summary>
+		public const byte StarForgeFirst = 224, StarForgeLast = 224;
+		/// <summary>M5 (225-254 stay free).</summary>
+		public const byte M5First = 225, M5Last = 254;
+
 		private static readonly Handler[] handlers = new Handler[256];
 		private static readonly NetReceiver[] receivers = new NetReceiver[256];
 		private static readonly string[] names = new string[256];

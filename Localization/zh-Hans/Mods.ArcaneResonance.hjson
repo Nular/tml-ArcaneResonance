@@ -16,6 +16,7 @@ Aspects: {
 	Light.DisplayName: 光
 	Spirit.DisplayName: 灵
 	Frost.DisplayName: 霜
+	Aether.DisplayName: 以太
 
 	Tree: {
 		Why: {
@@ -1035,6 +1036,7 @@ Items: {
 		Tooltip: ""
 		AspectLine: 魔素：{0}
 		GradeLine: "{0} 阶，品质 {1}"
+		StarCoreLine: 星核。只能安放在阵心。
 	}
 
 	RiteCoreItem: {

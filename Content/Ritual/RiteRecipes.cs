@@ -15,7 +15,7 @@ namespace ArcaneResonance.Content.Ritual
 	/// Rite ids. Saved in the core and sent over the network; never renumber, only add.
 	/// M2 values are reserved here once (plan.md 2.2 #16) so groups only register recipes, never edit this enum:
 	///   0-7 M1; 8-15 C1 (purify); 16-31 C2 (weather); 32-39 anchor gate (R1); 40-63 M2 arcana and wards (R4 / R5);
-	///   64-77 M3 crafting rites; 80-89 M3 arcana and wards; 96 grove altar.
+	///   64-77 M3 crafting rites; 80-89 M3 arcana and wards; 96 grove altar; 90-95, 98-101, 104-119 M4 (reserved in M4 T0, see the end of the enum).
 	/// </summary>
 	public enum RiteKind : byte
 	{
@@ -81,8 +81,39 @@ namespace ArcaneResonance.Content.Ritual
 		CrystalGuard = 88,  // 旧日军团 守晶叠阵（镇印）
 		TuneToll = 89,      // 不谐潮 调律长鸣（镇印）
 
-		// 96: 林地祭坛 (T2-B). 90-95 and 97-127 stay free for M4 / M5.
+		// 96: 林地祭坛 (T2-B). 90-95, 98-101 and 104-119 are taken by M4 below, 102-103 and 120-127 stay free (M5).
 		GroveAltar = 96,
+
+		// M4 T0 (plan 2.2 0-2): reserved once, groups only register recipes. Names are code names; the codex names are in the hjson.
+		// Sky rites and node creation (T2-D): 90-93.
+		NodeCreate = 90,        // create a node (T2-D)
+		CallMeteor = 91,        // sky rite: call a meteor
+		StarShower = 92,        // sky rite: star shower
+		FinalMoon = 93,         // sky rite: final moon
+		// Crafting rites (T1 / T2-F): 94, 95, 98-101.
+		StarCore = 94,          // C7 star core crystal (T1)
+		Rebind8 = 95,           // C-rebind tier 8, the quintessence tier (T2-F). Never computed from Build's number formula (it would give 73 = Fuse).
+		ForgeUltSolar = 98,     // C8 forge ultimate glyph: solar
+		ForgeUltVortex = 99,    // C8: vortex
+		ForgeUltNebula = 100,   // C8: nebula
+		ForgeUltStardust = 101, // C8: stardust
+		// M4 arcana and wards, 104-119 (T1 / T4 / T5).
+		GolemBrickWrit = 104,   // Golem: ancient brick writ
+		StillWind = 105,        // Duke Fishron: still-wind curse
+		TwilightVeil = 106,     // Empress of Light: twilight curtain
+		TrueNameSong = 107,     // Lunatic Cultist: true-name chant
+		SkySeal = 108,          // Moon Lord: sky seal (T1)
+		WetWoodCurse = 109,     // Pumpkin Moon: wet-wood curse
+		FrostHearth = 110,      // Frost Moon: furnace heart (ward)
+		MagnetChaosWard = 111,  // Martian Madness: magnetic chaos ward
+		PillarSolar = 112,      // four pillars resonance: solar
+		PillarVortex = 113,     // vortex
+		PillarNebula = 114,     // nebula
+		PillarStardust = 115,   // stardust (T1)
+		BindBasic = 116,        // generic arcana: bind (chain)
+		MirrorBasic = 117,      // generic arcana: mirror
+		AnchorBasic = 118,      // generic arcana: anchor
+		SummonBasic = 119,      // generic arcana: summon
 	}
 
 	/// <summary>What a finished rite leaves: an item for the starter (sigil) or a ward kept in the world (镇印).</summary>

@@ -37,7 +37,7 @@ namespace ArcaneResonance.Content.Glyphs
 		public static int ManaCost(SpellChain chain, int stage, CrystalData core)
 		{
 			float cut = CoreMatches(chain, core) ? SpellBalance.CoreManaCut : 0f;
-			cut = ArcaneLimits.ClampManaCut(cut);
+			cut = ManaCutNow(cut);
 			return Math.Max(1, (int)MathF.Round(chain.BaseMana * SpellBalance.StageMana[stage - 1] * (1f - cut)));
 		}
 
@@ -104,7 +104,21 @@ namespace ArcaneResonance.Content.Glyphs
 					aspects[n++] = GlyphTable.Get(g[i]).Aspect;
 			}
 			cut = Math.Max(cut, Mana.ManaPoolTuning.LocalCutOf(aspects.Slice(0, n)));
-			return ArcaneLimits.ClampManaCut(cut);
+			return ManaCutNow(cut);
+		}
+
+		/// <summary>
+		/// M4 T0 0-8 (m4-systems 2.4): the one place a mana cut is read. The cut of this cast (book core or pool tuning, the larger of the two as in M3)
+		/// goes into the local player accumulator, which multiplies it with the tick sources (pool swallow, pendant) and caps the total at 35%.
+		/// With no tick source the result is the old ClampManaCut(cut). The dedicated server has no local player and keeps the old clamp.
+		/// </summary>
+		private static float ManaCutNow(float castCut)
+		{
+			if (Main.dedServ)
+				return ArcaneLimits.ClampManaCut(castCut);
+			LimitAccumulator acc = Main.LocalPlayer.Limits();
+			acc.SetCastManaCut(castCut);
+			return acc.ManaCutNow;
 		}
 
 		/// <summary>

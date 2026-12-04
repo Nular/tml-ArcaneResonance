@@ -205,7 +205,7 @@ namespace ArcaneResonance.Content.Ritual.Craft
 		private static RiteRecipe ForgeRune()
 		{
 			RiteRecipe r = Base(RiteKind.ForgeRune, "ForgeRune", new[] { CraftResearch.Forge }, 1, 6, AspectRegistry.Chaos, 45);
-			r.CoreOk = core => !core.IsEmpty && core.Tier >= CrystalData.MaxGrowTier;
+			r.CoreOk = core => !core.IsEmpty && !core.IsStarCore && core.Tier >= CrystalData.MaxGrowTier;
 			r.WorkFilter = item => item?.ModItem is BossShard;
 			r.Offerings = () => new (int, int)[] { (Bar, 3), (ModContent.ItemType<EnchantedMercury>(), 1) };
 			r.Site = te => te.Work.ModItem is BossShard shard && CrystalCraft.RuneCoreOk(shard.RuneIndex, te.Core);

@@ -274,6 +274,38 @@ namespace ArcaneResonance.Content.Research
 			RandomNotes.Invalidate();
 		}
 
+		// ---------- M4 T0 0-16: callbacks (the owning group subscribes from OnModLoad; both run on the local player's own client) ----------
+
+		private static readonly List<System.Action<Player, int, bool>> firstScanHooks = new();
+		private static readonly List<System.Action<Player, string>> noteCompleteHooks = new();
+
+		/// <summary>
+		/// Called on the scanning player's client the first time that player scans a thing (this pool's count was 0): (player, NPC or item type, true for an NPC).
+		/// Tiles, liquids and the sky have no type and do not call it. M4 T2-A adds insight for the moon-event things.
+		/// </summary>
+		public static void OnFirstScan(System.Action<Player, int, bool> handler) => firstScanHooks.Add(handler ?? throw new System.ArgumentNullException(nameof(handler)));
+
+		/// <summary>Called on the local player's client when a research note is completed at a table: (player, note id).</summary>
+		public static void OnNoteComplete(System.Action<Player, string> handler) => noteCompleteHooks.Add(handler ?? throw new System.ArgumentNullException(nameof(handler)));
+
+		internal static void RaiseFirstScan(Player player, int type, bool isNpc)
+		{
+			foreach (System.Action<Player, int, bool> h in firstScanHooks)
+				h(player, type, isNpc);
+		}
+
+		internal static void RaiseNoteComplete(Player player, string noteId)
+		{
+			foreach (System.Action<Player, string> h in noteCompleteHooks)
+				h(player, noteId);
+		}
+
+		internal static void ClearHooks()
+		{
+			firstScanHooks.Clear();
+			noteCompleteHooks.Clear();
+		}
+
 		/// <summary>M3 round 3 (0-6): the registration entry for unlock ids of a note (replaces editing M2Unlocks.cs). Same as <see cref="AddUnlocks"/>.</summary>
 		public static void RegisterUnlock(string noteId, params string[] ids) => AddUnlocks(noteId, ids);
 

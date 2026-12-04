@@ -99,6 +99,29 @@ namespace ArcaneResonance.Common.Casting
 		Convert = 47,
 		/// <summary>契约 (<see cref="GlyphKind.Seal"/>, H3): casting costs 3% of max life, damage +3%.</summary>
 		Pact = 48,
+		// ---- M4 T0 (plan 2.2 0-6): ids only, no GlyphDef row yet; T2-B adds the rows. Get(id) is null until then. 60-62 stay free. ----
+		/// <summary>焚日 (Seal, ultimate, solar): M4 T2-B.</summary>
+		Sunfall = 49,
+		/// <summary>碎星 (Seal, ultimate, vortex): M4 T2-B.</summary>
+		Starshatter = 50,
+		/// <summary>星云坠 (Seal, ultimate, nebula): M4 T2-B.</summary>
+		NebulaFall = 51,
+		/// <summary>星陨 (Seal, ultimate, stardust): M4 T2-B.</summary>
+		Starfall = 52,
+		/// <summary>吞池 (Seal): a mana pool pays part of each cast. Network message PoolPay, not PoolDraw (a crystal trait name).</summary>
+		PoolSwallow = 53,
+		/// <summary>逆时 (forbidden): M4 T2-B.</summary>
+		Rewind = 54,
+		/// <summary>虚步 (forbidden): M4 T2-B.</summary>
+		VoidStep = 55,
+		/// <summary>群盲 (forbidden): M4 T2-B.</summary>
+		Blindcrowd = 56,
+		/// <summary>噬灵 (forbidden): M4 T2-B.</summary>
+		SoulEat = 57,
+		/// <summary>星蚀 (forbidden): M4 T2-B.</summary>
+		Eclipse = 58,
+		/// <summary>名之缄 (forbidden): M4 T2-B.</summary>
+		NameSeal = 59,
 		None = 63,
 	}
 
@@ -133,6 +156,12 @@ namespace ArcaneResonance.Common.Casting
 		/// before M3-g3. A new glyph (control / trigger / M3-g3's two enhancements) sets its own value in the table below.
 		/// </summary>
 		public int Delay { get; }
+
+		/// <summary>M4 (m4-systems 2): a forbidden glyph. Casting it costs insight (see InsightApi). false for every M1-M3 glyph.</summary>
+		public bool Forbidden { get; init; }
+
+		/// <summary>M4 (m4-systems 3): an ultimate glyph (焚日 / 碎星 / 星云坠 / 星陨). false for every M1-M3 glyph.</summary>
+		public bool Ultimate { get; init; }
 
 		private readonly string english;
 

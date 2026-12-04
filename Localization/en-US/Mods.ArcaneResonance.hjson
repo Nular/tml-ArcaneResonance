@@ -16,6 +16,7 @@ Aspects: {
 	Light.DisplayName: Light
 	Spirit.DisplayName: Spirit
 	Frost.DisplayName: Frost
+	Aether.DisplayName: Aether
 
 	Tree: {
 		Why: {
@@ -1035,6 +1036,7 @@ Items: {
 		Tooltip: ""
 		AspectLine: Aspects: {0}
 		GradeLine: Tier {0}, quality {1}
+		StarCoreLine: A star core. It only sits in a rite core.
 	}
 
 	RiteCoreItem: {

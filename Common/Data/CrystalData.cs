@@ -8,8 +8,11 @@ namespace ArcaneResonance.Common.Data
 {
 	/// <summary>
 	/// Data of one crystal (plan-review 1.2): 1-2 aspects, quality 0-100, tier 1-4, and (M3 T0, v2) a trait.
+	/// M4 T0 (v3, m4-systems 4.2): a star core has a third aspect slot (<see cref="AspectC"/>). It holds three distinct BASE aspects (ids 0-7, ascending),
+	/// is always tier 3 and has no trait. It exists for one job, the core of a rite that needs three aspects (the sky seal for the Moon Lord), and it
+	/// is not a "plain tier 3 crystal" (<c>CrystalCraft.IsPlain3</c> refuses it), so no rite that rebuilds a crystal from A and B can take it and lose the third slot.
 	/// B grows it (up to <see cref="MaxGrowTier"/>), the quench rite makes tier 4 and traits, A reads it as a book core, C reads it as a rite core.
-	/// Stacking rule: two crystals stack only when all five fields are equal (<see cref="Equals(CrystalData)"/>).
+	/// Stacking rule: two crystals stack only when all six fields are equal (<see cref="Equals(CrystalData)"/>).
 	/// </summary>
 	public readonly struct CrystalData : IEquatable<CrystalData>
 	{
@@ -25,27 +28,58 @@ namespace ArcaneResonance.Common.Data
 		public readonly byte Tier;
 		/// <summary>A <see cref="CrystalTrait"/> value, 0 = none.</summary>
 		public readonly byte Trait;
+		// The third aspect plus 1, 0 = none, so default(CrystalData) (the "no crystal") has no third slot without any special case.
+		private readonly byte thirdPlusOne;
 
-		public CrystalData(int aspectA, int aspectB, int quality, int tier, CrystalTrait trait = CrystalTrait.None)
+		/// <summary>
+		/// The third aspect of a star core (a base aspect), <see cref="AspectRegistry.None"/> for every other crystal. Only a star core has one.
+		/// </summary>
+		public byte AspectC => thirdPlusOne == 0 ? AspectRegistry.None : (byte)(thirdPlusOne - 1);
+
+		/// <summary>True for a star core: three base aspects (A, B, C), tier 3, no trait.</summary>
+		public bool IsStarCore => thirdPlusOne != 0 && !IsEmpty;
+
+		/// <param name="aspectC">
+		/// Only for a star core: when it is set, aspectA, aspectB and aspectC must be three different base aspects (0-7); they are put in ascending order,
+		/// the tier becomes 3 and the trait none. Any other combination (a composite, a repeat, an empty one) drops the third slot and builds the ordinary crystal.
+		/// </param>
+		public CrystalData(int aspectA, int aspectB, int quality, int tier, CrystalTrait trait = CrystalTrait.None, int aspectC = AspectRegistry.None)
 		{
-			// Order the pair so (Fire, Order) and (Order, Fire) are the same crystal.
-			byte a = ToByte(aspectA), b = ToByte(aspectB);
-			if (a == AspectRegistry.None || (b != AspectRegistry.None && b < a))
-				(a, b) = (b, a);
-			if (a == b)
-				b = AspectRegistry.None;
+			byte a = ToByte(aspectA), b = ToByte(aspectB), c = ToByte(aspectC);
+			byte third = 0;
+			if (c != AspectRegistry.None && IsBase(a) && IsBase(b) && IsBase(c) && a != b && a != c && b != c) {
+				if (a > b)
+					(a, b) = (b, a);
+				if (b > c)
+					(b, c) = (c, b);
+				if (a > b)
+					(a, b) = (b, a);
+				third = (byte)(c + 1);
+				tier = MaxGrowTier;
+				trait = CrystalTrait.None;
+			}
+			else {
+				// Order the pair so (Fire, Order) and (Order, Fire) are the same crystal.
+				if (a == AspectRegistry.None || (b != AspectRegistry.None && b < a))
+					(a, b) = (b, a);
+				if (a == b)
+					b = AspectRegistry.None;
+			}
 			AspectA = a;
 			AspectB = b;
+			thirdPlusOne = third;
 			Quality = (byte)Math.Clamp(quality, 0, MaxQuality);
 			Tier = (byte)Math.Clamp(tier, 1, MaxTier);
 			Trait = (byte)CrystalTraits.Sanitize((int)trait);
 		}
 
-		/// <summary>This crystal with another trait (the quench rite).</summary>
-		public CrystalData WithTrait(CrystalTrait trait) => new(AspectA, AspectB, Quality, Tier, trait);
+		private static bool IsBase(byte aspect) => aspect < AspectRegistry.BaseCount;
 
-		/// <summary>This crystal at another tier (clamped to 1-<see cref="MaxTier"/>).</summary>
-		public CrystalData WithTier(int tier) => new(AspectA, AspectB, Quality, tier, TraitValue);
+		/// <summary>This crystal with another trait (the quench rite). A star core keeps its three aspects and takes no trait.</summary>
+		public CrystalData WithTrait(CrystalTrait trait) => new(AspectA, AspectB, Quality, Tier, trait, AspectC);
+
+		/// <summary>This crystal at another tier (clamped to 1-<see cref="MaxTier"/>). A star core keeps its three aspects and stays tier 3.</summary>
+		public CrystalData WithTier(int tier) => new(AspectA, AspectB, Quality, tier, TraitValue, AspectC);
 
 		public CrystalTrait TraitValue => (CrystalTrait)Trait;
 
@@ -56,7 +90,7 @@ namespace ArcaneResonance.Common.Data
 
 		public bool IsComposite => AspectB != AspectRegistry.None;
 
-		public bool Has(int aspect) => !IsEmpty && aspect != AspectRegistry.None && (AspectA == aspect || AspectB == aspect);
+		public bool Has(int aspect) => !IsEmpty && aspect != AspectRegistry.None && (AspectA == aspect || AspectB == aspect || (thirdPlusOne != 0 && AspectC == aspect));
 
 		/// <summary>Number of aspects in this crystal that are in the given set (for signature matching).</summary>
 		public int CountMatches(ReadOnlySpan<int> aspects)
@@ -79,7 +113,7 @@ namespace ArcaneResonance.Common.Data
 				return true;
 			if (aspect == AspectRegistry.None)
 				return false;
-			return PartOf(AspectA, aspect) || PartOf(AspectB, aspect);
+			return PartOf(AspectA, aspect) || PartOf(AspectB, aspect); // a star core holds base aspects only, so its third slot is never part of a composite
 		}
 
 		private static bool PartOf(int slot, int aspect)
@@ -105,6 +139,8 @@ namespace ArcaneResonance.Common.Data
 			AspectDef def = AspectRegistry.Get(aspect);
 			if (!def.IsComposite)
 				return false;
+			if (IsStarCore) // three base slots: both parents of the composite are among them
+				return Has(def.ParentA) && Has(def.ParentB);
 			return (AspectA == def.ParentA && AspectB == def.ParentB) || (AspectA == def.ParentB && AspectB == def.ParentA);
 		}
 
@@ -115,20 +151,25 @@ namespace ArcaneResonance.Common.Data
 				if (IsEmpty)
 					return Color.White;
 				Color a = AspectRegistry.Get(AspectA).Color;
+				if (IsStarCore) // the mean of the three colours
+					return Color.Lerp(Color.Lerp(a, AspectRegistry.Get(AspectB).Color, 0.5f), AspectRegistry.Get(AspectC).Color, 1f / 3f);
 				return IsComposite ? Color.Lerp(a, AspectRegistry.Get(AspectB).Color, 0.5f) : a;
 			}
 		}
 
 		/// <summary>"火·律" style name from the localized aspect names.</summary>
 		public string AspectText =>
-			IsEmpty ? "?" : IsComposite
+			IsEmpty ? "?" : IsStarCore
+				? AspectRegistry.Get(AspectA).DisplayName.Value + "·" + AspectRegistry.Get(AspectB).DisplayName.Value + "·" + AspectRegistry.Get(AspectC).DisplayName.Value
+				: IsComposite
 				? AspectRegistry.Get(AspectA).DisplayName.Value + "·" + AspectRegistry.Get(AspectB).DisplayName.Value
 				: AspectRegistry.Get(AspectA).DisplayName.Value;
 
 		// ---------- save (by aspect name) ----------
 
-		/// <summary>2 since M3 T0: adds "tr" (the trait number, written only when set). A v1 save has none and reads as no trait.</summary>
-		public const int SaveVersion = 2;
+		/// <summary>2 since M3 T0: adds "tr" (the trait number, written only when set). A v1 save has none and reads as no trait.
+		/// 3 since M4 T0: adds "c" (the third aspect name of a star core, written only when set). A v1 / v2 save has none, so AspectC is None.</summary>
+		public const int SaveVersion = 3;
 
 		public TagCompound Save()
 		{
@@ -141,6 +182,8 @@ namespace ArcaneResonance.Common.Data
 			};
 			if (Trait != 0)
 				tag["tr"] = (int)Trait;
+			if (thirdPlusOne != 0)
+				tag["c"] = AspectRegistry.Get(AspectC).Name;
 			return tag;
 		}
 
@@ -158,10 +201,10 @@ namespace ArcaneResonance.Common.Data
 			if (tag.GetInt("t") <= 0)
 				return default;
 			return new CrystalData(IdOf(tag.GetString("a")), IdOf(tag.GetString("b")), tag.GetInt("q"), tag.GetInt("t"),
-				CrystalTraits.Sanitize(tag.ContainsKey("tr") ? tag.GetInt("tr") : 0));
+				CrystalTraits.Sanitize(tag.ContainsKey("tr") ? tag.GetInt("tr") : 0), tag.ContainsKey("c") ? IdOf(tag.GetString("c")) : AspectRegistry.None);
 		}
 
-		/// <summary>Rewrites an older layout into the current one. v1 -> v2 only adds the optional "tr", so nothing to rewrite.</summary>
+		/// <summary>Rewrites an older layout into the current one. v1 -> v2 -> v3 only add the optional "tr" and "c", so nothing to rewrite.</summary>
 		private static TagCompound Migrate(TagCompound tag, int fromVersion)
 		{
 			switch (fromVersion) {
@@ -173,7 +216,7 @@ namespace ArcaneResonance.Common.Data
 
 		private static int IdOf(string name) => AspectRegistry.TryGet(name ?? "", out AspectDef def) ? def.Id : AspectRegistry.None;
 
-		// ---------- network (by id, 5 bytes since M3 T0: aspect A, aspect B, quality, tier, trait) ----------
+		// ---------- network (by id, 6 bytes since M4 T0: aspect A, aspect B, quality, tier, trait, aspect C; 5 bytes in M3) ----------
 
 		public void Write(BinaryWriter w)
 		{
@@ -182,22 +225,23 @@ namespace ArcaneResonance.Common.Data
 			w.Write(Quality);
 			w.Write(Tier);
 			w.Write(Trait);
+			w.Write(AspectC);
 		}
 
 		/// <summary>Validates every byte; network input is untrusted.</summary>
 		public static CrystalData Read(BinaryReader r)
 		{
-			byte a = r.ReadByte(), b = r.ReadByte(), q = r.ReadByte(), t = r.ReadByte(), tr = r.ReadByte();
+			byte a = r.ReadByte(), b = r.ReadByte(), q = r.ReadByte(), t = r.ReadByte(), tr = r.ReadByte(), c = r.ReadByte();
 			if (t == 0)
 				return default;
-			return new CrystalData(a, b, q, t, CrystalTraits.Sanitize(tr));
+			return new CrystalData(a, b, q, t, CrystalTraits.Sanitize(tr), c); // a bad third slot (not three different base aspects) is dropped by the constructor
 		}
 
-		public bool Equals(CrystalData o) => AspectA == o.AspectA && AspectB == o.AspectB && Quality == o.Quality && Tier == o.Tier && Trait == o.Trait;
+		public bool Equals(CrystalData o) => AspectA == o.AspectA && AspectB == o.AspectB && Quality == o.Quality && Tier == o.Tier && Trait == o.Trait && thirdPlusOne == o.thirdPlusOne;
 
 		public override bool Equals(object obj) => obj is CrystalData o && Equals(o);
 
-		public override int GetHashCode() => HashCode.Combine(AspectA, AspectB, Quality, Tier, Trait);
+		public override int GetHashCode() => HashCode.Combine(AspectA, AspectB, Quality, Tier, Trait, thirdPlusOne);
 
 		public static bool operator ==(CrystalData l, CrystalData r) => l.Equals(r);
 

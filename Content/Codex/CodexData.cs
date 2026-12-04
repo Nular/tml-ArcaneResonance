@@ -57,6 +57,27 @@ namespace ArcaneResonance.Content.Codex
 			M3ArcanaSeaVeil();
 			M3ArcanaCrystalGuard();
 			M3ArcanaTuneToll();
+
+			// M4 (plan 2.2 0-12): one file per group and per arcanum, all empty in T0, so groups never share a file.
+			M4A();
+			M4B();
+			M4C();
+			M4D();
+			M4E();
+			M4F();
+			M4ArcanaSkySeal();
+			M4ArcanaPillarResonance();
+			M4ArcanaGolem();
+			M4ArcanaDuke();
+			M4ArcanaEmpress();
+			M4ArcanaCultist();
+			M4ArcanaPumpkin();
+			M4ArcanaFrost();
+			M4ArcanaMartian();
+			M4ArcanaBasicBind();
+			M4ArcanaBasicMirror();
+			M4ArcanaBasicAnchor();
+			M4ArcanaBasicSummon();
 		}
 
 		// ---- short helpers used by the data files ----

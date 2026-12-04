@@ -113,6 +113,10 @@ namespace ArcaneResonance.Common.Aspects
 			RegisterComposite("Light", Fire, Order, new Color(255, 230, 150), glows: true);
 			RegisterComposite("Spirit", byName["Decay"].Id, byName["Mist"].Id, new Color(190, 170, 220), glows: true);
 			RegisterComposite("Frost", byName["Crystalline"].Id, Water, new Color(190, 220, 235), glows: false);
+
+			// M4 T0 0-5 (m4-systems 5.1): layer 4, id 17 (= the 18th frame of Aspects.png). Light + Spirit; AspectTree.IsLayerOpen(4) opens it after the Moon Lord.
+			// Any signature that uses it expands it like the others: AddBase takes the first 3 bases (Fire, Order, Life).
+			RegisterComposite("Aether", byName["Light"].Id, byName["Spirit"].Id, new Color(236, 238, 255), glows: true);
 		}
 
 		private static void Add(AspectDef def)

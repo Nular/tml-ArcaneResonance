@@ -41,7 +41,7 @@ namespace ArcaneResonance.Common.Data
 			RuneTier = kind == InlayPieceKind.Rune && Rune != 0 ? (byte)Math.Clamp(runeTier, 1, MaxRuneTier) : (byte)0;
 		}
 
-		public static InlayPiece OfCrystal(CrystalData c) => c.IsEmpty ? default : new InlayPiece(InlayPieceKind.Crystal, c);
+		public static InlayPiece OfCrystal(CrystalData c) => c.IsEmpty || c.IsStarCore ? default : new InlayPiece(InlayPieceKind.Crystal, c); // a star core carries 3 aspects, the effects hang on one or two, so it is never a gem
 
 		public static InlayPiece OfLegacy(CrystalData c) => c.IsEmpty ? default : new InlayPiece(InlayPieceKind.LegacyCrystal, c);
 

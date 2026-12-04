@@ -83,7 +83,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TrueSight
 
 		/// <summary>True when the crystal holds the base aspect, directly or inside a composite (熔 = 火 + 土).</summary>
 		public static bool HasBase(CrystalData core, int baseAspect) =>
-			!core.IsEmpty && (AspectHas(core.AspectA, baseAspect) || AspectHas(core.AspectB, baseAspect));
+			!core.IsEmpty && (AspectHas(core.AspectA, baseAspect) || AspectHas(core.AspectB, baseAspect) || AspectHas(core.AspectC, baseAspect));
 
 		private static bool AspectHas(int aspect, int baseAspect)
 		{

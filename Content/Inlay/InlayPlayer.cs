@@ -104,10 +104,10 @@ namespace ArcaneResonance.Content.Inlay
 			if (Loadout.Any) {
 				s = Loadout.Strength(InlayEffect.Bulwark);
 				if (s > 0f)
-					Player.endurance += ArcaneLimits.ClampDamageReduction(BulwarkCut * s);
+					Player.Limits().AddDamageReduction(BulwarkCut * s); // M4 T0 0-8: shared cap
 				s = Loadout.Strength(InlayEffect.Fleet);
 				if (s > 0f)
-					Player.moveSpeed += ArcaneLimits.ClampMoveSpeed(FleetSpeed * s);
+					Player.Limits().AddMoveSpeed(FleetSpeed * s);
 				if (Loadout.Has(InlayEffect.Tenon))
 					Player.noKnockback = true;
 				if (Loadout.Has(InlayEffect.Radiant) && Main.myPlayer == Player.whoAmI)
@@ -156,7 +156,7 @@ namespace ArcaneResonance.Content.Inlay
 		{
 			float s = Loadout.Strength(InlayEffect.Thorn);
 			if (s > 0f && Player.statLife < Player.statLifeMax2 * ThornLifeBelow)
-				Player.lifeRegen += (int)(ArcaneLimits.ClampLifeRegen(ThornRegen * s) * 2f);
+				Player.Limits().AddLifeRegen(ThornRegen * s);
 		}
 
 		public override void PostUpdate()

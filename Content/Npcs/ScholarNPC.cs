@@ -48,6 +48,8 @@ namespace ArcaneResonance.Content.Npcs
 			foreach ((int type, System.Func<bool> down) in Order)
 				yield return (type, down);
 			yield return (Ritual.Arcana.TuneToll.TuneTollRite.SignatureNpc, () => World.DiscordTide.DiscordTideSystem.EverStarted);
+			foreach ((int type, System.Func<bool> down) in ScholarRumors.ExtraBosses()) // M4 T0 0-9: bosses registered by the M4 groups
+				yield return (type, down);
 		}
 
 		public override void SetDefaults()
@@ -77,25 +79,8 @@ namespace ArcaneResonance.Content.Npcs
 
 		public override List<string> SetNPCNameList() => new() { "Alder", "Mirelle", "Oswin", "Teodora", "Corvin", "Isaura" };
 
-		private static string T(string key) => ResearchText.Get("Scholar." + key).Value;
-
-		protected override IReadOnlyList<string> Lines(Player player)
-		{
-			var lines = new List<string> { T("Line.Any1"), T("Line.Any2") };
-			if (!NPC.downedBoss1)
-				lines.Add(T("Line.Early"));
-			else if (!NPC.downedBoss2)
-				lines.Add(T("Line.Eye"));
-			else if (!NPC.downedBoss3)
-				lines.Add(T("Line.Evil"));
-			else if (!Main.hardMode)
-				lines.Add(T("Line.Skeletron"));
-			else
-				lines.Add(T("Line.Hardmode"));
-			if (!player.HasItem(ModContent.ItemType<TrueNameBook>()) && NPC.downedBoss1)
-				lines.Add(T("Line.Book"));
-			return lines;
-		}
+		/// <summary>M4 T0 0-9: the lines live in <see cref="ScholarRumors"/> (the M3 ones are registered by <see cref="ScholarRumorSystem"/>).</summary>
+		protected override IReadOnlyList<string> Lines(Player player) => ScholarRumors.Lines();
 
 		/// <summary>The next boss not yet down whose fixed aspect the player does not know, with its signature.</summary>
 		private static (int type, int aspect) NextUnknown(Player player)

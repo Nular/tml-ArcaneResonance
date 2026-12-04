@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Codex manual check (F2). Run from the repo root:  python tools/codex_check.py
 
-Reads Content/Codex/CodexData*.cs (entry table) and the two Codex hjson files, then checks that
+Reads Content/Codex/CodexData*.cs (entry table) and the Codex hjson files, then checks that
 - every entry has Title, and Lore / What / How (warning when missing);
 - every locked entry (.Locked(...)) has a Hint; every route step (.Step("sN", ...)) has its text;
 - every category has a Name;
 - zh-Hans and en-US have exactly the same keys;
 - no hjson key belongs to an entry that is not in the table (a typo or a removed page).
+M4 T0 (0-12): a page that says .TextPrefix("X") keeps its text in Localization/<lang>_Mods.ArcaneResonance.Codex.X.hjson; those files are read too
+(merged with the main Codex file, so a page is checked against its own group file), and a group file that no page names is an error.
 Needs the 'hjson' package (pip install hjson). Exit code 1 when an error is found.
 With --catalog it prints the page list as a Markdown table (category, id, title, how it unlocks).
 """
@@ -56,6 +58,7 @@ def parse_entries():
                 "steps": re.findall(r'\.Step\("(\w+)"', body),
                 # every other "category.name" literal is a link (See(...) or a step link) and must be a real entry
                 "links": re.findall(r'"([a-z]+\.[a-z0-9_]+)"', body[h.end():]),
+                "prefix": (re.search(r'\.TextPrefix\("(\w+)"\)', body) or [None, None])[1],
             }
     return entries, cats
 
@@ -78,9 +81,24 @@ def main():
         print("no entries found; run from the repo root")
         return 1
     texts = {}
-    for lang, path in (("zh-Hans", "Localization/zh-Hans_Mods.ArcaneResonance.Codex.hjson"),
-                       ("en-US", "Localization/en-US_Mods.ArcaneResonance.Codex.hjson")):
-        texts[lang] = flat(load(f"{ROOT}/{path}"))
+    prefixes = sorted({e["prefix"] for e in entries.values() if e["prefix"]})
+    for lang in ("zh-Hans", "en-US"):
+        merged = flat(load(f"{ROOT}/Localization/{lang}_Mods.ArcaneResonance.Codex.hjson"))
+        for pre in prefixes:
+            path = f"{ROOT}/Localization/{lang}_Mods.ArcaneResonance.Codex.{pre}.hjson"
+            if not glob.glob(path):
+                errors.append(f"{lang}: page group {pre} has no file {path}")
+                continue
+            for k, v in flat(load(path)).items():
+                if k in merged:
+                    errors.append(f"{lang}: key {k} is in the main Codex file and in the {pre} file")
+                merged[k] = v
+        texts[lang] = merged
+        # a group file nobody names is dead text
+        for path in glob.glob(f"{ROOT}/Localization/{lang}_Mods.ArcaneResonance.Codex.*.hjson"):
+            pre = path.replace("\\", "/").rsplit(".Codex.", 1)[1][: -len(".hjson")]
+            if pre not in prefixes:
+                errors.append(f"{lang}: {path} is not named by any page (.TextPrefix(\"{pre}\"))")
 
     for eid, e in entries.items():
         if e["cat"] not in cats:
@@ -106,7 +124,7 @@ def main():
                 if f"{base}.Step.{s}" not in t:
                     errors.append(f"{lang}: {eid} step {s} has no text")
         for key in t:
-            m = re.match(r"Entries\.(.+)\.(Title|Lore|What|How|Obtain|Hint|Step\.\w+)$", key)
+            m = re.match(r"Entries\.(.+)\.(Title|Brief|Lore|What|How|Obtain|Hint|Step\.\w+)$", key)
             if key.startswith("Entries.") and (not m or m.group(1) not in entries):
                 errors.append(f"{lang}: key {key} belongs to no entry in the table")
 

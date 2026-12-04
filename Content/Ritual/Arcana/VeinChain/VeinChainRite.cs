@@ -25,7 +25,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.VeinChain
 	public static class ArcanaAspects
 	{
 		public static bool HasBase(CrystalData core, int baseAspect) =>
-			!core.IsEmpty && (Contains(core.AspectA, baseAspect) || Contains(core.AspectB, baseAspect));
+			!core.IsEmpty && (Contains(core.AspectA, baseAspect) || Contains(core.AspectB, baseAspect) || Contains(core.AspectC, baseAspect));
 
 		private static bool Contains(int aspect, int baseAspect)
 		{

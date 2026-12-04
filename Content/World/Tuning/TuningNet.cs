@@ -93,7 +93,7 @@ namespace ArcaneResonance.Content.World.Tuning
 				return true;
 			}
 			Item held = HeldItems.Real(player);
-			if (held.IsAir || held.ModItem is not ArcaneCrystal crystal || crystal.Data.IsEmpty)
+			if (held.IsAir || held.ModItem is not ArcaneCrystal crystal || crystal.Data.IsEmpty || crystal.Data.IsStarCore) // M4: a star core only goes in a rite core
 				return false;
 			if (ArcaneZones.Stage() < CrystalStage) {
 				Say("Tower.NeedPlantera", "The tower does not answer a crystal yet. Something in the jungle has to fall first.");
@@ -136,7 +136,7 @@ namespace ArcaneResonance.Content.World.Tuning
 				Send(TuningMsg.DeepUpgrade, w => { w.Write(x); w.Write(y); w.Write(ticket); }, () => ServerUpgrade(player.whoAmI, x, y, ticket));
 				return true;
 			}
-			if (held.ModItem is ArcaneCrystal crystal && !crystal.Data.IsEmpty) {
+			if (held.ModItem is ArcaneCrystal crystal && !crystal.Data.IsEmpty && !crystal.Data.IsStarCore) {
 				CrystalData data = crystal.Data;
 				if (data.Tier < ManaPoolTE.MinTuneTier) {
 					Say("Pool.TierLow", "The pool only tunes to a crystal of tier {0} or more.", ManaPoolTE.MinTuneTier);
@@ -166,7 +166,7 @@ namespace ArcaneResonance.Content.World.Tuning
 		{
 			Player p = SenderOrNull(from);
 			bool ok = false;
-			if (p != null && !data.IsEmpty && InReach(p, x, y)) {
+			if (p != null && !data.IsEmpty && !data.IsStarCore && InReach(p, x, y)) { // untrusted: a star core is refused on the server too
 				if (kind == KindPool) {
 					ManaPoolTE pool = EntityAt<ManaPoolTE>(x, y);
 					if (pool != null && data.Tier >= ManaPoolTE.MinTuneTier && pool.TrySetTune(data)) {

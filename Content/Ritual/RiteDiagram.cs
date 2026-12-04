@@ -59,6 +59,10 @@ namespace ArcaneResonance.Content.Ritual
 		DuskPedestal,
 		/// <summary>M3 S3 (design 5.7.3): 七曜阵 shared pedestal (rebinding, and later the opening rites).</summary>
 		QiyaoAltar,
+		/// <summary>M4 T0 (plan 0-2): 唤引铃座, the pedestal of every Summon-form arcanum (T1 makes the item and tile).</summary>
+		SummonBell,
+		/// <summary>M4 T0 (plan 0-2): 天穹盘, the base of the sky rites (T2-D).</summary>
+		SkyDial,
 	}
 
 	/// <summary>

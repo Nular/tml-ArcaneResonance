@@ -317,8 +317,8 @@ namespace ArcaneResonance.Content.Research
 		}
 
 		/// <summary>The aspect's gem icon (Content/UI/Aspects.png, 40x44 per aspect), or a coloured hex with its first letter when there is none.</summary>
-		/// <summary>M3 S4: Aspects.png grew from 10 to 17 frames (ids 10-16: 雾、晶构、腐、暴、光、灵、霜); 以太 (17, M4) has none yet.</summary>
-		private const int GemFrames = 17;
+		/// <summary>M3 S4: Aspects.png grew from 10 to 17 frames (ids 10-16: 雾、晶构、腐、暴、光、灵、霜); Aether (17, M4) is the 18th frame, a placeholder.</summary>
+		private const int GemFrames = 18; // M4 T0 0-5: the 18th frame (Aether, id 17) is a placeholder, see tools/art/m4_t0_aether_frame.py
 
 		internal static void DrawGem(SpriteBatch sb, Vector2 center, int aspect, Color tint, float scale = 1f)
 		{

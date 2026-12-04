@@ -105,6 +105,16 @@ namespace ArcaneResonance.Common.Research
 			"C.M3g.", // arcane grove (T2-B)
 			"C.M3d.", // discord spread and tide (T2-C)
 			"C.M3r.", // M3 arcana and wards (T1, T4, T5)
+			// M4 (plan 2.2 0-13), reserved once in T0. Ids shared by several groups are constants in M4Ids.cs.
+			"A.M4i.", // insight and forbidden notes / glyphs (T2-A, T2-B)
+			"A.M4u.", // ultimate glyphs and pool swallow (T2-B)
+			"A.M4b.", // gold and quintessence binding notes (T2-F)
+			"B.M4p.", // philosopher's cauldron, celestial and clarity potions (T2-C)
+			"B.M4x.", // star core, aether crystal (T1, T2-F)
+			"B.M4e.", // accessories (T2-E)
+			"C.M4n.", // node transplant and creation (T2-D)
+			"C.M4s.", // sky rites (T2-D)
+			"C.M4r.", // M4 arcana and wards (T1, T4, T5)
 		};
 
 		private static readonly List<string> m2 = new() { NoteAnchor, DiagramAnchor, ArcanumAbyssNail };

@@ -6,8 +6,8 @@ namespace ArcaneResonance.Common.Aspects
 	/// Ids 4-7 (生虚律乱) stay base aspects (<see cref="AspectDef.IsComposite"/> is false for them, design 3.1 #2): their
 	/// recipe here is data for the research "合成" page, the codex tree page and DiscoveredAspects only, and never
 	/// changes how <see cref="Signatures"/> or <see cref="Common.Data.CrystalData"/> read them.
-	/// Layers 1-3 open by world progress (<see cref="IsLayerOpen"/>, design 3.2); layer 4 (以太) stays registered data
-	/// only, since the aspect itself has no id yet (M4).
+	/// Layers 1-3 open by world progress (<see cref="IsLayerOpen"/>, design 3.2); layer 4 (Aether, id 17) opens after the Moon Lord (M4 T0 0-5);
+	/// it is made only by fusing Light and Spirit.
 	/// </summary>
 	public sealed record AspectRecipe(string Product, int ParentA, int ParentB, int Layer);
 
@@ -36,7 +36,7 @@ namespace ArcaneResonance.Common.Aspects
 		public static readonly (string product, string parentA, string parentB, int layer)[] NamedRecipes = {
 			("Spirit", "Decay", "Mist", 3),
 			("Frost", "Crystalline", "Water", 3),
-			("Aether", "Light", "Spirit", 4), // M4: not registered in AspectRegistry yet.
+			("Aether", "Light", "Spirit", 4), // M4 T0 0-5: registered in AspectRegistry.EnsureBase as id 17.
 		};
 
 		/// <summary>Opposite pairs (design 3.2.2): the root diagonal, plus each composite with both parents swapped for their opposite.</summary>
@@ -52,13 +52,14 @@ namespace ArcaneResonance.Common.Aspects
 		/// Per-layer unlock (design 3.2's layer table). Layer 1 is always open (the "初音" note itself gates the
 		/// synthesis page, design 7 节 S4). Layer 2 opens at any pre-hardmode boss, layer 3 at hardmode (design 3.2);
 		/// M3 S3c opens these two for real once a ritual (design 5.7.2's 铁/铜/汞/银 tiers) needs their crystal to be
-		/// farmable in the world (see Content/Alchemy/Crystals.cs). Layer 4 (以太) stays closed: it has no registered
-		/// id yet (M4), so there is nothing for a crystal rule to produce.
+		/// farmable in the world (see Content/Alchemy/Crystals.cs). Layer 4 (Aether, id 17) opens after the Moon Lord (M4 T0 0-5);
+		/// no world rule grows it, it is made only by fusing Light and Spirit.
 		/// </summary>
 		public static bool IsLayerOpen(int layer) => layer switch {
 			1 => true,
 			2 => Terraria.NPC.downedSlimeKing || Terraria.NPC.downedBoss1 || Terraria.NPC.downedBoss2 || Terraria.NPC.downedBoss3,
 			3 => Terraria.Main.hardMode,
+			4 => Terraria.NPC.downedMoonlord, // M4 T0 0-5: Aether (id 17) opens after the Moon Lord
 			_ => false,
 		};
 
@@ -89,7 +90,7 @@ namespace ArcaneResonance.Common.Aspects
 			return null;
 		}
 
-		/// <summary>Layer of a registered aspect (0 for the 4 roots; -1 when it is not a tree product, e.g. 以太 pre-M4).</summary>
+		/// <summary>Layer of a registered aspect (0 for the 4 roots; -1 when it is not a tree product, e.g. none in M4).</summary>
 		public static int LayerOf(int aspectId)
 		{
 			if (aspectId == AspectRegistry.Fire || aspectId == AspectRegistry.Water || aspectId == AspectRegistry.Earth || aspectId == AspectRegistry.Air)

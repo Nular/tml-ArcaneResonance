@@ -81,6 +81,8 @@ namespace ArcaneResonance.Content.Research
 			ResearchPlayer rp = player.Research();
 			string name = ScanTargets.DisplayName(t.Key);
 			(int aspect, int amount)[] given = rp.RecordScan(t, out int before);
+			if (before == 0 && t.Type >= 0)
+				ResearchData.RaiseFirstScan(player, t.Type, (t.Anchor >> 40) == 1); // M4 T0 0-16 (anchor kind 1 = NPC, 2 = dropped item)
 			Color gold = AspectRegistry.Get(AspectRegistry.Order).Color;
 			if (given.Length == 0)
 				Main.NewText(ResearchText.Format("Scan.Exhausted", name), Color.Gray);

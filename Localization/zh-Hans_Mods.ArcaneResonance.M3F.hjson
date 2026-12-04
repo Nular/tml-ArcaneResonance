@@ -1,5 +1,5 @@
 Tooltip: {
-	RuneSlot: 孔 {0}/{1}：{2}（符文片）
+	RuneSlot: 孔 {0}/{1}：{2}（铭片）
 	Trait: 特性 {0}：{1}
 	Effect: "  {0}：{1}（数值 {2}%）"
 	Asleep: （待{0}之后）
@@ -108,7 +108,7 @@ Effects: {
 
 Items: {
 	RuneCrystalTear: {
-		DisplayName: 晶泪符文片
+		DisplayName: 晶泪铭片
 		Tooltip:
 			'''
 			右键镶入魔法武器的孔
@@ -116,7 +116,7 @@ Items: {
 			'''
 	}
 	RuneTwinEye: {
-		DisplayName: 双瞳符文片
+		DisplayName: 双瞳铭片
 		Tooltip:
 			'''
 			右键镶入魔法武器的孔
@@ -124,7 +124,7 @@ Items: {
 			'''
 	}
 	RuneRust: {
-		DisplayName: 锈蚀符文片
+		DisplayName: 锈蚀铭片
 		Tooltip:
 			'''
 			右键镶入魔法武器的孔
@@ -132,7 +132,7 @@ Items: {
 			'''
 	}
 	RuneTenon: {
-		DisplayName: 卡榫符文片
+		DisplayName: 卡榫铭片
 		Tooltip:
 			'''
 			右键镶入魔法武器的孔
@@ -140,7 +140,7 @@ Items: {
 			'''
 	}
 	RuneThorn: {
-		DisplayName: 荆刺符文片
+		DisplayName: 荆刺铭片
 		Tooltip:
 			'''
 			右键镶入魔法武器的孔
@@ -148,7 +148,7 @@ Items: {
 			'''
 	}
 	RuneBrick: {
-		DisplayName: 古砖符文片
+		DisplayName: 古砖铭片
 		Tooltip:
 			'''
 			右键镶入魔法武器的孔

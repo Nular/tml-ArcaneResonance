@@ -19,7 +19,7 @@ namespace ArcaneResonance.Content.Ritual.Craft
 		public static CrystalData Of(Item item) => item?.ModItem is ArcaneCrystal c ? c.Data : default;
 
 		/// <summary>A crystal of exactly tier 3 without a trait: what 融晶, 地利融晶 and 淬晶 take (a tier 4 or quenched crystal is never an input, so nothing is lost by a slip).</summary>
-		public static bool IsPlain3(in CrystalData d) => !d.IsEmpty && d.Tier == CrystalData.MaxGrowTier && d.Trait == 0;
+		public static bool IsPlain3(in CrystalData d) => !d.IsEmpty && !d.IsStarCore && d.Tier == CrystalData.MaxGrowTier && d.Trait == 0; // a star core (M4) is tier 3 with no trait too, but these rites rebuild a crystal from A and B and would lose the third slot
 
 		public static bool IsPlain3(Item item) => IsPlain3(Of(item));
 
@@ -47,7 +47,7 @@ namespace ArcaneResonance.Content.Ritual.Craft
 		public static bool TryFuse(in CrystalData a, in CrystalData b, out CrystalData result)
 		{
 			result = default;
-			if (a.IsEmpty || b.IsEmpty)
+			if (a.IsEmpty || b.IsEmpty || a.IsStarCore || b.IsStarCore)
 				return false;
 			Span<int> pa = stackalloc int[2], pb = stackalloc int[2];
 			int na = Aspects(a, pa), nb = Aspects(b, pb);
@@ -86,7 +86,7 @@ namespace ArcaneResonance.Content.Ritual.Craft
 		/// </summary>
 		public static bool RuneCoreOk(int runeIndex, in CrystalData core)
 		{
-			if (core.IsEmpty || core.Tier < CrystalData.MaxGrowTier)
+			if (core.IsEmpty || core.IsStarCore || core.Tier < CrystalData.MaxGrowTier)
 				return false;
 			return runeIndex switch {
 				0 => Satisfies(core, "Crystalline"),

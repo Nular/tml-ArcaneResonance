@@ -52,6 +52,18 @@ namespace ArcaneResonance.Content.Ritual
 		private static readonly HashSet<int> areaAdapted = new();
 		private static readonly List<Func<Player, SigilData, bool>> eventCasts = new();
 
+		// M4 T0 0-10 (plan-review M1): the four celestial pillars are four independent counter targets of one moon event. They do not use the team cap
+		// (a single player has a cap of 1, so only the first pillar could be countered). pillarDone = towers (by NPC slot) that already got their counter
+		// in this event; cleared when the event ends. pillarCasts = the pillar arcana's handlers (T1 registers the first one).
+		private static readonly HashSet<int> pillarDone = new();
+		private static readonly List<Func<Player, SigilData, bool>> pillarCasts = new();
+
+		/// <summary>The four celestial pillar NPC types (solar, vortex, nebula, stardust).</summary>
+		public static readonly int[] PillarTypes = { NPCID.LunarTowerSolar, NPCID.LunarTowerVortex, NPCID.LunarTowerNebula, NPCID.LunarTowerStardust };
+
+		/// <summary>Moon event bit of <see cref="EventMask"/> (NPC.LunarApocalypseIsUp).</summary>
+		public const int MoonEventBit = 128;
+
 		public static LocalizedText CounterLine { get; private set; }
 
 		public static int TeamCounterCap
@@ -87,6 +99,8 @@ namespace ArcaneResonance.Content.Ritual
 			areas.Clear();
 			areaAdapted.Clear();
 			eventCasts.Clear();
+			pillarCasts.Clear();
+			pillarDone.Clear();
 		}
 
 		public override void ClearWorld()
@@ -98,6 +112,7 @@ namespace ArcaneResonance.Content.Ritual
 			teamCounters = 0;
 			areas.Clear();
 			areaAdapted.Clear();
+			pillarDone.Clear();
 		}
 
 		/// <summary>
@@ -122,6 +137,8 @@ namespace ArcaneResonance.Content.Ritual
 				}
 			}
 			bossActive = any;
+			if (!NPC.LunarApocalypseIsUp && pillarDone.Count > 0)
+				pillarDone.Clear(); // the moon event is over: the next one counters every pillar again
 			int key = (any ? 1 : 0) | EventMask() << 1;
 			if (key != fightKey) {
 				fightKey = key;
@@ -163,6 +180,9 @@ namespace ArcaneResonance.Content.Ritual
 				m |= 16;
 			if (Terraria.GameContent.Events.DD2Event.Ongoing)
 				m |= 32;
+			// M4 T0 0-10: the moon event (the four pillars). It ends the moment the last pillar falls, so it does not reach the Moon Lord fight.
+			if (NPC.LunarApocalypseIsUp)
+				m |= MoonEventBit;
 			// M3 T5-b: the discord tide is an event too, so the tune-toll ward (K4 area counter) works in it and the fight resets when it starts or ends.
 			if (Common.World.DiscordTideState.Active)
 				m |= 64;
@@ -183,10 +203,69 @@ namespace ArcaneResonance.Content.Ritual
 			p.Send();
 		}
 
+		/// <summary>
+		/// M4 T0 0-10: a pillar arcanum registers here (from OnModLoad). During the moon event a sigil cast calls each handler first (server / single player),
+		/// before the team cap is read, and a handler that counters a pillar through <see cref="TryApplyPillar"/> returns true. Costs no team slot.
+		/// </summary>
+		public static void RegisterPillarCast(Func<Player, SigilData, bool> handler) => pillarCasts.Add(handler ?? throw new ArgumentNullException(nameof(handler)));
+
+		/// <summary>The pillar tower NPC nearest to <paramref name="aim"/> within <see cref="CounterRange"/> of the player, or null.</summary>
+		public static NPC NearestPillar(Player player, Vector2 aim)
+		{
+			NPC best = null;
+			float bestDist = float.MaxValue;
+			foreach (NPC n in Main.ActiveNPCs) {
+				if (Array.IndexOf(PillarTypes, n.type) < 0 || n.Distance(player.Center) > CounterRange)
+					continue;
+				float d = Vector2.DistanceSquared(n.Center, aim);
+				if (d < bestDist) {
+					bestDist = d;
+					best = n;
+				}
+			}
+			return best;
+		}
+
+		/// <summary>
+		/// M4 T0 0-10. Server / single player. The counter of a celestial pillar: the same rules as <see cref="TryApplyCounter"/> (2+ matching aspects and the form,
+		/// no stacking, adaptation, difficulty, 3 matches x1.3) except the team cap, which it neither reads nor raises. Each pillar takes it once per moon event,
+		/// whoever casts and however many are in the world. The caller (the pillar arcanum) does what the counter means (the shield count), after this returns true.
+		/// </summary>
+		public static bool TryApplyPillar(NPC tower, SigilData sigil, int owner)
+		{
+			if (Main.netMode == NetmodeID.MultiplayerClient || tower == null || !tower.active || Array.IndexOf(PillarTypes, tower.type) < 0)
+				return false;
+			if (!NPC.LunarApocalypseIsUp || pillarDone.Contains(tower.whoAmI))
+				return false;
+			Signature sig = Signatures.Get(tower.type);
+			int matches = Signatures.Match(sig, sigil);
+			if (matches < 2 || !TryApply(tower, tower, sig, matches, sigil.Core))
+				return false;
+			pillarDone.Add(tower.whoAmI);
+			return true;
+		}
+
+		/// <summary>Team counters used in this fight (the debugger reads it to show that pillar counters do not touch it).</summary>
+		public static int TeamCountersUsed => teamCounters;
+
+		/// <summary>Debugger only: runs the server side of a sigil cast for a player slot (the real path, pillar handlers first).</summary>
+		internal static void DebugCast(int from, SigilData sigil, Vector2 aim) => ServerCast(from, sigil, aim);
+
+		/// <summary>True when this pillar already got its counter in the running moon event (for the debugger and tests).</summary>
+		public static bool PillarCountered(NPC tower) => tower != null && pillarDone.Contains(tower.whoAmI);
+
 		private static void ServerCast(int from, SigilData sigil, Vector2 aim)
 		{
 			if (from < 0 || from >= Main.maxPlayers || !Main.player[from].active)
 				return;
+			if (NPC.LunarApocalypseIsUp && pillarCasts.Count > 0) {
+				Player caster = Main.player[from];
+				if (!float.IsFinite(aim.X) || !float.IsFinite(aim.Y))
+					aim = caster.Center;
+				foreach (Func<Player, SigilData, bool> handler in pillarCasts)
+					if (handler(caster, sigil))
+						return; // a pillar was countered: no team slot, no other counter for this sigil
+			}
 			// Outside boss fights a sigil is just its base effect, unless an arcanum registered an event cast (K4) and an event runs.
 			bool inEvent = eventCasts.Count > 0 && EventMask() != 0;
 			if (!bossActive && !inEvent)

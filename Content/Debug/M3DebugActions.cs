@@ -35,6 +35,8 @@ namespace ArcaneResonance.Content.Debug
 
 			ArcaneDebugger.RegisterAction("晶体：主魔素 +1", p => CycleAspect(p, ref plantMain, "主魔素", false));
 			ArcaneDebugger.RegisterAction("晶体：第二魔素 +1（含无）", p => CycleAspect(p, ref plantSecond, "第二魔素", true));
+			// M4 T0 0-11: the third aspect makes a star core. Three different base aspects (0-7) are needed, else the crystal is an ordinary one.
+			ArcaneDebugger.RegisterAction("晶体：第三魔素 +1（星核晶，含无）", p => CycleAspect(p, ref plantThird, "第三魔素", true));
 			ArcaneDebugger.RegisterAction("晶体：阶 +1（1-4）", CycleTier);
 			ArcaneDebugger.RegisterAction("晶体：在脚下种一颗（用上面的设定）", Plant);
 		}
@@ -100,7 +102,7 @@ namespace ArcaneResonance.Content.Debug
 		}
 
 		// ---- crystal planting: settings are kept per run of the server / single player, not per player ----
-		private static int plantMain = AspectRegistry.Fire, plantSecond = AspectRegistry.None, plantTier = 3;
+		internal static int plantMain = AspectRegistry.Fire, plantSecond = AspectRegistry.None, plantThird = AspectRegistry.None, plantTier = 3;
 
 		private static void CycleAspect(Player player, ref int aspect, string label, bool allowNone)
 		{
@@ -138,7 +140,7 @@ namespace ArcaneResonance.Content.Debug
 			}
 			int id = ModContent.GetInstance<CrystalTE>().Place(x, y);
 			if (id >= 0 && TileEntityOf(x, y) is CrystalTE te) {
-				var data = new CrystalData(plantMain, plantSecond, 80, plantTier);
+				var data = new CrystalData(plantMain, plantSecond, 80, plantTier, CrystalTrait.None, plantThird);
 				te.Data = data;
 				te.Tier = Math.Min(plantTier, CrystalData.MaxGrowTier); // growth stops at the last grown tier; data keeps tier 4
 				Main.tile[x, y].TileFrameX = (short)((te.Tier - 1) * 18);
@@ -147,7 +149,7 @@ namespace ArcaneResonance.Content.Debug
 					NetMessage.SendData(MessageID.TileEntitySharing, -1, -1, null, te.ID, x, y);
 				}
 			}
-			ArcaneDebugger.Reply(player, $"已种下：{AspectName(plantMain)}·{AspectName(plantSecond)} 阶{plantTier}");
+			ArcaneDebugger.Reply(player, $"已种下：{new CrystalData(plantMain, plantSecond, 80, plantTier, CrystalTrait.None, plantThird).AspectText} 阶{plantTier}");
 		}
 
 		private static ModTileEntity TileEntityOf(int x, int y) =>

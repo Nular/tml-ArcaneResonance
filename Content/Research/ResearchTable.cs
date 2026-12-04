@@ -341,6 +341,7 @@ namespace ArcaneResonance.Content.Research
 			ap.Unlock(note.Id);
 			foreach (string id in note.Unlocks)
 				ap.Unlock(id);
+			ResearchData.RaiseNoteComplete(player, note.Id); // M4 T0 0-16
 			Color gold = AspectRegistry.Get(AspectRegistry.Order).Color;
 			Main.NewText(ResearchText.Format("Table.Learned", note.Name), gold);
 			SoundEngine.PlaySound(SoundID.Item4);

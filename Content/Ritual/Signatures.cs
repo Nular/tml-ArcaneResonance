@@ -110,9 +110,26 @@ namespace ArcaneResonance.Content.Ritual
 		{
 			if (sig == null || sig.Aspects == null || sig.Aspects.Length == 0)
 				throw new ArgumentException($"Signature for NPC {npcType} has no aspects.");
-			if (table.ContainsKey(npcType))
-				throw new InvalidOperationException($"Signature for NPC {npcType} registered twice.");
+			if (table.ContainsKey(npcType)) {
+				if (!stubs.Remove(npcType)) // a stub (RegisterStub) is replaced by the real one, whichever registers first
+					throw new InvalidOperationException($"Signature for NPC {npcType} registered twice.");
+			}
 			table[npcType] = sig;
+		}
+
+		private static readonly HashSet<int> stubs = new();
+
+		/// <summary>
+		/// M4 T0: a placeholder signature, so a mechanism that needs one (the pillar counter, <see cref="SigilSystem.TryApplyPillar"/>) can be tested before its
+		/// group has written the real one. Does nothing when the NPC already has a signature; a later <see cref="Register"/> for the same NPC replaces it
+		/// instead of throwing. The group that owns the NPC just calls Register as usual.
+		/// </summary>
+		public static void RegisterStub(int npcType, Signature sig)
+		{
+			if (table.ContainsKey(npcType))
+				return;
+			Register(npcType, sig);
+			stubs.Add(npcType);
 		}
 
 		/// <summary>M1 bosses. Fixed signatures (no random pool): their notes and the M1 hand tests name the aspects.</summary>
@@ -127,6 +144,7 @@ namespace ArcaneResonance.Content.Ritual
 		internal static void Unload()
 		{
 			table.Clear();
+			stubs.Clear();
 			rolledCache.Clear();
 		}
 
@@ -163,8 +181,16 @@ namespace ArcaneResonance.Content.Ritual
 			if (sig == null || sigil.Residual || sigil.Form != sig.Form || sigil.Core.IsEmpty)
 				return 0;
 			var bases = new List<int>(3);
-			AddBase(sigil.Core.AspectA, bases);
-			AddBase(sigil.Core.AspectB, bases);
+			if (sigil.Core.IsStarCore) {
+				// M4 T0 0-4: a star core carries three base aspects already, nothing to expand (m4-systems 4.2).
+				bases.Add(sigil.Core.AspectA);
+				bases.Add(sigil.Core.AspectB);
+				bases.Add(sigil.Core.AspectC);
+			}
+			else {
+				AddBase(sigil.Core.AspectA, bases);
+				AddBase(sigil.Core.AspectB, bases);
+			}
 			int n = 0;
 			foreach (int a in sig.Aspects)
 				if (a >= 0 && a < AspectRegistry.BaseCount && bases.Contains(a))

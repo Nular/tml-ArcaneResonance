@@ -105,19 +105,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.DomainBasic
 		/// and not accepted by the CoreOk of any other recipe on the same pedestal. So a core is only ever "spent" here when it would give no counter anywhere else.
 		/// Runs at rite checks and in the selection (server and client), after every recipe is registered.
 		/// </summary>
-		public static bool CoreOk(CrystalData core)
-		{
-			if (core.IsEmpty || core.Tier < 2)
-				return false;
-			var asDomain = new SigilData(core, RiteForm.Domain, false);
-			foreach (KeyValuePair<int, Signature> kv in Signatures.Registered)
-				if (kv.Value.Form == RiteForm.Domain && Signatures.Match(Signatures.Get(kv.Key), asDomain) >= 2)
-					return false;
-			foreach (RiteRecipe r in RiteRecipes.All)
-				if (r.Kind != RiteKind.DomainBasic && !r.Fallback && r.Part == RitePartKind.StonePedestal && r.CoreOk != null && r.CoreOk(core))
-					return false;
-			return true;
-		}
+		public static bool CoreOk(CrystalData core) => Shared.GenericCore.GenericCoreOk(core, RiteForm.Domain, RitePartKind.StonePedestal); // M4 T0 0-17: the shared rule, same result
 
 		/// <summary>Server / single player: gives the sigil. A core that passed is used up (it tints the field); a refused one stays in the rite core.</summary>
 		private static void Complete(RiteCoreTE te, Player starter, bool residual)

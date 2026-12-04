@@ -14,7 +14,7 @@ namespace ArcaneResonance.Content.Research
 	/// "Liquid/Lava", "Sky/Night"); <see cref="Pool"/> is what the diminishing count is kept on (slimes and
 	/// banner variants share one). <see cref="Anchor"/> identifies the exact thing so the 1 s read resets when it changes.
 	/// </summary>
-	public readonly record struct ScanTarget(string Key, string Pool, (int aspect, int amount)[] Points, Vector2 Where, long Anchor, int ClueBoss, int ClueAspect);
+	public readonly record struct ScanTarget(string Key, string Pool, (int aspect, int amount)[] Points, Vector2 Where, long Anchor, int ClueBoss, int ClueAspect, int Type = -1);
 
 	/// <summary>Finds scan targets under the mouse and turns keys back into display names. Client only.</summary>
 	public static class ScanTargets
@@ -48,7 +48,7 @@ namespace ArcaneResonance.Content.Research
 						pool = "NPC/Banner/" + banner;
 				}
 				int clue = ClueAspect(npc.type, ResearchData.BossClues.TryGetValue(npc.type, out int ca) ? ca : -1);
-				target = new ScanTarget(key, pool, pts, npc.Center, 1L << 40 | (uint)npc.whoAmI, clue >= 0 ? npc.type : -1, clue);
+				target = new ScanTarget(key, pool, pts, npc.Center, 1L << 40 | (uint)npc.whoAmI, clue >= 0 ? npc.type : -1, clue, npc.type); // Type: M4 T0 0-16 (first-scan callback)
 				return true;
 			}
 
@@ -63,7 +63,7 @@ namespace ArcaneResonance.Content.Research
 				string key = ItemKey(item.type);
 				bool clue = ResearchData.ItemClues.TryGetValue(item.type, out (int boss, int aspect) c);
 				int clueAspect = clue ? ClueAspect(c.boss, c.aspect) : -1;
-				target = new ScanTarget(key, key, ItemPoints(item), item.Center, 2L << 40 | (uint)k, clueAspect >= 0 ? c.boss : -1, clueAspect);
+				target = new ScanTarget(key, key, ItemPoints(item), item.Center, 2L << 40 | (uint)k, clueAspect >= 0 ? c.boss : -1, clueAspect, item.type);
 				return true;
 			}
 

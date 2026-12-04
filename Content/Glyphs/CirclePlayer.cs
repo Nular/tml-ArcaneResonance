@@ -39,14 +39,14 @@ namespace ArcaneResonance.Content.Glyphs
 			if (AmpEnv > 0f)
 				Player.Zones().AddEnv(AmpEnv);
 			if (ZoneDefense > 0f)
-				Player.endurance += ArcaneLimits.ClampDamageReduction(ZoneDefense);
+				Player.Limits().AddDamageReduction(ZoneDefense); // M4 T0 0-8: one shared cap with the inlay bulwark
 		}
 
 		public override void UpdateLifeRegen()
 		{
 			// lifeRegen counts half hit points per second.
 			if (ZoneRegen > 0f)
-				Player.lifeRegen += (int)(ArcaneLimits.ClampLifeRegen(ZoneRegen) * 2f);
+				Player.Limits().AddLifeRegen(ZoneRegen); // M4 T0 0-8: the accumulator does the half-point doubling and the cap
 		}
 
 		/// <summary>The owner and every player who is not a PvP enemy of the owner.</summary>

@@ -61,6 +61,8 @@ namespace ArcaneResonance.Content.Alchemy
 				return;
 			tooltips.Add(new TooltipLine(Mod, "CrystalAspects", Mod.GetLocalization("Items.ArcaneCrystal.AspectLine").Format(Data.AspectText)) { OverrideColor = Data.Color });
 			tooltips.Add(new TooltipLine(Mod, "CrystalGrade", Mod.GetLocalization("Items.ArcaneCrystal.GradeLine").Format(Data.Tier, Data.Quality)));
+			if (Data.IsStarCore) // M4 T0: three aspects, only for a rite core (m4-systems 4.2)
+				tooltips.Add(new TooltipLine(Mod, "CrystalStarCore", Mod.GetLocalization("Items.ArcaneCrystal.StarCoreLine").Value) { OverrideColor = new Color(200, 190, 255) });
 			if (BookCore.CanUse(Main.LocalPlayer) && BookCore.TryGet(Item, out CrystalData core)) {
 				string pct = (BookCore.BodyBonus(core) * 100f).ToString("0.#");
 				tooltips.Add(new TooltipLine(Mod, "CrystalBookCore",
