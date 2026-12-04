@@ -12,7 +12,7 @@ Items: {
 		DisplayName: Pool Heart Pendant
 		Tooltip:
 			'''
-			Within 8 tiles of a mana pool, regain 2 more mana per second (stage cap applies)
+			6 to 8 tiles from a mana pool, regain 2 more mana per second (within 6 tiles the pool is already at the cap, so nothing is added)
 			Pool Swallow pays 25% instead of 20%
 			"The heartbeat of the pool, worn on the chest."
 			'''

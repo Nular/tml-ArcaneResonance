@@ -17,8 +17,7 @@ namespace ArcaneResonance.Content.Ritual
 	/// 开孔·壹/贰/叁 (M3 S5, design 4.7): three craft rites on the shared 七曜台, each opening one more socket (0 -> 1 -> 2 -> 3)
 	/// on a magic weapon. <see cref="RiteRecipe.WorkFilter"/> tells them apart by the weapon's current socket count, the
 	/// same way <see cref="RiteDiagram.PickRecipe"/> already tells 装订 tiers apart (design 5.6.6/5.7.3).
-	/// 开孔·叁 is M4: registered (design 7 S5 asks for data only) but its stage gate (<see cref="NPC.downedAncientCultist"/>)
-	/// is not reachable in M3, same shortcut as Rebind2 for the research-note pipeline (no note yet, gated by ExtraBlock).
+	/// 开孔·叁 is gated by <see cref="NPC.downedAncientCultist"/> and the space layer (M4 T2-E found and fixed the layer test).
 	/// </summary>
 	public sealed class OpenSocketRite : ModSystem
 	{
@@ -100,10 +99,8 @@ namespace ArcaneResonance.Content.Ritual
 		};
 
 		/// <summary>
-		/// M4 content (design 4.7 "开孔·叁"): registered per the task ("只登记数据，门槛未达不可用即可"), but
-		/// downedAncientCultist does not happen in M3's content, so this recipe cannot actually run yet.
-		/// CoreOk checks only "虚" (not the full "腐晶" composite, design's 生+虚): that composite is S4's aspect tree,
-		/// out of scope here, and moot anyway since the stage gate already blocks this recipe in M3.
+		/// M4 content (design 4.7 "开孔·叁"): reachable after the Lunatic Cultist; the codex page inlay.gate3 and the scholar rumors lead to it (M4 T2-E).
+		/// CoreOk checks only "虚" (not the full "腐晶" composite, design's 生+虚); the codex pages say "含虚" to match the code.
 		/// </summary>
 		private static RiteRecipe BuildOpen3() => new() {
 			Kind = RiteKind.Open3,

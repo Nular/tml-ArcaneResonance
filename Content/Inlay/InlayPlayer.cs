@@ -127,6 +127,13 @@ namespace ArcaneResonance.Content.Inlay
 				Player.AddBuff(ModContent.BuffType<InlaySoulFireBuff>(), 6, quiet: true);
 		}
 
+		/// <summary>Strength of a class A effect after the gear zone total (flat bonus + class A shares) is held to 20% (M4 T3, m4-systems 11.2).</summary>
+		private float ClassAStrength(InlayLoadout lo, InlayEffect e)
+		{
+			float s = lo.Strength(e);
+			return s > 0f ? s * Player.Zones().ClassAScale(lo.ClassAShare()) : 0f;
+		}
+
 		private static bool BossAlive()
 		{
 			foreach (NPC n in Main.ActiveNPCs)
@@ -148,7 +155,7 @@ namespace ArcaneResonance.Content.Inlay
 
 		public override float UseSpeedMultiplier(Item item)
 		{
-			float s = dimLight ? Loadout.Strength(InlayEffect.Nightrime) : 0f;
+			float s = dimLight ? ClassAStrength(Loadout, InlayEffect.Nightrime) : 0f;
 			return s > 0f ? 1f + NightrimeSpeed * s : 1f;
 		}
 
@@ -196,17 +203,17 @@ namespace ArcaneResonance.Content.Inlay
 			uint now = Main.GameUpdateCount;
 			int w = target.whoAmI;
 			// G6 蚀骨: the first strike on each enemy every 8 s ignores some defense (half as much on a boss).
-			float s = lo.Strength(InlayEffect.Gnaw);
+			float s = ClassAStrength(lo, InlayEffect.Gnaw);
 			if (s > 0f && now >= gnawNext[w]) {
 				gnawNext[w] = now + GnawCooldown;
 				modifiers.ArmorPenetration += GnawPen * s * (target.boss ? GnawBossFactor : 1f);
 			}
 			// R3 锈蚀: -3 defense per stack on the target, 4 stacks, 5 s (this client's own hits only; see the report).
-			s = lo.Strength(InlayEffect.Rust);
+			s = ClassAStrength(lo, InlayEffect.Rust);
 			if (s > 0f && now < rustUntil[w] && rustStacks[w] > 0)
 				modifiers.Defense.Flat -= RustPerStack * s * rustStacks[w];
 			// R1 晶泪: gel and crystal enemies take more.
-			s = lo.Strength(InlayEffect.CrystalTear);
+			s = ClassAStrength(lo, InlayEffect.CrystalTear);
 			if (s > 0f) {
 				if (IsCrystalType(target))
 					modifiers.FinalDamage *= 1f + TearCrystal * s;
@@ -214,7 +221,7 @@ namespace ArcaneResonance.Content.Inlay
 					modifiers.FinalDamage *= 1f + TearGel * s;
 			}
 			// U9 圣辉: the marked enemy takes +3%.
-			s = lo.Strength(InlayEffect.Radiant);
+			s = ClassAStrength(lo, InlayEffect.Radiant);
 			if (s > 0f && w == markNpc && now < markUntil && target.active)
 				modifiers.FinalDamage *= 1f + RadiantBonus * s;
 		}
@@ -273,7 +280,7 @@ namespace ArcaneResonance.Content.Inlay
 			}
 
 			// R3 锈蚀: stack counter.
-			s = lo.Strength(InlayEffect.Rust);
+			s = ClassAStrength(lo, InlayEffect.Rust);
 			if (s > 0f && !dead) {
 				int w = target.whoAmI;
 				rustStacks[w] = (byte)(now < rustUntil[w] ? Math.Min(RustMaxStacks, rustStacks[w] + 1) : 1);
@@ -281,14 +288,14 @@ namespace ArcaneResonance.Content.Inlay
 			}
 
 			// R2 双瞳: a critical strike sometimes lands again at half the damage.
-			s = lo.Strength(InlayEffect.TwinEye);
+			s = ClassAStrength(lo, InlayEffect.TwinEye);
 			if (s > 0f && hit.Crit && !dead && Main.rand.NextFloat() < TwinChance && Gate(InlayEffect.TwinEye, lo)) {
 				InlayTriggers.Strike(target, (int)(damageDone * TwinRatio * s), hit.HitDirection);
 				InlayFx.Echo(target.Center, Player.whoAmI, lo.Bright);
 			}
 
 			// U9 圣辉: mark one enemy at a time.
-			s = lo.Strength(InlayEffect.Radiant);
+			s = ClassAStrength(lo, InlayEffect.Radiant);
 			if (s > 0f && !dead && (markNpc < 0 || now >= markUntil || !Main.npc[markNpc].active)) {
 				markNpc = target.whoAmI;
 				markUntil = now + MarkTicks;
@@ -296,12 +303,12 @@ namespace ArcaneResonance.Content.Inlay
 			}
 
 			// U6 雷引: a critical strike sometimes calls a bolt.
-			s = lo.Strength(InlayEffect.Thunder);
+			s = ClassAStrength(lo, InlayEffect.Thunder);
 			if (s > 0f && hit.Crit && !dead && Main.rand.NextFloat() < ThunderChance && Gate(InlayEffect.Thunder, lo))
 				SpawnBolt(target, WeaponDamage() * ThunderRatio * s, lo.Bright);
 
 			// U1 熔心: every 12th hit of a main shot leaves a pool.
-			s = lo.Strength(InlayEffect.MoltenHeart);
+			s = ClassAStrength(lo, InlayEffect.MoltenHeart);
 			if (s > 0f && primary && !dead && ++primaryHits >= MoltenEvery) {
 				primaryHits = 0;
 				if (Gate(InlayEffect.MoltenHeart, lo))

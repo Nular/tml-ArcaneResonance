@@ -59,6 +59,9 @@ namespace ArcaneResonance.Content.Codex
 			CodexRegistry.Get("aspects.tree")?.See("aspects.aether");
 			CodexRegistry.Get("alchemy.fuse")?.See("alchemy.aethercrystal", "alchemy.ultforge");
 			CodexRegistry.Get("glyph.ultimate")?.See("alchemy.ultforge");
+			// M4 T3 (t2-e 6.4): the aether pages lead to the aether inlay page.
+			CodexRegistry.Get("aspects.aether")?.See("inlay.aether");
+			CodexRegistry.Get("alchemy.aethercrystal")?.See("inlay.aether");
 
 			// Tier 8 line on the binding page (the older lines are RebindDiscovery's, tiers 3-7).
 			CodexEntry rebind = CodexRegistry.Get("rite.rebind");

@@ -78,6 +78,22 @@ namespace ArcaneResonance.Content.Inlay
 
 		public static int MinStage(InlayEffect e) => defs[(int)e].MinStage;
 
+		/// <summary>
+		/// Design share of a class A effect in the gear zone at strength 1 (m3-systems 5.3.2: G6 1.5%, U1 2.5%, U6 2%, U8 and U9 3%, R1 1%, R2 2%, R3 2%).
+		/// 0 for B and C effects. M4 T3: <see cref="ArcaneZones.ClassAScale"/> holds the sum of these, with the flat gear bonus, to 20%.
+		/// </summary>
+		public static float GearShare(InlayEffect e) => e switch {
+			InlayEffect.Gnaw => 0.015f,
+			InlayEffect.MoltenHeart => 0.025f,
+			InlayEffect.Thunder => 0.02f,
+			InlayEffect.Nightrime => 0.03f,
+			InlayEffect.Radiant => 0.03f,
+			InlayEffect.CrystalTear => 0.01f,
+			InlayEffect.TwinEye => 0.02f,
+			InlayEffect.Rust => 0.02f,
+			_ => 0f,
+		};
+
 		public static int CooldownTicks(InlayEffect e) => defs[(int)e].CooldownTicks;
 
 		/// <summary>True when the world has reached the stage this effect wakes at.</summary>
@@ -160,6 +176,19 @@ namespace ArcaneResonance.Content.Inlay
 		public float Cooldown(InlayEffect e) => cooldown[(int)e] > 0f ? cooldown[(int)e] : 1f;
 
 		public bool Has(InlayEffect e) => Strength(e) > 0f;
+
+		/// <summary>Sum of design share x strength over the awake class A effects of this loadout (before <see cref="ArcaneZones.ClassAScale"/>).</summary>
+		public float ClassAShare()
+		{
+			float sum = 0f;
+			for (int i = 1; i < InlayEffects.Count; i++) {
+				var e = (InlayEffect)i;
+				float share = InlayEffects.GearShare(e);
+				if (share > 0f)
+					sum += share * Strength(e);
+			}
+			return sum;
+		}
 
 		public static InlayLoadout For(in InlayData data)
 		{

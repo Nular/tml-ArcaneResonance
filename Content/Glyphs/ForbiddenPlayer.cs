@@ -54,7 +54,11 @@ namespace ArcaneResonance.Content.Glyphs
 		{
 			if (InsightApi.Tier(player) < InsightApi.TierOverflow)
 				return;
-			int cost = Math.Min(Math.Max(1, (int)(player.statLifeMax2 * SpellBalance.OverflowLifeCost)), Math.Max(0, player.statLife - 1));
+			// M4 T3 (t2-e 6.3): Stillness Amulet lowers the overflow price from 3% to 1.5%.
+			float rate = global::ArcaneResonance.Content.Accessories.StillnessAmulet.Worn(player)
+				? global::ArcaneResonance.Content.Accessories.StillnessAmulet.OverflowLifeCost
+				: SpellBalance.OverflowLifeCost;
+			int cost = Math.Min(Math.Max(1, (int)(player.statLifeMax2 * rate)), Math.Max(0, player.statLife - 1));
 			if (cost <= 0)
 				return;
 			player.statLife -= cost;

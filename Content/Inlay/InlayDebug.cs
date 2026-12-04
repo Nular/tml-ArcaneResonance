@@ -88,7 +88,8 @@ namespace ArcaneResonance.Content.Inlay
 			ArcaneDebugger.Reply(player,
 				$"装备区（H4 上限 {stageCap * 100f:0.#}%）：数值 {flat * 100f:0.#} + 律环 {ring * 100f:0.#} = {(flat + ring) * 100f:0.#}（这部分真的进 AddGear）；"
 				+ $"三个 A 类效果按设计份额 {nominal * 100f:0.#}（强度 1）合计 {(flat + ring + nominal) * 100f:0.#}，"
-				+ $"强度顶到 {InlayLoadout.MaxClassAStrength} 时 {(flat + ring + cap) * 100f:0.#}。");
+				+ $"强度顶到 {InlayLoadout.MaxClassAStrength} 时 {(flat + ring + cap) * 100f:0.#}，被累加器夹到 {System.Math.Min(flat + ring + cap, ArcaneZones.GearTotalCap) * 100f:0.#}"
+				+ $"（A 类强度乘 {player.Zones().ClassAScale(cap):0.###}，上限 {ArcaneZones.GearTotalCap * 100f:0.#}%）。");
 		}
 
 		private static void ToggleReductionStress(Player player)

@@ -232,6 +232,9 @@ namespace ArcaneResonance.Content.Research.Insight
 				}
 				if (d > 0.0 && d <= 2.0 * GameHour && value > 0f) {
 					float perHour = Player.sleeping.isSleeping ? 5f : 1f;
+					// M4 T3 (t2-e 6.1): Stillness Amulet, insight fades twice as fast.
+					if (global::ArcaneResonance.Content.Accessories.StillnessAmulet.Worn(Player))
+						perHour *= global::ArcaneResonance.Content.Accessories.StillnessAmulet.DecayMult;
 					float before = value;
 					value = MathF.Max(0f, value - (float)(d / GameHour) * perHour);
 					if (Level != (int)before)

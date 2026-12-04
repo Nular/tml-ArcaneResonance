@@ -73,7 +73,14 @@ namespace ArcaneResonance.Content.Research.Insight
 		/// <summary>Number of live hallucinations (debugger and report).</summary>
 		public static int Count => ghosts.Count;
 
-		private static int Roll(int tier) => tier >= InsightApi.TierOverflow ? Main.rand.Next(15 * 60, 30 * 60 + 1) : Main.rand.Next(40 * 60, 80 * 60 + 1);
+		private static int Roll(int tier)
+		{
+			int ticks = tier >= InsightApi.TierOverflow ? Main.rand.Next(15 * 60, 30 * 60 + 1) : Main.rand.Next(40 * 60, 80 * 60 + 1);
+			// M4 T3 (t2-e 6.2): Stillness Amulet, hallucinations come half as often (twice the wait).
+			return global::ArcaneResonance.Content.Accessories.StillnessAmulet.Worn(Main.LocalPlayer)
+				? (int)(ticks * global::ArcaneResonance.Content.Accessories.StillnessAmulet.HallucinationIntervalMult)
+				: ticks;
+		}
 
 		private static float Strength => (ArcaneClientConfig.Instance?.HallucinationStrength ?? 100) / 100f;
 

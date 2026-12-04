@@ -21,6 +21,11 @@ namespace ArcaneResonance.Common.Players
 		public const float BodyCap = 0.25f;
 		public const float GearCap = 0.12f;
 		public const float EnvCap = 0.12f;
+		/// <summary>
+		/// Gear zone total of m4-systems 11.2 (H4-H5 20%): the clamped flat part (<see cref="Gear"/>) plus the class A inlay shares.
+		/// Class A effects are triggers, not a number added to <c>gear</c>, so <see cref="ClassAScale"/> shrinks their strength to fit.
+		/// </summary>
+		public const float GearTotalCap = 0.20f;
 		/// <summary>Environment floor: drained and dissonant cells together never cost more than this (was -0.5).</summary>
 		public const float EnvFloor = -0.10f;
 		public const int MaxPotionSources = 3;
@@ -63,6 +68,19 @@ namespace ArcaneResonance.Common.Players
 		public void AddBody(float bonus) => body += bonus;
 
 		public void AddGear(float bonus) => gear += bonus;
+
+		/// <summary>
+		/// Factor (0-1) for the strength of every class A inlay effect so that <see cref="Gear"/> plus their shares (<paramref name="classAShare"/>,
+		/// sum of share x strength, 0.085 = 8.5%) stays within <see cref="GearTotalCap"/>. 1 when it already fits. Read at hit time, so the order of
+		/// the ModPlayers that call <see cref="AddGear"/> does not matter.
+		/// </summary>
+		public float ClassAScale(float classAShare)
+		{
+			if (classAShare <= 0f)
+				return 1f;
+			float room = Math.Max(0f, GearTotalCap - Gear);
+			return classAShare <= room ? 1f : room / classAShare;
+		}
 
 		public void AddEnv(float bonus) => env += bonus;
 
