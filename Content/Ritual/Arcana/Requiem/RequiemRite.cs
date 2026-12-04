@@ -94,8 +94,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Requiem
 				var item = new Item(ModContent.ItemType<RequiemSigil>());
 				((RequiemSigil)item.ModItem).SetData(new SigilData(te.Core, RiteForm.Seal, residual));
 				starter.QuickSpawnItem(starter.GetSource_Misc("ArcaneRite"), item);
+				te.Core = default;
 			}
-			te.Core = default;
 		}
 	}
 

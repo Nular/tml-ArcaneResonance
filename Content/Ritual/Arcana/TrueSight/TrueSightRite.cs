@@ -77,8 +77,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TrueSight
 				var item = new Item(ModContent.ItemType<TrueSightSigil>());
 				((TrueSightSigil)item.ModItem).SetData(new SigilData(te.Core, RiteForm.Mirror, residual));
 				starter.QuickSpawnItem(starter.GetSource_Misc("ArcaneRite"), item);
+				te.Core = default;
 			}
-			te.Core = default;
 		}
 
 		/// <summary>True when the crystal holds the base aspect, directly or inside a composite (熔 = 火 + 土).</summary>

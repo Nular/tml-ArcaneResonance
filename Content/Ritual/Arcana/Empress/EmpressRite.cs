@@ -140,8 +140,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Empress
 				var item = new Item(ModContent.ItemType<DuskVeilSigil>());
 				((DuskVeilSigil)item.ModItem).SetData(new SigilData(te.Core, RiteForm.Domain, residual));
 				starter.QuickSpawnItem(starter.GetSource_Misc("ArcaneRite"), item);
+				te.Core = default; // the core crystal goes into the sigil
 			}
-			te.Core = default; // the core crystal goes into the sigil
 		}
 	}
 }

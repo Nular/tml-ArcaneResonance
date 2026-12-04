@@ -26,7 +26,7 @@
 | 15 | 终极冷却不存档 | `Content/Glyphs/UltimateCaster.cs` `UltimatePlayer.Cooldown`：不存档，`OnEnterWorld` 清零 | 30 秒（`SpellBalance.UltimateCooldownTicks` 1800） | `t2-b.md`（设计 `m4-systems` 3.2） | 进世界后第一发终极总是可用：对"冷却只限 3 秒爆发"无影响，手测只看一次；介意就改存档（加一个 `SaveData`） | D |
 | 16 | 虚步落点回退 | `Content/Glyphs/GlyphVoidProj.cs` `OnLand`：落点在方块里时沿来路每步半格回退，最多 8 步（4 格），找不到就不移，且没有任何提示 | 8 步 | `t2-b.md:133` | 玩家抱怨"没动"时增加步数或加提示 | D |
 | 17 | 暮帘窗口 | `Content/Ritual/Arcana/Empress/EmpressRite.cs` `MidnightFrom` 10800、`MidnightTo` 21600（夜晚中间三分之一，按 `Main.time`） | 同左 | `t4-b`（设计只写"午夜前后"） | 夜里造阵，时间窗口够不够；太窄就放宽 | C |
-| 18 | 镇印存在时间 | `FrostHearthRite.EffectTicks` 108000 刻（30 分钟）；`MagnetChaosRite.EffectTicks` 90000 刻（25 分钟） | 同左，事件结束时不撤 | `t5a.md` shortcut 1；C 组 plan 要改"事件结束即撤" | 镇印在事件结束后还在，下一次同类事件是否误触发 | C |
+| 18 | 镇印存在时间 | `FrostHearthRite.EffectTicks` 108000 刻（30 分钟）；`MagnetChaosRite.EffectTicks` 90000 刻（25 分钟） | 同左，但事件一结束就撤（M5-C 已做：`WardSystem.RegisterKind(isOver)`），30/25 分钟只是上限 | `t5a.md` shortcut 1；M5-C 已改"事件结束即撤"，上限仍是估算 | 镇印在事件结束后还在，下一次同类事件是否误触发 | C |
 | 19 | 磁乱小怪减速、飞碟 | `MagnetChaosRite` `MoveKeep` 0.85、`SaucerKeep` 0.8、`BubbleBlock` 0.5 | 同左 | `t5a.md`（设计 −15%、−20%、一半） | 手测看火星小怪是否明显慢；常量与设计一致，只看感觉 | C |
 | 20 | 松露虫 1 条 | `StillWindRite` 祭品：松露虫 ×1、水桶 ×2、飞翔之魂 ×5 | 1 | `t4-a.md` 第 183 行 #9 | 一次布阵少一次召公爵的机会，嫌贵就换祭品（同一处） | C |
 | 21 | 通用四式数值 | 见 `c-balance.md` 第 3 节第 34–37 行：封锁定身 90 刻、Boss −10%、镜幕 8 秒、锚定 `Pull` 0.20、唤引拉 2 秒 | 同左 | `t5-bc.md` | 通用秘印无设计数，只看"比专属弱、不改 Boss 机制" | C |

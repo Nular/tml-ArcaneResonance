@@ -129,6 +129,8 @@ namespace ArcaneResonance.Content.Ritual.Anchor
 			};
 			if (WardSystem.Add(ward))
 				te.Core = default;
+			else
+				WardSystem.Refuse(starter, RiteKind.AbyssNail);
 		}
 
 		/// <summary>Any boss whose centre enters the band; the Wall's eyes do not count (the mouth carries the signature).</summary>

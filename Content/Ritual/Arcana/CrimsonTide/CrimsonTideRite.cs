@@ -119,6 +119,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.CrimsonTide
 			};
 			if (WardSystem.Add(ward))
 				te.Core = default;
+			else
+				WardSystem.Refuse(starter, RiteKind.CrimsonTide);
 		}
 
 		/// <summary>Blood moon monsters the tide pulls: hostile, not a boss, not a critter, not a worm segment.</summary>

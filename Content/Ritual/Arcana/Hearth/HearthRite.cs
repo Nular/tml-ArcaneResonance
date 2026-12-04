@@ -140,8 +140,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Hearth
 				var item = new Item(ModContent.ItemType<HearthSigil>());
 				((HearthSigil)item.ModItem).SetData(new SigilData(te.Core, RiteForm.Domain, residual));
 				starter.QuickSpawnItem(starter.GetSource_Misc("ArcaneRite"), item);
+				te.Core = default;
 			}
-			te.Core = default;
 		}
 	}
 

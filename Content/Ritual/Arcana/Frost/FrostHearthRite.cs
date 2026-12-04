@@ -161,6 +161,30 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Frost
 
 		public override void Unload() => states.Clear();
 
+		/// <summary>
+		/// M5 T6 (t5a M1): every side drops the clock of a ward that is no longer awake (removed, expired, or the event ended), once a second. OnTrigger runs on the server and in
+		/// single player only, so a client kept the old clock (Warm already 0) and a ward rebuilt on the same cell gave it no warmth at all.
+		/// </summary>
+		public override void PostUpdateEverything()
+		{
+			if (states.Count == 0 || Main.GameUpdateCount % 60 != 0)
+				return;
+			List<Point> stale = null;
+			foreach (Point key in states.Keys) {
+				bool awake = false;
+				foreach (WardData w in WardSystem.All)
+					if (w.Kind == RiteKind.FrostHearth && w.Core == key && w.ActiveTicks > 0) {
+						awake = true;
+						break;
+					}
+				if (!awake)
+					(stale ??= new List<Point>()).Add(key);
+			}
+			if (stale != null)
+				foreach (Point key in stale)
+					states.Remove(key);
+		}
+
 		/// <summary>The offerings: hellstone, a bowl of soup, a soul seal. Called again by the debugger.</summary>
 		public static (int type, int stack)[] Offerings() => new (int, int)[] {
 			(ItemID.Hellstone, HellstoneCount), (ItemID.BowlofSoup, SoupCount), (ModContent.ItemType<SoulSealCommon>(), SealCount),
@@ -183,6 +207,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Frost
 			};
 			if (WardSystem.Add(ward))
 				te.Core = default;
+			else
+				WardSystem.Refuse(starter, RiteKind.FrostHearth);
 		}
 
 		/// <summary>K3 tweak: a marked queen's ice flies at <see cref="SpeedKeep"/> of its speed.</summary>

@@ -133,8 +133,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.VeinChain
 				var item = new Item(ModContent.ItemType<VeinChainSigil>());
 				((VeinChainSigil)item.ModItem).SetData(new SigilData(te.Core, RiteForm.Seal, residual));
 				starter.QuickSpawnItem(starter.GetSource_Misc("ArcaneRite"), item);
+				te.Core = default; // the core crystal goes into the sigil
 			}
-			te.Core = default; // the core crystal goes into the sigil
 		}
 	}
 

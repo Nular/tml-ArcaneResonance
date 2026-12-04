@@ -149,6 +149,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BrokenPath
 			};
 			if (WardSystem.Add(ward))
 				te.Core = default;
+			else
+				WardSystem.Refuse(starter, RiteKind.BrokenPath);
 		}
 
 		public static bool InRadius(WardData w, Vector2 world, int tiles) =>

@@ -190,6 +190,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.CrystalGuard
 			};
 			if (WardSystem.Add(ward))
 				te.Core = default;
+			else
+				WardSystem.Refuse(starter, RiteKind.CrystalGuard);
 		}
 
 		/// <summary>Server: the ward waits for the Old One's Army to start with the crystal inside the band. The crystal exists only while the event runs.</summary>

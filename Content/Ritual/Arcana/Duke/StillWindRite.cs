@@ -150,8 +150,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Duke
 				var item = new Item(ModContent.ItemType<StillWindSigil>());
 				((StillWindSigil)item.ModItem).SetData(new SigilData(te.Core, RiteForm.Domain, residual));
 				starter.QuickSpawnItem(starter.GetSource_Misc("ArcaneRite"), item);
+				te.Core = default; // the core crystal goes into the sigil
 			}
-			te.Core = default; // the core crystal goes into the sigil
 		}
 	}
 

@@ -163,8 +163,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Pumpkin
 				var item = new Item(ModContent.ItemType<WetWoodSigil>());
 				((WetWoodSigil)item.ModItem).SetData(new SigilData(te.Core, RiteForm.Burst, residual));
 				starter.QuickSpawnItem(starter.GetSource_Misc("ArcaneRite"), item);
+				te.Core = default; // the core crystal goes into the sigil
 			}
-			te.Core = default; // the core crystal goes into the sigil
 		}
 	}
 

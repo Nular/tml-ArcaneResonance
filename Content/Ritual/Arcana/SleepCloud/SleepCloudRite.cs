@@ -108,8 +108,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SleepCloud
 				var item = new Item(ModContent.ItemType<SleepCloudSigil>());
 				((SleepCloudSigil)item.ModItem).SetData(new SigilData(te.Core, RiteForm.Domain, residual));
 				starter.QuickSpawnItem(starter.GetSource_Misc("ArcaneRite"), item);
+				te.Core = default;
 			}
-			te.Core = default;
 		}
 
 		/// <summary>True when the crystal holds the base aspect, directly or inside a composite (生 is in 育 = 生 + 水).</summary>

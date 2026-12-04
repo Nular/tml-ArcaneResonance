@@ -200,8 +200,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.GearLock
 				var item = new Item(ModContent.ItemType<GearLockSigil>());
 				((GearLockSigil)item.ModItem).SetData(new SigilData(te.Core, RiteForm.Seal, residual));
 				starter.QuickSpawnItem(starter.GetSource_Misc("ArcaneRite"), item);
+				te.Core = default;
 			}
-			te.Core = default;
 		}
 	}
 

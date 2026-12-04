@@ -161,6 +161,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TuneToll
 			};
 			if (WardSystem.Add(ward))
 				te.Core = default;
+			else
+				WardSystem.Refuse(starter, RiteKind.TuneToll);
 		}
 
 		/// <summary>Server: the ward waits for the tide to run and one of its rifts to open inside the band.</summary>

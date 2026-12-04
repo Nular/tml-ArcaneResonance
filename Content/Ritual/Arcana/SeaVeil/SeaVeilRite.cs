@@ -168,6 +168,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SeaVeil
 			};
 			if (WardSystem.Add(ward))
 				te.Core = default;
+			else
+				WardSystem.Refuse(starter, RiteKind.SeaVeil);
 		}
 
 		/// <summary>Server: the ward waits for the Flying Dutchman inside a pirate invasion (it only comes after half of the invasion is done).</summary>

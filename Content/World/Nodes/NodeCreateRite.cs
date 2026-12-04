@@ -97,7 +97,9 @@ namespace ArcaneResonance.Content.World.NodeMove
 		{
 			byte aspect = te.Core.AspectA;
 			short strength = NewStrength();
-			if (!AuraNodeSystem.AddNode(te.Position.X, te.Position.Y, aspect, strength, NodeRules.Spacing)) {
+			// M5 T6 (t5a S4): Block only runs when the rite starts; two cores started together at 11 made nodes could both finish, so check the world's limit again here.
+			bool full = NodeTokenSystem.Created >= NodeTokenSystem.MaxCreated;
+			if (full || !AuraNodeSystem.AddNode(te.Position.X, te.Position.Y, aspect, strength, NodeRules.Spacing)) {
 				// Something raised a node here, or the cap filled, while the rite ran: give the offerings back and keep the crystal in the core.
 				if (starter != null && starter.active)
 					RiteDiagram.Refund(starter, RiteRecipes.Get(RiteKind.NodeCreate), 1f);

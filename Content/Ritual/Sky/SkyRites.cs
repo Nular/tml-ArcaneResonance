@@ -164,8 +164,30 @@ namespace ArcaneResonance.Content.Ritual.Sky
 			return SkyRiteSystem.CooldownOf(kind) > 0 ? RiteBlock.Cooldown : RiteBlock.None;
 		}
 
+		/// <summary>
+		/// M5 T6 (t5a S4): <see cref="Block"/> only runs when a rite starts, so two sky discs started together both pass the cooldown. The one that finishes second finds it running,
+		/// gives the offerings back and says so. True when the rite may go on.
+		/// </summary>
+		private static bool StillReady(Player starter, RiteKind kind)
+		{
+			int left = SkyRiteSystem.CooldownOf(kind);
+			if (left <= 0)
+				return true;
+			if (starter != null && starter.active) {
+				RiteDiagram.Refund(starter, RiteRecipes.Get(kind), 1f);
+				var text = NetworkText.FromKey("Mods.ArcaneResonance.Ritual.Rite.Block.Cooldown", Math.Max(1, left / 3600));
+				if (Main.netMode == NetmodeID.Server)
+					Terraria.Chat.ChatHelper.SendChatMessageToClient(text, Color.IndianRed, starter.whoAmI);
+				else
+					Main.NewText(text.ToString(), Color.IndianRed);
+			}
+			return false;
+		}
+
 		private static void Meteor(RiteCoreTE te, Player starter)
 		{
+			if (!StillReady(starter, RiteKind.CallMeteor))
+				return;
 			if (SkyRiteSystem.CallMeteor(out bool capReached)) {
 				SkyRiteSystem.StartCooldown(RiteKind.CallMeteor);
 				SkyRiteSystem.Sync();
@@ -183,6 +205,8 @@ namespace ArcaneResonance.Content.Ritual.Sky
 
 		private static void Shower(RiteCoreTE te, Player starter)
 		{
+			if (!StillReady(starter, RiteKind.StarShower))
+				return;
 			SkyRiteSystem.StartShower();
 			SkyRiteSystem.StartCooldown(RiteKind.StarShower);
 			SkyRiteSystem.Sync();
@@ -190,6 +214,8 @@ namespace ArcaneResonance.Content.Ritual.Sky
 
 		private static void FinalMoon(RiteCoreTE te, Player starter)
 		{
+			if (!StillReady(starter, RiteKind.FinalMoon))
+				return;
 			SkyRiteSystem.EndMoons();
 			SkyRiteSystem.StartCooldown(RiteKind.FinalMoon);
 			SkyRiteSystem.Sync();

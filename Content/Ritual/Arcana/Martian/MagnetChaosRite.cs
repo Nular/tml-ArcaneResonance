@@ -162,6 +162,27 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Martian
 
 		public override void Unload() => states.Clear();
 
+		/// <summary>M5 T6 (t5a M1): same as the hearth core: every side drops the clock of a ward that is no longer awake, so a ward rebuilt on the same cell starts fresh on a client too.</summary>
+		public override void PostUpdateEverything()
+		{
+			if (states.Count == 0 || Main.GameUpdateCount % 60 != 0)
+				return;
+			List<Point> stale = null;
+			foreach (Point key in states.Keys) {
+				bool awake = false;
+				foreach (WardData w in WardSystem.All)
+					if (w.Kind == RiteKind.MagnetChaosWard && w.Core == key && w.ActiveTicks > 0) {
+						awake = true;
+						break;
+					}
+				if (!awake)
+					(stale ??= new List<Point>()).Add(key);
+			}
+			if (stale != null)
+				foreach (Point key in stale)
+					states.Remove(key);
+		}
+
 		/// <summary>The offerings: wire, meteorite bars, one order draught. Called again by the debugger.</summary>
 		public static (int type, int stack)[] Offerings() => new (int, int)[] {
 			(ItemID.Wire, WireCount), (ItemID.MeteoriteBar, BarCount), (ModContent.ItemType<Potions2.OrderDraught>(), DraughtCount),
@@ -187,6 +208,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Martian
 			};
 			if (WardSystem.Add(ward))
 				te.Core = default;
+			else
+				WardSystem.Refuse(starter, RiteKind.MagnetChaosWard);
 		}
 
 		/// <summary>Server: the ward wakes when the Martian Madness is on and a hostile NPC stands within <see cref="TriggerTiles"/> tiles of it ("事件开始时").</summary>

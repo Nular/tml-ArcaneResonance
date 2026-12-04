@@ -130,8 +130,8 @@ namespace ArcaneResonance.Content.Ritual
 				string text = line.Format(aura, state, dissonance, tendName, nodeText, arrow, recoverText);
 				Vector2 size = FontAssets.MouseText.Value.MeasureString(text);
 				// M5 T2: this layer is drawn in UI units, so the centre is half of the UI width (screenWidth / UIScale), not of the screen
-					float uiWidth = Main.screenWidth / Main.UIScale;
-					var pos = new Vector2(uiWidth / 2f - size.X / 2f, 84f);
+				float uiWidth = Main.screenWidth / Main.UIScale;
+				var pos = new Vector2(uiWidth / 2f - size.X / 2f, 84f);
 				// M3-UI: keep the line on the screen (a long node line was cut at the edges) and put it on a dark wood plate so it reads on any sky
 				pos.X = MathHelper.Clamp(pos.X, 14f, System.Math.Max(14f, uiWidth - size.X - 14f));
 				UiDraw.Nine(Main.spriteBatch, UiTex.Get("Tray.png"), new Rectangle((int)pos.X - 10, (int)pos.Y - 3, (int)size.X + 20, (int)size.Y + 6), 8, Color.White * 0.9f);

@@ -202,8 +202,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 				var item = new Item(row.Sigil());
 				((SigilItemBase)item.ModItem).SetData(new SigilData(te.Core, RiteForm.Summon, residual));
 				starter.QuickSpawnItem(starter.GetSource_Misc("ArcaneRite"), item);
+				te.Core = default; // the core crystal goes into the sigil
 			}
-			te.Core = default; // the core crystal goes into the sigil
 		}
 
 		/// <summary>

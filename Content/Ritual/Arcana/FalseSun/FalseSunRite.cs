@@ -139,8 +139,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.FalseSun
 				var item = new Item(ModContent.ItemType<FalseSunSigil>());
 				((FalseSunSigil)item.ModItem).SetData(new SigilData(te.Core, RiteForm.Mirror, residual));
 				starter.QuickSpawnItem(starter.GetSource_Misc("ArcaneRite"), item);
+				te.Core = default;
 			}
-			te.Core = default;
 		}
 	}
 }

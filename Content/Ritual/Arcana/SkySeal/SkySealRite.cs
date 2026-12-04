@@ -180,8 +180,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SkySeal
 				var item = new Item(ModContent.ItemType<SkySealSigil>());
 				((SkySealSigil)item.ModItem).SetData(new SigilData(te.Core, RiteForm.Seal, residual));
 				starter.QuickSpawnItem(starter.GetSource_Misc("ArcaneRite"), item);
+				te.Core = default; // the star core goes into the sigil
 			}
-			te.Core = default; // the star core goes into the sigil
 		}
 	}
 }

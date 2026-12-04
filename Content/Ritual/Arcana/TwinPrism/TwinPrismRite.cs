@@ -116,8 +116,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TwinPrism
 				var item = new Item(ModContent.ItemType<TwinPrismSigil>());
 				((TwinPrismSigil)item.ModItem).SetData(new SigilData(te.Core, RiteForm.Mirror, residual));
 				starter.QuickSpawnItem(starter.GetSource_Misc("ArcaneRite"), item);
+				te.Core = default;
 			}
-			te.Core = default;
 		}
 	}
 }

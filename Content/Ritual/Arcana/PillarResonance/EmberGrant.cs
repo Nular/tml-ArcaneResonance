@@ -94,8 +94,16 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 				return;
 			NPC tower = SigilSystem.NearestPillar(caster, SigilSystem.CastAim);
 			int row = RowFor(tower?.type ?? -1, fallen, sigil.Core);
-			if (row < 0)
-				Send(caster, 0, Result.NotAimed);
+			if (row < 0) {
+				// M5 T6 (t5b advice 2): this hook sees every summon-form sigil cast in the moon event. Only a sigil whose core matches some pillar (a pillar sigil that missed)
+				// gets the grey "not aimed" line; a general summon sigil used on a crowd stays quiet.
+				foreach (PillarRow r in PillarResonanceRite.Rows) {
+					if (PillarResonanceRite.CoreOk(r, sigil.Core)) {
+						Send(caster, 0, Result.NotAimed);
+						break;
+					}
+				}
+			}
 			else if (!granted.Add((caster.name, row)))
 				Send(caster, row, Result.Already);
 			else

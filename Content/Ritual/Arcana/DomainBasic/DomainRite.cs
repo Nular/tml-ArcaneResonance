@@ -116,9 +116,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.DomainBasic
 				var item = new Item(ModContent.ItemType<DomainSigil>());
 				((DomainSigil)item.ModItem).SetData(new SigilData(carried, RiteForm.Domain, true));
 				starter.QuickSpawnItem(starter.GetSource_Misc("ArcaneRite"), item);
+				if (!residual)
+					te.Core = default;
 			}
-			if (!residual)
-				te.Core = default;
 		}
 	}
 

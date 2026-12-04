@@ -88,6 +88,26 @@ namespace ArcaneResonance.Content.Ritual
 			return true;
 		}
 
+		public override void OnModLoad() =>
+			Mod.GetLocalization("Ritual.Rite.WardFull", () => "The world already holds as many wards as it can bear. The offerings are given back and the core stays in the heart.");
+
+		/// <summary>
+		/// M5 T6 (t5a S2): <see cref="Add"/> said no (the world holds <see cref="MaxWards"/>). Give the starter the offerings back and say why; the core stays in the heart
+		/// (each rite leaves <c>te.Core</c> alone when <see cref="Add"/> fails). Server / single player.
+		/// </summary>
+		public static void Refuse(Player starter, RiteKind kind)
+		{
+			if (starter == null || !starter.active)
+				return;
+			RiteDiagram.Refund(starter, RiteRecipes.Get(kind), 1f);
+			var text = Terraria.Localization.NetworkText.FromKey("Mods.ArcaneResonance.Ritual.Rite.WardFull");
+			var color = new Color(255, 190, 120);
+			if (Main.netMode == NetmodeID.Server)
+				Terraria.Chat.ChatHelper.SendChatMessageToClient(text, color, starter.whoAmI);
+			else
+				Main.NewText(text.ToString(), color);
+		}
+
 		public override void Unload()
 		{
 			wards.Clear();

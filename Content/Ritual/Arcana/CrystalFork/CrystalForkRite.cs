@@ -144,8 +144,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.CrystalFork
 				var item = new Item(ModContent.ItemType<QueenSlimeSigil>());
 				((QueenSlimeSigil)item.ModItem).SetData(new SigilData(te.Core, RiteForm.Burst, residual));
 				starter.QuickSpawnItem(starter.GetSource_Misc("ArcaneRite"), item);
+				te.Core = default;
 			}
-			te.Core = default;
 		}
 	}
 

@@ -92,9 +92,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.GenericArcana
 				var item = new Item(ModContent.ItemType<T>());
 				((T)item.ModItem).SetData(new SigilData(carried, form, true));
 				starter.QuickSpawnItem(starter.GetSource_Misc("ArcaneRite"), item);
+				if (!residual)
+					te.Core = default;
 			}
-			if (!residual)
-				te.Core = default;
 		}
 
 		/// <summary>Registers what every generic arcanum needs by id: the arcanum's research id (opened by the note 「五形之余」) and its name.</summary>

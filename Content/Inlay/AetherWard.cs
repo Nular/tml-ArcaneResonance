@@ -6,6 +6,7 @@ using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
+using Terraria.ModLoader.IO;
 
 namespace ArcaneResonance.Content.Inlay
 {
@@ -14,24 +15,52 @@ namespace ArcaneResonance.Content.Inlay
 	/// piece counts, so two aether pieces never stack (the loadout of the held weapon is the single source).
 	/// Who counts: the owning client. A player is hurt and killed on its own client (vanilla runs Hurt and KillMe there and tells the others),
 	/// so this hook needs no packet of ours; the life value goes out with the usual PlayerLifeMana message.
-	/// shortcut: the clock is kept per weapon TYPE (two staffs of one type share it) and in game ticks, so leaving the world and coming back
-	/// starts it fresh. Key it by an item id and save it when a second copy or a relog trick shows up in play.
+	/// M5 T6 (t5a S7): the clock counts down in the player's own ticks and is saved with the character (by item name), so leaving the world, relogging or joining a
+	/// server no longer starts it fresh.
+	/// shortcut: the clock is kept per weapon TYPE (two staffs of one type share it); a second weapon type with its own aether piece has its own clock (the design's per-weapon rule).
 	/// </summary>
 	public sealed class AetherWardPlayer : ModPlayer
 	{
 		/// <summary>1 second of immunity after the save.</summary>
 		public const int ImmuneTicks = 60;
 
-		private readonly Dictionary<int, uint> readyAt = new();
+		/// <summary>Ticks left per weapon type; counts down in <see cref="PostUpdate"/>, saved by item name, not cleared on entering a world.</summary>
+		private readonly Dictionary<int, int> left = new();
 
-		public override void OnEnterWorld() => readyAt.Clear();
+		public override void PostUpdate()
+		{
+			if (left.Count == 0)
+				return;
+			foreach (int type in new List<int>(left.Keys)) {
+				if (--left[type] <= 0)
+					left.Remove(type);
+			}
+		}
+
+		public override void SaveData(TagCompound tag)
+		{
+			var list = new List<TagCompound>();
+			foreach (var kv in left)
+				if (kv.Value > 0 && kv.Key > 0 && kv.Key < ItemLoader.ItemCount)
+					list.Add(new TagCompound { ["item"] = ItemID.Search.GetName(kv.Key), ["left"] = kv.Value });
+			if (list.Count > 0)
+				tag["aetherReady"] = list;
+		}
+
+		public override void LoadData(TagCompound tag)
+		{
+			left.Clear();
+			foreach (TagCompound e in tag.GetList<TagCompound>("aetherReady"))
+				if (ItemID.Search.TryGetId(e.GetString("item"), out int type) && e.GetInt("left") > 0)
+					left[type] = System.Math.Min(e.GetInt("left"), 7200); // never more than the longest clock (120 s)
+		}
 
 		/// <summary>Seconds until the held weapon's aether can save again, 0 when it can now or the weapon has none (tooltip and debugger).</summary>
 		public int SecondsLeft(Item weapon)
 		{
-			if (weapon == null || weapon.IsAir || !readyAt.TryGetValue(weapon.type, out uint at) || Main.GameUpdateCount >= at)
+			if (weapon == null || weapon.IsAir || !left.TryGetValue(weapon.type, out int ticks) || ticks <= 0)
 				return 0;
-			return (int)((at - Main.GameUpdateCount + 59) / 60);
+			return (ticks + 59) / 60;
 		}
 
 		public override bool PreKill(double damage, int hitDirection, bool pvp, ref bool playSound, ref bool genGore, ref PlayerDeathReason damageSource)
@@ -42,7 +71,7 @@ namespace ArcaneResonance.Content.Inlay
 			InlayLoadout lo = InlayLoadout.For(held);
 			if (!lo.Has(InlayEffect.Aether) || SecondsLeft(held) > 0)
 				return true;
-			readyAt[held.type] = Main.GameUpdateCount + (uint)(InlayEffects.CooldownTicks(InlayEffect.Aether) * lo.Cooldown(InlayEffect.Aether));
+			left[held.type] = (int)(InlayEffects.CooldownTicks(InlayEffect.Aether) * lo.Cooldown(InlayEffect.Aether));
 			Player.statLife = 1;
 			Player.SetImmuneTimeForAllTypes(ImmuneTicks);
 			if (Main.netMode == NetmodeID.MultiplayerClient)

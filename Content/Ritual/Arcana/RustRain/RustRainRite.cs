@@ -132,8 +132,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.RustRain
 				var item = new Item(ModContent.ItemType<RustRainSigil>());
 				((RustRainSigil)item.ModItem).SetData(new SigilData(te.Core, RiteForm.Domain, residual));
 				starter.QuickSpawnItem(starter.GetSource_Misc("ArcaneRite"), item);
+				te.Core = default;
 			}
-			te.Core = default;
 		}
 	}
 
