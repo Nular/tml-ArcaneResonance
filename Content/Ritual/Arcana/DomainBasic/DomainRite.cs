@@ -41,8 +41,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.DomainBasic
 
 		public override void Update(NPC npc, ref int buffIndex)
 		{
-			// M4 review S5: only the side that owns NPC movement takes the move back; a client doing it too jitters against the synced position.
-			if (Main.netMode != NetmodeID.MultiplayerClient && !npc.boss && !BossFight.Counts(npc))
+			// M5-C: every side takes the move back, like every other slow here (clients move NPCs too; the server syncs velocity, not the pulled-back one). M4 S5 undone.
+			if (!npc.boss && !BossFight.Counts(npc))
 				npc.position -= npc.velocity * Pull;
 		}
 	}
