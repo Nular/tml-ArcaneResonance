@@ -20,6 +20,8 @@ namespace ArcaneResonance.Content.Inlay
 		MoltenHeart = 9, Prism, Bloom, Veil, Thunder, Devour, Nightrime, Radiant, Soulbound,
 		// R1-R6
 		CrystalTear = 18, TwinEye, Rust, Tenon, Thorn, Brick,
+		// U11 以太 (Aether, M4 T2-E, m4-systems 5.3): the last one, so every number above stays as it was.
+		Aether = 24,
 	}
 
 	/// <summary>Budget class of m3-systems 4.4: A damage (gear zone share), B mechanic, C world.</summary>
@@ -33,7 +35,7 @@ namespace ArcaneResonance.Content.Inlay
 	/// <summary>Static facts of each effect: class, first stage, cooldown, and the localization key.</summary>
 	public static class InlayEffects
 	{
-		public const int Count = 24;
+		public const int Count = 25;
 
 		/// <summary>Fewest ticks two triggers of the same effect may be apart for one player, and everything else the effect table says.</summary>
 		private readonly record struct Def(InlayClass Class, int MinStage, int CooldownTicks, string Aspect);
@@ -66,6 +68,8 @@ namespace ArcaneResonance.Content.Inlay
 			Set(InlayEffect.Tenon, InlayClass.B, 3, 0, null);
 			Set(InlayEffect.Thorn, InlayClass.B, 5, 0, null);
 			Set(InlayEffect.Brick, InlayClass.B, 5, 0, null);
+			// U11: after the Moon Lord (stage index 7), once per weapon per 120 s (AetherWardPlayer keeps the clock; the cooldown here is the table value for the tooltip only).
+			Set(InlayEffect.Aether, InlayClass.B, 7, 7200, "Aether");
 		}
 
 		private static void Set(InlayEffect e, InlayClass cls, int minStage, int cooldown, string aspect) => defs[(int)e] = new Def(cls, minStage, cooldown, aspect);
@@ -79,15 +83,24 @@ namespace ArcaneResonance.Content.Inlay
 		/// <summary>True when the world has reached the stage this effect wakes at.</summary>
 		public static bool Awake(InlayEffect e) => e != InlayEffect.None && ArcaneZones.Stage() >= defs[(int)e].MinStage;
 
-		/// <summary>Localization key of the stage an effect wakes at: Stage.H1 (hardmode), H2 (three mechanical bosses), H3 (Plantera).</summary>
-		public static string StageKey(InlayEffect e) => $"Mods.ArcaneResonance.M3F.Stage.H{Math.Clamp(defs[(int)e].MinStage - 2, 1, 3)}";
+		/// <summary>
+		/// Localization key of the stage an effect wakes at: Stage.H1 (hardmode), H2 (three mechanical bosses), H3 (Plantera) in the M3F text,
+		/// H4 (Lunatic Cultist) and H5 (Moon Lord) in the M4E text (M4 T2-E; the M3F file is not this group's).
+		/// </summary>
+		public static string StageKey(InlayEffect e)
+		{
+			int h = Math.Clamp(defs[(int)e].MinStage - 2, 1, 5);
+			return h >= 4 ? $"Mods.ArcaneResonance.M4E.Stage.H{h}" : $"Mods.ArcaneResonance.M3F.Stage.H{h}";
+		}
 
-		/// <summary>Localization segment: Mods.ArcaneResonance.M3F.Effects.{name}.Name / .Desc.</summary>
+		/// <summary>Localization segment: Mods.ArcaneResonance.M3F.Effects.{name}.Name / .Desc (U11 Aether: the M4E text, same shape).</summary>
 		public static string Key(InlayEffect e) => e.ToString();
 
-		public static string Name(InlayEffect e) => Language.GetTextValue($"Mods.ArcaneResonance.M3F.Effects.{Key(e)}.Name");
+		private static string Root(InlayEffect e) => e == InlayEffect.Aether ? "M4E" : "M3F";
 
-		public static string Desc(InlayEffect e) => Language.GetTextValue($"Mods.ArcaneResonance.M3F.Effects.{Key(e)}.Desc");
+		public static string Name(InlayEffect e) => Language.GetTextValue($"Mods.ArcaneResonance.{Root(e)}.Effects.{Key(e)}.Name");
+
+		public static string Desc(InlayEffect e) => Language.GetTextValue($"Mods.ArcaneResonance.{Root(e)}.Effects.{Key(e)}.Desc");
 
 		private static Dictionary<int, InlayEffect> byAspect;
 
@@ -122,7 +135,7 @@ namespace ArcaneResonance.Content.Inlay
 	{
 		public static readonly InlayLoadout None = new();
 
-		private const float MaxClassAStrength = 1.25f;
+		public const float MaxClassAStrength = 1.25f;
 		private const int MaxCache = 48;
 		private static readonly Dictionary<InlayData, InlayLoadout> cache = new();
 

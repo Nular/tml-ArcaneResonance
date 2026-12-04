@@ -195,6 +195,13 @@ namespace ArcaneResonance.Content.Inlay
 					tooltips.Add(new TooltipLine(Mod, $"InlayEffect{i}_{e}", line) { OverrideColor = awake ? Color.White : Color.Gray });
 				}
 			}
+			// M4 T2-E: a weapon with two sockets, once the Lunatic Cultist is down, carries the riddle of the third door (the codex page opens from the same rumor).
+			if (researched && Inlay.Sockets == 2 && NPC.downedAncientCultist)
+				tooltips.Add(new TooltipLine(Mod, "InlayGate3", Language.GetTextValue("Mods.ArcaneResonance.M4E.Gate3.Riddle")) { OverrideColor = new Color(170, 150, 215) });
+			// U11 以太: how long until it can save this weapon's owner again.
+			int wait = Main.LocalPlayer.GetModPlayer<AetherWardPlayer>().SecondsLeft(item);
+			if (wait > 0 && InlayLoadout.For(item).RawStrength(InlayEffect.Aether) > 0f)
+				tooltips.Add(new TooltipLine(Mod, "InlayAetherWait", Language.GetTextValue("Mods.ArcaneResonance.M4E.Aether.Wait", wait)) { OverrideColor = Color.Gray });
 			if (researched && Inlay.LastFilledSlot() >= 0)
 				tooltips.Add(new TooltipLine(Mod, "InlayRemove", B2Text.Get("Inlay.Remove").Value) { OverrideColor = Color.Gray });
 		}

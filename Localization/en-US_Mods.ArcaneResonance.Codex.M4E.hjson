@@ -1,0 +1,75 @@
+Entries: {
+	inlay: {
+		gate3: {
+			Title: The Third Door
+			Hint: Defeat the Lunatic Cultist. The Scholar's words and the tooltip of a two-socket staff hold clues.
+			Brief: Opening III: high and windless, four colours of light, a third socket
+			Lore: The first two doors are cut downward. The third is cut up.
+			What:
+				'''
+				The third door (Opening III) is cut in a staff that already has two sockets, and leaves it with three. The general rules of opening are on the page "Opening: The Twelve Doors". This door asks for:
+				· At least 3 pedestals a side, at least 14 chalk marks.
+				· Core: tier 3, and holding void.
+				· Offerings: 10 stardust fragments, and 5 each of solar, vortex and nebula fragments.
+				· Site: the space layer, the highest stretch of the sky. Any time of day.
+				· Time: 90 seconds. The Lunatic Cultist must be defeated first.
+				With the wrong conditions the rite will not start and no half-made socket is left; the core is not used up and comes back.
+				The third socket takes whatever the first two take. It can hold an aether crystal, see "The Aether Inlay".
+				'''
+			How:
+				'''
+				Right-click the core with a staff that already has two sockets: put the staff in first, then the core crystal. Lay out the pedestals and chalk, go to the top of the sky, check in the preview that the third door is chosen, then right-click to begin.
+				Margin: this door wants height. A circle of any size on the ground will not open it.
+				'''
+			Obtain: The Qiyao altar: see the page "Opening: The Twelve Doors".
+		}
+
+		aether: {
+			Title: The Aether Inlay
+			Hint: Defeat the Moon Lord and have an aether crystal.
+			Brief: Aether in a socket: a fatal blow leaves 1 life, once per 120 s
+			Lore: What does not die will not fall with you.
+			What:
+				'''
+				Set an aether crystal in a staff. While that staff is held:
+				· A fatal hit leaves you at 1 life and grants 1 second of immunity.
+				· Once per weapon per 120 seconds. Only one counts at a time; several aether pieces do not stack.
+				· Before the Moon Lord has fallen the aether sleeps, and the tooltip says "after the Moon Lord".
+				· The crystal's tier and quality do not change it. Only the "Loop" trait shortens the wait, to nine tenths.
+				In multiplayer it saves only the wearer, decided on the wearer's own client.
+				'''
+			How:
+				'''
+				· The aether crystal: light + spirit, see the pages "Aether" and "Aether Crystal".
+				· Setting it: hold the crystal and right-click the staff, as with any crystal.
+				· The wait: the tooltip says how many seconds are left.
+				Margin: hold another staff with no aether in it and there is no such protection.
+				'''
+			Obtain: See the page "Aether Crystal".
+		}
+	}
+
+	gear: {
+		accessories: {
+			Title: Trinkets
+			Hint: Defeat Plantera, or hold one of the three.
+			Brief: Order Ring, Pool Heart Pendant, Stillness Amulet: one burden each
+			Lore: Three small things, each carries one thing for you.
+			What:
+				'''
+				Three accessories. Their numbers go through the shared limits and never pass the stage cap:
+				· Order Ring (after Plantera): while a glyph book or a magic weapon is held, equipment zone +4%.
+				· Pool Heart Pendant (after the Lunatic Cultist): within 8 tiles of a mana pool, 2 more mana a second, but the total still obeys the stage cap. Within 6 tiles of a pool you are already at the cap, so the 2 points make up the stretch between 6 and 8 tiles. The pool swallow pays 25% of a cast instead of 20%; the total mana cost cut still stops at 35%.
+				· Stillness Amulet (after the Lunatic Cultist): insight fades twice as fast, hallucinations come half as often, and the overflow tier costs 1.5% of your life instead of 3%. The tooltip shows your insight now.
+				'''
+			How:
+				'''
+				· Order Ring: 3 order draughts, 8 chlorophyte bars, any ring (Band of Regeneration, Band of Starpower, Gold Ring), at a mythril or orichalcum anvil; after Plantera.
+				· Pool Heart Pendant: 1 mana pool, 8 nebula fragments, at an ancient manipulator; after the Lunatic Cultist.
+				· Stillness Amulet: 3 clarity potions, 8 stardust fragments, at an ancient manipulator; after the Lunatic Cultist.
+				Margin: each takes one accessory slot.
+				'''
+			Obtain: Crafted, see Method.
+		}
+	}
+}
