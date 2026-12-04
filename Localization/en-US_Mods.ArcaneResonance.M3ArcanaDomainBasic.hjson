@@ -1,0 +1,24 @@
+Items: {
+	DomainSigil: {
+		DisplayName: Universal Domain Sigil
+		Tooltip:
+			'''
+			A 20 s domain at your feet, radius 22 tiles: enemies take damage every 0.75 s, non-boss enemies move 25% slower
+			No counter effect, works on any boss
+			"Whoever you are, down first."
+			'''
+		CoreLine: Core: {0}
+		ResidualLine: Residual sigil: no counter effect
+	}
+}
+
+Buffs: {
+	DomainDebuff: {
+		DisplayName: Pressed
+		Description: Inside the domain, moves 25% slower
+	}
+}
+
+Projectiles: {
+	DomainFieldProj.DisplayName: Universal Domain
+}

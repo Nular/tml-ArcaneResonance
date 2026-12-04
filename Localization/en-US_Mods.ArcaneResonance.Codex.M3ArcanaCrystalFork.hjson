@@ -1,0 +1,29 @@
+Entries: {
+	arcana: {
+		queenslime: {
+			Title: Queen Slime - Shard Chime
+			Hint: Finish the tier 2 note "Second Circles", then gather a tier 3 Chaos-Order crystal.
+			Brief: Chaos-Order; crystal slimes break at birth, shards halved
+			Lore: Everything of hers is crystal. Strike the right note and it breaks.
+			What:
+				'''
+				Signature: Chaos and Order, burst form. Fixed; it does not change with the world. Counter "Shard Chime" lasts 15 s (expert 12 s, master 9.75 s):
+				· The crystal slimes the Queen Slime releases (blue, pink and purple) break the moment they are born; they stay nowhere and drop nothing.
+				· About half of the shards she throws never leave her (6 in a fan in the first phase, 10 in a ring in the second).
+				When the counter ends she has adapted: it will not work a second time in the same fight.
+				Sigil effect: a 0.5 s charge at the caster's feet, then one chime over a radius of 30 tiles; 150 damage, knockback 5. Crystal-type enemies (the Queen Slime and her crystal slimes, granite golems and granite elementals) take double. Damage to a boss totals at most 6% of its max life.
+				'''
+			How:
+				'''
+				Preparation:
+				· Research: the tier 2 note "Second Circles" (the burst diagram and arcana).
+				· Diagram: at least 2 burst pedestals per side, at least 4 chalk marks; the core is a tier 3 Chaos-Order crystal, grown on pearlstone in the Hallow with aura of 400 or more.
+				· Offerings: 20 pink gel, 10 crystal shards.
+				· Time: day. Site: the Hallow, at least 100 hallowed grass, pearlstone, pearlsand, hardened sand, sandstone and ice tiles within 81 x 61 tiles of the core. The rite takes 45 s. A wrong time, site or core makes a residual sigil.
+				Clue: scan the Gelatin Crystal (her summon item) or her body to read Chaos.
+				Margin: she sends 1 to 2 crystal slimes for every 2% of life lost (1.5% in the second phase); cast while the damage is heaviest.
+				'''
+			Obtain: The sigil is made by the rite, not crafted. Burst pedestal: 10 stone blocks, 1 fallen star.
+		}
+	}
+}

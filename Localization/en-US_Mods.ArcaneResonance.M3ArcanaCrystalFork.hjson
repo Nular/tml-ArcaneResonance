@@ -1,0 +1,28 @@
+Ritual: {
+	CounterLine: The fork rings once, and the crystals break the moment they are born.
+}
+
+Items: {
+	QueenSlimeSigil: {
+		DisplayName: Shard Chime Sigil
+		Tooltip:
+			'''
+			One chime at your feet: enemies within 30 tiles take damage, crystal-type ones double
+			Against the Queen Slime: her crystal slimes break at birth, and about half her shards never fly
+			"Everything of hers is crystal."
+			'''
+		CoreLine: Core: {0}
+		ResidualLine: Residual sigil: no counter effect
+	}
+}
+
+Buffs: {
+	ShardChimeDebuff: {
+		DisplayName: Shard Chime
+		Description: Crystal slimes break at birth, about half the shards never fly
+	}
+}
+
+Projectiles: {
+	ForkChimeProj.DisplayName: Shard Chime
+}
