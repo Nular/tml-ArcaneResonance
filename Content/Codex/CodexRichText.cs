@@ -68,7 +68,10 @@ namespace ArcaneResonance.Content.Codex
 				else
 					CategoryIcon(sb, r, e.Category);
 			};
-			UiCard.Show(Main.MouseScreen, CodexText.Title(id), CodexText.CategoryName(e.Category), CodexIndex.Brief(id), icon);
+			// a page that is not open yet keeps its brief to itself
+			bool open = Main.LocalPlayer.GetModPlayer<CodexPlayer>().IsOpen(id);
+			UiCard.Show(Main.MouseScreen, CodexText.Title(id), CodexText.CategoryName(e.Category),
+				open ? CodexIndex.Brief(id) : CodexText.Get("UI.PendingCard"), icon, crisp: true);
 		}
 	}
 
@@ -102,13 +105,15 @@ namespace ArcaneResonance.Content.Codex
 		private readonly List<Seg> segs = new();
 		private readonly List<(Rectangle rect, int hit)> hitRects = new();
 		private float laidWidth = -1f;
-		private float lineH;
+		private readonly float lineH;
+		private readonly Func<string, bool> isOpen;
 
 		public Color? LinkColor;
 
 		public CodexRichText(string text, float scale, Color color, float bottom, List<CodexHit> hits = null, Action<string> go = null,
-			string wholeLink = null, bool bold = false)
+			string wholeLink = null, bool bold = false, Func<string, bool> isOpen = null)
 		{
+			this.isOpen = isOpen;
 			this.text = text ?? "";
 			this.scale = scale;
 			this.color = color;
@@ -120,7 +125,7 @@ namespace ArcaneResonance.Content.Codex
 			kinds = new CodexKeyKind[this.hits.Count];
 			for (int i = 0; i < kinds.Length; i++)
 				kinds[i] = CodexIndex.KindOf(CodexRegistry.Get(this.hits[i].EntryId));
-			lineH = UiDraw.LineHeight(scale) + 3f;
+			lineH = MathF.Ceiling(UiDraw.LineHeight(scale)) + 4f; // whole pixels, so every line sits on the same pixel grid
 			Width.Set(0f, 1f);
 			Height.Set(lineH + bottom, 0f);
 		}
@@ -238,11 +243,11 @@ namespace ArcaneResonance.Content.Codex
 			}
 			else if (wholeHot) {
 				UiDraw.Rect(sb, GetDimensions().ToRectangle(), Ink.Hover * 0.8f);
-				if (CodexRegistry.Get(wholeLink) is { } linked && Main.LocalPlayer.GetModPlayer<CodexPlayer>().IsOpen(wholeLink))
+				if (CodexRegistry.Get(wholeLink) is { } linked && Main.LocalPlayer.GetModPlayer<CodexPlayer>().IsVisible(wholeLink))
 					CodexUi.ShowCard(linked.Id);
 			}
 			foreach (Seg s in segs) {
-				var p = origin + new Vector2(s.X, s.Line * lineH);
+				var p = new Vector2(MathF.Round(origin.X + s.X), MathF.Round(origin.Y + s.Line * lineH));
 				if (s.Hit < 0) {
 					Color c = wholeLink != null && LinkColor.HasValue ? LinkColor.Value : color;
 					UiDraw.Text(sb, s.Text, p, c, scale);
@@ -251,7 +256,8 @@ namespace ArcaneResonance.Content.Codex
 					continue;
 				}
 				CodexKeyKind kind = kinds[s.Hit];
-				Color kc = CodexUi.KindColor(kind);
+				// a keyword of a page that is visible but not open yet: grey, still a link
+				Color kc = isOpen != null && !isOpen(hits[s.Hit].EntryId) ? Ink.Faint : CodexUi.KindColor(kind);
 				if (s.Marker)
 					CodexUi.Marker(sb, p + new Vector2(-MarkerW + 1f, 2f), kind, kc);
 				UiDraw.Text(sb, s.Text, p, kc, scale);

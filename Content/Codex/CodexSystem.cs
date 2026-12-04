@@ -156,7 +156,7 @@ namespace ArcaneResonance.Content.Codex
 				if (!npc.getRect().Contains(mouse.ToPoint()))
 					continue;
 				thingName = npc.FullName;
-				CodexEntry e = CodexRegistry.ForNpc(npc.type);
+				CodexEntry e = Seen(CodexRegistry.ForNpc(npc.type));
 				if (e == null && npc.ModNPC != null)
 					entryId = Closest(CodexRegistry.CategoryByNamespace(npc.ModNPC.GetType()));
 				else if (e == null && Common.BossFight.Counts(npc))
@@ -169,7 +169,7 @@ namespace ArcaneResonance.Content.Codex
 			if (WorldGen.InWorld(tp.X, tp.Y)) {
 				Tile tile = Main.tile[tp.X, tp.Y];
 				if (tile.HasTile) {
-					CodexEntry e = CodexRegistry.ForTile(tile.TileType);
+					CodexEntry e = Seen(CodexRegistry.ForTile(tile.TileType));
 					if (e != null) {
 						entryId = e.Id;
 						exact = true;
@@ -190,7 +190,7 @@ namespace ArcaneResonance.Content.Codex
 		private static bool ForItem(int type, string name, out string entryId, out string thingName, out bool exact)
 		{
 			thingName = name;
-			CodexEntry e = CodexRegistry.ForItem(type);
+			CodexEntry e = Seen(CodexRegistry.ForItem(type));
 			exact = e != null;
 			if (e != null) {
 				entryId = e.Id;
@@ -205,9 +205,18 @@ namespace ArcaneResonance.Content.Codex
 			return entryId != null;
 		}
 
-		/// <summary>The overview page of a category: its first entry.</summary>
-		private static string Closest(string category) =>
-			category == null ? null : CodexRegistry.Entries.FirstOrDefault(e => e.Category == category)?.Id;
+		/// <summary>The page when the local player can see it, otherwise null: a hidden page does not exist for the hover key.</summary>
+		private static CodexEntry Seen(CodexEntry e) =>
+			e != null && Main.LocalPlayer.GetModPlayer<CodexPlayer>().IsVisible(e.Id) ? e : null;
+
+		/// <summary>The overview page of a category: its first visible entry.</summary>
+		private static string Closest(string category)
+		{
+			if (category == null)
+				return null;
+			CodexPlayer cp = Main.LocalPlayer.GetModPlayer<CodexPlayer>();
+			return CodexRegistry.Entries.FirstOrDefault(e => e.Category == category && cp.IsVisible(e.Id))?.Id;
+		}
 	}
 
 	/// <summary>Adds a faint "press the codex key to read about this" line to tooltips of items that have a page.</summary>
@@ -215,7 +224,8 @@ namespace ArcaneResonance.Content.Codex
 	{
 		public override void ModifyTooltips(Item item, List<TooltipLine> tooltips)
 		{
-			if (!CodexRegistry.Built || Main.dedServ || CodexRegistry.ForItem(item.type) == null)
+			if (!CodexRegistry.Built || Main.dedServ || CodexRegistry.ForItem(item.type) is not { } page
+				|| !Main.LocalPlayer.GetModPlayer<CodexPlayer>().IsVisible(page.Id))
 				return;
 			string key = CodexUISystem.Keybind?.GetAssignedKeys().FirstOrDefault();
 			if (string.IsNullOrEmpty(key))

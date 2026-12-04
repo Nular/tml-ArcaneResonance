@@ -85,6 +85,9 @@ namespace ArcaneResonance.Common
 		{
 			if (string.IsNullOrEmpty(s))
 				return;
+			// R4: a glyph drawn on a half pixel is filtered across two pixels, so strokes of the same text come out thick and thin.
+			// Whole-pixel positions (and scale 1, where the glyph advances are whole too) keep every stroke the same weight.
+			pos = new Vector2(MathF.Round(pos.X), MathF.Round(pos.Y));
 			if (shadow.HasValue)
 				sb.DrawString(Font, s, pos + new Vector2(1f, 1f), shadow.Value, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
 			sb.DrawString(Font, s, pos, color, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
@@ -93,6 +96,19 @@ namespace ArcaneResonance.Common
 		public static void Rect(SpriteBatch sb, Rectangle r, Color c) => sb.Draw(TextureAssets.MagicPixel.Value, r, new Rectangle(0, 0, 1, 1), c);
 
 		public static bool IsWordChar(char c) => c < 128 && char.IsLetterOrDigit(c);
+
+		/// <summary>The text cut to <paramref name="maxWidth"/> with an ellipsis, at the same scale (a shrunk scale would blur the glyphs).</summary>
+		public static string Ellipsize(string text, float maxWidth, float scale)
+		{
+			if (string.IsNullOrEmpty(text) || Width(text, scale) <= maxWidth)
+				return text;
+			const string dots = "...";
+			float room = maxWidth - Width(dots, scale);
+			int n = text.Length;
+			while (n > 0 && Width(text[..n], scale) > room)
+				n--;
+			return text[..n] + dots;
+		}
 
 		/// <summary>The screen in UI units, read from the UI state (the game computes it itself), with the plain formula as a fallback.</summary>
 		public static Vector2 UiScreen(UIState state)
@@ -502,12 +518,13 @@ namespace ArcaneResonance.Common
 	/// </summary>
 	public static class UiCard
 	{
-		private sealed record Pending(Vector2 Anchor, string Title, string Tag, string Body, Action<SpriteBatch, Rectangle> Icon);
+		private sealed record Pending(Vector2 Anchor, string Title, string Tag, string Body, Action<SpriteBatch, Rectangle> Icon, bool Crisp);
 
 		private static Pending pending;
 
-		public static void Show(Vector2 anchor, string title, string tag, string body, Action<SpriteBatch, Rectangle> icon = null) =>
-			pending = new Pending(anchor, title, tag, body, icon);
+		/// <summary>With <paramref name="crisp"/> all card text is drawn at scale 1 (the codex), otherwise at the small scales of the research desk.</summary>
+		public static void Show(Vector2 anchor, string title, string tag, string body, Action<SpriteBatch, Rectangle> icon = null, bool crisp = false) =>
+			pending = new Pending(anchor, title, tag, body, icon, crisp);
 
 		/// <summary>Draws and clears the pending card. <paramref name="screen"/> is the UI-space screen rectangle.</summary>
 		public static void Flush(SpriteBatch sb, Rectangle screen)
@@ -520,12 +537,13 @@ namespace ArcaneResonance.Common
 				screen = new Rectangle(0, 0, (int)(Main.screenWidth / Main.UIScale), (int)(Main.screenHeight / Main.UIScale));
 			const int margin = 14, iconSize = 40, edge = 8;
 			int width = Math.Min(250, screen.Width - 2 * edge);
-			float bodyScale = 0.78f;
-			float titleScale = 0.95f;
+			float bodyScale = p.Crisp ? 1f : 0.78f;
+			float titleScale = p.Crisp ? 1f : 0.95f;
+			float tagScale = p.Crisp ? 1f : 0.7f;
 			int textLeft = margin + (p.Icon != null ? iconSize + 8 : 0);
 			List<string> lines = UiDraw.Wrap(p.Body ?? "", width - 2 * margin, bodyScale);
 			float lh = UiDraw.LineHeight(bodyScale);
-			float head = Math.Max(p.Icon != null ? iconSize : 0f, UiDraw.LineHeight(titleScale) + UiDraw.LineHeight(0.7f) + 2f);
+			float head = Math.Max(p.Icon != null ? iconSize : 0f, UiDraw.LineHeight(titleScale) + UiDraw.LineHeight(tagScale) + 2f);
 			int height = (int)(margin + head + 6f + lines.Count * lh + margin - 2f);
 			Vector2 pos = p.Anchor + new Vector2(18f, 22f);
 			if (pos.X + width > screen.Right - edge)
@@ -549,7 +567,7 @@ namespace ArcaneResonance.Common
 				ts *= titleW / tw;
 			UiDraw.Text(sb, title, new Vector2(x, rect.Y + margin - 2f), Ink.Text, ts);
 			UiDraw.Text(sb, title, new Vector2(x + 1f, rect.Y + margin - 2f), Ink.Text, ts);
-			UiDraw.Text(sb, p.Tag, new Vector2(x, rect.Y + margin - 2f + UiDraw.LineHeight(titleScale) + 1f), Ink.LinkPage, 0.7f);
+			UiDraw.Text(sb, p.Tag, new Vector2(x, rect.Y + margin - 2f + UiDraw.LineHeight(titleScale) + 1f), Ink.LinkPage, tagScale);
 			float y = rect.Y + margin + head + 4f;
 			foreach (string line in lines) {
 				UiDraw.Text(sb, line, new Vector2(rect.X + margin, y), Ink.Text, bodyScale);

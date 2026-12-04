@@ -24,6 +24,9 @@ namespace ArcaneResonance.Content.Codex
 		/// <summary>Shortest keyword. One-character words (火, 水...) would light up half the text.</summary>
 		public const int MinLength = 2;
 
+		/// <summary>The text blocks of a page that carry keywords (and that search reads on open pages).</summary>
+		public static readonly string[] TextKeys = { "Lore", "What", "How", "Obtain" };
+
 		/// <summary>
 		/// Extra words per page id (Chinese). Titles are used as they are, except titles with a colon, a dot or brackets,
 		/// which cannot appear in a sentence; those pages get their short names here. Ids that do not exist are skipped.

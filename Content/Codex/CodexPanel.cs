@@ -44,6 +44,7 @@ namespace ArcaneResonance.Content.Codex
 		private string current;
 		private int treeSig = int.MinValue, articleSig = int.MinValue;
 		private bool layoutDone;
+		private float headRoom;
 
 		public string Current => current;
 
@@ -54,7 +55,7 @@ namespace ArcaneResonance.Content.Codex
 			root.SetPadding(0f);
 			Append(root);
 
-			root.Title = new InkLabel(CodexText.Get("UI.Title"), 1.2f, Ink.Text, bold: true);
+			root.Title = new InkLabel(CodexText.Get("UI.Title"), 1f, Ink.Text, bold: true);
 			root.Append(root.Title);
 
 			homeBtn = Button(CodexText.Get("UI.Home"), () => Go(CodexRegistry.Get("guide.home")?.Id, true));
@@ -79,10 +80,9 @@ namespace ArcaneResonance.Content.Codex
 
 			headIcon = new CodexHeaderIcon();
 			root.Append(headIcon);
-			headTitle = new InkLabel("", 1.25f, Ink.Text, bold: true) { Fit = true };
+			headTitle = new InkLabel("", 1f, Ink.Text, bold: true);
 			root.Append(headTitle);
-			headCrumb = new InkLabel("", 0.75f, Ink.Soft);
-			headCrumb.Fit = true;
+			headCrumb = new InkLabel("", 1f, Ink.Soft);
 			root.Append(headCrumb);
 
 			article = new UIList { ListPadding = 0f };
@@ -93,7 +93,8 @@ namespace ArcaneResonance.Content.Codex
 			root.Append(articleBar);
 
 			tabs = new CodexTabs(cat => {
-				CodexEntry first = CodexRegistry.Entries.FirstOrDefault(e => e.Category == cat);
+				CodexPlayer cp = Main.LocalPlayer.GetModPlayer<CodexPlayer>();
+				CodexEntry first = CodexRegistry.Entries.FirstOrDefault(e => e.Category == cat && cp.IsVisible(e.Id));
 				if (first != null)
 					Go(first.Id, true);
 			});
@@ -106,7 +107,7 @@ namespace ArcaneResonance.Content.Codex
 
 		private BrassButton Button(string text, Action click)
 		{
-			var b = new BrassButton(text);
+			var b = new BrassButton(text) { Scale = 1f };
 			b.OnLeftClick += (_, _) => {
 				SoundEngine.PlaySound(SoundID.MenuTick);
 				click();
@@ -144,24 +145,33 @@ namespace ArcaneResonance.Content.Codex
 			root.Spine = new Rectangle(W / 2 - 8, PageInset, 16, ph);
 
 			// left page: title row, search, list well, next-step ribbon
+			// All text is drawn at scale 1 (whole-pixel glyphs); every height below follows the measured line height.
+			int lh = (int)MathF.Ceiling(UiDraw.LineHeight(1f));
 			int lx = pageL.X + 20, lw = pageL.Width - 20 - 28;
-			Place(root.Title, lx, pageL.Y + 14, UiDraw.Width(root.Title.Text, 1.2f), 26f);
-			Place(backBtn, lx + lw - 58, pageL.Y + 12, 58f, 28f);
-			Place(homeBtn, lx + lw - 58 - 6 - 58, pageL.Y + 12, 58f, 28f);
-			Place(search, lx, pageL.Y + 48, lw, 28f);
-			int wellTop = pageL.Y + 84, wellBottom = pageL.Bottom - 50;
+			int bh = Math.Max(28, lh + 8);
+			int backW = (int)MathF.Ceiling(UiDraw.Width(backBtn.Text, 1f)) + 22, homeW = (int)MathF.Ceiling(UiDraw.Width(homeBtn.Text, 1f)) + 22;
+			root.Title.SetText(UiDraw.Ellipsize(CodexText.Get("UI.Title"), lw - backW - homeW - 18, 1f));
+			Place(root.Title, lx, pageL.Y + 12 + (bh - lh) / 2, UiDraw.Width(root.Title.Text, 1f), lh);
+			Place(backBtn, lx + lw - backW, pageL.Y + 12, backW, bh);
+			Place(homeBtn, lx + lw - backW - 6 - homeW, pageL.Y + 12, homeW, bh);
+			int sy = pageL.Y + 12 + bh + 8, sh = lh + 8;
+			Place(search, lx, sy, lw, sh);
+			int nh = 2 * lh + 10, nextTop = pageL.Bottom - nh - 12;
+			int wellTop = sy + sh + 8, wellBottom = nextTop - 8;
 			root.Well = new Rectangle(lx, wellTop, lw, wellBottom - wellTop);
 			Place(tree, lx + 4, wellTop + 4, lw - 8 - 16, wellBottom - wellTop - 8);
 			Place(treeBar, lx + lw - 4 - 14, wellTop + 4, 14f, wellBottom - wellTop - 8);
-			Place(nextLine, lx, pageL.Bottom - 40, lw, 28f);
+			Place(nextLine, lx, nextTop, lw, nh);
 
 			// right page: header (icon, title, category), rule, scrolling text
 			int rx = pageR.X + 28, rw = pageR.Width - 28 - 22;
+			headRoom = rw - 54;
 			Place(headIcon, rx, pageR.Y + 14, 44f, 44f);
-			Place(headTitle, rx + 54, pageR.Y + 14, rw - 54, 26f);
-			Place(headCrumb, rx + 54, pageR.Y + 42, rw - 54, 18f);
-			root.Rule = new Rectangle(rx, pageR.Y + 66, rw, 2);
-			int ty = pageR.Y + 76, th = ph - 76 - 16;
+			Place(headTitle, rx + 54, pageR.Y + 12, headRoom, lh);
+			Place(headCrumb, rx + 54, pageR.Y + 14 + lh, headRoom, lh);
+			int ruleY = Math.Max(66, 16 + 2 * lh + 8);
+			root.Rule = new Rectangle(rx, pageR.Y + ruleY, rw, 2);
+			int ty = pageR.Y + ruleY + 10, th = ph - ruleY - 10 - 16;
 			Place(article, rx, ty, rw - 18, th);
 			Place(articleBar, rx + rw - 14, ty, 14f, th);
 
@@ -182,7 +192,7 @@ namespace ArcaneResonance.Content.Codex
 			current = null;
 			history.Clear();
 			string id = entryId ?? cp.LastPage;
-			if (CodexRegistry.Get(id) == null)
+			if (CodexRegistry.Get(id) == null || !cp.IsVisible(id))
 				id = "guide.home";
 			if (CodexRegistry.Get(id) == null)
 				id = CodexRegistry.Entries.FirstOrDefault()?.Id;
@@ -194,7 +204,8 @@ namespace ArcaneResonance.Content.Codex
 		public void Go(string id, bool pushCurrent)
 		{
 			CodexEntry e = CodexRegistry.Get(id);
-			if (e == null)
+			CodexPlayer cp = Main.LocalPlayer.GetModPlayer<CodexPlayer>();
+			if (e == null || !cp.IsVisible(id)) // a hidden page cannot be opened, not even by a link or the hover key
 				return;
 			if (pushCurrent && current != null && current != id) {
 				history.Add(current);
@@ -205,7 +216,6 @@ namespace ArcaneResonance.Content.Codex
 				history.Clear();
 			current = id;
 			folded.Remove(e.Category);
-			CodexPlayer cp = Main.LocalPlayer.GetModPlayer<CodexPlayer>();
 			cp.LastPage = id;
 			if (cp.IsOpen(id))
 				cp.MarkRead(id);
@@ -238,15 +248,16 @@ namespace ArcaneResonance.Content.Codex
 			if (Main.GameUpdateCount % 10 == 0 || nextLine.Text.Length == 0)
 				UpdateNext(player);
 
-			int sig = HashCode.Combine(cp.OpenCount, cp.UnreadCount, current, search.Text, folded.Count, string.Join(",", folded.OrderBy(f => f)));
+			int sig = HashCode.Combine(cp.OpenCount, cp.SeenCount, cp.UnreadCount, current, search.Text, string.Join(",", folded.OrderBy(f => f)));
 			if (sig != treeSig) {
 				treeSig = sig;
 				RebuildTree(cp);
+				tabs.Categories = VisibleCategories(cp);
 			}
 			ShowArticle(player, cp);
 			tabs.Active = CodexRegistry.Get(current)?.Category;
 
-			var hit = new Rectangle((int)root.GetDimensions().X, (int)root.GetDimensions().Y, (int)root.GetDimensions().Width + 24, (int)root.GetDimensions().Height);
+			var hit = new Rectangle((int)root.GetDimensions().X, (int)root.GetDimensions().Y, (int)root.GetDimensions().Width + CodexBook.Overhang, (int)root.GetDimensions().Height);
 			if (hit.Contains(Main.MouseScreen.ToPoint())) {
 				player.mouseInterface = true;
 				PlayerInput.LockVanillaMouseScroll("ArcaneResonance/Codex");
@@ -278,14 +289,15 @@ namespace ArcaneResonance.Content.Codex
 			tree.Clear();
 			string q = search.Text.Trim();
 			if (q.Length > 0) {
-				var hits = CodexRegistry.Entries.Where(e => Matches(e, q, cp)).ToList();
+				var hits = CodexRegistry.Entries.Where(e => cp.IsVisible(e.Id) && Matches(e, q, cp)).ToList(); // hidden pages are never found
 				tree.Add(new CodexTreeRow(CodexText.Format("UI.Found", hits.Count), CodexTreeRow.RowKind.Note));
 				foreach (CodexEntry e in hits)
 					TreeEntry(e, cp, 0f);
 			}
 			else {
 				foreach (string cat in CodexRegistry.Categories) {
-					List<CodexEntry> list = CodexRegistry.Entries.Where(e => e.Category == cat).ToList();
+					// the count and the list hold visible pages only; a category with none is not shown
+					List<CodexEntry> list = CodexRegistry.Entries.Where(e => e.Category == cat && cp.IsVisible(e.Id)).ToList();
 					if (list.Count == 0)
 						continue;
 					int open = list.Count(e => cp.IsOpen(e.Id));
@@ -312,13 +324,17 @@ namespace ArcaneResonance.Content.Codex
 			treeBar.ViewPosition = keep;
 		}
 
+		/// <summary>Categories with at least one visible page, in table order: the bookmarks on the right edge.</summary>
+		private static List<string> VisibleCategories(CodexPlayer cp) =>
+			CodexRegistry.Categories.Where(c => CodexRegistry.Entries.Any(e => e.Category == c && cp.IsVisible(e.Id))).ToList();
+
 		private static bool Matches(CodexEntry e, string q, CodexPlayer cp)
 		{
 			if (CodexText.Title(e.Id).Contains(q, StringComparison.OrdinalIgnoreCase))
 				return true;
 			if (!cp.IsOpen(e.Id))
 				return false;
-			foreach (string block in new[] { "Lore", "What", "How", "Obtain" })
+			foreach (string block in CodexIndex.TextKeys)
 				if (CodexText.Opt($"Entries.{e.Id}.{block}") is string s && s.Contains(q, StringComparison.OrdinalIgnoreCase))
 					return true;
 			return false;
@@ -346,10 +362,12 @@ namespace ArcaneResonance.Content.Codex
 			CodexEntry e = CodexRegistry.Get(current);
 			if (e == null)
 				return;
-			if (cp.IsOpen(e.Id))
+			if (cp.IsOpen(e.Id)) {
 				cp.MarkRead(e.Id);
+				cp.RevealFrom(e); // keywords of this page become visible (pending) before the text is laid out
+			}
 			List<Block> blocks = BuildBlocks(e, player, cp);
-			int sig = HashCode.Combine(17, e.Id, cp.OpenCount, CodexText.Title(e.Id));
+			int sig = HashCode.Combine(17, e.Id, cp.OpenCount, cp.SeenCount, CodexText.Title(e.Id));
 			foreach (Block b in blocks)
 				sig = HashCode.Combine(sig, b.Kind, b.Text, b.Link, b.Color, b.Done);
 			if (sig == articleSig)
@@ -357,8 +375,8 @@ namespace ArcaneResonance.Content.Codex
 			articleSig = sig;
 			float keep = articleBar.ViewPosition;
 			article.Clear();
-			headTitle.SetText(CodexText.Title(e.Id));
-			headCrumb.SetText(CodexText.CategoryName(e.Category));
+			headTitle.SetText(UiDraw.Ellipsize(CodexText.Title(e.Id), headRoom, 1f));
+			headCrumb.SetText(UiDraw.Ellipsize(CodexText.CategoryName(e.Category), headRoom, 1f));
 			headIcon.Entry = e;
 			foreach (Block b in blocks)
 				article.Add(Render(b, e, cp));
@@ -381,7 +399,8 @@ namespace ArcaneResonance.Content.Codex
 
 			if (!open) {
 				list.Add(new Block(Kind.Warn, CodexText.Get("UI.LockedHead")));
-				list.Add(new Block(Kind.Para, CodexText.Opt($"Entries.{e.Id}.Hint") ?? CodexText.Get("UI.LockedNoHint"), Ink.Red));
+				// the hint is body text in the ink colour: thin red text beside the bold red line read as a different weight
+				list.Add(new Block(Kind.Para, CodexText.Opt($"Entries.{e.Id}.Hint") ?? CodexText.Get("UI.LockedNoHint"), Ink.Text));
 				return list;
 			}
 			AddText(list, e, "Lore", Kind.Lore);
@@ -452,23 +471,20 @@ namespace ArcaneResonance.Content.Codex
 
 		private UIElement Render(Block b, CodexEntry page, CodexPlayer cp)
 		{
-			Action<string> go = id => {
-				if (cp.IsOpen(id))
-					Go(id, true);
-			};
+			Action<string> go = id => Go(id, true); // Go refuses a hidden page; a pending one opens its "not unlocked yet" page
 			switch (b.Kind) {
 				case Kind.Heading:
 					return new CodexHeading(b.Text);
 				case Kind.Warn:
 					return new CodexRichText(b.Text, 1f, Ink.Red, 6f, bold: true);
 				case Kind.Lore:
-					return new CodexRichText(b.Text, 0.86f, b.Color ?? Ink.Soft, 10f, CodexIndex.Find(b.Text, page.Id, cp.IsOpen), go);
+					return new CodexRichText(b.Text, 1f, b.Color ?? Ink.Soft, 10f, CodexIndex.Find(b.Text, page.Id, cp.IsVisible), go, isOpen: cp.IsOpen);
 				case Kind.Step: {
 					string text = (b.Done ? "(x) " : "( ) ") + b.Text;
-					return new CodexRichText(text, 0.9f, b.Color ?? Ink.Text, 5f, null, id => Go(id, true), b.Link) { LinkColor = b.Color };
+					return new CodexRichText(text, 1f, b.Color ?? Ink.Text, 5f, null, go, b.Link) { LinkColor = b.Color };
 				}
 				case Kind.Link:
-					return new CodexRichText(b.Text, 0.9f, b.Color ?? Ink.LinkPage, 3f, null, go, b.Link) { LinkColor = b.Color };
+					return new CodexRichText(b.Text, 1f, b.Color ?? Ink.LinkPage, 3f, null, go, b.Link) { LinkColor = b.Color };
 				case Kind.Tree:
 					return new CodexSynthesisTreeView();
 				case Kind.Icons: {
@@ -484,7 +500,7 @@ namespace ArcaneResonance.Content.Codex
 					return row;
 				}
 				default:
-					return new CodexRichText(b.Text ?? "", 0.9f, b.Color ?? Ink.Text, 8f, CodexIndex.Find(b.Text ?? "", page.Id, cp.IsOpen), go);
+					return new CodexRichText(b.Text ?? "", 1f, b.Color ?? Ink.Text, 8f, CodexIndex.Find(b.Text ?? "", page.Id, cp.IsVisible), go, isOpen: cp.IsOpen);
 			}
 		}
 	}
@@ -492,8 +508,22 @@ namespace ArcaneResonance.Content.Codex
 	/// <summary>The book itself: shadow, leather cover, page block, spine and the two pages. Children are placed by <see cref="CodexPanel"/>.</summary>
 	internal sealed class CodexBook : UIElement
 	{
+		/// <summary>How far the bookmarks stick out of the right edge of the book.</summary>
+		public const int Overhang = 26;
+
 		public Rectangle PageL, PageR, Spine, Well, Rule;
 		public InkLabel Title;
+
+		/// <summary>
+		/// R4 fix (clicks on the right-hand bookmarks were lost): the UI looks for the element under the mouse top-down, and only goes into
+		/// a child of the book when the book itself contains the point. The bookmarks stick out of the book, so on their outer half the
+		/// book said "no" and the tab never got the click. The book now counts the strip the bookmarks stand in.
+		/// </summary>
+		public override bool ContainsPoint(Vector2 point)
+		{
+			CalculatedStyle d = GetDimensions();
+			return point.X >= d.X && point.X <= d.X + d.Width + Overhang && point.Y >= d.Y && point.Y <= d.Y + d.Height;
+		}
 
 		protected override void DrawSelf(SpriteBatch sb)
 		{
@@ -580,7 +610,7 @@ namespace ArcaneResonance.Content.Codex
 			this.text = text;
 			this.kind = kind;
 			Width.Set(0f, 1f);
-			Height.Set(kind == RowKind.Category ? 28f : 22f, 0f);
+			Height.Set(MathF.Ceiling(UiDraw.LineHeight(1f)) + (kind == RowKind.Category ? 10f : 6f), 0f);
 		}
 
 		public override void LeftClick(UIMouseEvent evt)
@@ -606,46 +636,43 @@ namespace ArcaneResonance.Content.Codex
 			float right = r.Right - 18f;
 			if (kind == RowKind.Category) {
 				UiDraw.Rect(sb, new Rectangle(r.X, r.Y, r.Width, 1), new Color(190, 170, 128));
+				int mid = r.Y + r.Height / 2;
 				// fold mark: a small plus or minus
-				var m = new Rectangle(r.X + 4, r.Y + 13, 7, 2);
+				var m = new Rectangle(r.X + 4, mid - 1, 7, 2);
 				UiDraw.Rect(sb, m, Ink.Soft);
 				if (Folded)
 					UiDraw.Rect(sb, new Rectangle(m.X + 2, m.Y - 2, 2, 6), Ink.Soft);
-				CodexUi.CategoryIcon(sb, new Rectangle(r.X + 14, r.Y + 4, 20, 20), Category, Color.Lerp(CodexUi.CategoryColor(Category), Ink.Dark, 0.35f));
+				CodexUi.CategoryIcon(sb, new Rectangle(r.X + 14, mid - 10, 20, 20), Category, Color.Lerp(CodexUi.CategoryColor(Category), Ink.Dark, 0.35f));
 				float x = r.X + 40f;
-				float tw = UiDraw.Width(text, 0.92f);
-				float cw = UiDraw.Width(Count, 0.78f);
-				float scale = 0.92f;
-				if (x + tw + cw + 12f > right)
-					scale *= Math.Max(0.6f, (right - x - cw - 12f) / tw);
-				tw = UiDraw.Width(text, scale);
-				var p = new Vector2(x, r.Y + 5f);
-				UiDraw.Text(sb, text, p, Ink.Gold, scale);
-				UiDraw.Text(sb, text, p + new Vector2(1f, 0f), Ink.Gold, scale);
-				UiDraw.Text(sb, Count, new Vector2(x + tw + 6f, r.Y + 7f), Ink.Soft, 0.78f);
+				float cw = UiDraw.Width(Count, 1f);
+				string name = UiDraw.Ellipsize(text, right - x - cw - 20f, 1f); // cut, never shrunk: a shrunk glyph blurs
+				float tw = UiDraw.Width(name, 1f);
+				var p = new Vector2(x, r.Y + (r.Height - UiDraw.LineHeight(1f)) / 2f);
+				UiDraw.Text(sb, name, p, Ink.Gold, 1f);
+				UiDraw.Text(sb, name, p + new Vector2(1f, 0f), Ink.Gold, 1f);
+				UiDraw.Text(sb, Count, new Vector2(x + tw + 8f, p.Y), Ink.Soft, 1f);
 				if (Unread)
-					UiDraw.Rect(sb, new Rectangle((int)(x + tw + cw + 12f), r.Y + 11, 6, 6), Ink.Red);
+					UiDraw.Rect(sb, new Rectangle((int)(x + tw + cw + 16f), mid - 3, 6, 6), Ink.Red);
 				return;
 			}
+			float ty = r.Y + 3f;
 			if (kind == RowKind.Note) {
-				UiDraw.Text(sb, text, new Vector2(r.X + 6f, r.Y + 3f), Ink.Gold, 0.85f);
+				UiDraw.Text(sb, text, new Vector2(r.X + 6f, ty), Ink.Gold, 1f);
 				return;
 			}
+			int cy = r.Y + r.Height / 2;
 			float ex = r.X + 18f + Indent;
-			UiDraw.Rect(sb, new Rectangle((int)ex - 8, r.Y + 10, 3, 3), Selected ? Ink.Gold : Ink.Faint);
+			UiDraw.Rect(sb, new Rectangle((int)ex - 8, cy - 1, 3, 3), Selected ? Ink.Gold : Ink.Faint);
 			string shown = Locked ? $"{LockMark} {text}" : text;
 			Color c = Locked ? Ink.Faint : Selected ? Ink.Text : Ink.Soft;
-			float s = 0.85f;
-			float w = UiDraw.Width(shown, s);
-			float room = right - ex - (Unread ? 12f : 0f);
-			if (w > room && w > 0f)
-				s *= room / w;
-			w = UiDraw.Width(shown, s);
-			UiDraw.Text(sb, shown, new Vector2(ex, r.Y + 3f), c, s);
+			float room = right - ex - (Unread ? 14f : 0f);
+			shown = UiDraw.Ellipsize(shown, room, 1f);
+			float w = UiDraw.Width(shown, 1f);
+			UiDraw.Text(sb, shown, new Vector2(ex, ty), c, 1f);
 			if (Selected)
-				UiDraw.Text(sb, shown, new Vector2(ex + 1f, r.Y + 3f), c, s);
+				UiDraw.Text(sb, shown, new Vector2(ex + 1f, ty), c, 1f);
 			if (Unread)
-				UiDraw.Rect(sb, new Rectangle((int)(ex + w + 6f), r.Y + 8, 6, 6), Ink.Red);
+				UiDraw.Rect(sb, new Rectangle((int)(ex + w + 6f), cy - 3, 6, 6), Ink.Red);
 			if (IsMouseHovering && CardId != null)
 				CodexUi.ShowCard(CardId);
 		}
@@ -658,45 +685,48 @@ namespace ArcaneResonance.Content.Codex
 
 		public string Active;
 
+		/// <summary>The categories that have a visible page, in table order. Set by the panel; a category with none has no bookmark.</summary>
+		public List<string> Categories = new();
+
 		public CodexTabs(Action<string> jump) => this.jump = jump;
 
 		private Rectangle TabRect(int i, bool active)
 		{
 			CalculatedStyle d = GetDimensions();
-			float pitch = Math.Min(36f, d.Height / Math.Max(1, CodexRegistry.Categories.Count));
+			float pitch = Math.Min(36f, d.Height / Math.Max(1, Categories.Count));
 			return new Rectangle((int)d.X, (int)(d.Y + i * pitch), active ? 24 : 18, (int)pitch - 3);
 		}
 
-		private int HoverTab()
+		/// <summary>The tab under a point in UI units (the same space the game gives to <see cref="ContainsPoint"/> and to click events), or -1.</summary>
+		private int TabAt(Vector2 point)
 		{
-			Point m = Main.MouseScreen.ToPoint();
-			for (int i = 0; i < CodexRegistry.Categories.Count; i++)
-				if (TabRect(i, CodexRegistry.Categories[i] == Active).Contains(m))
+			Point m = point.ToPoint();
+			for (int i = 0; i < Categories.Count; i++) {
+				Rectangle r = TabRect(i, Categories[i] == Active);
+				r.Inflate(0, 1); // the 3 pixel gaps between tabs belong to the nearest one, so a click on the edge is not lost
+				if (r.Contains(m))
 					return i;
+			}
 			return -1;
 		}
 
-		public override bool ContainsPoint(Vector2 point)
-		{
-			CalculatedStyle d = GetDimensions();
-			return point.X >= d.X && point.X <= d.X + 26f && point.Y >= d.Y && point.Y <= d.Y + d.Height;
-		}
+		public override bool ContainsPoint(Vector2 point) => TabAt(point) >= 0;
 
 		public override void LeftClick(UIMouseEvent evt)
 		{
 			base.LeftClick(evt);
-			int i = HoverTab();
+			int i = TabAt(evt.MousePosition);
 			if (i >= 0) {
 				SoundEngine.PlaySound(SoundID.MenuTick);
-				jump(CodexRegistry.Categories[i]);
+				jump(Categories[i]);
 			}
 		}
 
 		protected override void DrawSelf(SpriteBatch sb)
 		{
-			int hover = HoverTab();
-			for (int i = 0; i < CodexRegistry.Categories.Count; i++) {
-				string cat = CodexRegistry.Categories[i];
+			int hover = TabAt(Main.MouseScreen);
+			for (int i = 0; i < Categories.Count; i++) {
+				string cat = Categories[i];
 				bool active = cat == Active;
 				Rectangle r = TabRect(i, active);
 				Color baseColor = CodexUi.CategoryColor(cat);
@@ -730,12 +760,17 @@ namespace ArcaneResonance.Content.Codex
 			UiDraw.Rect(sb, r, new Color(168, 148, 106));
 			UiDraw.Rect(sb, new Rectangle(r.X + 1, r.Y + 1, r.Width - 2, r.Height - 2), IsMouseHovering && !done ? new Color(226, 208, 160) : new Color(206, 186, 142));
 			UiDraw.Rect(sb, new Rectangle(r.X, r.Y, 4, r.Height), done ? Ink.Good : Ink.Red);
-			float scale = 0.8f;
-			float room = r.Width - 18f;
-			float w = UiDraw.Width(Text, scale);
-			if (w > room && w > 0f)
-				scale *= room / w;
-			UiDraw.Text(sb, Text, new Vector2(r.X + 12f, r.Y + (r.Height - UiDraw.LineHeight(scale)) / 2f + 1f), done ? Ink.Good : Ink.Dark, scale);
+			// two lines at scale 1; what does not fit is cut with an ellipsis (a shrunk scale would blur the glyphs)
+			float room = r.Width - 20f;
+			var lines = UiDraw.Wrap(Text, room, 1f);
+			if (lines.Count > 2)
+				lines = new List<string> { lines[0], UiDraw.Ellipsize(string.Concat(lines.Skip(1)), room, 1f) };
+			float lh = UiDraw.LineHeight(1f);
+			float y = r.Y + (r.Height - lines.Count * lh) / 2f + 1f;
+			foreach (string line in lines) {
+				UiDraw.Text(sb, line, new Vector2(r.X + 12f, y), done ? Ink.Good : Ink.Dark, 1f);
+				y += lh;
+			}
 		}
 	}
 
@@ -818,13 +853,16 @@ namespace ArcaneResonance.Content.Codex
 			string shown = Text;
 			if (Focused && blink / 20 % 2 == 1)
 				shown += "|";
+			float room = r.Width - 34f;
+			while (shown.Length > 1 && UiDraw.Width(shown, 1f) > room)
+				shown = shown[1..]; // long input: keep the end, where the cursor is
 			bool empty = Text.Length == 0 && !Focused;
 			// magnifier: a ring and a handle
-			var m = new Rectangle(r.X + 8, r.Y + 8, 9, 9);
+			var m = new Rectangle(r.X + 8, r.Y + (r.Height - 9) / 2, 9, 9);
 			UiDraw.Rect(spriteBatch, m, Ink.Faint);
 			UiDraw.Rect(spriteBatch, new Rectangle(m.X + 2, m.Y + 2, 5, 5), new Color(238, 226, 190));
 			UiDraw.Rect(spriteBatch, new Rectangle(m.Right - 1, m.Bottom - 1, 4, 4), Ink.Faint);
-			UiDraw.Text(spriteBatch, empty ? hint : shown, new Vector2(r.X + 26f, r.Y + (r.Height - UiDraw.LineHeight(0.85f)) / 2f + 1f), empty ? Ink.Faint : Ink.Text, 0.85f);
+			UiDraw.Text(spriteBatch, empty ? UiDraw.Ellipsize(hint, room, 1f) : shown, new Vector2(r.X + 26f, r.Y + (r.Height - UiDraw.LineHeight(1f)) / 2f + 1f), empty ? Ink.Faint : Ink.Text, 1f);
 		}
 	}
 
