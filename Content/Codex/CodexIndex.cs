@@ -82,7 +82,7 @@ namespace ArcaneResonance.Content.Codex
 			["arcana.bee"] = new[] { "安眠香云", "蜂王" },
 			["arcana.skeletron"] = new[] { "安魂钟", "骷髅王" },
 			["arcana.deerclops"] = new[] { "炉心篝火", "鹿角怪" },
-			["arcana.wall"] = new[] { "镇渊钉", "血肉墙" },
+			["arcana.wall"] = new[] { "镇渊钉", "血肉之墙" }, // the vanilla name; the pages used to write 血肉墙 (T7)
 			["arcana.bloodmoon"] = new[] { "朱月潮汐", "血月" },
 			["arcana.goblin"] = new[] { "断途石圈", "哥布林军队" },
 			["arcana.burst"] = new[] { "通用爆发" },

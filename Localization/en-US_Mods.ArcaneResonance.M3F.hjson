@@ -50,7 +50,7 @@ Effects: {
 	}
 	Prism: {
 		Name: Prism
-		Desc: Every 6th time a shot ends on a block or an enemy it refracts once at 70% damage; shots only
+		Desc: Every 6th time a shot ends on a block or an enemy it refracts once at 18% damage; shots only
 	}
 	Bloom: {
 		Name: Bloom

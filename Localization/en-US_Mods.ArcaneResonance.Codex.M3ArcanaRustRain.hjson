@@ -11,7 +11,7 @@ Entries: {
 				· Every segment of the Destroyer loses 15 armor. The head has none to begin with, so this falls mostly on the body and the tail.
 				· Each time a body segment is hit it has a 1 in 25 chance to release a probe; during the counter about half of them are stopped. A segment whose probe was stopped never releases another for the rest of the fight.
 				When the counter ends it has adapted: it will not work a second time in the same fight.
-				Sigil effect: a rust rain at the caster's feet, radius 25 tiles, 20 s. Metal and machine enemies inside lose 15 armor: the Destroyer and its probes, the Twins, Skeletron Prime and its arms, armored skeletons, possessed armor, mimics, and the Martians' machines. The rain does no damage; it only thins the iron.
+				Sigil effect: a rust rain at the caster's feet, radius 25 tiles, 20 s. Metal and machine enemies inside lose 15 armor: the Destroyer and its probes, the Twins, Skeletron Prime and its arms, armored skeletons, possessed armor, mimics, and the Martians' machines. The rain does no damage; it only thins the iron. A segment already thinned by the counter is not thinned again by the rain: together they take off 15 at most.
 				'''
 			How:
 				'''

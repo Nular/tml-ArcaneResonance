@@ -107,7 +107,7 @@ namespace ArcaneResonance.Content.World.DiscordTide
 				return;
 			}
 			if (NPC.ai[0] > 0f) {
-				NPC.ai[0]--;
+				NPC.ai[0]--; // TuneTollRite (the 调律长鸣 ward) reads this: it sees ai[0] fall by exactly 1 a tick and puts 0.4 of those ticks back. Change the timing here, change it there.
 				return;
 			}
 			NPC.ai[0] = 150 + Main.rand.Next(90);

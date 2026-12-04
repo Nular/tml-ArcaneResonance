@@ -36,7 +36,7 @@ namespace ArcaneResonance.Content.Inlay
 		private const float SteadyTicks = 90f;
 		private const float TurbulenceChance = 0.03f, TurbulenceBossChance = 0.015f;
 		private const int MoltenEvery = 12, PrismEvery = 6, SoulEvery = 6;
-		private const float MoltenRatio = 0.20f, PrismRatio = 0.70f, ThunderRatio = 0.80f, ThunderChance = 0.15f;
+		private const float MoltenRatio = 0.20f, PrismRatio = 0.18f /* M3 T7 (T6 M3): 0.18 / every 6th hit = 3% of the output, a class B effect must not add more than a class A one (0.70 was 11.7%) */, ThunderRatio = 0.80f, ThunderChance = 0.15f;
 		private const float VeilAggro = 400f, VeilStreakTicks = 180f, VeilTicks = 300f;
 		private const int ThunderRangeTiles = 12;
 		private const float NightrimeSpeed = 0.06f, NightrimeLight = 0.35f;
@@ -398,7 +398,7 @@ namespace ArcaneResonance.Content.Inlay
 				Player.whoAmI, bright ? 1f : 0f);
 		}
 
-		/// <summary>U2 棱镜: every 6th time a main shot ends against a block or an enemy, one refracted shot (70% of its damage).</summary>
+		/// <summary>U2 棱镜: every 6th time a main shot ends against a block or an enemy, one refracted shot (18% of its damage, about +3% output).</summary>
 		public void PrismImpact(Projectile proj, InlayLoadout lo, NPC hitNpc)
 		{
 			float s = lo.Strength(InlayEffect.Prism);

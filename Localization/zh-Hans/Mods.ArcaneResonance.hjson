@@ -1142,13 +1142,13 @@ Items: {
 			BookTier: 循环切换手上字形书的装订阶（仅调试，还没有仪式）
 			AspectSynthKit: 研究“初音”笔记，给四根元素各 20 点
 			RebindStagesAll: 一次性打开铁/铜/汞/银装订的门槛（不碰 M4 的金/精粹）
-			// PageTest: Write a 2-sentence test page into the held book's active slot
+			PageTest: 在手上字形书当前槽里写一页两句的测试页
 		}
 
 		ArcanaKitGiven: 全套：{0}
 		BookTierSet: 书已设为 {0} 阶（{1}）：基础 DPS {2:0.0}，耗魔倍率 ×{3:0.0}
 		NoBook: 背包里没有字形书。
-		// PageTestDone: Test page written to slot {0}: {1} | {2}. D={3} B={4} S={5} wait={6}
+		PageTestDone: 测试页已写进第 {0} 槽：{1} | {2}。D={3} B={4} S={5} 等待={6}
 	}
 
 	TrueNameBook: {

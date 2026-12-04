@@ -127,24 +127,16 @@ namespace ArcaneResonance.Content.World
 
 		/// <summary>
 		/// Server / single player: swap discord blocks back within radius tiles of center, a few rows per tick. The radius goes through
-		/// <see cref="PurifyRadius"/> here, so the purification rite (40) reaches 80 after Plantera without its own code changing; the aura cells in
-		/// the extra ring lose the rite's <see cref="PurifyRite.Calm"/> too, so the next conversion pass does not take the blocks straight back.
-		/// The rite's own calm loop and wave FX still use 40 (integration: read <see cref="PurifyRadius"/> there; the wave FX clamps at 60).
+		/// <see cref="PurifyRadius"/> here, so the purification rite (40) reaches 80 after Plantera. The rite's own calm loop and wave FX read
+		/// <see cref="PurifyRadius"/> too (T3), so the aura cells of the extra ring are calmed there, once.
 		/// </summary>
 		public static void QueueRestore(Point center, int radius)
 		{
 			if (Main.netMode == NetmodeID.MultiplayerClient)
 				return;
-			int baseRadius = radius;
+			// M3 T7 (T6 S14): the extra ring's aura cells used to lose the rite's Calm here a second time; PurifyRite.Complete already clears
+			// every cell within PurifyRadius, so each cell now loses it once, as the codex says.
 			radius = Math.Clamp(PurifyRadius(radius), 1, MaxRestoreRadius);
-			if (radius > baseRadius && AuraSystem.Grid != null) {
-				Point o0 = AuraGrid.CellOfTile(center.X - baseRadius, center.Y - baseRadius), o1 = AuraGrid.CellOfTile(center.X + baseRadius, center.Y + baseRadius);
-				Point c0 = AuraGrid.CellOfTile(center.X - radius, center.Y - radius), c1 = AuraGrid.CellOfTile(center.X + radius, center.Y + radius);
-				for (int cx = c0.X; cx <= c1.X; cx++)
-					for (int cy = c0.Y; cy <= c1.Y; cy++)
-						if (cx < o0.X || cx > o1.X || cy < o0.Y || cy > o1.Y)
-							AuraSystem.AddDissonance(cx, cy, -PurifyRite.Calm);
-			}
 			if (jobs.Count >= MaxJobs)
 				jobs.RemoveAt(0);
 			jobs.Add(new RestoreJob { Center = center, Radius = radius });

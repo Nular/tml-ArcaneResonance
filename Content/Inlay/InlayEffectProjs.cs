@@ -163,7 +163,7 @@ namespace ArcaneResonance.Content.Inlay
 	}
 
 	/// <summary>
-	/// U2 棱镜: the refracted shot, 70% of the damage of the shot that struck. One hit, short life, a spark trail of the crystal's colour
+	/// U2 棱镜: the refracted shot, 18% of the damage of the shot that struck. One hit, short life, a spark trail of the crystal's colour
 	/// (<c>ai[0]</c> 1 = bright, the Radiance trait). Born with its own damage and no inlay mark.
 	/// </summary>
 	public sealed class InlayPrismProj : InlayEffectProj

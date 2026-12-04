@@ -96,7 +96,7 @@ namespace ArcaneResonance.Content.World.DiscordTide
 		}
 	}
 
-	/// <summary>失谐游魂: floats through walls toward the nearest player with a slow bob. 4 frames (30x36).</summary>
+	/// <summary>不谐游魂: floats through walls toward the nearest player with a slow bob. 4 frames (30x36).</summary>
 	public sealed class DiscordGhost : TideMonster
 	{
 		protected override int Points => 3;

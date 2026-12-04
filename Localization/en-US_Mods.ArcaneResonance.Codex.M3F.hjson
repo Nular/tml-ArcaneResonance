@@ -38,7 +38,7 @@ Entries: {
 				'''
 				A crystal with a composite aspect gives one of the effects below and no longer gives its parents'. Each wakes when the world reaches a stage; an effect not yet awake is grey in the tooltip.
 				· Magma, Molten Heart (after the Wall of Flesh): every 12th hit leaves a molten pool for 3 s; enemies in it take 20% of the weapon's damage a second. Once per 4 s.
-				· Crystalline, Prism (after the Wall of Flesh): every 6th time a shot ends on a block or an enemy it refracts once at 70% damage. Melee swings do not count.
+				· Crystalline, Prism (after the Wall of Flesh): every 6th time a shot ends on a block or an enemy it refracts once at 18% damage. Melee swings do not count.
 				· Growth, Bloom (after the Wall of Flesh): on a kill, magic herbs, mana blooms and lingering plants in the 3x3 around it ripen one stage. Once per 8 s.
 				· Mist, Veil (after all three mechanical bosses): after 3 s of unbroken attacking, aggro -400 for 5 s. No effect while a boss is alive. Once per 15 s.
 				· Storm, Thunder Lure (after all three mechanical bosses): a crit has a 15% chance to call a bolt for 80% weapon damage in a 4 tile radius. Once per 5 s.
