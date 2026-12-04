@@ -109,6 +109,10 @@ Research: {
 		A_M3c_Note_RebindCopper: Note: Rite of the Copper Tier
 		A_M3c_Note_RebindMercury: Note: Rite of the Mercury Tier
 		A_M3c_Note_RebindSilver: Note: Rite of the Silver Tier
+		A_M3d_Note_DawnDusk: Note: Dawn and Dusk
+		B_M3h_Witherbloom: Witherbloom crossing
+		B_M3x_WitherCrystal: Life-Void crystal
+		C_M3r_ArcanumWithering: Arcanum: Wheel of Wither and Bloom
 		A_M2g_Foot: Underfoot
 		A_M2g_Heal: Mend
 		A_M2g_Disrupt: Disrupt
@@ -353,6 +357,12 @@ Research: {
 			Name: Rite of the Silver Tier
 			Body: Water remembers the moon. Silver is water that stopped moving.
 			Gate: defeat Plantera
+		}
+
+		DawnDusk: {
+			Name: Dawn and Dusk
+			Body: A flower that blooms and a flower that rots are one flower. Set life against the void, and let order turn the wheel.
+			Gate: defeat any mechanical boss
 		}
 	}
 
@@ -703,6 +713,11 @@ Ritual: {
 		Rebind7: {
 			Name: Rebinding - Gold
 			Success: The circle steadies, the pages plated full in golden light: the book is bound to the gold tier.
+		}
+
+		Withering: {
+			Name: Wheel of Wither and Bloom
+			Success: The wheel turns once. A sigil of bloom and rot settles in your hands.
 		}
 	}
 

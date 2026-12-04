@@ -1173,6 +1173,7 @@ Entries: {
 				· Fire·Earth: lava within 4 tiles, on stone, aura below 400.
 				· Magma·Order: the underworld, see above (Abyss Nail core).
 				· Frost: snow in hardmode (Silver rebinding core).
+				· Life·Void: on underground jungle grass or mud with corruption or crimson blocks within 6 tiles (Wheel of Wither and Bloom core).
 				'''
 			How:
 				'''
@@ -1491,6 +1492,7 @@ Entries: {
 				· Sandthorn: Earth 2, Fire 1, wild on surface sand, x2 by day.
 				· Vineheart: Life 2, Chaos 1, wild on jungle grass at any depth, x1.5 underground.
 				· Smokedew: Air 2, Water 1, never wild, only bred, x1.5 at night.
+				Corrupt and crimson grass also carry Gloommoss, which crosses with Vineheart into Witherbloom.
 				Each matching block has a 1/4000 chance per random update to sprout a flowering parent in the empty tile above; not if any herb is within 6 tiles sideways. Old worlds fill in slowly. Not with Allow world changes off.
 				'''
 			How:
