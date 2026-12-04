@@ -1,0 +1,28 @@
+Entries: {
+	arcana: {
+		oldones: {
+			Title: Old One's Army - Crystal Guard
+			Hint: Finish the tier 2 note "Second Circles", then bring an Order-Earth crystal and one Guard Draught.
+			Brief: A wall on the crystal; half damage in wave 1
+			Lore: Everything hangs on one crystal. Stack one more layer on it, and that is enough.
+			What:
+				'''
+				Signature: Order fixed, the other aspect depends on the world (Earth or Water), seal form.
+				This is a ward: it stays where it was laid and never enters your bag. It wakes when the Old One's Army starts and the Eternia Crystal stands within 80 tiles, and stays awake for 10 minutes at most.
+				· General "crystal wall": a wall rises before the crystal and takes damage first, 15% of the crystal's maximum life in all. Only what the wall cannot take reaches the crystal, and a hit still deals at least 1.
+				· Counter "Crystal Guard", for 300 s (240 s in Expert, 195 s in Master): the mark sits on the crystal. In the first wave every hit on the crystal is halved first, then taken by the wall. When the first wave ends the mark does nothing.
+				When the counter ends the Army has adapted: it cannot be hit by the same counter again in the same run.
+				'''
+			How:
+				'''
+				Preparation:
+				· Research: the tier 2 note "Second Circles" (it also opens the seal diagram).
+				· Diagram: at least 2 chain stakes per side and 8 chalk marks. The core is an Order-Earth crystal; if this world's second aspect is Water, an Order-Water crystal.
+				· Offerings: 1 Guard Draught, 100 stone blocks.
+				· Hour: any. Site: an Eternia Crystal stand within 30 tiles of the core; no event needs to run. With no stand, or a wrong core, the ward is residual: it stays, with the wall only and no counter. The rite takes 50 s.
+				Margin: If the crystal appears more than 80 tiles from the ward, the ward does not wake.
+				'''
+			Obtain: The ward is left in the world by the rite. It never enters your bag and cannot be crafted. Guard Draught is brewed at a placed bottle: two Mossbell and one Order Draught. The stand and the crystal are vanilla items.
+		}
+	}
+}

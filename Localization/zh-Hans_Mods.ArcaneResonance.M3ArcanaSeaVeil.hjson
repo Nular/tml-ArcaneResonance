@@ -1,0 +1,11 @@
+Ritual: {
+	CounterLine: 雾锁海面，炮口看不清靶子！
+	Triggered: 海雾帷升起，雾从水面漫了过来。
+}
+
+Buffs: {
+	SeaFogDebuff: {
+		DisplayName: 海雾帷
+		Description: 雾里看不清，炮弹落偏
+	}
+}

@@ -1,0 +1,11 @@
+Ritual: {
+	CounterLine: One true note falls - the rifts all slow!
+	Triggered: The long note rings, and the land goes a little quieter.
+}
+
+Buffs: {
+	HarmonyDebuff: {
+		DisplayName: Tune Toll
+		Description: The rift takes longer between monsters
+	}
+}

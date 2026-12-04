@@ -163,6 +163,9 @@ namespace ArcaneResonance.Content.Ritual
 				m |= 16;
 			if (Terraria.GameContent.Events.DD2Event.Ongoing)
 				m |= 32;
+			// M3 T5-b: the discord tide is an event too, so the tune-toll ward (K4 area counter) works in it and the fight resets when it starts or ends.
+			if (Common.World.DiscordTideState.Active)
+				m |= 64;
 			return m;
 		}
 

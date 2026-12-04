@@ -1,0 +1,28 @@
+Entries: {
+	arcana: {
+		pirate: {
+			Title: Pirate Invasion - Sea Veil
+			Hint: Finish the tier 2 note "Ley Lines", then bring a Water-Air crystal and one Mist Draught.
+			Brief: Fog on the guns: cannonballs land 3-6 tiles wide
+			Lore: Sailors fear fog most. A true gun still cannot see its mark.
+			What:
+				'''
+				Signature: Water fixed, the other aspect depends on the world (Air or Fire), domain form.
+				This is a ward: it stays where it was laid and never enters your bag. It wakes when the Flying Dutchman appears within 80 tiles, and stays awake for 180 s. The Dutchman can only appear once the pirate invasion is half done.
+				· General: while awake for those 180 s, pirates inside 80 tiles of the circle who stand 15 tiles or more from the nearest player turn their shots by up to 4.6 degrees. Cannonballs are not included.
+				· Counter "Fog on the Guns", for 120 s from the Dutchman's arrival (96 s in Expert, 78 s in Master): its four cannons are marked; a cannon that appears within 100 tiles is marked every 1/6 s. Every cannonball from a marked cannon lands 3-6 tiles to one side.
+				When the counter ends the invasion has adapted: it cannot be hit by the same counter again in the same invasion.
+				'''
+			How:
+				'''
+				Preparation:
+				· Research: the tier 2 note "Ley Lines", plus the domain diagram.
+				· Diagram: at least 2 stone pedestals per side and 6 chalk marks. The core is a Water-Air crystal; if this world's second aspect is Fire, a Water-Fire crystal.
+				· Offerings: 2 water buckets, 1 Mist Draught, 5 Souls of Flight.
+				· Hour: rain. Site: the surface, above the surface layer. The rite takes 40 s. A wrong hour, site or core makes a residual ward: it stays, with the general effect only and no counter.
+				Margin: The Dutchman waits for half the invasion. Leave the ward standing.
+				'''
+			Obtain: The ward is left in the world by the rite. It never enters your bag and cannot be crafted. Mist Draught is brewed at a placed bottle: two Windbell, one Rainlily.
+		}
+	}
+}
