@@ -1,0 +1,54 @@
+Items: {
+	PhilosopherCauldronItem: {
+		DisplayName: Philosopher's Cauldron
+		Tooltip:
+			'''
+			Holds 5 aspects, 100 points
+			Right-click: fuse (empty hand), transmute (bars), brew (bottle)
+			"It will change even gold."
+			'''
+	}
+
+	CelestialDraught: {
+		DisplayName: Celestial Draught
+		Tooltip:
+			'''
+			10% increased damage
+			Only the highest potion bonus counts
+			"Stars that will not sink."
+			'''
+	}
+
+	ClarityDraught: {
+		DisplayName: Clarity Potion
+		Tooltip:
+			'''
+			Lowers insight by 25; it cannot rise for 60 seconds
+			"The water is clear. The drinker, not yet."
+			'''
+	}
+}
+
+Tiles: {
+	PhilosopherCauldronTile.MapEntry: Philosopher's Cauldron
+}
+
+Buffs: {
+	CelestialBuff: {
+		DisplayName: Celestial
+		Description: 10% increased damage
+	}
+}
+
+Cauldron: {
+	TooFar: Too far from the cauldron.
+	NeedWater: Fill the cauldron with water first.
+	NeedOrder: Transmutation needs {0} points of order in the cauldron.
+	NeedResearch: Transmutation needs the note "The Great Work".
+	NoRecipe: The cauldron cannot make that from what it holds.
+	Transmuted: Transmuted: {0} x{1}
+	Brewed: Brewed: {0}
+	CanFuse: "Empty hand, right-click: fuse {0} and {1} into {2}"
+	CanBrew: "Bottle makes: {0}"
+	CanTransmute: "Right-click: {0} {1} become {2} {3} (uses {4} order)"
+}

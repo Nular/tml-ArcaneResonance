@@ -1,0 +1,92 @@
+Entries: {
+	alchemy: {
+		cauldron: {
+			Title: Philosopher's Cauldron
+			Hint: Defeat the Lunatic Cultist and finish the note "The Great Work".
+			Brief: Five aspects in one pot: fuse aether, make gold, brew
+			Lore: Whatever falls in wants a new key. This pot will change even gold.
+			What:
+				'''
+				The philosopher's cauldron, 3x2 tiles, holds 5 kinds of aspect, 100 points. Water, ingredients, pouring out, and the old brews of the clay, brass and mithril pots work as before.
+				Three new things:
+				· Fuse: right-click with an empty hand. When the pot holds two aspects of 2 points or more, the synthesis tree has a recipe for them and that layer is open, 2 + 2 points become 3 points of the composite. When several pairs would fuse, the one first in the aspect table goes first. After the Moon Lord has fallen, light + spirit makes aether. A pair that would leave more than 5 kinds in the pot is not fused.
+				· Transmute: right-click with 10 or more bars in hand, see the page "Transmuting Metal".
+				· Brew: right-click with a bottle. When the pot holds enough, it makes 1 celestial draught or clarity potion. Each bottle adds 5 dissonance.
+				In multiplayer the server decides what the pot holds and what it makes.
+				'''
+			How:
+				'''
+				Preparation:
+				· Research: the note "The Great Work", after the Lunatic Cultist is defeated. It opens the cauldron recipe, transmuting metal and the celestial draught.
+				· Recipe: 1 mithril crucible, 5 each of solar, vortex, nebula and stardust fragments, 10 hallowed bars. Crafted at an ancient manipulator.
+				· Placing: on the ground or a platform, like the other crucibles: right-click to add water, then throw in things that hold aspects.
+				Margin: a pair that would leave more than 5 kinds is not fused.
+				'''
+			Obtain: Crafted, see Method.
+		}
+
+		goldmaking: {
+			Title: Transmuting Metal
+			Hint: Finish the note "The Great Work" and have a philosopher's cauldron.
+			Brief: 10 bars of a kind, 9 of the next rung; costs 5 order
+			Lore: Each metal holds one rung. This pot will push it up one.
+			What:
+				'''
+				Condition: 10 or more bars of one kind in hand, water in the cauldron, 5 points of order or more, the note "The Great Work" finished.
+				Result: one right-click turns 10 bars into 9 bars of the next rung.
+				Cost: 5 points of order, and 20 dissonance on the cell.
+				Order: lead bar → tin bar → iron bar → copper bar → silver bar → gold bar.
+				· The output is always one of these six: a world without tin still makes tin, and a platinum world still makes gold bars.
+				· A tungsten bar counts as the silver rung and makes gold bars. Gold and platinum bars are at the top and do not move. Mercury and the quintessence are not on this ladder.
+				· When the inventory is full the product drops at your feet and is not lost. The bars you put in are taken first; if the server refuses this try, they are returned.
+				'''
+			How:
+				'''
+				Hold the bars and right-click the cauldron. 10 bars become 9 each time; repeat as often as you need.
+				Margin: the rung you lack comes up from the one below.
+				'''
+			Obtain: Only the philosopher's cauldron transmutes metal.
+		}
+
+		clarity: {
+			Title: Clarity Potion
+			Hint: Finish the forbidden note "Lifting the Veil" and have a philosopher's cauldron.
+			Brief: Insight -25, no rise for 60 s
+			Lore: Look too long and the water must be cleared. A little light in it.
+			What:
+				'''
+				Drink: insight falls by 25, down to 0 at most. For the next 60 s insight does not rise.
+				Brew: in the philosopher's cauldron, 3 points of order, 2 of water and 1 of light; right-click with a bottle to get 1. Each bottle adds 5 dissonance.
+				'''
+			How:
+				'''
+				· Research: the forbidden note "Lifting the Veil" (Forbidden I) opens the recipe.
+				· Make the light first: 2 points of fire and 2 of order, right-click with an empty hand, 3 points of light.
+				Margin: with fire and water together the pot fuses chaos first. Fuse, then add the water.
+				'''
+			Obtain: Only the philosopher's cauldron brews it.
+		}
+	}
+
+	potions: {
+		celestial: {
+			Title: Celestial Draught
+			Hint: Finish the note "The Great Work" and have a philosopher's cauldron.
+			Brief: Potion zone +10% for 8 min; offering of the sky seal
+			Lore: Stars fall into water and will not sink.
+			What:
+				'''
+				Drink: the potion zone gives +10% damage for 8 min. The zone takes the highest potion only and does not stack with the arcane elixir.
+				Brew: in the philosopher's cauldron, 2 points of order, 2 of aether and 1 of spirit; right-click with a bottle to get 1. Before the Moon Lord has fallen there is no aether, so 2 points of light stand in; when both are enough, aether goes first. Each bottle adds 5 dissonance.
+				It has one more use: an offering of the sky seal.
+				'''
+			How:
+				'''
+				· Research: the note "The Great Work" opens the recipe.
+				· Make the spirit first: decay + mist. Decay is life + void, mist is water + air.
+				Margin: spirit = decay + mist, fused step by step; the pot holds 5 kinds at most.
+				'''
+			Obtain: Only the philosopher's cauldron brews it.
+		}
+	}
+}
