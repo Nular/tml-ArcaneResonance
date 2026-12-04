@@ -58,7 +58,7 @@ def make_tower():
     assert len(TOWER) == 32, len(TOWER)
     frames = [up(tile_sheet(A(TOWER, f"tower{f}", tower_pal(f)), 2, 4)) for f in range(4)]
     tile = stack_v(frames)
-    item_rows = TOWER[:14] + TOWER[22:32]
+    item_rows = TOWER[:18] + TOWER[22:32]   # 5 shaft rows (was 1): item 32x56, closer to the placed tower
     item = up(A(item_rows, "tower_item", tower_pal(2)))
     record("Tuning/TuningTowerItem.png", item, 1, "T2-A 调律塔", "物品，立在节点 8 格内",
            "Content/World/Tuning/TuningTowerItem.png")
@@ -108,7 +108,51 @@ def stone_painter(c):
     return base[tone]
 
 
-LEAF = ["ほへふひ", "ふふひは", "ひひはは"]  # one 4x3 leaf: bright tip upper left, shaded under-side
+import math
+import random as _random
+
+# Every 8x8 frame is its own little pile of 4 big leaves at different angles, drawn over each other with dark under-sides,
+# so a tiled leaf block reads as foliage and not as one small repeating cell. Leaves are clipped at the frame border, and
+# the border ring is kept mid-green so neighbouring frames (any of the 3 interior variants, edge frames) join softly.
+_LEAF_CACHE = {}
+
+
+def leaf_frame(fx, fy):
+    key = (fx, fy)
+    if key in _LEAF_CACHE:
+        return _LEAF_CACHE[key]
+    rnd = _random.Random(f"leaf{fx},{fy}")
+    angles = [rnd.choice((-60, -30, 0, 30, 60, 90)) for _ in range(3)]
+    if len(set(a // 30 for a in angles)) < 3:          # force direction variety
+        angles[1] = -angles[0] + rnd.choice((-12, 12))
+        angles[2] = 85
+    spots = [(2.6, 2.4), (5.6, 3.4), (3.6, 6.0)]
+    rnd.shuffle(spots)
+    leaves = [(sx + rnd.uniform(-0.7, 0.7), sy + rnd.uniform(-0.7, 0.7), a, rnd.uniform(3.8, 4.5), rnd.uniform(2.0, 2.5))
+              for (sx, sy), a in zip(spots, angles)]
+    tex = [["は"] * 8 for _ in range(8)]
+    for cx, cy, ang, rx, ry in leaves:
+        ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+        for y in range(8):
+            for x in range(8):
+                dx, dy = x + 0.5 - cx, y + 0.5 - cy
+                u, v = dx * ca + dy * sa, -dx * sa + dy * ca
+                r2 = (u / rx) ** 2 + (v / ry) ** 2
+                if r2 > 1.0:
+                    continue
+                s = dx + dy
+                if r2 > 0.62:
+                    tex[y][x] = "は" if s > -0.6 else "ひ"       # rim: dark under-side lower right, mid on the lit side
+                elif abs(v) < 0.45:
+                    tex[y][x] = "へ" if u < 0 else "ふ"          # midrib, brightest toward the stem end
+                else:
+                    tex[y][x] = "ふ" if s < 0.9 else "ひ"
+    for i in range(8):                                     # soften the frame ring so frames join
+        for (x, y) in ((i, 0), (i, 7), (0, i), (7, i)):
+            if tex[y][x] == "は":
+                tex[y][x] = "ひ"
+    _LEAF_CACHE[key] = tex
+    return tex
 
 
 def leaf_painter(c):
@@ -116,13 +160,8 @@ def leaf_painter(c):
         return P3["は"]
     if c.k == "merge":
         return P3["ひ"]
-    row = c.Y % 3
-    col = (c.X + (2 if (c.Y // 3) % 2 else 0)) % 4
-    ch = LEAF[row][col]
-    if ch == "ほ" and L.rn(c, 4, 4) > 0.5:
-        ch = "へ"
-    return P3[ch]
-
+    return P3[leaf_frame(c.fx, c.fy)[c.y][c.x]]
+ 
 def make_terrain(name, painter, seed, rel, what):
     im = L.terrain_sheet(painter, seed)
     record(f"Grove/{rel}", im, "标准 1.4 地形表 16x15 帧（16 px 帧 + 2 px 间隔），布局取自 ExampleMod 的 ExampleBlock", "T2-B 奥术林地", what,

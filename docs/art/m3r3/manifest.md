@@ -6,7 +6,7 @@ M3 第三轮美术暂存清单（docs/art/m3r3/）
 
 | 文件 | 尺寸(px) | 帧布局 | 来源 | 用途 | 将来 Content 路径 |
 |---|---|---|---|---|---|
-| docs/art/m3r3/Tuning/TuningTowerItem.png | 32x48 | 1 | T2-A 调律塔 | 物品，立在节点 8 格内 | Content/World/Tuning/TuningTowerItem.png |
+| docs/art/m3r3/Tuning/TuningTowerItem.png | 32x56 | 1 | T2-A 调律塔 | 物品，立在节点 8 格内 | Content/World/Tuning/TuningTowerItem.png |
 | docs/art/m3r3/Tuning/TuningTowerTile.png | 36x288 | 2x4 方块 × 4 个脉动帧（纵向叠放，每帧 36x72，AnimationFrameHeight=72） | T2-A 调律塔 | 方块（晶球脉动：暗 → 亮 → 暗），晶球光晕和塔间光线由代码画 | Content/World/Tuning/TuningTowerTile.png |
 | docs/art/m3r3/Tuning/TuningBeam.png | 32x10 | 1（横向无缝，周期 32 px） | T2-A 塔间光线 | 灰阶条带，代码按魔素色染色并沿光线拉伸/平铺，流动感靠代码平移 UV | Content/World/Tuning/TuningBeam.png |
 | docs/art/m3r3/Tuning/DeepPoolUpgradeItem.png | 32x16 | 1 | T2-A 深池升级件 | 工作台合成的黄铜水圈，放进调谐池升级为深池 | Content/Mana/DeepPoolUpgrade.png |
