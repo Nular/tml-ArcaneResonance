@@ -245,7 +245,7 @@ namespace ArcaneResonance.Content.Codex
 			Player player = Main.LocalPlayer;
 			CodexPlayer cp = player.GetModPlayer<CodexPlayer>();
 
-			if (Main.GameUpdateCount % 10 == 0 || nextLine.Text.Length == 0)
+			if (FrameClock.UiTick % 10 == 0 || nextLine.Text.Length == 0) // UiTick: GameUpdateCount stops while paused
 				UpdateNext(player);
 
 			int sig = HashCode.Combine(cp.OpenCount, cp.SeenCount, cp.UnreadCount, current, search.Text, string.Join(",", folded.OrderBy(f => f)));
@@ -257,17 +257,20 @@ namespace ArcaneResonance.Content.Codex
 			ShowArticle(player, cp);
 			tabs.Active = CodexRegistry.Get(current)?.Category;
 
-			var hit = new Rectangle((int)root.GetDimensions().X, (int)root.GetDimensions().Y, (int)root.GetDimensions().Width + CodexBook.Overhang, (int)root.GetDimensions().Height);
-			if (hit.Contains(Main.MouseScreen.ToPoint())) {
-				player.mouseInterface = true;
-				PlayerInput.LockVanillaMouseScroll("ArcaneResonance/Codex");
-			}
+			FrameClock.HoldMouse(MouseOnBook(), "ArcaneResonance/Codex");
 			backBtn.Enabled = history.Count > 0;
+		}
+
+		private bool MouseOnBook()
+		{
+			CalculatedStyle d = root.GetDimensions();
+			return new Rectangle((int)d.X, (int)d.Y, (int)d.Width + CodexBook.Overhang, (int)d.Height).Contains(Main.MouseScreen.ToPoint());
 		}
 
 		/// <summary>Draws the cards last, outside every list, so nothing clips them and they stay on the screen.</summary>
 		public override void Draw(SpriteBatch spriteBatch)
 		{
+			FrameClock.HoldMouse(layoutDone && MouseOnBook()); // M3 R4: vanilla clears it every draw frame
 			base.Draw(spriteBatch);
 			UiCard.Flush(spriteBatch, GetDimensions().ToRectangle());
 		}
@@ -802,7 +805,6 @@ namespace ArcaneResonance.Content.Codex
 	public sealed class CodexSearchBox : UIElement
 	{
 		private readonly string hint;
-		private int blink;
 
 		public string Text { get; private set; } = "";
 		public bool Focused { get; private set; }
@@ -824,11 +826,28 @@ namespace ArcaneResonance.Content.Codex
 
 		public override void RightClick(UIMouseEvent evt) => Text = "";
 
+		/// <summary>
+		/// M3 R4: typing is read here, once per tick, like vanilla chat (Main.DoUpdate_HandleChat). In DrawSelf it ran once per drawn
+		/// frame, so on a 240 Hz screen a held Backspace deleted up to 4 times as fast (Main.GetInputText counts its repeat per call).
+		/// UpdateUI runs before the tick's PlayerInput.UpdateInput, so WritingText set here still blocks the game's hotkeys this tick.
+		/// </summary>
 		public override void Update(GameTime gameTime)
 		{
 			base.Update(gameTime);
 			if (Focused && Main.mouseLeft && !IsMouseHovering)
 				Focused = false;
+			if (!Focused)
+				return;
+			PlayerInput.WritingText = true;
+			Main.instance.HandleIME();
+			string input = Main.GetInputText(Text);
+			if (Main.inputTextEscape) {
+				Main.inputTextEscape = false;
+				Focused = false;
+			}
+			if (input.Length > 24)
+				input = input.Substring(0, 24);
+			Text = input;
 		}
 
 		protected override void DrawSelf(SpriteBatch spriteBatch)
@@ -837,21 +856,8 @@ namespace ArcaneResonance.Content.Codex
 			UiDraw.Rect(spriteBatch, r, Focused ? Ink.Gold : new Color(122, 100, 72));
 			UiDraw.Rect(spriteBatch, new Rectangle(r.X + 1, r.Y + 1, r.Width - 2, r.Height - 2), new Color(238, 226, 190));
 			UiDraw.Rect(spriteBatch, new Rectangle(r.X + 1, r.Y + 1, r.Width - 2, 2), new Color(200, 180, 138));
-			if (Focused) {
-				PlayerInput.WritingText = true;
-				Main.instance.HandleIME();
-				string input = Main.GetInputText(Text);
-				if (Main.inputTextEscape) {
-					Main.inputTextEscape = false;
-					Focused = false;
-				}
-				if (input.Length > 24)
-					input = input.Substring(0, 24);
-				Text = input;
-				blink++;
-			}
 			string shown = Text;
-			if (Focused && blink / 20 % 2 == 1)
+			if (Focused && FrameClock.UiTick / 20 % 2 == 1) // caret blinks by tick (1/3 s), not by drawn frame
 				shown += "|";
 			float room = r.Width - 34f;
 			while (shown.Length > 1 && UiDraw.Width(shown, 1f) > room)

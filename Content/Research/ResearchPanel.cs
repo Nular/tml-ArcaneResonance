@@ -278,16 +278,14 @@ namespace ArcaneResonance.Content.Research
 				SetInfo(status, ap.IsUnlocked(note.Id) ? ResearchText.Get("Table.Done").Value
 					: solved ? $"[c/{Hex(Color.Gold)}:{ResearchText.Get("Table.Linked").Value}]" : ResearchText.Get("Table.NotLinked").Value);
 			}
-			var hit = root.GetDimensions().ToRectangle();
-			if (hit.Contains(Main.MouseScreen.ToPoint())) {
-				Main.LocalPlayer.mouseInterface = true; // clicks on the panel do not use the held item
-				PlayerInput.LockVanillaMouseScroll("ArcaneResonance/Research");
-			}
+			// clicks on the panel do not use the held item
+			FrameClock.HoldMouse(root.GetDimensions().ToRectangle().Contains(Main.MouseScreen.ToPoint()), "ArcaneResonance/Research");
 		}
 
 		/// <summary>Cards last, outside every list, so nothing clips them and they stay on the screen.</summary>
 		public override void Draw(SpriteBatch spriteBatch)
 		{
+			FrameClock.HoldMouse(root.GetDimensions().ToRectangle().Contains(Main.MouseScreen.ToPoint())); // M3 R4: vanilla clears it every draw frame
 			base.Draw(spriteBatch);
 			UiCard.Flush(spriteBatch, GetDimensions().ToRectangle());
 		}

@@ -25,8 +25,13 @@ namespace ArcaneResonance.Content.Ritual
 		/// <summary>M3 S2 (design 2.4.3): dissonance at/above this gets a periodic chat reminder pointing at purify, independent of the HUD line.</summary>
 		private const int WarnCooldownTicks = 1200; // ~20 s
 
+		/// <summary>M3 R4: the trend arrow stays this long after the last change: one flow step plus a delta broadcast (1.5 s).</summary>
+		private const int TrendHoldTicks = AuraSystem.FlowInterval + 90;
+
 		private static Point lastCell = new(-99999, -99999);
 		private static int lastAura = -1;
+		private static int trend; // -1 falling, 1 rising, 0 none
+		private static uint trendTick;
 		private static uint lastWarnTick;
 
 		public override void PostSetupContent()
@@ -46,13 +51,33 @@ namespace ArcaneResonance.Content.Ritual
 			Player p = Main.LocalPlayer;
 			if (Main.gameMenu || p == null || !p.active || AuraSystem.Grid == null || highWarning == null)
 				return;
+			Point c = AuraGrid.CellOfWorld(p.Center);
+			UpdateTrend(c);
 			if (Main.GameUpdateCount - lastWarnTick < WarnCooldownTicks)
 				return;
-			Point c = AuraGrid.CellOfWorld(p.Center);
 			if (AuraSystem.GetDissonance(c.X, c.Y) >= AuraSystem.HighDissonance) {
 				lastWarnTick = Main.GameUpdateCount;
 				Main.NewText(highWarning.Value, new Color(230, 160, 255));
 			}
+		}
+
+		/// <summary>
+		/// M3 R4: the arrow is worked out once per tick and kept for <see cref="TrendHoldTicks"/>. It used to compare with the last
+		/// drawn frame, so it showed for one frame per change only (one of four at 240 Hz with Frame Skip Off), which read as a flicker.
+		/// </summary>
+		private static void UpdateTrend(Point c)
+		{
+			int aura = AuraSystem.GetAura(c.X, c.Y);
+			if (c != lastCell || lastAura < 0)
+				trend = 0;
+			else if (aura != lastAura) {
+				trend = aura > lastAura ? 1 : -1;
+				trendTick = Main.GameUpdateCount;
+			}
+			else if (trend != 0 && Main.GameUpdateCount - trendTick > TrendHoldTicks)
+				trend = 0;
+			lastCell = c;
+			lastAura = aura;
 		}
 
 		private static bool Holding(Player p)
@@ -86,12 +111,10 @@ namespace ArcaneResonance.Content.Ritual
 					? node.Format(AspectRegistry.Get(n.Aspect).DisplayName?.Value ?? AspectRegistry.Get(n.Aspect).Name, (int)(Vector2.Distance(n.World, p.Center) / 16f))
 					: noNode.Value;
 				string state = aura < AuraSystem.DrainedBelow ? drained.Value : aura >= 600 ? dense.Value : "";
-				// M3 S2 (design 2.4.2): trend arrow from the last drawn frame's value in this same cell, and the R3 recovery rate while dissonance is >= 250.
-				string trend = c == lastCell && lastAura >= 0 ? (aura > lastAura ? "\u2191" : aura < lastAura ? "\u2193" : "") : "";
-				lastCell = c;
-				lastAura = aura;
+				// M3 S2 (design 2.4.2): trend arrow (worked out per tick in UpdateTrend), and the R3 recovery rate while dissonance is >= 250.
+				string arrow = c == lastCell ? (trend > 0 ? "\u2191" : trend < 0 ? "\u2193" : "") : "";
 				string recoverText = dissonance >= 250 ? slowRecover.Format(1 + dissonance / 250) : "";
-				string text = line.Format(aura, state, dissonance, tendName, nodeText, trend, recoverText);
+				string text = line.Format(aura, state, dissonance, tendName, nodeText, arrow, recoverText);
 				Vector2 size = FontAssets.MouseText.Value.MeasureString(text);
 				var pos = new Vector2(Main.screenWidth / 2f - size.X / 2f, 84f);
 				// M3-UI: keep the line on the screen (a long node line was cut at the edges) and put it on a dark wood plate so it reads on any sky

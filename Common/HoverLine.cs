@@ -16,8 +16,7 @@ namespace ArcaneResonance.Common
 	/// </summary>
 	public sealed class HoverLine : ModSystem
 	{
-		private static uint tick;      // counts real game ticks (UpdateUI runs once per tick, also while paused)
-		private static bool marked;    // a tile of this mod set the cursor line in the current tick
+		private static bool marked;    // a tile of this mod set the cursor line in the current tick (tick = FrameClock.UiTick)
 		private static uint savedTick = uint.MaxValue;
 		private static int icon;
 		private static string text = "";
@@ -25,11 +24,7 @@ namespace ArcaneResonance.Common
 		/// <summary>Call from a tile's MouseOver / MouseOverFar that sets the player's cursor icon or text.</summary>
 		public static void Remember() => marked = true;
 
-		public override void UpdateUI(GameTime gameTime)
-		{
-			tick++;
-			marked = false;
-		}
+		public override void UpdateUI(GameTime gameTime) => marked = false;
 
 		public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)
 		{
@@ -43,12 +38,12 @@ namespace ArcaneResonance.Common
 				if (player.cursorItemIconEnabled) {
 					// A frame right after the tick: the line is vanilla's own, save it if it is ours (text appended by subclasses included).
 					if (marked) {
-						savedTick = tick;
+						savedTick = FrameClock.UiTick;
 						icon = player.cursorItemIconID;
 						text = player.cursorItemIconText;
 					}
 				}
-				else if (savedTick == tick && !player.mouseInterface && !Main.HoveringOverAnNPC && !Main.mouseText && !ArcaneUi.AnyOpen && Main.mouseItem.IsAir) {
+				else if (savedTick == FrameClock.UiTick && !player.mouseInterface && !Main.HoveringOverAnNPC && !Main.mouseText && !ArcaneUi.AnyOpen && Main.mouseItem.IsAir) {
 					// No tick since the save: the clear came from a DoUpdate call that skipped the tick, so show the same line again.
 					player.cursorItemIconEnabled = true;
 					player.cursorItemIconID = icon;

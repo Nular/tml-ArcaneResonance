@@ -358,8 +358,13 @@ namespace ArcaneResonance.Content.Research
 			}
 			foreach ((int type, DeskNoteSlip slip) in rows)
 				slip.Set($"{PageName(player, type)}  {TrueNames.Lit(player, type)}/{TrueNames.RuneCount(type)}", TrueNames.Lit(player, type) >= TrueNames.RuneCount(type), true, false, Open == type);
-			if (root.GetDimensions().ToRectangle().Contains(Main.MouseScreen.ToPoint()))
-				player.mouseInterface = true;
+			FrameClock.HoldMouse(root.GetDimensions().ToRectangle().Contains(Main.MouseScreen.ToPoint()));
+		}
+
+		public override void Draw(SpriteBatch spriteBatch)
+		{
+			FrameClock.HoldMouse(root.GetDimensions().ToRectangle().Contains(Main.MouseScreen.ToPoint())); // M3 R4: vanilla clears it every draw frame
+			base.Draw(spriteBatch);
 		}
 	}
 

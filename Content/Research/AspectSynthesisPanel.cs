@@ -148,15 +148,12 @@ namespace ArcaneResonance.Content.Research
 			base.Update(gameTime);
 			if (laidFor != UiDraw.UiScreen(this) || root.Width.Pixels == 0)
 				Relayout();
-			var hit = root.GetDimensions().ToRectangle();
-			if (hit.Contains(Main.MouseScreen.ToPoint())) {
-				Main.LocalPlayer.mouseInterface = true;
-				PlayerInput.LockVanillaMouseScroll("ArcaneResonance/Research");
-			}
+			FrameClock.HoldMouse(root.GetDimensions().ToRectangle().Contains(Main.MouseScreen.ToPoint()), "ArcaneResonance/Research");
 		}
 
 		public override void Draw(SpriteBatch spriteBatch)
 		{
+			FrameClock.HoldMouse(root.GetDimensions().ToRectangle().Contains(Main.MouseScreen.ToPoint())); // M3 R4: vanilla clears it every draw frame
 			base.Draw(spriteBatch);
 			UiCard.Flush(spriteBatch, GetDimensions().ToRectangle());
 		}

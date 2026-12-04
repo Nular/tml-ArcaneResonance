@@ -143,8 +143,10 @@ namespace ArcaneResonance.Content.Codex
 			if (hover != null && !hover.IsAir && Main.hoverItemName != null && Main.hoverItemName.Length > 0)
 				return ForItem(hover.type, hover.Name, out entryId, out thingName, out exact);
 
-			// lastMouseInterface: mouseInterface is only set later in this tick (UpdateUI), so it is still last tick's value here (F6, review F5 3)
-			if (Main.playerInventory || player.lastMouseInterface)
+			// M3 R4: ProcessTriggers runs in Player.Update, after this tick's UpdateUI (where the panels set mouseInterface) and after the
+			// last draw frame (where vanilla's own UI sets it), so mouseInterface is current here. lastMouseInterface is only the value at the
+			// start of the last draw frame; with Frame Skip Off on a 240 Hz screen that frame had no tick and missed the panels' flag.
+			if (Main.playerInventory || player.mouseInterface || player.lastMouseInterface)
 				return false;
 
 			Vector2 mouse = Main.MouseWorld;

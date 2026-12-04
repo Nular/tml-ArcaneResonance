@@ -78,8 +78,13 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			root.Plaque = new Rectangle(Pad, Pad, (int)(UiDraw.Width(title.Text, 0.95f) + 40f), 30);
 			Place(title, Pad + 20f, Pad + 5f, UiDraw.Width(title.Text, 0.95f), 24f);
 			root.Recalculate();
-			if (root.ContainsPoint(Main.MouseScreen) || board.Dragging)
-				Main.LocalPlayer.mouseInterface = true; // clicks on the panel do not use the held item
+			FrameClock.HoldMouse(root.ContainsPoint(Main.MouseScreen) || board.Dragging); // clicks on the panel do not use the held item
+		}
+
+		public override void Draw(SpriteBatch spriteBatch)
+		{
+			FrameClock.HoldMouse(root.ContainsPoint(Main.MouseScreen) || board.Dragging); // M3 R4: vanilla clears it every draw frame
+			base.Draw(spriteBatch);
 		}
 	}
 

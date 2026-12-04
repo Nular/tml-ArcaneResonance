@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ArcaneResonance.Common;
 using ArcaneResonance.Common.Fx;
 using ArcaneResonance.Content.Alchemy;
 using ArcaneResonance.Content.Glyphs;
@@ -33,6 +34,11 @@ namespace ArcaneResonance.Content.Ritual
 
 		private static readonly List<RiteCoreTE> visible = new();
 
+		// M3 R4: per core, a turn phase in seconds advanced by real time * speed, so the 1.6x speed of a running rite does not make the
+		// sprites jump when it starts or ends (time * speed did: at time = 1000 s the step was hundreds of radians).
+		private static readonly Dictionary<int, float> phases = new();
+		private static float lastDraw;
+
 		public override void Load()
 		{
 			if (!Main.dedServ)
@@ -45,7 +51,11 @@ namespace ArcaneResonance.Content.Ritual
 				FxSystem.DrawWorldBehindNPCs -= Draw;
 		}
 
-		public override void OnWorldUnload() => visible.Clear();
+		public override void OnWorldUnload()
+		{
+			visible.Clear();
+			phases.Clear();
+		}
 
 		private static Vector2 Camera => Main.screenPosition + new Vector2(Main.screenWidth, Main.screenHeight) / 2f;
 
@@ -105,56 +115,59 @@ namespace ArcaneResonance.Content.Ritual
 			if (visible.Count == 0)
 				return;
 
-			float time = Main.GlobalTimeWrappedHourly;
+			float dt = FrameClock.RealDelta(ref lastDraw);
 			SpriteBatch sb = Main.spriteBatch;
 			FxDraw.BeginWorld(sb);
 			foreach (RiteCoreTE r in visible) {
 				float speed = r.Running ? 1.6f : 1f;
+				phases.TryGetValue(r.ID, out float phase);
+				phase = (phase + dt * speed) % 3600f;
+				phases[r.ID] = phase;
 				float brightBoost = r.Running ? 0.15f : 0f;
 				bool both = !r.Core.IsEmpty && !r.Work.IsAir;
 				if (!r.Core.IsEmpty)
-					DrawCrystal(sb, r, time, speed, brightBoost, both ? -SideOffset : 0f);
+					DrawCrystal(sb, r, phase, brightBoost, both ? -SideOffset : 0f);
 				if (!r.Work.IsAir)
-					DrawWork(sb, r, time, speed, brightBoost, both ? SideOffset : 0f);
+					DrawWork(sb, r, phase, brightBoost, both ? SideOffset : 0f);
 			}
 			sb.End();
 		}
 
 		/// <summary>The crystal in the core: a slow planar spin, tinted by its aspect colour like the item icon is.</summary>
-		private static void DrawCrystal(SpriteBatch sb, RiteCoreTE r, float time, float speed, float brightBoost, float xOffset)
+		private static void DrawCrystal(SpriteBatch sb, RiteCoreTE r, float phase, float brightBoost, float xOffset)
 		{
 			int type = ModContent.ItemType<ArcaneCrystal>();
 			Main.instance.LoadItem(type);
 			Texture2D tex = TextureAssets.Item[type].Value;
 			Rectangle frame = Main.itemAnimations[type] != null ? Main.itemAnimations[type].GetFrame(tex) : tex.Frame();
-			float bobY = MathF.Sin(time * 1.3f * speed + r.ID) * 4f;
+			float bobY = MathF.Sin(phase * 1.3f + r.ID) * 4f;
 			Vector2 world = r.Center + new Vector2(xOffset, -FloatHeight + bobY);
-			float rotation = time * 1.1f * speed + r.ID;
+			float rotation = phase * 1.1f + r.ID;
 			float scale = Math.Min(1f, 22f / Math.Max(frame.Width, frame.Height));
 			Color tint = Color.Lerp(FxColor.Lit(r.Core.Color, world), r.Core.Color, 0.25f + brightBoost); // never pure black at night
 			sb.Draw(tex, world - Main.screenPosition, frame, tint, rotation, frame.Size() / 2f, scale, SpriteEffects.None, 0f);
 		}
 
 		/// <summary>The work item on the core. A book gets a page-turn (X scale swings through 0); anything else spins flat.</summary>
-		private static void DrawWork(SpriteBatch sb, RiteCoreTE r, float time, float speed, float brightBoost, float xOffset)
+		private static void DrawWork(SpriteBatch sb, RiteCoreTE r, float phase, float brightBoost, float xOffset)
 		{
 			int type = r.Work.type;
 			Main.instance.LoadItem(type);
 			Texture2D tex = TextureAssets.Item[type].Value;
 			Rectangle frame = Main.itemAnimations[type] != null ? Main.itemAnimations[type].GetFrame(tex) : tex.Frame();
-			float bobY = MathF.Sin(time * 1.3f * speed + r.ID + 1.7f) * 4f;
+			float bobY = MathF.Sin(phase * 1.3f + r.ID + 1.7f) * 4f;
 			Vector2 world = r.Center + new Vector2(xOffset, -FloatHeight + bobY);
 			float scale = Math.Min(1f, 22f / Math.Max(frame.Width, frame.Height));
 			// Its own colours stay (it is a real item sprite, not a tintable placeholder); only lighting dims it.
 			Color tint = Color.Lerp(FxColor.Lit(Color.White, world), Color.White, 0.25f + brightBoost);
 
 			if (r.Work.ModItem is GlyphBook) {
-				float raw = MathF.Cos(time * 0.9f * speed + r.ID);
+				float raw = MathF.Cos(phase * 0.9f + r.ID);
 				float signedScaleX = (raw >= 0f ? 1f : -1f) * Math.Max(MathF.Abs(raw), 0.12f) * scale;
 				sb.Draw(tex, world - Main.screenPosition, frame, tint, 0f, frame.Size() / 2f, new Vector2(signedScaleX, scale), SpriteEffects.None, 0f);
 			}
 			else {
-				float rotation = time * 1.0f * speed + r.ID + 1.7f;
+				float rotation = phase * 1.0f + r.ID + 1.7f;
 				sb.Draw(tex, world - Main.screenPosition, frame, tint, rotation, frame.Size() / 2f, scale, SpriteEffects.None, 0f);
 			}
 		}
