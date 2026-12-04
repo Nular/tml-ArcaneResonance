@@ -1,0 +1,42 @@
+Ritual: {
+	CounterLine: 名字一出口，真身就藏不住了。
+}
+
+Rumor: {
+	Names: 地牢门口那几个人，念的是同一个名字。听清了，书里就多一行。
+}
+
+Refusal: {
+	Lit: 真名点唱要真名之书里拜月教邪教徒一页亮到一半：现在亮了 {0} 枚，要 {1} 枚。去地牢门口扫描信徒和弓箭手，或带着书看他打。
+}
+
+Notice: {
+	Lit: 拜月教邪教徒的名字亮了一笔（{0}／{1}）。
+	Debug: 拜月教邪教徒一页已亮到 {0} 枚。
+}
+
+Items: {
+	CoreLine: 阵核：{0}
+	ResidualLine: 残印：没有克制效果
+
+	TrueNameCarolSigil: {
+		DisplayName: 真名点唱秘印
+		Tooltip:
+			'''
+			15 秒内，身边一屏里隐身和分身的敌人被标出
+			对拜月教邪教徒：真身描金边，持续两轮分身阶段
+			“名字一念，影子就散”
+			'''
+	}
+}
+
+Buffs: {
+	TrueNameCarolDebuff: {
+		DisplayName: 真名点唱
+		Description: 真身描金边，两轮分身后结束
+	}
+}
+
+Projectiles: {
+	TrueNameCarolProj.DisplayName: 真名点唱
+}
