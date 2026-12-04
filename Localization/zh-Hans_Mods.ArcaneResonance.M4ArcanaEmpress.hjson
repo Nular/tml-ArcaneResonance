@@ -1,0 +1,38 @@
+Ritual: {
+	CounterLine: 暮帘垂落了。
+}
+
+Rumor: {
+	Night: 她白天谁也碰不得。等夜过半，那笔账才算得清。
+}
+
+Notice: {
+	Works: 彩虹的步子沉了。
+	Sun: 日光太盛，暮帘无用。
+}
+
+Items: {
+	CoreLine: 阵核：{0}
+	ResidualLine: 残印：没有克制效果
+
+	DuskVeilSigil: {
+		DisplayName: 暮帘秘印
+		Tooltip:
+			'''
+			脚下落一层暮色；15 秒内，圈内敌弹慢 10%
+			对光之女皇：夜里彩虹弹慢 20%；白天无效
+			“黄昏只有一小会儿”
+			'''
+	}
+}
+
+Buffs: {
+	DuskVeilDebuff: {
+		DisplayName: 暮帘
+		Description: 彩虹弹飞得慢（白天无效）
+	}
+}
+
+Projectiles: {
+	DuskVeilProj.DisplayName: 暮帘
+}

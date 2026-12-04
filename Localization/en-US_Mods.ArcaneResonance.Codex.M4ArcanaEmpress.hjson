@@ -1,0 +1,31 @@
+Entries: {
+	arcana: {
+		empress: {
+			Title: Empress of Light - Twilight Veil
+			Hint: After Plantera falls, finish the note "Light Law".
+			Brief: At night the veil slows her rainbows 20%; useless by day
+			Lore: Dusk cannot stop the light, only slow it. Once the sun is high, the veil is paper.
+			What:
+				'''
+				Signature: Order-Fire-Air, fixed, domain form. A core matching 2 of them makes a proper sigil; a Light crystal (fire + order) with an Air crystal matches all 3, and the counter lasts 30% longer.
+				Counter "twilight veil", 15 s (expert 12 s, master 9.75 s):
+				· The Empress's two rainbow shots that fly on their own velocity, one that chases you and one that trails into a slowly turning rainbow ribbon, move at only 80% per tick.
+				· Shots that appear in place, the lances and the sun dance, do not move that way and are not affected.
+				· While she is enraged the whole counter does nothing: by day, or when the fight began by day. The second line over her head reads "too much sun, the veil is useless", and her rage is not cancelled.
+				When the counter ends she has adapted: it will not work a second time in the same fight.
+				Sigil effect: dusk settles where you stand, radius 30 tiles, 15 s; the light inside dims (at most 30%, enemies and players are not darkened with it) and shots fired by enemies inside are 10% slower. It does no damage.
+				'''
+			How:
+				'''
+				Preparation:
+				· Research: the note "Light Law" opens this arcanum; the domain diagram is needed too.
+				· Diagram: at least 2 stone pedestals per side, at least 6 chalk marks, mirrored left and right; the core matches 2 of order, fire and air.
+				· Offerings: 1 Prismatic Lacewing, 10 souls of light, 3 moonglow.
+				· Time and place: 22:30 to 1:30 on the in-game clock (the middle three hours of the night), on hallowed ground; Plantera defeated. The rite takes 60 s. A wrong time or place makes a residual sigil.
+				Use: at night, with the Empress within 150 tiles, point the cursor at her and use the sigil. A first line, "the veil comes down", appears over her head, then a second that says whether it works.
+				Margin: by day she is always enraged and the veil is no use; wait until the night is half gone.
+				'''
+			Obtain: The sigil is made by the rite, not crafted.
+		}
+	}
+}

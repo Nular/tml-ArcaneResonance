@@ -1,0 +1,38 @@
+Ritual: {
+	CounterLine: The veil comes down.
+}
+
+Rumor: {
+	Night: She cannot be touched by day. Wait for the middle of her own night; the account is only settled then.
+}
+
+Notice: {
+	Works: The rainbow slows.
+	Sun: Too much sun. The veil is useless.
+}
+
+Items: {
+	CoreLine: Core: {0}
+	ResidualLine: Residual sigil: no counter effect
+
+	DuskVeilSigil: {
+		DisplayName: Twilight Veil Sigil
+		Tooltip:
+			'''
+			Lays dusk at your feet; for 15 s enemy shots inside slow 10%
+			Empress of Light: at night her rainbows slow 20%; useless by day
+			"Dusk lasts only a little while"
+			'''
+	}
+}
+
+Buffs: {
+	DuskVeilDebuff: {
+		DisplayName: Twilight Veil
+		Description: Rainbow shots fly slower (not by day)
+	}
+}
+
+Projectiles: {
+	DuskVeilProj.DisplayName: Twilight Veil
+}

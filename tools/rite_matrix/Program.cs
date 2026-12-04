@@ -10,6 +10,8 @@ using ArcaneResonance.Content.Npcs;
 using ArcaneResonance.Content.Ritual;
 using ArcaneResonance.Content.Ritual.Craft;
 using ArcaneResonance.Content.Ritual.Craft.StarCore;
+using ArcaneResonance.Content.Ritual.Arcana.Cultist;
+using ArcaneResonance.Content.Ritual.Arcana.Empress;
 using Microsoft.Xna.Framework;
 using Terraria.ModLoader.IO;
 
@@ -22,6 +24,7 @@ const int Fire = 0, Water = 1, Earth = 2, Air = 3, Life = 4, Void = 5, Order = 6
 
 // ---- the world of one scenario (stub recipes read it) ----
 // M4 T0 0-15: windless = the still-wind curse's time (|windSpeedTarget| < 0.1); site tags added by M4: space, temple, ocean, high, dungeon.
+bool midnight = false; // M4 T4-b: the middle third of the night, the twilight veil's time (EmpressRite.IsMidnight, Main.time 10800..21600)
 bool day = false, rain = false, dusk = false, newMoon = false, windless = false, moonEvent = false; // M4 T3: moonEvent = a Pumpkin or Frost Moon is on (the final moon rite's time)
 var site = new HashSet<string>();
 var carried = new HashSet<string>();
@@ -90,7 +93,8 @@ domain = new List<RiteRecipe> {
 	Make(RiteKind.TuneToll, "Stone", c => Matches(c, Chaos, Void) >= 2, () => true, () => site.Contains("nearTower"), new[] { "OffKeyShard", "PurificationPowder" }),
 	// M4 T0 (plan 3.2 stub parameters): the still-wind curse (无风 is a time that must hold), the twilight veil, the furnace heart (Frost Moon). Conditions are the plan's defaults, T4 / T5 replace them.
 	Make(RiteKind.StillWind, "Stone", c => M(c, RiteForm.Domain, Water, Air) >= 2, () => windless, () => site.Contains("ocean"), new[] { "TruffleWorm", "SeaWaterPotion", "SoulOfFlight" }),
-	Make(RiteKind.TwilightVeil, "Stone", c => M(c, RiteForm.Domain, Order, Fire, Air) >= 2, () => !day, () => site.Contains("hallow"), new[] { "Prismatite", "SoulOfLight", "Moonglow" }),
+	// M4 T4-b: the real twilight veil (EmpressRite): 律·火·风 matched 2+, midnight (night, middle third), hallowed ground, Prismatic Lacewing + 10 souls of light + 3 moonglow.
+	Make(RiteKind.TwilightVeil, "Stone", c => M(c, RiteForm.Domain, Order, Fire, Air) >= 2, () => !day && midnight, () => site.Contains("hallow"), new[] { "EmpressButterfly", "SoulOfLight", "Moonglow" }),
 	Make(RiteKind.FrostHearth, "Stone", c => M(c, RiteForm.Domain, Fire, Earth) >= 2, () => !day, () => site.Contains("surface"), new[] { "Hellstone", "ThermalSoup", "SoulSeal" }),
 	// DomainBasic is registered here first on purpose: Fallback must keep it last whatever the order.
 	Make(RiteKind.DomainBasic, "Stone", c => !c.IsEmpty && c.Tier >= 2 && !OtherDomainAccepts(c, RiteKind.DomainBasic), () => true, () => true, new[] { "Stone", "Mossbell" }, fallback: true),
@@ -141,7 +145,9 @@ var burst = new List<RiteRecipe> {
 // ---- Summon form (唤引铃座, new in M4): the true-name chant, the four pillars, the generic summon. Pillars and the chant share the 律·虚 core; offerings and site part them. ----
 List<RiteRecipe> summon = null;
 summon = new List<RiteRecipe> {
-	Make(RiteKind.TrueNameSong, "Summon", c => M(c, RiteForm.Summon, Void, Order) >= 2, () => true, () => site.Contains("dungeon"), new[] { "DungeonBrick", "SoulOfFright", "SoulOfMight", "SoulOfSight" }),
+	// M4 T4-b: the real true-name chant (TrueNameSongRite): 虚·律 matched 2, any time, dungeon bricks around the core, 30 blue bricks + three souls. Preferred = true as in the mod: where it and the
+	// stardust pillar are both fully prepared at the dungeon, the chant (the narrower one) wins whatever the registration order. The "lit half" gate is not part of the selection (Refusal / ExtraBlock).
+	Pref(Make(RiteKind.TrueNameSong, "Summon", c => M(c, RiteForm.Summon, Void, Order) >= 2, () => true, () => site.Contains("dungeon"), new[] { "BlueBrick", "SoulOfFright", "SoulOfMight", "SoulOfSight" })),
 	Make(RiteKind.PillarSolar, "Summon", c => M(c, RiteForm.Summon, Fire, Order) >= 2, () => true, () => true, new[] { "SolarFragment", "SoulOfFright", "SoulOfMight", "SoulOfSight" }),
 	Make(RiteKind.PillarVortex, "Summon", c => M(c, RiteForm.Summon, Air, Order) >= 2, () => true, () => true, new[] { "VortexFragment", "SoulOfFright", "SoulOfMight", "SoulOfSight" }),
 	Make(RiteKind.PillarNebula, "Summon", c => M(c, RiteForm.Summon, Chaos, Void) >= 2, () => true, () => true, new[] { "NebulaFragment", "SoulOfFright", "SoulOfMight", "SoulOfSight" }),
@@ -336,14 +342,14 @@ Case(45, "乱·虚阶3＋夜晚地下丛林＋同时带枯荣轮转和调律长�
 
 // ---- M4 T0 (plan 0-15): the new stub recipes. Case2 sets the extra world flags first. ----
 // fixedOrder (M4 T3): the cell is parted only by the registration order of recipes registered together in one OnModLoad, so the order is fixed in the mod; only the forward order is checked.
-void Case2(int n, string text, List<RiteRecipe> list, CrystalData core, bool d, bool r, string[] sites, string[] bag, RiteKind expect, bool nm = false, bool wl = false, bool me = false, bool fixedOrder = false)
+void Case2(int n, string text, List<RiteRecipe> list, CrystalData core, bool d, bool r, string[] sites, string[] bag, RiteKind expect, bool nm = false, bool wl = false, bool me = false, bool fixedOrder = false, bool mn = false)
 {
-	day = d; rain = r; dusk = false; newMoon = nm; windless = wl; moonEvent = me; site.Clear(); foreach (string s in sites) site.Add(s);
+	day = d; rain = r; dusk = false; newMoon = nm; windless = wl; moonEvent = me; midnight = mn; site.Clear(); foreach (string s in sites) site.Add(s);
 	carried.Clear(); foreach (string b in bag) carried.Add(b);
 	RiteKind now = New(list, core).Kind, was = Old(list, core).Kind, rev = New(Enumerable.Reverse(list).ToList(), core).Kind;
 	bool ok = now == expect && (fixedOrder || rev == expect);
 	P($"| {n} | {text} | {now} | {was} | {(fixedOrder ? "（登记顺序固定）" : rev.ToString())} | {expect} {(ok ? "✓" : "✗")} |");
-	windless = false; moonEvent = false;
+	windless = false; moonEvent = false; midnight = false;
 }
 string[] BagOf(RiteKind k) => offerNames[k];
 CrystalData vlc = Star(Void, Order, Chaos);
@@ -368,7 +374,7 @@ Case2(59, "水·火 阶2＋唤引铃座＋背包空（没人要，通用唤引�
 Case2(60, "水·生 阶3＋三角基座＋夜雨地表＋湿木咒祭品", burst, Core(Water, Life, 3), false, true, new[] { "surface" }, BagOf(RiteKind.WetWoodCurse), RiteKind.WetWoodCurse);
 Case2(61, "水·生 阶3＋三角基座＋背包空（湿木咒接受这颗阵核，通用爆发没有 CoreOk，仍可能抢；看下一行）", burst, Core(Water, Life, 3), false, true, new[] { "surface" }, Array.Empty<string>(), RiteKind.WetWoodCurse);
 Case2(62, "火·土 阶3＋重岩基座＋夜晚地表＋炉心（霜月）祭品", domain, Core(Fire, Earth, 3), false, false, new[] { "surface" }, BagOf(RiteKind.FrostHearth), RiteKind.FrostHearth);
-Case2(63, "律·火·风 星核晶＋重岩基座＋夜晚神圣地＋暮帘祭品", domain, Star(Fire, Air, Order), false, false, new[] { "hallow" }, BagOf(RiteKind.TwilightVeil), RiteKind.TwilightVeil);
+Case2(63, "律·火·风 星核晶＋重岩基座＋午夜神圣地＋暮帘祭品", domain, Star(Fire, Air, Order), false, false, new[] { "hallow" }, BagOf(RiteKind.TwilightVeil), RiteKind.TwilightVeil, mn: true);
 Case2(64, "镜面基座＋阶 2 的 风·土 晶＋背包空（谁都不要，通用镜像）", mirror, Core(Air, Earth, 2), true, false, new[] { "surface" }, Array.Empty<string>(), RiteKind.MirrorBasic);
 Case2(65, "镜面基座＋火·律 阶3＋背包空（镜光帷幕、双镜棱光、伪日轮接受它，通用镜像让路）", mirror, Core(Fire, Order, 3), false, false, new[] { "surface" }, Array.Empty<string>(), RiteKind.TwinPrism);
 Case2(66, "镇渊铁桩＋熔晶＋地狱＋镇渊钉祭品", anchor, Core(AspectId("Magma"), -1, 3), true, false, new[] { "underworld" }, BagOf(RiteKind.AbyssNail), RiteKind.AbyssNail);
@@ -464,6 +470,28 @@ P("|---|---|");
 	P("两行相同＝顺序无关（游戏里 CraftRites 和 UltimateForge 谁先加载没核，所以必须相同）。");
 }
 
+// ---- M4 T4-b: the twilight veil (domain form, midnight, hallowed ground) and the true-name chant (summon form, dungeon), real parameters ----
+P();
+P("### M4 T4-b 新增格：暮帘（106）、真名点唱（107）");
+P("| # | 情形 | 新顺序选中 | 旧顺序选中 | 反注册顺序选中 | 期望 |");
+P("|---|---|---|---|---|---|");
+string[] duskBag = BagOf(RiteKind.TwilightVeil), songBag = BagOf(RiteKind.TrueNameSong), pillarBag = BagOf(RiteKind.PillarStardust);
+CrystalData lightAir = Core(AspectId("Light"), Air, 3);
+Case2(103, "律·火·风 星核晶＋重岩基座＋午夜神圣地＋只带暮帘祭品", domain, Star(Fire, Air, Order), false, false, new[] { "hallow" }, duskBag, RiteKind.TwilightVeil, mn: true);
+Case2(104, "同上，但白天（时辰不对，仍选暮帘，成残印）", domain, Star(Fire, Air, Order), true, false, new[] { "hallow" }, duskBag, RiteKind.TwilightVeil);
+Case2(105, "同上，夜晚但不是午夜（时辰不对，仍选暮帘，成残印）", domain, Star(Fire, Air, Order), false, false, new[] { "hallow" }, duskBag, RiteKind.TwilightVeil);
+Case2(106, "光·风 阶3 晶体（光 = 火＋律，对上 3 个）＋午夜神圣地＋只带暮帘祭品", domain, lightAir, false, false, new[] { "hallow" }, duskBag, RiteKind.TwilightVeil, mn: true);
+Case2(107, "火·律 阶3 晶体（对上 2 个）＋午夜神圣地＋背包空（只有暮帘接受它，通用领域让路）", domain, Core(Fire, Order, 3), false, false, new[] { "hallow" }, Array.Empty<string>(), RiteKind.TwilightVeil, mn: true);
+Case2(108, "风·土 阶2 晶体（只对上风 1 个，没人要）＋重岩基座＋背包空（通用领域）", domain, Core(Air, Earth, 2), false, false, new[] { "hallow" }, Array.Empty<string>(), RiteKind.DomainBasic, mn: true);
+Case2(109, "水·风 阶3＋雨夜神圣地＋暮帘和海雾帷两套祭品都带（暮帘的阵核只对上风 1 个，拒绝；海雾帷）", domain, Core(Water, Air, 3), false, true, new[] { "hallow", "surface" }, duskBag.Concat(BagOf(RiteKind.SeaVeil)).ToArray(), RiteKind.SeaVeil, mn: true);
+Case2(110, "律·虚 阶3＋唤引铃座＋地牢＋星尘柱和真名点唱两套祭品都带（两条地利都满足：真名点唱 Preferred，不看登记顺序）", summon, Core(Order, Void, 3), true, false, new[] { "dungeon" }, pillarBag.Concat(songBag).ToArray(), RiteKind.TrueNameSong);
+Case2(111, "同上，但在地表（真名点唱的地利不满足，星尘柱）", summon, Core(Order, Void, 3), true, false, new[] { "surface" }, pillarBag.Concat(songBag).ToArray(), RiteKind.PillarStardust);
+Case2(112, "律·虚 阶3＋地牢＋只带星尘柱祭品（祭品先于地利：星尘柱）", summon, Core(Order, Void, 3), true, false, new[] { "dungeon" }, pillarBag, RiteKind.PillarStardust);
+Case2(113, "乱·虚 阶3＋地牢＋只带真名点唱祭品（阵核对不上 虚·律，仍选它，成残印）", summon, Core(Chaos, Void, 3), true, false, new[] { "dungeon" }, songBag, RiteKind.TrueNameSong);
+Case2(114, "星核晶 虚·律·乱＋地牢＋只带真名点唱祭品（对上 虚·律 两个，过）", summon, Star(Void, Order, Chaos), false, false, new[] { "dungeon" }, songBag, RiteKind.TrueNameSong);
+Case2(115, "律·虚 阶3＋地牢＋背包空（真名点唱和星尘柱的阵核都收，地利分开：真名点唱）", summon, Core(Order, Void, 3), true, false, new[] { "dungeon" }, Array.Empty<string>(), RiteKind.TrueNameSong);
+midnight = false;
+
 // ---- the cell of plan-review S6 / plan 0-15: 水·风 core on the stone pedestal, no offerings, still-wind curse vs sea veil (same pedestal, same signature) ----
 P();
 P("### 评审 S6 那一格：阵核 水·风 阶3＋重岩基座＋两边祭品都不带（静风咒 vs 海雾帷）");
@@ -515,6 +543,7 @@ void Grid(string title, List<RiteRecipe> list)
 				RiteKind.CrystalFork => new[] { "hallow" }, RiteKind.CrystalGuard => new[] { "stand" },
 				_ => new[] { "surface" },
 			};
+			midnight = want.Kind == RiteKind.TwilightVeil;
 			Setup(want.Kind, d, r, sites);
 			RiteKind now = New(list, core).Kind, was = Old(list, core).Kind;
 			cells.Add(now == was ? now.ToString() : $"{now} (旧:{was})");
@@ -529,6 +558,7 @@ Grid("爆发形（三角基座）", burst);
 Grid("唤引形（唤引铃座，M4 新）", summon);
 Grid("锚定形（镇渊铁桩）", anchor);
 Grid("净化基座（净化与林地祭坛）", purify);
+midnight = false;
 
 // ---- Qiyao altar: intended rite (its own work item, offerings, time and site) x core ----
 P();
@@ -692,6 +722,23 @@ void Check(string name, bool ok, string detail = "")
 	catch (Exception e) {
 		P($"| T2-F 以太晶与阶段门的运行检查 | 未跑：{e.GetType().Name}（读 Terraria.NPC 的静态字段要游戏外初始化过；这几项改到游戏里看） |");
 	}
+}
+// M4 T4-b: the rules of the two arcana that need no world (CultistRules is the mod's own code; the signatures are the ones EmpressRite and TrueNameSongRite register)
+{
+	var empress = new Signature(new[] { Order, Fire, Air }, RiteForm.Domain, 0, 0, null);
+	Check("T4-b 暮帘签名 律·火·风：光·风 晶对上 3；火·律 晶 2；水·风 晶 1；星核晶 律·火·风 3", Signatures.Match(empress, new SigilData(lightAir, RiteForm.Domain, false)) == 3 && Signatures.Match(empress, new SigilData(Core(Fire, Order, 3), RiteForm.Domain, false)) == 2
+		&& Signatures.Match(empress, new SigilData(Core(Water, Air, 3), RiteForm.Domain, false)) == 1 && Signatures.Match(empress, new SigilData(Star(Fire, Air, Order), RiteForm.Domain, false)) == 3);
+	Check("T4-b 暮帘的签名只认领域形：同一颗星核晶做成封锁形秘印对不上（0）", Signatures.Match(empress, new SigilData(Star(Fire, Air, Order), RiteForm.Seal, false)) == 0);
+	Check("T4-b 暮帘的午夜窗口：夜的中间三分之一，含午夜 16200", EmpressRite.MidnightFrom == 10800.0 && EmpressRite.MidnightTo == 21600.0 && EmpressRite.MidnightFrom < 16200.0 && 16200.0 < EmpressRite.MidnightTo);
+	Check("T4-b 暮帘克制：彩虹弹每刻走 80%（位置每刻拉回速度的 20%）", EmpressRite.RainbowKeep == 0.8f);
+	var chant = new Signature(new[] { Void, Order }, RiteForm.Summon, 0, 0, null);
+	Check("T4-b 真名点唱签名 虚·律：虚·律 双晶对上 2；虚晶 1；星核晶 虚·律·乱 2；封锁形的虚·律 0", Signatures.Match(chant, new SigilData(Core(Void, Order, 3), RiteForm.Summon, false)) == 2 && Signatures.Match(chant, new SigilData(Core(Void, -1, 3), RiteForm.Summon, false)) == 1
+		&& Signatures.Match(chant, new SigilData(Star(Void, Order, Chaos), RiteForm.Summon, false)) == 2 && Signatures.Match(chant, new SigilData(Core(Void, Order, 3), RiteForm.Seal, false)) == 0);
+	Check("T4-b 真名书开阵门槛：8 枚的一半 = 4（和 SetOnHalfLit 同一个阈值）；3 枚不够、4 枚够、8 枚够", CultistRules.Need == 4 && !CultistRules.Enough(0) && !CultistRules.Enough(3) && CultistRules.Enough(4) && CultistRules.Enough(8));
+	Check("T4-b 开阵前能凑够：扫描信徒 2 + 弓箭手 1 + 学者 1 = 4 个不同的 move id，都在 10000 兜底段之上",
+		new[] { TrueNameSongRite.MoveDevotee1, TrueNameSongRite.MoveDevotee2, TrueNameSongRite.MoveArcher, TrueNameSongRite.MoveScholar }.Distinct().Count() == CultistRules.Need
+		&& TrueNameSongRite.MoveDevotee1 > 10000 + 32);
+	Check("T4-b 克制 2 轮分身、最长 60 秒", CultistRules.Rounds == 2 && TrueNameSongRite.CounterTicks == 60 * 60);
 }
 // signature stubs: a stub gives way to the real registration, whichever comes first
 {

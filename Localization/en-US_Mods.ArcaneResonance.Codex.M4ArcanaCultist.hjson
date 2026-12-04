@@ -1,0 +1,32 @@
+Entries: {
+	arcana: {
+		cultist: {
+			Title: Lunatic Cultist - True Name Chant
+			Hint: Finish the note "True Name"; to start the rite you must also have half of the Lunatic Cultist's page lit in your true-name book.
+			Brief: Say the name: the real one is outlined for two clones
+			Lore: Say the name, and the shadows no longer count.
+			What:
+				'''
+				Signature: Void-Order, fixed, summon form. The core must match both void and order; any other core makes only a residual sigil.
+				Start condition: on the starter's true-name book, the Lunatic Cultist's page must have 4 runes lit (half of 8). Under that the preview says in red how many are lit now and the rite will not start. In multiplayer the starter's client reports the count to the server.
+				Counter "true name chant", 60 s (expert 48 s, master 39 s):
+				· The real Lunatic Cultist is outlined in gold; the clones are not.
+				· Once the counter lands, each clone phase he enters counts as a round; when the 2nd round ends, the counter ends (a hit on the real one, or a hit on a clone by mistake, ends a round). A round already running when the counter landed does not count.
+				When the counter ends he has adapted: it will not work a second time in the same fight.
+				Sigil effect: for 15 s, hiding and clone enemies within a screen of you (60 tiles across, 34 up and down) get a mark over their heads; the real Lunatic Cultist is marked gold and the clones violet. It does no damage.
+				'''
+			How:
+				'''
+				Preparation:
+				· Research: the note "True Name" opens this arcanum and the summon diagram together.
+				· Diagram: at least 2 summon bells per side, at least 6 chalk marks, mirrored left and right; a Void-Order crystal as the core.
+				· Offerings: 30 blue bricks, 1 each of the souls of fright, might and sight.
+				· Lighting the page: it needs 4 runes. Four ways: scan a Lunatic Devotee at the dungeon door for the first time, 2 runes; scan a Cultist Archer for the first time, 1; hear the Scholar speak of the people at the dungeon door, 1; fight him with the book, 1 per 10 s. The first three need no fight.
+				· Time and place: any hour; at least 60 dungeon bricks in the 81x61 tiles around the core, that is, the dungeon entrance. The rite takes 60 s. A wrong place makes a residual sigil.
+				Use: with the Cultist within 150 tiles, point the cursor at him and use the sigil.
+				Margin: he can be fought again: the ritual at the dungeon door returns about 12 minutes after its tablet is destroyed.
+				'''
+			Obtain: The sigil is made by the rite, not crafted.
+		}
+	}
+}
