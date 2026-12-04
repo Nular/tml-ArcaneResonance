@@ -146,9 +146,11 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 					if (!me.HasItem(type))
 						me.QuickSpawnItem(me.GetSource_Misc("PillarEmber"), type);
 					claimed[row] = true;
+					global::ArcaneResonance.Content.Codex.PillarSpreadState.Mark(row); // M5 T2: the four-pillar spread reads this
 					break;
 				case Result.Already:
 					claimed[row] = true;
+					global::ArcaneResonance.Content.Codex.PillarSpreadState.Mark(row);
 					Main.NewText(PillarText.Get("Ember.Already", "This pillar's ember is already in your hands.").Value, Color.Gray);
 					break;
 				default:

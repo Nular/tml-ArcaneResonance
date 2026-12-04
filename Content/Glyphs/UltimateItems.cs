@@ -19,9 +19,6 @@ namespace ArcaneResonance.Content.Glyphs
 	{
 		public abstract GlyphId Glyph { get; }
 
-		/// <summary>Any existing 16-pixel texture: the real drawing is the rune, done in PreDraw.</summary>
-		public override string Texture => "ArcaneResonance/Content/Glyphs/GlyphOrbitRune";
-
 		public override LocalizedText DisplayName => M4BText.Get("Items." + Name + ".DisplayName", GlyphTable.Get(Glyph).DisplayName.Value);
 
 		public override LocalizedText Tooltip => M4BText.Get("Items." + Name + ".Tooltip", "Right-click to learn this ultimate glyph. It goes into a seal slot; one ultimate per book.");
@@ -48,19 +45,24 @@ namespace ArcaneResonance.Content.Glyphs
 				Main.NewText(M4BText.Get("Items.Known", "You already know {0}. The glyph dissolves into dust.").Format(def.DisplayName.Value), Color.LightGray);
 		}
 
-		public override bool PreDrawInInventory(SpriteBatch spriteBatch, Vector2 position, Rectangle frame, Color drawColor, Color itemColor, Vector2 origin, float scale) =>
-			DrawRune(spriteBatch, position, 1.8f * scale);
+		// M5 T2: the art session's slate (32x32, <ClassName>.png) is drawn by the engine; only the glow behind it is ours.
+		public override bool PreDrawInInventory(SpriteBatch spriteBatch, Vector2 position, Rectangle frame, Color drawColor, Color itemColor, Vector2 origin, float scale)
+		{
+			DrawGlow(spriteBatch, position + (frame.Size() / 2f - origin) * scale, 1.8f * scale);
+			return true;
+		}
 
-		public override bool PreDrawInWorld(SpriteBatch spriteBatch, Color lightColor, Color alphaColor, ref float rotation, ref float scale, int whoAmI) =>
-			DrawRune(spriteBatch, Item.Center - Main.screenPosition, 1.8f * scale);
+		public override bool PreDrawInWorld(SpriteBatch spriteBatch, Color lightColor, Color alphaColor, ref float rotation, ref float scale, int whoAmI)
+		{
+			DrawGlow(spriteBatch, Item.Center - Main.screenPosition, 1.8f * scale);
+			return true;
+		}
 
-		private bool DrawRune(SpriteBatch sb, Vector2 at, float scale)
+		private void DrawGlow(SpriteBatch sb, Vector2 at, float scale)
 		{
 			Color tint = Common.Aspects.AspectRegistry.Get(GlyphTable.Get(Glyph).Aspect).Color;
 			float pulse = 0.85f + 0.15f * (float)System.Math.Sin(Main.timeForVisualEffects / 20.0);
 			sb.Draw(Common.Fx.FxTextures.Glow, at, null, Common.Fx.FxColor.Glow(tint, 0.55f * pulse), 0f, Common.Fx.FxTextures.Glow.Size() / 2f, scale * 0.6f, SpriteEffects.None, 0f);
-			GlyphRunes.Draw(sb, Glyph, at, Color.White * pulse, 0f, scale);
-			return false;
 		}
 	}
 

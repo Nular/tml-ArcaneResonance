@@ -52,8 +52,8 @@ namespace ArcaneResonance.Content.Potions2
 
 		public override string LocalizationCategory => "M4C.Buffs";
 
-		// shortcut: no own icon yet (the art list has one potion picture only); borrows the Heartguard icon. Replace when the art session draws it.
-		public override string Texture => "ArcaneResonance/Content/Potions2/HeartguardBuff";
+		// M5 T2: its own icon, the art session's CelestialDraughtBuff.png (the file keeps that name).
+		public override string Texture => "ArcaneResonance/Content/Potions2/CelestialDraughtBuff";
 
 		public override LocalizedText DisplayName => this.GetLocalization(nameof(DisplayName), () => "Celestial");
 

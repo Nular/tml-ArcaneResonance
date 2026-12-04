@@ -25,7 +25,7 @@ namespace ArcaneResonance.Content.Research.Insight
 		private const int IconW = 36, IconH = 22, FrameStride = 38;
 
 		/// <summary>Top-left of the icon in UI pixels.</summary>
-		private static Point Anchor => new(Main.screenWidth / 2 - IconW / 2, 44);
+		private static Point Anchor => new((int)(Main.screenWidth / Main.UIScale / 2f) - IconW / 2, 44); // M5 T2: UI units (the layer is InterfaceScaleType.UI), so the centre is half of screenWidth / UIScale
 
 		private static bool Visible(Player p) =>
 			p != null && p.active && !Main.gameMenu && !ArcaneUi.AnyOpen

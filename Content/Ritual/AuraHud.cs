@@ -129,9 +129,11 @@ namespace ArcaneResonance.Content.Ritual
 				string recoverText = dissonance >= 250 ? slowRecover.Format(1 + dissonance / 250) : "";
 				string text = line.Format(aura, state, dissonance, tendName, nodeText, arrow, recoverText);
 				Vector2 size = FontAssets.MouseText.Value.MeasureString(text);
-				var pos = new Vector2(Main.screenWidth / 2f - size.X / 2f, 84f);
+				// M5 T2: this layer is drawn in UI units, so the centre is half of the UI width (screenWidth / UIScale), not of the screen
+					float uiWidth = Main.screenWidth / Main.UIScale;
+					var pos = new Vector2(uiWidth / 2f - size.X / 2f, 84f);
 				// M3-UI: keep the line on the screen (a long node line was cut at the edges) and put it on a dark wood plate so it reads on any sky
-				pos.X = MathHelper.Clamp(pos.X, 14f, System.Math.Max(14f, Main.screenWidth - size.X - 14f));
+				pos.X = MathHelper.Clamp(pos.X, 14f, System.Math.Max(14f, uiWidth - size.X - 14f));
 				UiDraw.Nine(Main.spriteBatch, UiTex.Get("Tray.png"), new Rectangle((int)pos.X - 10, (int)pos.Y - 3, (int)size.X + 20, (int)size.Y + 6), 8, Color.White * 0.9f);
 				// M3 S2: colour by the worse of dissonance (high = purple) and aura (drained = orange, dense = gold), else the old light blue.
 				Color col = dissonance >= AuraSystem.HighDissonance ? new Color(230, 160, 255)
@@ -143,7 +145,7 @@ namespace ArcaneResonance.Content.Ritual
 				string tuning = TuningLine(c);
 				if (tuning.Length > 0) {
 					Vector2 size2 = FontAssets.MouseText.Value.MeasureString(tuning);
-					var pos2 = new Vector2(MathHelper.Clamp(Main.screenWidth / 2f - size2.X / 2f, 14f, System.Math.Max(14f, Main.screenWidth - size2.X - 14f)), pos.Y + size.Y + 8f);
+					var pos2 = new Vector2(MathHelper.Clamp(uiWidth / 2f - size2.X / 2f, 14f, System.Math.Max(14f, uiWidth - size2.X - 14f)), pos.Y + size.Y + 8f);
 					UiDraw.Nine(Main.spriteBatch, UiTex.Get("Tray.png"), new Rectangle((int)pos2.X - 10, (int)pos2.Y - 3, (int)size2.X + 20, (int)size2.Y + 6), 8, Color.White * 0.9f);
 					ChatManager.DrawColorCodedStringWithShadow(Main.spriteBatch, FontAssets.MouseText.Value, tuning, pos2, new Color(190, 225, 255), 0f, Vector2.Zero, Vector2.One);
 				}

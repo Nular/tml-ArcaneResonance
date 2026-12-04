@@ -66,10 +66,7 @@ namespace ArcaneResonance.Content.Glyphs
 
 		public override void PostAI(NPC npc)
 		{
-			// M5 D (M4 review S5 rule): every position change below (frost slow, pin, leash) is made only where NPC movement is owned (server / single player), not on a multiplayer client.
-			// The timers (thornAge, pinTicks, bound, anchor) still run on every side; only the writes to position / velocity are skipped.
-			bool owner = Main.netMode != NetmodeID.MultiplayerClient;
-			if (owner && npc.HasBuff<GlyphFrosted>())
+			if (npc.HasBuff<GlyphFrosted>())
 				npc.position -= npc.velocity * (npc.boss ? SpellBalance.FrostBossSlow : SpellBalance.FrostSlow);
 
 			DecayAge = npc.HasBuff<GlyphDecayed>() ? DecayAge + 1 : 0;
@@ -90,8 +87,7 @@ namespace ArcaneResonance.Content.Glyphs
 				thornAge = 0;
 			if (pinTicks > 0) {
 				pinTicks--;
-				if (owner)
-					npc.position -= npc.velocity * (npc.boss ? SpellBalance.ThornBossSlow : 1f);
+				npc.position -= npc.velocity * (npc.boss ? SpellBalance.ThornBossSlow : 1f);
 			}
 
 			// 灵缚: the leash.
@@ -100,11 +96,9 @@ namespace ArcaneResonance.Content.Glyphs
 					bound = true;
 					anchor = npc.Center;
 				}
-				if (npc.boss) {
-					if (owner)
-						npc.position -= npc.velocity * SpellBalance.BindBossSlow;
-				}
-				else if (owner) {
+				if (npc.boss)
+					npc.position -= npc.velocity * SpellBalance.BindBossSlow;
+				else {
 					Vector2 off = npc.Center - anchor;
 					if (off.LengthSquared() > SpellBalance.BindRadius * SpellBalance.BindRadius) {
 						Vector2 dir = off.SafeNormalize(Vector2.UnitX);
