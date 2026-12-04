@@ -89,7 +89,9 @@ domain = new List<RiteRecipe> {
 	Make(RiteKind.SeaVeil, "Stone", c => Matches(c, Water, Air) >= 2, () => rain, () => site.Contains("surface"), new[] { "WaterBucket", "MistDraught", "SoulOfFlight" }),
 	Make(RiteKind.TuneToll, "Stone", c => Matches(c, Chaos, Void) >= 2, () => true, () => site.Contains("nearTower"), new[] { "OffKeyShard", "PurificationPowder" }),
 	// M4 T0 (plan 3.2 stub parameters): the still-wind curse (无风 is a time that must hold), the twilight veil, the furnace heart (Frost Moon). Conditions are the plan's defaults, T4 / T5 replace them.
-	Make(RiteKind.StillWind, "Stone", c => M(c, RiteForm.Domain, Water, Air) >= 2, () => windless, () => site.Contains("ocean"), new[] { "TruffleWorm", "SeaWaterPotion", "SoulOfFlight" }),
+	// M4 T4-a: the real conditions of StillWindRite.cs (no wind = |windSpeedTarget| < 0.1, the ocean, truffle worm / 2 water buckets / 5 souls of flight). Preferred, as in the mod: the last tie
+	// (neither the sea veil's rain nor the still wind holds, both sites do) goes to it whatever the registration order.
+	Pref(Make(RiteKind.StillWind, "Stone", c => M(c, RiteForm.Domain, Water, Air) >= 2, () => windless, () => site.Contains("ocean"), new[] { "TruffleWorm", "WaterBucket", "SoulOfFlight" })),
 	Make(RiteKind.TwilightVeil, "Stone", c => M(c, RiteForm.Domain, Order, Fire, Air) >= 2, () => !day, () => site.Contains("hallow"), new[] { "Prismatite", "SoulOfLight", "Moonglow" }),
 	Make(RiteKind.FrostHearth, "Stone", c => M(c, RiteForm.Domain, Fire, Earth) >= 2, () => !day, () => site.Contains("surface"), new[] { "Hellstone", "ThermalSoup", "SoulSeal" }),
 	// DomainBasic is registered here first on purpose: Fallback must keep it last whatever the order.
@@ -125,7 +127,8 @@ seal = new List<RiteRecipe> {
 	// M4 T0 (plan 3.2): the sky seal needs a star core that matches all 3 (虚·律·乱) on a new-moon night in space; the golem writ (土·火·律, day, temple); the magnetic chaos ward (乱·律);
 	// the generic bind (T5-b). Seal form. The star core is checked with the sigil match, exactly as the real CoreOk will.
 	Make(RiteKind.SkySeal, "Chain", c => c.IsStarCore && M(c, RiteForm.Seal, Void, Order, Chaos) == 3, () => !day && newMoon, () => site.Contains("space"), new[] { "SolarFragment", "VortexFragment", "NebulaFragment", "StardustFragment", "EmberSolar", "EmberVortex", "EmberNebula", "EmberStardust", "CelestialDraught" }),
-	Make(RiteKind.GolemBrickWrit, "Chain", c => M(c, RiteForm.Seal, Earth, Fire, Order) >= 2, () => day, () => site.Contains("temple"), new[] { "LihzahrdBrick", "SolarTablet", "LizardBattery" }),
+	// M4 T4-a: the real conditions of GolemEdictRite.cs (day, the core in front of a temple wall, 30 Lihzahrd bricks / 10 sunplate blocks / 1 power cell; 熔·律 matches all three).
+	Make(RiteKind.GolemBrickWrit, "Chain", c => M(c, RiteForm.Seal, Earth, Fire, Order) >= 2, () => day, () => site.Contains("temple"), new[] { "LihzahrdBrick", "SunplateBlock", "LihzahrdPowerCell" }),
 	Make(RiteKind.MagnetChaosWard, "Chain", c => M(c, RiteForm.Seal, Chaos, Order) >= 2, () => true, () => site.Contains("high"), new[] { "Wire", "MeteoriteBar", "ChaosOrderDraught" }),
 	Make(RiteKind.BindBasic, "Chain", c => !c.IsEmpty && c.Tier >= 2 && !OtherAccepts(() => seal, c, RiteKind.BindBasic), () => true, () => true, new[] { "IronBar", "Chain" }, fallback: true),
 };
@@ -250,7 +253,7 @@ RiteRecipe Old(List<RiteRecipe> list, CrystalData core)
 
 void Setup(RiteKind kind, bool wantDay, bool wantRain, params string[] sites)
 {
-	day = wantDay; rain = wantRain; dusk = kind == RiteKind.Requiem; newMoon = kind == RiteKind.VeinChain;
+	day = wantDay; rain = wantRain; dusk = kind == RiteKind.Requiem; newMoon = kind == RiteKind.VeinChain; windless = kind == RiteKind.StillWind; // M4 T4-a: the still-wind curse is made in no wind
 	site.Clear(); foreach (string s in sites) site.Add(s);
 	carried.Clear(); foreach (string o in offerNames[kind]) carried.Add(o);
 }
@@ -464,6 +467,33 @@ P("|---|---|");
 	P("两行相同＝顺序无关（游戏里 CraftRites 和 UltimateForge 谁先加载没核，所以必须相同）。");
 }
 
+// ---- M4 T4-a: the ancient brick writ (Golem, seal form) and the still-wind curse (Duke Fishron, domain form), with their real conditions ----
+P();
+P("### M4 T4-a 新增格：古砖密令（104）、静风咒（105）");
+P("| # | 情形 | 新顺序选中 | 旧顺序选中 | 反注册顺序选中 | 期望 |");
+P("|---|---|---|---|---|---|");
+CrystalData magmaOrder = Core(AspectId("Magma"), Order, 3);
+string[] golemBag = BagOf(RiteKind.GolemBrickWrit), brokenBag = BagOf(RiteKind.BrokenPath), gearBag = BagOf(RiteKind.GearLock);
+Case2(103, "熔·律 阶3（对石巨人 土·火·律 满 3）＋锁链桩＋白天＋神庙＋只带古砖密令祭品", seal, magmaOrder, true, false, new[] { "temple" }, golemBag, RiteKind.GolemBrickWrit);
+Case2(104, "同阵核＋白天神庙＋背包空（断途石圈、守晶叠阵、齿轮卡锁也收这颗阵核，天时地利把它们筛掉，只剩古砖密令）", seal, magmaOrder, true, false, new[] { "temple" }, Array.Empty<string>(), RiteKind.GolemBrickWrit);
+Case2(105, "同阵核＋夜晚神庙＋只带古砖密令祭品（天时不对，仍选它，成残印）", seal, magmaOrder, false, false, new[] { "temple" }, golemBag, RiteKind.GolemBrickWrit);
+Case2(106, "律·土 阶3＋白天＋神庙＋古砖密令和断途石圈两套祭品都带（两套天时都成立，地利分开：神庙里没有地表）", seal, Core(Order, Earth, 3), true, false, new[] { "temple" }, golemBag.Concat(brokenBag).ToArray(), RiteKind.GolemBrickWrit);
+Case2(107, "同上，但在地表、不在神庙（古砖密令的地利不满足，断途石圈的满足）", seal, Core(Order, Earth, 3), true, false, new[] { "surface" }, golemBag.Concat(brokenBag).ToArray(), RiteKind.BrokenPath);
+Case2(108, "律·土 阶3＋夜晚＋有电线＋神庙＋齿轮卡锁和古砖密令两套祭品都带（天时分开：夜晚只有齿轮卡锁成立）", seal, Core(Order, Earth, 3), false, false, new[] { "wire", "temple" }, gearBag.Concat(golemBag).ToArray(), RiteKind.GearLock);
+Case2(109, "火·水 阶2（对石巨人一个都对不上）＋白天神庙＋只带古砖密令祭品（祭品先于阵核，仍选它，成残印）", seal, Core(Fire, Water, 2), true, false, new[] { "temple" }, golemBag, RiteKind.GolemBrickWrit);
+Case2(110, "水·风 阶3（别的阵核）＋白天神庙＋背包空（没有谁要这颗阵核，通用封锁）", seal, Core(Water, Air, 3), true, false, new[] { "temple" }, Array.Empty<string>(), RiteKind.BindBasic);
+string[] stillBag = BagOf(RiteKind.StillWind), seaBag2 = BagOf(RiteKind.SeaVeil);
+CrystalData waterAir = Core(Water, Air, 3);
+Case2(111, "水·风 阶3＋重岩基座＋无风＋海边＋只带静风咒祭品", domain, waterAir, false, false, new[] { "ocean", "surface" }, stillBag, RiteKind.StillWind, wl: true);
+Case2(112, "同上，但风大（天时不对；预览的拒绝会拦住开始，选配方仍是它）", domain, waterAir, false, false, new[] { "ocean", "surface" }, stillBag, RiteKind.StillWind);
+Case2(113, "水·风 阶3＋雨天地表＋只带海雾帷祭品（同基座同签名，海雾帷照旧）", domain, waterAir, false, true, new[] { "surface" }, seaBag2, RiteKind.SeaVeil);
+Case2(114, "水·风 阶3＋无风＋不下雨＋海边＋静风咒和海雾帷两套祭品都带（无风的是静风咒，下雨的才是海雾帷）", domain, waterAir, false, false, new[] { "ocean", "surface" }, stillBag.Concat(seaBag2).ToArray(), RiteKind.StillWind, wl: true);
+Case2(115, "水·风 阶3＋下雨＋风大＋海边＋两套祭品都带（下雨的是海雾帷）", domain, waterAir, false, true, new[] { "ocean", "surface" }, stillBag.Concat(seaBag2).ToArray(), RiteKind.SeaVeil);
+Case2(116, "水·风 阶3＋下雨＋无风＋海边＋两套祭品都带（两边天时地利都成立：静风咒 Preferred，不看登记顺序）", domain, waterAir, false, true, new[] { "ocean", "surface" }, stillBag.Concat(seaBag2).ToArray(), RiteKind.StillWind, wl: true);
+Case2(117, "水·风 阶3＋晴天＋风大＋海边＋背包空（评审 S6 那一格：两边天时都不满足、地利都满足；静风咒 Preferred）", domain, waterAir, false, false, new[] { "ocean", "surface" }, Array.Empty<string>(), RiteKind.StillWind);
+Case2(118, "同上，但在内陆地表（静风咒的地利不满足，海雾帷的满足）", domain, waterAir, false, false, new[] { "surface" }, Array.Empty<string>(), RiteKind.SeaVeil);
+Case2(119, "水·风 阶3＋无风＋晴天＋内陆地表＋背包空（天时分开：无风的是静风咒；地利不满足但天时先筛）", domain, waterAir, false, false, new[] { "surface" }, Array.Empty<string>(), RiteKind.StillWind, wl: true);
+
 // ---- the cell of plan-review S6 / plan 0-15: 水·风 core on the stone pedestal, no offerings, still-wind curse vs sea veil (same pedestal, same signature) ----
 P();
 P("### 评审 S6 那一格：阵核 水·风 阶3＋重岩基座＋两边祭品都不带（静风咒 vs 海雾帷）");
@@ -506,13 +536,15 @@ void Grid(string title, List<RiteRecipe> list)
 	foreach (RiteRecipe want in list) {
 		var cells = new List<string>();
 		foreach ((string _, CrystalData core) in cores) {
-			bool d = want.Kind is RiteKind.SleepCloud or RiteKind.FalseSun or RiteKind.BrokenPath or RiteKind.CrystalFork;
+			bool d = want.Kind is RiteKind.SleepCloud or RiteKind.FalseSun or RiteKind.BrokenPath or RiteKind.CrystalFork or RiteKind.GolemBrickWrit;
 			bool r = want.Kind is RiteKind.MountainSeal or RiteKind.Hearth or RiteKind.RustRain or RiteKind.SeaVeil;
 			string[] sites = want.Kind switch {
 				RiteKind.Hearth => new[] { "snow" }, RiteKind.SleepCloud => new[] { "jungle" }, RiteKind.Withering => new[] { "undergroundJungle" },
 				RiteKind.RustRain => new[] { "underground" }, RiteKind.TuneToll => new[] { "nearTower" }, RiteKind.TrueSight => new[] { "crimson" },
 				RiteKind.VeinChain => new[] { "corrupt" }, RiteKind.Requiem => new[] { "dungeon" }, RiteKind.GearLock => new[] { "wire" },
 				RiteKind.CrystalFork => new[] { "hallow" }, RiteKind.CrystalGuard => new[] { "stand" },
+				RiteKind.GolemBrickWrit => new[] { "temple" }, RiteKind.StillWind => new[] { "ocean", "surface" }, // M4 T4-a: a temple wall behind the core; the ocean beach is also surface
+
 				_ => new[] { "surface" },
 			};
 			Setup(want.Kind, d, r, sites);

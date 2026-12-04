@@ -1,0 +1,34 @@
+Ritual: {
+	CounterLine: The bricks light up - and its head dares not glare.
+	Unlocked: "You can read the writing on the temple bricks: the arcanum \"Ancient Brick Writ\" is noted down."
+}
+
+Rumor: {
+	Bricks: The temple bricks are cut with writing, every line a command. The Golem listens to the same set.
+}
+
+Items: {
+	CoreLine: "Core: {0}"
+	ResidualLine: "Residual sigil: no counter effect"
+
+	LihzahrdEdictSigil: {
+		DisplayName: Ancient Brick Writ Sigil
+		Tooltip:
+			'''
+			For 15 s you are safe from trap projectiles, and trap projectiles within 20 tiles are stopped
+			On the Golem: every fireball and eye beam from its head has a 44% chance to be scrapped on the spot
+			"The bricks speak, and what they speak is law"
+			'''
+	}
+}
+
+Buffs: {
+	LihzahrdEdictDebuff: {
+		DisplayName: Ancient Brick Writ
+		Description: The head's fireballs and beams come and go
+	}
+}
+
+Projectiles: {
+	LihzahrdEdictProj.DisplayName: Ancient Brick Writ
+}

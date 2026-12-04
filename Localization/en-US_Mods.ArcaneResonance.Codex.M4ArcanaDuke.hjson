@@ -1,0 +1,32 @@
+Entries: {
+	arcana: {
+		duke: {
+			Title: Duke Fishron - Still Wind
+			Hint: Finish the tier 2 note "Ley", and bring a water-air crystal and a truffle worm.
+			Brief: Water-Air, domain form; sharknado bolts and sharknados last half as long
+			Lore: When the wind stops, the water it lifted falls back to the sea.
+			What:
+				'''
+				Signature: Water-Air, fixed, domain form.
+				Counter "still wind", 20 s (expert 16 s, master 13 s):
+				· The sharknado bolts the Duke fires last half as long and break up halfway; the one that chases you too.
+				· The sharknados that those bolts make when they break last half as long too. The sharknados of bolts that were not countered are as before.
+				· The Duke's own charges and its other shots are not changed.
+				When the counter ends it has adapted: it will not work a second time in the same fight.
+				Sigil effect: a ring of still air at your feet, radius 20 tiles, for 20 s. For that time, shots fired by enemies inside it leave 10% slower; a shot that does no damage (the sharknado bolt) is left out; your own projectiles are not touched. It does no damage.
+				'''
+			How:
+				'''
+				Preparation:
+				· Research: the tier 2 note "Ley", and the domain diagram.
+				· Diagram: at least 2 stone pedestals per side, at least 6 chalk marks; the core is a water-air crystal.
+				· Offerings: 1 truffle worm, 2 water buckets, 5 souls of flight.
+				· Time: no wind, a wind speed below 0.1. When the wind is up and a core lies in the rite core, the preview says the rite cannot start; do the calming weather rite first, it sets the wind to 0 for 4 game hours.
+				· Place: the ocean, within 380 tiles of either edge of the world and above the surface line. The rite takes 60 s. A wrong place or core makes a residual sigil.
+				Use: once the Duke has come, point the cursor at it and use the sigil.
+				Margin: the sea veil also takes the stone pedestals and a water-air crystal; whichever set of offerings you carry is the one the diagram reads.
+				'''
+			Obtain: The sigil is made by the rite, not crafted. Truffle worms are caught with a bug net in the underground glowing mushroom fields in hardmode; buckets of water and souls of flight as usual.
+		}
+	}
+}
