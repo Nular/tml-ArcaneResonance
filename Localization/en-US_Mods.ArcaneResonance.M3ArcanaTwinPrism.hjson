@@ -1,0 +1,29 @@
+Ritual: {
+	CounterLine: The prism turns - and the light goes back to its maker.
+}
+
+Items: {
+	TwinPrismSigil: {
+		DisplayName: Twin Prism Sigil
+		Tooltip:
+			'''
+			Two prisms float before you for 16 s and throw light bolts at the nearest enemies
+			A laser eye beam that touches a prism turns back and burns its maker
+			"Glass does not stop light. Glass gives it back."
+			'''
+		CoreLine: Core: {0}
+		ResidualLine: Residual sigil: no counter effect
+	}
+}
+
+Buffs: {
+	PrismBeamDebuff: {
+		DisplayName: Twin Prism
+		Description: Its lasers turn back when they touch a prism
+	}
+}
+
+Projectiles: {
+	TwinPrismProj.DisplayName: Prism
+	PrismBoltProj.DisplayName: Prism Bolt
+}

@@ -1,0 +1,28 @@
+Ritual: {
+	CounterLine: Where the false sun shines, the moth will not lay.
+}
+
+Items: {
+	FalseSunSigil: {
+		DisplayName: False Sun Sigil
+		Tooltip:
+			'''
+			A false sun rises at the cursor for 16 s and scorches enemies within 22 tiles
+			In an eclipse: a Mothron in its light lays half as many eggs
+			"The one in the sky goes dark. The one in your hand does not."
+			'''
+		CoreLine: Core: {0}
+		ResidualLine: Residual sigil: no counter effect
+	}
+}
+
+Buffs: {
+	FalseSunDebuff: {
+		DisplayName: False Sun
+		Description: The false sun shines on it, and it lays half as many eggs
+	}
+}
+
+Projectiles: {
+	FalseSunProj.DisplayName: False Sun
+}

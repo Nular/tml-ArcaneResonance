@@ -1,0 +1,161 @@
+using System;
+using System.IO;
+using ArcaneResonance.Common.Fx;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Terraria;
+using Terraria.Audio;
+using Terraria.DataStructures;
+using Terraria.ID;
+using Terraria.ModLoader;
+
+namespace ArcaneResonance.Content.Ritual.Arcana.TwinPrism
+{
+	/// <summary>
+	/// The counter of 双镜棱光: a laser of the laser eye (Retinazer; EyeLaser 83 in phase 1, DeathLaser 100 in phase 2) that touches a prism of a cast
+	/// sigil is removed by the server and answered by a friendly copy of the owner of that sigil, in the same place, flying back at the laser eye, with half the laser's damage.
+	/// The fire eye's shots (96, 101) are not touched.
+	///
+	/// Why a copy and not a flipped laser (M1 shortcut, MirrorVeilProj, now answered here): vanilla does not sync a change of owner or team of a projectile, and the laser
+	/// belongs to the server, so a flipped one would stay hostile on the clients. Why the owner's client makes the copy: a player's projectile is the player's client's (chosen-design
+	/// 10.2), so its hits, its damage and the 6% budget (<see cref="TwinPrismProj.SharedCap"/>) all live in one place.
+	///
+	/// Server / single player only (clients do nothing here but receive <see cref="EventRefract"/>):
+	///   OnSpawn      notes which laser eye made the shot (EntitySource_Parent of the NPC, set by vanilla's GetSource_FromAI);
+	///   PostAI       runs once per update, extra updates included (the lasers have extraUpdates 2, so about 9 pixels per call): a point test against the two prisms of every
+	///                cast, 30 pixels wide each, cannot be skipped over. It acts only while the laser eye has <see cref="PrismBeamDebuff"/>.
+	/// Single player spawns the copy at once. A dedicated server removes the laser (KillProjectile) and tells the owner's client with one
+	/// ArcanaMsg.Event (kind TwinPrism, subtype <see cref="EventRefract"/>; payload: owner u8, position, velocity, damage i32). The message goes to that client only.
+	/// </summary>
+	public sealed class PrismLaserGlobal : GlobalProjectile
+	{
+		public const byte EventRefract = 1;
+		private const float MaxSpeed = 32f;
+		private const int MaxDamage = 500;
+
+		/// <summary>Debugger switch (server / single player): turn every laser eye laser that touches a prism, with or without the counter.</summary>
+		internal static bool DebugAlways;
+
+		/// <summary>Server / single player, debugger: lasers turned so far (for the "report" action).</summary>
+		internal static int Turned;
+
+		public override bool InstancePerEntity => true;
+
+		private int origin = -1;
+
+		public override bool AppliesToEntity(Projectile entity, bool lateInstantiation) =>
+			entity.type == ProjectileID.EyeLaser || entity.type == ProjectileID.DeathLaser;
+
+		public override void OnSpawn(Projectile projectile, IEntitySource source)
+		{
+			if (Main.netMode != NetmodeID.MultiplayerClient && source is EntitySource_Parent { Entity: NPC npc } && npc.type == NPCID.Retinazer)
+				origin = npc.whoAmI;
+		}
+
+		public override void PostAI(Projectile projectile)
+		{
+			if (origin < 0 || Main.netMode == NetmodeID.MultiplayerClient || !projectile.active || !projectile.hostile)
+				return;
+			NPC eye = Main.npc[origin];
+			if (!eye.active || eye.type != NPCID.Retinazer || (!DebugAlways && !eye.HasBuff(ModContent.BuffType<PrismBeamDebuff>())))
+				return;
+			int director = ModContent.ProjectileType<TwinPrismProj>();
+			foreach (Projectile cast in Main.ActiveProjectiles) {
+				if (cast.type != director)
+					continue;
+				for (int i = 0; i < 2; i++) {
+					if (Vector2.DistanceSquared(TwinPrismProj.PrismPos(cast, i), projectile.Center) <= TwinPrismProj.HitRadius * TwinPrismProj.HitRadius) {
+						Turn(projectile, eye, cast.owner);
+						return;
+					}
+				}
+			}
+		}
+
+		private static void Turn(Projectile laser, NPC eye, int owner)
+		{
+			Vector2 at = laser.Center;
+			Vector2 back = (eye.Center - at).SafeNormalize(-laser.velocity.SafeNormalize(Vector2.UnitX));
+			Vector2 vel = back * Math.Max(laser.velocity.Length(), 8f);
+			int damage = Math.Max(1, laser.damage / 2);
+			int identity = laser.identity, laserOwner = laser.owner;
+			laser.Kill();
+			Turned++;
+			if (Main.netMode == NetmodeID.Server) {
+				NetMessage.SendData(MessageID.KillProjectile, -1, -1, null, identity, laserOwner);
+				if (owner < 0 || owner >= Main.maxPlayers || !Main.player[owner].active)
+					return;
+				ModPacket p = ArcanaNet.StartEvent(RiteKind.TwinPrism, EventRefract);
+				p.Write((byte)owner);
+				p.Write(at.X);
+				p.Write(at.Y);
+				p.Write(vel.X);
+				p.Write(vel.Y);
+				p.Write(damage);
+				p.Send(toClient: owner);
+			}
+			else
+				SpawnCopy(owner, at, vel, damage);
+		}
+
+		/// <summary>Client handler of the server's message.</summary>
+		internal static void ReceiveRefract(BinaryReader r, int from)
+		{
+			int owner = r.ReadByte();
+			var at = new Vector2(r.ReadSingle(), r.ReadSingle());
+			var vel = new Vector2(r.ReadSingle(), r.ReadSingle());
+			int damage = r.ReadInt32();
+			if (Main.netMode == NetmodeID.MultiplayerClient && owner == Main.myPlayer)
+				SpawnCopy(owner, at, vel, damage);
+		}
+
+		/// <summary>The owner's client (or single player): the turned laser as the owner's own projectile, and the flash where it was turned.</summary>
+		private static void SpawnCopy(int owner, Vector2 at, Vector2 vel, int damage)
+		{
+			if (owner != Main.myPlayer || !float.IsFinite(at.X) || !float.IsFinite(at.Y) || !float.IsFinite(vel.X) || !float.IsFinite(vel.Y))
+				return;
+			if (vel.Length() > MaxSpeed)
+				vel = vel.SafeNormalize(Vector2.UnitX) * MaxSpeed;
+			Projectile.NewProjectile(Main.player[owner].GetSource_Misc("PrismRefract"), at, vel, ModContent.ProjectileType<PrismBoltProj>(),
+				Math.Clamp(damage, 1, MaxDamage), 0f, owner, PrismBoltProj.ModeRefract);
+			if (Main.dedServ)
+				return;
+			float k = FxSafety.Intensity(owner, at, 160f);
+			FxParticles.Burst(at, 30, 5f, TwinPrismProj.Spectrum(Main.rand.NextFloat()), 0.4f, 26, glow: true, FxLayer.BehindProjectiles, k);
+			SoundEngine.PlaySound(SoundID.Item101 with { Pitch = 0.4f, Volume = 0.7f }, at);
+		}
+	}
+
+	/// <summary>
+	/// Counter look on the laser eye: a ring of split colours turning round it and a rune over its head, drawn with the NPC (no world particles on a moving boss;
+	/// M1-2). Drawing only: the counter itself is <see cref="PrismLaserGlobal"/>. The turn follows real time and nothing is advanced in Draw.
+	/// </summary>
+	public sealed class RetinazerPrismFx : GlobalNPC
+	{
+		private const int Sparks = 6;
+
+		public override bool AppliesToEntity(NPC npc, bool lateInstantiation) => npc.type == NPCID.Retinazer;
+
+		public override bool PreDraw(NPC npc, SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
+		{
+			if (!npc.HasBuff(ModContent.BuffType<PrismBeamDebuff>()) || FxTextures.Spark == null || npc.IsABestiaryIconDummy)
+				return true;
+			float time = Main.GlobalTimeWrappedHourly;
+			float k = FxSafety.MaxGlowOnEnemy * 0.5f;
+			float r = Math.Max(npc.width, npc.height) * 0.7f;
+			for (int s = 0; s < Sparks; s++) {
+				float a = time * 1.6f + MathHelper.TwoPi * s / Sparks;
+				Vector2 p = npc.Center + new Vector2(MathF.Cos(a), MathF.Sin(a)) * r - screenPos;
+				spriteBatch.Draw(FxTextures.Spark, p, null, FxColor.Glow(TwinPrismProj.Spectrum(s / (float)Sparks + time * 0.2f), k), a + MathHelper.PiOver2,
+					FxTextures.Spark.Size() / 2f, 0.6f, SpriteEffects.None, 0f);
+			}
+			if (FxTextures.Runes != null) {
+				float blink = 0.55f + 0.45f * MathF.Sin(time * 4f);
+				Vector2 above = new Vector2(npc.Center.X, npc.Top.Y - 22f) - screenPos;
+				spriteBatch.Draw(FxTextures.Runes, above, FxTextures.RuneFrame(3), FxColor.Glow(TwinPrismProj.Spectrum(time * 0.3f), k * blink), 0f,
+					new Vector2(FxTextures.RuneSize / 2f), 1.5f, SpriteEffects.None, 0f);
+			}
+			return true;
+		}
+	}
+}

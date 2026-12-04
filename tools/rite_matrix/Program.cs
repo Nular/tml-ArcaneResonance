@@ -210,6 +210,20 @@ Case(21, "同阵核＋夜晚＋没有电线＋只带齿轮卡锁祭品（地利�
 Case(22, "土·水阵核＋雨夜地下＋只带锈蚀雨祭品，同时带着重山印祭品", domain, Core(Earth, Water, 3), false, true, new[] { "underground" }, offerNames[RiteKind.RustRain].Concat(offerNames[RiteKind.MountainSeal]).ToArray(), RiteKind.RustRain);
 Case(23, "同上，但晴天地表、两套祭品都带（已知限制：两套祭品都在包里时由阵核判，看下面一行）", domain, Core(Earth, Water, 3), true, false, new[] { "surface" }, offerNames[RiteKind.RustRain].Concat(offerNames[RiteKind.MountainSeal]).ToArray(), RiteKind.RustRain);
 
+// T5-a: the Twins' prism and the eclipse's false sun share the mirror pedestal with the Mirror Veil and the true sight eye. The offerings come first in PickRecipe, so a
+// bag with one set picks that set's recipe whatever the hour; the time only parts two complete sets; a core a recipe's CoreOk refuses drops that recipe when another is left.
+string[] twinBag = offerNames[RiteKind.TwinPrism], sunBag = offerNames[RiteKind.FalseSun], veilBag = offerNames[RiteKind.MirrorVeil], eyeBag = offerNames[RiteKind.TrueSight];
+Case(24, "火·律阶3＋镜面基座＋夜晚地表＋只带双镜棱光祭品", mirror, Core(Fire, Order, 3), false, false, new[] { "surface" }, twinBag, RiteKind.TwinPrism);
+Case(25, "火·律阶3＋镜面基座＋白天地表＋只带伪日轮祭品", mirror, Core(Fire, Order, 3), true, false, new[] { "surface" }, sunBag, RiteKind.FalseSun);
+Case(26, "火·律阶3＋夜晚地表＋双镜棱光和伪日轮两套祭品都带（时辰分开：夜晚）", mirror, Core(Fire, Order, 3), false, false, new[] { "surface" }, twinBag.Concat(sunBag).ToArray(), RiteKind.TwinPrism);
+Case(27, "同上，但白天（时辰分开：白天）", mirror, Core(Fire, Order, 3), true, false, new[] { "surface" }, twinBag.Concat(sunBag).ToArray(), RiteKind.FalseSun);
+Case(28, "火·律阶3＋夜晚地表＋镜光帷幕和伪日轮祭品都带（共用火·律药剂；阵核合格，选新的）", mirror, Core(Fire, Order, 3), false, false, new[] { "surface" }, veilBag.Concat(sunBag).ToArray(), RiteKind.FalseSun);
+Case(29, "火·律阶3＋白天地表＋只带镜光帷幕祭品（时辰不对，仍选它，成残印；镜光帷幕照旧）", mirror, Core(Fire, Order, 3), true, false, new[] { "surface" }, veilBag, RiteKind.MirrorVeil);
+Case(30, "火·律阶2＋夜晚地表＋只带双镜棱光祭品（阶不够，仍选它，成残印）", mirror, Core(Fire, Order, 2), false, false, new[] { "surface" }, twinBag, RiteKind.TwinPrism);
+Case(31, "火·律阶2＋夜晚地表＋镜光帷幕和双镜棱光祭品都带（阶 2 过不了双镜棱光的阵核，镜光帷幕照旧）", mirror, Core(Fire, Order, 2), false, false, new[] { "surface" }, veilBag.Concat(twinBag).ToArray(), RiteKind.MirrorVeil);
+Case(32, "虚·乱阶3＋夜晚猩红地＋真视之眼祭品（同一种镜座，真视之眼照旧）", mirror, Core(Void, Chaos, 3), false, false, new[] { "crimson" }, eyeBag, RiteKind.TrueSight);
+Case(33, "无阵核＋夜晚地表＋只带镜光帷幕祭品（M1 的原样：没有阵核就是镜光帷幕）", mirror, default, false, false, new[] { "surface" }, veilBag, RiteKind.MirrorVeil);
+
 // ---- intended recipe x core grid ----
 void Grid(string title, List<RiteRecipe> list)
 {

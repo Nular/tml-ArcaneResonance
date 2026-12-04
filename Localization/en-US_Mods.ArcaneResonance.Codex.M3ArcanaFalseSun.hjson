@@ -1,0 +1,29 @@
+Entries: {
+	arcana: {
+		eclipse: {
+			Title: Solar Eclipse - False Sun
+			Hint: Learn the mirror diagram, then gather a Fire-Order crystal, gold bars, fireblossom and a Fire-Order Draught.
+			Brief: Under the false sun, half the eggs; mirror, Fire-Order
+			Lore: The one in the sky goes dark. The one in your hand does not. Whom it shines on lays one egg less.
+			What:
+				'''
+				Signature: Fire fixed, the second aspect is Order or Void depending on the world, mirror form, registered on Mothron. Counter "False sun" lasts 15 s (expert 12 s, master 9.75 s):
+				· Every Mothron within 22 tiles of the false sun gets the counter; while it lasts, a Mothron that flies into that circle gets it too. The whole run takes one counter slot.
+				· A Mothron under the counter lays half as many eggs: half of the eggs never appear. Eggs already laid hatch as usual; the counter cannot stop that.
+				· Mothron only comes in an eclipse. Without an eclipse the sigil is only its effect, with no counter.
+				When the counter ends it will not work a second time in the same eclipse.
+				Sigil effect: the false sun rises where your cursor points, at most 28 tiles from you, and stays 16 s. Enemies within 22 tiles take 18 base damage every 0.5 s and burn with hellfire for 2 s (a boss does not burn). Damage to a boss totals at most 6% of its max life.
+				'''
+			How:
+				'''
+				Preparation:
+				· Research: the second-tier True Name note, the one that opens the True Sight Eye.
+				· Diagram: at least 2 mirror pedestals per side, at least 8 chalk marks; the core is a Fire-Order crystal of any tier. If this world's second aspect is Void, the core is a Fire-Void crystal.
+				· Offerings: 5 gold bars (platinum bars in a platinum world), 3 fireblossom, 1 Fire-Order Draught.
+				· Time: day, place: the surface. The rite takes 40 s. Miss one and it makes a residual sigil.
+				Margin: cast it when the eclipse is up. On an ordinary day it is only the effect, with no counter.
+				'''
+			Obtain: The sigil is made by the rite, not crafted. The Fire-Order Draught is brewed in the clay crucible, 6 Fire and 4 Order; gold bars are gold ore smelted in a furnace.
+		}
+	}
+}
