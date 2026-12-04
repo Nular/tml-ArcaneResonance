@@ -82,13 +82,13 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 		}
 	}
 
-	/// <summary>One pillar of the family: which tower, which two aspects counter it, which fragment is the offering, which items belong to it. T5-b flips <see cref="Enabled"/> on the other three.</summary>
-	public sealed record PillarRow(RiteKind Kind, string Key, int Tower, int AspectA, int AspectB, int Fragment, Func<int> Sigil, Func<int> Ember, bool Enabled);
+	/// <summary>One pillar of the family: which tower, which two aspects counter it, which fragment is the offering, which items belong to it.</summary>
+	public sealed record PillarRow(RiteKind Kind, string Key, int Tower, int AspectA, int AspectB, int Fragment, Func<int> Sigil, Func<int> Ember);
 
 	/// <summary>
-	/// 四柱共振 (chosen-design 5.1, m4-systems 10.1; M4 T1 step 4): one recipe family, one row per pillar. Registers here (plan 2.1):
+	/// 四柱共振 (chosen-design 5.1, m4-systems 10.1; M4 T1 step 4, T5-b): one recipe family, one row per pillar (T1 wrote the stardust row, T5-b the other three). Registers here (plan 2.1):
 	///   diagram part  唤引铃座 (<see cref="SummonBellTile"/>, the summon form's pedestal) as <see cref="RitePartKind.SummonBell"/>, at least 2 per side, 6 chalk marks;
-	///   core          <see cref="CoreOk"/>: matches the pillar's signature in 2 aspects (星尘 律·虚);
+	///   core          <see cref="CoreOk"/>: matches the pillar's signature in 2 aspects (日耀 火·律, 星旋 风·律, 星云 乱·虚, 星尘 律·虚);
 	///   offerings     10 fragments of the pillar, one soul each of fright, might and sight; any time, any place; 30 s; a wrong core makes a 残印;
 	///   output        the pillar's sigil (<see cref="PillarSigilBase"/>), and a 共振余烬 is left behind when it is used while the moon event runs;
 	///   signature     the pillar's tower NPC, summon form, fixed pair;
@@ -109,13 +109,13 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 		/// <summary>The four rows, in the order of <see cref="SigilSystem.PillarTypes"/> (solar, vortex, nebula, stardust). Index = the row number the sigil and the ember carry.</summary>
 		public static readonly PillarRow[] Rows = {
 			new(RiteKind.PillarSolar, "PillarSolar", NPCID.LunarTowerSolar, AspectRegistry.Fire, AspectRegistry.Order, ItemID.FragmentSolar,
-				ModContent.ItemType<PillarSolarSigil>, ModContent.ItemType<EmberSolar>, Enabled: false),
+				ModContent.ItemType<PillarSolarSigil>, ModContent.ItemType<EmberSolar>),
 			new(RiteKind.PillarVortex, "PillarVortex", NPCID.LunarTowerVortex, AspectRegistry.Air, AspectRegistry.Order, ItemID.FragmentVortex,
-				ModContent.ItemType<PillarVortexSigil>, ModContent.ItemType<EmberVortex>, Enabled: false),
+				ModContent.ItemType<PillarVortexSigil>, ModContent.ItemType<EmberVortex>),
 			new(RiteKind.PillarNebula, "PillarNebula", NPCID.LunarTowerNebula, AspectRegistry.Chaos, AspectRegistry.Void, ItemID.FragmentNebula,
-				ModContent.ItemType<PillarNebulaSigil>, ModContent.ItemType<EmberNebula>, Enabled: false),
+				ModContent.ItemType<PillarNebulaSigil>, ModContent.ItemType<EmberNebula>),
 			new(RiteKind.PillarStardust, "PillarStardust", NPCID.LunarTowerStardust, AspectRegistry.Order, AspectRegistry.Void, ItemID.FragmentStardust,
-				ModContent.ItemType<PillarStardustSigil>, ModContent.ItemType<EmberStardust>, Enabled: true),
+				ModContent.ItemType<PillarStardustSigil>, ModContent.ItemType<EmberStardust>),
 		};
 
 		public override void OnModLoad()
@@ -123,8 +123,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 			ResearchIds.RegisterM2(ArcanumId);
 			int buff = ModContent.BuffType<PillarResonanceDebuff>();
 			foreach (PillarRow row in Rows) {
-				if (!row.Enabled)
-					continue;
 				Signatures.Register(row.Tower, new Signature(new[] { row.AspectA, row.AspectB }, RiteForm.Summon, buff, CounterTicks,
 					PillarText.Get("Ritual.CounterLine", "One shield thinner - the pillar answers.")));
 				PillarRow r = row;
@@ -159,8 +157,17 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 			ScholarRumors.Register("Mods.ArcaneResonance.M4ArcanaPillarResonance.Rumor.FirstPillar", () => AnyPillarDown && !AllPillarsDown);
 			ScholarRumors.Register("Mods.ArcaneResonance.M4ArcanaPillarResonance.Rumor.AllPillars", () => AllPillarsDown);
 
-			Mod.GetLocalization("Ritual.Recipes.PillarStardust.Name", () => "Pillar Resonance: Stardust");
-			Mod.GetLocalization("Ritual.Recipes.PillarStardust.Success", () => "The bells ring once together. A resonance sigil of the stardust pillar drops into your hands.");
+			foreach (PillarRow row in Rows) {
+				string pillar = row.Key.Substring("Pillar".Length); // Solar, Vortex, Nebula, Stardust
+				Mod.GetLocalization($"Ritual.Recipes.{row.Key}.Name", () => "Pillar Resonance: " + pillar);
+				Mod.GetLocalization($"Ritual.Recipes.{row.Key}.Success", () => $"The bells ring once together. A resonance sigil of the {pillar.ToLowerInvariant()} pillar drops into your hands.");
+
+				// Scanning a pillar reads its first aspect (the clue is the signature's fixed aspect, -1) and gives scan points in its two aspects (T5-b; T1 left the stardust pillar without).
+				if (!ResearchData.BossClues.ContainsKey(row.Tower))
+					ResearchData.AddBossClue(row.Tower, -1);
+				if (!ResearchData.Npcs.ContainsKey(row.Tower))
+					ResearchData.AddNpcPoints(row.Tower, (row.AspectA, 3), (row.AspectB, 2));
+			}
 			Mod.GetLocalization("Research.Names." + ArcanumId.Replace('.', '_'), () => "Arcanum: Pillar Resonance");
 		}
 

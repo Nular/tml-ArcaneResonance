@@ -1,0 +1,25 @@
+Items: {
+	CoreLine: 阵核：{0}
+	ResidualLine: 残印：没有克制效果
+
+	GenericBlockSigil: {
+		DisplayName: 通用封锁秘印
+		Tooltip:
+			'''
+			朝鼠标射出封锁符：命中的敌人定身 1.5 秒（Boss 只慢一成，8 秒）
+			对 Boss 至多伤其最大生命的 6%；不认任何签名，没有克制效果
+			“锁只认得锁，不问是谁”
+			'''
+	}
+}
+
+Buffs: {
+	BindDebuff: {
+		DisplayName: 封锁
+		Description: 被封锁符压住，动不了（Boss 只是慢一成）
+	}
+}
+
+Projectiles: {
+	BindProj.DisplayName: 封锁符
+}

@@ -1,0 +1,29 @@
+Entries: {
+	arcana: {
+		basics: {
+			Title: What the Five Forms Leave: The Four Plain Arcana
+			Hint: After the Lunatic Cultist falls, finish the note "What the Five Forms Leave".
+			Brief: Plain block, mirror, anchor and summon; at most 6% of a boss
+			Lore: Each form keeps one trick. Do first, ask who later.
+			What:
+				'''
+				The four plain arcana have no signature, counter no boss and change none of a boss's mechanics. They are for early play and for other mods' bosses. Damage to a boss totals at most 6% of its max life. The core's aspects only tint the spell; what comes out is always a residual sigil.
+				Block: flings a seal mark at the cursor, 45 tiles at most, through up to 3 enemies. An enemy it hits is held still for 1.5 s; a boss is not held, only slowed by a tenth for 8 s.
+				Mirror: a mirror curtain stands in front of you for 8 s and absorbs shots that non-boss enemies fire; enemies touching it take damage. 4 s shorter than the Mirror Veil.
+				Anchor: drives an anchor at your feet for 20 s; enemies within 20 tiles move 20% slower, and players inside are not knocked back. Bosses are not affected.
+				Summon: stands a bell at the cursor and for 2 s pulls non-boss enemies within 40 tiles toward it, then bursts once at the end.
+				'''
+			How:
+				'''
+				Preparation:
+				· Research: the note "What the Five Forms Leave" (after the Lunatic Cultist). Each one also needs the diagram of its form: the seal diagram for block, the mirror diagram for mirror, the anchor diagram for anchor, the summon diagram (the note "Three Stars as One") for summon.
+				· Diagram: block, at least 2 chain stakes per side and 6 chalk marks; mirror, 2 mirror stands per side and 4 chalk; anchor, 1 abyss pile per side and 4 chalk; summon, 2 summon bell stands per side and 6 chalk. The core is any crystal of tier 2 or more, but not one that another arcanum wants: if a signature of the same form matches it in 2 aspects, or another arcanum on the same pedestal accepts it, the crystal is kept for that one.
+				· Offerings: block, 10 iron bars (lead bars in a lead world) and 10 chains; mirror, 20 glass and 1 amethyst; anchor, 50 stone blocks and 5 iron bars; summon, 3 souls of night and 1 mana flower.
+				· Time and place: any. The rite takes 30 s. When another arcanum holds the core, a residual sigil is made and the crystal is not used up.
+				Picking the recipe: with another arcanum's offerings in the bag the diagram picks that one; the plain four are made only when nothing else is left.
+				Margin: when someone else's arcanum lacks one offering, these step in. One spare set of plain offerings is a fallback.
+				'''
+			Obtain: The sigils are made by the rites, not crafted. The four pedestals are on the Pedestal page.
+		}
+	}
+}

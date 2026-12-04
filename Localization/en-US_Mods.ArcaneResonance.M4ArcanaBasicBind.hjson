@@ -1,0 +1,25 @@
+Items: {
+	CoreLine: "Core: {0}"
+	ResidualLine: "Residual sigil: no counter effect"
+
+	GenericBlockSigil: {
+		DisplayName: Universal Block Sigil
+		Tooltip:
+			'''
+			Flings a seal mark at the cursor: an enemy it hits is held still for 1.5 s (a boss is only slowed by a tenth, for 8 s)
+			A boss takes at most 6% of its max life; it knows no signature and counters nothing
+			"A lock knows locks. It does not ask whose."
+			'''
+	}
+}
+
+Buffs: {
+	BindDebuff: {
+		DisplayName: Bound
+		Description: Held by a seal mark and unable to move (a boss is only slowed by a tenth)
+	}
+}
+
+Projectiles: {
+	BindProj.DisplayName: Seal Mark
+}

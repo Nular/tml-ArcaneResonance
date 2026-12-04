@@ -522,6 +522,34 @@ Case2(131, "星核晶 虚·律·乱＋地牢＋只带真名点唱祭品（对上
 Case2(132, "律·虚 阶3＋地牢＋背包空（真名点唱和星尘柱的阵核都收，地利分开：真名点唱）", summon, Core(Order, Void, 3), true, false, new[] { "dungeon" }, Array.Empty<string>(), RiteKind.TrueNameSong);
 midnight = false;
 
+// ---- M4 T5-b: the three other pillars (solar, vortex, nebula; the stardust row is T1's) and the generic block, real parameters. Cells 160-179 (T5-a has 133 on). ----
+P();
+P("### M4 T5-b 新增格：四柱共振·日耀／星旋／星云（RiteKind 112–114）、通用封锁（116）；格号 160–179");
+P("| # | 情形 | 新顺序选中 | 旧顺序选中 | 反注册顺序选中 | 期望 |");
+P("|---|---|---|---|---|---|");
+string[] solarBag = BagOf(RiteKind.PillarSolar), vortexBag = BagOf(RiteKind.PillarVortex), nebulaBag = BagOf(RiteKind.PillarNebula), allPillarBags = solarBag.Concat(vortexBag).Concat(nebulaBag).Concat(pillarBag).ToArray();
+string[] bindBag = BagOf(RiteKind.BindBasic), gearBag2 = BagOf(RiteKind.GearLock);
+Case2(160, "火·律 阶3＋唤引铃座＋只带日耀柱祭品", summon, Core(Fire, Order, 3), true, false, new[] { "surface" }, solarBag, RiteKind.PillarSolar);
+Case2(161, "风·律 阶3＋唤引铃座＋只带星旋柱祭品", summon, Core(Air, Order, 3), true, false, new[] { "surface" }, vortexBag, RiteKind.PillarVortex);
+Case2(162, "乱·虚 阶3＋唤引铃座＋只带星云柱祭品", summon, Core(Chaos, Void, 3), true, false, new[] { "surface" }, nebulaBag, RiteKind.PillarNebula);
+Case2(163, "风·律 阶3 阵核＋只带日耀柱祭品（祭品先于阵核；对不上 火·律，仍选日耀，成残印，照样留余烬）", summon, Core(Air, Order, 3), true, false, new[] { "surface" }, solarBag, RiteKind.PillarSolar);
+Case2(164, "火·律 阶3＋四根柱的碎片套都带（阵核决定：只有日耀接受 火·律 两个）", summon, Core(Fire, Order, 3), true, false, new[] { "surface" }, allPillarBags, RiteKind.PillarSolar);
+Case2(165, "风·律 阶3＋四套都带（星旋 风·律 对上 2，日耀、星尘只对上 律 1 个）", summon, Core(Air, Order, 3), true, false, new[] { "surface" }, allPillarBags, RiteKind.PillarVortex);
+Case2(166, "乱·虚 阶3＋四套都带（星云 乱·虚 对上 2，星尘只对上 虚 1 个）", summon, Core(Chaos, Void, 3), true, false, new[] { "surface" }, allPillarBags, RiteKind.PillarNebula);
+Case2(167, "律·虚 阶3＋四套都带＋地表（星尘 律·虚 对上 2，其余只对上 1 个；真名点唱的祭品没带）", summon, Core(Order, Void, 3), true, false, new[] { "surface" }, allPillarBags, RiteKind.PillarStardust);
+Case2(168, "星核晶 火·律·乱＋四套都带（日耀 火·律 2；星旋、星尘各 1，星云 乱·虚 1）", summon, Star(Fire, Order, Chaos), true, false, new[] { "surface" }, allPillarBags, RiteKind.PillarSolar);
+Case2(169, "火·律 阶3＋背包空（日耀接受它，通用唤引让路）", summon, Core(Fire, Order, 3), true, false, new[] { "surface" }, Array.Empty<string>(), RiteKind.PillarSolar);
+Case2(170, "乱·虚 阶3＋背包空（星云接受它，通用唤引让路）", summon, Core(Chaos, Void, 3), true, false, new[] { "surface" }, Array.Empty<string>(), RiteKind.PillarNebula);
+Case2(171, "火·水 阶2＋锁链桩＋背包空（没有封锁形秘仪要这颗阵核，通用封锁是唯一接受它的）", seal, Core(Fire, Water, 2), true, false, new[] { "surface" }, Array.Empty<string>(), RiteKind.BindBasic);
+Case2(172, "同阵核＋只带通用封锁祭品（铁锭 10、锁链 10）", seal, Core(Fire, Water, 2), true, false, new[] { "surface" }, bindBag, RiteKind.BindBasic);
+Case2(173, "律·土 阶3 阵核＋只带通用封锁祭品（阵核被断途石圈、齿轮卡锁占着，只有通用封锁有祭品：选它，成残印，阵核不耗）", seal, Core(Order, Earth, 3), true, false, new[] { "surface" }, bindBag, RiteKind.BindBasic);
+Case2(174, "律·土 阶3＋夜晚＋有电线＋齿轮卡锁和通用封锁两套祭品都带（通用封锁只在没有别的可选时才选）", seal, Core(Order, Earth, 3), false, false, new[] { "wire" }, gearBag2.Concat(bindBag).ToArray(), RiteKind.GearLock);
+Case2(175, "风 阶1＋只带通用封锁祭品（阶 1 不够，成残印，仍选它）", seal, Core(Air, -1, 1), true, false, new[] { "surface" }, bindBag, RiteKind.BindBasic);
+Case2(176, "无阵核＋只带通用封锁祭品", seal, default, true, false, new[] { "surface" }, bindBag, RiteKind.BindBasic);
+Case2(177, "水·风 阶3（海雾帷、静风咒都是领域形，不抢封锁形）＋锁链桩＋背包空", seal, Core(Water, Air, 3), true, false, new[] { "surface" }, Array.Empty<string>(), RiteKind.BindBasic);
+Case2(178, "星核晶 虚·律·乱＋锁链桩＋带通用封锁祭品（阵核被天穹封印占着，祭品先于阵核：通用封锁，成残印）", seal, Star(Void, Order, Chaos), true, false, new[] { "surface" }, bindBag, RiteKind.BindBasic);
+Case2(179, "火·水 阶2＋只带古砖密令祭品＋白天神庙（别的秘仪的祭品先于通用封锁）", seal, Core(Fire, Water, 2), true, false, new[] { "temple" }, BagOf(RiteKind.GolemBrickWrit), RiteKind.GolemBrickWrit);
+
 // ---- the cell of plan-review S6 / plan 0-15: 水·风 core on the stone pedestal, no offerings, still-wind curse vs sea veil (same pedestal, same signature) ----
 P();
 P("### 评审 S6 那一格：阵核 水·风 阶3＋重岩基座＋两边祭品都不带（静风咒 vs 海雾帷）");
