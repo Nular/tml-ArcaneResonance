@@ -63,7 +63,8 @@ namespace ArcaneResonance.Content.Glyphs
 
 		public override void PostAI(NPC npc)
 		{
-			if (npc.HasBuff<GlyphRooted>())
+			// M5 D (M4 review S5 rule): the step back is taken only where NPC movement is owned (server / single player), not on a multiplayer client.
+			if (npc.HasBuff<GlyphRooted>() && Main.netMode != NetmodeID.MultiplayerClient)
 				npc.position -= npc.velocity * (npc.boss ? SpellBalance.RootBossSlow : SpellBalance.RootSlow);
 
 			if (npc.HasBuff<GlyphLofted>()) {

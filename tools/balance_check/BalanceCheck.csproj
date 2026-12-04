@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<!--
+		Offline balance recalculation (M5 D, plan 2.3 D-1). Reads the numbers of SpellBalance, ArcaneZones, ArcaneLimits, BookCore, InlayEffects and the accessories from the built mod
+		assembly and recomputes the tables of m3-systems 5.3.1 / 5.3.2 / 5.4 and m4-systems 2.4 / 11.1 / 11.2. It finds copy errors between the constants and the design tables.
+		It is NOT a balance measurement: nothing here is played, so the numbers say nothing about how strong the book feels in the game.
+		The HintPath below is relative to this folder, so it follows the worktree: build the mod first (a no-incremental dotnet build in the repo root), then
+		  dotnet run with the project tools\balance_check and the output file docs\dev\m5\d-balance-table.md as the program argument (see the header of Program.cs).
+		Not part of the mod build (the mod csproj removes tools\**).
+	-->
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net8.0</TargetFramework>
+		<Nullable>disable</Nullable>
+		<TmlDir>C:\NGame\steam\steamapps\common\tModLoader</TmlDir>
+	</PropertyGroup>
+	<ItemGroup>
+		<Reference Include="ArcaneResonance"><HintPath>..\..\bin\Debug\net8.0\ArcaneResonance.dll</HintPath></Reference>
+		<Reference Include="tModLoader"><HintPath>$(TmlDir)\tModLoader.dll</HintPath></Reference>
+		<Reference Include="FNA"><HintPath>$(TmlDir)\Libraries\FNA\1.0.0\FNA.dll</HintPath></Reference>
+		<Reference Include="ReLogic"><HintPath>$(TmlDir)\Libraries\ReLogic\1.0.0\ReLogic.dll</HintPath></Reference>
+		<!-- Terraria.Main's static constructor reads preferences through Newtonsoft.Json (needed only to touch Main.hardMode). -->
+		<Reference Include="Newtonsoft.Json"><HintPath>$(TmlDir)\Libraries\Newtonsoft.Json\13.0.3\lib\net6.0\Newtonsoft.Json.dll</HintPath></Reference>
+	</ItemGroup>
+</Project>

@@ -131,10 +131,14 @@ namespace ArcaneResonance.Content.Inlay
 			(uint start, int count) t = perTile.TryGetValue(key, out var got) && now - got.start < MinuteTicks ? got : (now, 0);
 			if (t.count >= PerTilePerMinute)
 				return false;
-			bool changed = kind == 0 ? Ripen(x, y) : Devour(x, y, (int)Math.Ceiling(ClearAmount * strength));
-			if (!changed)
+			// M5 D (M3 t7-fix S1): the trigger slot is taken BEFORE the world is touched. It used to be taken after Ripen / Devour, so a request the 6-per-second gate refused had
+			// already changed the world. A request that would change nothing is turned away first and is not charged (class comment).
+			if (!CanChange(kind, x, y))
 				return false;
 			if (!InlayTriggers.ServerTake(who))
+				return false;
+			bool changed = kind == 0 ? Ripen(x, y) : Devour(x, y, (int)Math.Ceiling(ClearAmount * strength));
+			if (!changed)
 				return false;
 			lastAt[who, kind] = now;
 			t.count++;
@@ -142,6 +146,17 @@ namespace ArcaneResonance.Content.Inlay
 				perTile.Clear();
 			perTile[key] = t;
 			return true;
+		}
+
+		/// <summary>The same test Ripen / Devour make before they change anything (a plant in the 3x3 that can still grow; dissonance in the cell), without changing the world.</summary>
+		private static bool CanChange(int kind, int x, int y)
+		{
+			if (kind == 0)
+				return HasGrowingPlantNear(new Point(x, y));
+			if (!AuraSystem.IsReady)
+				return false;
+			Point cell = AuraGrid.CellOfTile(x, y);
+			return AuraSystem.GetDissonance(cell.X, cell.Y) > 0;
 		}
 
 		private static bool CanRipen(Tile t) =>

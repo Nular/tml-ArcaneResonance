@@ -2,6 +2,7 @@ using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Fx;
 using Microsoft.Xna.Framework;
 using Terraria;
+using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace ArcaneResonance.Content.Glyphs
@@ -27,8 +28,10 @@ namespace ArcaneResonance.Content.Glyphs
 				return;
 			// Position is advanced by velocity after AI; taking back a share of this tick's step slows the NPC
 			// without touching its velocity, so accelerating AIs do not compound the slow.
+			// M5 D (M4 review S5 rule): only the side that owns NPC movement (server / single player) takes the step back; a client that does it too fights the position the server syncs and the enemy jitters.
 			float slow = npc.boss ? BossSlow : Slow;
-			npc.position -= npc.velocity * slow;
+			if (Main.netMode != NetmodeID.MultiplayerClient)
+				npc.position -= npc.velocity * slow;
 
 			if (!Main.dedServ && Main.rand.NextBool(4)) {
 				Color ice = AspectRegistry.Get(AspectRegistry.Water).Color;
