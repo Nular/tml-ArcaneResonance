@@ -134,6 +134,11 @@ Research: {
 		C_M3r_GearLock: "Arcanum: Gear Lock"
 		C_M3r_ArcanumCrystalFork: "Arcanum: Shard Chime"
 		C_M3r_ArcanumDomain: "Arcanum: Universal Domain"
+		C_M3r_TwinPrism: "Arcanum: Twin Prism"
+		C_M3r_FalseSun: "Arcanum: False Sun"
+		C_M3r_SeaVeil: "Arcanum: Sea Veil"
+		C_M3r_CrystalGuard: "Arcanum: Crystal Guard"
+		C_M3r_TuneToll: "Arcanum: Tune Toll"
 		A_M2g_Foot: Underfoot
 		A_M2g_Heal: Mend
 		A_M2g_Disrupt: Disrupt
@@ -305,7 +310,7 @@ Research: {
 
 		TrueName: {
 			Name: True Names
-			Body: Every great beast hides a name made of runes. Watch it fight and the runes light up one by one.
+			Body: Every great beast hides a name made of runes. Watch it fight and the runes light up one by one. Glass bends light, and the light knows its master. The one in the sky goes dark; the one in your hand does not.
 			Gate: defeat King Slime or the Eye of Cthulhu
 		}
 
@@ -326,17 +331,17 @@ Research: {
 
 		Circles: {
 			Name: Second Circles
-			Body: Order laid on earth holds what moves across it. Jam one cog and a hand stops.
+			Body: Order laid on earth holds what moves across it. Jam one cog and a hand stops. Stack the stones as high as you like; better to wrap one more layer round the crystal.
 		}
 
 		Purity: {
 			Name: Purity
-			Body: What is out of tune can be tuned again. Life and order, drawn in a ring.
+			Body: What is out of tune can be tuned again. Life and order, drawn in a ring. Let one true note fall and the clamour slows.
 		}
 
 		Ley: {
 			Name: Ley Lines
-			Body: The nodes are not alone. Earth carries the void between them like a river.
+			Body: The nodes are not alone. Earth carries the void between them like a river. When fog rises on the sea, the cannons lose their mark.
 		}
 
 		Anchor: {
@@ -817,6 +822,31 @@ Ritual: {
 		DomainBasic: {
 			Name: Universal Domain
 			Success: The ring closes. A domain sigil settles in your hands.
+		}
+
+		TwinPrism: {
+			Name: Twin Prism
+			Success: The glass sings. A Twin Prism sigil settles in your hands.
+		}
+
+		FalseSun: {
+			Name: False Sun
+			Success: The disc rises and holds. A False Sun sigil settles in your hands.
+		}
+
+		SeaVeil: {
+			Name: Sea Veil
+			Success: The fog is drawn. It waits for the Flying Dutchman.
+		}
+
+		CrystalGuard: {
+			Name: Crystal Guard
+			Success: The rings close. The ward waits beside the crystal stand.
+		}
+
+		TuneToll: {
+			Name: Tune Toll
+			Success: The note is set beside the tower. It waits for the tide.
 		}
 	}
 

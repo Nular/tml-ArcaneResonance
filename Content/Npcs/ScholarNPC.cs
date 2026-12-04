@@ -33,9 +33,22 @@ namespace ArcaneResonance.Content.Npcs
 			// M3 T3 (T4-a / T4-b 需集成): the hardmode bosses that have a signature. NextUnknown skips a boss with none (the Twins until T5).
 			(NPCID.QueenSlimeBoss, () => NPC.downedQueenSlime),
 			(NPCID.TheDestroyer, () => NPC.downedMechBoss1),
+			(NPCID.Retinazer, () => NPC.downedMechBoss2),
 			(NPCID.SkeletronPrime, () => NPC.downedMechBoss3),
+			(NPCID.PirateShip, () => NPC.downedPirates),
 			(NPCID.Plantera, () => NPC.downedPlantBoss),
+			(NPCID.DD2EterniaCrystal, () => Terraria.GameContent.Events.DD2Event.DownedInvasionT1),
+			// The eclipse has no boss and so no "down" flag: Mothron (T5-a) stays in the rumors until the player has read its fixed aspect (NextUnknown skips a known one).
+			(NPCID.Mothron, () => false),
 		};
+
+		/// <summary>The table above plus the entries whose NPC type only exists after content is loaded (the discord rift, T5-b), so it cannot sit in a static initializer.</summary>
+		private static IEnumerable<(int type, System.Func<bool> down)> Bosses()
+		{
+			foreach ((int type, System.Func<bool> down) in Order)
+				yield return (type, down);
+			yield return (Ritual.Arcana.TuneToll.TuneTollRite.SignatureNpc, () => World.DiscordTide.DiscordTideSystem.EverStarted);
+		}
 
 		public override void SetDefaults()
 		{
@@ -87,7 +100,7 @@ namespace ArcaneResonance.Content.Npcs
 		/// <summary>The next boss not yet down whose fixed aspect the player does not know, with its signature.</summary>
 		private static (int type, int aspect) NextUnknown(Player player)
 		{
-			foreach ((int type, System.Func<bool> down) in Order) {
+			foreach ((int type, System.Func<bool> down) in Bosses()) {
 				if (down())
 					continue;
 				Signature sig = Signatures.Get(type);

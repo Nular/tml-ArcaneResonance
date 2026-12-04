@@ -40,6 +40,11 @@ namespace ArcaneResonance.Content.Codex
 			["research.desk"] = new[] { "书斋" },
 			["arcana.destroyer"] = new[] { "毁灭者", "锈蚀雨" }, // T4-a
 			["arcana.prime"] = new[] { "机械骷髅王", "齿轮卡锁" },
+			["arcana.twins"] = new[] { "双子魔眼", "激光眼", "魔焰眼", "双镜棱光" }, // T5-a
+			["arcana.eclipse"] = new[] { "日食", "蛾魔", "伪日轮" },
+			["arcana.pirate"] = new[] { "海雾帷", "飞翔荷兰人", "海盗入侵" }, // T5-b
+			["arcana.oldones"] = new[] { "守晶叠阵", "旧日军团", "埃特尼亚水晶" },
+			["arcana.tide"] = new[] { "调律长鸣", "走调碎片" },
 			["herbs.light"] = new[] { "圣辉兰" }, // T2-D: the title has "与", so not a keyword itself
 			["research.n_lightlaw"] = new[] { "光之律" },
 			["research.n_shadowdecay"] = new[] { "影之腐" },

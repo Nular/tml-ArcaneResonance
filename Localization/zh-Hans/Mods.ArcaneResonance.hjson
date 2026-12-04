@@ -134,6 +134,11 @@ Research: {
 		C_M3r_GearLock: 秘仪：齿轮卡锁
 		C_M3r_ArcanumCrystalFork: 秘仪：碎晶音叉
 		C_M3r_ArcanumDomain: 秘仪：通用领域
+		C_M3r_TwinPrism: 秘仪：双镜棱光
+		C_M3r_FalseSun: 秘仪：伪日轮
+		C_M3r_SeaVeil: 秘仪：海雾帷
+		C_M3r_CrystalGuard: 秘仪：守晶叠阵
+		C_M3r_TuneToll: 秘仪：调律长鸣
 		A_M2g_Foot: 脚下
 		A_M2g_Heal: 治疗
 		A_M2g_Disrupt: 干扰
@@ -305,7 +310,7 @@ Research: {
 
 		TrueName: {
 			Name: 真名
-			Body: 每只大兽都藏着一个由符文组成的名字。看它打，符文就会一个个亮起来。
+			Body: 每只大兽都藏着一个由符文组成的名字。看它打，符文就会一个个亮起来。玻璃折光，光认旧主。天上那轮会黑，手里这轮不会。
 			Gate: 打败史莱姆王或克苏鲁之眼
 		}
 
@@ -326,17 +331,17 @@ Research: {
 
 		Circles: {
 			Name: 阵学二层
-			Body: 铺在土上的律，约束从上面走过的东西。齿轮卡住一颗，就停一只手。
+			Body: 铺在土上的律，约束从上面走过的东西。齿轮卡住一颗，就停一只手。石头堆得再高，不如给那块晶叠一层。
 		}
 
 		Purity: {
 			Name: 净化
-			Body: 走调的东西可以重新调音。生与律，画成一个环。
+			Body: 走调的东西可以重新调音。生与律，画成一个环。一个准音落下，满地杂音便慢。
 		}
 
 		Ley: {
 			Name: 灵脉
-			Body: 节点不是孤单的。土载着它们之间的虚，像一条河。
+			Body: 节点不是孤单的。土载着它们之间的虚，像一条河。海上起雾，炮口便找不着靶子。
 		}
 
 		Anchor: {
@@ -817,6 +822,31 @@ Ritual: {
 		DomainBasic: {
 			Name: 通用领域
 			Success: 圈合上了，一枚压地的秘印落入你手中。
+		}
+
+		TwinPrism: {
+			Name: 双镜棱光
+			Success: 玻璃清响一声，一枚双镜棱光的秘印落入你手中。
+		}
+
+		FalseSun: {
+			Name: 伪日轮
+			Success: 圆盘升起又停住，一枚伪日轮的秘印落入你手中。
+		}
+
+		SeaVeil: {
+			Name: 海雾帷
+			Success: 雾落成帷，镇印留在水边，等荷兰人来。
+		}
+
+		CrystalGuard: {
+			Name: 守晶叠阵
+			Success: 双环合拢，镇印守在水晶座旁。
+		}
+
+		TuneToll: {
+			Name: 调律长鸣
+			Success: 音落在塔边，镇印等着潮来。
 		}
 	}
 
