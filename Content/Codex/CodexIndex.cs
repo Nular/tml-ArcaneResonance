@@ -38,6 +38,8 @@ namespace ArcaneResonance.Content.Codex
 			["aspects.ring"] = new[] { "连线" },
 			["aspects.zones"] = new[] { "乘区", "伤害乘区" },
 			["research.desk"] = new[] { "书斋" },
+			["arcana.destroyer"] = new[] { "毁灭者", "锈蚀雨" }, // T4-a
+			["arcana.prime"] = new[] { "机械骷髅王", "齿轮卡锁" },
 			["herbs.light"] = new[] { "圣辉兰" }, // T2-D: the title has "与", so not a keyword itself
 			["research.n_lightlaw"] = new[] { "光之律" },
 			["research.n_shadowdecay"] = new[] { "影之腐" },

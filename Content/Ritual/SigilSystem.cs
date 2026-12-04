@@ -218,7 +218,7 @@ namespace ArcaneResonance.Content.Ritual
 					if (single)
 						(hasParts ??= new HashSet<int>()).Add(owner.whoAmI);
 				}
-				else if (Common.BossFight.Counts(npc))
+				else if (Common.BossFight.Counts(npc) && !CounterLinks.IsSingleBoss(npc.type)) // a singlePart boss's body: nothing to counter once its parts are gone, and the cast must not spend a team slot on it
 					found.Add((npc, Vector2.DistanceSquared(npc.Center, aim)));
 			}
 			if (found.Count == 0)

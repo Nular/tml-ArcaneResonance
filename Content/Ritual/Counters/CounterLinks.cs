@@ -53,6 +53,15 @@ namespace ArcaneResonance.Content.Ritual.Counters
 
 		public static bool IsPartType(int npcType) => partTypes.Contains(npcType);
 
+		/// <summary>True when the boss's counter goes on one aimed part only (<c>singlePart</c>), so the boss body itself is never a target (T4-a 需集成).</summary>
+		public static bool IsSingleBoss(int bossType)
+		{
+			foreach (Link link in links)
+				if (link.BossType == bossType && link.SinglePart)
+					return true;
+			return false;
+		}
+
 		public static bool IsLinkedBoss(int npcType) => bossTypes.Contains(npcType);
 
 		/// <summary>Stock test: a worm-like part that vanilla ties to its head or body with realLife (Destroyer segments).</summary>

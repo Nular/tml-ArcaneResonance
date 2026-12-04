@@ -130,6 +130,10 @@ Research: {
 		B_M3x_Fuse: Crystal fusing
 		B_M3x_Quench: Quenching and traits
 		B_M3x_Forge: Rune casting
+		C_M3r_RustRain: "Arcanum: Rust Rain"
+		C_M3r_GearLock: "Arcanum: Gear Lock"
+		C_M3r_ArcanumCrystalFork: "Arcanum: Shard Chime"
+		C_M3r_ArcanumDomain: "Arcanum: Universal Domain"
 		A_M2g_Foot: Underfoot
 		A_M2g_Heal: Mend
 		A_M2g_Disrupt: Disrupt
@@ -288,7 +292,7 @@ Research: {
 
 		Crystals: {
 			Name: Crystals
-			Body: Stone remembers what flows around it. A seed of glass learns it slowly.
+			Body: Stone remembers what flows around it. A seed of glass learns it slowly. On pearlstone a crystal grown too full will shatter.
 		}
 
 		Rain: {
@@ -317,12 +321,12 @@ Research: {
 
 		Brewing: {
 			Name: Second Brewing
-			Body: Water and fire, three at a time, in brass.
+			Body: Water and fire, three at a time, in brass. Iron rusts where water and earth meet.
 		}
 
 		Circles: {
 			Name: Second Circles
-			Body: Order laid on earth holds what moves across it.
+			Body: Order laid on earth holds what moves across it. Jam one cog and a hand stops.
 		}
 
 		Purity: {
@@ -793,6 +797,26 @@ Ritual: {
 		ForgeRune: {
 			Name: Rune Casting
 			Success: The shard has taken the shape of its rune.
+		}
+
+		RustRain: {
+			Name: Rust Rain
+			Success: The rain turns red. A sigil of rust settles in your hands.
+		}
+
+		GearLock: {
+			Name: Gear Lock
+			Success: The cogs bite and hold. A sigil of the gear lock settles in your hands.
+		}
+
+		CrystalFork: {
+			Name: Shard Chime
+			Success: The triangle rings once. A sigil of struck crystal settles in your hands.
+		}
+
+		DomainBasic: {
+			Name: Universal Domain
+			Success: The ring closes. A domain sigil settles in your hands.
 		}
 	}
 

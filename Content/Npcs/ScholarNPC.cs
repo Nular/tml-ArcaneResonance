@@ -20,7 +20,7 @@ namespace ArcaneResonance.Content.Npcs
 	[AutoloadHead]
 	public sealed class ScholarNPC : ArcaneTownNPCBase
 	{
-		/// <summary>Pre-Hardmode bosses in progress order, with the flag that says they are down.</summary>
+		/// <summary>Bosses in progress order (pre-Hardmode first, then the hardmode ones with a signature), with the flag that says they are down.</summary>
 		private static readonly (int type, System.Func<bool> down)[] Order = {
 			(NPCID.KingSlime, () => NPC.downedSlimeKing),
 			(NPCID.EyeofCthulhu, () => NPC.downedBoss1),
@@ -30,6 +30,11 @@ namespace ArcaneResonance.Content.Npcs
 			(NPCID.SkeletronHead, () => NPC.downedBoss3),
 			(NPCID.Deerclops, () => NPC.downedDeerclops),
 			(NPCID.WallofFlesh, () => Main.hardMode),
+			// M3 T3 (T4-a / T4-b 需集成): the hardmode bosses that have a signature. NextUnknown skips a boss with none (the Twins until T5).
+			(NPCID.QueenSlimeBoss, () => NPC.downedQueenSlime),
+			(NPCID.TheDestroyer, () => NPC.downedMechBoss1),
+			(NPCID.SkeletronPrime, () => NPC.downedMechBoss3),
+			(NPCID.Plantera, () => NPC.downedPlantBoss),
 		};
 
 		public override void SetDefaults()
