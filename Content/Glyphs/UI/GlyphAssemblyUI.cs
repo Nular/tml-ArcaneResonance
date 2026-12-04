@@ -33,15 +33,17 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		private static float PalTop => LineH;
 		private static float PalHeaderH => LineH;
 		private static float PreviewLineH => LineH;
-		/// <summary>Height of the label line above a row's cells (the row name).</summary>
-		private static float RowLabelH => LineH;
 		private const int Lanes = 6; // 形｜效｜增｜诵｜引｜印 (M3-g5 added 印)
 
 		// Shrunk by Fit() when the palette or a row would not fit the panel.
 		private float palCell = 34f, palStride = 38f;
 		private float cellSize = 30f, cellStride = 34f;
-		private const float RowLabelW = 48f, HeadGapW = 12f, UnderlineH = 3f;
-		private static float RowHeight => RowLabelH + 38f;
+		private const float HeadGapW = 12f, UnderlineH = 3f;
+
+		// M5 B: the row name stands in the column to the left of the cells (it used to sit on a line of its own above them, which at scale 1
+		// would cost a full text line per row). The column is as wide as "Page 6" at scale 1; the active page is marked by a gold bar and the gold text.
+		private static float RowLabelW => MathF.Max(48f, MathF.Ceiling(UiDraw.Width(GlyphUIText.Format("Slot", 6), 1f)) + 12f);
+		private const float RowHeight = 50f, CellOff = 6f;
 
 		/// <summary>How many lines of help text fit under the preview; Fit() lowers it (4, 2, 0) when the panel is short on height.</summary>
 		private int helpLines = 4;
@@ -240,9 +242,11 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		}
 
 		/// <summary>Lines the preview block needs: a header, one per release (capped so one page cannot push the panel off-screen), and the rotation summary.</summary>
-		private const int MaxPreviewLines = 5; // M5 B: was 7; the lines are a full text line high now
+		// M5 B: was a constant 7. The lines are a full text line high now, so Fit() picks 5, 3, 2 or 1 release lines to fit the screen.
+		// The block reserves its lines whether or not the page has that many releases, so the panel does not change height while the page is edited.
+		private int previewMax = 5;
 
-		private float PreviewHeight => PalHeaderH + (Math.Min(previewCache?.Count ?? 0, MaxPreviewLines) + 1 + ((previewCache?.Count ?? 0) > MaxPreviewLines ? 1 : 0)) * PreviewLineH + 6f;
+		private float PreviewHeight => PalHeaderH + (previewMax + 2) * PreviewLineH + 6f; // header, the release lines, "+N more", the rotation summary
 
 		/// <summary>Height the board needs in total: palette, rows, the preview block and up to 4 lines of help text.</summary>
 		public float NeededHeight => RowsBottom + 10f + PreviewHeight + helpLines * LineH;
@@ -268,18 +272,18 @@ namespace ArcaneResonance.Content.Glyphs.UI
 				if (RowContentWidth <= availableWidth)
 					break;
 			}
-			// M5 B: the help text is the least important thing on the panel: it gives way first (4 lines, then 2, then none), before the cells shrink
+			// M5 B: the texts are a full line high now. Per palette cell size, the help text and the preview lines give way in this order
+			// (help 4 lines, 2 lines, none; preview 5, 3, 2, 1 release lines) before the cells shrink one step; the last step keeps 1 release line and no help.
 			foreach (float stride in new[] { 38f, 34f, 30f, 27f }) {
 				palStride = stride;
 				palCell = stride - 4f;
-				helpLines = 4;
-				if (NeededHeight <= availableHeight)
-					return;
+				foreach ((int preview, int help) in new[] { (5, 4), (5, 2), (3, 2), (3, 0), (2, 0), (1, 0) }) {
+					previewMax = preview;
+					helpLines = help;
+					if (NeededHeight <= availableHeight)
+						return;
+				}
 			}
-			helpLines = 2;
-			if (NeededHeight <= availableHeight)
-				return;
-			helpLines = 0;
 		}
 
 		private Vector2 LanePos(int lane, int k)
@@ -295,7 +299,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		private Vector2 SealCenter(int s, int j)
 		{
 			CalculatedStyle d = GetInnerDimensions();
-			return d.Position() + new Vector2(RowLabelW + j * cellStride + cellSize / 2f, SlotsTop + s * RowHeight + RowLabelH + cellSize / 2f);
+			return d.Position() + new Vector2(RowLabelW + j * cellStride + cellSize / 2f, SlotsTop + s * RowHeight + CellOff + cellSize / 2f);
 		}
 
 		private bool HoverSeal(out int slot, out int cell)
@@ -318,7 +322,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		{
 			CalculatedStyle d = GetInnerDimensions();
 			float x = i < HeadSlots ? RowStart + i * cellStride : BodyX + (i - HeadSlots) * cellStride;
-			return d.Position() + new Vector2(x + cellSize / 2f, SlotsTop + s * RowHeight + RowLabelH + cellSize / 2f);
+			return d.Position() + new Vector2(x + cellSize / 2f, SlotsTop + s * RowHeight + CellOff + cellSize / 2f);
 		}
 
 		private bool HoverLane(out int lane, out int k)
@@ -624,10 +628,14 @@ namespace ArcaneResonance.Content.Glyphs.UI
 				List<GlyphId> row = drafts[s];
 				PageProblem p = problems[s];
 				bool bad = p != PageProblem.None && p != PageProblem.Empty;
-				Vector2 labelPos = d.Position() + new Vector2(0f, SlotsTop + s * RowHeight);
-				string label = !open ? GlyphUIText.Format("SlotLocked", s + 1) : GlyphUIText.Format(s == active ? "SlotActive" : "Slot", s + 1);
+				// M5 B: the name stands left of the cells, centred on them; the locked row has no cells, so its text may use the whole width.
+				// The active page is the gold text with a gold bar (the "(active)" text of the label is not drawn: the column is only as wide as "Page 6").
+				Vector2 labelPos = d.Position() + new Vector2(open ? 6f : 0f, SlotsTop + s * RowHeight + CellOff + (cellSize - LineH) / 2f);
+				string label = !open ? GlyphUIText.Format("SlotLocked", s + 1) : GlyphUIText.Format("Slot", s + 1);
 				Color labelColor = !open ? Color.Gray : bad ? Color.IndianRed : s == active ? gold : Color.White;
-				label = UiDraw.Ellipsize(label, d.Width, 1f);
+				label = UiDraw.Ellipsize(label, open ? RowLabelW - 8f : d.Width, 1f);
+				if (open && s == active)
+					UiDraw.Rect(sb, new Rectangle((int)d.Position().X, (int)labelPos.Y, 3, (int)LineH), gold);
 				UiDraw.Border(sb, label, labelPos, labelColor);
 				// GroupBad / TooManyProjectiles are whole-row problems with no single bad cell (badIndex stays -1):
 				// hovering the label is how their reason reaches the player, same text a bad cell would show.
@@ -645,7 +653,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 				int headCount = parsed.Head.Length;
 				if (headCount > 0) {
 					float x = d.Position().X + (headCount == HeadSlots ? BodyX - HeadGapW / 2f : RowStart + headCount * cellStride - 3f);
-					sb.Draw(FxTextures.Line, new Vector2(x, d.Position().Y + SlotsTop + s * RowHeight + RowLabelH - 2f), null, new Color(150, 140, 190) * 0.6f, MathHelper.PiOver2,
+					sb.Draw(FxTextures.Line, new Vector2(x, d.Position().Y + SlotsTop + s * RowHeight + CellOff - 2f), null, new Color(150, 140, 190) * 0.6f, MathHelper.PiOver2,
 						new Vector2(0f, FxTextures.Line.Height / 2f), new Vector2(cellSize + 6f, 0.5f), SpriteEffects.None, 0f);
 				}
 
@@ -793,7 +801,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 				UiDraw.Border(sb, UiDraw.Ellipsize(GlyphUIText.Get("Problem.Empty").Value, d.Width, 1f), pos + new Vector2(0f, PreviewLineH), Color.Gray);
 				return;
 			}
-			int shown = Math.Min(list.Count, MaxPreviewLines);
+			int shown = Math.Min(list.Count, previewMax);
 			for (int i = 0; i < shown; i++) {
 				PageRules.ReleasePreview r = list[i];
 				string line = GlyphUIText.Format("ReleaseLine", i + 1, r.Sentences, r.Delay, r.Wait, (int)MathF.Round(r.Damage), r.Mana, r.Projectiles);

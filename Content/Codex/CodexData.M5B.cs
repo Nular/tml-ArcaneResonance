@@ -18,6 +18,12 @@ namespace ArcaneResonance.Content.Codex
 			CodexRegistry.Get("herbs.basics")?.See("herbs.lingering");
 			CodexRegistry.Get("settings.server")?.See("settings.client");
 			CodexRegistry.Get("settings.client")?.See("settings.debug");
+
+			// Late-game pages stay hidden (not even "pending") until the Lunatic Cultist is down, although earlier pages lead to them
+			// (arcana.overview, alchemy.fuse and the keywords of arcana.basics all do): plan 2.3 B step 2, "教徒前应看不到月总、四柱、星核晶三页".
+			// Their own unlock rules are not touched: a page that opens by itself is visible at once.
+			foreach (string id in new[] { "arcana.skyseal", "arcana.pillar", "alchemy.starcore" })
+				CodexRegistry.Get(id)?.RevealOnly(() => Terraria.NPC.downedAncientCultist);
 		}
 	}
 }

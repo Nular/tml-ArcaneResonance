@@ -280,7 +280,7 @@ namespace ArcaneResonance.Content.Codex
 			if (FrameClock.UiTick % 10 == 0 || nextLine.Text.Length == 0) // UiTick: GameUpdateCount stops while paused
 				UpdateNext(player);
 
-			int sig = HashCode.Combine(cp.OpenCount, cp.SeenCount, cp.UnreadCount, current, search.Text, string.Join(",", folded.OrderBy(f => f)));
+			int sig = HashCode.Combine(cp.OpenCount, cp.SeenCount, cp.UnreadCount, current, search.Text, string.Join(",", folded.OrderBy(f => f)), cp.GateSig);
 			if (sig != treeSig) {
 				treeSig = sig;
 				RebuildTree(cp);
@@ -405,7 +405,7 @@ namespace ArcaneResonance.Content.Codex
 				cp.RevealFrom(e); // keywords of this page become visible (pending) before the text is laid out
 			}
 			List<Block> blocks = BuildBlocks(e, player, cp);
-			int sig = HashCode.Combine(17, e.Id, cp.OpenCount, cp.SeenCount, CodexText.Title(e.Id));
+			int sig = HashCode.Combine(17, e.Id, cp.OpenCount, cp.SeenCount, CodexText.Title(e.Id), cp.GateSig);
 			foreach (Block b in blocks)
 				sig = HashCode.Combine(sig, b.Kind, b.Text, b.Link, b.Color, b.Done);
 			if (sig == articleSig)
@@ -475,9 +475,11 @@ namespace ArcaneResonance.Content.Codex
 				AddHead(list, "UI.Items");
 				list.Add(new Block(Kind.Icons, Items: items));
 			}
-			if (e.Related.Count > 0) {
+			// M5 B: a "see also" line of a hidden page is not shown (it would give the title away); the page shows up once it is visible
+			List<string> related = e.Related.Where(cp.IsVisible).ToList();
+			if (related.Count > 0) {
 				AddHead(list, "UI.Related");
-				foreach (string r in e.Related) {
+				foreach (string r in related) {
 					bool ropen = cp.IsOpen(r);
 					list.Add(new Block(Kind.Link, (ropen ? "" : $"{CodexText.Get("UI.LockMark")} ") + CodexText.Title(r), ropen ? Ink.LinkPage : Ink.Faint, r));
 				}

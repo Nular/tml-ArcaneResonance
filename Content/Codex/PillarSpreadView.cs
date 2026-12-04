@@ -181,12 +181,19 @@ namespace ArcaneResonance.Content.Codex
 
 		public static void Clear() => Array.Clear(granted);
 
+		/// <summary>Debugger only (<see cref="CodexDebug"/>): keeps the flags while no moon event runs.</summary>
+		public static bool Forced;
+
 		public override void PostUpdateEverything()
 		{
-			if (!Main.dedServ && !NPC.LunarApocalypseIsUp)
+			if (!Main.dedServ && !Forced && !NPC.LunarApocalypseIsUp)
 				Clear();
 		}
 
-		public override void OnWorldUnload() => Clear();
+		public override void OnWorldUnload()
+		{
+			Clear();
+			Forced = false;
+		}
 	}
 }

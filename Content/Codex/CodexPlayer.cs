@@ -45,7 +45,22 @@ namespace ArcaneResonance.Content.Codex
 		/// Visible = open, or in the guide category, or revealed (<see cref="Reveal"/>). A revealed page stays visible (saved).
 		/// </summary>
 		public bool IsVisible(string id) =>
-			open.Contains(id) || seen.Contains(id) || CodexRegistry.Get(id)?.Category == AlwaysVisibleCategory;
+			open.Contains(id) || (seen.Contains(id) && GateOpen(id)) || CodexRegistry.Get(id)?.Category == AlwaysVisibleCategory;
+
+		/// <summary>M5 B: the page's <see cref="CodexEntry.RevealGate"/> (late-game pages stay hidden before their time), true when it has none.</summary>
+		private static bool GateOpen(string id) => CodexRegistry.Get(id)?.RevealGate?.Invoke() ?? true;
+
+		/// <summary>M5 B: changes when a gated page (<see cref="CodexEntry.RevealGate"/>) that is already "seen" opens its gate, so the panel rebuilds its list.</summary>
+		public int GateSig
+		{
+			get {
+				int s = 0;
+				foreach (CodexEntry e in CodexRegistry.Entries)
+					if (e.RevealGate != null && seen.Contains(e.Id) && GateOpen(e.Id))
+						s++;
+				return s;
+			}
+		}
 
 		public void MarkRead(string id) => read.Add(id);
 

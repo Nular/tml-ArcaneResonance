@@ -9,6 +9,8 @@ Reads Content/Codex/CodexData*.cs (entry table) and the Codex hjson files, then 
 - no hjson key belongs to an entry that is not in the table (a typo or a removed page).
 M4 T0 (0-12): a page that says .TextPrefix("X") keeps its text in Localization/<lang>_Mods.ArcaneResonance.Codex.X.hjson; those files are read too
 (merged with the main Codex file, so a page is checked against its own group file), and a group file that no page names is an error.
+M5 B: every page should have a Brief (warning when missing: the hover card then falls back to the first sentence); an empty Brief, or one longer than
+BRIEF_MAX characters (40 zh, 120 en), is an error.
 Needs the 'hjson' package (pip install hjson). Exit code 1 when an error is found.
 With --catalog it prints the page list as a Markdown table (category, id, title, how it unlocks).
 """

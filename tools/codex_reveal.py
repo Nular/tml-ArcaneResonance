@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Offline copy of the codex reveal rules (CodexPlayer.Reveal / RevealFrom), M5 B.  Run from the repo root:
 
-    python tools/codex_reveal.py [--open id,id,...] [--why id]
+    python tools/codex_reveal.py [--open id,id,...] [--why id] [--late]
+
+--late = the Lunatic Cultist is down: the late-game pages gated by CodexEntry.RevealOnly (CodexData.M5B.cs) may be pending.
 
 Starting state = the pages that open from the start (no .Locked(...)), plus the ones named by --open. It then applies the two rules of
 docs/dev/m3/r4-codex.md section 1 exactly like the game does and prints, per category, how many pages are open / pending / hidden, and
@@ -114,7 +116,14 @@ def find(text, current, by_first):
     return hits
 
 
-def reveal(entries, cats, order, texts, opened):
+def gated():
+    """Pages that CodexData.M5B.cs gates with RevealOnly (hidden until the Lunatic Cultist is down)."""
+    src = open("Content/Codex/CodexData.M5B.cs", encoding="utf-8").read()
+    m = re.search(r"foreach \(string id in new\[\] \{([^}]*)\}\)\s*CodexRegistry\.Get\(id\)\?\.RevealOnly", src, re.S)
+    return set(re.findall(r'"([\w.]+)"', m.group(1))) if m else set()
+
+
+def reveal(entries, cats, order, texts, opened, late=False):
     by_first = build_index(entries, texts)
     seen = {}  # id -> why
     for eid in order:
@@ -131,6 +140,9 @@ def reveal(entries, cats, order, texts, opened):
         nxt = next((e for e in order if entries[e]["cat"] == cat and e not in opened), None)
         if any_open and nxt:
             seen.setdefault(nxt, f"{cat} 的下一页")
+    if not late:
+        for g in gated():
+            seen.pop(g, None)  # the gate is closed: the page stays hidden although something leads to it
     return seen
 
 
@@ -141,7 +153,7 @@ def main():
     entries, cats, order = parse_table()
     texts = load_texts(entries)
     opened = {e for e, d in entries.items() if not d["locked"]} | extra
-    seen = reveal(entries, cats, order, texts, opened)
+    seen = reveal(entries, cats, order, texts, opened, "--late" in args)
     visible = opened | set(seen) | {e for e, d in entries.items() if d["cat"] == "guide"}
     print(f"{len(entries)} 页：起手已开 {len(opened)}，待解锁 {len(visible - opened)}，隐藏 {len(entries) - len(visible)}")
     for cat in cats:

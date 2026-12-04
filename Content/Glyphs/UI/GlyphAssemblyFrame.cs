@@ -60,7 +60,8 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			// M3-g2 (m3-glyph-combo 9): capacity > 8 (binding tier 7-8) widens the panel before Fit() starts shrinking
 			// cells; the base width (620) already covers capacity <= 8 at the default cell size.
 			float capacityWidth = 620f + Math.Max(0, GlyphLayout.Capacity() - 8) * 34f;
-			float w = Math.Clamp(scr.X - 24f, 580f, Math.Max(700f, capacityWidth));
+			// M5 B: up to 860 wide (was 700): the palette lanes get a column more, so the palette is shorter and the scale 1 texts fit the height
+			float w = Math.Clamp(scr.X - 24f, 580f, Math.Max(860f, capacityWidth));
 			float maxH = Math.Max(440f, scr.Y - 80f);
 			float inner = w - 2 * Pad - 12f;
 			// size the board's width first, so the palette and the rows know how much room they have

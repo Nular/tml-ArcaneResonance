@@ -22,7 +22,33 @@ namespace ArcaneResonance.Content.Codex
 		/// <summary>Pages the plan asks to be hidden before the Lunatic Cultist (m5 plan 2.3 B step 2).</summary>
 		private static readonly string[] LateGame = { "arcana.skyseal", "arcana.pillar", "alchemy.starcore" };
 
-		public override void OnModLoad() => ArcaneDebugger.RegisterAction("图录：按当前进度列各章 隐藏/待解锁/已解锁 页数", Report);
+		private static int spreadStep;
+
+		public override void OnModLoad()
+		{
+			ArcaneDebugger.RegisterAction("图录：按当前进度列各章 隐藏/待解锁/已解锁 页数", Report);
+			ArcaneDebugger.RegisterAction("图录：开四柱合页，每按一次多点亮一根柱（四根都亮后清零）", Spread);
+		}
+
+		/// <summary>Opens the four-pillar spread and lights one more pillar per use (the local, unsaved "ember taken" flags), so the spread can be seen without the moon event.</summary>
+		private static void Spread(Player player)
+		{
+			if (Main.netMode == NetmodeID.Server || player.whoAmI != Main.myPlayer) {
+				ArcaneDebugger.Reply(player, "合页是本机界面，这个动作只在单人或主机本机能用。");
+				return;
+			}
+			if (spreadStep >= 4) {
+				PillarSpreadState.Clear();
+				PillarSpreadState.Forced = false;
+				spreadStep = 0;
+			}
+			else {
+				PillarSpreadState.Forced = true; // keep the flags although no moon event runs
+				PillarSpreadState.Mark(spreadStep++);
+			}
+			CodexUISystem.OpenPillarSpread();
+			ArcaneDebugger.Reply(player, $"四柱合页：亮 {spreadStep} 根。再按一次多亮一根，四根都亮后下一次清零。");
+		}
 
 		private static string StateOf(CodexPlayer cp, string id) => cp.IsOpen(id) ? "已解锁" : cp.IsVisible(id) ? "待解锁" : "隐藏";
 
