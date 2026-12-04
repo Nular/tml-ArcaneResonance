@@ -87,10 +87,11 @@ namespace ArcaneResonance.Content.World
 			// Small soft halo under the body (glow, capped) + a short trail. The body sprite stays fully visible.
 			if (FxTextures.Glow != null) {
 				float k = FxSafety.MaxGlowOnEnemy * 0.6f;
-				for (int i = NPC.oldPos.Length - 1; i >= 0; i--) {
+				int trail = Math.Min(NPC.oldPos.Length, FxQuality.TrailLength(NPC.oldPos.Length)); // M5 E: trail length follows the effect tier
+				for (int i = trail - 1; i >= 0; i--) {
 					if (NPC.oldPos[i] == Vector2.Zero)
 						continue;
-					float a = 1f - i / (float)NPC.oldPos.Length;
+					float a = 1f - i / (float)trail;
 					spriteBatch.Draw(FxTextures.Glow, NPC.oldPos[i] + NPC.Size / 2f - screenPos, null, FxColor.Glow(Purple, k * 0.4f * a), 0f,
 						FxTextures.Glow.Size() / 2f, 0.5f * a, SpriteEffects.None, 0f);
 				}

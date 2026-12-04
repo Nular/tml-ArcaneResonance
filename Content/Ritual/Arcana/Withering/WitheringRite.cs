@@ -218,8 +218,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Withering
 			Color rot = AspectRegistry.Get(AspectRegistry.Void).Color;
 			float reach = boss ? 0.75f : 1.1f;
 			var squash = new Vector2(Math.Max(npc.width, 24) * reach, Math.Max(npc.height, 24) * reach * 0.6f);
-			for (int s = 0; s < Petals; s++) {
-				float a = time * 1.4f + MathHelper.TwoPi * s / Petals;
+			int petals = FxQuality.Particles(Petals); // M5 E: the ring follows the effect tier (High = Petals)
+			for (int s = 0; s < petals; s++) {
+				float a = time * 1.4f + MathHelper.TwoPi * s / petals;
 				float bloom = 0.5f + 0.5f * MathF.Sin(time * 1.6f + s * MathHelper.Pi); // even petals open while odd ones rot, then they swap
 				Vector2 p = npc.Center + new Vector2(MathF.Cos(a) * squash.X, MathF.Sin(a) * squash.Y) - screenPos;
 				Color c = FxColor.Glow(Color.Lerp(rot, life, bloom), k * (0.5f + 0.5f * bloom));

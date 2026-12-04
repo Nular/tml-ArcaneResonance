@@ -212,8 +212,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Requiem
 			float time = Main.GlobalTimeWrappedHourly;
 			float k = FxSafety.MaxGlowOnEnemy * 0.5f;
 			Color gold = Color.Lerp(AspectRegistry.Get(AspectRegistry.Life).Color, new Color(255, 230, 160), 0.6f);
-			for (int s = 0; s < 4; s++) {
-				float a = time * 1.2f + MathHelper.TwoPi * s / 4f;
+			int bells = FxQuality.Particles(4); // M5 E: the ring follows the effect tier (High = 4)
+			for (int s = 0; s < bells; s++) {
+				float a = time * 1.2f + MathHelper.TwoPi * s / bells;
 				Vector2 p = npc.Center + new Vector2(MathF.Cos(a) * npc.width * 0.8f, MathF.Sin(a) * npc.height * 0.35f - npc.height * 0.55f) - screenPos;
 				spriteBatch.Draw(FxTextures.Runes, p, FxTextures.RuneFrame(4 + s % 3), FxColor.Glow(gold, k * (0.6f + 0.4f * MathF.Sin(time * 4f + s))), 0f,
 					new Vector2(FxTextures.RuneSize / 2f), 0.9f, SpriteEffects.None, 0f);

@@ -143,10 +143,11 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TwinPrism
 			float time = Main.GlobalTimeWrappedHourly;
 			float k = FxSafety.MaxGlowOnEnemy * 0.5f;
 			float r = Math.Max(npc.width, npc.height) * 0.7f;
-			for (int s = 0; s < Sparks; s++) {
-				float a = time * 1.6f + MathHelper.TwoPi * s / Sparks;
+			int sparks = FxQuality.Particles(Sparks); // M5 E: the ring follows the effect tier (High = Sparks)
+			for (int s = 0; s < sparks; s++) {
+				float a = time * 1.6f + MathHelper.TwoPi * s / sparks;
 				Vector2 p = npc.Center + new Vector2(MathF.Cos(a), MathF.Sin(a)) * r - screenPos;
-				spriteBatch.Draw(FxTextures.Spark, p, null, FxColor.Glow(TwinPrismProj.Spectrum(s / (float)Sparks + time * 0.2f), k), a + MathHelper.PiOver2,
+				spriteBatch.Draw(FxTextures.Spark, p, null, FxColor.Glow(TwinPrismProj.Spectrum(s / (float)sparks + time * 0.2f), k), a + MathHelper.PiOver2,
 					FxTextures.Spark.Size() / 2f, 0.6f, SpriteEffects.None, 0f);
 			}
 			if (FxTextures.Runes != null) {

@@ -78,8 +78,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.GearLock
 			Color brass = AspectRegistry.Get(AspectRegistry.Order).Color;
 			Color iron = AspectRegistry.Get(AspectRegistry.Earth).Color;
 			float r = Math.Max(npc.width, npc.height) * 0.75f;
-			for (int s = 0; s < 8; s++) {
-				float a = time * (s % 2 == 0 ? 2.4f : -2.4f) + MathHelper.TwoPi * s / 8f; // neighbours turn against each other, like meshed cogs
+			int cogs = FxQuality.Particles(8); // M5 E: the ring follows the effect tier (High = 8)
+			for (int s = 0; s < cogs; s++) {
+				float a = time * (s % 2 == 0 ? 2.4f : -2.4f) + MathHelper.TwoPi * s / cogs; // neighbours turn against each other, like meshed cogs
 				Vector2 p = npc.Center + new Vector2(MathF.Cos(a), MathF.Sin(a)) * (r + (s % 2 == 0 ? 0f : 6f)) - screenPos;
 				spriteBatch.Draw(FxTextures.Spark, p, null, FxColor.Glow(s % 2 == 0 ? brass : iron, k), a, FxTextures.Spark.Size() / 2f, 0.5f, SpriteEffects.None, 0f);
 			}

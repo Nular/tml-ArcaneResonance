@@ -114,7 +114,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Cultist
 				return false;
 			float fade = Fade;
 			float time = Main.GlobalTimeWrappedHourly;
-			float k = FxSafety.MaxGlowOnEnemy * fade; // the marks sit on enemies: the enemy cap applies
+			float k = FxSafety.MaxGlowOnEnemy * fade * FxSafety.TeammateScale(Projectile.owner); // the marks sit on enemies: the enemy cap applies; a teammate's marks are dimmed (M5 E: was missing)
 			Vector2 c = Projectile.Center;
 			SpriteBatch sb = Main.spriteBatch;
 			foreach (NPC npc in Main.ActiveNPCs) {
@@ -127,8 +127,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Cultist
 				Color col = real ? Gold : Violet;
 				float pulse = 0.7f + 0.3f * MathF.Sin(time * 5f + npc.whoAmI);
 				Vector2 at = npc.Center - Main.screenPosition;
-				for (int i = 0; i < 8; i++) {
-					float a = time * (real ? 1.6f : -1.1f) + MathHelper.TwoPi * i / 8f;
+				int ring = FxQuality.Particles(8); // M5 E: the ring follows the effect tier (High = 8)
+				for (int i = 0; i < ring; i++) {
+					float a = time * (real ? 1.6f : -1.1f) + MathHelper.TwoPi * i / ring;
 					sb.Draw(FxTextures.Spark, at + a.ToRotationVector2() * r, null, FxColor.Glow(col, k * 0.6f * pulse), a + MathHelper.PiOver2, FxTextures.Spark.Size() / 2f, real ? 0.55f : 0.4f, SpriteEffects.None, 0f);
 				}
 				// One rune over its head: the Cultist's own name (the same rune for every clone, a different one for the real one).

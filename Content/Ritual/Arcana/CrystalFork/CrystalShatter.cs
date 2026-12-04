@@ -186,8 +186,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.CrystalFork
 			Color chaos = AspectRegistry.Get(AspectRegistry.Chaos).Color;
 			Color order = AspectRegistry.Get(AspectRegistry.Order).Color;
 			var squash = new Vector2(Math.Max(npc.width, 24) * 0.7f, Math.Max(npc.height, 24) * 0.45f);
-			for (int s = 0; s < Shards; s++) {
-				float a = -time * 1.1f + MathHelper.TwoPi * s / Shards;
+			int shards = FxQuality.Particles(Shards); // M5 E: the ring follows the effect tier (High = Shards)
+			for (int s = 0; s < shards; s++) {
+				float a = -time * 1.1f + MathHelper.TwoPi * s / shards;
 				Vector2 p = npc.Center + new Vector2(MathF.Cos(a) * squash.X, MathF.Sin(a) * squash.Y) - screenPos;
 				Color c = FxColor.Glow(Color.Lerp(chaos, order, 0.5f + 0.5f * MathF.Sin(time * 2f + s)), k * (0.6f + 0.4f * MathF.Sin(time * 3f + s * 1.7f)));
 				spriteBatch.Draw(FxTextures.Spark, p, null, c, a + MathHelper.PiOver2, FxTextures.Spark.Size() / 2f, 0.6f, SpriteEffects.None, 0f);

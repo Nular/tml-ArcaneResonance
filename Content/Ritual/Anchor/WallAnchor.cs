@@ -63,10 +63,13 @@ namespace ArcaneResonance.Content.Ritual.Anchor
 			float k = FxSafety.MaxGlowOnEnemy * 0.5f;
 			Color iron = FxColor.Glow(Color.Lerp(AspectRegistry.Get(AspectRegistry.Order).Color, new Color(255, 120, 60), 0.4f), k);
 			float x0 = npc.Center.X - npc.direction * npc.width * 0.35f;
+			// M5 E: only the part of the wall on screen is drawn (the wall can be thousands of pixels tall), and the link spacing follows the effect tier (22 px on High).
+			float viewTop = Math.Max(top, screenPos.Y - 24f), viewBottom = Math.Min(bottom, screenPos.Y + Main.screenHeight + 24f);
+			float linkStep = 22f * 100f / FxQuality.Particles(100); // Particles never returns less than 1
 			for (int c = -1; c <= 1; c++) {
 				float x = x0 + c * 26f;
 				float sway = 4f * MathF.Sin(time * 2f + c);
-				for (float y = top; y < bottom; y += 22f) {
+				for (float y = top + MathF.Ceiling((viewTop - top) / linkStep) * linkStep; y < viewBottom; y += linkStep) {
 					float pulse = 0.55f + 0.45f * MathF.Sin(time * 5f - y * 0.02f + c);
 					Vector2 p = new(x + sway * MathF.Sin(y * 0.01f), y);
 					spriteBatch.Draw(FxTextures.Spark, p - screenPos, null, iron * pulse, MathHelper.PiOver4, FxTextures.Spark.Size() / 2f, 0.45f, SpriteEffects.None, 0f);

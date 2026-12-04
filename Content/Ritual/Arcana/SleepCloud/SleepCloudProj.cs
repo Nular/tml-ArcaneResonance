@@ -150,8 +150,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SleepCloud
 				float b = 0.5f + 0.5f * MathF.Sin(time * MathHelper.TwoPi / 4f);
 				FxShapes.Ellipse(c, Radius * (0.55f + 0.3f * b), Vector2.One, 1.5f + 1.5f * b, breath * (0.4f + 0.6f * b));
 				// Honeycomb cells along the rim: small hexagons that light up one after another.
-				for (int s = 0; s < 6; s++) {
-					float a = MathHelper.TwoPi * s / 6f + time * 0.04f;
+				int cells = FxQuality.Particles(6); // M5 E: follows the effect tier (High = 6)
+				for (int s = 0; s < cells; s++) {
+					float a = MathHelper.TwoPi * s / cells + time * 0.04f;
 					Vector2 cell = c + a.ToRotationVector2() * (Radius - 46f);
 					float on = 0.3f + 0.7f * MathF.Max(0f, MathF.Sin(time * 1.5f - s));
 					FxShapes.Ellipse(cell, 16f, Vector2.One, 1.2f, line * on, phase: a);
@@ -163,8 +164,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SleepCloud
 			Circle.DrawRunes(sb, c, time, 1f, progress, FxColor.Glow(Pollen, k * 0.15f), Vector2.One);
 			// Soft smoke puffs: lit by the world, low alpha, slow fixed paths (no particles, no allocation).
 			if (FxTextures.Glow != null) {
-				for (int s = 0; s < Puffs; s++) {
-					float a = MathHelper.TwoPi * s / Puffs + time * (s % 2 == 0 ? 0.05f : -0.04f);
+				int puffs = FxQuality.Particles(Puffs); // M5 E: follows the effect tier (High = Puffs)
+				for (int s = 0; s < puffs; s++) {
+					float a = MathHelper.TwoPi * s / puffs + time * (s % 2 == 0 ? 0.05f : -0.04f);
 					float r = Radius * (0.3f + 0.55f * ((s * 37 % 11) / 10f));
 					Vector2 p = c + new Vector2(MathF.Cos(a) * r, MathF.Sin(a) * r * 0.8f + 6f * MathF.Sin(time + s));
 					float size = 1.6f + 0.4f * MathF.Sin(time * 0.7f + s * 1.3f);
@@ -229,8 +231,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SleepCloud
 				return true;
 			float time = Main.GlobalTimeWrappedHourly;
 			Color smoke = new(200, 195, 225);
-			for (int s = 0; s < 5; s++) {
-				float a = time * 0.8f + MathHelper.TwoPi * s / 5f;
+			int smokes = FxQuality.Particles(5); // M5 E: the ring follows the effect tier (High = 5)
+			for (int s = 0; s < smokes; s++) {
+				float a = time * 0.8f + MathHelper.TwoPi * s / smokes;
 				Vector2 p = npc.Center + new Vector2(MathF.Cos(a) * npc.width * 0.75f, MathF.Sin(a) * npc.height * 0.5f);
 				spriteBatch.Draw(FxTextures.Glow, p - screenPos, null, FxColor.Lit(smoke, p, 0.3f), 0f, FxTextures.Glow.Size() / 2f, 0.9f, SpriteEffects.None, 0f);
 			}

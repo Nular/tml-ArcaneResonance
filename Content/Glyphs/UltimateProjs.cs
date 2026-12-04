@@ -116,7 +116,8 @@ namespace ArcaneResonance.Content.Glyphs
 		{
 			if (Main.dedServ)
 				return;
-			FxParticles.Burst(at, (int)(count * FxQuality.Particles(10) / 10f), speed, color, 0.35f, life, glow: true, FxLayer.BehindProjectiles);
+			// M5 E: Burst already scales its count by the tier (FxQuality.Particles); scaling here too counted the tier twice (Low spawned about 1% of High, Ultra 4 times).
+			FxParticles.Burst(at, count, speed, color, 0.35f, life, glow: true, FxLayer.BehindProjectiles);
 		}
 	}
 

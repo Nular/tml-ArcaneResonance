@@ -90,17 +90,32 @@ namespace ArcaneResonance.Content.Ritual.Sky
 		// ---------- the rites (server / single player) ----------
 
 		/// <summary>Meteorite tiles above the surface line (what dropMeteor counts against its cap).</summary>
-		public static int CountMeteorite()
+		public static int CountMeteorite(int stopAbove = int.MaxValue)
 		{
 			int count = 0;
 			for (int x = 5; x < Main.maxTilesX - 5; x++) {
 				for (int y = 5; y < Main.worldSurface; y++) {
 					Tile t = Main.tile[x, y];
-					if (t.HasTile && t.TileType == TileID.Meteorite)
-						count++;
+					if (t.HasTile && t.TileType == TileID.Meteorite && ++count > stopAbove)
+						return count; // M5 E: same early exit as vanilla dropMeteor's own count
 				}
 			}
 			return count;
+		}
+
+		// M5 E (t2-d shortcut): dropMeteor does not return success, and counting the whole map again afterwards costs about 9 million tile reads.
+		// The vanilla WorldGen.meteor call that places the stone returns true when it lands, so the hook notes that instead of a second count.
+		private static bool meteorLanded;
+
+		public override void Load() => On_WorldGen.meteor += NoteMeteor;
+
+		public override void Unload() => On_WorldGen.meteor -= NoteMeteor;
+
+		private static bool NoteMeteor(On_WorldGen.orig_meteor orig, int i, int j, bool ignorePlayers)
+		{
+			bool landed = orig(i, j, ignorePlayers);
+			meteorLanded |= landed;
+			return landed;
 		}
 
 		/// <summary>Vanilla's own limit for dropMeteor: more meteorite than this above the surface and it does nothing.</summary>
@@ -109,12 +124,12 @@ namespace ArcaneResonance.Content.Ritual.Sky
 		/// <summary>Runs dropMeteor and says whether a meteor landed (the meteorite count went up). The caller starts the cooldown on success.</summary>
 		public static bool CallMeteor(out bool capReached)
 		{
-			int before = CountMeteorite();
-			capReached = before > MeteoriteCap;
+			capReached = CountMeteorite(MeteoriteCap) > MeteoriteCap;
 			if (capReached)
 				return false;
+			meteorLanded = false;
 			WorldGen.dropMeteor(); // writes the tiles, broadcasts the vanilla line, sends the tile square
-			return CountMeteorite() > before;
+			return meteorLanded;
 		}
 
 		/// <summary>Starts the 60 seconds of falling stars.</summary>

@@ -103,10 +103,13 @@ namespace ArcaneResonance.Content.Glyphs
 			float r = Radius;
 			float k = FxSafety.Intensity(Projectile.owner, c, r) * Fade;
 			int n = Runes;
+			// M5 E (S3): every rune is always drawn (it is the hitbox); the comet tail and the glow under a rune are layers, so only the first
+			// FxQuality.Particles(n) runes get them (all of them on High, fewer below).
+			int layered = Math.Min(n, FxQuality.Particles(n));
 
 			FxDraw.PrimsInsideProjectileDraw(() => {
 				FxShapes.Ellipse(c, r, Vector2.One, 1.2f, look.AccentGlow(k * 0.35f));
-				for (int i = 0; i < n; i++) {
+				for (int i = 0; i < layered; i++) {
 					// a short comet tail behind each rune
 					Vector2 p = RunePos(i);
 					Vector2 behind = c + (p - c).RotatedBy(-0.35f);
@@ -118,7 +121,8 @@ namespace ArcaneResonance.Content.Glyphs
 			SpriteBatch sb = Main.spriteBatch;
 			for (int i = 0; i < n; i++) {
 				Vector2 p = RunePos(i) - Main.screenPosition;
-				sb.Draw(FxTextures.Glow, p, null, look.AccentGlow(k * 0.5f), 0f, FxTextures.Glow.Size() / 2f, 0.55f, SpriteEffects.None, 0f);
+				if (i < layered)
+					sb.Draw(FxTextures.Glow, p, null, look.AccentGlow(k * 0.5f), 0f, FxTextures.Glow.Size() / 2f, 0.55f, SpriteEffects.None, 0f);
 				sb.Draw(tex, p, null, look.Core(k * 0.95f), Age * 0.05f, tex.Size() / 2f, 1.1f, SpriteEffects.None, 0f);
 			}
 			return false;

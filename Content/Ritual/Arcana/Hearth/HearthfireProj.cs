@@ -218,7 +218,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Hearth
 				if (shockT < 1f)
 					FxShapes.Ellipse(c, Radius * (0.1f + 0.9f * shockT), Squash, 7f * (1f - shockT) + 1f, FxColor.Glow(Color.White, k * 0.1f * (1f - shockT)));
 				// Heat columns: thin lines around the rim with a bright band sliding upward (the reverse of 重山印's pressure).
-				const int columns = 16;
+				int columns = FxQuality.Particles(16); // M5 E: follows the effect tier (High = 16)
 				for (int s = 0; s < columns; s++) {
 					float a = MathHelper.TwoPi * s / columns - time * 0.04f;
 					Vector2 foot = c + new Vector2(MathF.Cos(a) * Radius * 0.93f, MathF.Sin(a) * Radius * 0.93f * Squash.Y);

@@ -52,7 +52,8 @@ namespace ArcaneResonance.Common.Fx
 		{
 			if (Main.dedServ)
 				return;
-			FxParticles.Update();
+			using (PerfProbe.Measure(PerfId.FxParticleTick))
+				FxParticles.Update();
 			FxQuality.UpdateAutoDowngrade();
 		}
 
@@ -60,9 +61,11 @@ namespace ArcaneResonance.Common.Fx
 		{
 			if (FxParticles.Count == 0)
 				return;
-			FxDraw.BeginWorld(Main.spriteBatch);
-			FxParticles.Draw(Main.spriteBatch, FxLayer.BehindProjectiles);
-			Main.spriteBatch.End();
+			using (PerfProbe.Measure(PerfId.FxParticleDraw)) {
+				FxDraw.BeginWorld(Main.spriteBatch);
+				FxParticles.Draw(Main.spriteBatch, FxLayer.BehindProjectiles);
+				Main.spriteBatch.End();
+			}
 		}
 
 		/// <summary>
@@ -79,6 +82,7 @@ namespace ArcaneResonance.Common.Fx
 			// Never on a dedicated server (the hook is only installed on clients); each handler is called on its own, so one
 			// broken effect cannot hide the others.
 			if (!Main.dedServ && DrawWorldBehindNPCs != null) {
+				using var worldProbe = PerfProbe.Measure(PerfId.FxWorldDraw);
 				foreach (Action handler in DrawWorldBehindNPCs.GetInvocationList()) {
 					if (failed.Contains(handler))
 						continue;
@@ -93,6 +97,7 @@ namespace ArcaneResonance.Common.Fx
 				}
 			}
 			if (FxParticles.Count > 0) {
+				using var particleProbe = PerfProbe.Measure(PerfId.FxParticleDraw);
 				FxDraw.BeginWorld(Main.spriteBatch);
 				FxParticles.Draw(Main.spriteBatch, FxLayer.BehindNPCs);
 				Main.spriteBatch.End();

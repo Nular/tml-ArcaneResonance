@@ -270,7 +270,7 @@ namespace ArcaneResonance.Content.Ritual
 				if (shockT < 1f)
 					FxShapes.Ellipse(c, Radius * (0.15f + 0.85f * shockT), Squash, 6f * (1f - shockT) + 1f, FxColor.Glow(Color.White, k * 0.2f * (1f - shockT)));
 				// Pressure lines: thin columns around the rim, each with a bright band sliding down onto the ground.
-				const int columns = 14;
+				int columns = FxQuality.Particles(14); // M5 E: follows the effect tier (High = 14)
 				for (int s = 0; s < columns; s++) {
 					float a = MathHelper.TwoPi * s / columns + time * 0.05f;
 					Vector2 foot = c + new Vector2(MathF.Cos(a) * Radius * 0.92f, MathF.Sin(a) * Radius * 0.92f * Squash.Y);

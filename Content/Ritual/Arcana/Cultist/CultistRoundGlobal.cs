@@ -64,8 +64,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Cultist
 			float k = FxSafety.MaxGlowOnEnemy * 0.5f;
 			Color gold = AspectRegistry.Get(AspectRegistry.Order).Color, violet = AspectRegistry.Get(AspectRegistry.Void).Color;
 			float r = Math.Max(npc.width, npc.height) * 0.8f;
-			for (int i = 0; i < Runes; i++) {
-				float a = time * 1.1f + MathHelper.TwoPi * i / Runes;
+			int runes = FxQuality.Particles(Runes); // M5 E: the ring follows the effect tier (High = Runes)
+			for (int i = 0; i < runes; i++) {
+				float a = time * 1.1f + MathHelper.TwoPi * i / runes;
 				Vector2 p = npc.Center + new Vector2(MathF.Cos(a) * r, MathF.Sin(a) * r * 0.7f) - screenPos;
 				float pulse = 0.65f + 0.35f * MathF.Sin(time * 4f + i * 1.7f);
 				spriteBatch.Draw(FxTextures.Runes, p, FxTextures.RuneFrame(i + 1), FxColor.Glow(Color.Lerp(violet, gold, 0.5f), k * pulse), 0f, new Vector2(FxTextures.RuneSize / 2f), 1.3f, SpriteEffects.None, 0f);

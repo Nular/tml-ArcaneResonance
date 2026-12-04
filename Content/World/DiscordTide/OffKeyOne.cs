@@ -164,10 +164,11 @@ namespace ArcaneResonance.Content.World.DiscordTide
 			// Soft halo and a short trail under the robe; capped like every enemy-side glow. The sprite stays fully visible.
 			if (FxTextures.Glow != null) {
 				float k = FxSafety.MaxGlowOnEnemy * 0.5f;
-				for (int i = NPC.oldPos.Length - 1; i >= 0; i--) {
+				int trail = Math.Min(NPC.oldPos.Length, FxQuality.TrailLength(NPC.oldPos.Length)); // M5 E: trail length follows the effect tier
+				for (int i = trail - 1; i >= 0; i--) {
 					if (NPC.oldPos[i] == Vector2.Zero)
 						continue;
-					float f = 1f - i / (float)NPC.oldPos.Length;
+					float f = 1f - i / (float)trail;
 					spriteBatch.Draw(FxTextures.Glow, NPC.oldPos[i] + NPC.Size / 2f - screenPos, null, FxColor.Glow(Violet, k * 0.4f * f), 0f,
 						FxTextures.Glow.Size() / 2f, 0.9f * f, SpriteEffects.None, 0f);
 				}

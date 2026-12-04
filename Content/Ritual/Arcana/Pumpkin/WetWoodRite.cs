@@ -233,9 +233,10 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Pumpkin
 			float time = Main.GlobalTimeWrappedHourly;
 			float k = FxSafety.MaxGlowOnEnemy * 0.55f;
 			Color blue = AspectRegistry.Get(AspectRegistry.Water).Color;
-			for (int d = 0; d < Drops; d++) {
-				float t = (time * 1.1f + d / (float)Drops + npc.whoAmI * 0.13f) % 1f;
-				float x = (d / (float)(Drops - 1) - 0.5f) * npc.width * 0.9f;
+			int drops = FxQuality.Particles(Drops); // M5 E: drops follow the effect tier (High = Drops)
+			for (int d = 0; d < drops; d++) {
+				float t = (time * 1.1f + d / (float)drops + npc.whoAmI * 0.13f) % 1f;
+				float x = (drops > 1 ? d / (float)(drops - 1) - 0.5f : 0f) * npc.width * 0.9f;
 				Vector2 p = new Vector2(npc.Center.X + x, npc.Top.Y - 10f + t * (npc.height + 20f)) - screenPos;
 				spriteBatch.Draw(FxTextures.Glow, p, null, FxColor.Glow(blue, k * MathF.Sin(t * MathHelper.Pi)), 0f, FxTextures.Glow.Size() / 2f, new Vector2(0.07f, 0.3f), SpriteEffects.None, 0f);
 			}

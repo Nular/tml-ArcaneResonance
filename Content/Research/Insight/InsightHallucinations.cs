@@ -123,6 +123,7 @@ namespace ArcaneResonance.Content.Research.Insight
 				ghosts.Clear();
 				return;
 			}
+			using var perfScope = PerfProbe.Measure(PerfId.InsightGhosts);
 			Player me = Main.LocalPlayer;
 			ArcaneClientConfig cfg = ArcaneClientConfig.Instance;
 			int tier = InsightApi.Tier(me);
