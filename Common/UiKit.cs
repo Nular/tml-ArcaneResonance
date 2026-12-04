@@ -93,6 +93,18 @@ namespace ArcaneResonance.Common
 			sb.DrawString(Font, s, pos, color, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
 		}
 
+		/// <summary>
+		/// M5 B: the game's outlined text (for text on a dark or busy background) at scale 1 and on whole pixels, so the strokes keep one weight.
+		/// anchorX / anchorY: 0 = pos is the left / top, 0.5 = the centre, 1 = the right / bottom (like Utils.DrawBorderString).
+		/// </summary>
+		public static void Border(SpriteBatch sb, string s, Vector2 pos, Color color, float anchorX = 0f, float anchorY = 0f)
+		{
+			if (string.IsNullOrEmpty(s))
+				return;
+			pos -= new Vector2(Width(s, 1f) * anchorX, LineHeight(1f) * anchorY);
+			Utils.DrawBorderString(sb, s, new Vector2(MathF.Round(pos.X), MathF.Round(pos.Y)), color, 1f);
+		}
+
 		public static void Rect(SpriteBatch sb, Rectangle r, Color c) => sb.Draw(TextureAssets.MagicPixel.Value, r, new Rectangle(0, 0, 1, 1), c);
 
 		public static bool IsWordChar(char c) => c < 128 && char.IsLetterOrDigit(c);
@@ -477,11 +489,11 @@ namespace ArcaneResonance.Common
 		}
 	}
 
-	/// <summary>Brass plaque button with a centred label (shrinks to fit).</summary>
+	/// <summary>Brass plaque button with a centred label. M5 B: scale 1 and a label that does not fit is cut with "...", never shrunk (a shrunk glyph blurs).</summary>
 	public sealed class BrassButton : UIElement
 	{
 		public string Text;
-		public float Scale = 0.85f;
+		public float Scale = 1f;
 		public bool Enabled = true;
 
 		public BrassButton(string text) => Text = text;
@@ -501,13 +513,10 @@ namespace ArcaneResonance.Common
 			Color tint = !Enabled ? new Color(140, 130, 120) : hot ? Color.White : new Color(222, 222, 222);
 			UiDraw.Nine(sb, UiTex.Get("Plaque.png"), r, 12, tint);
 			float scale = Scale;
-			float w = UiDraw.Width(Text, scale);
-			float room = d.Width - 18f;
-			if (w > room && w > 0f)
-				scale *= room / w;
-			w = UiDraw.Width(Text, scale);
+			string label = UiDraw.Ellipsize(Text, d.Width - 18f, scale);
+			float w = UiDraw.Width(label, scale);
 			Vector2 p = new(d.X + (d.Width - w) / 2f, d.Y + (d.Height - UiDraw.LineHeight(scale)) / 2f + 1f);
-			UiDraw.Text(sb, Text, p, Enabled ? Ink.Cream : new Color(200, 190, 170), scale, Ink.Dark);
+			UiDraw.Text(sb, label, p, Enabled ? Ink.Cream : new Color(200, 190, 170), scale, Ink.Dark);
 		}
 	}
 

@@ -9,6 +9,8 @@ Reads Content/Codex/CodexData*.cs (entry table) and the Codex hjson files, then 
 - no hjson key belongs to an entry that is not in the table (a typo or a removed page).
 M4 T0 (0-12): a page that says .TextPrefix("X") keeps its text in Localization/<lang>_Mods.ArcaneResonance.Codex.X.hjson; those files are read too
 (merged with the main Codex file, so a page is checked against its own group file), and a group file that no page names is an error.
+M5 B: every page should have a Brief (warning when missing: the hover card then falls back to the first sentence); an empty Brief, or one longer than
+BRIEF_MAX characters (40 zh, 120 en), is an error.
 Needs the 'hjson' package (pip install hjson). Exit code 1 when an error is found.
 With --catalog it prints the page list as a Markdown table (category, id, title, how it unlocks).
 """
@@ -20,6 +22,7 @@ import hjson
 
 ROOT = "."
 errors, warnings = [], []
+BRIEF_MAX = {"zh-Hans": 40, "en-US": 120}  # M5 B: the longest Briefs today are 30 and 115
 
 
 def load(path):
@@ -120,6 +123,14 @@ def main():
                     warnings.append(f"{lang}: {eid} has no {block}")
             if e["locked"] and f"{base}.Hint" not in t:
                 errors.append(f"{lang}: {eid} is locked but has no Hint")
+            # M5 B: the hover card of a keyword shows Entries.{id}.Brief (one line); without it the game falls back to the first sentence
+            brief = t.get(f"{base}.Brief")
+            if brief is None:
+                warnings.append(f"{lang}: {eid} has no Brief (the hover card falls back to the first sentence)")
+            elif not str(brief).strip():
+                errors.append(f"{lang}: {eid} has an empty Brief")
+            elif len(str(brief).strip()) > BRIEF_MAX[lang]:
+                errors.append(f"{lang}: {eid} Brief is {len(str(brief).strip())} characters, more than {BRIEF_MAX[lang]} (a hover card holds one line)")
             for s in e["steps"]:
                 if f"{base}.Step.{s}" not in t:
                     errors.append(f"{lang}: {eid} step {s} has no text")

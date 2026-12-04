@@ -147,6 +147,28 @@ namespace ArcaneResonance.Content.Codex
 			return this;
 		}
 
+		/// <summary>
+		/// M5 B: a gate on the "pending" state. While it is false the page stays hidden even when an open page mentions it or leads to it
+		/// (late-game spoilers: the moon lord seal, the four pillars, the star core crystal before the Lunatic Cultist falls). The page's own unlock rule
+		/// is not gated: opening it always makes it visible. null = no gate.
+		/// </summary>
+		public Func<bool> RevealGate { get; private set; }
+
+		public CodexEntry RevealOnly(Func<bool> gate)
+		{
+			RevealGate = gate;
+			return this;
+		}
+
+		/// <summary>M5 B (plan 3.3): this page ends with a button that opens the four-pillar spread (<see cref="PillarSpreadView"/>). Label: UI.Spread.Open.</summary>
+		public bool HasPillarSpread { get; private set; }
+
+		public CodexEntry PillarSpread()
+		{
+			HasPillarSpread = true;
+			return this;
+		}
+
 		public bool AlwaysOpen => Unlock == null;
 	}
 

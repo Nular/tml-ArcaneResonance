@@ -22,7 +22,7 @@ namespace ArcaneResonance.Content.Codex
 	/// </summary>
 	public sealed class CodexPanel : UIState
 	{
-		private enum Kind { Heading, Para, Lore, Warn, Link, Icons, Step, Tree }
+		private enum Kind { Heading, Para, Lore, Warn, Link, Icons, Step, Tree, Spread }
 
 		private sealed record Block(Kind Kind, string Text = null, Color? Color = null, string Link = null, int[] Items = null, bool Done = false);
 
@@ -36,6 +36,7 @@ namespace ArcaneResonance.Content.Codex
 		private BrassButton backBtn, homeBtn;
 		private CodexSeal seal;
 		private CodexTabs tabs;
+		private PillarSpreadView spread;
 		private CodexHeaderIcon headIcon;
 		private InkLabel headTitle, headCrumb;
 
@@ -179,12 +180,43 @@ namespace ArcaneResonance.Content.Codex
 			Place(seal, W - 36, 2f, 28f, 28f);
 
 			Recalculate();
+			PlaceSpread();
 			layoutDone = true;
 			treeSig = articleSig = int.MinValue;
 		}
 
+		/// <summary>M5 B: opens the four-pillar spread over the book (see <see cref="PillarSpreadView"/>). Closed again by its own button or when the book is opened anew.</summary>
+		public void OpenSpread()
+		{
+			if (!layoutDone)
+				return;
+			spread ??= new PillarSpreadView(CloseSpread);
+			root.Spread = spread;
+			if (spread.Parent == null)
+				root.Append(spread);
+			PlaceSpread();
+		}
+
+		public void CloseSpread()
+		{
+			if (spread?.Parent != null)
+				root.RemoveChild(spread);
+		}
+
+		private void PlaceSpread()
+		{
+			if (spread?.Parent == null)
+				return;
+			CalculatedStyle d = root.GetDimensions();
+			// the spread is a child of the book, so its position is relative to the book
+			Point centre = new((int)(d.Width / 2f), (int)(d.Height / 2f));
+			Vector2 screen = UiDraw.UiScreen(this);
+			spread.PlaceAround(new Point(centre.X + (int)d.X, centre.Y + (int)d.Y), screen, new Vector2(d.X, d.Y));
+		}
+
 		public void OnOpen(string entryId)
 		{
+			CloseSpread();
 			Relayout();
 			CodexPlayer cp = Main.LocalPlayer.GetModPlayer<CodexPlayer>();
 			cp.Refresh();
@@ -248,7 +280,7 @@ namespace ArcaneResonance.Content.Codex
 			if (FrameClock.UiTick % 10 == 0 || nextLine.Text.Length == 0) // UiTick: GameUpdateCount stops while paused
 				UpdateNext(player);
 
-			int sig = HashCode.Combine(cp.OpenCount, cp.SeenCount, cp.UnreadCount, current, search.Text, string.Join(",", folded.OrderBy(f => f)));
+			int sig = HashCode.Combine(cp.OpenCount, cp.SeenCount, cp.UnreadCount, current, search.Text, string.Join(",", folded.OrderBy(f => f)), cp.GateSig);
 			if (sig != treeSig) {
 				treeSig = sig;
 				RebuildTree(cp);
@@ -264,7 +296,10 @@ namespace ArcaneResonance.Content.Codex
 		private bool MouseOnBook()
 		{
 			CalculatedStyle d = root.GetDimensions();
-			return new Rectangle((int)d.X, (int)d.Y, (int)d.Width + CodexBook.Overhang, (int)d.Height).Contains(Main.MouseScreen.ToPoint());
+			Point m = Main.MouseScreen.ToPoint();
+			if (spread?.Parent != null && spread.GetDimensions().ToRectangle().Contains(m))
+				return true; // the spread may stand partly outside a small book
+			return new Rectangle((int)d.X, (int)d.Y, (int)d.Width + CodexBook.Overhang, (int)d.Height).Contains(m);
 		}
 
 		/// <summary>Draws the cards last, outside every list, so nothing clips them and they stay on the screen.</summary>
@@ -370,7 +405,7 @@ namespace ArcaneResonance.Content.Codex
 				cp.RevealFrom(e); // keywords of this page become visible (pending) before the text is laid out
 			}
 			List<Block> blocks = BuildBlocks(e, player, cp);
-			int sig = HashCode.Combine(17, e.Id, cp.OpenCount, cp.SeenCount, CodexText.Title(e.Id));
+			int sig = HashCode.Combine(17, e.Id, cp.OpenCount, cp.SeenCount, CodexText.Title(e.Id), cp.GateSig);
 			foreach (Block b in blocks)
 				sig = HashCode.Combine(sig, b.Kind, b.Text, b.Link, b.Color, b.Done);
 			if (sig == articleSig)
@@ -416,6 +451,8 @@ namespace ArcaneResonance.Content.Codex
 			AddSection(list, e, "What", "UI.What");
 			AddSection(list, e, "How", "UI.How");
 			AddSection(list, e, "Obtain", "UI.Obtain");
+			if (e.HasPillarSpread && Head("UI.Spread.Open") is string spreadLabel) // no label in the hjson, no button (same rule as the headings)
+				list.Add(new Block(Kind.Spread, spreadLabel));
 			if (e.Steps.Count > 0) {
 				AddHead(list, "UI.Steps");
 				foreach (CodexStep s in e.Steps) {
@@ -438,9 +475,11 @@ namespace ArcaneResonance.Content.Codex
 				AddHead(list, "UI.Items");
 				list.Add(new Block(Kind.Icons, Items: items));
 			}
-			if (e.Related.Count > 0) {
+			// M5 B: a "see also" line of a hidden page is not shown (it would give the title away); the page shows up once it is visible
+			List<string> related = e.Related.Where(cp.IsVisible).ToList();
+			if (related.Count > 0) {
 				AddHead(list, "UI.Related");
-				foreach (string r in e.Related) {
+				foreach (string r in related) {
 					bool ropen = cp.IsOpen(r);
 					list.Add(new Block(Kind.Link, (ropen ? "" : $"{CodexText.Get("UI.LockMark")} ") + CodexText.Title(r), ropen ? Ink.LinkPage : Ink.Faint, r));
 				}
@@ -490,6 +529,23 @@ namespace ArcaneResonance.Content.Codex
 					return new CodexRichText(b.Text, 1f, b.Color ?? Ink.LinkPage, 3f, null, go, b.Link) { LinkColor = b.Color };
 				case Kind.Tree:
 					return new CodexSynthesisTreeView();
+				case Kind.Spread: {
+					int bh = Math.Max(28, (int)MathF.Ceiling(UiDraw.LineHeight(1f)) + 8);
+					var row = new UIElement();
+					row.Width.Set(0f, 1f);
+					row.Height.Set(bh + 12f, 0f);
+					var btn = new BrassButton(b.Text) { Scale = 1f };
+					btn.Left.Set(0f, 0f);
+					btn.Top.Set(4f, 0f);
+					btn.Width.Set(MathF.Ceiling(UiDraw.Width(b.Text, 1f)) + 28f, 0f);
+					btn.Height.Set(bh, 0f);
+					btn.OnLeftClick += (_, _) => {
+						SoundEngine.PlaySound(SoundID.MenuTick);
+						OpenSpread();
+					};
+					row.Append(btn);
+					return row;
+				}
 				case Kind.Icons: {
 					var row = new UIElement();
 					row.Width.Set(0f, 1f);
@@ -525,8 +581,13 @@ namespace ArcaneResonance.Content.Codex
 		public override bool ContainsPoint(Vector2 point)
 		{
 			CalculatedStyle d = GetDimensions();
-			return point.X >= d.X && point.X <= d.X + d.Width + Overhang && point.Y >= d.Y && point.Y <= d.Y + d.Height;
+			if (point.X >= d.X && point.X <= d.X + d.Width + Overhang && point.Y >= d.Y && point.Y <= d.Y + d.Height)
+				return true;
+			return Spread?.Parent != null && Spread.GetDimensions().ToRectangle().Contains(point.ToPoint()); // M5 B: the spread may stand partly outside a small book
 		}
+
+		/// <summary>The four-pillar spread while it is open (a child of the book that may reach past its edge).</summary>
+		public UIElement Spread;
 
 		protected override void DrawSelf(SpriteBatch sb)
 		{

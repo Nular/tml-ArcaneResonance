@@ -264,7 +264,7 @@ namespace ArcaneResonance.Content.Research
 			root.SetPadding(0f);
 			Append(root);
 
-			title = new InkLabel(ResearchText.Get("TrueName.Title").Value, 0.95f, Ink.Cream, bold: true) { Shadow = Ink.Dark };
+			title = new InkLabel(ResearchText.Get("TrueName.Title").Value, 1f, Ink.Cream, bold: true) { Shadow = Ink.Dark };
 			root.Append(title);
 
 			list = new UIList { ListPadding = 3f };
@@ -297,13 +297,15 @@ namespace ArcaneResonance.Content.Research
 			root.Width.Set(w, 0f);
 			root.Height.Set(h, 0f);
 			root.Top.Set(System.Math.Max(56f, System.Math.Min((scr.Y - h) * 0.38f, scr.Y - h - 16f)), 0f);
-			int mainTop = Pad + HeadH, mainH = (int)h - Pad - mainTop;
+			int lh = (int)System.MathF.Ceiling(UiDraw.LineHeight(1f)); // M5 B: scale 1 text, heights follow the measured line height
+			int plaqueH = System.Math.Max(30, lh + 6);
+			int mainTop = Pad + System.Math.Max(HeadH, plaqueH + 10), mainH = (int)h - Pad - mainTop;
 			int rightX = Pad + ListW + 10;
-			root.Plaque = new Rectangle(Pad, Pad, (int)(UiDraw.Width(title.Text, 0.95f) + 40f), 30);
+			root.Plaque = new Rectangle(Pad, Pad, (int)(UiDraw.Width(title.Text, 1f) + 40f), plaqueH);
 			root.Trays.Clear();
 			root.Trays.Add(new Rectangle(Pad, mainTop, ListW, mainH));
 			root.Trays.Add(new Rectangle(rightX, mainTop, (int)w - Pad - rightX, mainH));
-			Place(title, Pad + 20f, Pad + 5f, UiDraw.Width(title.Text, 0.95f), 24f);
+			Place(title, Pad + 20f, Pad + (plaqueH - lh) / 2f + 1f, UiDraw.Width(title.Text, 1f), lh);
 			Place(list, Pad + 6f, mainTop + 6f, ListW - 12f - 14f, mainH - 12f);
 			Place(bar, Pad + ListW - 6f - 12f, mainTop + 6f, 12f, mainH - 12f);
 			Place(page, rightX + 8f, mainTop + 6f, w - Pad - rightX - 16f, mainH - 12f);
@@ -398,7 +400,7 @@ namespace ArcaneResonance.Content.Research
 			int type = panel.Open;
 			CalculatedStyle d = GetDimensions();
 			if (type <= 0) {
-				Utils.DrawBorderString(sb, ResearchText.Get("TrueName.Empty").Value, d.Position() + new Vector2(8f, 8f), Color.LightGray, 0.85f);
+				UiDraw.Border(sb, UiDraw.Ellipsize(ResearchText.Get("TrueName.Empty").Value, d.Width - 16f, 1f), d.Position() + new Vector2(8f, 8f), Color.LightGray);
 				return;
 			}
 			float time = Main.GlobalTimeWrappedHourly;
@@ -409,7 +411,7 @@ namespace ArcaneResonance.Content.Research
 			bool known = TrueNamePanel.Known(player, type);
 			Vector2 c = d.Position() + new Vector2(d.Width / 2f, 122f);
 
-			Utils.DrawBorderString(sb, TrueNamePanel.PageName(player, type), d.Position() + new Vector2(d.Width / 2f, 4f), col, 1f, 0.5f, 0f);
+			UiDraw.Border(sb, UiDraw.Ellipsize(TrueNamePanel.PageName(player, type), d.Width - 16f, 1f), d.Position() + new Vector2(d.Width / 2f, 4f), col, 0.5f, 0f);
 			int segs = FxQuality.Segments(100f);
 			Ring(sb, c, 104f, 2f, gold * 0.7f, segs);
 			Ring(sb, c, 96f, 1f, gold * 0.35f, segs);
@@ -436,7 +438,7 @@ namespace ArcaneResonance.Content.Research
 					sb.Draw(FxTextures.Runes, p, FxTextures.RuneFrame(known ? TrueNames.RuneOf(type, i) : i), rc, 0f, origin, 1.6f, SpriteEffects.None, 0f);
 				}
 			}
-			Utils.DrawBorderString(sb, $"{lit}/{n}", c, lit >= n ? gold : Color.White, 1.1f, 0.5f, 0.5f);
+			UiDraw.Border(sb, $"{lit}/{n}", c, lit >= n ? gold : Color.White, 0.5f, 0.5f);
 
 			// Clues and counters under the circle.
 			float y = c.Y + 118f;
@@ -446,22 +448,24 @@ namespace ArcaneResonance.Content.Research
 			string shown = string.Join(" ", clues.Select(a => AspectRegistry.Get(a).DisplayName.Value));
 			int hidden = sig == null ? 1 : System.Math.Max(0, sig.Aspects.Length - clues.Count);
 			string clueLine = ResearchText.Format("TrueName.Clues", (shown + string.Concat(Enumerable.Repeat(" ?", hidden))).Trim());
-			Utils.DrawBorderString(sb, clueLine, new Vector2(x, y), Color.White, 0.8f);
-			y += 22f;
+			float lineH = UiDraw.LineHeight(1f) + 4f; // one line per entry, cut with "..." when it is wider than the page
+			float room = d.Width - 16f;
+			UiDraw.Border(sb, UiDraw.Ellipsize(clueLine, room, 1f), new Vector2(x, y), Color.White);
+			y += lineH;
 			string hint = sig == null ? ResearchText.Get("TrueName.NoSig").Value
 				: lit >= (n + 1) / 2 ? ResearchText.Get("TrueName.HalfDone").Value : ResearchText.Format("TrueName.HalfHint", (n + 1) / 2 - lit);
-			Utils.DrawBorderString(sb, hint, new Vector2(x, y), Color.LightGray, 0.75f);
-			y += 22f;
+			UiDraw.Border(sb, UiDraw.Ellipsize(hint, room, 1f), new Vector2(x, y), Color.LightGray);
+			y += lineH;
 			ResearchPlayer rp = player.Research();
 			string key = ScanTargets.NpcKey(type);
 			foreach (((string boss, string counter), int times) in rp.Counters) {
 				if (boss != key)
 					continue;
-				if (y + 18f > d.Y + d.Height)
+				if (y + lineH > d.Y + d.Height)
 					break; // no room left in the panel: the rest would be drawn over the frame
 				string buff = ModContent.TryFind(counter, out ModBuff b) ? Lang.GetBuffName(b.Type) : counter;
-				Utils.DrawBorderString(sb, ResearchText.Format("TrueName.Counter", buff, times), new Vector2(x, y), new Color(255, 220, 140), 0.75f);
-				y += 20f;
+				UiDraw.Border(sb, UiDraw.Ellipsize(ResearchText.Format("TrueName.Counter", buff, times), room, 1f), new Vector2(x, y), new Color(255, 220, 140));
+				y += lineH;
 			}
 		}
 	}
