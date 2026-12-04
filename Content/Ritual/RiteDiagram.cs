@@ -133,6 +133,8 @@ namespace ArcaneResonance.Content.Ritual
 		public bool CoreOk;
 		/// <summary>M3 S3: the recipe's <see cref="RiteRecipe.WorkFilter"/> passed (true when the recipe has none).</summary>
 		public bool WorkOk;
+		/// <summary>M4 T1: the recipe's <see cref="RiteRecipe.Refusal"/> text, null when it has none or nothing is refused.</summary>
+		public string Refusal;
 		/// <summary>Top tiles of the recipe's pedestals.</summary>
 		public List<Point> Pedestals;
 
@@ -292,6 +294,8 @@ namespace ArcaneResonance.Content.Ritual
 			check.SiteOk = recipe.Site(te);
 			check.CoreOk = recipe.CoreOk == null || te.Core.IsEmpty || recipe.CoreOk(te.Core);
 			check.WorkOk = recipe.WorkFilter == null || recipe.WorkFilter(te.Work);
+			if (recipe.Refusal != null && !te.Core.IsEmpty && (recipe.WorkFilter == null || check.WorkOk))
+				check.Refusal = recipe.Refusal(te);
 
 			ArcanePlayer ap = starter.Arcane();
 			bool researched = true;
@@ -306,6 +310,8 @@ namespace ArcaneResonance.Content.Ritual
 				check.Block = RiteBlock.NoCore;
 			else if (recipe.WorkFilter != null && !check.WorkOk)
 				check.Block = RiteBlock.NoWork;
+			else if (check.Refusal != null)
+				check.Block = RiteBlock.Invalid;
 			else if (check.LeftPedestals < recipe.MinPerSide || check.RightPedestals < recipe.MinPerSide)
 				check.Block = RiteBlock.NeedPedestals;
 			else if (check.Chalk < recipe.MinChalk)

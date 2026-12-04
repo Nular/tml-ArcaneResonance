@@ -1,0 +1,4 @@
+Refusal: {
+	NotPlain: The star rite takes ordinary tier 3 crystals only: no trait, and not a star core.
+	Count: "Star count off: the two crystals together carry {0} aspects ({1}); it needs exactly 3."
+}

@@ -189,6 +189,14 @@ namespace ArcaneResonance.Content.Ritual
 		/// recipe is left after all narrowing steps, whatever the registration order (groups register in an order nobody controls).
 		/// </summary>
 		public bool Fallback;
+
+		/// <summary>
+		/// M4 T1 (star core: "星数不合"; sky seal: only a star core with all three aspects). Null = none. Otherwise called with the core once a core and,
+		/// for a Craft recipe, a work item are in: a non-null text is the reason this diagram cannot start. <see cref="RiteDiagram.Evaluate"/> then
+		/// blocks with <see cref="RiteBlock.Invalid"/> and the preview and the block message show the text instead of a bare "no". Client and server both
+		/// call it, so it only reads the core, the work item and the world.
+		/// </summary>
+		public Func<RiteCoreTE, string> Refusal;
 	}
 
 	/// <summary>

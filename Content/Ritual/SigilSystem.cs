@@ -101,6 +101,7 @@ namespace ArcaneResonance.Content.Ritual
 			eventCasts.Clear();
 			pillarCasts.Clear();
 			pillarDone.Clear();
+			PillarCounterApplied = null;
 		}
 
 		public override void ClearWorld()
@@ -242,6 +243,7 @@ namespace ArcaneResonance.Content.Ritual
 			if (matches < 2 || !TryApply(tower, tower, sig, matches, sigil.Core))
 				return false;
 			pillarDone.Add(tower.whoAmI);
+			PillarCounterApplied?.Invoke(tower);
 			return true;
 		}
 
@@ -250,6 +252,18 @@ namespace ArcaneResonance.Content.Ritual
 
 		/// <summary>Debugger only: runs the server side of a sigil cast for a player slot (the real path, pillar handlers first).</summary>
 		internal static void DebugCast(int from, SigilData sigil, Vector2 aim) => ServerCast(from, sigil, aim);
+
+		/// <summary>
+		/// M4 T1 (plan T1 step 4): raised (server / single player) right after <see cref="TryApplyPillar"/> counters a pillar, whoever called it. The pillar family
+		/// subscribes once and cuts that pillar's shield, so the real handler, the debugger's stub and the three later rows all end up in the same place.
+		/// </summary>
+		public static event Action<NPC> PillarCounterApplied;
+
+		/// <summary>
+		/// M4 T1: the cursor of the sigil cast being handled, valid while a <see cref="RegisterPillarCast"/> handler runs (the handler signature has no aim).
+		/// The pillars are 100+ tiles apart, so the cursor picks the pillar (K2), as it picks the part of a boss.
+		/// </summary>
+		public static Vector2 CastAim { get; private set; }
 
 		/// <summary>True when this pillar already got its counter in the running moon event (for the debugger and tests).</summary>
 		public static bool PillarCountered(NPC tower) => tower != null && pillarDone.Contains(tower.whoAmI);
@@ -262,6 +276,7 @@ namespace ArcaneResonance.Content.Ritual
 				Player caster = Main.player[from];
 				if (!float.IsFinite(aim.X) || !float.IsFinite(aim.Y))
 					aim = caster.Center;
+				CastAim = aim;
 				foreach (Func<Player, SigilData, bool> handler in pillarCasts)
 					if (handler(caster, sigil))
 						return; // a pillar was countered: no team slot, no other counter for this sigil

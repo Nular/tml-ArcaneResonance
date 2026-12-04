@@ -166,6 +166,9 @@ namespace ArcaneResonance.Content.Ritual
 			// M3 S3 (design 5.6.3): a Craft recipe also shows whether its work slot is filled and qualifies.
 			if (r.WorkFilter != null)
 				Main.NewText(Text("Rite.PreviewWork", "Work item: {0}").Format(c.WorkOk ? ok : no), new Color(200, 220, 255));
+			// M4 T1: a recipe that refuses this core (star core "星数不合", sky seal "只认星核晶") says why, in red, right under the preview.
+			if (c.Refusal != null)
+				Main.NewText(c.Refusal, Color.IndianRed);
 		}
 
 		/// <summary>
@@ -220,6 +223,7 @@ namespace ArcaneResonance.Content.Ritual
 					Text("Rite.Block.NoChalkCount", "Draw the diagram first: {0} of {1} chalk marks (mirrored).").Format(check.Chalk, recipe.MinChalk),
 				RiteBlock.Cooldown =>
 					Text("Rite.Block.Cooldown", "The sky is still settling. Try again in about {0} min.").Format(System.Math.Max(1, CooldownOf(recipe) / 3600)),
+				RiteBlock.Invalid when check.Refusal != null => string.Empty, // the preview already said why, in red (M4 T1)
 				RiteBlock.NoChalk => Text("Rite.Block.NoChalk", "Not enough chalk marks.").Value,
 				RiteBlock.WrongConditions => Text("Rite.Block.WrongConditions", "Wrong time or place for this rite.").Value,
 				RiteBlock.Disabled => Text("Rite.Block.Disabled", "Weather rites are turned off in the server settings.").Value,
@@ -227,7 +231,8 @@ namespace ArcaneResonance.Content.Ritual
 				RiteBlock.RecipeChanged => Text("Rite.Block.RecipeChanged", "The server reads this diagram as another rite. Your offerings are returned; check the preview and try again.").Value,
 				_ => Text("Rite.Block." + block).Value,
 			};
-			Main.NewText(text, Color.IndianRed);
+			if (text.Length > 0)
+				Main.NewText(text, Color.IndianRed);
 		}
 
 		private static void ShowResult(int x, int y, RiteResult result, RiteKind kind)

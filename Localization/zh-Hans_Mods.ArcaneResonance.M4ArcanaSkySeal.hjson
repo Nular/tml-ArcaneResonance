@@ -1,0 +1,33 @@
+Ritual: {
+	CounterLine: 天穹落印，下一束射线走不快了。
+}
+
+Refusal: {
+	Core: 天穹封印只收星核晶，虚·律·乱三星缺一不可。阵核现在是：{0}。
+}
+
+Items: {
+	CoreLine: 阵核：{0}
+	ResidualLine: 残印：没有克制效果
+
+	SkySealSigil: {
+		DisplayName: 天穹封印秘印
+		Tooltip:
+			'''
+			在鼠标处落下一道封印光柱；其后 10 秒，附近敌人射出的弹幕慢 15%
+			对月亮领主：下一束死亡射线转得慢，再下一束照旧
+			“三星同照，天穹才肯落印”
+			'''
+	}
+}
+
+Buffs: {
+	SkySealDebuff: {
+		DisplayName: 天穹封印
+		Description: 下一束死亡射线转得慢
+	}
+}
+
+Projectiles: {
+	SkySealProj.DisplayName: 天穹封印光柱
+}

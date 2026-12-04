@@ -1,0 +1,16 @@
+Items: {
+	SummonBellItem: {
+		DisplayName: Summon Bell Stand
+		Tooltip:
+			'''
+			Pedestal of the summon-form arcana; set in pairs on both sides of the core
+			"If the bell does not ring, what comes is not what you wanted"
+			'''
+	}
+}
+
+Tiles: {
+	SummonBellTile: {
+		MapEntry: Summon Bell Stand
+	}
+}

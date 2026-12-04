@@ -1,0 +1,104 @@
+Ritual: {
+	CounterLine: One shield thinner - the pillar answers.
+}
+
+Rumor: {
+	FirstPillar: One pillar has gone dark. I made a note of it: the ones whose shields are still thick can hear the bell.
+	AllPillars: All four pillars are down. Sixty breaths later the Moon Lord comes. To face it, the seal must be ready before the last pillar falls.
+}
+
+Ember: {
+	None: The pillars are not standing. The sigil burns out and leaves no ember.
+}
+
+Items: {
+	CoreLine: "Core: {0}"
+	ResidualLine: "Residual sigil: no counter effect"
+
+	PillarSolarSigil: {
+		DisplayName: Pillar Resonance: Solar Sigil
+		Tooltip:
+			'''
+			Bursts a square in the pillar's colours at the cursor; a boss takes at most 6% of its max life
+			In the moon event, aim at the solar pillar: its shield is 25% lower, and a used sigil leaves an ember
+			"Ring the bell and the pillar bows"
+			'''
+	}
+
+	PillarVortexSigil: {
+		DisplayName: Pillar Resonance: Vortex Sigil
+		Tooltip:
+			'''
+			Bursts a square in the pillar's colours at the cursor; a boss takes at most 6% of its max life
+			In the moon event, aim at the vortex pillar: its shield is 25% lower, and a used sigil leaves an ember
+			"Ring the bell and the pillar bows"
+			'''
+	}
+
+	PillarNebulaSigil: {
+		DisplayName: Pillar Resonance: Nebula Sigil
+		Tooltip:
+			'''
+			Bursts a square in the pillar's colours at the cursor; a boss takes at most 6% of its max life
+			In the moon event, aim at the nebula pillar: its shield is 25% lower, and a used sigil leaves an ember
+			"Ring the bell and the pillar bows"
+			'''
+	}
+
+	PillarStardustSigil: {
+		DisplayName: Pillar Resonance: Stardust Sigil
+		Tooltip:
+			'''
+			Bursts a square in the pillar's colours at the cursor; a boss takes at most 6% of its max life
+			In the moon event, aim at the stardust pillar: its shield is 25% lower, and a used sigil leaves an ember
+			"Ring the bell and the pillar bows"
+			'''
+	}
+
+	EmberSolar: {
+		DisplayName: Resonance Ember: Solar
+		Tooltip:
+			'''
+			An offering of the sky seal; cannot be used
+			"Burnt out, and still hot"
+			'''
+	}
+
+	EmberVortex: {
+		DisplayName: Resonance Ember: Vortex
+		Tooltip:
+			'''
+			An offering of the sky seal; cannot be used
+			"Burnt out, and still hot"
+			'''
+	}
+
+	EmberNebula: {
+		DisplayName: Resonance Ember: Nebula
+		Tooltip:
+			'''
+			An offering of the sky seal; cannot be used
+			"Burnt out, and still hot"
+			'''
+	}
+
+	EmberStardust: {
+		DisplayName: Resonance Ember: Stardust
+		Tooltip:
+			'''
+			An offering of the sky seal; cannot be used
+			"Burnt out, and still hot"
+			'''
+	}
+}
+
+Buffs: {
+	PillarResonanceDebuff: {
+		DisplayName: Resonance
+		Description: This pillar's shield is one layer thinner
+	}
+}
+
+Projectiles: {
+	PillarBurstProj.DisplayName: Pillar Square
+}
