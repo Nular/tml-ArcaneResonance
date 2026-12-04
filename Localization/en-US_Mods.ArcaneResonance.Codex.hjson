@@ -23,6 +23,18 @@ UI: {
 	TooltipHint: Press {0} to read about this in the codex
 	AspectTag: Aspect
 	AspectHover: You hold {0}. Click to pick it, then click a cell to place it.
+	Spread: {
+		Open: Open the four-pillar spread
+		Close: Close
+		Pair: Aspects: {0} / {1}
+		Granted: You took this pillar's ember in this event.
+		NotGranted: You have not taken this pillar's ember in this event.
+		Counter: Aim it once at the pillar: its shield loses {0}%.
+		SealPendingTag: Not unlocked yet
+		SealPending: One ember from each of the four pillars makes it. Taken so far: {0}.
+		SealReadyTag: Embers complete
+		SealReady: You took an ember from every pillar.
+	}
 	RebindTier: {
 		Locked: "{0}: gate not reached yet, no recipe to see."
 		NeedNote: "{0}: gate reached. Finish that tier's rite note at the research table to see the recipe."
@@ -108,16 +120,10 @@ Entries: {
 				· Aspect: the nature of things. The four roots are Fire, Water, Earth and Air; they combine into Life, Void, Order, Chaos and the composite aspects.
 				· Aspect points: what the prism reads. Spent at the research table.
 				· Aura: how much magic a patch of ground holds. One value per 32×32 tiles, 200 by nature.
-				· Dissonance: the dregs of used aura. Rites, spells and alchemy add it.
-				· Note: a hex puzzle on the research table. Solving it unlocks recipes, glyphs or arcana.
+				· Dissonance: the dregs of used magic. Used often enough, they pile up on the ground.
+				· Note: a hex puzzle on the research table. Solving it unlocks something new.
 				· Glyph: a part of a spell. A form starts a sentence, effects and enhancements follow; a page holds several sentences, read left to right.
-				· Binding: the tier of a glyph book, Lead to Quintessence, eight in all.
-				· Rite core, pedestal, chalk, candle: parts of a rite. The core crystal goes into the rite core.
-				· Arcanum: a rite aimed at one boss or event. It makes a sigil (used up) or a ward (stays in the world).
-				· Signature: 2-3 aspects and one diagram form on each boss. The core must match 2 or more for a counter.
-				· Counter: a sigil throws one of the boss's moves off for a while.
-				· Residual sigil: made when conditions were not met. Only its own spell, no counter.
-				· Adaptation: after a counter, the boss ignores that counter, and others last half as long.
+				The jargon further on gets its own page when you first meet it.
 				'''
 			How:
 				'''

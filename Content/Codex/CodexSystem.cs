@@ -75,6 +75,16 @@ namespace ArcaneResonance.Content.Codex
 			SoundEngine.PlaySound(SoundID.MenuOpen);
 		}
 
+		/// <summary>M5 B: opens the four-pillar spread (<see cref="PillarSpreadView"/>) over the codex, opening the codex first when it is shut.</summary>
+		public static void OpenPillarSpread()
+		{
+			if (ui == null || Main.dedServ)
+				return;
+			if (!IsOpen)
+				Open(null);
+			panel?.OpenSpread();
+		}
+
 		public static void Close()
 		{
 			if (!IsOpen)

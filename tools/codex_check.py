@@ -20,6 +20,7 @@ import hjson
 
 ROOT = "."
 errors, warnings = [], []
+BRIEF_MAX = {"zh-Hans": 40, "en-US": 120}  # M5 B: the longest Briefs today are 30 and 115
 
 
 def load(path):
@@ -120,6 +121,14 @@ def main():
                     warnings.append(f"{lang}: {eid} has no {block}")
             if e["locked"] and f"{base}.Hint" not in t:
                 errors.append(f"{lang}: {eid} is locked but has no Hint")
+            # M5 B: the hover card of a keyword shows Entries.{id}.Brief (one line); without it the game falls back to the first sentence
+            brief = t.get(f"{base}.Brief")
+            if brief is None:
+                warnings.append(f"{lang}: {eid} has no Brief (the hover card falls back to the first sentence)")
+            elif not str(brief).strip():
+                errors.append(f"{lang}: {eid} has an empty Brief")
+            elif len(str(brief).strip()) > BRIEF_MAX[lang]:
+                errors.append(f"{lang}: {eid} Brief is {len(str(brief).strip())} characters, more than {BRIEF_MAX[lang]} (a hover card holds one line)")
             for s in e["steps"]:
                 if f"{base}.Step.{s}" not in t:
                     errors.append(f"{lang}: {eid} step {s} has no text")

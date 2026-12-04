@@ -84,6 +84,8 @@ namespace ArcaneResonance.Content.Codex
 			CodexRegistry.Get("research.whisper")?.See("alchemy.clarity");
 			CodexRegistry.Get("research.forbidden")?.See("glyph.forbidden");
 			CodexRegistry.Get("arcana.pillar")?.See("glyph.ultimate");
+
+			M5B(); // M5 B: lead-ins to the pages nobody led to
 		}
 
 		// ---- short helpers used by the data files ----

@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using ArcaneResonance.Common;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Casting;
 using ArcaneResonance.Common.Fx;
@@ -25,14 +27,24 @@ namespace ArcaneResonance.Content.Glyphs.UI
 	/// </summary>
 	internal sealed class AssemblyBoard : UIElement
 	{
-		private const float PalTop = 18f, PalHeaderH = 16f;
+		// M5 B: every text of the panel is drawn at scale 1 (whole-pixel glyphs, one stroke weight), so every text height below follows the
+		// measured line height instead of a fixed pixel count.
+		private static float LineH => MathF.Ceiling(UiDraw.LineHeight(1f)) + 2f;
+		private static float PalTop => LineH;
+		private static float PalHeaderH => LineH;
+		private static float PreviewLineH => LineH;
+		/// <summary>Height of the label line above a row's cells (the row name).</summary>
+		private static float RowLabelH => LineH;
 		private const int Lanes = 6; // 形｜效｜增｜诵｜引｜印 (M3-g5 added 印)
 
 		// Shrunk by Fit() when the palette or a row would not fit the panel.
 		private float palCell = 34f, palStride = 38f;
 		private float cellSize = 30f, cellStride = 34f;
-		private const float RowHeight = 54f, RowLabelW = 48f, HeadGapW = 12f, UnderlineH = 3f;
-		private const float PreviewLineH = 15f;
+		private const float RowLabelW = 48f, HeadGapW = 12f, UnderlineH = 3f;
+		private static float RowHeight => RowLabelH + 38f;
+
+		/// <summary>How many lines of help text fit under the preview; Fit() lowers it (4, 2, 0) when the panel is short on height.</summary>
+		private int helpLines = 4;
 
 		/// <summary>Glyphs of one <see cref="GlyphKind"/> lane, laid out in their own little grid.</summary>
 		private readonly List<GlyphDef>[] lanes = new List<GlyphDef>[Lanes];
@@ -202,7 +214,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			}
 		}
 
-		private float SlotsTop => PalTop + PaletteHeight + 26f;
+		private float SlotsTop => PalTop + PaletteHeight + LineH + 6f; // the status line sits in the gap above the first row
 
 		private int OpenSlots => GlyphLayout.Slots();
 
@@ -228,12 +240,12 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		}
 
 		/// <summary>Lines the preview block needs: a header, one per release (capped so one page cannot push the panel off-screen), and the rotation summary.</summary>
-		private const int MaxPreviewLines = 7;
+		private const int MaxPreviewLines = 5; // M5 B: was 7; the lines are a full text line high now
 
 		private float PreviewHeight => PalHeaderH + (Math.Min(previewCache?.Count ?? 0, MaxPreviewLines) + 1 + ((previewCache?.Count ?? 0) > MaxPreviewLines ? 1 : 0)) * PreviewLineH + 6f;
 
 		/// <summary>Height the board needs in total: palette, rows, the preview block and up to 4 lines of help text.</summary>
-		public float NeededHeight => RowsBottom + 10f + PreviewHeight + 4 * 16f;
+		public float NeededHeight => RowsBottom + 10f + PreviewHeight + helpLines * LineH;
 
 		/// <summary>M3-g5: seal cells open on the book being edited (0 before binding tier 4). They sit between the row label and the head cells.</summary>
 		private int SealSlots => SpellBalance.SealSlotsFor(GlyphAssemblySystem.Book?.Tier ?? 1);
@@ -256,12 +268,18 @@ namespace ArcaneResonance.Content.Glyphs.UI
 				if (RowContentWidth <= availableWidth)
 					break;
 			}
+			// M5 B: the help text is the least important thing on the panel: it gives way first (4 lines, then 2, then none), before the cells shrink
 			foreach (float stride in new[] { 38f, 34f, 30f, 27f }) {
 				palStride = stride;
 				palCell = stride - 4f;
+				helpLines = 4;
 				if (NeededHeight <= availableHeight)
-					break;
+					return;
 			}
+			helpLines = 2;
+			if (NeededHeight <= availableHeight)
+				return;
+			helpLines = 0;
 		}
 
 		private Vector2 LanePos(int lane, int k)
@@ -277,7 +295,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		private Vector2 SealCenter(int s, int j)
 		{
 			CalculatedStyle d = GetInnerDimensions();
-			return d.Position() + new Vector2(RowLabelW + j * cellStride + cellSize / 2f, SlotsTop + s * RowHeight + 16f + cellSize / 2f);
+			return d.Position() + new Vector2(RowLabelW + j * cellStride + cellSize / 2f, SlotsTop + s * RowHeight + RowLabelH + cellSize / 2f);
 		}
 
 		private bool HoverSeal(out int slot, out int cell)
@@ -300,7 +318,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		{
 			CalculatedStyle d = GetInnerDimensions();
 			float x = i < HeadSlots ? RowStart + i * cellStride : BodyX + (i - HeadSlots) * cellStride;
-			return d.Position() + new Vector2(x + cellSize / 2f, SlotsTop + s * RowHeight + 16f + cellSize / 2f);
+			return d.Position() + new Vector2(x + cellSize / 2f, SlotsTop + s * RowHeight + RowLabelH + cellSize / 2f);
 		}
 
 		private bool HoverLane(out int lane, out int k)
@@ -511,14 +529,14 @@ namespace ArcaneResonance.Content.Glyphs.UI
 
 			// help text, under everything else
 			float bottom = RowsBottom + 10f + PreviewHeight;
-			string help = GlyphUIText.Get("Help").Value;
-			string[] lines = Utils.WordwrapString(help, Terraria.GameContent.FontAssets.MouseText.Value, (int)(d.Width / 0.7f), 4, out int count);
-			for (int i = 0; i <= count && i < lines.Length; i++) {
-				if (!string.IsNullOrEmpty(lines[i]))
-					Utils.DrawBorderString(sb, lines[i], d.Position() + new Vector2(0f, bottom + i * 16f), new Color(180, 180, 200), 0.7f);
-			}
+			// M5 B: scale 1; wrapped by measured width, what does not fit in helpLines lines is cut with "..." (Fit() lowers helpLines on a short panel)
+			List<string> helpWrapped = helpLines > 0 ? UiDraw.Wrap(GlyphUIText.Get("Help").Value, d.Width, 1f) : new List<string>();
+			if (helpWrapped.Count > helpLines)
+				helpWrapped = helpWrapped.GetRange(0, helpLines - 1).Append(UiDraw.Ellipsize(string.Concat(helpWrapped.Skip(helpLines - 1)), d.Width, 1f)).ToList();
+			for (int i = 0; i < helpWrapped.Count; i++)
+				UiDraw.Border(sb, helpWrapped[i], d.Position() + new Vector2(0f, bottom + i * LineH), new Color(180, 180, 200));
 			if (statusTicks > 0 && status.Length > 0)
-				Utils.DrawBorderString(sb, status, d.Position() + new Vector2(d.Width / 2f, SlotsTop - 20f), statusColor * Math.Min(1f, statusTicks / 30f), 0.8f, 0.5f);
+				UiDraw.Border(sb, UiDraw.Ellipsize(status, d.Width, 1f), d.Position() + new Vector2(d.Width / 2f, SlotsTop - LineH - 2f), statusColor * Math.Min(1f, statusTicks / 30f), 0.5f);
 
 			// sparks and the dragged glyph on top
 			foreach (Spark p in sparks) {
@@ -534,14 +552,16 @@ namespace ArcaneResonance.Content.Glyphs.UI
 
 		private void DrawPalette(SpriteBatch sb, CalculatedStyle d, float time, Color gold)
 		{
-			Utils.DrawBorderString(sb, GlyphUIText.Get("Palette").Value, d.Position(), Color.LightGray, 0.8f);
-			Utils.DrawBorderString(sb, GlyphUIText.Format("CircleCount", CircleCaster.Live(Main.LocalPlayer), CircleGlyphs.MaxPerPlayer),
-				d.Position() + new Vector2(d.Width, 0f), Color.LightGray, 0.75f, 1f);
+			string palette = GlyphUIText.Get("Palette").Value;
+			string circles = GlyphUIText.Format("CircleCount", CircleCaster.Live(Main.LocalPlayer), CircleGlyphs.MaxPerPlayer);
+			float circlesW = UiDraw.Width(circles, 1f);
+			UiDraw.Border(sb, UiDraw.Ellipsize(palette, d.Width - circlesW - 12f, 1f), d.Position(), Color.LightGray);
+			UiDraw.Border(sb, circles, d.Position() + new Vector2(d.Width, 0f), Color.LightGray, 1f);
 			bool hoverFound = HoverLane(out int hoverLane, out int hoverK);
 			bool hovering = !Dragging && hoverFound;
 			for (int l = 0; l < Lanes; l++) {
 				Vector2 headerPos = d.Position() + new Vector2(l * LaneWidth, PalTop);
-				Utils.DrawBorderString(sb, LaneName(l), headerPos, new Color(170, 160, 210), 0.65f);
+				UiDraw.Border(sb, UiDraw.Ellipsize(LaneName(l), LaneWidth - 4f, 1f), headerPos, new Color(170, 160, 210));
 				for (int k = 0; k < lanes[l].Count; k++) {
 					GlyphDef g = lanes[l][k];
 					bool known = Researched(g);
@@ -577,7 +597,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 						if (!up.Ready) {
 							float h = cellSize * up.Fraction;
 							sb.Draw(Terraria.GameContent.TextureAssets.MagicPixel.Value, new Rectangle((int)(c.X - cellSize / 2f), (int)(c.Y + cellSize / 2f - h), (int)cellSize, (int)h), Color.Black * 0.55f);
-							Utils.DrawBorderString(sb, ((up.Cooldown + 59) / 60).ToString(), c, Color.White, 0.8f, 0.5f, 0.5f);
+							UiDraw.Border(sb, ((up.Cooldown + 59) / 60).ToString(), c, Color.White, 0.5f, 0.5f);
 						}
 					}
 					if (hovered && !Dragging && g != null)
@@ -607,10 +627,11 @@ namespace ArcaneResonance.Content.Glyphs.UI
 				Vector2 labelPos = d.Position() + new Vector2(0f, SlotsTop + s * RowHeight);
 				string label = !open ? GlyphUIText.Format("SlotLocked", s + 1) : GlyphUIText.Format(s == active ? "SlotActive" : "Slot", s + 1);
 				Color labelColor = !open ? Color.Gray : bad ? Color.IndianRed : s == active ? gold : Color.White;
-				Utils.DrawBorderString(sb, label, labelPos, labelColor, 0.72f);
+				label = UiDraw.Ellipsize(label, d.Width, 1f);
+				UiDraw.Border(sb, label, labelPos, labelColor);
 				// GroupBad / TooManyProjectiles are whole-row problems with no single bad cell (badIndex stays -1):
 				// hovering the label is how their reason reaches the player, same text a bad cell would show.
-				if (bad && Math.Abs(Main.MouseScreen.X - (labelPos.X + 16f)) <= 24f && Math.Abs(Main.MouseScreen.Y - (labelPos.Y + 6f)) <= 10f)
+				if (bad && new Rectangle((int)labelPos.X, (int)labelPos.Y, (int)UiDraw.Width(label, 1f) + 4, (int)LineH).Contains(Main.MouseScreen.ToPoint()))
 					Main.hoverItemName = ProblemText(s);
 				if (!open)
 					continue;
@@ -624,7 +645,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 				int headCount = parsed.Head.Length;
 				if (headCount > 0) {
 					float x = d.Position().X + (headCount == HeadSlots ? BodyX - HeadGapW / 2f : RowStart + headCount * cellStride - 3f);
-					sb.Draw(FxTextures.Line, new Vector2(x, d.Position().Y + SlotsTop + s * RowHeight + 14f), null, new Color(150, 140, 190) * 0.6f, MathHelper.PiOver2,
+					sb.Draw(FxTextures.Line, new Vector2(x, d.Position().Y + SlotsTop + s * RowHeight + RowLabelH - 2f), null, new Color(150, 140, 190) * 0.6f, MathHelper.PiOver2,
 						new Vector2(0f, FxTextures.Line.Height / 2f), new Vector2(cellSize + 6f, 0.5f), SpriteEffects.None, 0f);
 				}
 
@@ -766,10 +787,10 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		private void DrawPreview(SpriteBatch sb, CalculatedStyle d, Color gold)
 		{
 			Vector2 pos = d.Position() + new Vector2(0f, RowsBottom + 10f);
-			Utils.DrawBorderString(sb, GlyphUIText.Format("Slot", PreviewSlot + 1), pos, Color.LightGray, 0.72f);
+			UiDraw.Border(sb, UiDraw.Ellipsize(GlyphUIText.Format("Slot", PreviewSlot + 1), d.Width, 1f), pos, Color.LightGray);
 			List<PageRules.ReleasePreview> list = previewCache;
 			if (list == null || list.Count == 0) {
-				Utils.DrawBorderString(sb, GlyphUIText.Get("Problem.Empty").Value, pos + new Vector2(0f, PreviewLineH), Color.Gray, 0.68f);
+				UiDraw.Border(sb, UiDraw.Ellipsize(GlyphUIText.Get("Problem.Empty").Value, d.Width, 1f), pos + new Vector2(0f, PreviewLineH), Color.Gray);
 				return;
 			}
 			int shown = Math.Min(list.Count, MaxPreviewLines);
@@ -777,23 +798,26 @@ namespace ArcaneResonance.Content.Glyphs.UI
 				PageRules.ReleasePreview r = list[i];
 				string line = GlyphUIText.Format("ReleaseLine", i + 1, r.Sentences, r.Delay, r.Wait, (int)MathF.Round(r.Damage), r.Mana, r.Projectiles);
 				Vector2 lp = pos + new Vector2(0f, (i + 1) * PreviewLineH);
-				Utils.DrawBorderString(sb, line, lp, Color.White, 0.65f);
-				float arrangeX = d.Width - 150f;
+				// M5 B: the arrangement text is right-aligned and measured; the release line gets the room that is left (cut with "...", never overlapped)
+				string arrange = r.Capped ? GlyphUIText.Format("ArrangeLine", r.Arrange) + GlyphUIText.Get("ArrangeCapped").Value : GlyphUIText.Format("ArrangeLine", r.Arrange);
+				float arrangeW = UiDraw.Width(arrange, 1f);
+				float arrangeX = d.Width - arrangeW - 2f;
+				UiDraw.Border(sb, UiDraw.Ellipsize(line, Math.Max(40f, arrangeX - 12f), 1f), lp, Color.White);
 				if (r.Capped) {
 					// 评审建议 1: the arrangement cap glows gold once a release hits it, instead of only a plain number.
 					float glow = 0.5f + 0.3f * MathF.Sin((float)Main.timeForVisualEffects / 10f);
-					sb.Draw(FxTextures.Glow, lp + new Vector2(arrangeX, 6f), null, FxColor.Glow(gold, glow * 0.6f), 0f, FxTextures.Glow.Size() / 2f, 0.5f, SpriteEffects.None, 0f);
-					Utils.DrawBorderString(sb, GlyphUIText.Format("ArrangeLine", r.Arrange) + GlyphUIText.Get("ArrangeCapped").Value, lp + new Vector2(arrangeX, 0f), gold, 0.65f);
+					sb.Draw(FxTextures.Glow, lp + new Vector2(arrangeX + arrangeW / 2f, LineH / 2f), null, FxColor.Glow(gold, glow * 0.6f), 0f, FxTextures.Glow.Size() / 2f, 0.5f, SpriteEffects.None, 0f);
+					UiDraw.Border(sb, arrange, lp + new Vector2(arrangeX, 0f), gold);
 				}
 				else
-					Utils.DrawBorderString(sb, GlyphUIText.Format("ArrangeLine", r.Arrange), lp + new Vector2(arrangeX, 0f), new Color(190, 190, 210), 0.65f);
+					UiDraw.Border(sb, arrange, lp + new Vector2(arrangeX, 0f), new Color(190, 190, 210));
 			}
 			int summaryLine = shown + 1;
 			if (list.Count > shown) {
-				Utils.DrawBorderString(sb, $"... +{list.Count - shown}", pos + new Vector2(0f, (shown + 1) * PreviewLineH), Color.Gray, 0.6f);
+				UiDraw.Border(sb, $"... +{list.Count - shown}", pos + new Vector2(0f, (shown + 1) * PreviewLineH), Color.Gray);
 				summaryLine++; // review 2 must-fix 9: the summary gets its own line, not the "+N" line
 			}
-			Utils.DrawBorderString(sb, GlyphUIText.Format("RotationLine", previewDps, previewManaPerSecond), pos + new Vector2(0f, summaryLine * PreviewLineH), new Color(255, 214, 120), 0.68f);
+			UiDraw.Border(sb, UiDraw.Ellipsize(GlyphUIText.Format("RotationLine", previewDps, previewManaPerSecond), d.Width, 1f), pos + new Vector2(0f, summaryLine * PreviewLineH), new Color(255, 214, 120));
 		}
 
 		private static void DrawCellFrame(SpriteBatch sb, Vector2 center, float size, Color color)

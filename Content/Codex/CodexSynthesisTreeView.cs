@@ -108,7 +108,8 @@ namespace ArcaneResonance.Content.Codex
 				}
 				else if (layerOpen && noteDone) {
 					UiDraw.Rect(sb, hit, new Color(170, 150, 110));
-					UiDraw.Text(sb, "?+?", p - new Vector2(UiDraw.Width("?+?", 0.65f) / 2f, UiDraw.LineHeight(0.65f) / 2f), Ink.Soft, 0.65f);
+					// M5 B: scale 1 (a 22 px node cannot hold "?+?" at that scale); the hover card still says "? + ?"
+					UiDraw.Text(sb, "?", p - new Vector2(UiDraw.Width("?", 1f) / 2f, UiDraw.LineHeight(1f) / 2f), Ink.Soft, 1f);
 					if (hover)
 						UiCard.Show(p, "？＋？", "", HintOf(n.Product));
 				}

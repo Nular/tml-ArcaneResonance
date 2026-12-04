@@ -23,6 +23,7 @@ namespace ArcaneResonance.Content.Research
 
 		private UIElement root;
 		private InkLabel title;
+		private string fullTitle;
 		private SynthSlotView slotA, slotB;
 		private InkParagraph status;
 		private BrassButton synthButton, backButton;
@@ -39,7 +40,8 @@ namespace ArcaneResonance.Content.Research
 			root.SetPadding(0f);
 			Append(root);
 
-			title = new InkLabel(ResearchText.Get("Table.SynthTitle").Value, 0.95f, Ink.Cream, bold: true) { Shadow = Ink.Dark };
+			title = new InkLabel(ResearchText.Get("Table.SynthTitle").Value, 1f, Ink.Cream, bold: true) { Shadow = Ink.Dark }; // M5 B: scale 1 everywhere
+			fullTitle = title.Text;
 			root.Append(title);
 
 			slotA = new SynthSlotView(this, isA: true);
@@ -47,7 +49,7 @@ namespace ArcaneResonance.Content.Research
 			slotB = new SynthSlotView(this, isA: false);
 			root.Append(slotB);
 
-			status = new InkParagraph(0.8f, Ink.Text, 4f);
+			status = new InkParagraph(1f, Ink.Text, 4f);
 			root.Append(status);
 
 			synthButton = new BrassButton(ResearchText.Get("Table.SynthGo").Value);
@@ -126,20 +128,30 @@ namespace ArcaneResonance.Content.Research
 			laidFor = scr;
 			float w = MathHelper.Clamp(scr.X - 40f, 420f, 520f);
 			w = System.Math.Min(w, scr.X - 16f);
-			float h = MathHelper.Clamp(scr.Y - 130f, 300f, 360f);
+			float h = MathHelper.Clamp(scr.Y - 130f, 340f, 400f); // M5 B: taller minimum, the texts are scale 1 now
 			h = System.Math.Min(h, scr.Y - 60f);
 			root.Width.Set(w, 0f);
 			root.Height.Set(h, 0f);
 			root.Top.Set(System.Math.Max(56f, System.Math.Min((scr.Y - h) * 0.38f, scr.Y - h - 16f)), 0f);
 
 			int W = (int)w, H = (int)h;
-			Place(title, Pad, Pad, W - 2 * Pad, 24f);
-			Place(backButton, W - Pad - 96, Pad - 4, 96f, 26f);
-			float slotY = Pad + 50f, slotSize = 72f;
-			Place(slotA, W / 2f - slotSize - 20f, slotY, slotSize, slotSize + 20f);
-			Place(slotB, W / 2f + 20f, slotY, slotSize, slotSize + 20f);
-			Place(synthButton, W / 2f - 70f, slotY + slotSize + 34f, 140f, 30f);
-			Place(status, Pad, slotY + slotSize + 76f, W - 2 * Pad, H - (slotY + slotSize + 76f) - Pad);
+			// every height follows the measured line height (scale 1 text)
+			int lh = (int)System.MathF.Ceiling(UiDraw.LineHeight(1f));
+			int bh = System.Math.Max(28, lh + 6);
+			float backW = System.MathF.Ceiling(UiDraw.Width(backButton.Text, 1f)) + 28f;
+			backW = System.Math.Max(96f, backW);
+			Place(backButton, W - Pad - backW, Pad - 4, backW, bh);
+			title.SetText(UiDraw.Ellipsize(fullTitle, W - 2 * Pad - backW - 10f, 1f));
+			Place(title, Pad, Pad + (bh - 4 - lh) / 2f, UiDraw.Width(title.Text, 1f), lh);
+			float slotY = Pad + bh + 24f, slotSize = 72f;
+			float slotH = slotSize + lh + 6f; // the gem slot and the point count under it
+			Place(slotA, W / 2f - slotSize - 20f, slotY, slotSize, slotH);
+			Place(slotB, W / 2f + 20f, slotY, slotSize, slotH);
+			float goY = slotY + slotH + 8f;
+			float goW = System.Math.Max(140f, System.MathF.Ceiling(UiDraw.Width(synthButton.Text, 1f)) + 28f);
+			Place(synthButton, W / 2f - goW / 2f, goY, goW, bh);
+			float stY = goY + bh + 10f;
+			Place(status, Pad, stY, W - 2 * Pad, H - stY - Pad);
 			Recalculate();
 		}
 
@@ -203,7 +215,7 @@ namespace ArcaneResonance.Content.Research
 			ResearchPanel.DrawGem(sb, slot.Center.ToVector2(), aspect, Color.White, 1.3f);
 			int points = Main.LocalPlayer.Arcane().AspectPoints[aspect];
 			string n = points.ToString();
-			UiDraw.Text(sb, n, new Vector2(d.X + (d.Width - UiDraw.Width(n, 0.75f)) / 2f, slot.Bottom + 4f), Ink.Text, 0.75f);
+			UiDraw.Text(sb, n, new Vector2(d.X + (d.Width - UiDraw.Width(n, 1f)) / 2f, slot.Bottom + 4f), Ink.Text, 1f);
 			if (IsMouseHovering)
 				ResearchPanel.ShowAspectCard(aspect);
 		}

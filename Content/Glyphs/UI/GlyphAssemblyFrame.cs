@@ -33,7 +33,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			root.Top.Set(90f, 0f);
 			Append(root);
 
-			title = new InkLabel(GlyphUIText.Get("Title").Value, 0.95f, Ink.Cream, bold: true) { Shadow = Ink.Dark };
+			title = new InkLabel(GlyphUIText.Get("Title").Value, 1f, Ink.Cream, bold: true) { Shadow = Ink.Dark };
 			root.Append(title);
 
 			board = new AssemblyBoard();
@@ -54,6 +54,9 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		{
 			base.Update(gameTime);
 			Vector2 scr = UiDraw.UiScreen(this);
+			int lh = (int)MathF.Ceiling(UiDraw.LineHeight(1f)); // M5 B: scale 1 text, heights follow the measured line height
+			int plaqueH = Math.Max(30, lh + 6);
+			int headH = Math.Max(HeadH, plaqueH + 10);
 			// M3-g2 (m3-glyph-combo 9): capacity > 8 (binding tier 7-8) widens the panel before Fit() starts shrinking
 			// cells; the base width (620) already covers capacity <= 8 at the default cell size.
 			float capacityWidth = 620f + Math.Max(0, GlyphLayout.Capacity() - 8) * 34f;
@@ -63,20 +66,20 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			// size the board's width first, so the palette and the rows know how much room they have
 			board.Width.Set(inner, 0f);
 			board.Left.Set(Pad + 6f, 0f);
-			board.Top.Set(Pad + HeadH + 6f, 0f);
+			board.Top.Set(Pad + headH + 6f, 0f);
 			board.Height.Set(400f, 0f);
 			board.Recalculate();
-			board.Fit(inner, maxH - 2 * Pad - HeadH - 14f); // 1366x768 / 1920x1080: shrinks cells before the panel would overlap the screen edge or another panel
-			float h = Math.Clamp(2 * Pad + HeadH + board.NeededHeight + 14f, 440f, maxH);
+			board.Fit(inner, maxH - 2 * Pad - headH - 14f); // 1366x768 / 1920x1080: shrinks cells before the panel would overlap the screen edge or another panel
+			float h = Math.Clamp(2 * Pad + headH + board.NeededHeight + 14f, 440f, maxH);
 			if (root.Width.Pixels != w || root.Height.Pixels != h) {
 				root.Width.Set(w, 0f);
 				root.Height.Set(h, 0f);
 			}
 			root.Top.Set(Math.Max(56f, Math.Min((scr.Y - h) * 0.38f, scr.Y - h - 16f)), 0f);
-			board.Height.Set(h - 2 * Pad - HeadH - 14f, 0f);
-			root.Tray = new Rectangle(Pad, Pad + HeadH, (int)w - 2 * Pad, (int)h - 2 * Pad - HeadH);
-			root.Plaque = new Rectangle(Pad, Pad, (int)(UiDraw.Width(title.Text, 0.95f) + 40f), 30);
-			Place(title, Pad + 20f, Pad + 5f, UiDraw.Width(title.Text, 0.95f), 24f);
+			board.Height.Set(h - 2 * Pad - headH - 14f, 0f);
+			root.Tray = new Rectangle(Pad, Pad + headH, (int)w - 2 * Pad, (int)h - 2 * Pad - headH);
+			root.Plaque = new Rectangle(Pad, Pad, (int)(UiDraw.Width(title.Text, 1f) + 40f), plaqueH);
+			Place(title, Pad + 20f, Pad + (plaqueH - lh) / 2f + 1f, UiDraw.Width(title.Text, 1f), lh);
 			root.Recalculate();
 			FrameClock.HoldMouse(root.ContainsPoint(Main.MouseScreen) || board.Dragging); // clicks on the panel do not use the held item
 		}

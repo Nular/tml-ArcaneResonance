@@ -29,7 +29,7 @@ namespace ArcaneResonance.Content.Research
 	{
 		public const float HexSize = 21f;
 
-		private const int Pad = 28, Gap = 10, PaletteH = 72;
+		private const int Pad = 28, Gap = 10;
 
 		private DeskRoot root;
 		private UIList noteList, infoList;
@@ -41,6 +41,7 @@ namespace ArcaneResonance.Content.Research
 		private BoardView board;
 		private PaletteView palette;
 		private Vector2 laidFor;
+		private float tierRoom;
 
 		/// <summary>Selected palette aspect.</summary>
 		public int Selected = AspectRegistry.Fire;
@@ -52,9 +53,9 @@ namespace ArcaneResonance.Content.Research
 			root.SetPadding(0f);
 			Append(root);
 
-			title = new InkLabel(ResearchText.Get("Table.Title").Value, 0.95f, Ink.Cream, bold: true) { Shadow = Ink.Dark };
+			title = new InkLabel(ResearchText.Get("Table.Title").Value, 1f, Ink.Cream, bold: true) { Shadow = Ink.Dark };
 			root.Append(title);
-			tierLine = new InkLabel("", 0.75f, new Color(242, 230, 196)) { Shadow = new Color(59, 36, 22) };
+			tierLine = new InkLabel("", 1f, new Color(242, 230, 196)) { Shadow = new Color(59, 36, 22) };
 			root.Append(tierLine);
 
 			noteList = new UIList { ListPadding = 3f };
@@ -82,10 +83,11 @@ namespace ArcaneResonance.Content.Research
 			infoBar = new InkScrollbar(infoList);
 			infoList.SetScrollbar(infoBar);
 			root.Append(infoBar);
-			body = AddInfo(0.8f);
-			unlocks = AddInfo(0.74f);
-			cost = AddInfo(0.8f);
-			status = AddInfo(0.8f);
+			// M5 B: every desk text is drawn at scale 1 (whole-pixel glyphs, same weight everywhere), as in the codex
+			body = AddInfo(1f);
+			unlocks = AddInfo(1f);
+			cost = AddInfo(1f);
+			status = AddInfo(1f);
 
 			completeButton = AddButton("Table.Complete", () => Complete(false));
 			assistButton = AddButton("Table.Assist", () => Complete(true));
@@ -134,31 +136,40 @@ namespace ArcaneResonance.Content.Research
 			root.Top.Set(System.Math.Max(56f, System.Math.Min((scr.Y - h) * 0.38f, scr.Y - h - 16f)), 0f);
 
 			int W = (int)w, H = (int)h;
+			// M5 B: every height follows the measured line height (scale 1 text), like the codex
+			int lh = (int)System.MathF.Ceiling(UiDraw.LineHeight(1f));
+			int plaqueH = System.Math.Max(30, lh + 6), bh = System.Math.Max(28, lh + 6);
+			int paletteH = 56 + lh; // gem (rows 2..46 of the tray) and the point count under it
+			int plaqueW = (int)System.Math.Max(112f, UiDraw.Width(title.Text, 1f) + 30f);
 			int leftW = W >= 700 ? 150 : 130, rightW = W >= 700 ? 206 : 176;
 			int sheetW = W - 2 * Pad - leftW - rightW - 2 * Gap;
-			int mainTop = Pad + 40, bottom = H - Pad;
-			int mainBottom = bottom - PaletteH - 8;
+			int mainTop = Pad + plaqueH + 10, bottom = H - Pad;
+			int mainBottom = bottom - paletteH - 8;
 			root.Tray = new Rectangle(Pad, mainTop, leftW, mainBottom - mainTop);
 			root.Sheet = new Rectangle(Pad + leftW + Gap, mainTop, sheetW, mainBottom - mainTop);
-			root.PaletteTray = new Rectangle(Pad, mainBottom + 8, leftW + Gap + sheetW, PaletteH);
+			root.PaletteTray = new Rectangle(Pad, mainBottom + 8, leftW + Gap + sheetW, paletteH);
 			int rx = Pad + leftW + Gap + sheetW + Gap;
-			int btnTop = bottom - 4 * 30 - 3 * 6; // M3 S4: a 4th button ("合成") was added below Clear
+			int btnTop = bottom - 4 * bh - 3 * 6; // M3 S4: a 4th button ("合成") was added below Clear
 			root.Scrap = new Rectangle(rx, mainTop, rightW, btnTop - 8 - mainTop);
-			root.Plaque = new Rectangle(Pad, Pad, 112, 30);
+			root.Plaque = new Rectangle(Pad, Pad, plaqueW, plaqueH);
 
-			Place(title, Pad + 112 / 2 - UiDraw.Width(title.Text, 0.95f) / 2f, Pad + 5, UiDraw.Width(title.Text, 0.95f), 24f);
-			Place(tierLine, Pad + 126, Pad + 8, W - 2 * Pad - 126, 22f);
-			tierLine.Fit = true;
+			float titleW = UiDraw.Width(title.Text, 1f);
+			Place(title, Pad + (plaqueW - titleW) / 2f, Pad + (plaqueH - lh) / 2f + 1f, titleW, lh);
+			tierRoom = W - 2 * Pad - plaqueW - 14;
+			Place(tierLine, Pad + plaqueW + 14, Pad + (plaqueH - lh) / 2f + 1f, tierRoom, lh); // the text is cut to fit in Update, never shrunk
 			Place(noteList, root.Tray.X + 6, root.Tray.Y + 6, leftW - 12 - 14, root.Tray.Height - 12);
 			Place(noteBar, root.Tray.Right - 6 - 12, root.Tray.Y + 6, 12f, root.Tray.Height - 12);
 			Place(board, root.Sheet.X, root.Sheet.Y, sheetW, root.Sheet.Height);
-			Place(palette, root.PaletteTray.X + 4, root.PaletteTray.Y + 4, root.PaletteTray.Width - 8, PaletteH - 8);
+			Place(palette, root.PaletteTray.X + 4, root.PaletteTray.Y + 4, root.PaletteTray.Width - 8, paletteH - 8);
 			Place(infoList, root.Scrap.X + 10, root.Scrap.Y + 10, rightW - 20 - 14, root.Scrap.Height - 20);
 			Place(infoBar, root.Scrap.Right - 8 - 12, root.Scrap.Y + 10, 12f, root.Scrap.Height - 20);
-			Place(completeButton, rx, btnTop, rightW, 30f);
-			Place(assistButton, rx, btnTop + 36, rightW, 30f);
-			Place(clearButton, rx, btnTop + 72, rightW, 30f);
-			Place(synthButton, rx, btnTop + 108, rightW, 30f);
+			Place(completeButton, rx, btnTop, rightW, bh);
+			Place(assistButton, rx, btnTop + (bh + 6), rightW, bh);
+			Place(clearButton, rx, btnTop + 2 * (bh + 6), rightW, bh);
+			Place(synthButton, rx, btnTop + 3 * (bh + 6), rightW, bh);
+			foreach (DeskNoteSlip slip in slips)
+				slip.Height.Set(bh, 0f);
+			noteList.Recalculate();
 			Recalculate();
 		}
 
@@ -257,7 +268,7 @@ namespace ArcaneResonance.Content.Research
 			}
 			if (te != null) {
 				string tierText = ResearchText.Format(te.Tier >= 2 ? "Table.TierDesk" : "Table.TierTable", te.Aura);
-				tierLine.SetText(tierText);
+				tierLine.SetText(UiDraw.Ellipsize(tierText, tierRoom, 1f));
 				string assist = ResearchText.Get(te.Tier >= 2 ? "Table.AssistDesk" : "Table.Assist").Value;
 				assistButton.Text = assist;
 			}
@@ -394,7 +405,7 @@ namespace ArcaneResonance.Content.Research
 			this.text = text;
 			this.click = click;
 			Width.Set(0f, 1f);
-			Height.Set(26f, 0f);
+			Height.Set(System.MathF.Ceiling(UiDraw.LineHeight(1f)) + 6f, 0f); // follows the measured line height; Relayout sets the final one
 		}
 
 		public void Set(string text, bool done, bool open, bool deep, bool selected)
@@ -432,12 +443,9 @@ namespace ArcaneResonance.Content.Research
 			if (selected)
 				UiDraw.Rect(sb, new Rectangle(r.X, r.Y, 4, r.Height), new Color(176, 112, 44));
 			Color ink = done ? Ink.Good : !open ? Ink.Faint : deep ? new Color(58, 28, 90) : Ink.Text;
-			float scale = 0.78f;
-			float room = r.Width - 20f;
-			float w = UiDraw.Width(text, scale);
-			if (w > room && w > 0f)
-				scale *= room / w;
-			UiDraw.Text(sb, text, new Vector2(r.X + 9f, r.Y + (r.Height - UiDraw.LineHeight(scale)) / 2f + 1f), ink, scale);
+			// M5 B: scale 1, a name that does not fit is cut with "..." (a shrunk glyph blurs)
+			string shown = UiDraw.Ellipsize(text, r.Width - (deep ? 32f : 20f), 1f);
+			UiDraw.Text(sb, shown, new Vector2(r.X + 9f, r.Y + (r.Height - UiDraw.LineHeight(1f)) / 2f + 1f), ink, 1f);
 			if (deep)
 				UiDraw.Rect(sb, new Rectangle(r.Right - 11, r.Y + 8, 6, 6), Ink.LinkPage);
 		}
@@ -580,13 +588,13 @@ namespace ArcaneResonance.Content.Research
 				Vector2 p = new(x0 + k * slot + slot / 2f, d.Y + 24f);
 				if (k == panel.Selected) {
 					UiDraw.Rect(sb, new Rectangle((int)(p.X - slot / 2f + 2f), (int)(p.Y - 24f), (int)slot - 4, (int)d.Height), new Color(224, 170, 72) * 0.3f);
-					UiDraw.Rect(sb, new Rectangle((int)(p.X - slot / 2f + 4f), (int)(p.Y + 26f), (int)slot - 8, 2), new Color(255, 224, 138));
+					UiDraw.Rect(sb, new Rectangle((int)(p.X - slot / 2f + 4f), (int)(p.Y + 21f + UiDraw.LineHeight(1f)), (int)slot - 8, 2), new Color(255, 224, 138)); // under the count (scale 1 text)
 				}
 				int points = ap.AspectPoints[k];
 				Color tint = points > 0 ? (k == hover ? Color.White : new Color(235, 235, 235)) : new Color(110, 100, 100);
 				ResearchPanel.DrawGem(sb, p, k, tint, k == panel.Selected ? 1.1f : 1f);
 				string n = points.ToString();
-				UiDraw.Text(sb, n, new Vector2(p.X - UiDraw.Width(n, 0.7f) / 2f, p.Y + 24f), new Color(242, 230, 196), 0.7f, new Color(24, 14, 10));
+				UiDraw.Text(sb, n, new Vector2(p.X - UiDraw.Width(n, 1f) / 2f, p.Y + 24f), new Color(242, 230, 196), 1f, new Color(24, 14, 10));
 			}
 			if (hover >= 0)
 				ResearchPanel.ShowAspectCard(hover);
