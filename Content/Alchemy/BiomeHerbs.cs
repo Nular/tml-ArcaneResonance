@@ -20,10 +20,14 @@ namespace ArcaneResonance.Content.Alchemy
 		public Func<int, int, float> Liking;
 		/// <summary>Wild spawn: the soil tile it appears on by itself, and where (tile y). WildSoil -1 = never wild (bred only).</summary>
 		public int WildSoil = -1;
+		/// <summary>M3 T1: a second wild soil (蚀心苔 grows on corrupt and on crimson grass). -1 = none.</summary>
+		public int WildSoil2 = -1;
 		public Func<int, bool> WildDepth;
 		public (int aspect, int amount)[] Aspects;
 		public Vector3 Light;
 		public int Dust = DustID.Grass;
+		/// <summary>M3 T1: key prefix of the localization of the three contents of this row, for a group that keeps its text in its own hjson (null = the main file).</summary>
+		public string LocCategory;
 
 		internal BiomeHerbTile Tile;
 		internal BiomeHerbSeeds Seeds;
@@ -83,6 +87,25 @@ namespace ArcaneResonance.Content.Alchemy
 				Aspects = new[] { (AspectRegistry.Air, 2), (AspectRegistry.Water, 1) },
 				Dust = DustID.Smoke,
 			},
+			// 蚀心苔 (M3 T1): wild on corrupt and crimson grass at any depth. Void 2 Chaos 1. Likes the night. Dark parent of the 枯荣花 cross.
+			new() {
+				Name = "Gloommoss", Species = HerbSpecies.Gloommoss, Color = new Color(130, 100, 160),
+				Soil = new int[] { TileID.CorruptGrass, TileID.CrimsonGrass },
+				Liking = (i, j) => Main.dayTime ? 1f : 1.5f,
+				WildSoil = TileID.CorruptGrass, WildSoil2 = TileID.CrimsonGrass, WildDepth = j => true,
+				Aspects = new[] { (AspectRegistry.Void, 2), (AspectRegistry.Chaos, 1) },
+				Dust = DustID.PurpleTorch,
+				LocCategory = "M3ArcanaWithering.",
+			},
+			// 枯荣花 (M3 T1): bred only (藤心 x 蚀心苔). Life 2 Void 1. Likes the underground. Offering of the 枯荣轮转 rite.
+			new() {
+				Name = "Witherbloom", Species = HerbSpecies.Witherbloom, Color = new Color(150, 190, 100),
+				Soil = new int[] { TileID.JungleGrass, TileID.Mud, TileID.CorruptGrass, TileID.CrimsonGrass, TileID.Grass, TileID.Dirt },
+				Liking = (i, j) => j > Main.worldSurface ? 1.5f : 1f,
+				Aspects = new[] { (AspectRegistry.Life, 2), (AspectRegistry.Void, 1) },
+				Dust = DustID.JungleGrass,
+				LocCategory = "M3ArcanaWithering.",
+			},
 		};
 
 		public static BiomeHerbDef Get(string name) => Table.FirstOrDefault(d => d.Name == name);
@@ -119,6 +142,7 @@ namespace ArcaneResonance.Content.Alchemy
 
 		public BiomeHerbTile(BiomeHerbDef def) => this.def = def;
 
+		public override string LocalizationCategory => def.LocCategory + "Tiles";
 		public override string Name => def.Name + "Tile";
 		public override string Texture => "ArcaneResonance/Content/Alchemy/Garden/" + def.Name + "Tile";
 		public override byte Species => def.Species;
@@ -139,6 +163,7 @@ namespace ArcaneResonance.Content.Alchemy
 
 		public BiomeHerbSeeds(BiomeHerbDef def) => this.def = def;
 
+		public override string LocalizationCategory => def.LocCategory + "Items";
 		public override string Name => def.Name + "Seeds";
 		public override string Texture => "ArcaneResonance/Content/Alchemy/Garden/" + def.Name + "Seeds";
 		protected override int PlantTile => def.Tile.Type;
@@ -154,6 +179,7 @@ namespace ArcaneResonance.Content.Alchemy
 
 		public BiomeHerbItem(BiomeHerbDef def) => this.def = def;
 
+		public override string LocalizationCategory => def.LocCategory + "Items";
 		public override string Name => def.Name;
 		public override string Texture => "ArcaneResonance/Content/Alchemy/Garden/" + def.Name;
 		protected override bool CloneNewInstances => true;
@@ -179,7 +205,7 @@ namespace ArcaneResonance.Content.Alchemy
 				return;
 			BiomeHerbDef def = null;
 			foreach (BiomeHerbDef d in BiomeHerbs.Table)
-				if (d.WildSoil == type && d.WildDepth(j)) {
+				if ((d.WildSoil == type || d.WildSoil2 == type) && d.WildDepth(j)) {
 					def = d;
 					break;
 				}

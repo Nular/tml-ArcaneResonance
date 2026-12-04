@@ -1,0 +1,68 @@
+Entries: {
+	arcana: {
+		plantera: {
+			Title: Plantera - Wheel of Wither and Bloom
+			Hint: Finish the note "Dawn and Dusk", then gather the witherbloom and a Life-Void crystal.
+			Brief: Life-Void, domain; hooks 20% slower, tentacles halved
+			Lore: Bloom and rot were one flower. Turn it, and the vines lose their own pace.
+			What:
+				'''
+				Signature: Life fixed, the second aspect is Void or Chaos depending on the world, domain form. Counter "Bloom and rot, turning" lasts 15 s (expert 12 s, master 9.75 s):
+				· Plantera's 3 hooks move 20% slower.
+				· About half of the tentacles Plantera releases the moment its life drops below half are never born; in expert mode every later top-up of tentacles is halved the same way. That batch comes only at the phase change, so cast the sigil before it enters its second phase.
+				When the counter ends it has adapted: it will not work a second time in the same fight.
+				Sigil effect: a withering field at the caster's feet, radius 25 tiles, 20 s. People inside regain 3 life per second; enemies inside take 24 base damage per second and are poisoned; plants (Plantera, its hooks and tentacles, the man-eating plants of the jungle) take double. Damage to a boss totals at most 6% of its max life.
+				'''
+			How:
+				'''
+				Preparation:
+				· Research: the note "Dawn and Dusk" (see its page), plus the domain diagram.
+				· Diagram: at least 2 stone pedestals per side, at least 6 chalk marks; the core is a Life-Void crystal, grown from a seed underground, on jungle grass or mud, with a corrupt or crimson block within 6 tiles. If this world's second aspect is Chaos, the core is a Life-Chaos crystal, grown the same way.
+				· Offerings: 3 witherbloom, 5 chlorophyte bars, 30 bones.
+				· Time: any. Site: underground jungle, at least 200 jungle grass, mud and jungle plant tiles within 81 x 61 tiles of the core. The rite takes 60 s. A wrong site makes a residual sigil.
+				Margin: it releases the tentacles only at the second phase, but the hooks are there from the start. Keep the sigil until its life is nearly at half, and both are held.
+				'''
+			Obtain: The sigil is made by the rite, not crafted. Witherbloom comes only from crossing vineheart with gloommoss, see "Gloommoss and Witherbloom".
+		}
+	}
+
+	herbs: {
+		withering: {
+			Title: Gloommoss and Witherbloom
+			Hint: Finish the note "Dawn and Dusk".
+			Brief: Vineheart crossed with gloommoss gives witherbloom
+			Lore: The vine leans to the light, the moss to the dark. Plant them side by side and a third thing grows.
+			What:
+				'''
+				· Gloommoss: Void 2, Chaos 1. Grows wild on corrupt and crimson grass by the usual rules of the biome parents; x1.5 growth at night.
+				· Witherbloom: Life 2, Void 1. Never wild, only a cross of vineheart and gloommoss; x1.5 growth underground.
+				Crossing follows the old herb rule: both plants in flower, within 2 tiles sideways and 1 up or down, pollinated, picked for one extra cross seed.
+				'''
+			How:
+				'''
+				Pick gloommoss seeds in the corruption or the crimson, take them to the jungle and plant them beside vineheart. Gloommoss also takes clay pots and planter boxes.
+				Margin: the rite wants 3 witherbloom. Keep two vineheart and two gloommoss as parents; do not harvest them all.
+				'''
+			Obtain: Gloommoss seeds come from corrupt or crimson grass, vineheart from jungle grass. Witherbloom seeds come only from the cross.
+		}
+	}
+
+	research: {
+		n_dawndusk: {
+			Title: Note: Dawn and Dusk
+			Hint: Defeat any mechanical boss and build a research table.
+			Brief: Life, Void, Order; the door to the Wheel
+			Lore: Dawn and dusk lie one line apart. On the line, a flower: half opens, half withers.
+			What:
+				'''
+				Gate note. Base cost: Life 3, Void 3, Order 2. Anchors: Life, Void, Order. Needs any mechanical boss defeated, the same condition under which vanilla grows Plantera's bulb.
+				Unlocks: the cross for witherbloom, the Life-Void crystal, and the arcanum "Wheel of Wither and Bloom" (it uses the existing domain diagram).
+				'''
+			How:
+				'''
+				On the board Life and Void both come from Earth, and Order comes from Air, which is also a source of Void: a row of Earth and two Air link the three anchors.
+				Margin: do this note first, then pair the vineheart and the gloommoss. Doing it later is only waiting.
+				'''
+		}
+	}
+}
