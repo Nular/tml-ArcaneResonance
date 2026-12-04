@@ -201,6 +201,14 @@ Research: {
 		C_M4r_StillWind: 秘仪：静风咒
 		C_M4r_TwilightVeil: 秘仪：暮帘
 		C_M4r_TrueNameSong: 秘仪：真名点唱
+		C_M4r_WetWood: 秘仪：湿木咒
+		C_M4r_FrostHearth: 秘仪：炉心
+		C_M4r_MagnetChaos: 秘仪：磁乱结界
+		C_M4r_Basics: 笔记：五形之余
+		C_M4r_BasicBind: 秘仪：通用封锁
+		C_M4r_BasicMirror: 秘仪：通用镜像
+		C_M4r_BasicAnchor: 秘仪：通用锚定
+		C_M4r_BasicSummon: 秘仪：通用唤引
 	}
 
 	Scan: {
@@ -442,6 +450,12 @@ Research: {
 		StarCore: {
 			Name: 三星同照
 			Body: 两块晶，一座台，不多不少三颗星。两颗是一对，四颗是一群。
+			Gate: 拜月教邪教徒已击败
+		}
+
+		Basics: {
+			Name: 五形之余
+			Body: 每一形都留着一个不问名字的素版，只做形该做的事。摆好阵，留一颗别人不要的阵核。
 			Gate: 拜月教邪教徒已击败
 		}
 	}
@@ -908,6 +922,56 @@ Ritual: {
 		TrueNameSong: {
 			Name: 真名点唱
 			Success: 名字念完了，一枚真名点唱秘印落入你手中。
+		}
+
+		WetWood: {
+			Name: 湿木咒
+			Success: 雨珠挂满了南瓜，一枚湿木咒的秘印落入你手中。
+		}
+
+		FrostHearth: {
+			Name: 炉心
+			Success: 圈在炭火外合拢。镇印守着霜夜。
+		}
+
+		MagnetChaos: {
+			Name: 磁乱结界
+			Success: 电线在桩间嗡鸣。镇印等着火星人。
+		}
+
+		PillarSolar: {
+			Name: 四柱共振·日耀
+			Success: 铃声一齐响过，一枚日耀柱的共振秘印落入你手中。
+		}
+
+		PillarVortex: {
+			Name: 四柱共振·星旋
+			Success: 铃声一齐响过，一枚星旋柱的共振秘印落入你手中。
+		}
+
+		PillarNebula: {
+			Name: 四柱共振·星云
+			Success: 铃声一齐响过，一枚星云柱的共振秘印落入你手中。
+		}
+
+		BindBasic: {
+			Name: 通用封锁
+			Success: 锁链绷紧了，一枚封锁秘印落入你手中。
+		}
+
+		MirrorBasic: {
+			Name: 通用镜像
+			Success: 镜面静住了，一枚镜像秘印落入你手中。
+		}
+
+		AnchorBasic: {
+			Name: 通用锚定
+			Success: 桩咬进了地里，一枚锚定秘印落入你手中。
+		}
+
+		SummonBasic: {
+			Name: 通用唤引
+			Success: 铃一齐应了，一枚唤引秘印落入你手中。
 		}
 	}
 

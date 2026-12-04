@@ -201,6 +201,14 @@ Research: {
 		C_M4r_StillWind: Arcanum: Still Wind
 		C_M4r_TwilightVeil: Arcanum: Twilight Veil
 		C_M4r_TrueNameSong: Arcanum: True Name Chant
+		C_M4r_WetWood: Arcanum: Wet Wood Curse
+		C_M4r_FrostHearth: Arcanum: Hearth Core
+		C_M4r_MagnetChaos: Arcanum: Magnetic Chaos Ward
+		C_M4r_Basics: "Note: What the Five Forms Leave"
+		C_M4r_BasicBind: Arcanum: Universal Block
+		C_M4r_BasicMirror: Arcanum: Universal Mirror
+		C_M4r_BasicAnchor: Arcanum: Universal Anchor
+		C_M4r_BasicSummon: Arcanum: Universal Summon
 	}
 
 	Scan: {
@@ -442,6 +450,12 @@ Research: {
 		StarCore: {
 			Name: Three Stars as One
 			Body: Two crystals, one altar, and exactly three aspects between them. Two aspects is a pair; four is a crowd.
+			Gate: the Lunatic Cultist is defeated
+		}
+
+		Basics: {
+			Name: What the Five Forms Leave
+			Body: Every form has a plain version that asks for no boss's name: it only does what its shape does. Set the diagram, keep the core that nobody else wants.
 			Gate: the Lunatic Cultist is defeated
 		}
 	}
@@ -908,6 +922,56 @@ Ritual: {
 		TrueNameSong: {
 			Name: True Name Chant
 			Success: The name is sung through. A true name chant sigil drops into your hands.
+		}
+
+		WetWood: {
+			Name: Wet Wood Curse
+			Success: The rain beads on the pumpkins. A wet wood curse sigil settles in your hands.
+		}
+
+		FrostHearth: {
+			Name: Hearth Core
+			Success: The rings close round the coals. The ward waits for the frost.
+		}
+
+		MagnetChaos: {
+			Name: Magnetic Chaos Ward
+			Success: The wire hums between the stakes. The ward waits for the Martians.
+		}
+
+		PillarSolar: {
+			Name: Pillar Resonance: Solar
+			Success: The bells ring once together. A resonance sigil of the solar pillar drops into your hands.
+		}
+
+		PillarVortex: {
+			Name: Pillar Resonance: Vortex
+			Success: The bells ring once together. A resonance sigil of the vortex pillar drops into your hands.
+		}
+
+		PillarNebula: {
+			Name: Pillar Resonance: Nebula
+			Success: The bells ring once together. A resonance sigil of the nebula pillar drops into your hands.
+		}
+
+		BindBasic: {
+			Name: Universal Block
+			Success: The chain hangs taut. A block sigil drops into your hands.
+		}
+
+		MirrorBasic: {
+			Name: Universal Mirror
+			Success: The glass holds still. A mirror sigil drops into your hands.
+		}
+
+		AnchorBasic: {
+			Name: Universal Anchor
+			Success: The pile bites into the ground. An anchor sigil drops into your hands.
+		}
+
+		SummonBasic: {
+			Name: Universal Summon
+			Success: The bells answer at once. A summon sigil drops into your hands.
 		}
 	}
 
