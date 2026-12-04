@@ -271,3 +271,22 @@ shortcut 清单：
 - ModSystem 的 `OnModLoad` 先后顺序（影响第 5 节那一格顺序相关）没核。
 - 自由之眼那一路（头先死、自由之眼放射线时，克制是否仍能把减益传给它）：读 `CounterLinkSync` 的代码看会传（每 10 刻传给没有减益的部件），没实测；若克制期间头刚好死了，自由之眼出生后最多 10 刻才拿到减益。
 - 月亮事件之外使用柱秘印时，灰字提示的文案没和用户对过。
+
+---
+
+## 12. 收尾记录（合并之后补的）
+
+- 分支提交 `eeebb2f`（`M4-T1：竖切（星核仪式、唤引铃座、四柱共振·星尘、天穹封印）`），在 `8007527` 之上。合并时 main 已前进到 `d885512`（美术会话的 `M4-美术：59 个暂存文件`，只加 `docs/art/m4/**` 和 `tools/art/m4_*.py`），`--no-ff` 合并无冲突：合并提交 **`9b7de80`**。
+- main 上完整编译：**0 错误 0 警告**，已打包（`Mods\ArcaneResonance.tmod` 2026-12-05 00:54:56，2090028 字节）；`powershell -ExecutionPolicy Bypass -File tools\check_mods_folder.ps1`：“OK：Mods 目录没有发现疑似误打包的 tmod”。worktree `..\ArcaneResonance-wt\m4-t1\ArcaneResonance` 已 `git worktree remove`，分支 `m4/t1-slice` 保留，没推送。
+- **美术暂存图对照**（`docs/art/m4/`，美术会话已先出了同名图，集成者复制进 `Content/` 即可覆盖占位）：
+
+| 暂存图 | 覆盖哪张占位 | 尺寸对照 |
+|---|---|---|
+| `Arcana/PillarSolarSigil.png`、`PillarVortexSigil.png`、`PillarNebulaSigil.png`、`PillarStardustSigil.png` | `Content/Ritual/Arcana/PillarResonance/` 同名 | 30×30，一致（星尘柱已核） |
+| `Arcana/SkySealSigil.png` | `Content/Ritual/Arcana/SkySeal/SkySealSigil.png` | 30×30，一致 |
+| `Debuffs/PillarDebuff.png` | **要改名**为 `Content/Ritual/Arcana/PillarResonance/PillarResonanceDebuff.png`（类名是 `PillarResonanceDebuff`） | 32×32，一致 |
+| `Debuffs/SkySealDebuff.png` | `Content/Ritual/Arcana/SkySeal/SkySealDebuff.png` | 32×32，一致 |
+| `Embers/EmberSolar.png` 等四张 | `Content/Ritual/Arcana/PillarResonance/` 同名 | 暂存图 26×26，占位是 20×24；物品图尺寸不要求一致，但**换图时核一下手感与提示栏**（星尘已核尺寸，其余三张未逐张核） |
+| `Pedestals/SummonBellItem.png`、`SummonBellTile.png` | `Content/Ritual/Arcana/Shared/` 同名 | 16×30 与 18×36，一致 |
+
+占位脚本只写不存在的文件，覆盖后重跑不会改回占位。
