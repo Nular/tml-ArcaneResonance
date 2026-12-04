@@ -15,7 +15,7 @@ using ArcaneResonance.Content.Ritual;
 const int Fire = 0, Water = 1, Earth = 2, Air = 3, Life = 4, Void = 5, Order = 6, Chaos = 7;
 
 // ---- the world of one scenario (stub recipes read it) ----
-bool day = false, rain = false;
+bool day = false, rain = false, dusk = false, newMoon = false;
 var site = new HashSet<string>();
 var carried = new HashSet<string>();
 
@@ -42,7 +42,7 @@ RiteRecipe Rec(RiteKind kind, string part, Func<CrystalData, bool> coreOk, Func<
 		Site = _ => siteOk(),
 		Offerings = () => offers.Select(o => (o.GetHashCode(), 1)).ToArray(),
 		Fallback = fallback,
-		Part = part == "Stone" ? RitePartKind.StonePedestal : part == "Purify" ? RitePartKind.PurifyCore : part == "Qiyao" ? RitePartKind.QiyaoAltar : RitePartKind.MirrorPedestal,
+		Part = part == "Stone" ? RitePartKind.StonePedestal : part == "Chain" ? RitePartKind.ChainStake : part == "Purify" ? RitePartKind.PurifyCore : part == "Qiyao" ? RitePartKind.QiyaoAltar : RitePartKind.MirrorPedestal,
 	};
 
 var offerNames = new Dictionary<RiteKind, string[]>();
@@ -77,6 +77,14 @@ var mirror = new List<RiteRecipe> {
 	Make(RiteKind.TrueSight, "Mirror", c => Has(c, Void), () => !day, () => site.Contains("crimson"), new[] { "Vertebrae", "Crimtane", "BrightEye", "Deathweed" }),
 	Make(RiteKind.TwinPrism, "Mirror", c => Matches(c, Fire, Order) >= 2 && c.Tier >= 3, () => !day, () => site.Contains("surface"), new[] { "SoulOfLight", "CrystalShard", "Glass" }),
 	Make(RiteKind.FalseSun, "Mirror", c => Matches(c, Fire, Order) >= 2, () => day, () => site.Contains("surface"), new[] { "GoldBar", "Fireblossom", "FireOrderDraught" }),
+};
+
+// ---- Seal form (chain stake). T4-a added GearLock (律·土, night, a wire between the stakes, cogs / soul of fright / wire). The other three are the M2 recipes. ----
+var seal = new List<RiteRecipe> {
+	Make(RiteKind.VeinChain, "Chain", c => Has(c, Void), () => !day && newMoon, () => site.Contains("corrupt"), new[] { "RottenChunk", "DemoniteOre", "SoulSealShatter" }),
+	Make(RiteKind.Requiem, "Chain", c => Has(c, Life), () => dusk, () => site.Contains("dungeon"), new[] { "Bone", "HealingPotion" }),
+	Make(RiteKind.BrokenPath, "Chain", c => Matches(c, Order, Earth) >= 2, () => day, () => site.Contains("surface"), new[] { "Stone", "TatteredCloth", "OrderDraught" }),
+	Make(RiteKind.GearLock, "Chain", c => Matches(c, Order, Earth) >= 2, () => !day, () => site.Contains("wire"), new[] { "Cog", "SoulOfFright", "Wire" }),
 };
 
 // ---- Purify core (shared by the purification rite and the grove altar, T2-B) ----
@@ -142,7 +150,7 @@ RiteRecipe Old(List<RiteRecipe> list, CrystalData core)
 
 void Setup(RiteKind kind, bool wantDay, bool wantRain, params string[] sites)
 {
-	day = wantDay; rain = wantRain;
+	day = wantDay; rain = wantRain; dusk = kind == RiteKind.Requiem; newMoon = kind == RiteKind.VeinChain;
 	site.Clear(); foreach (string s in sites) site.Add(s);
 	carried.Clear(); foreach (string o in offerNames[kind]) carried.Add(o);
 }
@@ -153,6 +161,7 @@ void P(string s = "") { sb.AppendLine(s); Console.WriteLine(s); }
 var cores = new (string name, CrystalData core)[] {
 	("土·水 T3", Core(Earth, Water, 3)), ("火·生 T3", Core(Fire, Life, 3)), ("生 T3", Core(Life, -1, 3)), ("水·风 T3", Core(Water, Air, 3)),
 	("乱·虚 T3", Core(Chaos, Void, 3)), ("生·虚 T3", Core(Life, Void, 3)), ("火·律 T3", Core(Fire, Order, 3)), ("风·土 T2", Core(Air, Earth, 2)), ("风 T1", Core(Air, -1, 1)), ("无阵核", default),
+	("律·土 T3", Core(Order, Earth, 3)),
 };
 
 // ---- the five cases named in round3-plan 2.2 ----
@@ -161,7 +170,7 @@ P("| # | 情形 | 新顺序选中 | 旧顺序选中 | 期望 |");
 P("|---|---|---|---|---|");
 void Case(int n, string text, List<RiteRecipe> list, CrystalData core, bool d, bool r, string[] sites, string[] bag, RiteKind expect)
 {
-	day = d; rain = r; site.Clear(); foreach (string s in sites) site.Add(s);
+	day = d; rain = r; dusk = false; newMoon = false; site.Clear(); foreach (string s in sites) site.Add(s);
 	carried.Clear(); foreach (string b in bag) carried.Add(b);
 	RiteKind now = New(list, core).Kind, was = Old(list, core).Kind;
 	P($"| {n} | {text} | {now} | {was} | {expect} {(now == expect ? "✓" : "✗")} |");
@@ -171,6 +180,13 @@ Case(2, "同阵核＋雨夜地下＋带锈药（锈蚀雨祭品）", domain, Cor
 Case(3, "火·律阶3＋镜面基座＋夜晚地表＋只带镜光帷幕祭品", mirror, Core(Fire, Order, 3), false, false, new[] { "surface" }, offerNames[RiteKind.MirrorVeil], RiteKind.MirrorVeil);
 Case(4, "同上＋带光明之魂（双镜棱光祭品）", mirror, Core(Fire, Order, 3), false, false, new[] { "surface" }, offerNames[RiteKind.MirrorVeil].Concat(offerNames[RiteKind.TwinPrism]).ToArray(), RiteKind.TwinPrism);
 Case(5, "任意阶2晶体（风·土）＋重岩基座＋只带石块和草药", domain, Core(Air, Earth, 2), true, false, new[] { "surface" }, offerNames[RiteKind.DomainBasic], RiteKind.DomainBasic);
+
+// T4-a: the two new arcana in the other forms' neighbourhood (both rows must match the expectation).
+Case(6, "律·土阶3＋锁链桩＋夜晚＋电线＋只带齿轮卡锁祭品", seal, Core(Order, Earth, 3), false, false, new[] { "wire" }, offerNames[RiteKind.GearLock], RiteKind.GearLock);
+Case(7, "同阵核＋白天地表＋只带断途石圈祭品（同一种锁链桩）", seal, Core(Order, Earth, 3), true, false, new[] { "surface" }, offerNames[RiteKind.BrokenPath], RiteKind.BrokenPath);
+Case(8, "同阵核＋夜晚＋没有电线＋只带齿轮卡锁祭品（地利不对，仍是它，成残印）", seal, Core(Order, Earth, 3), false, false, new[] { "surface" }, offerNames[RiteKind.GearLock], RiteKind.GearLock);
+Case(9, "土·水阵核＋雨夜地下＋只带锈蚀雨祭品，同时带着重山印祭品", domain, Core(Earth, Water, 3), false, true, new[] { "underground" }, offerNames[RiteKind.RustRain].Concat(offerNames[RiteKind.MountainSeal]).ToArray(), RiteKind.RustRain);
+Case(10, "同上，但晴天地表、两套祭品都带（已知限制：两套祭品都在包里时由阵核判，看下面一行）", domain, Core(Earth, Water, 3), true, false, new[] { "surface" }, offerNames[RiteKind.RustRain].Concat(offerNames[RiteKind.MountainSeal]).ToArray(), RiteKind.RustRain);
 
 // ---- intended recipe x core grid ----
 void Grid(string title, List<RiteRecipe> list)
@@ -182,11 +198,12 @@ void Grid(string title, List<RiteRecipe> list)
 	foreach (RiteRecipe want in list) {
 		var cells = new List<string>();
 		foreach ((string _, CrystalData core) in cores) {
-			bool d = want.Kind is RiteKind.SleepCloud or RiteKind.FalseSun;
+			bool d = want.Kind is RiteKind.SleepCloud or RiteKind.FalseSun or RiteKind.BrokenPath;
 			bool r = want.Kind is RiteKind.MountainSeal or RiteKind.Hearth or RiteKind.RustRain or RiteKind.SeaVeil;
 			string[] sites = want.Kind switch {
 				RiteKind.Hearth => new[] { "snow" }, RiteKind.SleepCloud => new[] { "jungle" }, RiteKind.Withering => new[] { "undergroundJungle" },
 				RiteKind.RustRain => new[] { "underground" }, RiteKind.TuneToll => new[] { "nearTower" }, RiteKind.TrueSight => new[] { "crimson" },
+				RiteKind.VeinChain => new[] { "corrupt" }, RiteKind.Requiem => new[] { "dungeon" }, RiteKind.GearLock => new[] { "wire" },
 				_ => new[] { "surface" },
 			};
 			Setup(want.Kind, d, r, sites);
@@ -198,6 +215,7 @@ void Grid(string title, List<RiteRecipe> list)
 }
 Grid("领域形（石座）", domain);
 Grid("镜像形（镜座）", mirror);
+Grid("封锁形（锁链桩）", seal);
 Grid("净化基座（净化与林地祭坛）", purify);
 
 // ---- Qiyao altar: intended rite (its own work item, offerings, time and site) x core ----

@@ -1,0 +1,34 @@
+Ritual: {
+	CounterLine: One cog jams - and the whole arm stops!
+	WireCut: The wire is cut - the gears spin free, and the lock comes undone!
+}
+
+Items: {
+	GearLockSigil: {
+		DisplayName: Gear Lock Sigil
+		Tooltip:
+			'''
+			Fires a cog rune: the first enemy it hits is held. A normal enemy is rooted for 2 s; a boss or a part of one is slowed 15% for 3 s.
+			Against Skeletron Prime: the arm nearest to your cursor is locked, the other three carry on.
+			"Jam one cog, and one hand stops."
+			'''
+		CoreLine: Core: {0}
+		ResidualLine: Residual sigil: no counter effect
+	}
+}
+
+Buffs: {
+	GearLockDebuff: {
+		DisplayName: Gear Lock
+		Description: One cog is jammed, and this arm stops and starts
+	}
+
+	GearLockHoldDebuff: {
+		DisplayName: Held
+		Description: Cannot move; a boss is only slowed
+	}
+}
+
+Projectiles: {
+	GearLockRuneProj.DisplayName: Cog Rune
+}
