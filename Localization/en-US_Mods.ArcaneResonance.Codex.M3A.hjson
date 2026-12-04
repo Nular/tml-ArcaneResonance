@@ -1,0 +1,87 @@
+Entries: {
+	world: {
+		tuning_tower: {
+			Title: Tuning Tower
+			Hint: Finish the note "Ley", then find a ley line with the divining rod.
+			Brief: Stands on a ley line; towers join by light
+			Lore: One string plucked, the next one answers. The tower is the plucking hand.
+			What:
+				'''
+				· Standing: 2 tiles wide, 4 tall. The middle of the tower has to be within 8 tiles of a node, or within 12 tiles of the ley line between two nodes. Off the line, it will not stand.
+				· Beams: two towers on the same ley line, at most 60 tiles apart, are joined by a beam of light. A tower has at most 3 beams; the nearest pairs join first.
+				· Tower crystal: once Plantera has fallen, one crystal can sit on top. Its aspect becomes the tendency around the tower, out to 3 aura cells from the tower's own cell (7x7 cells). A crystal of two aspects that make a composite sets that composite. Take the crystal out or pull the tower and the old tendency returns.
+				'''
+			How:
+				'''
+				Materials are under Source. Before building, find the nodes with the divining rod; the ley lines run between them.
+				Two towers on one line, one near and one far, and a beam lights between them.
+				Right-click a tower with a crystal in hand to set it; Shift + right-click with an empty hand takes it back. A tower does not block the way, and a crystal on it drops when the tower is pulled.
+				Margin: the aura under a beam rises by itself, no need to watch it. One tower is not a line; it takes two.
+				'''
+			Obtain: At an anvil: 40 stone blocks, 8 iron or lead bars, 12 glass, 6 fallen stars. The note "Ley" has to be finished first.
+		}
+
+		tuning_net: {
+			Title: Tower Network
+			Hint: Build tuning towers, or finish the note "Ley".
+			Brief: Under the beams the aura rises and ore grows back
+			Lore: Where a line sounds, the ground answers.
+			What:
+				'''
+				· Aura: every aura cell a beam crosses gains 2 natural aura every 5 seconds, up to 150 above its old level. When the beam is gone it falls back by 2 every 5 seconds.
+				· Ore: every 10 seconds each beam tries to turn one plain stone block within 3 tiles of the line into ore. Only below the surface and above the underworld, and never next to furniture, doors or torches.
+				· Which ore is limited to the stage reached, and follows the world's own ore: copper (or tin) first; iron (or lead) after King Slime; silver (or tungsten) and gold (or platinum) after one of the first three bosses; cobalt (or palladium) in hardmode; mythril (or orichalcum) after the three mechanical bosses; adamantite (or titanium) after Plantera. Lower tiers are more common.
+				· Limit: at most 20 blocks per tower per game day, counted on the tower at the left end of the beam.
+				· The server setting "Ore Regrowth" turns the ore off; the aura still rises.
+				'''
+			How:
+				'''
+				A bright line runs between the towers. Standing under it adds a line to the aura bar.
+				The aura reaches the top after 75 steps of 5 seconds, about 6 minutes.
+				Margin: an old vein dug empty is no loss, the stone under the beam refills it. It is slow; do not treat it as a mine.
+				'''
+		}
+	}
+
+	alchemy: {
+		pool_tuning: {
+			Title: Tuned Mana Pool
+			Hint: Finish the note "Brewing" and build a mana pool.
+			Brief: A crystal in the pool, same-aspect glyphs cost less
+			Lore: Even the water in the pool has a note of its own. The crystal sets it.
+			What:
+				'''
+				· Tuning slot: a mana pool has 1 slot for a crystal of tier 2 or more. Every aspect the crystal carries counts.
+				· Cheaper spells: within 6 tiles of the pool, glyph spells of a tuned aspect cost 10% less mana. It does not add to the book core's cut of the same aspect, the larger one counts, and the total cut stays at 35%.
+				· Output: when the aspect of the slot crystal is the tendency of the pool's aura cell (a tower's tendency counts), the pool fills 1.2 times as fast.
+				· Regen beside the pool: 2 per second before the Wall of Flesh, 4 after it, 6 after Plantera.
+				'''
+			How:
+				'''
+				Right-click the pool with a crystal to set it; Shift + right-click with an empty hand takes it out. A full slot or a crystal of too low a tier gets a message.
+				Hover the pool to see the slot crystals, the tendency of the cell, and whether they match.
+				Margin: a mismatch costs nothing, only the extra fifth. Move the pool to a node cell of the same aspect, or retune the land with a tower.
+				'''
+		}
+
+		deep_pool: {
+			Title: Deep Pool
+			Hint: Defeat the three mechanical bosses and finish the note "Brewing".
+			Brief: A brass ring on the pool, three times the capacity
+			Lore: Deeper water, longer echo.
+			What:
+				'''
+				· Upgrade: right-click a mana pool with the deep pool ring and it becomes a deep pool. Capacity rises from 1000 to 3000 and the tuning slots from 1 to 2. The stored mana and the slot crystal stay.
+				· Both slots count; the mana cut is the larger of them, not the sum.
+				· Pull a deep pool and it drops a mana pool and a ring; the slot crystals drop too.
+				· Condition: all three mechanical bosses have to be defeated before the ring fits.
+				'''
+			How:
+				'''
+				Tune the pool first, then fit the ring: fitting it clears nothing.
+				Margin: a deep pool is the same pool, only deeper. Do not pull it to move house; the ring has to be fitted again.
+				'''
+			Obtain: At a work bench: 15 copper or tin bars, 4 hallowed bars. The note "Brewing" has to be finished and the three mechanical bosses defeated.
+		}
+	}
+}

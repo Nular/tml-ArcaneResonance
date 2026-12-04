@@ -6,6 +6,8 @@ using ArcaneResonance.Common.Data;
 using ArcaneResonance.Common.Players;
 using ArcaneResonance.Common.Research;
 using ArcaneResonance.Common.Save;
+using ArcaneResonance.Content.Alchemy;
+using ArcaneResonance.Content.World.Tuning;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
@@ -30,8 +32,12 @@ namespace ArcaneResonance.Content.Mana
 	/// </summary>
 	public sealed class ManaPoolTE : ModTileEntity, IManaSource
 	{
-		public const int SaveVersion = 1;
-		public const int Capacity = 1000;
+		public const int SaveVersion = 2;
+		/// <summary>Capacity of a pool (level 0). A deep pool (level 1, M3 T2-A) holds <see cref="DeepCapacity"/>; read <see cref="Capacity"/> of the entity.</summary>
+		public const int BaseCapacity = 1000;
+		public const int DeepCapacity = 3000;
+		/// <summary>R7: a crystal needs at least this tier to tune a pool.</summary>
+		public const int MinTuneTier = 2;
 		public const int BloomRange = 10;
 		public const int MaxBlooms = 12;
 		public const float ManaPerBloom = 1f;
@@ -44,6 +50,10 @@ namespace ArcaneResonance.Content.Mana
 		/// <summary>R1: each bloom past the free count asks to drain this much aura per fill cycle (2 s), accumulated to a whole point.</summary>
 		public const float ExtraDrainPerCycle = 0.5f;
 
+		/// <summary>0 = pool, 1 = deep pool (M3 T2-A, design 5.5; saved in v2).</summary>
+		public byte Level;
+		/// <summary>R7: the tuning slots, 1 in a pool and 2 in a deep pool; see <see cref="Slots"/>. Saved in v2.</summary>
+		public readonly CrystalData[] Tune = new CrystalData[2];
 		public int Stored;
 		public byte Blooms;
 		/// <summary>Mana points gained in the most recent fill cycle (R1 visibility, design 2.4.2). Not saved.</summary>
@@ -58,7 +68,73 @@ namespace ArcaneResonance.Content.Mana
 		/// <summary>Mature bloom tiles in range (server: last fill; client: rescanned by the effects).</summary>
 		internal readonly List<Point16> BloomSpots = new();
 
+		public int Capacity => Level >= 1 ? DeepCapacity : BaseCapacity;
+
+		public int Slots => Level >= 1 ? 2 : 1;
+
+		public int FilledSlots
+		{
+			get {
+				int n = 0;
+				for (int i = 0; i < Slots; i++)
+					if (!Tune[i].IsEmpty)
+						n++;
+				return n;
+			}
+		}
+
 		public float Fill => Stored / (float)Capacity;
+
+		/// <summary>R7: puts a crystal in the first free slot. False when every slot is taken or the crystal is too low.</summary>
+		public bool TrySetTune(CrystalData data)
+		{
+			if (data.IsEmpty || data.Tier < MinTuneTier)
+				return false;
+			for (int i = 0; i < Slots; i++) {
+				if (Tune[i].IsEmpty) {
+					Tune[i] = data;
+					return true;
+				}
+			}
+			return false;
+		}
+
+		/// <summary>R7: takes the last filled slot out.</summary>
+		public bool TakeLastTune(out CrystalData data)
+		{
+			for (int i = Slots - 1; i >= 0; i--) {
+				if (!Tune[i].IsEmpty) {
+					data = Tune[i];
+					Tune[i] = default;
+					return true;
+				}
+			}
+			data = default;
+			return false;
+		}
+
+		/// <summary>Server / single player: the pool becomes a deep pool in place (same tile frame, the deep tile type). Keeps the stored mana and the slot crystal.</summary>
+		public void Upgrade()
+		{
+			if (Level >= 1)
+				return;
+			Level = 1;
+			int deep = ModContent.TileType<DeepPoolTile>();
+			for (int i = 0; i < 3; i++)
+				for (int j = 0; j < 2; j++)
+					Main.tile[Position.X + i, Position.Y + j].TileType = (ushort)deep;
+			if (Main.netMode == NetmodeID.Server)
+				NetMessage.SendTileSquare(-1, Position.X + 1, Position.Y + 1, 5);
+			Sync();
+		}
+
+		/// <summary>Server: sends the entity to the clients now (the usual path is the once-a-second flush of <see cref="dirty"/>).</summary>
+		public void Sync()
+		{
+			dirty = false;
+			if (Main.netMode == NetmodeID.Server)
+				NetMessage.SendData(MessageID.TileEntitySharing, -1, -1, null, ID, Position.X, Position.Y);
+		}
 
 		public Vector2 Center => new(Position.X * 16 + 24, Position.Y * 16 + 16);
 
@@ -81,7 +157,7 @@ namespace ArcaneResonance.Content.Mana
 		public override bool IsTileValidForEntity(int x, int y)
 		{
 			Tile t = Main.tile[x, y];
-			return t.HasTile && t.TileType == ModContent.TileType<ManaPoolTile>() && t.TileFrameX % 54 == 0 && t.TileFrameY == 0;
+			return t.HasTile && (t.TileType == ModContent.TileType<ManaPoolTile>() || t.TileType == ModContent.TileType<DeepPoolTile>()) && t.TileFrameX % 54 == 0 && t.TileFrameY == 0;
 		}
 
 		/// <summary>True when p stands close enough to drink from this pool and the pool has mana.</summary>
@@ -152,6 +228,7 @@ namespace ArcaneResonance.Content.Mana
 				(byCell.TryGetValue(cell, out List<Point16> list) ? list : byCell[cell] = new()).Add(s);
 			}
 			bool drainOn = AuraSystem.DrainEnabled;
+			float tuneYield = ManaPoolTuning.YieldOf(this); // R8: x1.2 while a slot crystal matches the tendency of the cell
 			foreach ((Point cell, List<Point16> spots) in byCell) {
 				int extra = Math.Max(0, spots.Count - FreeBloomsPerCell);
 				bool extraPaid = extra == 0 || !drainOn; // nothing to gate, or R1 off (M2 behaviour: always paid)
@@ -162,7 +239,7 @@ namespace ArcaneResonance.Content.Mana
 					if (i >= FreeBloomsPerCell && !extraPaid)
 						continue; // this extra bloom was not drained this cycle, so it does not produce mana either
 					Point16 s = spots[i];
-					fraction += ManaPerBloom * aura * (1f + LeyLines.StrengthAt(new Point(s.X, s.Y)));
+					fraction += ManaPerBloom * aura * (1f + LeyLines.StrengthAt(new Point(s.X, s.Y))) * tuneYield;
 				}
 			}
 
@@ -214,29 +291,52 @@ namespace ArcaneResonance.Content.Mana
 		}
 
 		public override void SaveData(TagCompound tag) =>
-			ArcaneSave.Write(tag, "data", SaveVersion, t => t["stored"] = Stored);
+			ArcaneSave.Write(tag, "data", SaveVersion, t => {
+				t["stored"] = Stored;
+				// v2 (M3 T2-A): the level and the tuning slots. Empty slots are not written.
+				t["level"] = (int)Level;
+				for (int i = 0; i < Tune.Length; i++)
+					if (!Tune[i].IsEmpty)
+						t["tune" + i] = Tune[i].Save();
+			});
 
+		/// <summary>v1 saves only hold "stored": they read as level 0 with empty slots.</summary>
 		public override void LoadData(TagCompound tag) =>
-			ArcaneSave.Read(tag, "data", SaveVersion, t => Stored = Math.Clamp(t.GetInt("stored"), 0, Capacity));
+			ArcaneSave.Read(tag, "data", SaveVersion, t => {
+				Level = (byte)Math.Clamp(t.GetInt("level"), 0, 1);
+				for (int i = 0; i < Tune.Length; i++)
+					Tune[i] = t.ContainsKey("tune" + i) ? CrystalData.Load(t.GetCompound("tune" + i)) : default;
+				Stored = Math.Clamp(t.GetInt("stored"), 0, Capacity);
+			});
 
 		public override void NetSend(BinaryWriter writer)
 		{
 			writer.Write((ushort)Stored);
 			writer.Write(Blooms);
 			writer.Write(LastGain);
+			writer.Write(Level);
+			Tune[0].Write(writer);
+			Tune[1].Write(writer);
 		}
 
 		public override void NetReceive(BinaryReader reader)
 		{
-			Stored = Math.Clamp((int)reader.ReadUInt16(), 0, Capacity);
+			int stored = reader.ReadUInt16();
 			Blooms = (byte)Math.Min((int)reader.ReadByte(), MaxBlooms);
 			LastGain = reader.ReadByte();
+			Level = (byte)Math.Min((int)reader.ReadByte(), 1);
+			Tune[0] = CrystalData.Read(reader);
+			Tune[1] = CrystalData.Read(reader);
+			Stored = Math.Clamp(stored, 0, Capacity);
 		}
 	}
 
 	/// <summary>魔力池 (3x2). Mouse over shows the mana; it needs no right-click.</summary>
-	public sealed class ManaPoolTile : ModTile
+	public abstract class PoolTileBase : ModTile
 	{
+		/// <summary>The colour on the map.</summary>
+		protected virtual Color MapColor => new(90, 130, 220);
+
 		public override void SetStaticDefaults()
 		{
 			Main.tileFrameImportant[Type] = true;
@@ -249,7 +349,7 @@ namespace ArcaneResonance.Content.Mana
 			TileObjectData.newTile.LavaDeath = false;
 			TileObjectData.newTile.HookPostPlaceMyPlayer = ModContent.GetInstance<ManaPoolTE>().Generic_HookPostPlaceMyPlayer;
 			TileObjectData.addTile(Type);
-			AddMapEntry(new Color(90, 130, 220), CreateMapEntryName());
+			AddMapEntry(MapColor, CreateMapEntryName());
 			DustType = DustID.Stone;
 		}
 
@@ -259,7 +359,23 @@ namespace ArcaneResonance.Content.Mana
 			return TileEntity.ByPosition.TryGetValue(tl, out TileEntity te) ? te as ManaPoolTE : null;
 		}
 
-		public override void KillMultiTile(int i, int j, int frameX, int frameY) => ModContent.GetInstance<ManaPoolTE>().Kill(i, j);
+		public override void KillMultiTile(int i, int j, int frameX, int frameY)
+		{
+			ManaPoolTE te = Find(i, j);
+			// M3 T2-A: the tuning crystals go back into the world; only the side that owns the world spawns items.
+			if (te != null && Main.netMode != NetmodeID.MultiplayerClient) {
+				for (int s = 0; s < te.Tune.Length; s++)
+					if (!te.Tune[s].IsEmpty)
+						Item.NewItem(new EntitySource_TileBreak(i, j), new Rectangle(i * 16, j * 16, 48, 32), ArcaneCrystal.Make(te.Tune[s]));
+			}
+			ModContent.GetInstance<ManaPoolTE>().Kill(i, j);
+		}
+
+		public override bool RightClick(int i, int j)
+		{
+			ManaPoolTE te = Find(i, j);
+			return te != null && TuningNet.ClientPoolInteract(te, Main.LocalPlayer);
+		}
 
 		public override void MouseOver(int i, int j)
 		{
@@ -269,7 +385,7 @@ namespace ArcaneResonance.Content.Mana
 			Common.HoverLine.Remember();
 			ManaPoolTE te = Find(i, j);
 			if (te != null)
-				player.cursorItemIconText = B2Text.Get("Mana.PoolLine").Format(te.Stored, ManaPoolTE.Capacity, te.Blooms, te.LastGain);
+				player.cursorItemIconText = B2Text.Get("Mana.PoolLine").Format(te.Stored, te.Capacity, te.Blooms, te.LastGain) + ManaPoolTuning.HoverLines(te);
 		}
 
 		public override void ModifyLight(int i, int j, ref float r, ref float g, ref float b)
@@ -280,6 +396,23 @@ namespace ArcaneResonance.Content.Mana
 			r = 0.35f * k;
 			g = 0.55f * k;
 			b = 1f * k;
+		}
+	}
+
+	/// <summary>魔力池 (3x2). Right-click with a crystal tunes it (R7); with the deep pool ring it becomes a deep pool.</summary>
+	public sealed class ManaPoolTile : PoolTileBase
+	{
+	}
+
+	/// <summary>深池 (3x2, M3 T2-A, design 5.5): what a mana pool becomes with the upgrade ring (capacity 3000, two tuning slots). Drops the pool and the ring when mined.</summary>
+	public sealed class DeepPoolTile : PoolTileBase
+	{
+		protected override Color MapColor => new(110, 100, 230);
+
+		public override IEnumerable<Item> GetItemDrops(int i, int j)
+		{
+			yield return new Item(ModContent.ItemType<ManaPoolItem>());
+			yield return new Item(ModContent.ItemType<DeepPoolUpgrade>());
 		}
 	}
 
@@ -332,7 +465,11 @@ namespace ArcaneResonance.Content.Mana
 			timer = 0;
 		}
 
-		public override void OnWorldUnload() => pools.Clear();
+		public override void OnWorldUnload()
+		{
+			pools.Clear();
+			ManaPoolTuning.Forget();
+		}
 
 		public override void PostUpdateEverything()
 		{
@@ -383,6 +520,8 @@ namespace ArcaneResonance.Content.Mana
 
 		public override void PostUpdate()
 		{
+			if (Player.whoAmI == Main.myPlayer)
+				ManaPoolTuning.RefreshLocal(Player); // M3 T2-A R7: which tuned pool (if any) the local player stands beside, once per tick
 			if (Player.whoAmI != Main.myPlayer || ManaPoolSystem.Serving(Player) == null) {
 				pending = 0f;
 				return;

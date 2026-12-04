@@ -1,0 +1,58 @@
+Items: {
+	TuningTowerItem: {
+		DisplayName: 调律塔
+		Tooltip:
+			'''
+			立在灵脉上
+			同在一条灵脉上、相距不过 60 格的塔，以光线相连
+			光线之下灵气渐涨，石中缓缓长回矿
+			世纪之花之后，塔顶可放一颗晶体，改调周围的倾向
+			“塔是拨弦的手。”
+			'''
+	}
+
+	DeepPoolUpgrade: {
+		DisplayName: 深池环
+		Tooltip:
+			'''
+			手持右键魔力池，池变成深池
+			容量 3000，两个调谐槽，两种魔素都算
+			三个机械 Boss 都被打败后才套得上
+			“水深了，余音便长。”
+			'''
+	}
+}
+
+Tiles: {
+	TuningTowerTile.MapEntry: 调律塔
+	DeepPoolTile.MapEntry: 深池
+}
+
+Tower: {
+	NoAspect: 无
+	Empty: 无晶体
+	Line: 调律塔  |  光线 {0} 条  |  塔晶 {1}
+	Hint: 手持晶体右键，改调周围的倾向
+	NotOnLine: 调律塔只能立在灵脉上：节点 8 格内，或两节点之间的灵脉线 12 格内。占卜叉能找到它们。
+	NeedPlantera: 塔还不应晶体。丛林里有样东西得先倒下。
+	Full: 塔上已有一颗晶体。Shift + 右键取下。
+}
+
+Pool: {
+	ShallowName: 魔力池
+	DeepName: 深池
+	SlotEmpty: 空
+	TuneLine: "{0}  |  调谐：{1}"
+	TuneHint: 手持阶数不低于 {0} 的晶体右键：池旁施放同魔素字形，耗魔少 10%
+	Matches: 与此地倾向（{0}）相合：池的产出 ×1.2
+	NoMatch: 此地倾向{0}：未相合
+	AlreadyDeep: 这已经是深池了。
+	NeedMech: 池还套不上环。三个机械 Boss 得先倒下。
+	TierLow: 池只肯为阶数不低于 {0} 的晶体调谐。
+	SlotsFull: 调谐槽都满了。Shift + 右键取出最后一颗。
+}
+
+Hud: {
+	Beam: 调律光线穿过此格（灵气至多 +{0}）
+	Tower: 塔倾向 {0}
+}
