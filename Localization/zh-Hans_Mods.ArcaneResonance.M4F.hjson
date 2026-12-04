@@ -1,0 +1,52 @@
+Refusal: {
+	AetherSpace: 以太晶只在太空层成形：这里的天还太厚。
+}
+
+Tree: {
+	AetherHint: 有一样东西，是被守住的日光与散尽之后的余响合而为一。
+	AetherLocked: 月亮之上还有一样东西。月亮不落，它就没有形状。
+}
+
+Rumor: {
+	Gold: 金阶是装订的第七道门。据说要等日耀柱倒下，在正午、露天的地方，黄金才肯认太阳。
+	Pillar: 天界柱碎成的碎片，加上光明之魂，摆进太空里的七曜台，能铸出一枚“终极”。字形记得是哪根柱子。
+	Quint: 月亮落下之后，光和灵能在高处合成以太。七种金属各一份，加夜明锭，才填得满书的最后一阶。
+}
+
+Recipes: {
+	Rebind8: {
+		Name: 重装订·精粹阶
+		Success: 法阵稳住，书页浮起无色的光：书已装订到精粹阶。
+	}
+	ForgeUltSolar: {
+		Name: 铸终·焚日
+		Success: 日耀碎片烧到最后，一枚终极字形落在石上：焚日。
+	}
+	ForgeUltVortex: {
+		Name: 铸终·碎星
+		Success: 星旋碎片转到最后，一枚终极字形落在石上：碎星。
+	}
+	ForgeUltNebula: {
+		Name: 铸终·星云坠
+		Success: 星云碎片沉到最后，一枚终极字形落在石上：星云坠。
+	}
+	ForgeUltStardust: {
+		Name: 铸终·星陨
+		Success: 星尘碎片落到最后，一枚终极字形落在石上：星陨。
+	}
+}
+
+Research: {
+	Notes: {
+		M4RebindGold: {
+			Name: 金阶之礼
+			Body: 光是守住法度的火。日耀之柱倒了，黄金才肯认下这份热。
+			Gate: 击败拜月教邪教徒和日耀柱
+		}
+		M4RebindQuint: {
+			Name: 精粹阶之礼
+			Body: 七种金属握在一只手里，手之上还有第五样：不锈，不变。它只在空气的尽头成形。
+			Gate: 击败月亮领主
+		}
+	}
+}

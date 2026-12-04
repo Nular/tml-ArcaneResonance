@@ -1,0 +1,52 @@
+Refusal: {
+	AetherSpace: An aether crystal only forms in space: the sky is too thick here.
+}
+
+Tree: {
+	AetherHint: Two things meet that the world keeps apart: the daylight kept, and what the dead leave behind.
+	AetherLocked: A fifth thing is above the moon. It has no shape until the moon itself falls.
+}
+
+Rumor: {
+	Gold: The gold tier is the seventh door of binding. They say it waits for the Solar Pillar to fall, and for noon in the open air: gold only knows the sun there.
+	Pillar: The shards of a celestial pillar, with souls of light, laid on a seven-star altar in space, can be cast into an "ultimate". The glyph remembers which pillar it came from.
+	Quint: After the moon falls, light and spirit can be joined on high into aether. One of each of the seven metals, and luminite, fill the last tier of the book.
+}
+
+Recipes: {
+	Rebind8: {
+		Name: Rebinding: Quintessence Tier
+		Success: The altar holds. The book takes a colourless light: it is bound to the quintessence tier.
+	}
+	ForgeUltSolar: {
+		Name: Forging the Ultimate: Sunfall
+		Success: The solar shards burn down to the last. An ultimate glyph lies on the stone: Sunfall.
+	}
+	ForgeUltVortex: {
+		Name: Forging the Ultimate: Starshatter
+		Success: The vortex shards spin down to the last. An ultimate glyph lies on the stone: Starshatter.
+	}
+	ForgeUltNebula: {
+		Name: Forging the Ultimate: Nebula Fall
+		Success: The nebula shards settle to the last. An ultimate glyph lies on the stone: Nebula Fall.
+	}
+	ForgeUltStardust: {
+		Name: Forging the Ultimate: Starfall
+		Success: The stardust shards fall to the last. An ultimate glyph lies on the stone: Starfall.
+	}
+}
+
+Research: {
+	Notes: {
+		M4RebindGold: {
+			Name: Rite of the Gold Tier
+			Body: Light is fire that keeps its law. The sun's own pillar has fallen, and gold will now own the heat.
+			Gate: defeat the Lunatic Cultist and the Solar Pillar
+		}
+		M4RebindQuint: {
+			Name: Rite of the Quintessence
+			Body: Seven metals in one hand, and above the hand a fifth thing that does not rust and does not change. It only forms where the air ends.
+			Gate: defeat the Moon Lord
+		}
+	}
+}

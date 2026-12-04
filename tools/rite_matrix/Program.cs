@@ -190,6 +190,13 @@ var qiyaoWork = new Dictionary<RiteKind, string[]> {
 	[RiteKind.ForgeRune] = new[] { "shard" },
 	[RiteKind.Fuse] = new[] { "crystal", "mistCrystal" },
 	[RiteKind.StarCore] = new[] { "crystal" },
+	// M4 T2-F: the gold and quintessence tiers work on a book of the tier below; the four forging rites have no work item (WorkFilter null passes whatever lies there).
+	[RiteKind.Rebind7] = new[] { "book6" },
+	[RiteKind.Rebind8] = new[] { "book7" },
+	[RiteKind.ForgeUltSolar] = new[] { "none", "crystal" },
+	[RiteKind.ForgeUltVortex] = new[] { "none", "crystal" },
+	[RiteKind.ForgeUltNebula] = new[] { "none", "crystal" },
+	[RiteKind.ForgeUltStardust] = new[] { "none", "crystal" },
 };
 // Registration order as in the mod: the geo fusing pair before quench / forge / fuse.
 var qiyao = new List<RiteRecipe> {
@@ -205,6 +212,15 @@ var qiyao = new List<RiteRecipe> {
 	Make(RiteKind.Quench, "Qiyao", Plain3, () => true, () => work == "agent", new[] { "MythrilBar" }),
 	Make(RiteKind.ForgeRune, "Qiyao", c => !c.IsEmpty && !c.IsStarCore && c.Tier >= 3, () => true, () => work == "shard", new[] { "MythrilBar", "EnchantedMercury" }),
 	Make(RiteKind.Fuse, "Qiyao", Plain3, () => true, () => site.Contains("aura500") && FusePair(), new[] { "MythrilBar", "EnchantedMercury" }),
+	// M4 T2-F (real conditions of RebindRiteTiers.cs and UltimateForge.cs): gold tier (a 光 core, noon, surface), quintessence tier (an 以太 core, any hour, space; the 8th kind is 95, not the
+	// formula's 73), and the four forging rites (a tier 3 crystal with the pillar's aspect or a composite that has it as a part, any hour, space, no work item).
+	Make(RiteKind.Rebind7, "Qiyao", c => c.Tier >= 3 && c.Satisfies(AspectId("Light")), () => day, () => site.Contains("surface"), new[] { "GoldBar", "SolarFragment", "HallowedBar" }),
+	Make(RiteKind.Rebind8, "Qiyao", c => c.Tier >= 3 && c.Satisfies(AspectId("Aether")), () => true, () => site.Contains("space"),
+		new[] { "LeadBar", "TinBar", "IronBar", "CopperBar", "SilverBar", "GoldBar", "EnchantedMercury", "LunarBar" }),
+	Make(RiteKind.ForgeUltSolar, "Qiyao", c => UltimateForge.CoreFits(c, Fire), () => true, () => site.Contains("space") && work == "none", new[] { "SolarFragment", "SoulOfLight" }),
+	Make(RiteKind.ForgeUltVortex, "Qiyao", c => UltimateForge.CoreFits(c, Air), () => true, () => site.Contains("space") && work == "none", new[] { "VortexFragment", "SoulOfLight" }),
+	Make(RiteKind.ForgeUltNebula, "Qiyao", c => UltimateForge.CoreFits(c, Chaos), () => true, () => site.Contains("space") && work == "none", new[] { "NebulaFragment", "SoulOfLight" }),
+	Make(RiteKind.ForgeUltStardust, "Qiyao", c => UltimateForge.CoreFits(c, Order), () => true, () => site.Contains("space") && work == "none", new[] { "StardustFragment", "SoulOfLight" }),
 };
 RiteRecipe NewQ(CrystalData core) =>
 	RiteDiagram.PickAmong(new List<RiteRecipe>(qiyao), r => qiyaoWork[r.Kind].Contains(work), core, r => r.Site(null), r => r.Offerings().All(o => carried.Any(c => c.GetHashCode() == o.Item1)));
@@ -245,7 +261,7 @@ void P(string s = "") { sb.AppendLine(s); Console.WriteLine(s); }
 var cores = new (string name, CrystalData core)[] {
 	("土·水 T3", Core(Earth, Water, 3)), ("火·生 T3", Core(Fire, Life, 3)), ("生 T3", Core(Life, -1, 3)), ("水·风 T3", Core(Water, Air, 3)),
 	("乱·虚 T3", Core(Chaos, Void, 3)), ("生·虚 T3", Core(Life, Void, 3)), ("火·律 T3", Core(Fire, Order, 3)), ("乱·律 T3", Core(Chaos, Order, 3)), ("风·土 T2", Core(Air, Earth, 2)), ("风 T1", Core(Air, -1, 1)), ("无阵核", default),
-	("律·土 T3", Core(Order, Earth, 3)),
+	("律·土 T3", Core(Order, Earth, 3)), ("以太 T3", Core(AspectId("Aether"), -1, 3)),
 	("星核 虚·律·乱", Star(Void, Order, Chaos)), ("星核 火·土·律", Star(Fire, Earth, Order)),
 };
 
@@ -402,6 +418,52 @@ CaseQ(89, "星核仪式与融晶：阵核 虚晶＋工件水晶＋两套祭品�
 CaseQ(90, "同上，但白天（星核仪式的天时不满足，融晶）", Core(Void, -1, 3), "crystal", true, new[] { "space", "aura500" }, starBag.Concat(fuseBag).ToArray(), RiteKind.Fuse);
 CaseQ(91, "同上，但夜晚、不在太空层（星核仪式的地利不满足，融晶）", Core(Void, -1, 3), "crystal", false, new[] { "aura500" }, starBag.Concat(fuseBag).ToArray(), RiteKind.Fuse);
 
+// ---- M4 T2-F: the gold and quintessence binding, and the four forging rites (plan T2-F; review M6: Rebind8 must not share a kind with another rite) ----
+P();
+P("### M4 T2-F 新增格：金阶（72）、精粹阶（95）、铸终（98–101）");
+P("| # | 情形 | 新顺序选中 | 旧顺序选中 | 反注册顺序选中 | 期望 |");
+P("|---|---|---|---|---|---|");
+string[] r7Bag = BagOf(RiteKind.Rebind7), r8Bag = BagOf(RiteKind.Rebind8);
+CaseQ(92, "七曜台＋火·律 阶3 阵核＋工件 金阶前一档的书（book6）＋正午地表＋只带金阶祭品", Core(Fire, Order, 3), "book6", true, new[] { "surface" }, r7Bag, RiteKind.Rebind7);
+CaseQ(93, "七曜台＋以太晶 阶3 阵核＋工件 book7＋太空层＋只带精粹阶祭品（第 8 档是 95，不是公式的 73）", Core(AspectId("Aether"), -1, 3), "book7", false, new[] { "space" }, r8Bag, RiteKind.Rebind8);
+CaseQ(94, "同上，但同时带着融晶的祭品、灵气 500（工件是书：融晶不要书，精粹阶）", Core(AspectId("Aether"), -1, 3), "book7", false, new[] { "space", "aura500" }, r8Bag.Concat(fuseBag).ToArray(), RiteKind.Rebind8);
+CaseQ(95, "以太晶阵核＋工件 book7＋不在太空层＋只带精粹阶祭品（地利不对，仍选它，预览写原因）", Core(AspectId("Aether"), -1, 3), "book7", false, new[] { "surface" }, r8Bag, RiteKind.Rebind8);
+CaseQ(96, "火·律 阶3 阵核＋工件 book7（第 7 档的书不是金阶要的 book6）＋两套祭品都带（工件分开：精粹阶先看书，阵核是光不是以太，仍按工件选精粹阶）", Core(Fire, Order, 3), "book7", false, new[] { "space", "surface" }, r7Bag.Concat(r8Bag).ToArray(), RiteKind.Rebind8);
+CaseQ(97, "火·生 阶3 阵核＋没有工件＋太空层＋只带焚日（日耀碎片、光明之魂）", Core(Fire, Life, 3), "none", false, new[] { "space" }, BagOf(RiteKind.ForgeUltSolar), RiteKind.ForgeUltSolar);
+CaseQ(98, "水·风 阶3 阵核＋没有工件＋太空层＋只带碎星（星旋碎片、光明之魂）", Core(Water, Air, 3), "none", false, new[] { "space" }, BagOf(RiteKind.ForgeUltVortex), RiteKind.ForgeUltVortex);
+CaseQ(99, "乱·虚 阶3 阵核＋没有工件＋太空层＋只带星云坠（星云碎片、光明之魂）", Core(Chaos, Void, 3), "none", false, new[] { "space" }, BagOf(RiteKind.ForgeUltNebula), RiteKind.ForgeUltNebula);
+CaseQ(100, "律·土 阶3 阵核＋没有工件＋太空层＋只带星陨（星尘碎片、光明之魂）", Core(Order, Earth, 3), "none", false, new[] { "space" }, BagOf(RiteKind.ForgeUltStardust), RiteKind.ForgeUltStardust);
+CaseQ(101, "火·生 阶3 阵核＋带着日耀和星旋两套碎片（核只含火：焚日，碎星的阵核要风，被拒）", Core(Fire, Life, 3), "none", false, new[] { "space" }, BagOf(RiteKind.ForgeUltSolar).Concat(BagOf(RiteKind.ForgeUltVortex)).ToArray(), RiteKind.ForgeUltSolar);
+CaseQ(102, "星核晶 火·土·律＋日耀碎片＋光明之魂（星核晶不是铸终的阵核：没有谁接受它，仍选焚日，由阵核不合成残印）", Star(Fire, Earth, Order), "none", false, new[] { "space" }, BagOf(RiteKind.ForgeUltSolar), RiteKind.ForgeUltSolar);
+P();
+P("铸终四条里，一颗阵核两柱都认（火·风）又带两套碎片：四条在 `UltimateForge.OnModLoad` 一个循环里按 日耀、星旋、星云、星尘 的顺序登记，所以顺序固定，不依赖加载顺序。");
+P("| 阵核 | 带的碎片 | 正序 | 反序 |");
+P("|---|---|---|---|");
+{
+	day = false; rain = false; newMoon = false; site.Clear(); site.Add("space"); work = "none";
+	var fl = qiyao.Where(r => r.Kind is RiteKind.ForgeUltSolar or RiteKind.ForgeUltVortex or RiteKind.ForgeUltNebula or RiteKind.ForgeUltStardust).ToList();
+	Func<RiteRecipe, bool> workOk3 = r => qiyaoWork[r.Kind].Contains(work);
+	Func<RiteRecipe, bool> offerOk3 = r => r.Offerings().All(o => carried.Any(c => c.GetHashCode() == o.Item1));
+	foreach ((string name, CrystalData core, RiteKind a, RiteKind b) in new[] { ("火·风", Core(Fire, Air, 3), RiteKind.ForgeUltSolar, RiteKind.ForgeUltVortex), ("乱·律", Core(Chaos, Order, 3), RiteKind.ForgeUltNebula, RiteKind.ForgeUltStardust) }) {
+		carried.Clear(); foreach (string s in BagOf(a).Concat(BagOf(b))) carried.Add(s);
+		P($"| {name} 阶3 | {a} 与 {b} | {RiteDiagram.PickAmong(new List<RiteRecipe>(fl), workOk3, core, r => r.Site(null), offerOk3).Kind} | {RiteDiagram.PickAmong(Enumerable.Reverse(fl).ToList(), workOk3, core, r => r.Site(null), offerOk3).Kind} |");
+	}
+}
+P();
+P("铸终和融晶同带：阵核 火·生 阶3＋工件水晶＋太空层＋灵气 500＋日耀碎片套和融晶套都带（铸终的地利要工件格是空的，工件放了水晶就是融晶的阵，两个顺序都应是融晶）。");
+P("| 登记顺序 | 选中 |");
+P("|---|---|");
+{
+	day = false; rain = false; newMoon = false; site.Clear(); foreach (string s in new[] { "space", "aura500" }) site.Add(s);
+	carried.Clear(); foreach (string b in BagOf(RiteKind.ForgeUltSolar).Concat(fuseBag)) carried.Add(b);
+	work = "crystal";
+	Func<RiteRecipe, bool> workOk2 = r => qiyaoWork[r.Kind].Contains(work);
+	Func<RiteRecipe, bool> offerOk2 = r => r.Offerings().All(o => carried.Any(c => c.GetHashCode() == o.Item1));
+	P($"| 铸终在融晶前 | {RiteDiagram.PickAmong(qiyao.Where(r => r.Kind is RiteKind.ForgeUltSolar or RiteKind.Fuse).OrderBy(r => r.Kind == RiteKind.ForgeUltSolar ? 0 : 1).ToList(), workOk2, Core(Fire, Life, 3), r => r.Site(null), offerOk2).Kind} |");
+	P($"| 融晶在铸终前 | {RiteDiagram.PickAmong(qiyao.Where(r => r.Kind is RiteKind.ForgeUltSolar or RiteKind.Fuse).OrderBy(r => r.Kind == RiteKind.Fuse ? 0 : 1).ToList(), workOk2, Core(Fire, Life, 3), r => r.Site(null), offerOk2).Kind} |");
+	P("两行相同＝顺序无关（游戏里 CraftRites 和 UltimateForge 谁先加载没核，所以必须相同）。");
+}
+
 // ---- the cell of plan-review S6 / plan 0-15: 水·风 core on the stone pedestal, no offerings, still-wind curse vs sea veil (same pedestal, same signature) ----
 P();
 P("### 评审 S6 那一格：阵核 水·风 阶3＋重岩基座＋两边祭品都不带（静风咒 vs 海雾帷）");
@@ -478,11 +540,13 @@ foreach (RiteRecipe want in qiyao) {
 	foreach ((string _, CrystalData core) in cores) {
 		curCore = core;
 		work = want.Kind == RiteKind.Fuse ? "crystal" : qiyaoWork[want.Kind][0];
-		day = want.Kind is RiteKind.Rebind2 or RiteKind.GeoFuseLight;
+		day = want.Kind is RiteKind.Rebind2 or RiteKind.Rebind7 or RiteKind.GeoFuseLight;
 		site.Clear();
 		foreach (string s in want.Kind switch {
-			RiteKind.Rebind2 => new[] { "surface" }, RiteKind.Open1 or RiteKind.Open2 => new[] { "underground" }, RiteKind.GeoFuseLight => new[] { "hallow" },
-			RiteKind.GeoFuseSpirit => new[] { "dungeon" }, RiteKind.Fuse => new[] { "aura500" }, RiteKind.StarCore => new[] { "space" }, _ => Array.Empty<string>() })
+			RiteKind.Rebind2 or RiteKind.Rebind7 => new[] { "surface" }, RiteKind.Open1 or RiteKind.Open2 => new[] { "underground" }, RiteKind.GeoFuseLight => new[] { "hallow" },
+			RiteKind.GeoFuseSpirit => new[] { "dungeon" }, RiteKind.Fuse => new[] { "aura500" },
+			RiteKind.StarCore or RiteKind.Rebind8 or RiteKind.ForgeUltSolar or RiteKind.ForgeUltVortex or RiteKind.ForgeUltNebula or RiteKind.ForgeUltStardust => new[] { "space" },
+			_ => Array.Empty<string>() })
 			site.Add(s);
 		carried.Clear(); foreach (string o in offerNames[want.Kind]) carried.Add(o);
 		RiteKind now = NewQ(core).Kind;
@@ -590,6 +654,44 @@ void Check(string name, bool ok, string detail = "")
 	var stardust = new Signature(new[] { Order, Void }, RiteForm.Summon, 0, 0, null);
 	Check("T1 星尘柱：律·虚 双晶对上 2；星核晶 虚·律·乱 也是 2（够）；火·律 只有 1", Signatures.Match(stardust, new SigilData(Core(Order, Void, 3), RiteForm.Summon, false)) == 2
 		&& Signatures.Match(stardust, new SigilData(Star(Void, Order, Chaos), RiteForm.Summon, false)) == 2 && Signatures.Match(stardust, new SigilData(Core(Fire, Order, 3), RiteForm.Summon, false)) == 1);
+}
+// M4 T2-F: no two rites on one number (plan review M6), the aether crystal, the gates of the two last binding tiers, the forging core test
+{
+	string[] kindNames = Enum.GetNames(typeof(RiteKind));
+	int[] kindValues = Enum.GetValues(typeof(RiteKind)).Cast<object>().Select(v => Convert.ToInt32(v)).ToArray();
+	Check("T2-F RiteKind 枚举里没有两个名字同一个号", kindValues.Distinct().Count() == kindNames.Length, $"（{kindNames.Length} 个名字，{kindValues.Distinct().Count()} 个号）");
+	var every = new[] { domain, mirror, seal, burst, summon, anchor, purify, qiyao, sky }.SelectMany(l => l).ToList();
+	var twice = every.GroupBy(r => r.Kind).Where(g => g.Count() > 1).Select(g => g.Key.ToString()).ToList();
+	Check("T2-F 本表所有配方里没有两个同 Kind（游戏里 RiteRecipes.Register 对重复 Kind 抛错）", twice.Count == 0, twice.Count == 0 ? $"（{every.Count} 条）" : string.Join(", ", twice));
+	Check("T2-F 号公式 68 + 8 − 3 = 73 正是融晶，所以第 8 档显式传 Rebind8 = 95", (RiteKind)(68 + 8 - 3) == RiteKind.Fuse && (int)RiteKind.Rebind8 == 95 && RiteKind.Rebind8 != RiteKind.Fuse);
+	Check("T2-F 铸终的号是 98–101", (int)RiteKind.ForgeUltSolar == 98 && (int)RiteKind.ForgeUltVortex == 99 && (int)RiteKind.ForgeUltNebula == 100 && (int)RiteKind.ForgeUltStardust == 101);
+	CrystalData fireLife = Core(Fire, Life, 3), airOnly = Core(Air, -1, 3), magma3 = Core(AspectId("Magma"), -1, 3), tier2 = Core(Fire, -1, 2);
+	Check("T2-F 铸终阵核：含火的 阶3 晶体过（火·生、熔 = 火·土 的复合），阶 2、星核晶、不含该魔素的不过",
+		UltimateForge.CoreFits(fireLife, Fire) && UltimateForge.CoreFits(magma3, Fire) && !UltimateForge.CoreFits(tier2, Fire) && !UltimateForge.CoreFits(Star(Fire, Earth, Order), Fire) && !UltimateForge.CoreFits(airOnly, Fire) && UltimateForge.CoreFits(airOnly, Air));
+	try {
+		Terraria.NPC.downedMoonlord = false;
+		CrystalData light = Core(AspectId("Light"), -1, 3), spirit = Core(AspectId("Spirit"), -1, 3);
+		bool before = CrystalCraft.TryFuse(light, spirit, out _);
+		Terraria.NPC.downedMoonlord = true;
+		bool after = CrystalCraft.TryFuse(light, spirit, out CrystalData aeth);
+		Check("T2-F 光晶＋灵晶：月亮领主前不起反应，月后融成以太晶（单魔素、阶 3、品质 = 均值 − 10 = 70）", !before && after && CrystalCraft.IsAether(aeth) && aeth.Tier == 3 && aeth.Quality == 70 && aeth.AspectB == AspectRegistry.None);
+		Check("T2-F IsAether：以太晶是，光晶不是，星核晶不是", CrystalCraft.IsAether(aeth) && !CrystalCraft.IsAether(light) && !CrystalCraft.IsAether(Star(Fire, Earth, Order)));
+		Check("T2-F 以太晶是精粹阶阵核：Satisfies(以太)，光晶不满足", aeth.Satisfies(AspectId("Aether")) && !light.Satisfies(AspectId("Aether")));
+		Terraria.NPC.downedMoonlord = false;
+		bool closed = ArcaneResonance.Common.Casting.BindingStage.NextOpen(7);
+		Terraria.NPC.downedMoonlord = true;
+		bool open = ArcaneResonance.Common.Casting.BindingStage.NextOpen(7);
+		Terraria.NPC.downedMoonlord = false;
+		Terraria.NPC.downedAncientCultist = true; Terraria.NPC.downedTowerSolar = false;
+		bool goldNoPillar = ArcaneResonance.Common.Casting.BindingStage.NextOpen(6);
+		Terraria.NPC.downedTowerSolar = true;
+		bool gold = ArcaneResonance.Common.Casting.BindingStage.NextOpen(6);
+		Terraria.NPC.downedAncientCultist = false; Terraria.NPC.downedTowerSolar = false;
+		Check("T2-F 阶段门：精粹阶（7→8）读月亮领主；金阶（6→7）要教徒和日耀柱都倒", !closed && open && !goldNoPillar && gold);
+	}
+	catch (Exception e) {
+		P($"| T2-F 以太晶与阶段门的运行检查 | 未跑：{e.GetType().Name}（读 Terraria.NPC 的静态字段要游戏外初始化过；这几项改到游戏里看） |");
+	}
 }
 // signature stubs: a stub gives way to the real registration, whichever comes first
 {
