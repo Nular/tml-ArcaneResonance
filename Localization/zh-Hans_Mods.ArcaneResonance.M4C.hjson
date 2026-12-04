@@ -1,0 +1,54 @@
+Items: {
+	PhilosopherCauldronItem: {
+		DisplayName: 贤者之釜
+		Tooltip:
+			'''
+			盛 5 种魔素，容 100 点
+			右键：空手融合，持锭点金，持瓶熬药
+			“金也肯换。”
+			'''
+	}
+
+	CelestialDraught: {
+		DisplayName: 天穹药剂
+		Tooltip:
+			'''
+			伤害提高 10%
+			药剂只取最高的一份，不叠加
+			“星子沉不下去。”
+			'''
+	}
+
+	ClarityDraught: {
+		DisplayName: 清明剂
+		Tooltip:
+			'''
+			洞见减 25，60 秒内不再上涨
+			“水是清的，人未必。”
+			'''
+	}
+}
+
+Tiles: {
+	PhilosopherCauldronTile.MapEntry: 贤者之釜
+}
+
+Buffs: {
+	CelestialBuff: {
+		DisplayName: 天穹
+		Description: 伤害提高 10%
+	}
+}
+
+Cauldron: {
+	TooFar: 离贤者之釜太远。
+	NeedWater: 先给釜加水。
+	NeedOrder: 点金要釜里有律 {0} 点。
+	NeedResearch: 点金要先完成笔记“大业”。
+	NoRecipe: 釜里的魔素不够熬这一瓶。
+	Transmuted: 点金：{0} ×{1}
+	Brewed: 熬成：{0}
+	CanFuse: 空手右键：{0}＋{1} 融成 {2}
+	CanBrew: 瓶子可熬：{0}
+	CanTransmute: 右键：{0} 块{1}换 {2} 块{3}（耗律 {4} 点）
+}
