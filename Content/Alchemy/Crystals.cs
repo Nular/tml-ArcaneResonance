@@ -78,6 +78,10 @@ namespace ArcaneResonance.Content.Alchemy
 				main = frost;
 				second = AspectRegistry.None;
 			}
+			else if (TryWithering(out int lifeMain, out int lifeSecond)) {
+				main = lifeMain;
+				second = lifeSecond;
+			}
 			else {
 				main = ReadMainAspect(cell);
 				second = ReadSecondAspect(main, aura);
@@ -162,6 +166,43 @@ namespace ArcaneResonance.Content.Alchemy
 			return true;
 		}
 
+		/// <summary>
+		/// 生·虚晶 (M3 T1, round3-plan 2.3 step 3, the core of the 枯荣轮转 rite). Underground (below the surface layer), the seed on jungle grass or mud,
+		/// a corrupt or crimson block within <see cref="WitherRange"/> tiles: main aspect 生 (Life), second aspect 虚 (Void). Where the world's
+		/// Plantera signature rolled another second aspect (config RandomSignatures), the second follows the signature, so the core
+		/// the rite asks for can always be grown here.
+		/// Place in the chain: after the magma and frost rules (their ground is hellstone and snow, never jungle), before
+		/// <see cref="ReadMainAspect"/> (liquid, then the cell's tendency, then the soil), so a pond beside the seed does not make it a water crystal [评审 M8].
+		/// T2-E: keep this call where it is when ReadMainAspect is reordered; the tendency / tuning tower rules go after it.
+		/// </summary>
+		private bool TryWithering(out int main, out int second)
+		{
+			main = second = AspectRegistry.None;
+			if (Position.Y <= Main.worldSurface || !WorldGen.InWorld(Position.X, Position.Y + 1, WitherRange + 1))
+				return false;
+			Tile below = Main.tile[Position.X, Position.Y + 1];
+			if (!below.HasTile || below.TileType != TileID.JungleGrass && below.TileType != TileID.Mud)
+				return false;
+			bool dark = false;
+			for (int x = Position.X - WitherRange; x <= Position.X + WitherRange && !dark; x++) {
+				for (int y = Position.Y - WitherRange; y <= Position.Y + WitherRange; y++) {
+					Tile t = Main.tile[x, y];
+					if (t.HasTile && (TileID.Sets.Corrupt[t.TileType] || TileID.Sets.Crimson[t.TileType])) {
+						dark = true;
+						break;
+					}
+				}
+			}
+			if (!dark)
+				return false;
+			main = AspectRegistry.Life;
+			second = AspectRegistry.Void;
+			if (global::ArcaneResonance.Content.Ritual.Signatures.Get(NPCID.Plantera) is { Aspects.Length: > 1 } sig && sig.Aspects[1] != main)
+				second = sig.Aspects[1];
+			return true;
+		}
+
+		public const int WitherRange = 6;
 		/// <summary>Order in dense aura; otherwise the block under the seed, when it differs from the main aspect.</summary>
 		private int ReadSecondAspect(int main, int aura)
 		{

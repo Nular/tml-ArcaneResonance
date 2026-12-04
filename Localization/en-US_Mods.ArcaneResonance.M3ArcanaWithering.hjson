@@ -1,0 +1,53 @@
+Ritual: {
+	CounterLine: Bloom and rot turn together - the vines forget their pace!
+}
+
+Items: {
+	WitheringSigil: {
+		DisplayName: Wheel of Wither and Bloom Sigil
+		Tooltip:
+			'''
+			Raises a 20 s field of wither and bloom: people inside regain life every second, enemies take damage, plants take double.
+			Against Plantera: the hooks slow down, and the tentacles of the phase change are halved.
+			"Bloom and rot lie one line apart."
+			'''
+		CoreLine: Core: {0}
+		ResidualLine: Residual sigil: no counter effect
+	}
+
+	Gloommoss: {
+		DisplayName: Gloommoss
+		// Tooltip: ""
+	}
+
+	GloommossSeeds: {
+		DisplayName: Gloommoss Seeds
+		// Tooltip: ""
+	}
+
+	Witherbloom: {
+		DisplayName: Witherbloom
+		// Tooltip: ""
+	}
+
+	WitherbloomSeeds: {
+		DisplayName: Witherbloom Seeds
+		// Tooltip: ""
+	}
+}
+
+Tiles: {
+	GloommossTile.MapEntry: Gloommoss
+	WitherbloomTile.MapEntry: Witherbloom
+}
+
+Buffs: {
+	WitheringDebuff: {
+		DisplayName: Wither and Bloom
+		Description: The vines forget their pace
+	}
+}
+
+Projectiles: {
+	WitheringFieldProj.DisplayName: Withering Field
+}

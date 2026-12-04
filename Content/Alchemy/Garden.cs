@@ -21,12 +21,16 @@ namespace ArcaneResonance.Content.Alchemy
 		public const byte None = 0;
 		public const byte Emberbloom = 1, Mossbell = 2, Rainlily = 3;
 		public const byte Smokedew = 4, Windbell = 5, Snowpuff = 6, Sandthorn = 7, Vineheart = 8;
+		/// <summary>M3 T1: 蚀心苔 (wild on corrupt / crimson grass) and 枯荣花 (bred only, 藤心 x 蚀心苔).</summary>
+		public const byte Gloommoss = 9, Witherbloom = 10;
 
 		/// <summary>Species of a cross. Fixed crosses first; otherwise one of the parents at random.</summary>
 		public static byte Cross(byte a, byte b)
 		{
 			if ((a == Emberbloom && b == Rainlily) || (a == Rainlily && b == Emberbloom))
 				return Smokedew; // fire over water = smoke dew (plan.md 4.3: 蜂王 offering)
+			if ((a == Vineheart && b == Gloommoss) || (a == Gloommoss && b == Vineheart))
+				return Witherbloom; // life over void = the withering herb (M3 T1, the 枯荣轮转 offering)
 			return Main.rand.NextBool() ? a : b;
 		}
 

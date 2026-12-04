@@ -1,0 +1,53 @@
+Ritual: {
+	CounterLine: 枯荣同转——藤蔓忘了自己的步子！
+}
+
+Items: {
+	WitheringSigil: {
+		DisplayName: 枯荣轮转秘印
+		Tooltip:
+			'''
+			立起一座 20 秒的枯荣领域：区内的人每秒回血，敌人每秒受伤，植物类加倍。
+			对世纪之花：钩变慢，转阶段放出的触手少约一半。
+			“花开花谢，只隔一线。”
+			'''
+		CoreLine: 阵核：{0}
+		ResidualLine: 残印：没有克制效果
+	}
+
+	Gloommoss: {
+		DisplayName: 蚀心苔
+		// Tooltip: ""
+	}
+
+	GloommossSeeds: {
+		DisplayName: 蚀心苔种子
+		// Tooltip: ""
+	}
+
+	Witherbloom: {
+		DisplayName: 枯荣花
+		// Tooltip: ""
+	}
+
+	WitherbloomSeeds: {
+		DisplayName: 枯荣花种子
+		// Tooltip: ""
+	}
+}
+
+Tiles: {
+	GloommossTile.MapEntry: 蚀心苔
+	WitherbloomTile.MapEntry: 枯荣花
+}
+
+Buffs: {
+	WitheringDebuff: {
+		DisplayName: 枯荣轮转
+		Description: 藤蔓忘了自己的步子
+	}
+}
+
+Projectiles: {
+	WitheringFieldProj.DisplayName: 枯荣领域
+}
