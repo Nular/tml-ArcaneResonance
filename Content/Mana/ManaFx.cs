@@ -1,9 +1,12 @@
 using System;
+using ArcaneResonance.Common.Data;
 using ArcaneResonance.Common.Fx;
+using ArcaneResonance.Content.Alchemy;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.DataStructures;
+using Terraria.GameContent;
 using Terraria.ModLoader;
 
 namespace ArcaneResonance.Content.Mana
@@ -89,7 +92,7 @@ namespace ArcaneResonance.Content.Mana
 				}
 
 				// Bloom -> pool streams.
-				if (pool.Stored < ManaPoolTE.Capacity) {
+				if (pool.Stored < pool.Capacity) {
 					foreach (Point16 b in pool.BloomSpots) {
 						if (Main.rand.NextFloat() >= FxQuality.Particles(4) / 120f)
 							continue;
@@ -168,8 +171,27 @@ namespace ArcaneResonance.Content.Mana
 					continue;
 				float k = FxSafety.Intensity(Main.myPlayer, s, CircleRadius) * (0.3f + 0.6f * pool.Fill);
 				PoolCircle.DrawRunes(sb, s, time * (0.3f + pool.Fill), 1f, 1f, FxColor.Glow(Deep, k), Squash);
+				for (int slot = 0; slot < pool.Slots; slot++)
+					if (!pool.Tune[slot].IsEmpty)
+						DrawTuneCrystal(sb, pool, slot, time);
 			}
 			sb.End();
+		}
+
+		/// <summary>M3 T2-A: a crystal in a tuning slot floats over the water (one slot: in the middle; two: side by side), tinted like its item icon. Motion from real time, drawn only.</summary>
+		private static void DrawTuneCrystal(SpriteBatch sb, ManaPoolTE pool, int slot, float time)
+		{
+			int type = ModContent.ItemType<ArcaneCrystal>();
+			Main.instance.LoadItem(type);
+			Texture2D tex = TextureAssets.Item[type].Value;
+			Rectangle frame = Main.itemAnimations[type] != null ? Main.itemAnimations[type].GetFrame(tex) : tex.Frame();
+			float side = pool.Level >= 1 ? (slot == 0 ? -12f : 12f) : 0f;
+			float bob = MathF.Sin(time * 1.5f + slot * 1.7f + pool.Position.X) * 2.5f;
+			Vector2 world = pool.Surface + new Vector2(side, -14f + bob);
+			CrystalData data = pool.Tune[slot];
+			float scale = Math.Min(1f, 20f / Math.Max(frame.Width, frame.Height));
+			Color tint = Color.Lerp(FxColor.Lit(data.Color, world), data.Color, 0.35f);
+			sb.Draw(tex, world - Main.screenPosition, frame, tint, time * 0.8f + slot, frame.Size() / 2f, scale, SpriteEffects.None, 0f);
 		}
 
 		/// <summary>A sagging line from the water to the player's chest; bright dashes run along it toward the player.</summary>

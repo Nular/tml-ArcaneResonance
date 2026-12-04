@@ -3,6 +3,7 @@ using ArcaneResonance.Common;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Aura;
 using ArcaneResonance.Content.World;
+using ArcaneResonance.Content.World.Tuning;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.GameContent;
@@ -80,6 +81,18 @@ namespace ArcaneResonance.Content.Ritual
 			lastAura = aura;
 		}
 
+		/// <summary>M3 T2-A: "tuning beam here (aura up to +150), tower tendency X" for the local cell, or an empty string.</summary>
+		private static string TuningLine(Point c)
+		{
+			bool beam = TuningNetwork.CellHasBeam(c.X, c.Y);
+			int over = TuningTowers.TendencyAt(c);
+			if (!beam && over == AspectRegistry.None)
+				return "";
+			string beamText = beam ? TuningText.Get("Hud.Beam", "Tuning beam crosses this cell (aura up to +{0})").Format(TuningNetwork.MaxBoost) : "";
+			string towerText = over != AspectRegistry.None ? TuningText.Get("Hud.Tower", "tower tendency {0}").Format(TuningText.AspectName(over)) : "";
+			return beam && over != AspectRegistry.None ? beamText + "  |  " + towerText : beamText + towerText;
+		}
+
 		private static bool Holding(Player p)
 		{
 			int t = p.HeldItem.type;
@@ -89,7 +102,7 @@ namespace ArcaneResonance.Content.Ritual
 				// M2 pedestals and the ley stake (M2-5)
 				|| t == ModContent.ItemType<Purify.PurifyPedestalItem>() || t == ModContent.ItemType<Weather.WindPedestalItem>()
 				|| t == ModContent.ItemType<Weather.DuskPedestalItem>() || t == ModContent.ItemType<Anchor.AnchorPileItem>()
-				|| t == ModContent.ItemType<LeyStakeItem>();
+				|| t == ModContent.ItemType<LeyStakeItem>() || t == ModContent.ItemType<TuningTowerItem>(); // M3 T2-A: the tower item too
 		}
 
 		public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)
@@ -104,7 +117,7 @@ namespace ArcaneResonance.Content.Ritual
 				Point c = AuraGrid.CellOfWorld(p.Center);
 				int aura = AuraSystem.GetAura(c.X, c.Y);
 				int dissonance = AuraSystem.GetDissonance(c.X, c.Y);
-				byte tend = AuraSystem.GetTendency(c.X, c.Y);
+				int tend = TuningTowers.EffectiveTendency(c); // M3 T2-A: a tower's tendency overlay counts
 				string tendName = tend == AspectRegistry.None ? "-" : AspectRegistry.Get(tend).DisplayName?.Value ?? AspectRegistry.Get(tend).Name;
 				AuraNode? near = AuraNodeSystem.Nearest(p.Center, 40 * 16);
 				string nodeText = near is AuraNode n
@@ -126,6 +139,14 @@ namespace ArcaneResonance.Content.Ritual
 					: aura >= 600 ? new Color(255, 220, 130)
 					: new Color(200, 225, 255);
 				ChatManager.DrawColorCodedStringWithShadow(Main.spriteBatch, FontAssets.MouseText.Value, text, pos, col, 0f, Vector2.Zero, Vector2.One);
+				// M3 T2-A: a second line when a tuning beam crosses this cell or a tower sets its tendency.
+				string tuning = TuningLine(c);
+				if (tuning.Length > 0) {
+					Vector2 size2 = FontAssets.MouseText.Value.MeasureString(tuning);
+					var pos2 = new Vector2(MathHelper.Clamp(Main.screenWidth / 2f - size2.X / 2f, 14f, System.Math.Max(14f, Main.screenWidth - size2.X - 14f)), pos.Y + size.Y + 8f);
+					UiDraw.Nine(Main.spriteBatch, UiTex.Get("Tray.png"), new Rectangle((int)pos2.X - 10, (int)pos2.Y - 3, (int)size2.X + 20, (int)size2.Y + 6), 8, Color.White * 0.9f);
+					ChatManager.DrawColorCodedStringWithShadow(Main.spriteBatch, FontAssets.MouseText.Value, tuning, pos2, new Color(190, 225, 255), 0f, Vector2.Zero, Vector2.One);
+				}
 				return true;
 			}, InterfaceScaleType.UI));
 		}

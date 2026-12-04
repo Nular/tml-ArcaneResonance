@@ -119,25 +119,51 @@ namespace ArcaneResonance.Content.World
 			if (!loaded)
 				return;
 			ArcaneSave.Write(tag, "c.nodes", SaveVersion, t => {
-				t["nodes"] = Nodes.Select(n => new TagCompound {
-					["x"] = n.X,
-					["y"] = n.Y,
-					["aspect"] = AspectRegistry.Get(Math.Min((int)n.Aspect, AspectRegistry.BaseCount - 1)).Name,
-					["strength"] = n.Strength,
-				}).ToList();
+				t["nodes"] = Nodes.Select(NodeToTag).ToList();
 			});
 		}
 
 		public override void LoadWorldData(TagCompound tag)
 		{
 			ArcaneSave.Read(tag, "c.nodes", SaveVersion, t => {
-				foreach (TagCompound n in t.GetList<TagCompound>("nodes")) {
-					byte aspect = AspectRegistry.TryGet(n.GetString("aspect"), out AspectDef def) && !def.IsComposite ? (byte)def.Id : (byte)AspectRegistry.Earth;
-					Nodes.Add(new AuraNode { X = n.GetShort("x"), Y = n.GetShort("y"), Aspect = aspect, Strength = (short)Math.Clamp((int)n.GetShort("strength"), 0, 500) });
-				}
+				foreach (TagCompound n in t.GetList<TagCompound>("nodes"))
+					Nodes.Add(NodeFromTag(n));
 				loaded = true;
 				Changed();
 			});
+		}
+
+		/// <summary>M3 T2-A (round3-plan S15): one node as saved. A node may carry a composite aspect; the aspect NAME is written, so a changed id order does not matter.</summary>
+		internal static TagCompound NodeToTag(AuraNode n) => new() {
+			["x"] = n.X,
+			["y"] = n.Y,
+			["aspect"] = AspectRegistry.Get(n.Aspect < AspectRegistry.Count ? n.Aspect : AspectRegistry.Earth).Name,
+			["strength"] = n.Strength,
+		};
+
+		/// <summary>Reads what <see cref="NodeToTag"/> wrote (and the M1/M2 saves, which only ever hold base names). An unknown name reads as earth.</summary>
+		internal static AuraNode NodeFromTag(TagCompound n)
+		{
+			byte aspect = AspectRegistry.TryGet(n.GetString("aspect"), out AspectDef def) ? (byte)def.Id : (byte)AspectRegistry.Earth;
+			return new AuraNode { X = n.GetShort("x"), Y = n.GetShort("y"), Aspect = aspect, Strength = (short)Math.Clamp((int)n.GetShort("strength"), 0, 500) };
+		}
+
+		/// <summary>
+		/// Debugger self-check: writes every node the way <see cref="SaveWorldData"/> does, reads it back the way <see cref="LoadWorldData"/> does
+		/// and compares. Returns the number of nodes that came back different (0 = the save keeps composite aspects).
+		/// </summary>
+		public static int RoundTripMismatches(out int composite)
+		{
+			composite = 0;
+			int bad = 0;
+			foreach (AuraNode n in Nodes) {
+				if (n.Aspect >= AspectRegistry.BaseCount && n.Aspect < AspectRegistry.Count)
+					composite++;
+				AuraNode back = NodeFromTag(NodeToTag(n));
+				if (back.X != n.X || back.Y != n.Y || back.Aspect != n.Aspect || back.Strength != n.Strength)
+					bad++;
+			}
+			return bad;
 		}
 
 		public override void PreUpdateWorld()
@@ -182,7 +208,7 @@ namespace ArcaneResonance.Content.World
 					continue;
 				Point cell = AuraGrid.CellOfTile(x, y);
 				byte tendency = AuraSystem.GetTendency(cell.X, cell.Y);
-				byte aspect = tendency < AspectRegistry.BaseCount ? tendency : (byte)rand.Next(AspectRegistry.BaseCount);
+				byte aspect = tendency < AspectRegistry.Count ? tendency : (byte)rand.Next(AspectRegistry.BaseCount); // a composite tendency is kept (T2-A, S15)
 				Nodes.Add(new AuraNode { X = (short)x, Y = (short)y, Aspect = aspect, Strength = (short)rand.Next(150, 301) });
 			}
 		}
@@ -227,7 +253,7 @@ namespace ArcaneResonance.Content.World
 			var node = new AuraNode {
 				X = (short)x,
 				Y = (short)y,
-				Aspect = tendency < AspectRegistry.BaseCount ? tendency : (byte)AspectRegistry.Order,
+				Aspect = tendency < AspectRegistry.Count ? tendency : (byte)AspectRegistry.Order,
 				Strength = 250,
 			};
 			Nodes.Add(node);
@@ -250,7 +276,7 @@ namespace ArcaneResonance.Content.World
 		{
 			if (Main.netMode == NetmodeID.MultiplayerClient || Nodes.Count >= MaxNodes || !WorldGen.InWorld(x, y, 10) || TooClose(x, y, spacing))
 				return false;
-			var node = new AuraNode { X = (short)x, Y = (short)y, Aspect = aspect < AspectRegistry.BaseCount ? aspect : (byte)AspectRegistry.Order, Strength = strength };
+			var node = new AuraNode { X = (short)x, Y = (short)y, Aspect = aspect < AspectRegistry.Count ? aspect : (byte)AspectRegistry.Order, Strength = strength };
 			Nodes.Add(node);
 			loaded = true;
 			Apply(node);
@@ -294,7 +320,7 @@ namespace ArcaneResonance.Content.World
 				short x = reader.ReadInt16(), y = reader.ReadInt16();
 				byte aspect = reader.ReadByte();
 				short strength = reader.ReadInt16();
-				Nodes.Add(new AuraNode { X = x, Y = y, Aspect = aspect < AspectRegistry.BaseCount ? aspect : (byte)AspectRegistry.Earth, Strength = strength });
+				Nodes.Add(new AuraNode { X = x, Y = y, Aspect = aspect < AspectRegistry.Count ? aspect : (byte)AspectRegistry.Earth, Strength = strength });
 			}
 			Changed();
 		}
