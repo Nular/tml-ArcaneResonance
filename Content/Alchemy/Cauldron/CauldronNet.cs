@@ -40,6 +40,9 @@ namespace ArcaneResonance.Content.Alchemy.Cauldron
 	/// Fuse costs nothing from the player, so it has no ticket. Brew and transmute end in <c>QuickSpawnItem</c> at the player, so a full inventory drops the
 	/// product at the feet and never eats the bars (the 点金 acceptance: 10 lead bars -> 9 tin bars, nothing swallowed).
 	/// shortcut: research (点金, the brews) is checked on the client only: research belongs to the player's own save (m4-systems 1.7), the server cannot read it.
+	/// M4 review S3: a transmute names the bar type, so on a server the bars must also be in the server's copy of the player's inventory and are taken out of
+	/// that copy (<see cref="ServerTransmute"/>). The client still pays from its own bag (without server-side characters it owns it), so a modified client can
+	/// pay nothing, but it can no longer pay copper and be given tin for lead. A request that lands before the client's inventory sync is refused and refunded; try again.
 	/// </summary>
 	public sealed class CauldronNet : ModSystem
 	{
@@ -53,7 +56,7 @@ namespace ArcaneResonance.Content.Alchemy.Cauldron
 
 		public enum FxKind : byte { Fuse, Transmute, Brew }
 
-		private static readonly string[] tellKeys = { "TooFar", "NeedWater", "NeedOrder", "NoRecipe", "Transmuted", "Brewed" };
+		private static readonly string[] tellKeys = { "TooFar", "NeedWater", "NeedOrder", "NoRecipe", "Transmuted", "Brewed", "NoBars" };
 
 		private static readonly Color Gold = new(255, 215, 110);
 
@@ -209,7 +212,8 @@ namespace ArcaneResonance.Content.Alchemy.Cauldron
 				"TooFar" => CauldronText.Get("TooFar", "Too far from the cauldron.").Value,
 				"NeedWater" => CauldronText.Get("NeedWater", "Fill the cauldron with water first.").Value,
 				"NeedOrder" => CauldronText.Get("NeedOrder", "Transmutation needs {0} points of order in the cauldron.").Format(CauldronLadder.OrderNeed),
-				"NoRecipe" => CauldronText.Get("NoRecipe", "The cauldron cannot make that from what it holds.").Value,
+"NoRecipe" => CauldronText.Get("NoRecipe", "The cauldron cannot make that from what it holds.").Value,
+				"NoBars" => CauldronText.Get("NoBars", "The server does not see those bars in your bag. Try again in a moment.").Value,
 				"Transmuted" => CauldronText.Get("Transmuted", "Transmuted: {0} x{1}").Format(arg, CauldronLadder.Out),
 				_ => CauldronText.Get("Brewed", "Brewed: {0}").Format(arg),
 			};
@@ -275,6 +279,14 @@ namespace ArcaneResonance.Content.Alchemy.Cauldron
 				ClientRefunds.SendRefund(from, ticket);
 				return;
 			}
+			// M4 review S3: the type comes from the client, so the server does not take it on trust. On a server the bars the client says it paid must be in the
+			// server's own copy of that player's inventory (which the client keeps in step); single player has no second copy and the client already took them.
+			bool checkCopy = Main.netMode == NetmodeID.Server;
+			if (checkCopy && CountInCopy(p, type) < CauldronLadder.In) {
+				ClientRefunds.SendRefund(from, ticket);
+				Tell(from, "NoBars");
+				return;
+			}
 			if (!te.Water) {
 				ClientRefunds.SendRefund(from, ticket);
 				Tell(from, "NeedWater");
@@ -285,6 +297,8 @@ namespace ArcaneResonance.Content.Alchemy.Cauldron
 				Tell(from, "NeedOrder");
 				return;
 			}
+			if (checkCopy)
+				TakeFromCopy(p, type, CauldronLadder.In); // the server's copy is short by what was paid, so the same bars cannot back a second request
 			te.Sync();
 			Give(p, next, CauldronLadder.Out);
 			Fx(te, FxKind.Transmute, Gold);
@@ -315,6 +329,31 @@ namespace ArcaneResonance.Content.Alchemy.Cauldron
 			Fx(te, FxKind.Brew, color);
 			Dissonance.Pollute(te.Center, DissonanceSource.Alchemy, PolluteBrew);
 			Tell(from, "Brewed", result.ToString(), good: true);
+		}
+
+		/// <summary>Server: how many of <paramref name="type"/> the server's copy of the player's inventory holds (the 50 slots, coins and ammo, and slot 58, the cursor).</summary>
+		private static int CountInCopy(Player p, int type)
+		{
+			int have = 0;
+			for (int i = 0; i <= 58; i++)
+				if (p.inventory[i].type == type)
+					have += p.inventory[i].stack;
+			return have;
+		}
+
+		/// <summary>Server: takes <paramref name="count"/> of <paramref name="type"/> out of the server's copy (call after <see cref="CountInCopy"/> said enough).</summary>
+		private static void TakeFromCopy(Player p, int type, int count)
+		{
+			for (int i = 0; i <= 58 && count > 0; i++) {
+				Item item = p.inventory[i];
+				if (item.type != type)
+					continue;
+				int take = Math.Min(item.stack, count);
+				item.stack -= take;
+				count -= take;
+				if (item.stack <= 0)
+					item.TurnToAir();
+			}
 		}
 
 		private static void Give(Player p, int type, int stack)

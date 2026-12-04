@@ -48,6 +48,7 @@ Refusal: {
 	NotOpenAir: Not open ground: the 3x3 tiles around it must hold no blocks and no liquid.
 	TooClose: Less than 60 tiles from another node.
 	TownHouse: Less than 25 tiles from a town NPC's home.
+	NotYours: This orb belongs to whoever took the node. Only they can put it down.
 	CreateCore: Raising a node takes a crystal of tier 3 or more that holds no Magma. What lies in the core now: {0}.
 }
 

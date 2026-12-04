@@ -33,7 +33,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BasicAnchor
 
 		public override void Update(NPC npc, ref int buffIndex)
 		{
-			if (!npc.boss && !BossFight.Counts(npc))
+			// M4 review S5: only the side that owns NPC movement takes the move back (same as BindDebuff and the universal domain's press).
+			if (Main.netMode != NetmodeID.MultiplayerClient && !npc.boss && !BossFight.Counts(npc))
 				npc.position -= npc.velocity * Pull;
 		}
 	}

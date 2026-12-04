@@ -49,11 +49,11 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Pumpkin
 	///   signature     Mourning Wood 325 (the Pumpkin Moon's flame thrower): 水·生 fixed, burst form, 20 s;
 	///   counter       K4 <see cref="SigilSystem.TryApplyArea"/>: the sigil was cast while the Pumpkin Moon runs, so every Mourning Wood within <see cref="AreaTiles"/>
 	///                 of the rain gets the debuff (and the ones that arrive in the 20 s, a rescan every 10 ticks); K3 <see cref="CounterKit.ProjectileTweak"/>: of the
-	///                 Flaming Woods (325) a marked Mourning Wood throws, <see cref="DropChance"/> never leave it and the rest hit for <see cref="DamageKeep"/> of their damage.
+	///                 Flaming Woods (`ProjectileID.FlamingWood`) a marked Mourning Wood throws, <see cref="DropChance"/> never leave it and the rest hit for <see cref="DamageKeep"/> of their damage.
 	///   research      the arcanum opens when the player has scanned a Mourning Wood (<see cref="EventScanGate"/>); the burst diagram is needed too.
 	///
-	/// Basis (decompiled tML 1.4.4.9 Terraria.NPC, docs/dev/m4/t5-a.md section 1): the Mourning Wood (325, aiStyle 57, shared with the Everscream 344) throws projectile 325
-	/// (FlamingWood, damage 50, 75 in its second state) with Projectile.NewProjectile(GetSpawnSource_ForProjectile() = EntitySource_Parent(the tree), ...). The Pumpkin Moon is
+	/// Basis (decompiled tML 1.4.4.9 Terraria.NPC, docs/dev/m4/t5-a.md section 1): the Mourning Wood (325, aiStyle 57, shared with the Everscream 344) throws projectile
+	/// `ProjectileID.FlamingWood` (damage 50, 75 in its second state) with Projectile.NewProjectile(GetSpawnSource_ForProjectile() = EntitySource_Parent(the tree), ...). The Pumpkin Moon is
 	/// Main.pumpkinMoon; the sigil system already counts it as an event (EventMask bit 8).
 	/// </summary>
 	public sealed class WetWoodRite : ModSystem

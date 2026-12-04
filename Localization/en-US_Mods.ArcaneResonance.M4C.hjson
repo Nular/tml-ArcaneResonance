@@ -46,6 +46,7 @@ Cauldron: {
 	NeedOrder: Transmutation needs {0} points of order in the cauldron.
 	NeedResearch: Transmutation needs the note "The Great Work".
 	NoRecipe: The cauldron cannot make that from what it holds.
+	NoBars: The server does not see those bars in your bag. Try again in a moment.
 	Transmuted: Transmuted: {0} x{1}
 	Brewed: Brewed: {0}
 	CanFuse: "Empty hand, right-click: fuse {0} and {1} into {2}"

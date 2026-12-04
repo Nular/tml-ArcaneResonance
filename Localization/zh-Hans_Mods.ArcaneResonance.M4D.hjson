@@ -48,6 +48,7 @@ Refusal: {
 	NotOpenAir: 这里不是空地：周围 3×3 格要没有方块，也没有液体。
 	TooClose: 离别的节点不到 60 格。
 	TownHouse: 离城镇 NPC 的住所不到 25 格。
+	NotYours: 这颗晶球属于取球的人，只有他能把节点放下。
 	CreateCore: 立枢要阶 3 以上、不含熔的晶体。阵核现在是：{0}。
 }
 

@@ -163,11 +163,13 @@ namespace ArcaneResonance.Content.Glyphs
 			if (p.DistanceSQ(pool.Center) > SpellBalance.PoolPayServerRange * SpellBalance.PoolPayServerRange)
 				return;
 			uint now = Main.GameUpdateCount;
-			if (now - lastPay[from] < SpellBalance.PoolPayInterval / 2)
-				return; // the client sends once a second; twice as fast is not a client of ours
-			lastPay[from] = now;
+			// The client sends once a second; twice as fast is a pool change (Flush) or not a client of ours. M4 review S1: such a packet is cut to 0, not dropped,
+			// so the reply below still goes out and the client's books (which Flush already zeroed) agree with the pool.
+			bool tooFast = now - lastPay[from] < SpellBalance.PoolPayInterval / 2;
+			if (!tooFast)
+				lastPay[from] = now;
 			amount = Math.Min(amount, Math.Max(1, p.statManaMax2 * 2));
-			int take = Math.Min(amount, pool.Stored);
+			int take = tooFast ? 0 : Math.Min(amount, pool.Stored);
 			if (take > 0)
 				pool.TryDraw(take);
 			if (take < amount) {

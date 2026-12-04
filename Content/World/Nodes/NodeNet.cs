@@ -109,7 +109,7 @@ namespace ArcaneResonance.Content.World.NodeMove
 				return Refuse(from, NodeRefusal.DailyLimit);
 			if (!AuraNodeSystem.RemoveNode(x, y, out AuraNode taken))
 				return Refuse(from, NodeRefusal.NoNode);
-			NodeToken token = NodeTokenSystem.Issue(taken, NodeRules.StrengthAfterMove(taken.Strength));
+			NodeToken token = NodeTokenSystem.Issue(taken, NodeRules.StrengthAfterMove(taken.Strength), player.name);
 
 			var item = new Item(ModContent.ItemType<NodeOrbItem>());
 			((NodeOrbItem)item.ModItem).SetData(token.Id, token.Aspect, token.NewStrength, token.X, token.Y);
@@ -128,6 +128,11 @@ namespace ArcaneResonance.Content.World.NodeMove
 				return Refuse(from, NodeRefusal.Disabled, tokenId);
 			if (!NodeTokenSystem.Has(tokenId))
 				return Refuse(from, NodeRefusal.TokenGone, tokenId); // the node is back where it stood: "灵脉已归位"
+			// M4 review S2: only the player who took the node may put it down (the orb's token also rides along in its item sync, so a number seen by someone else is not enough).
+			// A different player gets the same answer as a spent token and the token stays in the table.
+			NodeToken waiting = NodeTokenSystem.Find(tokenId);
+			if (waiting != null && waiting.Owner.Length > 0 && waiting.Owner != player.name)
+				return Refuse(from, NodeRefusal.NotYours, tokenId);
 			if (Vector2.Distance(player.Center, new Vector2(x * 16 + 8, y * 16 + 8)) > NodeRules.PlaceReachServer * 16f)
 				return Refuse(from, NodeRefusal.TooFar, tokenId);
 			NodeRefusal problem = NodeRules.PlacementProblem(x, y);

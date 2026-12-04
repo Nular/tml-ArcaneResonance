@@ -58,6 +58,8 @@ namespace ArcaneResonance.Content.World.NodeMove
 		NotOpenAir,
 		TooClose,
 		TownHouse,
+		/// <summary>M4 review S2: the orb belongs to the player who took the node; appended last, the byte goes over the wire.</summary>
+		NotYours,
 	}
 
 	/// <summary>The placement rules of a transplanted node, shared by the client (preview and early refusal) and the server (the real check).</summary>

@@ -46,6 +46,7 @@ Cauldron: {
 	NeedOrder: 点金要釜里有律 {0} 点。
 	NeedResearch: 点金要先完成笔记“大业”。
 	NoRecipe: 釜里的魔素不够熬这一瓶。
+	NoBars: 服务器没看到你包里的这些锭。稍等一下再试。
 	Transmuted: 点金：{0} ×{1}
 	Brewed: 熬成：{0}
 	CanFuse: 空手右键：{0}＋{1} 融成 {2}

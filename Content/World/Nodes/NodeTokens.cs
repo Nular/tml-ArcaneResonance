@@ -22,6 +22,11 @@ namespace ArcaneResonance.Content.World.NodeMove
 		/// <summary>Strength after the transplant cost (what a put-down creates).</summary>
 		public short NewStrength;
 		public int TicksLeft;
+		/// <summary>
+		/// M4 review S2: the name of the player who took the node; only that player may put it down (<see cref="NodeNet.ServerPlace"/>). A player name, not a slot number,
+		/// because the slot changes when someone reconnects while the orb is still in their bag. Empty (a token from an older save) = anyone.
+		/// </summary>
+		public string Owner = "";
 	}
 
 	/// <summary>
@@ -65,14 +70,17 @@ namespace ArcaneResonance.Content.World.NodeMove
 
 		public static bool Has(int id) => pending.Any(t => t.Id == id);
 
+		/// <summary>The waiting token with this id, or null.</summary>
+		public static NodeToken Find(int id) => pending.Find(t => t.Id == id);
+
 		/// <summary>Server / single player: writes a token for a node that was just taken out of the world and counts the transplant.</summary>
-		public static NodeToken Issue(AuraNode node, short newStrength)
+		public static NodeToken Issue(AuraNode node, short newStrength, string owner)
 		{
 			int id;
 			do
 				id = Main.rand.Next(1, int.MaxValue);
 			while (Has(id));
-			var token = new NodeToken { Id = id, X = node.X, Y = node.Y, Aspect = node.Aspect, Strength = node.Strength, NewStrength = newStrength, TicksLeft = TokenTicks };
+			var token = new NodeToken { Id = id, X = node.X, Y = node.Y, Aspect = node.Aspect, Strength = node.Strength, NewStrength = newStrength, TicksLeft = TokenTicks, Owner = owner ?? "" };
 			pending.Add(token);
 			movesToday++;
 			return token;
@@ -139,6 +147,7 @@ namespace ArcaneResonance.Content.World.NodeMove
 					["strength"] = p.Strength,
 					["newStrength"] = p.NewStrength,
 					["left"] = p.TicksLeft,
+					["owner"] = p.Owner,
 				}).ToList();
 			});
 
@@ -160,6 +169,7 @@ namespace ArcaneResonance.Content.World.NodeMove
 						Strength = n.GetShort("strength"),
 						NewStrength = n.GetShort("newStrength"),
 						TicksLeft = (int)Math.Max(1, n.GetInt("left") - gapTicks),
+						Owner = n.GetString("owner") ?? "",
 					});
 				}
 			});
