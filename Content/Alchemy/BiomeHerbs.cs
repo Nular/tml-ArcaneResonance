@@ -106,6 +106,37 @@ namespace ArcaneResonance.Content.Alchemy
 				Dust = DustID.JungleGrass,
 				LocCategory = "M3ArcanaWithering.",
 			},
+			// 圣辉兰 (M3 T2-D): wild on hallowed grass at any depth. Fire 1 Order 2 (the two halves of Light). Likes the day. Light parent of the 晨星花 cross.
+			new() {
+				Name = "Haloorchid", Species = HerbSpecies.Haloorchid, Color = new Color(255, 236, 170),
+				Soil = new int[] { TileID.HallowedGrass },
+				Liking = (i, j) => Main.dayTime ? 1.5f : 1f,
+				WildSoil = TileID.HallowedGrass, WildDepth = j => true,
+				Aspects = new[] { (AspectRegistry.Fire, 1), (AspectRegistry.Order, 2) },
+				Light = new Vector3(0.35f, 0.3f, 0.15f),
+				Dust = DustID.HallowedPlants,
+				LocCategory = "M3D.",
+			},
+			// 赤脉藤 (M3 T2-D): wild on crimson grass and crimson jungle grass at any depth. Void 2 Life 1 (the two halves of Decay). Likes the night, most in a blood moon.
+			new() {
+				Name = "Redvein", Species = HerbSpecies.Redvein, Color = new Color(190, 50, 60),
+				Soil = new int[] { TileID.CrimsonGrass, TileID.CrimsonJungleGrass },
+				Liking = (i, j) => Main.bloodMoon ? 2f : Main.dayTime ? 1f : 1.25f,
+				WildSoil = TileID.CrimsonGrass, WildSoil2 = TileID.CrimsonJungleGrass, WildDepth = j => true,
+				Aspects = new[] { (AspectRegistry.Void, 2), (AspectRegistry.Life, 1) },
+				Dust = DustID.Blood,
+				LocCategory = "M3D.",
+			},
+			// 晨星花 (M3 T2-D): bred only (圣辉兰 x 风铃草). Fire 2 Order 2, so one flower is a Light brew's worth. Likes the first and last two hours of the day.
+			new() {
+				Name = "Dawnstar", Species = HerbSpecies.Dawnstar, Color = new Color(255, 214, 140),
+				Soil = new int[] { TileID.HallowedGrass, TileID.Grass, TileID.Dirt, TileID.Mud, TileID.JungleGrass, TileID.ClayBlock },
+				Liking = (i, j) => Main.dayTime && (Main.time < 7200.0 || Main.time > 46800.0) ? 2f : 1f,
+				Aspects = new[] { (AspectRegistry.Fire, 2), (AspectRegistry.Order, 2) },
+				Light = new Vector3(0.4f, 0.34f, 0.18f),
+				Dust = DustID.YellowStarDust,
+				LocCategory = "M3D.",
+			},
 		};
 
 		public static BiomeHerbDef Get(string name) => Table.FirstOrDefault(d => d.Name == name);

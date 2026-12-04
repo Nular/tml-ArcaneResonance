@@ -1,0 +1,90 @@
+Items: {
+	Haloorchid: {
+		DisplayName: Haloorchid
+		// Tooltip: ""
+	}
+
+	HaloorchidSeeds: {
+		DisplayName: Haloorchid Seeds
+		// Tooltip: ""
+	}
+
+	Redvein: {
+		DisplayName: Redvein
+		// Tooltip: ""
+	}
+
+	RedveinSeeds: {
+		DisplayName: Redvein Seeds
+		// Tooltip: ""
+	}
+
+	Dawnstar: {
+		DisplayName: Dawnstar
+		// Tooltip: ""
+	}
+
+	DawnstarSeeds: {
+		DisplayName: Dawnstar Seeds
+		// Tooltip: ""
+	}
+
+	RustTonic: {
+		DisplayName: Rust Tonic
+		Tooltip:
+			'''
+			Iron goes red where earth meets water
+			An offering for the rite against the Destroyer
+			'''
+	}
+
+	MistDraught: {
+		DisplayName: Mist Draught
+		Tooltip:
+			'''
+			Cold, pale and slow to settle
+			An offering for the ward against the Pirate Invasion
+			'''
+	}
+
+	GuardDraught: {
+		DisplayName: Guard Draught
+		Tooltip:
+			'''
+			Heavy as a wall, still as a held breath
+			An offering for the ward of the Old One's Army
+			'''
+	}
+
+	BoneDraught: {
+		DisplayName: Bone Draught
+		Tooltip:
+			'''
+			What the flesh forgot, the marrow remembers
+			An offering for the rite against Plantera
+			'''
+	}
+
+	ArcaneElixir: {
+		DisplayName: Arcane Elixir
+		Tooltip:
+			'''
+			8% increased damage
+			Only the highest potion bonus counts
+			"One drop of light, one of dark."
+			'''
+	}
+}
+
+Tiles: {
+	HaloorchidTile.MapEntry: Haloorchid
+	RedveinTile.MapEntry: Redvein
+	DawnstarTile.MapEntry: Dawnstar
+}
+
+Buffs: {
+	ArcaneElixirBuff: {
+		DisplayName: Arcane Elixir
+		Description: 8% increased damage
+	}
+}
