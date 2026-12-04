@@ -97,7 +97,8 @@ domain = new List<RiteRecipe> {
 	Pref(Make(RiteKind.StillWind, "Stone", c => M(c, RiteForm.Domain, Water, Air) >= 2, () => windless, () => site.Contains("ocean"), new[] { "TruffleWorm", "WaterBucket", "SoulOfFlight" })),
 	// M4 T4-b: the real twilight veil (EmpressRite): 律·火·风 matched 2+, midnight (night, middle third), hallowed ground, Prismatic Lacewing + 10 souls of light + 3 moonglow.
 	Make(RiteKind.TwilightVeil, "Stone", c => M(c, RiteForm.Domain, Order, Fire, Air) >= 2, () => !day && midnight, () => site.Contains("hallow"), new[] { "EmpressButterfly", "SoulOfLight", "Moonglow" }),
-	Make(RiteKind.FrostHearth, "Stone", c => M(c, RiteForm.Domain, Fire, Earth) >= 2, () => !day, () => site.Contains("surface"), new[] { "Hellstone", "ThermalSoup", "SoulSeal" }),
+	// M4 T5-a: the real hearth core (FrostHearthRite): 火·土 matched 2, any night, the surface, 20 hellstone / a bowl of soup / a soul seal.
+	Make(RiteKind.FrostHearth, "Stone", c => M(c, RiteForm.Domain, Fire, Earth) >= 2, () => !day, () => site.Contains("surface"), new[] { "Hellstone", "BowlofSoup", "SoulSealCommon" }),
 	// DomainBasic is registered here first on purpose: Fallback must keep it last whatever the order.
 	Make(RiteKind.DomainBasic, "Stone", c => !c.IsEmpty && c.Tier >= 2 && !OtherDomainAccepts(c, RiteKind.DomainBasic), () => true, () => true, new[] { "Stone", "Mossbell" }, fallback: true),
 };
@@ -133,7 +134,8 @@ seal = new List<RiteRecipe> {
 	Make(RiteKind.SkySeal, "Chain", c => c.IsStarCore && M(c, RiteForm.Seal, Void, Order, Chaos) == 3, () => !day && newMoon, () => site.Contains("space"), new[] { "SolarFragment", "VortexFragment", "NebulaFragment", "StardustFragment", "EmberSolar", "EmberVortex", "EmberNebula", "EmberStardust", "CelestialDraught" }),
 	// M4 T4-a: the real conditions of GolemEdictRite.cs (day, the core in front of a temple wall, 30 Lihzahrd bricks / 10 sunplate blocks / 1 power cell; 熔·律 matches all three).
 	Make(RiteKind.GolemBrickWrit, "Chain", c => M(c, RiteForm.Seal, Earth, Fire, Order) >= 2, () => day, () => site.Contains("temple"), new[] { "LihzahrdBrick", "SunplateBlock", "LihzahrdPowerCell" }),
-	Make(RiteKind.MagnetChaosWard, "Chain", c => M(c, RiteForm.Seal, Chaos, Order) >= 2, () => true, () => site.Contains("high"), new[] { "Wire", "MeteoriteBar", "ChaosOrderDraught" }),
+	// M4 T5-a: the real magnetic chaos ward (MagnetChaosRite): 乱·律 matched 2, any time, the core above half of the surface depth, 50 wire / 10 meteorite bars / an order draught.
+	Make(RiteKind.MagnetChaosWard, "Chain", c => M(c, RiteForm.Seal, Chaos, Order) >= 2, () => true, () => site.Contains("high"), new[] { "Wire", "MeteoriteBar", "OrderDraught" }),
 	Make(RiteKind.BindBasic, "Chain", c => !c.IsEmpty && c.Tier >= 2 && !OtherAccepts(() => seal, c, RiteKind.BindBasic), () => true, () => true, new[] { "IronBar", "Chain" }, fallback: true),
 };
 
@@ -141,8 +143,8 @@ seal = new List<RiteRecipe> {
 var burst = new List<RiteRecipe> {
 	Make(RiteKind.BurstBasic, "Burst", null, () => true, () => true, new[] { "FallenStar", "Bomb", "Torch" }),
 	Make(RiteKind.CrystalFork, "Burst", c => Matches(c, Chaos, Order) >= 2 && c.Tier >= 3, () => day, () => site.Contains("hallow"), new[] { "PinkGel", "CrystalShard" }),
-	// M4 T0: the wet-wood curse (水·生, rain at night, surface; the Pumpkin Moon).
-	Make(RiteKind.WetWoodCurse, "Burst", c => M(c, RiteForm.Burst, Water, Life) >= 2, () => rain && !day, () => site.Contains("surface"), new[] { "Pumpkin", "Ebonwood", "WaterBottle" }),
+	// M4 T5-a: the real wet-wood curse (WetWoodRite): 水·生 matched 2, rain at night, the surface, 30 pumpkins / 20 ebonwood (shadewood in a crimson world) / 5 bottled water.
+	Make(RiteKind.WetWoodCurse, "Burst", c => M(c, RiteForm.Burst, Water, Life) >= 2, () => rain && !day, () => site.Contains("surface"), new[] { "Pumpkin", "Ebonwood", "BottledWater" }),
 };
 
 // ---- Summon form (唤引铃座, new in M4): the true-name chant, the four pillars, the generic summon. Pillars and the chant share the 律·虚 core; offerings and site part them. ----
@@ -522,6 +524,35 @@ Case2(131, "星核晶 虚·律·乱＋地牢＋只带真名点唱祭品（对上
 Case2(132, "律·虚 阶3＋地牢＋背包空（真名点唱和星尘柱的阵核都收，地利分开：真名点唱）", summon, Core(Order, Void, 3), true, false, new[] { "dungeon" }, Array.Empty<string>(), RiteKind.TrueNameSong);
 midnight = false;
 
+// ---- M4 T5-a: the wet-wood curse (burst form, Pumpkin Moon), the hearth core (domain form ward, Frost Moon) and the magnetic chaos ward (seal form ward, Martian Madness), real parameters ----
+P();
+P("### M4 T5-a 新增格：湿木咒（RiteKind 109）、炉心（110）、磁乱结界（111）；格号 133–152（T5-bc 用 160 起）");
+P("| # | 情形 | 新顺序选中 | 旧顺序选中 | 反注册顺序选中 | 期望 |");
+P("|---|---|---|---|---|---|");
+string[] wetBag = BagOf(RiteKind.WetWoodCurse), hearthBag = BagOf(RiteKind.FrostHearth), magnetBag = BagOf(RiteKind.MagnetChaosWard), hearthfireBag = BagOf(RiteKind.Hearth);
+CrystalData waterLife = Core(Water, Life, 3), fireEarth = Core(Fire, Earth, 3), chaosOrder = Core(Chaos, Order, 3);
+Case2(133, "水·生 阶3＋三角基座＋夜雨地表＋只带湿木咒祭品", burst, waterLife, false, true, new[] { "surface" }, wetBag, RiteKind.WetWoodCurse);
+Case2(134, "同上，但晴天（天时不对，仍选湿木咒，成残印）", burst, waterLife, false, false, new[] { "surface" }, wetBag, RiteKind.WetWoodCurse);
+Case2(135, "同上，但白天下雨（不是夜里，仍选湿木咒，成残印）", burst, waterLife, true, true, new[] { "surface" }, wetBag, RiteKind.WetWoodCurse);
+Case2(136, "水·生 阶3＋夜雨地表＋背包空（只有湿木咒接受这颗阵核，通用爆发没有 CoreOk，让位给“阵核对上的”）", burst, waterLife, false, true, new[] { "surface" }, Array.Empty<string>(), RiteKind.WetWoodCurse);
+Case2(137, "水·生 阶3＋夜雨地表＋湿木咒和通用爆发两套祭品都带（阵核先于时辰：湿木咒）", burst, waterLife, false, true, new[] { "surface" }, wetBag.Concat(burstBag).ToArray(), RiteKind.WetWoodCurse);
+Case2(138, "乱·律 阶3（碎晶音叉的阵核）＋夜雨地表＋只带湿木咒祭品（阵核对不上 水·生，仍选它，成残印）", burst, chaosOrder, false, true, new[] { "surface" }, wetBag, RiteKind.WetWoodCurse);
+Case2(139, "无阵核＋夜雨地表＋只带湿木咒祭品（祭品先于阵核；没有阵核做不出秘印，由阵图拦住）", burst, default, false, true, new[] { "surface" }, wetBag, RiteKind.WetWoodCurse);
+Case2(140, "火·土 阶3＋重岩基座＋夜晚地表＋只带炉心祭品", domain, fireEarth, false, false, new[] { "surface" }, hearthBag, RiteKind.FrostHearth);
+Case2(141, "同上，但白天（天时不对，仍选炉心，成残印）", domain, fireEarth, true, false, new[] { "surface" }, hearthBag, RiteKind.FrostHearth);
+Case2(142, "火·土 阶3＋夜晚地表＋背包空（只有炉心接受这颗阵核，通用领域让路）", domain, fireEarth, false, false, new[] { "surface" }, Array.Empty<string>(), RiteKind.FrostHearth);
+Case2(143, "火·土 阶3＋雨夜雪地＋炉心和炉心篝火两套祭品都带（篝火要火·生的阵核，火·土拒绝；炉心）", domain, fireEarth, false, true, new[] { "snow", "surface" }, hearthBag.Concat(hearthfireBag).ToArray(), RiteKind.FrostHearth);
+Case2(144, "火·生 阶3＋雨天雪地＋只带炉心篝火祭品（独眼巨鹿的炉心篝火照旧）", domain, Core(Fire, Life, 3), true, true, new[] { "snow" }, hearthfireBag, RiteKind.Hearth);
+Case2(145, "火·生 阶3＋夜晚地表＋炉心和炉心篝火两套祭品都带（火·生只对上火 1 个：炉心的阵核拒绝，篝火的收下）", domain, Core(Fire, Life, 3), false, true, new[] { "snow", "surface" }, hearthBag.Concat(hearthfireBag).ToArray(), RiteKind.Hearth);
+Case2(146, "乱·律 阶3＋锁链桩＋高处＋只带磁乱结界祭品", seal, chaosOrder, true, false, new[] { "high" }, magnetBag, RiteKind.MagnetChaosWard);
+Case2(147, "同上，但在地表、不在高处（地利不对，仍选磁乱结界，成残印）", seal, chaosOrder, true, false, new[] { "surface" }, magnetBag, RiteKind.MagnetChaosWard);
+Case2(148, "乱·律 阶3＋高处＋背包空（只有磁乱结界接受这颗阵核：古砖密令要对上土·火·律中的 2 个，乱·律只有律 1 个）", seal, chaosOrder, true, false, new[] { "high" }, Array.Empty<string>(), RiteKind.MagnetChaosWard);
+Case2(149, "律·土 阶3＋白天＋高处＋磁乱结界和断途石圈两套祭品都带（磁乱结界的阵核拒绝律·土，断途石圈）", seal, Core(Order, Earth, 3), true, false, new[] { "high", "surface" }, magnetBag.Concat(brokenBag).ToArray(), RiteKind.BrokenPath);
+Case2(150, "乱·律 阶3＋夜晚＋高处＋磁乱结界和齿轮卡锁两套祭品都带（齿轮卡锁要律·土，拒绝乱·律；磁乱结界）", seal, chaosOrder, false, false, new[] { "high", "wire" }, magnetBag.Concat(gearBag).ToArray(), RiteKind.MagnetChaosWard);
+Case2(151, "土·火·律 星核晶＋高处＋只带磁乱结界祭品（星核晶对 乱·律 只有律 1 个：阵核拒绝，仍选它，成残印）", seal, Star(Fire, Earth, Order), true, false, new[] { "high" }, magnetBag, RiteKind.MagnetChaosWard);
+Case2(152, "同上但带古砖密令祭品＋白天神庙（高处＋神庙都成立；祭品先于阵核：古砖密令）", seal, Star(Fire, Earth, Order), true, false, new[] { "high", "temple" }, BagOf(RiteKind.GolemBrickWrit), RiteKind.GolemBrickWrit);
+midnight = false;
+
 // ---- the cell of plan-review S6 / plan 0-15: 水·风 core on the stone pedestal, no offerings, still-wind curse vs sea veil (same pedestal, same signature) ----
 P();
 P("### 评审 S6 那一格：阵核 水·风 阶3＋重岩基座＋两边祭品都不带（静风咒 vs 海雾帷）");
@@ -565,12 +596,13 @@ void Grid(string title, List<RiteRecipe> list)
 		var cells = new List<string>();
 		foreach ((string _, CrystalData core) in cores) {
 			bool d = want.Kind is RiteKind.SleepCloud or RiteKind.FalseSun or RiteKind.BrokenPath or RiteKind.CrystalFork or RiteKind.GolemBrickWrit;
-			bool r = want.Kind is RiteKind.MountainSeal or RiteKind.Hearth or RiteKind.RustRain or RiteKind.SeaVeil;
+			bool r = want.Kind is RiteKind.MountainSeal or RiteKind.Hearth or RiteKind.RustRain or RiteKind.SeaVeil or RiteKind.WetWoodCurse;
 			string[] sites = want.Kind switch {
 				RiteKind.Hearth => new[] { "snow" }, RiteKind.SleepCloud => new[] { "jungle" }, RiteKind.Withering => new[] { "undergroundJungle" },
 				RiteKind.RustRain => new[] { "underground" }, RiteKind.TuneToll => new[] { "nearTower" }, RiteKind.TrueSight => new[] { "crimson" },
 				RiteKind.VeinChain => new[] { "corrupt" }, RiteKind.Requiem => new[] { "dungeon" }, RiteKind.GearLock => new[] { "wire" },
 				RiteKind.CrystalFork => new[] { "hallow" }, RiteKind.CrystalGuard => new[] { "stand" },
+				RiteKind.MagnetChaosWard => new[] { "high" }, // M4 T5-a: the core above half of the surface depth
 				RiteKind.GolemBrickWrit => new[] { "temple" }, RiteKind.StillWind => new[] { "ocean", "surface" }, // M4 T4-a: a temple wall behind the core; the ocean beach is also surface
 
 				_ => new[] { "surface" },
@@ -771,6 +803,19 @@ void Check(string name, bool ok, string detail = "")
 		new[] { TrueNameSongRite.MoveDevotee1, TrueNameSongRite.MoveDevotee2, TrueNameSongRite.MoveArcher, TrueNameSongRite.MoveScholar }.Distinct().Count() == CultistRules.Need
 		&& TrueNameSongRite.MoveDevotee1 > 10000 + 32);
 	Check("T4-b 克制 2 轮分身、最长 60 秒", CultistRules.Rounds == 2 && TrueNameSongRite.CounterTicks == 60 * 60);
+}
+// M4 T5-a: the signatures of the three event arcana (the aspects and forms WetWoodRite, FrostHearthRite and MagnetChaosRite register) and their numbers
+{
+	var wet = new Signature(new[] { Water, Life }, RiteForm.Burst, 0, 0, null);
+	Check("T5-a 湿木咒签名 水·生（爆发形）：水·生 晶对上 2；生·火 晶 1；星核晶 水·生·虚 2；领域形的水·生 0", Signatures.Match(wet, new SigilData(Core(Water, Life, 3), RiteForm.Burst, false)) == 2 && Signatures.Match(wet, new SigilData(Core(Life, Fire, 3), RiteForm.Burst, false)) == 1
+		&& Signatures.Match(wet, new SigilData(Star(Water, Life, Void), RiteForm.Burst, false)) == 2 && Signatures.Match(wet, new SigilData(Core(Water, Life, 3), RiteForm.Domain, false)) == 0);
+	var hearth = new Signature(new[] { Fire, Earth }, RiteForm.Domain, 0, 0, null);
+	Check("T5-a 炉心签名 火·土（领域形）：火·土 晶 2；熔晶（火＋土）2；火·生 晶 1；残印 0", Signatures.Match(hearth, new SigilData(Core(Fire, Earth, 3), RiteForm.Domain, false)) == 2 && Signatures.Match(hearth, new SigilData(Core(AspectId("Magma"), -1, 3), RiteForm.Domain, false)) == 2
+		&& Signatures.Match(hearth, new SigilData(Core(Fire, Life, 3), RiteForm.Domain, false)) == 1 && Signatures.Match(hearth, new SigilData(Core(Fire, Earth, 3), RiteForm.Domain, true)) == 0);
+	var magnet = new Signature(new[] { Chaos, Order }, RiteForm.Seal, 0, 0, null);
+	Check("T5-a 磁乱结界签名 乱·律（封锁形）：乱·律 晶 2；星核晶 虚·律·乱 2；律·土 晶 1（古砖密令的阵核不过）；火·土·律 星核晶 1", Signatures.Match(magnet, new SigilData(Core(Chaos, Order, 3), RiteForm.Seal, false)) == 2 && Signatures.Match(magnet, new SigilData(Star(Void, Order, Chaos), RiteForm.Seal, false)) == 2
+		&& Signatures.Match(magnet, new SigilData(Core(Order, Earth, 3), RiteForm.Seal, false)) == 1 && Signatures.Match(magnet, new SigilData(Star(Fire, Earth, Order), RiteForm.Seal, false)) == 1);
+	Check("T5-a 三个 RiteKind 号是 109、110、111", (int)RiteKind.WetWoodCurse == 109 && (int)RiteKind.FrostHearth == 110 && (int)RiteKind.MagnetChaosWard == 111);
 }
 // signature stubs: a stub gives way to the real registration, whichever comes first
 {

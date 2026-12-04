@@ -1,0 +1,16 @@
+Ritual: {
+	CounterLine: The field wanders - their shields falter, their saucers drift.
+	Unlocked: You have read the probe's field: the arcanum "Magnetic Chaos Ward" is noted down.
+	Triggered: The magnetic ward unfolds: their machines stumble in the wandering field!
+}
+
+Rumor: {
+	Field: Everything the Martians own feeds on a magnet. Turn the field, and the instruments go blind.
+}
+
+Buffs: {
+	MagnetDebuff: {
+		DisplayName: Magnetic Chaos Ward
+		Description: Shields often fail to return, and the saucer drifts slow
+	}
+}

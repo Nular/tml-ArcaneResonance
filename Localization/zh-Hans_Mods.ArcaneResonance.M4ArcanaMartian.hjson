@@ -1,0 +1,16 @@
+Ritual: {
+	CounterLine: 磁场乱了，护盾站不稳，飞碟也在漂。
+	Unlocked: 探测器的磁场你读懂了：秘仪“磁乱结界”已记下。
+	Triggered: 磁乱结界展开了：火星人的机器在乱磁里踉跄！
+}
+
+Rumor: {
+	Field: 火星人的东西都吃磁。磁一乱，仪器就瞎。
+}
+
+Buffs: {
+	MagnetDebuff: {
+		DisplayName: 磁乱结界
+		Description: 护盾再生时常落空，飞碟飘得慢
+	}
+}

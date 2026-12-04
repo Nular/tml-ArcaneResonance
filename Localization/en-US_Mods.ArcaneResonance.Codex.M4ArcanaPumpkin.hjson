@@ -1,0 +1,31 @@
+Entries: {
+	arcana: {
+		pumpkin: {
+			Title: Mourning Wood - Wet Wood Curse
+			Hint: Scan a Mourning Wood once (they only come in the Pumpkin Moon), and learn the burst diagram.
+			Brief: Water-Life, triangle; the tree's flames 3 in 10 gone and weaker
+			Lore: Wet wood will not catch, it only smokes. Even a burning tree must know water.
+			What:
+				'''
+				Signature: Water-Life, fixed, triangle (burst form). A core needs both aspects to start the rite; one is not enough.
+				Counter "wet wood curse", 20 s (expert 16 s, master 13 s):
+				· Cast the sigil in the Pumpkin Moon and every Mourning Wood within 60 tiles of the rain is marked; so is any that walks into the range during the 20 s.
+				· A marked Mourning Wood's flames have a 29% chance to be scrapped on the spot (about 40% slower fire), and the rest do 30% less damage.
+				· Only Mourning Wood. The Pumpking and the rest are as they were.
+				When the counter ends it has adapted: it will not work a second time in the same Pumpkin Moon.
+				Sigil effect: a 4 s rain where you point (at most 28 tiles from you), radius 20 tiles. Enemies inside are hurt every half second and soaked for 10 s. Damage to a boss totals at most 6% of its max life.
+				'''
+			How:
+				'''
+				Preparation:
+				· Research: scan a Mourning Wood once and the arcanum is noted down; the burst diagram is needed too.
+				· Diagram: at least 1 burst pedestal per side, at least 3 chalk marks (a triangle); the core holds both Water and Life.
+				· Offerings: 30 pumpkins, 20 ebonwood (shadewood in a crimson world), 5 bottled water.
+				· Time and place: raining, at night; the core stands on the surface. The rite takes 45 s. A wrong time, place or core makes a residual sigil.
+				Use: once a Mourning Wood has come in the Pumpkin Moon, point the cursor at the ground under it and use the sigil.
+				Margin: the first draft asked for a water potion; bottled water stands in for it.
+				'''
+			Obtain: The sigil is made by the rite, not crafted. Pumpkins grow on the surface; ebonwood and shadewood come from the trees of the Corruption and the Crimson; bottled water is a bottle filled at the water's edge.
+		}
+	}
+}

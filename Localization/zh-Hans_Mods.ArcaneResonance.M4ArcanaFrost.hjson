@@ -1,0 +1,16 @@
+Ritual: {
+	CounterLine: 炉心亮了，她的冰来得慢。
+	Unlocked: 冰雪女王的寒意你读懂了：秘仪“炉心”已记下。
+	Triggered: 炉心点燃了：霜夜里有了一片暖地！
+}
+
+Rumor: {
+	Coals: 冷到极处，火要埋进炉里，才不会灭。
+}
+
+Buffs: {
+	HearthDebuff: {
+		DisplayName: 炉心
+		Description: 冰弹飞得慢，冰冻上不了身
+	}
+}

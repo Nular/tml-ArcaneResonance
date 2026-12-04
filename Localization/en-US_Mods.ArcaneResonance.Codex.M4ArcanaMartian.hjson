@@ -1,0 +1,31 @@
+Entries: {
+	arcana: {
+		martian: {
+			Title: Martian Officer - Magnetic Chaos Ward
+			Hint: Scan a Martian probe once (it flees on sight, so it takes a chase), and learn the seal diagram.
+			Brief: Chaos-Order, seal ward; half the shields never return, saucers a fifth slower
+			Lore: Turn the field and the instruments go blind. The Martians live on steadiness.
+			What:
+				'''
+				Signature: Chaos-Order, fixed, seal form, registered on the Martian officer. A core with both is enough to start the rite.
+				Ward: it does nothing when it is made. It waits until the Martian Madness is on and an enemy stands within 120 tiles of the core, then unfolds, and stays awake for 25 minutes.
+				Ward effect: for 150 s after it unfolds, Martian monsters within 80 tiles of the core move 15% slower. The saucer's core is a boss and is left out of this; it has the counter below.
+				Counter "magnetic chaos ward", 150 s (expert 120 s, master 97.5 s): put on a Martian officer or a saucer core once one stands within 80 tiles of the core (they mostly come in the later waves, so the window starts then):
+				· 3 s after an officer's force bubble (its shield) is knocked down, the officer makes a new one; half of the time it fails, and then it waits 3 s and tries again, so the officer stays bare. The first shield, made before the counter, is out of its reach.
+				· The saucer's core moves at 80% of its speed, and its turrets follow.
+				When the counter ends it has adapted: it will not work a second time in the same Martian Madness.
+				'''
+			How:
+				'''
+				Preparation:
+				· Research: scan a Martian probe once (it runs from you on sight) and the arcanum is noted down; the seal diagram is needed too.
+				· Diagram: at least 2 chain stakes per side, at least 8 chalk marks (double ring); the core holds both Chaos and Order.
+				· Offerings: 50 wire, 10 meteorite bars, 1 order draught.
+				· Time and place: any hour; the core must be high, above half of the surface depth (on a sky island, or a very tall tower). The rite takes 60 s. A wrong place or core makes a residual ward.
+				Use: build it and leave. The ward waits by itself; when the Martian Madness is on and an enemy comes near, it unfolds.
+				Margin: vanilla has no lodestone, so meteorite bars stand in for it.
+				'''
+			Obtain: The ward is made by the rite, not crafted. Wire has its vanilla recipe; meteorite bars are smelted from meteorite at a furnace; the order draught is brewed at a bottle.
+		}
+	}
+}
