@@ -99,8 +99,9 @@ namespace ArcaneResonance.Content.Ritual
 			float k = FxSafety.MaxGlowOnEnemy * 0.5f;
 			Color gold = FxColor.Glow(AspectRegistry.Get(AspectRegistry.Order).Color, k);
 			float radius = npc.width * 0.6f;
-			for (int s = 0; s < GlintCount; s++) {
-				float a = time * 1.5f + MathHelper.TwoPi * s / GlintCount;
+			int glints = FxQuality.Particles(GlintCount); // M5 E: the ring follows the effect tier (High = GlintCount)
+			for (int s = 0; s < glints; s++) {
+				float a = time * 1.5f + MathHelper.TwoPi * s / glints;
 				float pulse = 0.6f + 0.4f * MathF.Sin(time * 6f + s * 2.1f);
 				Vector2 p = npc.Center + a.ToRotationVector2() * radius - screenPos;
 				spriteBatch.Draw(FxTextures.Spark, p, null, gold * pulse, time * 3f + s, FxTextures.Spark.Size() / 2f, 0.7f * pulse, SpriteEffects.None, 0f);

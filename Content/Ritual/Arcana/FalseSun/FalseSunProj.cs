@@ -121,14 +121,18 @@ namespace ArcaneResonance.Content.Ritual.Arcana.FalseSun
 			float time = Age / 60f; // ticks, so the same at 60 and 240 Hz
 			float k = FxSafety.Intensity(Projectile.owner, Projectile.Center, LightRadius) * Fade;
 			Vector2 c = Projectile.Center;
-			var edge = new Vector2[49];
+			// M5 E: the edge used to be a new Vector2[49] every frame and a fixed 49 points; now a stack buffer sized by the tier (like every other circle).
+			int segs = FxQuality.Segments(LightRadius);
+			Span<Vector2> edge = segs <= 256 ? stackalloc Vector2[segs + 1] : new Vector2[segs + 1];
 			for (int s = 0; s < edge.Length; s++)
 				edge[s] = c + (MathHelper.TwoPi * s / (edge.Length - 1)).ToRotationVector2() * LightRadius;
-			FxDraw.PrimsInsideProjectileDraw(() => {
+			FxDraw.BeginPrimsInProjectileDraw();
+			{
 				// The edge of the light, a thin ring that breathes: where the counter reaches.
 				FxPrim.Polyline(edge, true, t => 1.2f, t => FxColor.Glow(Color.Lerp(Gold, Flame, 0.5f + 0.5f * MathF.Sin(t * 24f - time * 3f)), k * 0.22f));
 				Corona.DrawLines(c, time, 1f, Math.Clamp(Age / 20f, 0f, 1f), FxColor.Glow(Gold, k * 0.55f), Vector2.One);
-			});
+			}
+			FxDraw.EndPrimsInProjectileDraw();
 
 			SpriteBatch sb = Main.spriteBatch;
 			float pulse = 0.85f + 0.15f * MathF.Sin(time * 4f);
@@ -157,8 +161,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.FalseSun
 			float time = Main.GlobalTimeWrappedHourly;
 			float k = FxSafety.MaxGlowOnEnemy * 0.5f;
 			float r = Math.Max(npc.width, npc.height) * 0.65f;
-			for (int s = 0; s < Sparks; s++) {
-				float a = -time * 1.4f + MathHelper.TwoPi * s / Sparks;
+			int sparks = FxQuality.Particles(Sparks); // M5 E: the ring follows the effect tier (High = Sparks)
+			for (int s = 0; s < sparks; s++) {
+				float a = -time * 1.4f + MathHelper.TwoPi * s / sparks;
 				Vector2 p = npc.Center + new Vector2(MathF.Cos(a), MathF.Sin(a) * 0.6f) * r - screenPos;
 				spriteBatch.Draw(FxTextures.Spark, p, null, FxColor.Glow(s % 2 == 0 ? Gold : Flame, k), a + MathHelper.PiOver2, FxTextures.Spark.Size() / 2f, 0.6f, SpriteEffects.None, 0f);
 			}

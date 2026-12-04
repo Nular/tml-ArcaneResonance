@@ -137,15 +137,19 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Pumpkin
 			float time = Age / 60f; // ticks, so the same at 60 and 240 Hz
 			float k = FxSafety.Intensity(Projectile.owner, Projectile.Center, Radius) * Fade;
 			Vector2 c = Projectile.Center;
-			var edge = new Vector2[49];
+			// M5 E: the edge used to be a new Vector2[49] every frame and a fixed 49 points; now a stack buffer sized by the tier (64 points on High and up, like every other circle).
+			int segs = FxQuality.Segments(Radius);
+			Span<Vector2> edge = segs <= 256 ? stackalloc Vector2[segs + 1] : new Vector2[segs + 1];
 			for (int s = 0; s < edge.Length; s++)
 				edge[s] = c + (MathHelper.TwoPi * s / (edge.Length - 1)).ToRotationVector2() * Radius;
 			float progress = Math.Clamp(Age / 24f, 0f, 1f);
 			// Glow layers sum to <= 1.0 of k: edge 0.3 + hub 0.4 + runes 0.2.
-			FxDraw.PrimsInsideProjectileDraw(() => {
+			FxDraw.BeginPrimsInProjectileDraw();
+			{
 				FxPrim.Polyline(edge, true, t => 1.4f, t => FxColor.Glow(Color.Lerp(Rain, Leaf, 0.5f + 0.5f * MathF.Sin(t * 18f - time * 2f)), k * 0.3f));
 				Hub.DrawLines(c, time, 1f, progress, FxColor.Glow(Rain, k * 0.4f), Vector2.One);
-			});
+			}
+			FxDraw.EndPrimsInProjectileDraw();
 			Hub.DrawRunes(Main.spriteBatch, c, time, 1f, progress, FxColor.Glow(Leaf, k * 0.2f), Vector2.One);
 
 			// A low cloud over the circle: one wide faint glow, so no monster is hidden.

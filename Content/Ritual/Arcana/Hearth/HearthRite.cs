@@ -194,8 +194,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Hearth
 			Color fire = AspectRegistry.Get(AspectRegistry.Fire).Color;
 			Color life = AspectRegistry.Get(AspectRegistry.Life).Color;
 			var squash = new Vector2(npc.width * 0.75f, npc.height * 0.45f);
-			for (int s = 0; s < Embers; s++) {
-				float a = time * 1.8f + MathHelper.TwoPi * s / Embers;
+			int embers = FxQuality.Particles(Embers); // M5 E: the ring follows the effect tier (High = Embers)
+			for (int s = 0; s < embers; s++) {
+				float a = time * 1.8f + MathHelper.TwoPi * s / embers;
 				float pulse = 0.6f + 0.4f * MathF.Sin(time * 7f + s * 1.7f);
 				Vector2 p = npc.Center + new Vector2(MathF.Cos(a) * squash.X, MathF.Sin(a) * squash.Y) - screenPos;
 				Color c = FxColor.Glow(Color.Lerp(fire, Color.White, 0.2f), k * pulse);

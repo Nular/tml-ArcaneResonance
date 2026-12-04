@@ -251,10 +251,11 @@ namespace ArcaneResonance.Content.Ritual.Arcana.RustRain
 			float k = FxSafety.MaxGlowOnEnemy * (head ? 0.5f : 0.3f);
 			Color water = AspectRegistry.Get(AspectRegistry.Water).Color;
 			Color rust = Color.Lerp(AspectRegistry.Get(AspectRegistry.Earth).Color, new Color(210, 110, 50), 0.6f);
-			for (int s = 0; s < 3; s++) {
-				float a = time * 2.2f + MathHelper.TwoPi * s / 3f + npc.whoAmI;
+			int flecks = FxQuality.Particles(3); // M5 E: the ring follows the effect tier (High = 3); the Destroyer carries it on about 35 segments
+			for (int s = 0; s < flecks; s++) {
+				float a = time * 2.2f + MathHelper.TwoPi * s / flecks + npc.whoAmI;
 				Vector2 p = npc.Center + new Vector2(MathF.Cos(a) * npc.width * 0.55f, MathF.Sin(a) * npc.height * 0.4f) - screenPos;
-				spriteBatch.Draw(FxTextures.Spark, p, null, FxColor.Glow(Color.Lerp(rust, water, s / 3f), k), a, FxTextures.Spark.Size() / 2f, 0.45f, SpriteEffects.None, 0f);
+				spriteBatch.Draw(FxTextures.Spark, p, null, FxColor.Glow(Color.Lerp(rust, water, s / (float)flecks), k), a, FxTextures.Spark.Size() / 2f, 0.45f, SpriteEffects.None, 0f);
 			}
 			// A drop slides down the side of the segment and fades, then starts again.
 			float fall = (time * 0.9f + npc.whoAmI * 0.37f) % 1f;

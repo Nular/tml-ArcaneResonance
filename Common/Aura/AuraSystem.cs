@@ -298,7 +298,8 @@ namespace ArcaneResonance.Common.Aura
 				GiveDrainNotice();
 			if (++flowTimer >= FlowInterval && Grid != null) {
 				flowTimer = 0;
-				AuraFlow.Step(Grid, i => dirty.Add(i));
+				using (Fx.PerfProbe.Measure(Fx.PerfId.AuraFlow))
+					AuraFlow.Step(Grid, i => dirty.Add(i));
 			}
 		}
 

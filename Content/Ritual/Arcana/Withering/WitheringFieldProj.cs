@@ -250,8 +250,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Withering
 				// The wheel: twelve petals turning round the hub. Neighbours are always opposite (one opens while the next rots),
 				// and every one swaps from bloom to rot and back about every 8 s, so the wheel never settles into one half.
 				float spin = time * 0.14f;
-				for (int s = 0; s < Petals; s++) {
-					float a = MathHelper.TwoPi * s / Petals + spin;
+				int petals = FxQuality.Particles(Petals); // M5 E: follows the effect tier (High = Petals); keeps the even/odd bloom pairing only for an even count
+				for (int s = 0; s < petals; s++) {
+					float a = MathHelper.TwoPi * s / petals + spin;
 					float bloom = 0.5f + 0.5f * MathF.Sin(time * 0.8f + s * MathHelper.Pi);
 					Color petal = FxColor.Glow(Color.Lerp(Rot, Life, bloom), k * 0.3f * (0.4f + 0.6f * bloom));
 					Vector2 dir = new(MathF.Cos(a), MathF.Sin(a) * Squash.Y);

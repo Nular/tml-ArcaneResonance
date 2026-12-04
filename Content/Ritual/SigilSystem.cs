@@ -131,6 +131,7 @@ namespace ArcaneResonance.Content.Ritual
 		public override void PostUpdateWorld()
 		{
 			// Server / single player.
+			using var perfScope = PerfProbe.Measure(PerfId.SigilScan);
 			bool any = false;
 			foreach (NPC n in Main.ActiveNPCs) {
 				if (Common.BossFight.Counts(n)) {
@@ -464,6 +465,7 @@ namespace ArcaneResonance.Content.Ritual
 		{
 			if (Main.netMode == NetmodeID.MultiplayerClient || areas.Count == 0)
 				return;
+			using var perfScope = PerfProbe.Measure(PerfId.SigilScan);
 			uint now = Main.GameUpdateCount;
 			for (int i = areas.Count - 1; i >= 0; i--) {
 				Area a = areas[i];

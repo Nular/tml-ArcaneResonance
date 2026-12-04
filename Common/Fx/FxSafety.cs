@@ -48,13 +48,14 @@ namespace ArcaneResonance.Common.Fx
 		/// </summary>
 		public static float Intensity(int owner, Vector2 center, float radius)
 		{
-			float k = MaxGlow;
-			if (owner != Main.myPlayer)
-				k *= (ArcaneClientConfig.Instance?.TeammateEffectBrightness ?? 50) / 100f;
+			float k = MaxGlow * TeammateScale(owner);
 			if (EnemyInside(center, radius))
 				k = MathF.Min(k, MaxGlowOnEnemy);
 			return k;
 		}
+
+		/// <summary>Brightness multiplier for an effect owned by owner: 1 for the local player, the client's teammate setting (default 50%) for anyone else. Split out of <see cref="Intensity"/> in M5 E for effects that draw their own enemy cap.</summary>
+		public static float TeammateScale(int owner) => owner == Main.myPlayer ? 1f : (ArcaneClientConfig.Instance?.TeammateEffectBrightness ?? 50) / 100f;
 
 		/// <summary>Particle count multiplier for an effect owned by owner.</summary>
 		public static float ParticleScale(int owner) => owner == Main.myPlayer ? 1f : TeammateParticleScale;

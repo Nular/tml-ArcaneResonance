@@ -209,6 +209,7 @@ namespace ArcaneResonance.Content.Ritual.Counters
 		{
 			if (Main.netMode == NetmodeID.MultiplayerClient || CounterLinks.All.Count == 0)
 				return;
+			using var perfScope = global::ArcaneResonance.Common.Fx.PerfProbe.Measure(global::ArcaneResonance.Common.Fx.PerfId.CounterLink);
 			bool spread = Main.GameUpdateCount % SpreadEvery == 0;
 			foreach (NPC boss in Main.ActiveNPCs) {
 				if (!CounterLinks.IsLinkedBoss(boss.type) || Signatures.Get(boss.type) is not Signature sig)

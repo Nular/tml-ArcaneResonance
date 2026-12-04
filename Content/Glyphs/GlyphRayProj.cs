@@ -128,8 +128,11 @@ namespace ArcaneResonance.Content.Glyphs
 			float time = Age / 60f;
 			float w = HalfWidth * (0.85f + 0.15f * MathF.Sin(Age * 0.9f));
 
+			// M5 E (S3): three layers on High and Ultra, two on Low and Medium (the wide outer glow goes first). Count from FxQuality.TrailLength (3 -> 2/2/3/4), no own factor.
+			bool outerGlow = FxQuality.TrailLength(3) >= 3;
 			FxDraw.PrimsInsideProjectileDraw(() => {
-				FxPrim.Beam(a, b, w * 2.4f, look.AccentGlow(k * 0.35f));
+				if (outerGlow)
+					FxPrim.Beam(a, b, w * 2.4f, look.AccentGlow(k * 0.35f));
 				FxPrim.Beam(a, b, w * 1.3f, look.Body(a, k * 0.8f));
 				FxPrim.Beam(a, b, w * 0.5f, look.Core(k * 0.9f));
 			});
@@ -152,7 +155,8 @@ namespace ArcaneResonance.Content.Glyphs
 				sb.Draw(tex, at, new Rectangle(srcX, 0, srcW, StripH), tint, rot, new Vector2(0f, StripH / 2f), new Vector2(1f, scaleY), SpriteEffects.None, 0f);
 			}
 			sb.Draw(FxTextures.Glow, a - Main.screenPosition, null, look.Core(k * 0.6f), 0f, FxTextures.Glow.Size() / 2f, 0.5f + 0.1f * code.Stage, SpriteEffects.None, 0f);
-			sb.Draw(FxTextures.Glow, b - Main.screenPosition, null, look.AccentGlow(k * 0.5f), 0f, FxTextures.Glow.Size() / 2f, 0.4f + 0.1f * code.Stage, SpriteEffects.None, 0f);
+			if (FxQuality.Particles(2) >= 2) // the far-end glow: High and Ultra only
+				sb.Draw(FxTextures.Glow, b - Main.screenPosition, null, look.AccentGlow(k * 0.5f), 0f, FxTextures.Glow.Size() / 2f, 0.4f + 0.1f * code.Stage, SpriteEffects.None, 0f);
 			return false;
 		}
 	}

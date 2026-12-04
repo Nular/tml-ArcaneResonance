@@ -174,6 +174,7 @@ namespace ArcaneResonance.Content.World.Tuning
 				lastNodeVersion = AuraNodeSystem.Version;
 				dirty = true;
 			}
+			using var perfScope = global::ArcaneResonance.Common.Fx.PerfProbe.Measure(global::ArcaneResonance.Common.Fx.PerfId.TuningNet);
 			if (--refreshTimer <= 0) {
 				refreshTimer = RefreshTicks;
 				Rebuild();

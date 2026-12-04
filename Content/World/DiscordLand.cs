@@ -146,6 +146,7 @@ namespace ArcaneResonance.Content.World
 		{
 			if (Main.netMode == NetmodeID.MultiplayerClient || toDiscord.Length == 0)
 				return;
+			using var perfScope = global::ArcaneResonance.Common.Fx.PerfProbe.Measure(global::ArcaneResonance.Common.Fx.PerfId.DiscordSpread);
 			if (RunRestore())
 				return; // a restore batch used this tick's packet; converting waits a tick
 			if (!RunConvert())

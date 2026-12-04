@@ -110,8 +110,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Empress
 			float k = FxSafety.MaxGlowOnEnemy * 0.5f;
 			Color dusk = new(150, 95, 210), gold = AspectRegistry.Get(AspectRegistry.Order).Color, sky = AspectRegistry.Get(AspectRegistry.Air).Color;
 			float r = Math.Max(npc.width, npc.height) * 0.75f;
-			for (int s = 0; s < Sparks; s++) {
-				float a = -time * 1.2f + MathHelper.TwoPi * s / Sparks;
+			int sparks = FxQuality.Particles(Sparks); // M5 E: the ring follows the effect tier (High = Sparks)
+			for (int s = 0; s < sparks; s++) {
+				float a = -time * 1.2f + MathHelper.TwoPi * s / sparks;
 				Color c = (s % 3) switch { 0 => dusk, 1 => gold, _ => sky };
 				Vector2 p = npc.Center + new Vector2(MathF.Cos(a) * r, MathF.Sin(a) * r * 0.55f) - screenPos;
 				spriteBatch.Draw(FxTextures.Spark, p, null, FxColor.Glow(c, k), a + MathHelper.PiOver2, FxTextures.Spark.Size() / 2f, 0.6f, SpriteEffects.None, 0f);

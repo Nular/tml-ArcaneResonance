@@ -271,8 +271,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BrokenPath
 			float time = Main.GlobalTimeWrappedHourly;
 			Color gold = FxColor.Glow(BrokenPathRite.Order, FxSafety.MaxGlowOnEnemy * 0.5f);
 			Vector2 c = npc.Bottom - new Vector2(0f, 4f) - screenPos;
-			for (int s = 0; s < Glints; s++) {
-				float a = time * 2f + MathHelper.TwoPi * s / Glints;
+			int glints = FxQuality.Particles(Glints); // M5 E: the ring follows the effect tier (High = Glints)
+			for (int s = 0; s < glints; s++) {
+				float a = time * 2f + MathHelper.TwoPi * s / glints;
 				Vector2 p = c + new Vector2(MathF.Cos(a) * npc.width * 0.9f, MathF.Sin(a) * 5f);
 				spriteBatch.Draw(FxTextures.Spark, p, null, gold, MathHelper.PiOver4, FxTextures.Spark.Size() / 2f, 0.45f, SpriteEffects.None, 0f);
 			}

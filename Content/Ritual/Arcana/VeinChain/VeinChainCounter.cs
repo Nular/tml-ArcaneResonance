@@ -123,7 +123,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.VeinChain
 				if (len > 1f && len < 200f) {
 					float rot = d.ToRotation() + MathHelper.PiOver2;
 					Texture2D tex = link.Value;
-					int steps = Math.Max(1, (int)(len / 12f));
+					int steps = FxQuality.Particles(Math.Max(1, (int)(len / 12f))); // M5 E: up to 16 sprites per segment, about 70 segments: follows the effect tier
 					for (int s = 0; s < steps; s++) {
 						float t = (s + 0.5f) / steps;
 						float pulse = 0.55f + 0.45f * MathF.Sin(time * 7f - (npc.whoAmI + t) * 1.7f);
@@ -135,8 +135,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.VeinChain
 			}
 			if (npc.type == NPCID.EaterofWorldsHead && FxTextures.Runes != null) {
 				Color rune = FxColor.Glow(voidC, k);
-				for (int s = 0; s < 3; s++) {
-					float ang = time * 2.2f + MathHelper.TwoPi * s / 3f;
+				int runeCount = FxQuality.Particles(3); // M5 E: the ring follows the effect tier (High = 3)
+				for (int s = 0; s < runeCount; s++) {
+					float ang = time * 2.2f + MathHelper.TwoPi * s / runeCount;
 					Vector2 p = npc.Center + ang.ToRotationVector2() * npc.width * 0.75f - screenPos;
 					spriteBatch.Draw(FxTextures.Runes, p, FxTextures.RuneFrame(4 + s), rune, 0f, new Vector2(FxTextures.RuneSize / 2f), 0.8f, SpriteEffects.None, 0f);
 				}
