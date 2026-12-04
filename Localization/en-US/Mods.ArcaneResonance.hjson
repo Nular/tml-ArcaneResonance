@@ -536,13 +536,12 @@ Glyphs: {
 			TriggerEmpty: Nothing follows the trigger: Trigger and Timer must be followed by a sentence, not the page end or a chant
 			TooDeep: Triggers nested too deep: a trigger inside a sub-clause needs binding tier 4 or higher (tiers 1-3 allow one level)
 		}
+
 		HeadHint: Head slot: drop an effect or enhancement here, it applies to every sentence on the page
-
-		ReleaseLine: "Release {0}: {1} sentence(s) | delay {2} | wait {3} | damage {4} | mana {5} | projectiles {6}/12"
-		ArrangeLine: "arrangement x{0:0.00} (cap 1.61)"
+		ReleaseLine: Release {0}: {1} sentence(s) | delay {2} | wait {3} | damage {4} | mana {5} | projectiles {6}/12
+		ArrangeLine: arrangement x{0:0.00} (cap 1.61)
 		ArrangeCapped: " - capped"
-		RotationLine: "Rotation: single-target DPS {0:0.0} | mana/s {1:0.0}"
-
+		RotationLine: Rotation: single-target DPS {0:0.0} | mana/s {1:0.0}
 		BookHint: Press {0} next to a research table or desk to assemble pages
 	}
 }
@@ -999,11 +998,13 @@ Items: {
 			BookTier: Cycle a carried glyph book's binding tier (debug only, no rite yet)
 			AspectSynthKit: Research the note 'First Note' and gain 20 of each root aspect
 			RebindStagesAll: Open the Iron/Copper/Mercury/Silver binding gates at once (not Gold/Quintessence, that's M4)
+			PageTest: Write a 2-sentence test page into the held book's active slot
 		}
 
 		ArcanaKitGiven: Kit: {0}
 		BookTierSet: Book bound to tier {0} ({1}): base DPS {2:0.0}, mana x{3:0.0}
 		NoBook: No glyph book in your inventory.
+		PageTestDone: Test page written to slot {0}: {1} | {2}. D={3} B={4} S={5} wait={6}
 	}
 
 	TrueNameBook: {
@@ -1495,6 +1496,16 @@ Buffs: {
 	BrokenPathDebuff: {
 		DisplayName: Broken Path
 		Description: Cannot teleport
+	}
+
+	GlyphReactionCorrode: {
+		DisplayName: Glyph Reaction Corrode
+		Description: Mods.ArcaneResonance.Buffs.GlyphReactionCorrode.Description
+	}
+
+	GlyphReactionSlow: {
+		DisplayName: Glyph Reaction Slow
+		Description: Mods.ArcaneResonance.Buffs.GlyphReactionSlow.Description
 	}
 }
 

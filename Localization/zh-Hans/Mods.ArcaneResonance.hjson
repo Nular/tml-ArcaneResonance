@@ -536,13 +536,12 @@ Glyphs: {
 			TriggerEmpty: 引后无句：触发、定时之后要紧跟一句，不能是页尾，也不能是诵
 			TooDeep: 引套得太深：子句里再带引，要装订到第 4 阶以上；前三阶只容一层
 		}
+
 		HeadHint: 页首空位：可拖入效 / 增，对这一页每一句生效
-
-		ReleaseLine: "发 {0}：{1} 句｜延迟 {2}｜等待 {3}｜伤害 {4}｜耗魔 {5}｜弹幕 {6}/12"
-		ArrangeLine: "编排 ×{0:0.00}（上限 1.61）"
-		ArrangeCapped: "，已到顶"
-		RotationLine: "一轮：单体 DPS {0:0.0}｜每秒耗魔 {1:0.0}"
-
+		ReleaseLine: 发 {0}：{1} 句｜延迟 {2}｜等待 {3}｜伤害 {4}｜耗魔 {5}｜弹幕 {6}/12
+		ArrangeLine: 编排 ×{0:0.00}（上限 1.61）
+		ArrangeCapped: ，已到顶
+		RotationLine: 一轮：单体 DPS {0:0.0}｜每秒耗魔 {1:0.0}
 		BookHint: 在研究桌或研究书斋旁按 {0} 拼装字形页
 	}
 }
@@ -999,11 +998,13 @@ Items: {
 			BookTier: 循环切换手上字形书的装订阶（仅调试，还没有仪式）
 			AspectSynthKit: 研究“初音”笔记，给四根元素各 20 点
 			RebindStagesAll: 一次性打开铁/铜/汞/银装订的门槛（不碰 M4 的金/精粹）
+			// PageTest: Write a 2-sentence test page into the held book's active slot
 		}
 
 		ArcanaKitGiven: 全套：{0}
 		BookTierSet: 书已设为 {0} 阶（{1}）：基础 DPS {2:0.0}，耗魔倍率 ×{3:0.0}
 		NoBook: 背包里没有字形书。
+		// PageTestDone: Test page written to slot {0}: {1} | {2}. D={3} B={4} S={5} wait={6}
 	}
 
 	TrueNameBook: {
@@ -1495,6 +1496,16 @@ Buffs: {
 	BrokenPathDebuff: {
 		DisplayName: 断途
 		Description: 无法瞬移
+	}
+
+	GlyphReactionCorrode: {
+		// DisplayName: Glyph Reaction Corrode
+		// Description: Mods.ArcaneResonance.Buffs.GlyphReactionCorrode.Description
+	}
+
+	GlyphReactionSlow: {
+		// DisplayName: Glyph Reaction Slow
+		// Description: Mods.ArcaneResonance.Buffs.GlyphReactionSlow.Description
 	}
 }
 
