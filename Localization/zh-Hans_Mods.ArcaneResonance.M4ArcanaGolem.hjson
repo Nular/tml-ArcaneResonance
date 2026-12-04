@@ -1,0 +1,34 @@
+Ritual: {
+	CounterLine: 砖上的字亮了，它的头不敢再怒视。
+	Unlocked: 神庙砖上的字你读懂了：秘仪“古砖密令”已记下。
+}
+
+Rumor: {
+	Bricks: 神庙的砖上刻着字，句句是律令。石巨人听的，也是这一套。
+}
+
+Items: {
+	CoreLine: 阵核：{0}
+	ResidualLine: 残印：没有克制效果
+
+	LihzahrdEdictSigil: {
+		DisplayName: 古砖密令秘印
+		Tooltip:
+			'''
+			15 秒内你不受神庙机关的弹幕所伤；周围 20 格内的机关弹幕被截下
+			对石巨人：头部射出的火球和激光，每枚有 44% 当场作废
+			“砖会说话，说的是律令”
+			'''
+	}
+}
+
+Buffs: {
+	LihzahrdEdictDebuff: {
+		DisplayName: 古砖密令
+		Description: 头里射出的火球和激光时有时无
+	}
+}
+
+Projectiles: {
+	LihzahrdEdictProj.DisplayName: 古砖密令
+}
