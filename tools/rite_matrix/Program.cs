@@ -42,7 +42,7 @@ RiteRecipe Rec(RiteKind kind, string part, Func<CrystalData, bool> coreOk, Func<
 		Site = _ => siteOk(),
 		Offerings = () => offers.Select(o => (o.GetHashCode(), 1)).ToArray(),
 		Fallback = fallback,
-		Part = part == "Stone" ? RitePartKind.StonePedestal : part == "Purify" ? RitePartKind.PurifyCore : RitePartKind.MirrorPedestal,
+		Part = part == "Stone" ? RitePartKind.StonePedestal : part == "Purify" ? RitePartKind.PurifyCore : part == "Qiyao" ? RitePartKind.QiyaoAltar : RitePartKind.MirrorPedestal,
 	};
 
 var offerNames = new Dictionary<RiteKind, string[]>();
@@ -84,6 +84,38 @@ var purify = new List<RiteRecipe> {
 	Make(RiteKind.Purify, "Purify", null, () => true, () => true, new[] { "PurificationPowder", "Daybloom", "BottledWater" }),
 	Make(RiteKind.GroveAltar, "Purify", c => Has(c, Life), () => true, () => true, new[] { "Acorn", "GrassSeeds", "Daybloom", "FallenStar" }),
 };
+
+// ---- Qiyao altar: rebinding, opening and the T2-E crafting rites. The work item narrows first (PickRecipe step 0), then offerings, core, time, site. ----
+CrystalData curCore = default;
+string work = "none";
+bool Both(CrystalData c, int a, int b) => Has(c, a) && Has(c, b);
+bool Plain3(CrystalData c) => !c.IsEmpty && c.Tier == 3;
+// T2-E: does the pair (core, work crystal) react in the fusing rite? Stub: always (the real rule, CrystalCraft.TryFuse, is in docs/dev/m3/t2-e.md; a Life·Void core with a
+// Water·Air work crystal still reacts as Life + Water = Growth once layer 2 is open, so it is not refused, only 灵 itself is never a product).
+bool FusePair() => true;
+var qiyaoWork = new Dictionary<RiteKind, string[]> {
+	[RiteKind.Rebind2] = new[] { "book1" },
+	[RiteKind.Open1] = new[] { "weapon0" },
+	[RiteKind.Open2] = new[] { "weapon1" },
+	[RiteKind.GeoFuseLight] = new[] { "hallowBar" },
+	[RiteKind.GeoFuseSpirit] = new[] { "mistCrystal" },
+	[RiteKind.Quench] = new[] { "agent" },
+	[RiteKind.ForgeRune] = new[] { "shard" },
+	[RiteKind.Fuse] = new[] { "crystal", "mistCrystal" },
+};
+// Registration order as in the mod: the geo fusing pair before quench / forge / fuse.
+var qiyao = new List<RiteRecipe> {
+	Make(RiteKind.Rebind2, "Qiyao", c => Has(c, Order), () => day, () => site.Contains("surface"), new[] { "TinBar", "Gel", "FireOrderDraught" }),
+	Make(RiteKind.Open1, "Qiyao", c => c.Tier >= 2, () => true, () => site.Contains("underground"), new[] { "IronBar", "Gel", "Emberbloom" }),
+	Make(RiteKind.Open2, "Qiyao", c => c.Tier >= 3 && Has(c, Void), () => !day, () => site.Contains("underground"), new[] { "CobaltBar", "SoulOfLight", "SoulOfNight" }),
+	Make(RiteKind.GeoFuseLight, "Qiyao", c => Plain3(c) && Both(c, Fire, Order), () => day, () => site.Contains("hallow"), new[] { "HallowedBar", "SoulOfLight" }),
+	Make(RiteKind.GeoFuseSpirit, "Qiyao", c => Plain3(c) && Both(c, Life, Void), () => true, () => site.Contains("dungeon"), new[] { "SoulSealUndead", "SoulOfNight", "SoulOfFright" }),
+	Make(RiteKind.Quench, "Qiyao", Plain3, () => true, () => work == "agent", new[] { "MythrilBar" }),
+	Make(RiteKind.ForgeRune, "Qiyao", c => !c.IsEmpty && c.Tier >= 3, () => true, () => work == "shard", new[] { "MythrilBar", "EnchantedMercury" }),
+	Make(RiteKind.Fuse, "Qiyao", Plain3, () => true, () => site.Contains("aura500") && FusePair(), new[] { "MythrilBar", "EnchantedMercury" }),
+};
+RiteRecipe NewQ(CrystalData core) =>
+	RiteDiagram.PickAmong(new List<RiteRecipe>(qiyao), r => qiyaoWork[r.Kind].Contains(work), core, r => r.Site(null), r => r.Offerings().All(o => carried.Any(c => c.GetHashCode() == o.Item1)));
 
 // ---- the selection under test, and the order before M3 T0 ----
 RiteRecipe New(List<RiteRecipe> list, CrystalData core) =>
@@ -167,6 +199,40 @@ void Grid(string title, List<RiteRecipe> list)
 Grid("领域形（石座）", domain);
 Grid("镜像形（镜座）", mirror);
 Grid("净化基座（净化与林地祭坛）", purify);
+
+// ---- Qiyao altar: intended rite (its own work item, offerings, time and site) x core ----
+P();
+P("### 七曜台：打算做的仪式（带着它自己的工件和祭品、天时地利都按它自己的）× 阵核 → 选中");
+P("| 打算做 | " + string.Join(" | ", cores.Select(c => c.name)) + " |");
+P("|---|" + string.Concat(cores.Select(_ => "---|")));
+foreach (RiteRecipe want in qiyao) {
+	var cells = new List<string>();
+	foreach ((string _, CrystalData core) in cores) {
+		curCore = core;
+		work = want.Kind == RiteKind.Fuse ? "crystal" : qiyaoWork[want.Kind][0];
+		day = want.Kind is RiteKind.Rebind2 or RiteKind.GeoFuseLight;
+		site.Clear();
+		foreach (string s in want.Kind switch {
+			RiteKind.Rebind2 => new[] { "surface" }, RiteKind.Open1 or RiteKind.Open2 => new[] { "underground" }, RiteKind.GeoFuseLight => new[] { "hallow" },
+			RiteKind.GeoFuseSpirit => new[] { "dungeon" }, RiteKind.Fuse => new[] { "aura500" }, _ => Array.Empty<string>() })
+			site.Add(s);
+		carried.Clear(); foreach (string o in offerNames[want.Kind]) carried.Add(o);
+		RiteKind now = NewQ(core).Kind;
+		cells.Add(now == want.Kind ? now.ToString() : $"**{now}**");
+	}
+	P($"| {want.Kind} | " + string.Join(" | ", cells) + " |");
+}
+// The pair that must not read as plain fusing: 腐 core + 雾 work crystal, with the offerings of both rites, in the dungeon and elsewhere.
+P();
+P("### 七曜台：腐晶阵核＋雾晶工件，带两套祭品（融晶、地利融晶·灵）");
+P("| 地点 | 选中 |");
+P("|---|---|");
+foreach (string where in new[] { "dungeon", "aura500" }) {
+	curCore = Core(Life, Void, 3); work = "mistCrystal"; day = false;
+	site.Clear(); site.Add(where);
+	carried.Clear(); foreach (string o in offerNames[RiteKind.Fuse].Concat(offerNames[RiteKind.GeoFuseSpirit])) carried.Add(o);
+	P($"| {(where == "dungeon" ? "地牢" : "灵气 500 的普通地")} | {NewQ(curCore).Kind} |");
+}
 
 // Both offerings sets in the bag (the grove and the purification rite share Daybloom): the core decides, then the registration order.
 P();

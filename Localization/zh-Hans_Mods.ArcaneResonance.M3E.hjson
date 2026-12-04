@@ -1,0 +1,64 @@
+Items: {
+	QueenSlimeShard: {
+		DisplayName: 史莱姆皇后残片
+		Tooltip: 铸符的材料：在七曜台配一颗含晶构的晶体，铸成晶泪
+	}
+	TwinsShard: {
+		DisplayName: 双子魔眼残片
+		Tooltip: 铸符的材料：在七曜台配一颗含混的晶体，铸成双瞳
+	}
+	DestroyerShard: {
+		DisplayName: 毁灭者残片
+		Tooltip: 铸符的材料：在七曜台配一颗含腐的晶体，铸成锈蚀
+	}
+	PrimeShard: {
+		DisplayName: 机械骷髅王残片
+		Tooltip: 铸符的材料：在七曜台配一颗含律的晶体，铸成卡榫
+	}
+	PlanteraShard: {
+		DisplayName: 世纪之花残片
+		Tooltip: 铸符的材料：在七曜台配一颗含生的晶体，铸成荆刺
+	}
+	GolemShard: {
+		DisplayName: 石巨人残片
+		Tooltip: 铸符的材料：在七曜台配一颗含土的晶体，铸成古砖
+	}
+	QuenchAgentResonance: {
+		DisplayName: 淬晶剂·共鸣
+		Tooltip: 淬晶的工件：给阶 3 晶体添上“共鸣”
+	}
+	QuenchAgentFixation: {
+		DisplayName: 淬晶剂·固灵
+		Tooltip: 淬晶的工件：给阶 3 晶体添上“固灵”
+	}
+	QuenchAgentPoolDraw: {
+		DisplayName: 淬晶剂·汲池
+		Tooltip: 淬晶的工件：给阶 3 晶体添上“汲池”
+	}
+	QuenchAgentLoop: {
+		DisplayName: 淬晶剂·回环
+		Tooltip: 淬晶的工件：给阶 3 晶体添上“回环”
+	}
+	QuenchAgentRadiance: {
+		DisplayName: 淬晶剂·明辉
+		Tooltip: 淬晶的工件：给阶 3 晶体添上“明辉”
+	}
+	QuenchAgentHeft: {
+		DisplayName: 淬晶剂·厚重
+		Tooltip: 淬晶的工件：给阶 3 晶体添上“厚重”
+	}
+}
+
+Tooltip: {
+	Trait: 特性：{0}
+	TraitBook: "  书芯：{0}"
+	TraitInlay: "  镶嵌：{0}"
+	TraitCore: "  阵核：{0}"
+	AgentAsleep: 要等到{0}之后才能用。
+}
+
+Stage: {
+	H1: 肉山
+	H2: 三个机械 Boss
+	H3: 世纪之花
+}
