@@ -47,6 +47,7 @@ namespace ArcaneResonance.Content.Research
 			player.noThrow = 2;
 			player.cursorItemIconEnabled = true;
 			player.cursorItemIconID = ModContent.ItemType<ResearchDeskItem>();
+			Common.HoverLine.Remember();
 		}
 
 		public override void ModifyLight(int i, int j, ref float r, ref float g, ref float b)

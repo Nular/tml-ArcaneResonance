@@ -545,6 +545,7 @@ namespace ArcaneResonance.Content.Ritual
 				player.noThrow = 2;
 			player.cursorItemIconEnabled = true;
 			player.cursorItemIconID = ModContent.ItemType<RiteCoreItem>();
+			Common.HoverLine.Remember();
 			RiteCoreTE te = Find(i, j);
 			if (te == null)
 				return;

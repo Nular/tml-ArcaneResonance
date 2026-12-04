@@ -248,6 +248,7 @@ namespace ArcaneResonance.Content.Alchemy
 				player.noThrow = 2;
 			player.cursorItemIconEnabled = true;
 			player.cursorItemIconID = ItemType;
+			HoverLine.Remember();
 			CrucibleTE te = Find(i, j);
 			if (te != null)
 				player.cursorItemIconText = te.ContentsText();

@@ -215,7 +215,7 @@ namespace ArcaneResonance.Content.Alchemy
 			}
 			if (HoverExtra(i, j) is string extra)
 				player.cursorItemIconText += "\n" + extra;
-			HoverLine.Remember(i, j);
+			HoverLine.Remember();
 		}
 	}
 

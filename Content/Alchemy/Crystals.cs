@@ -315,6 +315,7 @@ namespace ArcaneResonance.Content.Alchemy
 			CrystalTE te = TE(i, j);
 			player.cursorItemIconEnabled = true;
 			player.cursorItemIconID = ModContent.ItemType<CrystalSeed>();
+			Common.HoverLine.Remember();
 			if (te == null)
 				return;
 			string aspects = te.Data.IsEmpty ? "?" : te.Data.AspectText;

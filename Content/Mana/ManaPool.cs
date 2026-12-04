@@ -265,6 +265,7 @@ namespace ArcaneResonance.Content.Mana
 			Player player = Main.LocalPlayer;
 			player.cursorItemIconEnabled = true;
 			player.cursorItemIconID = ModContent.ItemType<ManaPoolItem>();
+			Common.HoverLine.Remember();
 			ManaPoolTE te = Find(i, j);
 			if (te != null)
 				player.cursorItemIconText = B2Text.Get("Mana.PoolLine").Format(te.Stored, ManaPoolTE.Capacity, te.Blooms, te.LastGain);

@@ -50,6 +50,7 @@ namespace ArcaneResonance.Content.Research
 			player.noThrow = 2;
 			player.cursorItemIconEnabled = true;
 			player.cursorItemIconID = ModContent.ItemType<ResearchTableItem>();
+			Common.HoverLine.Remember();
 		}
 	}
 

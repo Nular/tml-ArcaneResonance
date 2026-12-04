@@ -150,7 +150,7 @@ namespace ArcaneResonance.Content.Mana
 				string stalled = GrowthRate(i, j) <= 0f ? B2Text.Get("Mana.BloomStalled").Value : "";
 				player.cursorItemIconText = B2Text.Get("Mana.BloomGrowing").Format(t.TileFrameX / StageWidth + 1, MatureStage + 1, stalled);
 			}
-			HoverLine.Remember(i, j);
+			HoverLine.Remember();
 		}
 	}
 

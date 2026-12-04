@@ -50,6 +50,7 @@ namespace ArcaneResonance.Content.Ritual
 			player.noThrow = 2;
 			player.cursorItemIconEnabled = true;
 			player.cursorItemIconID = ItemType;
+			Common.HoverLine.Remember();
 		}
 	}
 
