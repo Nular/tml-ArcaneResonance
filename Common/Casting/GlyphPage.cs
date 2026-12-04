@@ -114,13 +114,18 @@ namespace ArcaneResonance.Common.Casting
 			public readonly SpellChain[] Sentences;
 			/// <summary>The page's read order after 页首: a 诵 token, or a reference into <see cref="Sentences"/> by index. M3-g1 pages (no control glyph) have exactly one token per sentence, in the same order.</summary>
 			public readonly ReadToken[] Tokens;
+			/// <summary>M3-g5 / T2-G 转魔: an effect glyph merged into every sentence after the head, only where a modifier slot is still free (never occupies a page cell); <see cref="GlyphId.None"/> without the seal.</summary>
+			public readonly GlyphId Convert;
 
-			public Parsed(GlyphId[] head, SpellChain[] sentences, ReadToken[] tokens)
+			public Parsed(GlyphId[] head, SpellChain[] sentences, ReadToken[] tokens, GlyphId convert = GlyphId.None)
 			{
 				Head = head;
 				Sentences = sentences;
 				Tokens = tokens;
+				Convert = convert;
 			}
+
+			public Parsed WithConvert(GlyphId convert) => new(Head, Sentences, Tokens, convert);
 		}
 
 		/// <summary>效/增 only, and never 分裂/连锁/引 (m3-glyph-combo 3.3: "页首只放效和增，不放分裂、连锁、引").</summary>
@@ -177,7 +182,7 @@ namespace ArcaneResonance.Common.Casting
 		public static SpellChain Effective(in Parsed parsed, int i)
 		{
 			SpellChain own = parsed.Sentences[i];
-			if (parsed.Head.Length == 0)
+			if (parsed.Head.Length == 0 && parsed.Convert == GlyphId.None)
 				return own;
 			Span<GlyphId> mods = stackalloc GlyphId[3];
 			int m = 0;
@@ -196,6 +201,14 @@ namespace ArcaneResonance.Common.Casting
 				}
 				if (!dup)
 					mods[m++] = h;
+			}
+			// M3-g5 / T2-G 转魔: after the head, the seal's own effect, only into a free modifier slot and never twice.
+			if (parsed.Convert != GlyphId.None && m < 3) {
+				bool has = false;
+				for (int k = 0; k < m; k++)
+					has |= mods[k] == parsed.Convert;
+				if (!has)
+					mods[m++] = parsed.Convert;
 			}
 			return new SpellChain(own.Form, m > 0 ? mods[0] : GlyphId.None, m > 1 ? mods[1] : GlyphId.None, m > 2 ? mods[2] : GlyphId.None);
 		}
@@ -536,7 +549,9 @@ namespace ArcaneResonance.Common.Casting
 					badIndex = headSlots + i;
 					return PageProblem.Rule;
 				}
-				if (!HeadFits(parsed, i)) {
+				// M3-g5: a head glyph that makes the merged sentence invalid (a 追踪 head over a 脚下 sentence, a 相位 head
+				// over a 落雷) is refused here too, instead of silently turning into the default chain at cast time.
+				if (!HeadFits(parsed, i) || !Effective(parsed, i).IsValid) {
 					badIndex = headSlots + i;
 					return PageProblem.HeadBad;
 				}
@@ -557,13 +572,17 @@ namespace ArcaneResonance.Common.Casting
 				int items = rel.Sentences.Length;
 				int projectiles = 0;
 				int selfCount = 0;
-				int footCount = 0;
+				int footCount = 0, orbitCount = 0, summonCount = 0;
 				for (int i = 0; i < rel.Sentences.Length; i++) {
 					// 评审建议 3 (m3-glyph-combo 3.9 rule 8): 自身/脚下 at most once each per release (a second would only kill the first).
 					if (rel.Sentences[i].Form == GlyphId.Self)
 						selfCount++;
 					else if (rel.Sentences[i].Form == GlyphId.Foot)
 						footCount++;
+					else if (rel.Sentences[i].Form == GlyphId.Orbit) // M3-g5: one ring and one familiar per player, a second in the same release would only replace the first
+						orbitCount++;
+					else if (rel.Sentences[i].Form == GlyphId.Summon)
+						summonCount++;
 					projectiles += SpellBalance.MaxProjectiles(rel.Sentences[i]);
 					SubClause s = i < rel.Subs.Length ? rel.Subs[i] : null;
 					while (s != null) {
@@ -572,7 +591,7 @@ namespace ArcaneResonance.Common.Casting
 						s = s.Sub;
 					}
 				}
-				if (items > 6 || selfCount > 1 || footCount > 1)
+				if (items > 6 || selfCount > 1 || footCount > 1 || orbitCount > 1 || summonCount > 1)
 					return PageProblem.GroupBad;
 				if (projectiles > SpellBalance.MaxProjectilesPerCast)
 					return PageProblem.TooManyProjectiles;

@@ -1,0 +1,93 @@
+Glyph: {
+	Ray: "射线"
+	Orbit: "环绕"
+	Summon: "召唤"
+	Phase: "相位"
+	Frost: "霜凝"
+	Mist: "雾隐"
+	Thorn: "晶刺"
+	Decay: "腐朽"
+	Thunder: "雷殛"
+	Bind: "灵缚"
+	Echo: "回响"
+	Overload: "超载"
+	Convert: "转魔"
+	Pact: "契约"
+}
+
+Buffs: {
+	GlyphFrosted: {
+		DisplayName: "霜凝"
+		Description: "行动迟缓；再中一次霜凝会被冻住"
+	}
+	GlyphFrostCool: {
+		DisplayName: "霜痕"
+		Description: "刚被冻过，暂时冻不住"
+	}
+	GlyphMisted: {
+		DisplayName: "雾隐"
+		Description: "视线模糊，接触伤害降低"
+	}
+	GlyphMistCloak: {
+		DisplayName: "雾隐"
+		Description: "敌人更难盯上你"
+	}
+	GlyphThorned: {
+		DisplayName: "晶刺"
+		Description: "脚下的晶刺将要破土"
+	}
+	GlyphDecayed: {
+		DisplayName: "腐朽"
+		Description: "防御随时间一点点腐蚀"
+	}
+	GlyphCharged: {
+		DisplayName: "雷殛"
+		Description: "带着电，下一次受击会电到附近的敌人"
+	}
+	GlyphBound: {
+		DisplayName: "灵缚"
+		Description: "被拴在原地附近，走不远"
+	}
+}
+
+Projectiles: {
+	GlyphRayProj.DisplayName: "射线"
+	GlyphOrbitProj.DisplayName: "环绕符文"
+	GlyphFamiliarProj.DisplayName: "使灵"
+}
+
+Tooltip: {
+	Seals: "  印：{0}"
+}
+
+Pact: {
+	TooWeak: "生命低于一半，契约不会回应。"
+}
+
+UI: {
+	KindSeal: "印"
+	SealSet: "第 {0} 页：印「{1}」"
+	SealRefused: "这一页已有这个印，或者你还没研究它。"
+	SealCell: "印位：把印拖到这里，它作用于整页"
+	PlaceSeal: "放进印位，作用于整页"
+}
+
+Research: {
+	Notes: {
+		Seal: {
+			Name: "印与开掌"
+			Body: "一页字形旁边可以刻一枚印。血肉之墙教会你第一枚：会自己应答的一页。光、风与秩序。"
+			Gate: "击败血肉之墙"
+		}
+		Seal2: {
+			Name: "重印"
+			Body: "机械三王教会你另外两枚：蓄到第四口气的一击，和披着书芯本色的一页。"
+			Gate: "击败全部三个机械 Boss"
+		}
+		Seal3: {
+			Name: "债印"
+			Body: "世纪之花教会你最后一枚：用血付账的一页，还有站在施法者身边的几种形。"
+			Gate: "击败世纪之花"
+		}
+	}
+}

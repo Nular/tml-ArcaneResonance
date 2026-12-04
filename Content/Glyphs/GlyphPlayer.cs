@@ -21,7 +21,7 @@ namespace ArcaneResonance.Content.Glyphs
 		public override void PostUpdateEquips()
 		{
 			if (Player.HeldItem?.ModItem is GlyphBook book)
-				Player.Zones().AddBody(BodyBonus(Player, book.Core));
+				Player.Zones().AddBody(BodyBonus(Player, book.Core) + (book.ActiveHasSeal(GlyphId.Pact) ? SpellBalance.PactBodyBonus : 0f)); // 契约 +3% (m3-systems 5.3.2)
 		}
 
 		public override void PostUpdate()

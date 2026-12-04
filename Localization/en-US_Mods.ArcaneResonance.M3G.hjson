@@ -1,0 +1,93 @@
+Glyph: {
+	Ray: "Ray"
+	Orbit: "Orbit"
+	Summon: "Familiar"
+	Phase: "Phase"
+	Frost: "Rime"
+	Mist: "Veil of Mist"
+	Thorn: "Crystal Thorn"
+	Decay: "Decay"
+	Thunder: "Stormstrike"
+	Bind: "Spirit Bind"
+	Echo: "Echo"
+	Overload: "Overload"
+	Convert: "Transmute"
+	Pact: "Pact"
+}
+
+Buffs: {
+	GlyphFrosted: {
+		DisplayName: "Rimed"
+		Description: "Slowed; a second Rime hit freezes it"
+	}
+	GlyphFrostCool: {
+		DisplayName: "Frostbitten"
+		Description: "Just frozen, cannot be frozen again yet"
+	}
+	GlyphMisted: {
+		DisplayName: "Veiled"
+		Description: "Blinded, deals less contact damage"
+	}
+	GlyphMistCloak: {
+		DisplayName: "Mist Cloak"
+		Description: "Enemies find you harder to target"
+	}
+	GlyphThorned: {
+		DisplayName: "Crystal Thorn"
+		Description: "Thorns are about to break the ground below"
+	}
+	GlyphDecayed: {
+		DisplayName: "Decaying"
+		Description: "Defense rots away over time"
+	}
+	GlyphCharged: {
+		DisplayName: "Charged"
+		Description: "The next hit arcs to enemies nearby"
+	}
+	GlyphBound: {
+		DisplayName: "Spirit-Bound"
+		Description: "Leashed near where it was bound"
+	}
+}
+
+Projectiles: {
+	GlyphRayProj.DisplayName: "Ray"
+	GlyphOrbitProj.DisplayName: "Orbiting Rune"
+	GlyphFamiliarProj.DisplayName: "Familiar"
+}
+
+Tooltip: {
+	Seals: "  Seals: {0}"
+}
+
+Pact: {
+	TooWeak: "The Pact seal will not answer below half life."
+}
+
+UI: {
+	KindSeal: "Seal"
+	SealSet: "Page {0}: seal {1}"
+	SealRefused: "That seal is already on this page, or not researched."
+	SealCell: "Seal slot: drop a seal here, it acts on the whole page"
+	PlaceSeal: "into a seal slot, acts on the whole page"
+}
+
+Research: {
+	Notes: {
+		Seal: {
+			Name: "Seals and the Open Hand"
+			Body: "A page can carry a seal beside its glyphs. The Wall of Flesh taught the first: a page that answers itself. Light, air and order."
+			Gate: "defeat the Wall of Flesh"
+		}
+		Seal2: {
+			Name: "Seals of Weight"
+			Body: "The mechanical bosses taught two more: a charge held to the fourth breath, and a page that wears the core's own colour."
+			Gate: "defeat all three mechanical bosses"
+		}
+		Seal3: {
+			Name: "The Seal of Debt"
+			Body: "Plantera taught the last: a page paid for in blood, and the forms that stand beside the caster."
+			Gate: "defeat Plantera"
+		}
+	}
+}
