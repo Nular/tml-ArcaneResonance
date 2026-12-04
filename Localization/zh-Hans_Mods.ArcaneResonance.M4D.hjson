@@ -1,0 +1,126 @@
+Items: {
+	LeyPliersItem: {
+		DisplayName: 移脉钳
+		Tooltip:
+			'''
+			右键按住 3 秒，把 4 格内的节点收成晶球
+			每游戏日全世界限 2 次；地狱的节点不动
+			“钳口一合，脉就松了”
+			'''
+	}
+
+	NodeOrbItem: {
+		DisplayName: 节点晶球
+		Tooltip:
+			'''
+			右键空地放下节点；每移一次，强度 −10%
+			30 分钟内不放，节点自己飞回原位
+			“里面有一小团灵脉在转”
+			'''
+	}
+
+	SkyDiscItem: {
+		DisplayName: 天穹盘
+		Tooltip:
+			'''
+			天穹仪式的基座，在太空层成对摆放
+			“金盘上悬着一颗星”
+			'''
+	}
+}
+
+Tiles: {
+	SkyDiscTile: {
+		MapEntry: 天穹盘
+	}
+}
+
+Refusal: {
+	Disabled: 服务器设置里关了改动世界，节点动不了。
+	NoPliers: 手里没有移脉钳。
+	NotResearched: 笔记「移脉」还没做完，钳口不听使唤。
+	NoNode: 那一格没有节点。
+	TooFar: 离得太远。
+	Underworld: 地狱里的节点不动，也不能放进地狱。
+	DailyLimit: 今天已经移了 2 次，等下一个白天。
+	TokenGone: 灵脉已归位。这颗晶球只剩玻璃。
+	OutOfWorld: 太靠近世界边缘。
+	NotOpenAir: 这里不是空地：周围 3×3 格要没有方块，也没有液体。
+	TooClose: 离别的节点不到 60 格。
+	TownHouse: 离城镇 NPC 的住所不到 25 格。
+	CreateCore: 立枢要阶 3 以上、不含熔的晶体。阵核现在是：{0}。
+}
+
+Notice: {
+	Picked: 节点收成了晶球。30 分钟内放下，否则它飞回原位。
+	Placed: 节点落地生根，灵脉重新连上。
+	Restored: 一颗晶球超时了，它的节点已飞回原位。
+}
+
+Pliers: {
+	NoNode: 4 格内没有节点。站到它的光旁边。
+	Gone: 节点不见了。
+	Moved: 你走远了，节点落回原处。
+}
+
+Orb: {
+	Spent: 空球。里面的节点已经回家。
+	AspectLine: 节点：{0}，强度 {1}
+	FromLine: 取自格 {0}，{1}。30 分钟内不放下，它会飞回那里。
+}
+
+Recipes: {
+	NodeCreate: {
+		Name: 立枢
+		Success: 晶体碎开，阵心上方亮起一个新节点。
+	}
+}
+
+Sky: {
+	ShowerStart: 头顶的星松动了，开始往下落。
+	ShowerEnd: 最后一颗星落完了。
+	MoonEnded: 月亮被放了手。夜里只剩夜。
+	MeteorEnough: 天上的石头已经够多。仪式没叫来什么，祭品退还。
+	Recipes: {
+		CallMeteor: {
+			Name: 唤陨
+			Success: 天空松手，落下一块石头。
+		}
+		StarShower: {
+			Name: 星雨
+			Success: 星从头顶松开。
+		}
+		FinalMoon: {
+			Name: 终月
+			Success: 月亮提前放了手。
+		}
+	}
+}
+
+Research: {
+	Notes: {
+		M4Transplant: {
+			Name: 移脉
+			Body: 脉不属于脚下的石头。节点能被提起，搬一小段，放在需要它的地方。每搬一次，劲头弱一成。
+			Gate: 击败拜月教邪教徒
+		}
+		M4Create: {
+			Name: 立枢
+			Body: 一颗阶 3 以上的晶体，在对的地方献出去，会醒出一个新节点。比老节点弱，但它是新的。
+			Gate: 击败月亮领主
+		}
+		M4Sky: {
+			Name: 天穹盘
+			Body: 地表线以上，天会回应一块平平的盘子。它能放下一块石头，松开星子，或让一轮饿月提前放手。
+			Gate: 击败拜月教邪教徒
+		}
+	}
+	Names: {
+		C_M4n_LeyPliers: 移脉钳
+		C_M4n_RiteCreate: 秘仪：立枢
+		C_M4s_SkyDisc: 天穹盘
+		C_M4s_RiteMeteor: 仪式：唤陨
+		C_M4s_RiteShower: 仪式：星雨
+		C_M4s_RiteFinalMoon: 仪式：终月
+	}
+}

@@ -1,0 +1,79 @@
+Entries: {
+	world: {
+		transplant: {
+			Title: Node Transplant
+			Hint: After the Lunatic Cultist falls, the note "Moving the Vein" teaches it.
+			Brief: Pliers fold a node in 3 s; 2 a day, -10% strength
+			Lore: The vein knows its keeper, not its stone.
+			What:
+				'''
+				Right-click and hold the ley pliers for 3 s: the nearest node within 4 tiles becomes a node orb in your bag, remembering its aspect, strength and place.
+				· Each move takes 10% off the strength, never below 75; a node already weaker keeps its strength.
+				· 2 moves per game day for the whole world.
+				· Underworld nodes do not move, and none may be put down there.
+				Right-click open ground to put the orb down: the 3x3 tiles around it hold no blocks and no liquid; another node is 60 tiles away or more; a town NPC's home is 25 tiles away or more. The ley lines then reconnect.
+				The orb is only a voucher. Not put down within 30 minutes of being taken, the node flies home, the old orb turns to empty glass, and putting it down says "the ley line has settled". Leaving the world with the orb is the same, and the time the world was closed counts.
+				'''
+			How:
+				'''
+				Prepare:
+				· Research: the note "Moving the Vein" (appears after the Lunatic Cultist falls; anchors Earth, Order, Air).
+				· Ley pliers: at an Ancient Manipulator, from 10 stardust fragments, 1 ley stake and 5 iron or lead bars.
+				Use: stand next to a node, right-click with the pliers and hold. Walking more than 5 tiles away, or changing the held item, stops it.
+				Margin: Two moves a day. Decide which node first.
+				'''
+			Obtain: The pliers are crafted at an Ancient Manipulator; the node orb is made by the pliers and cannot be crafted.
+		}
+	}
+	rite: {
+		nodecreate: {
+			Title: Raise a Node
+			Hint: After the Moon Lord falls, the note "Raising a Hub" teaches it.
+			Brief: Give a tier 3 crystal, raise a node; 12 per world
+			Lore: Old hubs do not multiply. New ones are raised.
+			What:
+				'''
+				An anchor-form rite that raises a new node at the core. The core is a crystal of tier 3 or more, any aspects, but without Magma (the Magma crystal is the abyss nail's core). The rite uses it up, and the node takes its first aspect.
+				The new node's strength is 60% of the average strength of all nodes, rounded down.
+				· At most 12 per world; the total stays within 120 nodes.
+				· The core must be 60 tiles or more from another node, or the rite cannot start.
+				· Any hour, any place.
+				'''
+			How:
+				'''
+				Prepare:
+				· Research: the note "Raising a Hub"; the Moon Lord defeated; the anchor diagram.
+				· Diagram: at least 2 abyss piles per side, at least 4 chalk marks, mirrored.
+				· Offerings: 5 luminite bars, 2 ley stakes, 1 order draught.
+				· The rite takes 90 s. It cannot be done when the server settings forbid changing the world.
+				Margin: The draught need not match the aspect; only the order draught is taken.
+				'''
+			Obtain: The rite has no product, only the node.
+		}
+		skyrites: {
+			Title: Sky Rites
+			Hint: After the Lunatic Cultist falls, the note "The Sky Disc" teaches them.
+			Brief: Three rites in space: meteor, star shower, final moon
+			Lore: What falls from the sky can also be asked.
+			What:
+				'''
+				The three rites share the sky disc and are done in space, with no core. At the wrong hour, or with no event running, they cannot start, and no residue is made. They are also off when the server settings forbid changing the world or weather rites, and with host-only rituals set, only the host may do them.
+				Call a Meteor: at night. A meteor lands once, one per 3 game days. When the sky already holds vanilla's cap of meteorite, nothing lands, the offerings are returned and no cooldown starts.
+				Star Shower: at night. For the next 60 s stars fall over every player on or above the surface, at most 10 each; one per game day.
+				Final Moon: while a Pumpkin Moon or Frost Moon runs. It ends early with no event reward; one per game day.
+				'''
+			How:
+				'''
+				Prepare:
+				· Research: the note "The Sky Disc"; the Lunatic Cultist defeated.
+				· Diagram: at least 1 sky disc per side, at least 4 chalk marks, mirrored; space. The rite takes 30 s.
+				· Meteor offerings: 10 meteorite bars, 3 stardust fragments.
+				· Shower offerings: 5 fallen stars, 1 mana flower.
+				· Final moon offerings: 30 pumpkins (Pumpkin Moon) or 100 snow blocks (Frost Moon), and 3 each of the souls of fright, might and sight.
+				The offerings pick the rite: whichever set you carry is the rite.
+				Margin: The shower falls only where someone stands on or above the surface.
+				'''
+			Obtain: The sky disc is crafted at an anvil from 5 sunplate blocks, 2 gold bars and 1 fallen star.
+		}
+	}
+}
