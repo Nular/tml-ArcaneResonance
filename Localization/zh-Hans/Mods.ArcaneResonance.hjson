@@ -197,6 +197,10 @@ Research: {
 		C_M4r_DiagramSummon: 阵图：唤引
 		C_M4r_Pillar: 秘仪：四柱共振
 		C_M4r_SkySeal: 秘仪：天穹封印
+		C_M4r_Golem: 秘仪：古砖密令
+		C_M4r_StillWind: 秘仪：静风咒
+		C_M4r_TwilightVeil: 秘仪：暮帘
+		C_M4r_TrueNameSong: 秘仪：真名点唱
 	}
 
 	Scan: {
@@ -351,7 +355,7 @@ Research: {
 
 		Ley: {
 			Name: 灵脉
-			Body: 节点不是孤单的。土载着它们之间的虚，像一条河。海上起雾，炮口便找不着靶子。
+			Body: 节点不是孤单的。土载着它们之间的虚，像一条河。海上起雾，炮口便找不着靶子。风若停了，龙卷在海上也站不稳。
 		}
 
 		Anchor: {
@@ -884,6 +888,26 @@ Ritual: {
 		SkySeal: {
 			Name: 天穹封印
 			Success: 封印合在星空之下，一枚天穹封印的秘印落入你手中。
+		}
+
+		GolemWrit: {
+			Name: 古砖密令
+			Success: 砖上的字一一亮起，一枚古砖密令落入你手中。
+		}
+
+		StillWind: {
+			Name: 静风咒
+			Success: 风屏住了呼吸，一枚静风咒的秘印落入你手中。
+		}
+
+		TwilightVeil: {
+			Name: 暮帘
+			Success: 暮色落在阵里，一枚暮帘秘印落入你手中。
+		}
+
+		TrueNameSong: {
+			Name: 真名点唱
+			Success: 名字念完了，一枚真名点唱秘印落入你手中。
 		}
 	}
 

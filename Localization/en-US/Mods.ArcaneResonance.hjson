@@ -197,6 +197,10 @@ Research: {
 		C_M4r_DiagramSummon: Summon Diagram
 		C_M4r_Pillar: Arcanum: Pillar Resonance
 		C_M4r_SkySeal: Arcanum: Sky Seal
+		C_M4r_Golem: Arcanum: Ancient Brick Writ
+		C_M4r_StillWind: Arcanum: Still Wind
+		C_M4r_TwilightVeil: Arcanum: Twilight Veil
+		C_M4r_TrueNameSong: Arcanum: True Name Chant
 	}
 
 	Scan: {
@@ -351,7 +355,7 @@ Research: {
 
 		Ley: {
 			Name: Ley Lines
-			Body: The nodes are not alone. Earth carries the void between them like a river. When fog rises on the sea, the cannons lose their mark.
+			Body: The nodes are not alone. Earth carries the void between them like a river. When fog rises on the sea, the cannons lose their mark. When the wind dies, even a sea-borne twister cannot stand.
 		}
 
 		Anchor: {
@@ -884,6 +888,26 @@ Ritual: {
 		SkySeal: {
 			Name: Sky Seal
 			Success: The seal closes over the stars. A sky seal sigil drops into your hands.
+		}
+
+		GolemWrit: {
+			Name: Ancient Brick Writ
+			Success: The bricks speak once. An ancient brick writ drops into your hands.
+		}
+
+		StillWind: {
+			Name: Still Wind
+			Success: The wind holds its breath. A still-wind sigil settles in your hands.
+		}
+
+		TwilightVeil: {
+			Name: Twilight Veil
+			Success: Dusk settles over the circle. A twilight veil sigil drops into your hands.
+		}
+
+		TrueNameSong: {
+			Name: True Name Chant
+			Success: The name is sung through. A true name chant sigil drops into your hands.
 		}
 	}
 

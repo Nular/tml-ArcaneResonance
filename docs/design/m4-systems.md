@@ -464,7 +464,7 @@ chosen-design 5.1–5.4 已经写了 13 个秘仪里 9 个的准备、通用效�
 
 | 秘仪 | 原写法 | 评审核到的原版事实 | 改成 |
 |---|---|---|---|
-| 静风咒（公爵） | "是 NPC 就拦召唤，是弹幕就丢弃" | 鲨鱼龙卷是**弹幕**（ProjectileID 384 龙卷箭、385 龙卷），由公爵 AI 用 `NewProjectile` 生成；鲨鱼龙（NPC 372/373）是另一种冲刺怪，不是龙卷（评审 S4） | 只走 K3：`ProjectileTweak(DukeFishron, buff, 385, 0, p => p.timeLeft /= 2)`，寿命减半；"无风"用 `Main.windSpeedTarget`（已核存在）的绝对值 < 0.1【估算】，并设成必须满足的天时（plan 3.2，防止和海雾帷抢配方，评审 S6） |
+| 静风咒（公爵） | "是 NPC 就拦召唤，是弹幕就丢弃" | 鲨鱼龙卷是**弹幕**（ProjectileID 385 龙卷箭、384 龙卷，T4-a 反编译更正；386 是大龙卷），由公爵 AI 用 `NewProjectile` 生成；鲨鱼龙（NPC 372/373）是另一种冲刺怪，不是龙卷（评审 S4） | 只走 K3：`ProjectileTweak(DukeFishron, buff, 385, 0, p => p.timeLeft /= 2)`，寿命减半（T4-a 实做：箭生出的 384/386 龙卷也继承标记、同样减半）；"无风"用 `Main.windSpeedTarget`（已核存在）的绝对值 < 0.1【估算】，并设成必须满足的天时（plan 3.2，防止和海雾帷抢配方，评审 S6） |
 | 磁乱结界（火星） | 军官受伤 +10%；飞碟射线瞄准 −20% | 军官的护盾是独立 NPC 384（力场球），护盾在时军官 `dontTakeDamage=true`，球被打掉 180 刻后再生；所以给军官加受伤在护盾期无效（评审 S5）。飞碟射线、导弹、激光是弹幕 447/448/449 | 军官：`SummonBlock(MartianOfficer, buff, 384, 0.5f)`，克制期间**再生的**护盾一半不出（第一次生成早于克制，管不到，文案写"护盾打掉以后，一半不再回来"）；飞碟：`Slow(MartianSaucerCore, buff, 0.8f)`。chosen-design 5.2、5.4 已同步改 |
 
 ---
