@@ -1,0 +1,126 @@
+Items: {
+	LeyPliersItem: {
+		DisplayName: Ley Pliers
+		Tooltip:
+			'''
+			Right-click and hold 3 s: folds a node within 4 tiles into an orb
+			2 per game day for the whole world; underworld nodes stay
+			"One snap and the vein comes loose"
+			'''
+	}
+
+	NodeOrbItem: {
+		DisplayName: Node Orb
+		Tooltip:
+			'''
+			Right-click open ground to put the node down; -10% strength per move
+			Not put down within 30 minutes, the node flies home
+			"A small knot of ley turns inside"
+			'''
+	}
+
+	SkyDiscItem: {
+		DisplayName: Sky Disc
+		Tooltip:
+			'''
+			Base of the sky rites; set in pairs in space
+			"A star hangs over a golden disc"
+			'''
+	}
+}
+
+Tiles: {
+	SkyDiscTile: {
+		MapEntry: Sky Disc
+	}
+}
+
+Refusal: {
+	Disabled: The server settings forbid changing the world. The node will not move.
+	NoPliers: You are not holding the ley pliers.
+	NotResearched: The note "Moving the Vein" is not finished. The jaws will not obey.
+	NoNode: There is no node on that tile.
+	TooFar: Too far away.
+	Underworld: Underworld nodes do not move, and none may be put down there.
+	DailyLimit: Two moves already today. Wait for the next day.
+	TokenGone: The ley line has already settled. This orb is only glass now.
+	OutOfWorld: Too close to the edge of the world.
+	NotOpenAir: Not open ground: the 3x3 tiles around it must hold no blocks and no liquid.
+	TooClose: Less than 60 tiles from another node.
+	TownHouse: Less than 25 tiles from a town NPC's home.
+	CreateCore: Raising a node takes a crystal of tier 3 or more that holds no Magma. What lies in the core now: {0}.
+}
+
+Notice: {
+	Picked: The node folds into an orb. Put it down within 30 minutes or it flies home.
+	Placed: The node takes root. The ley lines shift to meet it.
+	Restored: An orb ran out of time. Its node flew home.
+}
+
+Pliers: {
+	NoNode: No node within 4 tiles. Stand next to its glow.
+	Gone: The node is gone.
+	Moved: You stepped away. The node settles back.
+}
+
+Orb: {
+	Spent: Empty glass. The node it held has gone home.
+	AspectLine: Node: {0}, strength {1}
+	FromLine: Taken from tile {0}, {1}. Not put down within 30 minutes, it flies back there.
+}
+
+Recipes: {
+	NodeCreate: {
+		Name: Raise a Node
+		Success: The crystal gives way. A new node opens above the core.
+	}
+}
+
+Sky: {
+	ShowerStart: Stars loosen overhead and begin to fall.
+	ShowerEnd: The last star has fallen.
+	MoonEnded: The moon is let go. The night is only a night again.
+	MeteorEnough: The sky already holds enough stone. The rite called nothing; the offerings are returned.
+	Recipes: {
+		CallMeteor: {
+			Name: Call a Meteor
+			Success: The sky lets go of a stone.
+		}
+		StarShower: {
+			Name: Star Shower
+			Success: Stars come loose overhead.
+		}
+		FinalMoon: {
+			Name: Final Moon
+			Success: The moon is let go early.
+		}
+	}
+}
+
+Research: {
+	Notes: {
+		M4Transplant: {
+			Name: Moving the Vein
+			Body: The ley does not belong to its stone. A node can be lifted out, carried a short way, and set down where the vein is wanted. Each move leaves it a tenth weaker.
+			Gate: defeat the Lunatic Cultist
+		}
+		M4Create: {
+			Name: Raising a Hub
+			Body: A crystal of tier 3 or more, given up in the right place, wakes a node of its own. Weaker than the old ones, but new.
+			Gate: defeat the Moon Lord
+		}
+		M4Sky: {
+			Name: The Sky Disc
+			Body: Above the surface line the sky answers a plain disc. It will drop a stone, loosen the stars, or let a hungry moon go early.
+			Gate: defeat the Lunatic Cultist
+		}
+	}
+	Names: {
+		C_M4n_LeyPliers: Ley Pliers
+		C_M4n_RiteCreate: Arcanum: Raise a Node
+		C_M4s_SkyDisc: Sky Disc
+		C_M4s_RiteMeteor: Rite: Call a Meteor
+		C_M4s_RiteShower: Rite: Star Shower
+		C_M4s_RiteFinalMoon: Rite: Final Moon
+	}
+}

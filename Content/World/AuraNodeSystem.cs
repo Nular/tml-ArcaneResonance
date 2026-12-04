@@ -243,7 +243,7 @@ namespace ArcaneResonance.Content.World
 		/// <summary>Server / single player: a boss died here (chosen-design 3.3 "Boss 死处会长出新节点").</summary>
 		internal static void OnBossDeath(NPC npc)
 		{
-			if (Main.netMode == NetmodeID.MultiplayerClient || !loaded || Nodes.Count >= MaxNodes)
+			if (Main.netMode == NetmodeID.MultiplayerClient || !loaded || Nodes.Count + Reserved >= MaxNodes)
 				return;
 			int x = (int)(npc.Center.X / 16f), y = (int)(npc.Center.Y / 16f);
 			if (!WorldGen.InWorld(x, y, 10) || TooClose(x, y, BossNodeSpacing))
@@ -274,11 +274,102 @@ namespace ArcaneResonance.Content.World
 		/// </summary>
 		public static bool AddNode(int x, int y, byte aspect, short strength, int spacing = 8)
 		{
-			if (Main.netMode == NetmodeID.MultiplayerClient || Nodes.Count >= MaxNodes || !WorldGen.InWorld(x, y, 10) || TooClose(x, y, spacing))
+			if (Main.netMode == NetmodeID.MultiplayerClient || Nodes.Count + Reserved >= MaxNodes || !WorldGen.InWorld(x, y, 10) || TooClose(x, y, spacing))
 				return false;
 			var node = new AuraNode { X = (short)x, Y = (short)y, Aspect = aspect < AspectRegistry.Count ? aspect : (byte)AspectRegistry.Order, Strength = strength };
 			Nodes.Add(node);
 			loaded = true;
+			Apply(node);
+			Changed();
+			if (Main.netMode == NetmodeID.Server)
+				NetMessage.SendData(MessageID.WorldData);
+			return true;
+		}
+
+		// ---------- M4 T2-D (plan 2.4): moving and removing nodes (the node transplant, m4-systems 7.1) ----------
+
+		/// <summary>The underworld layer (maxTilesY - 200 and below): nodes there never move (m4-systems 7.1: the underworld keeps at least <see cref="MinUnderworldNodes"/>).</summary>
+		public static bool InUnderworld(int tileY) => tileY >= UnderworldTop;
+
+		/// <summary>True when no node is within <paramref name="spacing"/> tiles (square, like generation) of this tile.</summary>
+		public static bool IsFree(int x, int y, int spacing) => !TooClose(x, y, spacing);
+
+		/// <summary>True when the 3x3 around the tile is open air (no solid tile, no liquid): where a node may hang.</summary>
+		public static bool IsOpenAir(int x, int y) => OpenAir(x, y);
+
+		/// <summary>Node slots the transplant tokens hold back (a taken node keeps its place in the 120 until it is put back or restored).</summary>
+		private static int Reserved => NodeMove.NodeTokenSystem.PendingCount;
+
+		/// <summary>Takes the node's bonus out of the aura grid again (the tendency of its cell stays; shortcut: the original tendency is not stored).</summary>
+		private static void Unapply(AuraNode n)
+		{
+			Point c = AuraGrid.CellOfTile(n.X, n.Y);
+			for (int dx = -1; dx <= 1; dx++)
+				for (int dy = -1; dy <= 1; dy++)
+					AuraSystem.AddBase(c.X + dx, c.Y + dy, -(dx == 0 && dy == 0 ? n.Strength : n.Strength / 2));
+		}
+
+		/// <summary>
+		/// Server / single player: takes the node standing on exactly this tile out of the world (aura bonus back, list changed, synced).
+		/// The caller decides whether it may go (the transplant refuses underworld nodes and checks the sender).
+		/// </summary>
+		public static bool RemoveNode(int x, int y, out AuraNode removed)
+		{
+			removed = default;
+			if (Main.netMode == NetmodeID.MultiplayerClient)
+				return false;
+			int i = Nodes.FindIndex(n => n.X == x && n.Y == y);
+			if (i < 0)
+				return false;
+			removed = Nodes[i];
+			Nodes.RemoveAt(i);
+			Unapply(removed);
+			Changed();
+			if (Main.netMode == NetmodeID.Server)
+				NetMessage.SendData(MessageID.WorldData);
+			return true;
+		}
+
+		/// <summary>
+		/// Server / single player: puts a node back at a tile and ignores the spacing and the cap (the slot was reserved by its token).
+		/// Used when a token runs out and the node returns to where it was taken from.
+		/// </summary>
+		public static void RestoreNode(AuraNode node)
+		{
+			if (Main.netMode == NetmodeID.MultiplayerClient)
+				return;
+			Nodes.Add(node);
+			loaded = true;
+			Apply(node);
+			Changed();
+			if (Main.netMode == NetmodeID.Server)
+				NetMessage.SendData(MessageID.WorldData);
+		}
+
+		/// <summary>
+		/// Server / single player: moves the node on <paramref name="from"/> to <paramref name="to"/> in one step, optionally with a new strength.
+		/// Returns false (and changes nothing) when there is no node there, or the target is closer than <paramref name="spacing"/> to another node.
+		/// shortcut: the transplant itself takes the node out first and puts it down later (two steps, tokens in between); this one-step form is for tools such as the debugger.
+		/// </summary>
+		public static bool MoveNode(int fromX, int fromY, int toX, int toY, short strength = -1, int spacing = BossNodeSpacing)
+		{
+			if (Main.netMode == NetmodeID.MultiplayerClient || !WorldGen.InWorld(toX, toY, 10))
+				return false;
+			int i = Nodes.FindIndex(n => n.X == fromX && n.Y == fromY);
+			if (i < 0)
+				return false;
+			AuraNode node = Nodes[i];
+			Nodes.RemoveAt(i);
+			if (TooClose(toX, toY, spacing)) {
+				Nodes.Insert(i, node);
+				return false;
+			}
+			Unapply(node);
+			node.X = (short)toX;
+			node.Y = (short)toY;
+			if (strength >= 0)
+				node.Strength = strength;
+			Nodes.Add(node);
 			Apply(node);
 			Changed();
 			if (Main.netMode == NetmodeID.Server)
