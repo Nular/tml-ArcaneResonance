@@ -1,0 +1,34 @@
+Ritual: {
+	CounterLine: 一颗齿轮卡死——整条手臂都停了！
+	WireCut: 电线断了，齿轮空转，卡锁散了！
+}
+
+Items: {
+	GearLockSigil: {
+		DisplayName: 齿轮卡锁秘印
+		Tooltip:
+			'''
+			射出一枚齿轮符文：打中的第一个敌人被卡住。普通敌人定身 2 秒；Boss 和 Boss 的部件减速 15%，持续 3 秒。
+			对机械骷髅王：鼠标指向哪只手臂，就卡住哪只，其余三只照旧。
+			“卡住一颗齿轮，就停一只手。”
+			'''
+		CoreLine: 阵核：{0}
+		ResidualLine: 残印：没有克制效果
+	}
+}
+
+Buffs: {
+	GearLockDebuff: {
+		DisplayName: 齿轮卡锁
+		Description: 一颗齿轮卡死，这只手臂时停时走
+	}
+
+	GearLockHoldDebuff: {
+		DisplayName: 被卡住
+		Description: 动弹不得；Boss 只是变慢
+	}
+}
+
+Projectiles: {
+	GearLockRuneProj.DisplayName: 齿轮符文
+}

@@ -1,0 +1,28 @@
+Entries: {
+	arcana: {
+		destroyer: {
+			Title: The Destroyer - Rust Rain
+			Hint: Finish the second-tier brewing note at the research desk, then gather an Earth-Water crystal and a Rust Tonic.
+			Brief: Earth-Water, domain; segments lose 15 armor, fewer probes
+			Lore: Iron meets water and earth, and rusts. However long the serpent, it is made of iron.
+			What:
+				'''
+				Signature: Earth fixed, the second aspect is Water or Fire depending on the world, domain form. Counter "Rust, eating in" lasts 20 s (expert 16 s, master 13 s):
+				· Every segment of the Destroyer loses 15 armor. The head has none to begin with, so this falls mostly on the body and the tail.
+				· Each time a body segment is hit it has a 1 in 25 chance to release a probe; during the counter about half of them are stopped. A segment whose probe was stopped never releases another for the rest of the fight.
+				When the counter ends it has adapted: it will not work a second time in the same fight.
+				Sigil effect: a rust rain at the caster's feet, radius 25 tiles, 20 s. Metal and machine enemies inside lose 15 armor: the Destroyer and its probes, the Twins, Skeletron Prime and its arms, armored skeletons, possessed armor, mimics, and the Martians' machines. The rain does no damage; it only thins the iron.
+				'''
+			How:
+				'''
+				Preparation:
+				· Research: the second-tier brewing note, plus the domain diagram.
+				· Diagram: at least 2 stone pedestals per side, at least 6 chalk marks; the core is an Earth-Water crystal, grown on stone by the water. If this world's second aspect is Fire, the core is an Earth-Fire crystal.
+				· Offerings: 20 iron bars (lead bars in a lead world), 1 Rust Tonic, 5 souls of might.
+				· Time: a rainy night. Site: the underground layer, below the surface layer. The rite takes 45 s. A wrong time or site makes a residual sigil.
+				Margin: a segment whose probe was stopped does not make up for it later, so the earlier the sigil, the more segments it seals. Cast it as the Destroyer arrives.
+				'''
+			Obtain: The sigil is made by the rite, not crafted. The Rust Tonic is brewed.
+		}
+	}
+}

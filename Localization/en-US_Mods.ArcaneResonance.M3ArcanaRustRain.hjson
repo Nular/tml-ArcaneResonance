@@ -1,0 +1,28 @@
+Ritual: {
+	CounterLine: Water and earth work into the iron - the serpent rusts!
+}
+
+Items: {
+	RustRainSigil: {
+		DisplayName: Rust Rain Sigil
+		Tooltip:
+			'''
+			Brings down a 20 s rust rain: metal and machine enemies inside lose 15 armor.
+			Against the Destroyer: every segment loses another 15 armor, and fewer probes are released.
+			"Iron meets water and earth, and rusts."
+			'''
+		CoreLine: Core: {0}
+		ResidualLine: Residual sigil: no counter effect
+	}
+}
+
+Buffs: {
+	RustRainDebuff: {
+		DisplayName: Rust Rain
+		Description: The plating rusts and thins
+	}
+}
+
+Projectiles: {
+	RustRainFieldProj.DisplayName: Rust Rain Field
+}
