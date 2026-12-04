@@ -23,6 +23,8 @@ namespace ArcaneResonance.Content.Alchemy
 		public const byte Smokedew = 4, Windbell = 5, Snowpuff = 6, Sandthorn = 7, Vineheart = 8;
 		/// <summary>M3 T1: 蚀心苔 (wild on corrupt / crimson grass) and 枯荣花 (bred only, 藤心 x 蚀心苔).</summary>
 		public const byte Gloommoss = 9, Witherbloom = 10;
+		/// <summary>M3 T2-D: 圣辉兰 (wild on hallowed grass), 赤脉藤 (wild on crimson grass), 晨星花 (bred only, 圣辉兰 x 风铃草).</summary>
+		public const byte Haloorchid = 11, Redvein = 12, Dawnstar = 13;
 
 		/// <summary>Species of a cross. Fixed crosses first; otherwise one of the parents at random.</summary>
 		public static byte Cross(byte a, byte b)
@@ -31,6 +33,12 @@ namespace ArcaneResonance.Content.Alchemy
 				return Smokedew; // fire over water = smoke dew (plan.md 4.3: 蜂王 offering)
 			if ((a == Vineheart && b == Gloommoss) || (a == Gloommoss && b == Vineheart))
 				return Witherbloom; // life over void = the withering herb (M3 T1, the 枯荣轮转 offering)
+			// M3 T2-D: the crimson dark parent crosses to the withering herb too (a crimson-only world has no other dark parent in reach).
+			if ((a == Vineheart && b == Redvein) || (a == Redvein && b == Vineheart))
+				return Witherbloom;
+			// M3 T2-D: light over air = the morning star flower (the one light-side cross).
+			if ((a == Haloorchid && b == Windbell) || (a == Windbell && b == Haloorchid))
+				return Dawnstar;
 			return Main.rand.NextBool() ? a : b;
 		}
 

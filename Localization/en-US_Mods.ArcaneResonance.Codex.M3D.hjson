@@ -1,0 +1,116 @@
+Entries: {
+	herbs: {
+		light: {
+			Title: Haloorchid and Dawnstar
+			Hint: Finish the note "Law of Light".
+			Brief: Haloorchid crossed with windbell gives dawnstar
+			Lore: Light fell to the ground and opened as a flower. The flower borrowed a wind, and became a morning star.
+			What:
+				'''
+				· Haloorchid: Fire 1, Order 2. Grows wild on hallowed grass, on the surface and underground; x1.5 growth by day. Glows when ripe.
+				· Dawnstar: Fire 2, Order 2. Never wild, only a cross of haloorchid and windbell; x2 growth in the first and last 2 hours of the day. Glows when ripe.
+				Crossing follows the old herb rule: both plants in flower, within 2 tiles sideways and 1 up or down, pollinated, picked for one extra cross seed.
+				'''
+			How:
+				'''
+				Pick haloorchid seeds in the Hallow. Haloorchid takes only hallowed grass (and clay pots and planter boxes); windbell lives on hallowed grass too, so both can share one patch.
+				Margin: the elixir needs one dawnstar. Keep two as parents; do not harvest them all.
+				'''
+			Obtain: Haloorchid seeds come from hallowed grass, windbell from grass. Dawnstar seeds come only from the cross.
+		}
+		redvein: {
+			Title: Redvein
+			Hint: Finish the note "Shadow of Decay".
+			Brief: The crimson dark parent; it crosses with vineheart too
+			Lore: A vine in the dark, red in the veins. It wants no light, only night.
+			What:
+				'''
+				· Redvein: Void 2, Life 1. Grows wild on crimson grass and crimson jungle grass, on the surface and underground; x1.25 growth at night, x2 in a blood moon.
+				· Crossed with vineheart it gives witherbloom, the same as the gloommoss road. Use it when the crimson is the only dark ground in reach.
+				Crossing follows the old herb rule: both plants in flower, within 2 tiles sideways and 1 up or down, pollinated, picked for one extra cross seed.
+				'''
+			How:
+				'''
+				Pick redvein seeds in the crimson, take them to the jungle and plant them beside vineheart. Redvein takes only crimson grass (and clay pots and planter boxes).
+				Margin: the elixir needs one redvein herb. Do not harvest all your parents.
+				'''
+			Obtain: Redvein seeds come from crimson grass and crimson jungle grass; vineheart from jungle grass.
+		}
+	}
+
+	research: {
+		n_lightlaw: {
+			Title: Note: Law of Light
+			Hint: Finish the note "Dawn and Dusk" first.
+			Brief: Fire, Order, Air; the road to Light
+			Lore: Light is fire that keeps to a rule. Loosen the rule and it only burns.
+			What:
+				'''
+				Second note of the dualism line. Base cost: Fire 4, Order 3, Air 2. Anchors: Fire, Order, Air. Needs "Dawn and Dusk" first.
+				Unlocks: the cross of haloorchid and dawnstar, and the geo-fusion of the Light crystal (see the rite pages).
+				'''
+			How:
+				'''
+				On the board Fire and Order already sit side by side, and Order comes from Air: a run of Fire, one Order, then Air links the three anchors.
+				Margin: when it is done, go find haloorchid in the Hallow.
+				'''
+		}
+		n_shadowdecay: {
+			Title: Note: Shadow of Decay
+			Hint: Finish the note "Law of Light" first.
+			Brief: Life, Void, Air; the road to Decay and Spirit
+			Lore: Rot is life with a hollow in it. Follow the hollow down and the dark has a door.
+			What:
+				'''
+				Third note of the dualism line. Base cost: Life 4, Void 4, Earth 2. Anchors: Life, Void, Air. Needs "Law of Light" first.
+				Unlocks: the cross of redvein, the recipe of the Arcane Elixir, and the geo-fusion of the Spirit crystal (see the rite pages).
+				'''
+			How:
+				'''
+				On the board Water meets Life, Earth meets both Life and Void, and Void leans on Air: from Water to Earth to Void, and close on Air.
+				Margin: the elixir wants a herb from each side, light and dark, so both notes must be done.
+				'''
+		}
+	}
+
+	alchemy: {
+		m3_draughts: {
+			Title: The Four Offering Draughts
+			Hint: Research the note "Brewing" to open the draught recipes.
+			Brief: Rust, mist, guard and bone; none can be drunk
+			Lore: Some draughts are drunk only by rites. They do not go into a mouth, they go into a circle.
+			What:
+				'''
+				Four draughts, all offerings of an arcanum or a ward, none can be drunk. Brewed with bottled water at a placed bottle:
+				· Rust Tonic: iron or lead bar 2, mossbell 1, rainlily 1. For the Destroyer's arcanum.
+				· Mist Draught: windbell 2, rainlily 1. For the ward against the Pirate Invasion.
+				· Guard Draught: mossbell 2, order draught 1. For the ward of the Old One's Army.
+				· Bone Draught: bone 10, gloommoss 1. For Plantera's arcanum.
+				'''
+			How:
+				'''
+				Seeds and picking are on the herb pages. Keep these four after brewing; do not drink them as tonics.
+				Margin: the Bone Draught needs gloommoss, found only in the corruption or the crimson. Do not wait for the day of the circle to fetch it.
+				'''
+			Obtain: Brewed with bottled water and the ingredients at a placed bottle.
+		}
+		elixir: {
+			Title: Arcane Elixir
+			Hint: Finish the note "Shadow of Decay", and have all three mechanical bosses down.
+			Brief: Drunk: potion zone +8% for 8 minutes
+			Lore: One drop of dawnstar, one of redvein. Light and dark, half each, make the whole.
+			What:
+				'''
+				· Drunk: 8% increased damage for 8 minutes (see "The four damage zones" for the potion zone).
+				· The potion zone takes only the highest, with no stacking: drink it with the Heartguard draught and only the 8% counts.
+				· Before all three mechanical bosses are down it gives only 5%.
+				'''
+			How:
+				'''
+				Brewed at a placed bottle: bottled water, dawnstar 1, redvein 1, Heartguard draught 1. Needs "Shadow of Decay" and all three mechanical bosses down.
+				Margin: dawnstar must be crossed and redvein fetched from the crimson; plant first, brew later.
+				'''
+			Obtain: Brewed at a placed bottle; not sold.
+		}
+	}
+}

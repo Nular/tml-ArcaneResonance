@@ -1,0 +1,90 @@
+Items: {
+	Haloorchid: {
+		DisplayName: 圣辉兰
+		// Tooltip: ""
+	}
+
+	HaloorchidSeeds: {
+		DisplayName: 圣辉兰种子
+		// Tooltip: ""
+	}
+
+	Redvein: {
+		DisplayName: 赤脉藤
+		// Tooltip: ""
+	}
+
+	RedveinSeeds: {
+		DisplayName: 赤脉藤种子
+		// Tooltip: ""
+	}
+
+	Dawnstar: {
+		DisplayName: 晨星花
+		// Tooltip: ""
+	}
+
+	DawnstarSeeds: {
+		DisplayName: 晨星花种子
+		// Tooltip: ""
+	}
+
+	RustTonic: {
+		DisplayName: 锈药
+		Tooltip:
+			'''
+			铁遇水与土，便红了
+			毁灭者秘仪的祭品，不能喝
+			'''
+	}
+
+	MistDraught: {
+		DisplayName: 雾气药剂
+		Tooltip:
+			'''
+			冷，白，久久不散
+			海盗入侵镇印的祭品，不能喝
+			'''
+	}
+
+	GuardDraught: {
+		DisplayName: 护卫药剂
+		Tooltip:
+			'''
+			沉得像墙，静得像屏住的气
+			旧日军团镇印的祭品，不能喝
+			'''
+	}
+
+	BoneDraught: {
+		DisplayName: 骸骨药剂
+		Tooltip:
+			'''
+			肉忘了的，骨还记得
+			世纪之花秘仪的祭品，不能喝
+			'''
+	}
+
+	ArcaneElixir: {
+		DisplayName: 秘药
+		Tooltip:
+			'''
+			伤害提高 8%
+			药剂只取最高的一份，不叠加
+			“光与暗，各取一滴。”
+			'''
+	}
+}
+
+Tiles: {
+	HaloorchidTile.MapEntry: 圣辉兰
+	RedveinTile.MapEntry: 赤脉藤
+	DawnstarTile.MapEntry: 晨星花
+}
+
+Buffs: {
+	ArcaneElixirBuff: {
+		DisplayName: 秘药
+		Description: 伤害提高 8%
+	}
+}

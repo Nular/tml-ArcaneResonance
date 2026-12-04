@@ -31,6 +31,24 @@ namespace ArcaneResonance.Content.Research.Dualism
 
 		public static readonly string[] All = { NoteDawnDusk, HerbWitherbloom, CrystalWither, ArcanumWithering };
 
+		// ---- M3 T2-D (round3-plan 2.4): the other two dualism notes, 光之律 and 影之腐 ----
+		// Chain: 晨昏二分 (T1) -> 光之律 -> 影之腐. No world gate of their own: the first note already waits for any mechanical boss.
+		/// <summary>Light note: Fire / Order / Air anchors (Light = Fire + Order).</summary>
+		public const string NoteLightLaw = "A.M3d.Note.LightLaw";
+		/// <summary>Shadow note: Life / Void / Air anchors (Decay = Life + Void; Void touches Air).</summary>
+		public const string NoteShadowDecay = "A.M3d.Note.ShadowDecay";
+		/// <summary>圣辉兰 and 晨星花: where they grow and the cross (codex page and hint).</summary>
+		public const string HerbLight = "B.M3h.Light";
+		/// <summary>赤脉藤: where it grows and its cross.</summary>
+		public const string HerbRedvein = "B.M3h.Redvein";
+		/// <summary>秘药 recipe (needs both notes, so it hangs on the second).</summary>
+		public const string Elixir = "B.M3h.Elixir";
+		/// <summary>The two geo-fuse rites of T2-E (Light crystal on hallowed ground, Spirit crystal in the dungeon): T2-E / the integrator gate them on these two.</summary>
+		public const string GeoFuseLight = "A.M3d.GeoFuseLight";
+		public const string GeoFuseSpirit = "A.M3d.GeoFuseSpirit";
+
+		public static readonly string[] LightShadow = { NoteLightLaw, NoteShadowDecay, HerbLight, HerbRedvein, Elixir, GeoFuseLight, GeoFuseSpirit };
+
 		private static int C(int q, int r) => HexBoard.Index(q, r);
 
 		/// <summary>Mechanical bosses are down (any one): what makes Plantera's bulb grow in vanilla.</summary>
@@ -49,6 +67,26 @@ namespace ArcaneResonance.Content.Research.Dualism
 				MechBossDown,
 				"Notes.DawnDusk.Gate"));
 			ResearchData.RegisterUnlock(NoteDawnDusk, HerbWitherbloom, CrystalWither, ArcanumWithering);
+
+			// Registered here (after the first note, in the same method) so the "requires" check finds it whatever the ModSystem load order.
+			// Boards checked offline (a BFS over the real link rule, Related = same aspect or direct tree parent): each solves with 7 placed hexes.
+			ResearchIds.RegisterM2(LightShadow);
+			ResearchData.RegisterNote(new ResearchNote(
+				NoteLightLaw, "LightLaw",
+				new[] { (AspectRegistry.Fire, 4), (AspectRegistry.Order, 3), (AspectRegistry.Air, 2) },
+				new string[0],
+				new[] { NoteDawnDusk },
+				new[] { (C(-3, 1), AspectRegistry.Fire), (C(3, -2), AspectRegistry.Order), (C(0, 3), AspectRegistry.Air) },
+				new[] { C(0, 0), C(1, 0), C(-1, 1) }));
+			ResearchData.RegisterNote(new ResearchNote(
+				NoteShadowDecay, "ShadowDecay",
+				new[] { (AspectRegistry.Life, 4), (AspectRegistry.Void, 4), (AspectRegistry.Earth, 2) },
+				new string[0],
+				new[] { NoteLightLaw },
+				new[] { (C(-3, 0), AspectRegistry.Life), (C(3, 0), AspectRegistry.Void), (C(0, 3), AspectRegistry.Air) },
+				new[] { C(0, -1), C(0, 0), C(1, -1) }));
+			ResearchData.RegisterUnlock(NoteLightLaw, HerbLight, GeoFuseLight);
+			ResearchData.RegisterUnlock(NoteShadowDecay, HerbRedvein, Elixir, GeoFuseSpirit);
 		}
 
 		public override void SetStaticDefaults()
@@ -61,6 +99,19 @@ namespace ArcaneResonance.Content.Research.Dualism
 			Mod.GetLocalization("Research.Names." + HerbWitherbloom.Replace('.', '_'), () => "Witherbloom crossing");
 			Mod.GetLocalization("Research.Names." + CrystalWither.Replace('.', '_'), () => "Life-Void crystal");
 			Mod.GetLocalization("Research.Names." + ArcanumWithering.Replace('.', '_'), () => "Arcanum: Wheel of Wither and Bloom");
+
+			// M3 T2-D: names of the two notes and what they open.
+			Mod.GetLocalization("Research.Notes.LightLaw.Name", () => "Law of Light");
+			Mod.GetLocalization("Research.Notes.LightLaw.Body", () => "Light is fire that keeps to a rule. Hold the flame to order and the dawn flower opens.");
+			Mod.GetLocalization("Research.Notes.ShadowDecay.Name", () => "Shadow of Decay");
+			Mod.GetLocalization("Research.Notes.ShadowDecay.Body", () => "Rot is life with a hollow in it. Follow it down to the earth and the air above, and the dark has a door.");
+			Mod.GetLocalization("Research.Names." + NoteLightLaw.Replace('.', '_'), () => "Note: Law of Light");
+			Mod.GetLocalization("Research.Names." + NoteShadowDecay.Replace('.', '_'), () => "Note: Shadow of Decay");
+			Mod.GetLocalization("Research.Names." + HerbLight.Replace('.', '_'), () => "Haloorchid and Dawnstar");
+			Mod.GetLocalization("Research.Names." + HerbRedvein.Replace('.', '_'), () => "Redvein");
+			Mod.GetLocalization("Research.Names." + Elixir.Replace('.', '_'), () => "Arcane Elixir");
+			Mod.GetLocalization("Research.Names." + GeoFuseLight.Replace('.', '_'), () => "Geo-fusion: Light");
+			Mod.GetLocalization("Research.Names." + GeoFuseSpirit.Replace('.', '_'), () => "Geo-fusion: Spirit");
 		}
 	}
 }
