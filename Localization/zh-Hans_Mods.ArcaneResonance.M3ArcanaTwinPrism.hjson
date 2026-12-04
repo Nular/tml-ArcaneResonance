@@ -1,0 +1,29 @@
+Ritual: {
+	CounterLine: 棱镜一转，光回头找它的主人。
+}
+
+Items: {
+	TwinPrismSigil: {
+		DisplayName: 双镜棱光秘印
+		Tooltip:
+			'''
+			两面棱镜浮在身前 16 秒，向最近的敌人射光弹
+			激光眼的激光碰到棱镜，折回去烧它自己
+			“镜不挡光，镜还光。”
+			'''
+		CoreLine: 阵核：{0}
+		ResidualLine: 残印：没有克制效果
+	}
+}
+
+Buffs: {
+	PrismBeamDebuff: {
+		DisplayName: 双镜棱光
+		Description: 它的激光碰到棱镜，就折回来
+	}
+}
+
+Projectiles: {
+	TwinPrismProj.DisplayName: 棱镜
+	PrismBoltProj.DisplayName: 棱光
+}

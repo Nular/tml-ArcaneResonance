@@ -16,7 +16,8 @@ namespace ArcaneResonance.Content.Ritual
 	///   absorbs non-boss enemy projectiles that touch it (server / single player kills them; clients only show the flash);
 	///   enemies touching it take fire damage; damage to a boss is capped at 6% of its max life (chosen-design 4.7).
 	/// shortcut: design says "reflect"; flipping a hostile projectile's owner and team is not synced by vanilla,
-	/// so the slice absorbs instead. Upgrade with a server-spawned friendly copy when the glyph projectiles exist.
+	/// so this veil absorbs instead. The reflection exists for the Twins' lasers only (M3 T5-a): the sigil owner's client makes a friendly copy,
+	/// see Arcana/TwinPrism/PrismLaserGlobal.cs. Upgrade this veil the same way if it should reflect more.
 	/// Drawn behind NPCs, so enemies and every projectile stay on top of it (chosen-design 6.3).
 	/// </summary>
 	public sealed class MirrorVeilProj : ModProjectile
