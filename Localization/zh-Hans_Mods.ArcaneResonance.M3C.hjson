@@ -1,0 +1,32 @@
+Items: {
+	OffKeyShard: {
+		DisplayName: 走调碎片
+		Tooltip:
+			'''
+			不谐潮的残渣，裂纹里还漏着一点酸光
+			“它想响，响不对。”
+			'''
+	}
+}
+
+NPCs: {
+	DiscordRift.DisplayName: 裂隙
+	DiscordGhost.DisplayName: 失谐游魂
+	DiscordGolem.DisplayName: 碎音傀儡
+	DiscordBat.DisplayName: 走音蝠
+	DiscordShard.DisplayName: 噪晶
+	OffKeyOne.DisplayName: 走调者
+}
+
+Projectiles: {
+	OffKeyNote.DisplayName: 走调音符
+}
+
+Tide: {
+	Start: 地底传来一声酸涩的低鸣。不谐潮来了！
+	Boss: 裂隙合上了。走调者从噪声里走了出来。
+	Victory: 走调者哑了。潮退下去，这片地安静了一些。
+	Defeat: 不谐潮退去了，没有走完。
+	BarTitle: 不谐潮
+	BarBoss: 走调者
+}
