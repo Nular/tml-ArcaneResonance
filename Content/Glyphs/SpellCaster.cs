@@ -77,7 +77,10 @@ namespace ArcaneResonance.Content.Glyphs
 
 		// ---------- M3-g1: release-level numbers (m3-glyph-combo 3.6-3.8) ----------
 
-		private static float CoreCut(SpellChain[] sentences, CrystalData core)
+		private static float CoreCut(SpellChain[] sentences, CrystalData core) => ManaCutNow(RawCoreCut(sentences, core));
+
+		/// <summary>The cut of the book core or pool tuning (the larger of the two), before the accumulator multiplies in the tick sources and caps the total at 35%.</summary>
+		private static float RawCoreCut(SpellChain[] sentences, CrystalData core)
 		{
 			float cut = 0f;
 			if (!core.IsEmpty) {
@@ -103,8 +106,7 @@ namespace ArcaneResonance.Content.Glyphs
 				for (int i = 0; i < m; i++)
 					aspects[n++] = GlyphTable.Get(g[i]).Aspect;
 			}
-			cut = Math.Max(cut, Mana.ManaPoolTuning.LocalCutOf(aspects.Slice(0, n)));
-			return ManaCutNow(cut);
+			return Math.Max(cut, Mana.ManaPoolTuning.LocalCutOf(aspects.Slice(0, n)));
 		}
 
 		/// <summary>
@@ -166,19 +168,30 @@ namespace ArcaneResonance.Content.Glyphs
 				return false;
 			if (!replaying && !PactAllows(player, glyphBook))
 				return false;
+			// M4 T2-B: a release with a forbidden glyph is refused in the overflow insight tier below 30% of max life (m4-systems 1.3).
+			if (!replaying && ForbiddenRules.Involves(rel, glyphBook) && ForbiddenRules.OverflowRefuses(player)) {
+				Main.NewText(M4BText.Get("Cast.OverflowTooWeak", "Your head is too full to answer at this low a life.").Value, Color.Orange);
+				return false;
+			}
+			bool nameSeal = !replaying && glyphBook.ActiveHasSeal(GlyphId.NameSeal);
+			bool rewinding = replaying && replay.IsRewind;
+			Vector2 mount = rewinding ? replay.Origin : player.MountedCenter;
 
 			// Stage 4 (超载) exists only on a page that carries the seal; everything else tops out at 3.
 			stage = replaying ? stage : Math.Clamp(stage, 1, glyphBook.ActiveHasSeal(GlyphId.Overload) ? 4 : 3);
-			// Not enough mana for the charged stage: fall back to what can be paid.
-			while (!replaying && stage > 1 && player.statMana < ManaCost(rel, glyphBook.Tier, stage, core))
+			// Not enough mana (or, under 名之缄, life) for the charged stage: fall back to what can be paid.
+			while (!replaying && stage > 1 && !Affordable(player, glyphBook, rel, stage))
 				stage--;
 			int mana = replaying ? 0 : ManaCost(rel, glyphBook.Tier, stage, core);
 			// 回环 (T2-E): a full-stage cast costs no mana with a small chance. Rolled here, on the casting client, once per cast.
 			if (mana > 0 && stage >= 3 && Main.rand.NextFloat() < BookCore.FreeCastChance(core))
 				mana = 0;
-			float damageScale = replaying ? SpellBalance.EchoDamage : 1f;
+			float damageScale = replaying ? replay.Scale : 1f;
 			float pactBonus = glyphBook.ActiveHasSeal(GlyphId.Pact) ? SpellBalance.PactBodyBonus : 0f;
 			int rawStage = stage; // mana, sigma and pollution use it; everything the projectiles read (colour, counts, durations) tops out at 3
+			// M4 T2-B 吞池: what the pool owes for this cast (the player's own price already carries the cut, through the accumulator).
+			PoolSwallowPlayer pool = player.GetModPlayer<PoolSwallowPlayer>();
+			int poolShare = !replaying && mana > 0 && pool.Active ? PoolShareOf(rel, glyphBook.Tier, rawStage, core, pool.Share) : 0;
 			float sigma = SpellBalance.StageFactor(rawStage, rel.Delay);
 			stage = Math.Min(stage, 3);
 
@@ -191,7 +204,7 @@ namespace ArcaneResonance.Content.Glyphs
 				Main.NewText(GlyphText.NoCircle.Value, Color.Orange);
 				return false;
 			}
-			if (!replaying && !player.CheckMana(book, mana, pay: false))
+			if (!replaying && (nameSeal ? !LifeAllows(player, LifeCostOf(mana)) : !player.CheckMana(book, mana, pay: false)))
 				return false;
 
 			// Caps: the book's own design caps and the server settings, whichever is lower (M1 review 2.2), shared
@@ -230,7 +243,7 @@ namespace ArcaneResonance.Content.Glyphs
 				Vector2 chainAim = aim;
 				if (chain.Has(GlyphId.Seek) && chain.Form == GlyphId.Touch && NearestEnemy(player.Center, 16f * 10f, out Vector2 foe))
 					chainAim = (foe - player.Center).SafeNormalize(aim);
-				Vector2 hand = player.MountedCenter + chainAim * 16f;
+				Vector2 hand = mount + chainAim * 16f;
 
 				if (CircleGlyphs.IsCircle(chain.Form)) {
 					if (SpellCasterHooks.CastCircle(player, src, new SpellCode(chain, stage, ColorAspect(chain, core), lead), Math.Max(1, (int)total), kb, ClampedCursor(player, 32))) {
@@ -267,7 +280,7 @@ namespace ArcaneResonance.Content.Glyphs
 						break;
 					}
 					case GlyphId.Touch: {
-						int who = Spawn<GlyphTouchProj>(src, player.MountedCenter, Vector2.Zero, damage, kb * 1.3f, player, code.WithLead(lead), chainAim.ToRotation());
+						int who = Spawn<GlyphTouchProj>(src, mount, Vector2.Zero, damage, kb * 1.3f, player, code.WithLead(lead), chainAim.ToRotation());
 						RegisterRelease(who, releaseTag, sub, triggerDepthBudget, subDamage, code.ColorAspect, kb, src);
 						break;
 					}
@@ -282,12 +295,12 @@ namespace ArcaneResonance.Content.Glyphs
 					case GlyphId.Foot: {
 						// Cast at the feet; it stays where it was cast. One per player.
 						KillOwn<GlyphFootProj>(player);
-						int who = Spawn<GlyphFootProj>(src, Ground(player.Bottom - new Vector2(0f, 8f)), Vector2.Zero, Math.Max(1, (int)(total / GlyphFootProj.Pulses)), kb, player, code.WithLead(lead));
+						int who = Spawn<GlyphFootProj>(src, Ground((rewinding ? replay.Foot : player.Bottom) - new Vector2(0f, 8f)), Vector2.Zero, Math.Max(1, (int)(total / GlyphFootProj.Pulses)), kb, player, code.WithLead(lead));
 						RegisterRelease(who, releaseTag, null, 0, 0, code.ColorAspect, kb, src);
 						break;
 					}
 					case GlyphId.Strike: {
-						Vector2 target = ClampedCursor(player, 32);
+						Vector2 target = rewinding ? replay.Cursor : ClampedCursor(player, 32);
 						if (chain.Has(GlyphId.Seek) && NearestEnemy(target, 16f * 8f, out Vector2 foe2))
 							target = foe2;
 						for (int i = 0; i < count; i++) {
@@ -302,7 +315,7 @@ namespace ArcaneResonance.Content.Glyphs
 					// ---- M3-g5 / T2-G forms: each one's total damage is the sentence's own, spread over the hits it can make ----
 					case GlyphId.Ray: {
 						// Velocity = the aim direction (unit); the owner keeps it pointed at the cursor while the beam lives.
-						int who = Spawn<GlyphRayProj>(src, player.MountedCenter, chainAim, Math.Max(1, (int)(total / SpellBalance.RayHits(stage))), kb, player, code.WithLead(lead));
+						int who = Spawn<GlyphRayProj>(src, mount, chainAim, Math.Max(1, (int)(total / SpellBalance.RayHits(stage))), kb, player, code.WithLead(lead));
 						RegisterRelease(who, releaseTag, null, 0, 0, code.ColorAspect, kb, src);
 						break;
 					}
@@ -319,6 +332,19 @@ namespace ArcaneResonance.Content.Glyphs
 						RegisterRelease(who, releaseTag, null, 0, 0, code.ColorAspect, kb, src);
 						break;
 					}
+					// ---- M4 T2-B forbidden forms ----
+					case GlyphId.VoidStep: {
+						int who = Spawn<GlyphVoidProj>(src, hand, chainAim * SpellBalance.VoidStepSpeed, damage, kb, player, code.WithLead(lead));
+						RegisterRelease(who, releaseTag, null, 0, 0, code.ColorAspect, kb, src);
+						break;
+					}
+					case GlyphId.Eclipse: {
+						KillOwn<GlyphEclipseProj>(player);
+						Vector2 at = Ground(rewinding ? replay.Cursor : ClampedCursor(player, 32));
+						int who = Spawn<GlyphEclipseProj>(src, at, Vector2.Zero, Math.Max(1, (int)(total / SpellBalance.EclipseHits)), kb, player, code.WithLead(lead));
+						RegisterRelease(who, releaseTag, null, 0, 0, code.ColorAspect, kb, src);
+						break;
+					}
 				}
 				lead = false;
 				room -= count + count * children;
@@ -331,11 +357,25 @@ namespace ArcaneResonance.Content.Glyphs
 				SoundEngine.PlaySound(SoundID.Item8 with { Volume = 0.35f, Pitch = 0.4f }, player.Center);
 				return true;
 			}
-			if (!player.CheckMana(book, mana, pay: true))
+			if (nameSeal)
+				PayNameSeal(player, LifeCostOf(mana));
+			else if (!player.CheckMana(book, mana, pay: true))
 				return false;
 			player.manaRegenDelay = (int)player.maxRegenDelay;
+			// 星蚀: the column eats the quiet after it, 3 s without natural mana regeneration (m4-systems 2.2).
+			foreach (SpellChain c in rel.Sentences) {
+				if (c.Form == GlyphId.Eclipse)
+					player.manaRegenDelay = Math.Max(player.manaRegenDelay, SpellBalance.EclipseRegenDelay);
+			}
 			casting.SetCursor(slot, rel.NextCursor, glyphBook.PageKey(slot));
 			PayPact(player, glyphBook);
+			if (poolShare > 0)
+				pool.Pay(poolShare);
+			// M4 T2-B: forbidden glyphs cost insight (the minute budget is in ForbiddenPlayer) and, in the overflow tier, 3% of max life.
+			if (ForbiddenRules.Involves(rel, glyphBook)) {
+				player.GetModPlayer<ForbiddenPlayer>().AddInsight(ForbiddenRules.InsightOf(rel, glyphBook));
+				ForbiddenRules.PayOverflow(player);
+			}
 			// Pollution must use the un-scaled mana (SpellBalance.Pollution's doc), via tier 1 (see ManaCost's doc above).
 			int unscaledMana = ManaCost(rel, 1, rawStage, core);
 			// 固灵 (T2-E): the trait cuts the dissonance a cast adds by 40%.
@@ -343,8 +383,62 @@ namespace ArcaneResonance.Content.Glyphs
 			// 回响: a chance to replay this release 0.6 s later. A replay never rolls again, and carries no sub-clauses (so none are queued from a replayed release).
 			if (glyphBook.ActiveHasSeal(GlyphId.Echo) && Main.rand.NextFloat() < SpellBalance.EchoChance)
 				player.GetModPlayer<GlyphSealPlayer>().QueueEcho(new EchoReplay(new GlyphPage.Release(rel.Sentences, new SubClause[rel.Sentences.Length], rel.NextCursor, rel.Final, rel.Delay, rel.ControlMana), releaseTag), rawStage);
+			// 逆时 (forbidden): the same release again after 3 s, from where it was cast, in the direction it was cast, at half damage. Like the echo it carries no sub-clauses and never rolls again.
+			if (rel.Rewind)
+				player.GetModPlayer<GlyphSealPlayer>().QueueEcho(EchoReplay.Rewind(new GlyphPage.Release(rel.Sentences, new SubClause[rel.Sentences.Length], rel.NextCursor, rel.Final, rel.Delay, rel.ControlMana), releaseTag, mount, aim, ClampedCursor(player, 32), player.Bottom), rawStage);
+			// 终极 (m4-systems 3.2): the next release held to a full charge on a page with an ultimate seal also lets it go, once per cooldown. It shares this release's tag, so it counts
+			// against the same 10% Boss ledger as the release itself, and against its own 6%.
+			GlyphId ultimate = glyphBook.ActiveUltimate();
+			if (ultimate != GlyphId.None && rawStage >= SpellBalance.UltimateMinStage) {
+				UltimatePlayer up = player.GetModPlayer<UltimatePlayer>();
+				if (up.Ready && UltimateCaster.Cast(player, book, ultimate, releaseTag, UltimateCaster.Total(player, book, core, pactBonus), livePerPlayer))
+					up.Start();
+			}
 			SoundEngine.PlaySound((stage == 3 ? SoundID.Item117 : SoundID.Item8) with { Volume = 0.5f + 0.15f * stage, Pitch = 0.15f * (stage - 1) }, player.Center);
 			return true;
+		}
+
+		// ---------- M4 T2-B: 吞池 and 名之缄 ----------
+
+		/// <summary>The mana of a release before the book core's cut and the tick sources': base price x stage x arrangement cap. What a pool's share is a part of.</summary>
+		private static float PriceBeforeCut(in GlyphPage.Release rel, int tier, int stage)
+		{
+			float cap = GlyphPage.Cap(GlyphPage.Arrange(rel.Sentences, rel.Subs, rel.Delay, rel.Final));
+			return GlyphPage.SumManaBase(rel.Sentences, rel.Subs, tier, rel.ControlMana) * SpellBalance.StageManaOf(stage) * cap;
+		}
+
+		/// <summary>
+		/// What the pool pays for one cast (m4-systems 2.4): price x (1 - book core cut) x share. The player's price is price x (1 - core cut) x (1 - share), capped at 35% of
+		/// the original together, so the two always add up to the price the core cut leaves, except where the cap gave the player a little more.
+		/// </summary>
+		public static int PoolShareOf(in GlyphPage.Release rel, int tier, int stage, CrystalData core, float share)
+		{
+			if (rel.Sentences.Length == 0 || share <= 0f)
+				return 0;
+			return Math.Max(0, (int)MathF.Round(PriceBeforeCut(rel, tier, stage) * (1f - RawCoreCut(rel.Sentences, core)) * share));
+		}
+
+		/// <summary>名之缄: every point of mana becomes this much life, at least 1 when there is a price.</summary>
+		public static int LifeCostOf(int mana) => mana <= 0 ? 0 : Math.Max(1, (int)MathF.Ceiling(mana * SpellBalance.NameSealLifePerMana));
+
+		/// <summary>名之缄: the cast needs 30% of max life or more and must leave at least 1 life.</summary>
+		public static bool LifeAllows(Player player, int cost) =>
+			player.statLife >= player.statLifeMax2 * SpellBalance.NameSealMinLife && player.statLife - cost >= 1;
+
+		private static void PayNameSeal(Player player, int cost)
+		{
+			if (cost <= 0)
+				return;
+			player.statLife = Math.Max(1, player.statLife - cost);
+			player.netLife = true;
+			CombatText.NewText(player.Hitbox, new Color(190, 60, 80), -cost);
+		}
+
+		/// <summary>Whether the cast of <paramref name="rel"/> at <paramref name="stage"/> can be paid: mana, or life under 名之缄. The charge and the use gate ask this instead of reading statMana.</summary>
+		public static bool Affordable(Player player, GlyphBook book, in GlyphPage.Release rel, int stage)
+		{
+			int mana = ManaCost(rel, book.Tier, stage, book.Core);
+			return book.ActiveHasSeal(GlyphId.NameSeal) ? LifeAllows(player, LifeCostOf(mana)) : player.statMana >= mana;
 		}
 
 		/// <summary>契约: false below <see cref="SpellBalance.PactMinLife"/> of max life (only for a page carrying the seal).</summary>

@@ -160,6 +160,64 @@ namespace ArcaneResonance.Common.Casting
 		public const float PactMinLife = 0.5f;
 		public const float PactBodyBonus = 0.03f;
 
+		// ---- M4 T2-B: ultimates, pool swallow, forbidden glyphs (m4-systems 2, 3). All [estimate], tuned in M5. ----
+
+		/// <summary>终极字形 (m4-systems 3.2): cooldown 30 s; it fires on the next release held to this stage or more (stage 3, or the 4th of 超载).</summary>
+		public const int UltimateCooldownTicks = 1800;
+		public const int UltimateMinStage = 3;
+		/// <summary>Damage of one ultimate = 3 s of the book's output at the arrangement ceiling: W x (3 x 60 / UseTime) x T x zones (m4-systems 3.2). Spread over the hits of its shape.</summary>
+		public const float UltimateSeconds = 3f;
+		/// <summary>Each ultimate deals at most this share of a Boss's max life ("6%" of chosen-design 4.7), on top of the same release's 10% ledger (the smaller of the two wins, review M10).</summary>
+		public const float UltimateBossShare = 0.06f;
+
+		/// <summary>The four shapes (m4-systems 3.2). Hits one target can take from one cast: the damage is divided by it.</summary>
+		public const int SunfallHits = 6, SunfallLife = 110, SunfallArm = 24, SunfallHitTicks = 10;
+		public const float SunfallHalfWidth = 16f * 3f, SunfallHeight = 16f * 44f, SunfallSkyGap = 16f * 30f;
+		public const int ShatterShards = 16, ShatterLife = 60;
+		public const float ShatterSpeed = 7.5f, ShatterHomeRange = 16f * 25f;
+		public const int NebulaPullTicks = 120, NebulaBlastTicks = 8;
+		public const float NebulaPullRadius = 16f * 20f, NebulaBlastRadius = 16f * 8f, NebulaPullSpeed = 9f;
+		public const int StarfallStars = 5;
+		public const float StarfallSpread = 16f * 12f, StarfallSpeed = 26f, StarfallBlastRadius = 16f * 4f;
+
+		/// <summary>吞池 (m4-systems 2.4): the share of a cast's price the pool pays; the pool must be within <see cref="PoolSwallowRange"/> and the server accepts a payer within <see cref="PoolPayServerRange"/> (4 tiles of slack).</summary>
+		public const float PoolSwallowShare = 0.20f;
+		public const float PoolSwallowRange = 16f * 8f, PoolPayServerRange = 16f * 12f;
+		/// <summary>The client only counts on a pool holding at least this much; a pool the server reported empty is left alone for <see cref="PoolEmptyTicks"/>.</summary>
+		public const int PoolSwallowMinStored = 30, PoolEmptyTicks = 300, PoolPayInterval = 60;
+
+		/// <summary>禁忌 (m4-systems 1.2, 2.2): insight a cast of each forbidden glyph adds; the sum of one minute is capped at <see cref="InsightPerMinuteCap"/>.</summary>
+		public static float ForbiddenInsight(GlyphId id) => id switch {
+			GlyphId.Rewind => 2f,
+			GlyphId.VoidStep => 3f,
+			GlyphId.Blindcrowd => 1f,
+			GlyphId.SoulEat => 1f,
+			GlyphId.Eclipse => 3f,
+			GlyphId.NameSeal => 1f,
+			_ => 0f,
+		};
+		public const float InsightPerMinuteCap = 6f;
+		/// <summary>溢档 (insight tier 3): a cast with a forbidden glyph costs this share of max life, and is refused below <see cref="OverflowMinLife"/> of it (m4-systems 1.3).</summary>
+		public const float OverflowLifeCost = 0.03f, OverflowMinLife = 0.30f;
+
+		/// <summary>逆时: replay delay, damage share, and the caster's slow after the replay (m4-systems 2.2).</summary>
+		public const int RewindDelayTicks = 180, RewindSlowTicks = 60;
+		public const float RewindDamage = 0.5f, RewindSlow = 0.8f;
+		/// <summary>虚步: flight length (30 tiles at the shot's speed), speed, chaos state ticks, and the share of max life a second jump during it costs.</summary>
+		public const float VoidStepSpeed = 16f, VoidStepRange = 16f * 30f;
+		public const int VoidStepChaosTicks = 180;
+		public const float VoidStepChaosCost = 0.10f;
+		/// <summary>群盲: confusion on a non-Boss, ticks (2 s).</summary>
+		public const int BlindTicks = 120;
+		/// <summary>噬灵: a wisp lives 8 s, gives this much mana (through the 7.4 mana-regen budget) and at most this many are taken per second.</summary>
+		public const int SoulWispTicks = 480, SoulWispMana = 5, SoulWispPerSecond = 2, SoulWispMax = 24;
+		/// <summary>星蚀: ticks to rise, ticks of the column, ticks between hits, radius, and the quiet after it (no natural mana regen).</summary>
+		public const int EclipseArm = 24, EclipseLife = 180, EclipseHitTicks = 20, EclipseRegenDelay = 180;
+		public const int EclipseHits = EclipseLife / EclipseHitTicks;
+		public const float EclipseRadius = 16f * 4f, EclipseHeight = 16f * 14f;
+		/// <summary>名之缄: each point of mana becomes this much life; never below <see cref="NameSealMinLife"/> of max life, never lethal.</summary>
+		public const float NameSealLifePerMana = 0.5f, NameSealMinLife = 0.30f;
+
 		/// <summary>射线: hits per target (the beam hits every <see cref="RayHitTicks"/> ticks while it lives) and how long it lives, by stage.</summary>
 		public const int RayHitTicks = 5;
 		public static int RayHits(int stage) => 2 + 2 * Math.Clamp(stage, 1, 3);
@@ -235,6 +293,8 @@ namespace ArcaneResonance.Common.Casting
 			GlyphId.Ray => 1.2f,     // M3-g5: spread over RayHits(stage) hits, like the aura's pulses
 			GlyphId.Orbit => 1.2f,   // M3-g5: spread over life / OrbitHitTicks hits
 			GlyphId.Summon => 1.2f,  // M3-g5: spread over FamiliarShots shots
+			GlyphId.VoidStep => 0.6f, // M4 T2-B (m4-systems 2.2): one point of void, the jump is its reward
+			GlyphId.Eclipse => 3.6f,  // M4 T2-B: the whole column counted as 3.6 units of 22 ticks (1.2 form x 3 s), spread over EclipseHits hits
 			_ => 1f,
 		};
 

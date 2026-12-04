@@ -172,7 +172,9 @@ namespace ArcaneResonance.Common.Casting
 		public LocalizedText DisplayName =>
 			ResearchId.StartsWith(M3GText.GlyphPrefix, System.StringComparison.Ordinal)
 				? M3GText.Get("Glyph." + Id, english) // T2-G's own hjson (Mods.ArcaneResonance.M3G.Glyph.*), not the shared Research.Names block
-				: ModContent.GetInstance<ArcaneResonance>().GetLocalization($"Research.Names.{ResearchId.Replace('.', '_')}", () => english);
+				: M4BText.IsOwnGlyph(ResearchId)
+					? M4BText.Get("Glyph." + Id, english) // M4 T2-B's own hjson (Mods.ArcaneResonance.M4B.Glyph.*)
+					: ModContent.GetInstance<ArcaneResonance>().GetLocalization($"Research.Names.{ResearchId.Replace('.', '_')}", () => english);
 
 		internal GlyphDef(GlyphId id, GlyphKind kind, string research, int aspect, int mana, string englishName = null, int? delay = null)
 		{
@@ -243,6 +245,20 @@ namespace ArcaneResonance.Common.Casting
 			new(GlyphId.Overload, GlyphKind.Seal, M3GIds.Overload, AspectRegistry.Chaos, 0, "Overload"),
 			new(GlyphId.Convert, GlyphKind.Seal, M3GIds.Convert, AspectRegistry.Life, 0, "Transmute"),
 			new(GlyphId.Pact, GlyphKind.Seal, M3GIds.Pact, AspectRegistry.Void, 0, "Pact"),
+			// ---- M4 T2-B (m4-systems 2, 3). Ultimates and the pool swallow are seals (印位); the forbidden glyphs keep their own kind
+			// (逆时 诵, 虚步 形, 群盲 效, 噬灵 效, 星蚀 形, 名之缄 印). Aspect of each: pillar aspect for the ultimates, 水 for the pool,
+			// the table of m4-systems 2.2 for the forbidden ones. Seals carry no mana of their own, so Mana stays 0 for them. ----
+			new(GlyphId.Sunfall, GlyphKind.Seal, M4Ids.GlyphSunfall, AspectRegistry.Fire, 0, "Sunfall") { Ultimate = true },
+			new(GlyphId.Starshatter, GlyphKind.Seal, M4Ids.GlyphStarshatter, AspectRegistry.Air, 0, "Starshatter") { Ultimate = true },
+			new(GlyphId.NebulaFall, GlyphKind.Seal, M4Ids.GlyphNebulaFall, AspectRegistry.Chaos, 0, "Nebula Fall") { Ultimate = true },
+			new(GlyphId.Starfall, GlyphKind.Seal, M4Ids.GlyphStarfall, AspectRegistry.Order, 0, "Starfall") { Ultimate = true },
+			new(GlyphId.PoolSwallow, GlyphKind.Seal, M4Ids.GlyphPoolSwallow, AspectRegistry.Water, 0, "Pool Swallow"),
+			new(GlyphId.Rewind, GlyphKind.Control, M4Ids.GlyphRewind, AspectRegistry.Chaos, 4, "Rewind", delay: 4) { Forbidden = true },
+			new(GlyphId.VoidStep, GlyphKind.Form, M4Ids.GlyphVoidStep, AspectRegistry.Void, 8, "Void Step", delay: 10) { Forbidden = true },
+			new(GlyphId.Blindcrowd, GlyphKind.Effect, M4Ids.GlyphBlindcrowd, AspectRegistry.Chaos, 3, "Blind the Crowd") { Forbidden = true },
+			new(GlyphId.SoulEat, GlyphKind.Effect, M4Ids.GlyphSoulEat, M3GIds.AspectSpirit, 3, "Soul Eater") { Forbidden = true },
+			new(GlyphId.Eclipse, GlyphKind.Form, M4Ids.GlyphEclipse, M4BIds.AspectAether, 10, "Eclipse", delay: 12) { Forbidden = true },
+			new(GlyphId.NameSeal, GlyphKind.Seal, M4Ids.GlyphNameSeal, AspectRegistry.Void, 0, "Name Seal") { Forbidden = true },
 		};
 
 		/// <summary>Glyphs implemented by A1/A2: ids 0..24 (25 glyphs, counted by the body zone). The circles 25-27 come after.</summary>

@@ -16,7 +16,7 @@ namespace ArcaneResonance.Content.Glyphs
 	public sealed class GlyphRunes : ModSystem
 	{
 		/// <summary>M3-g3: 20 original frames (ids 8-27) + 4 blank reserved (ids 28-31, not implemented) + 7 new control/trigger glyphs (ids 32-38) = 31. Frame = id - <see cref="FxTextures.RuneCount"/>, no gap tolerance, so the reserved ids must be real blank frames.</summary>
-		public const int SheetFrames = 41; // M3-g5 / T2-G: ids 28-31 now real frames (ray, orbit, summon, phase), ids 39-48 appended (6 effects, 4 seals); built by tools/art/m3g_merge_runes.py
+		public const int SheetFrames = 52; // M4 T2-B: ids 49-59 appended as frames 41-51 (tools/art/m4b_runes.py). Before: 41. M3-g5 / T2-G: ids 28-31 now real frames (ray, orbit, summon, phase), ids 39-48 appended (6 effects, 4 seals); built by tools/art/m3g_merge_runes.py
 		private static Asset<Texture2D> sheet;
 
 		public override void Unload() => sheet = null;

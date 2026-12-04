@@ -228,8 +228,10 @@ namespace ArcaneResonance.Common.Casting
 			public readonly int Delay;
 			/// <summary>评审必改 6 (m3-glyph-combo 3.8): Σ the base mana of every 诵 read into this release; added to Σ每句实耗 before k, stage and core cut.</summary>
 			public readonly int ControlMana;
+			/// <summary>M4 T2-B 逆时: the release read a <see cref="GlyphId.Rewind"/>, so it is replayed from where it was cast after <see cref="SpellBalance.RewindDelayTicks"/>.</summary>
+			public readonly bool Rewind;
 
-			public Release(SpellChain[] sentences, SubClause[] subs, int nextCursor, bool final, int delay, int controlMana = 0)
+			public Release(SpellChain[] sentences, SubClause[] subs, int nextCursor, bool final, int delay, int controlMana = 0, bool rewind = false)
 			{
 				Sentences = sentences;
 				Subs = subs;
@@ -237,6 +239,7 @@ namespace ArcaneResonance.Common.Casting
 				Final = final;
 				Delay = delay;
 				ControlMana = controlMana;
+				Rewind = rewind;
 			}
 		}
 
@@ -389,7 +392,11 @@ namespace ArcaneResonance.Common.Casting
 				return PlanRelease(parsed, tier, 0);
 			bool final = cursor >= total;
 			int next = final ? 0 : cursor;
-			return new Release(mains.ToArray(), subsList.ToArray(), next, final, delay, ctl);
+			// M4 T2-B 逆时: the tokens this release read run without a gap from startCursor to cursor (no wraparound), so a Rewind among them belongs to it.
+			bool rewind = false;
+			for (int k = startCursor; k < Math.Min(cursor, total); k++)
+				rewind |= parsed.Tokens[k].IsControl && parsed.Tokens[k].Control == GlyphId.Rewind;
+			return new Release(mains.ToArray(), subsList.ToArray(), next, final, delay, ctl, rewind);
 		}
 
 		// ---------- damage / mana numbers (m3-glyph-combo 3.6-3.8): pure numbers, SpellCaster turns them into real projectiles ----------
@@ -540,6 +547,11 @@ namespace ArcaneResonance.Common.Casting
 			// M3-g3 rule 1 (3.9): the page's first read item must not be 顿 (it would never contribute anything).
 			if (parsed.Tokens.Length > 0 && parsed.Tokens[0].IsControl && parsed.Tokens[0].Control == GlyphId.Pause)
 				return PageProblem.Empty;
+			// M4 T2-B 逆时: it replays the sentences read with it, so a 逆时 with nothing after it on the page replays nothing.
+			if (parsed.Tokens.Length > 0 && parsed.Tokens[^1].IsControl && parsed.Tokens[^1].Control == GlyphId.Rewind) {
+				badIndex = n - 1;
+				return PageProblem.CastEmpty;
+			}
 			if (parsed.Sentences.Length == 0) {
 				badIndex = headSlots;
 				return PageProblem.NoForm;
@@ -572,7 +584,7 @@ namespace ArcaneResonance.Common.Casting
 				int items = rel.Sentences.Length;
 				int projectiles = 0;
 				int selfCount = 0;
-				int footCount = 0, orbitCount = 0, summonCount = 0;
+				int footCount = 0, orbitCount = 0, summonCount = 0, eclipseCount = 0;
 				for (int i = 0; i < rel.Sentences.Length; i++) {
 					// 评审建议 3 (m3-glyph-combo 3.9 rule 8): 自身/脚下 at most once each per release (a second would only kill the first).
 					if (rel.Sentences[i].Form == GlyphId.Self)
@@ -583,6 +595,8 @@ namespace ArcaneResonance.Common.Casting
 						orbitCount++;
 					else if (rel.Sentences[i].Form == GlyphId.Summon)
 						summonCount++;
+					else if (rel.Sentences[i].Form == GlyphId.Eclipse) // M4 T2-B: one column per player, a second would only replace the first
+						eclipseCount++;
 					projectiles += SpellBalance.MaxProjectiles(rel.Sentences[i]);
 					SubClause s = i < rel.Subs.Length ? rel.Subs[i] : null;
 					while (s != null) {
@@ -591,7 +605,7 @@ namespace ArcaneResonance.Common.Casting
 						s = s.Sub;
 					}
 				}
-				if (items > 6 || selfCount > 1 || footCount > 1 || orbitCount > 1 || summonCount > 1)
+				if (items > 6 || selfCount > 1 || footCount > 1 || orbitCount > 1 || summonCount > 1 || eclipseCount > 1)
 					return PageProblem.GroupBad;
 				if (projectiles > SpellBalance.MaxProjectilesPerCast)
 					return PageProblem.TooManyProjectiles;

@@ -146,6 +146,30 @@ namespace ArcaneResonance.Content.Glyphs
 
 		public bool ActiveHasSeal(GlyphId seal) => HasSeal(active, seal);
 
+		/// <summary>M4 T2-B: the ultimate seal in an open cell of the active page, or <see cref="GlyphId.None"/>. A book carries at most one ultimate in all (m4-systems 3.2).</summary>
+		public GlyphId ActiveUltimate()
+		{
+			GlyphId[] cells = SealsOf(active);
+			int open = Math.Min(cells.Length, SpellBalance.SealSlotsFor(tier));
+			for (int i = 0; i < open; i++) {
+				if (GlyphTable.Get(cells[i])?.Ultimate == true)
+					return cells[i];
+			}
+			return GlyphId.None;
+		}
+
+		/// <summary>True when any seal cell of the book, open or not, holds an ultimate other than the one in (<paramref name="slot"/>, <paramref name="cell"/>).</summary>
+		public bool HasOtherUltimate(int slot, int cell)
+		{
+			for (int s = 0; s < seals.Length; s++) {
+				for (int i = 0; i < seals[s].Length; i++) {
+					if ((s != slot || i != cell) && GlyphTable.Get(seals[s][i])?.Ultimate == true)
+						return true;
+				}
+			}
+			return false;
+		}
+
 		/// <summary>
 		/// Puts <paramref name="seal"/> (or <see cref="GlyphId.None"/> to empty the cell) into one seal cell of a page, same refuse-or-write contract
 		/// as <see cref="SetPage"/>: the slot must be open, the cell must exist at this tier, the glyph must be a seal the player has researched
@@ -163,6 +187,8 @@ namespace ArcaneResonance.Content.Glyphs
 					if (i != cell && seals[slot][i] == seal)
 						return false;
 				}
+				if (def.Ultimate && HasOtherUltimate(slot, cell)) // M4 T2-B: one ultimate per book, not one per page
+					return false;
 			}
 			seals[slot][cell] = seal;
 			return true;
@@ -305,8 +331,7 @@ namespace ArcaneResonance.Content.Glyphs
 				}
 				return false;
 			}
-			int mana = SpellCaster.ManaCost(rel, tier, 1, Core);
-			return player.statMana >= mana || player.manaFlower;
+			return SpellCaster.Affordable(player, this, rel, 1) || (player.manaFlower && !ActiveHasSeal(GlyphId.NameSeal));
 		}
 
 		public override bool? UseItem(Player player)
@@ -512,6 +537,13 @@ namespace ArcaneResonance.Content.Glyphs
 					maxProj += SpellBalance.MaxProjectiles(s.Chain);
 			}
 			tooltips.Add(new TooltipLine(Mod, "GlyphStats", GlyphText.StatsLine.Format(m1, m2, m3, maxProj)));
+			// M4 T2-B: the ultimate on the active page and its cooldown (it lets go on the next release held to a full charge).
+			GlyphId ult = ActiveUltimate();
+			if (ult != GlyphId.None) {
+				UltimatePlayer up = player.GetModPlayer<UltimatePlayer>();
+				string state = up.Ready ? M4BText.Get("Tooltip.UltimateReady", "ready").Value : M4BText.Get("Tooltip.UltimateWait", "{0} s").Format((up.Cooldown + 59) / 60);
+				tooltips.Add(new TooltipLine(Mod, "GlyphUltimate", M4BText.Get("Tooltip.Ultimate", "Ultimate: {0} ({1})").Format(GlyphTable.Get(ult).DisplayName.Value, state)) { OverrideColor = new Color(255, 190, 120) });
+			}
 			if (Core.IsEmpty)
 				tooltips.Add(new TooltipLine(Mod, "GlyphCore", GlyphText.NoCore.Value) { OverrideColor = Color.Gray });
 			else {
@@ -603,6 +635,8 @@ namespace ArcaneResonance.Content.Glyphs
 					int i = p * SpellBalance.MaxSealSlots + c;
 					var g = i < flat.Length ? (GlyphId)flat[i] : GlyphId.None;
 					if (GlyphTable.Get(g)?.Kind != GlyphKind.Seal || Array.IndexOf(seals[p], g) >= 0)
+						g = GlyphId.None;
+					else if (GlyphTable.Get(g).Ultimate && HasOtherUltimate(p, c)) // M4 T2-B: a second ultimate in a save or a packet is dropped
 						g = GlyphId.None;
 					seals[p][c] = g;
 				}

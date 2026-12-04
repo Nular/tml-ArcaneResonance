@@ -416,6 +416,8 @@ namespace ArcaneResonance.Content.Glyphs.UI
 						SoundEngine.PlaySound(SoundID.Item4 with { Volume = 0.35f, Pitch = 0.5f });
 						SetStatus(M3GText.Get("UI.SealSet", "Page {0}: seal {1}").Format(ts + 1, GlyphTable.Get(g).DisplayName.Value), new Color(255, 214, 120));
 					}
+					else if (GlyphTable.Get(g).Ultimate && book.HasOtherUltimate(ts, tj))
+						SetStatus(M4BText.Get("UI.UltimateRefused", "This book already carries an ultimate glyph. A book holds only one.").Value, Color.IndianRed);
 					else
 						SetStatus(M3GText.Get("UI.SealRefused", "That seal is already on this page, or not researched.").Value, Color.IndianRed);
 				}
@@ -545,7 +547,8 @@ namespace ArcaneResonance.Content.Glyphs.UI
 					bool known = Researched(g);
 					Vector2 c = LanePos(l, k);
 					bool hovered = hovering && hoverLane == l && hoverK == k;
-					DrawCellFrame(sb, c, palCell, known ? (g.Kind == GlyphKind.Form ? gold : new Color(150, 140, 190)) * (hovered ? 1f : 0.75f) : new Color(60, 55, 80));
+					// M4 T2-B: a forbidden glyph's frame is a dull red, so it cannot be taken for an ordinary one.
+					DrawCellFrame(sb, c, palCell, known ? (g.Forbidden ? new Color(190, 70, 110) : g.Kind == GlyphKind.Form ? gold : new Color(150, 140, 190)) * (hovered ? 1f : 0.75f) : new Color(60, 55, 80));
 					DrawGlyph(sb, c, g, known ? 1f : 0.25f, 1.4f * palCell / 34f, time, hovered);
 					if (hovered)
 						Main.hoverItemName = known ? GlyphUIText.Format("Hover", g.DisplayName.Value, LaneName(LaneOf(g.Kind)), GlyphPage.DelayOf(g.Id), g.Mana, PlacementText(g)) : GlyphUIText.Format("HoverLocked", g.DisplayName.Value);
@@ -568,6 +571,15 @@ namespace ArcaneResonance.Content.Glyphs.UI
 				if (id != GlyphId.None) {
 					GlyphDef g = GlyphTable.Get(id);
 					DrawGlyph(sb, c, g, 1f, 1.7f, time, lit);
+					// M4 T2-B: the ultimate's cooldown, a dark veil that shrinks away and the seconds left (it lets go on the next full charge once it is ready).
+					if (g != null && g.Ultimate) {
+						UltimatePlayer up = Main.LocalPlayer.GetModPlayer<UltimatePlayer>();
+						if (!up.Ready) {
+							float h = cellSize * up.Fraction;
+							sb.Draw(Terraria.GameContent.TextureAssets.MagicPixel.Value, new Rectangle((int)(c.X - cellSize / 2f), (int)(c.Y + cellSize / 2f - h), (int)cellSize, (int)h), Color.Black * 0.55f);
+							Utils.DrawBorderString(sb, ((up.Cooldown + 59) / 60).ToString(), c, Color.White, 0.8f, 0.5f, 0.5f);
+						}
+					}
 					if (hovered && !Dragging && g != null)
 						Main.hoverItemName = GlyphUIText.Format("Hover", g.DisplayName.Value, LaneName(5), 0, 0, PlacementText(g));
 				}
