@@ -188,6 +188,11 @@ Research: {
 		C_M2r_SleepCloud: Arcanum: Slumber Cloud
 		C_M2r_CrimsonTide: Arcanum: Crimson Tide
 		C_M2r_BrokenPath: Arcanum: Broken Path Ring
+		B_M4x_Note_StarCore: Note: Three Stars as One
+		B_M4x_StarCore: Star Core Rite
+		C_M4r_DiagramSummon: Summon Diagram
+		C_M4r_Pillar: Arcanum: Pillar Resonance
+		C_M4r_SkySeal: Arcanum: Sky Seal
 	}
 
 	Scan: {
@@ -418,6 +423,12 @@ Research: {
 			Name: Quenching
 			Body: A crystal held in the fire of a catalyst remembers the fire. Press a boss's shard against it and it will sing the boss's line.
 			Gate: enter hardmode
+		}
+
+		StarCore: {
+			Name: Three Stars as One
+			Body: Two crystals, one altar, and exactly three aspects between them. Two aspects is a pair; four is a crowd.
+			Gate: the Lunatic Cultist is defeated
 		}
 	}
 
@@ -848,6 +859,21 @@ Ritual: {
 		TuneToll: {
 			Name: Tune Toll
 			Success: The note is set beside the tower. It waits for the tide.
+		}
+
+		StarCore: {
+			Name: Star Core Rite
+			Success: Three stars shine on one stone. A star core settles in the dust.
+		}
+
+		PillarStardust: {
+			Name: Pillar Resonance: Stardust
+			Success: The bells ring once together. A resonance sigil of the stardust pillar drops into your hands.
+		}
+
+		SkySeal: {
+			Name: Sky Seal
+			Success: The seal closes over the stars. A sky seal sigil drops into your hands.
 		}
 	}
 

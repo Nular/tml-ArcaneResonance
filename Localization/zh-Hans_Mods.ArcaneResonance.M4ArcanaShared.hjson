@@ -1,0 +1,16 @@
+Items: {
+	SummonBellItem: {
+		DisplayName: 唤引铃座
+		Tooltip:
+			'''
+			唤引形秘仪的基座，在阵心两侧成对摆放
+			“铃不响，来的就不是你要的”
+			'''
+	}
+}
+
+Tiles: {
+	SummonBellTile: {
+		MapEntry: 唤引铃座
+	}
+}

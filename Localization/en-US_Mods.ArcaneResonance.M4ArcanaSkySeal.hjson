@@ -1,0 +1,33 @@
+Ritual: {
+	CounterLine: The seal falls - the next ray cannot hurry.
+}
+
+Refusal: {
+	Core: "The sky seal takes a star core with all three of Void, Order and Chaos. What lies in the core now: {0}."
+}
+
+Items: {
+	CoreLine: "Core: {0}"
+	ResidualLine: "Residual sigil: no counter effect"
+
+	SkySealSigil: {
+		DisplayName: Sky Seal Sigil
+		Tooltip:
+			'''
+			Drops a column of sealing light at the cursor; for the next 10 s, shots fired near it are 15% slower
+			On the Moon Lord: the next death ray turns slower, the one after is as before
+			"Three stars together, and the sky consents to a seal"
+			'''
+	}
+}
+
+Buffs: {
+	SkySealDebuff: {
+		DisplayName: Sky Seal
+		Description: The next death ray turns slowly
+	}
+}
+
+Projectiles: {
+	SkySealProj.DisplayName: Sky Seal Column
+}

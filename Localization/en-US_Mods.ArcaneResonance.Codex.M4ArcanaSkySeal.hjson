@@ -1,0 +1,56 @@
+Entries: {
+	arcana: {
+		skyseal: {
+			Title: Moon Lord - Sky Seal
+			Hint: You will only see how it is made once all four resonance embers have been in your bag.
+			Brief: Star core, three stars: next death ray 30% slower
+			Lore: Three stars together, and the sky consents to a seal. One ray is sealed; the rest go on.
+			What:
+				'''
+				Signature: Void-Order-Chaos, fixed, seal form. The core must be a star core with all three aspects matching; two is not enough, the preview says why, and no residual sigil is made.
+				Counter "sky seal", 40 s (expert 32 s, master 26 s, 30% longer when all three aspects match):
+				· The next death ray that the Moon Lord's head or a free eye fires turns at only 70% of its usual angle per tick, the whole ray long.
+				· The counter ends the moment that one ray is fired; the ray after it is as before.
+				· The counter sits on the core and passes to the head, hands and free eyes, so aiming at any of them works.
+				When the counter ends it has adapted: it will not work a second time in the same fight.
+				Sigil effect: a column of sealing light falls at the cursor (within 40 tiles), radius 14 tiles, 90 base damage, at most 6% of a boss's max life. For the next 10 s, shots fired by enemies within 40 tiles of it are 15% slower (death rays excluded).
+				'''
+			How:
+				'''
+				Preparation:
+				· Research: the note "Three Stars as One" opens this arcanum; the seal diagram is needed too.
+				· Diagram: at least 2 chain stakes per side, at least 8 chalk marks (double ring), mirrored left and right; the core is a Void-Order-Chaos star core.
+				· Offerings: 10 each of the solar, vortex, nebula and stardust fragments, 1 each of the four resonance embers, and 10 souls of light (in place of the celestial potion until that exists).
+				· Time and place: a new moon night, in space; the Lunatic Cultist defeated. The rite takes 120 s. A wrong time or place makes a residual sigil.
+				Timing: 60 seconds after the last celestial pillar falls the Moon Lord arrives, and the moon event ends at the same moment. Embers can only be had while the pillars stand, and the 120 s rite must be finished before the last pillar falls: leave one pillar alone, wait for a new moon night, prepare the seal, then fell it.
+				Use: once the Moon Lord has come, point the cursor at its head, a hand or a free eye and use the sigil.
+				Margin: it slows the first ray only. Do not count on the second.
+				'''
+			Obtain: The sigil is made by the rite, not crafted.
+		}
+	}
+	alchemy: {
+		starcore: {
+			Title: Star Core Rite
+			Hint: After the Lunatic Cultist falls, the note "Three Stars as One" teaches it.
+			Brief: Two tier 3 crystals, exactly three aspects
+			Lore: Two crystals, one altar. Three stars together make a star core.
+			What:
+				'''
+				Each of the two crystals is split into base aspects (a composite into its two parents, down to fire, water, earth, air, life, void, order and chaos) and the union is taken. Exactly 3 aspects make a star core with one aspect in each slot; 2, or 4 and more, and the preview says "star count off" in red and the rite will not start.
+				Examples: void + order-chaos gives void-order-chaos; magma + order gives fire-earth-order; void + void is off.
+				A star core is tier 3 with no trait; its quality is the mean of the two minus 10, and both crystals are used up. It has one use: to be a core. Fusing, quenching, rune casting, inlay and the tuning towers do not take it.
+				'''
+			How:
+				'''
+				Preparation:
+				· Research: the note "Three Stars as One" (it appears once the Lunatic Cultist is down; anchors Order, Void, Chaos).
+				· Diagram: at least 3 seven-star altars per side, at least 16 chalk marks. One crystal in the core, the other in the work slot, both ordinary tier 3 crystals with no trait.
+				· Offerings: 5 stardust fragments, 5 nebula fragments, 1 soul seal.
+				· Time and place: night, in space. If they are not met the rite cannot start, and no lesser product is made. The rite takes 120 s.
+				Margin: a star core does not fit fusing, quenching or the tuning towers; do not try.
+				'''
+			Obtain: Made by the rite, not crafted.
+		}
+	}
+}

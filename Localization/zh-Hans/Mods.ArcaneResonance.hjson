@@ -188,6 +188,11 @@ Research: {
 		C_M2r_SleepCloud: 秘仪：安眠香云
 		C_M2r_CrimsonTide: 秘仪：朱月潮汐
 		C_M2r_BrokenPath: 秘仪：断途石圈
+		B_M4x_Note_StarCore: 笔记：三星同照
+		B_M4x_StarCore: 星核仪式
+		C_M4r_DiagramSummon: 阵图：唤引
+		C_M4r_Pillar: 秘仪：四柱共振
+		C_M4r_SkySeal: 秘仪：天穹封印
 	}
 
 	Scan: {
@@ -418,6 +423,12 @@ Research: {
 			Name: 淬晶
 			Body: 晶体在催化剂的火里走一遭，便记得那团火。把 Boss 的残片按上去，它就唱 Boss 的那一句。
 			Gate: 进入困难模式
+		}
+
+		StarCore: {
+			Name: 三星同照
+			Body: 两块晶，一座台，不多不少三颗星。两颗是一对，四颗是一群。
+			Gate: 拜月教邪教徒已击败
 		}
 	}
 
@@ -848,6 +859,21 @@ Ritual: {
 		TuneToll: {
 			Name: 调律长鸣
 			Success: 音落在塔边，镇印等着潮来。
+		}
+
+		StarCore: {
+			Name: 星核仪式
+			Success: 三星落在一块石上，一颗星核晶落进星尘里。
+		}
+
+		PillarStardust: {
+			Name: 四柱共振·星尘
+			Success: 铃声一齐响过，一枚星尘柱的共振秘印落入你手中。
+		}
+
+		SkySeal: {
+			Name: 天穹封印
+			Success: 封印合在星空之下，一枚天穹封印的秘印落入你手中。
 		}
 	}
 

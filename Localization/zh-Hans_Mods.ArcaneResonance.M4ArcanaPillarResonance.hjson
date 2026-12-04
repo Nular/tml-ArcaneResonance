@@ -1,0 +1,104 @@
+Ritual: {
+	CounterLine: 一根柱的盾薄了一层，它认得这铃声。
+}
+
+Rumor: {
+	FirstPillar: 一根柱灭了。我记下一件事：盾还厚的那几根，听得懂铃。
+	AllPillars: 四根柱都灭了。六十息之后月亮领主便到。想对付它，封印要在最后一根灭掉之前备好。
+}
+
+Ember: {
+	None: 柱没有立着，这枚秘印烧尽了，什么也没留下。
+}
+
+Items: {
+	CoreLine: 阵核：{0}
+	ResidualLine: 残印：没有克制效果
+
+	PillarSolarSigil: {
+		DisplayName: 四柱共振·日耀秘印
+		Tooltip:
+			'''
+			在鼠标处炸开柱色的方阵；对 Boss 至多伤其最大生命的 6%
+			月亮事件里指向日耀柱：它的盾少 25%，用完留下一枚余烬
+			“摇铃，柱便低头”
+			'''
+	}
+
+	PillarVortexSigil: {
+		DisplayName: 四柱共振·星旋秘印
+		Tooltip:
+			'''
+			在鼠标处炸开柱色的方阵；对 Boss 至多伤其最大生命的 6%
+			月亮事件里指向星旋柱：它的盾少 25%，用完留下一枚余烬
+			“摇铃，柱便低头”
+			'''
+	}
+
+	PillarNebulaSigil: {
+		DisplayName: 四柱共振·星云秘印
+		Tooltip:
+			'''
+			在鼠标处炸开柱色的方阵；对 Boss 至多伤其最大生命的 6%
+			月亮事件里指向星云柱：它的盾少 25%，用完留下一枚余烬
+			“摇铃，柱便低头”
+			'''
+	}
+
+	PillarStardustSigil: {
+		DisplayName: 四柱共振·星尘秘印
+		Tooltip:
+			'''
+			在鼠标处炸开柱色的方阵；对 Boss 至多伤其最大生命的 6%
+			月亮事件里指向星尘柱：它的盾少 25%，用完留下一枚余烬
+			“摇铃，柱便低头”
+			'''
+	}
+
+	EmberSolar: {
+		DisplayName: 共振余烬·日耀
+		Tooltip:
+			'''
+			天穹封印的祭品，不能使用
+			“烧尽了，还是烫的”
+			'''
+	}
+
+	EmberVortex: {
+		DisplayName: 共振余烬·星旋
+		Tooltip:
+			'''
+			天穹封印的祭品，不能使用
+			“烧尽了，还是烫的”
+			'''
+	}
+
+	EmberNebula: {
+		DisplayName: 共振余烬·星云
+		Tooltip:
+			'''
+			天穹封印的祭品，不能使用
+			“烧尽了，还是烫的”
+			'''
+	}
+
+	EmberStardust: {
+		DisplayName: 共振余烬·星尘
+		Tooltip:
+			'''
+			天穹封印的祭品，不能使用
+			“烧尽了，还是烫的”
+			'''
+	}
+}
+
+Buffs: {
+	PillarResonanceDebuff: {
+		DisplayName: 共振
+		Description: 这根柱的盾薄了一层
+	}
+}
+
+Projectiles: {
+	PillarBurstProj.DisplayName: 柱色方阵
+}
