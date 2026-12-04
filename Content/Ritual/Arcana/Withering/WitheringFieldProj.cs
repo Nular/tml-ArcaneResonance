@@ -74,6 +74,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Withering
 			Projectile.usesLocalNPCImmunity = true;
 			Projectile.localNPCHitCooldown = 60;
 			Projectile.hide = true; // drawn through DrawBehind
+			// A client that joins mid-fight gets the field only when the projectile is netImportant (MessageBuffer join sync: pets and netImportant projectiles).
+			Projectile.netImportant = true;
 		}
 
 		private float Age => Duration - Projectile.timeLeft;
@@ -89,6 +91,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Withering
 		public override void AI()
 		{
 			Projectile.velocity = Vector2.Zero;
+			SyncAge();
 			// A soft green light at the heart, violet at the rim: the field is half bloom, half rot, and the two turn.
 			float breath = 0.85f + 0.15f * MathF.Sin(Age * 0.09f);
 			Lighting.AddLight(Projectile.Center - new Vector2(0f, 20f), Life.ToVector3() * 0.55f * Fade * breath);
@@ -107,6 +110,21 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Withering
 			AmbientFx();
 		}
 
+		/// <summary>
+		/// timeLeft is not part of the projectile packet, so a client that joins mid-field would start the visual again. The owner writes the age into ai[0]
+		/// once a second (netUpdate sends it, the server keeps it for late joiners) and every other client pulls its own timeLeft in line when it is behind.
+		/// </summary>
+		private void SyncAge()
+		{
+			if (Projectile.owner == Main.myPlayer) {
+				if (Age % 60 == 1) {
+					Projectile.ai[0] = Age;
+					Projectile.netUpdate = true;
+				}
+			}
+			else if (Projectile.ai[0] > Age + 30)
+				Projectile.timeLeft = Duration - (int)Projectile.ai[0];
+		}
 		private void CastFx()
 		{
 			float k = FxSafety.Intensity(Projectile.owner, Projectile.Center, Radius);

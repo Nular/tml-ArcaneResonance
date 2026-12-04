@@ -5,6 +5,7 @@ using ArcaneResonance.Common.Data;
 using ArcaneResonance.Common.Fx;
 using ArcaneResonance.Common.Research;
 using ArcaneResonance.Content.Alchemy;
+using ArcaneResonance.Content.Research;
 using ArcaneResonance.Content.Research.Dualism;
 using ArcaneResonance.Content.Ritual.Counters;
 using Microsoft.Xna.Framework;
@@ -100,7 +101,11 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Withering
 			int buff = ModContent.BuffType<WitheringDebuff>();
 			Signatures.Register(NPCID.Plantera, new Signature(
 				new[] { AspectRegistry.Life, AspectRegistry.Void }, RiteForm.Domain, buff, CounterTicks,
-				WitherText.Get("Ritual.CounterLine", "Bloom and rot turn together - the vines forget their pace!"), Pool));
+				Mod.GetLocalization("M3ArcanaWithering.Ritual.CounterLine", () => "Bloom and rot turn together - the vines forget their pace!"), Pool));
+
+			// Discovery (chosen-design 4.6): scanning Plantera's body reads the fixed aspect of its signature (生); the note gives the hint.
+			// shortcut: the design also lets a scan of the bulb (a tile) give 生; ScanTargets has no tile clue, so that is left to the integrator.
+			ResearchData.AddBossClue(NPCID.Plantera, AspectRegistry.Life);
 
 			// K1: the counter lands on Plantera and reaches the hooks it spawned (vanilla gives them no realLife).
 			CounterLinks.Register(NPCID.Plantera, new int[] { NPCID.PlanterasHook }, CounterLinks.SpawnedBy);
