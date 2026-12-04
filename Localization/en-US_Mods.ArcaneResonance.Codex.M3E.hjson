@@ -1,0 +1,145 @@
+Entries: {
+	alchemy: {
+		infuse: {
+			Title: Infusion: Crystals on the Seven-Star Altar
+			Hint: Defeat the Wall of Flesh, then finish the note "Infusion".
+			Brief: Five rites that rewrite a crystal on the seven-star altar
+			Lore: A grown crystal can be asked once more: what are you made of?
+			What:
+				'''
+				Infusion uses the seven-star altar, the same altar as rebinding and socket opening. The rite core takes two things:
+				· Core: one crystal. Hold it and right-click the rite core.
+				· Work piece: with the core in, hold a second item and right-click again. It falls into the work slot. What fits depends on the rite: another crystal, a hallowed bar, a quenching agent, a boss shard. The slot refuses anything else.
+				· Shift + right-click: takes back the work piece first, then the core.
+				Five rites, one page each: fusing, fusing of place (light, spirit), quenching, rune casting.
+				Rules:
+				· If one condition is missing the rite will not start. Infusion has no lesser product.
+				· On success the core and the work piece are both used up and the product lands at the rite core.
+				· On failure (three imbalances) the work piece comes back unchanged, the core stays and half the offerings return.
+				· Every success adds 40 dissonance to its cell.
+				'''
+			How:
+				'''
+				· Research: the note "Infusion" opens fusing and fusing of place. The note "Quenching" (after "Infusion") opens quenching and rune casting. Both need the Wall of Flesh down.
+				· Diagram: at least 2 altars per side (rune casting 1). Chalk: fusing 8, fusing of place 10, quenching 8, rune casting 6. Mirror rules as for other rites.
+				Margin: right-click the rite core to see the preview. Its "work piece" line says whether the piece fits.
+				'''
+			Obtain: Research and diagram as above. For the altar, the rite core and chalk see the rebinding page.
+		}
+
+		fuse: {
+			Title: Fusing and Fusing of Place
+			Hint: Defeat the Wall of Flesh and finish the note "Infusion".
+			Brief: Two crystals become one; light and spirit crystals only come from fusing of place
+			Lore: Two hands each hold a note. Together they make a third.
+			What:
+				'''
+				Fusing (after the Wall of Flesh):
+				· Core and work piece: a tier 3 crystal each, neither with a trait.
+				· The aspects of the two crystals are matched in the synthesis tree: if a recipe exists and its layer is open, that is the product. Fire + Water = Chaos, Earth + Air = Void, Water + Earth = Life, Fire + Air = Order, Fire + Earth = Magma, Water + Air = Mist. Light and Spirit are not made here.
+				· The product is a single-aspect tier 3 crystal, quality = the mean of both minus 10. A pair that does not react will not start.
+				· The aura cell at the rite core must be 500 or more. Offerings: 5 mythril (or orichalcum) bars, 1 Enchanted Mercury. 45 seconds.
+				Fusing of place (after Plantera), light and spirit each need their own ground:
+				· Light: core a Fire·Order crystal (tier 3), work piece 1 hallowed bar. Daytime, with at least 30 hallow blocks within 41x25 tiles of the rite core. Offerings: 7 hallowed bars, 5 Souls of Light. 60 seconds. Makes a light crystal, tier 3, same quality.
+				· Spirit: core a Life·Void or Decay crystal (tier 3), work piece a Mist crystal (Water·Air counts). A dungeon wall within a few tiles of the rite core. Offerings: 1 Undead Soul Seal, 5 Souls of Night, 3 Souls of Fright. 60 seconds. Makes a spirit crystal, tier 3, quality as in fusing.
+				Light and spirit crystals have their own coloured face and are no longer tinted by their aspect.
+				'''
+			How:
+				'''
+				Grow two tier 3 crystals as the crystal pages describe, gather the offerings and lay the diagram at the seven-star altar.
+				Margin: Enchanted Mercury is brewed in the mithril crucible from 3 points of Mist and the water in the pot. Fuse Water and Air first to get Mist.
+				'''
+			Obtain: Fusing and fusing of place only come from rites. For crystals see the pages "Crystals" and "How a crystal reads its aspect".
+		}
+
+		quench: {
+			Title: Quenching and Traits
+			Hint: Defeat the Wall of Flesh and finish the note "Quenching".
+			Brief: Adds one trait to a crystal; after the three mechanical bosses it rises to tier 4
+			Lore: Fire remembers everything it has burned.
+			What:
+				'''
+				Quenching (after the Wall of Flesh):
+				· Core: a tier 3 crystal without a trait. Work piece: one quenching agent. The agent decides the trait.
+				· Offerings: 5 mythril (or orichalcum) bars. 60 seconds.
+				· Product: the same aspects and quality, plus one trait. Once all three mechanical bosses are down the product rises to tier 4; until then it stays at tier 3.
+				· The work slot refuses an agent whose trait is not open yet.
+				Six traits, each with a book core, inlay and rite core line:
+				· Resonance (Wall of Flesh): book core, glyphs of the core's aspect cost -15% mana (replaces -10%); inlay, effect numbers x1.15; rite core, counter duration +10%.
+				· Fixation (Wall of Flesh): book core, dissonance from casting -40%; inlay, class C cooldown -30%; rite core, instability -1.
+				· Pool Draw (three mechanical bosses): book core, -5% extra mana cost beside a pool; inlay, +2 mana on a kill; rite core, building draws from a pool first.
+				· Loop (three mechanical bosses): book core, a full-stage cast is free with a 6% chance; inlay, cooldowns -10%; rite core, a failed rite gives back 25% more offerings.
+				· Radiance (Plantera): book core, each charge stage takes 10% less time, no extra damage; inlay, bolts and circles are brighter.
+				· Heft (Plantera): book core, the charge slowdown -20% becomes -10%; inlay, the numbers of the Bulwark effect and one more x1.3.
+				Tier 4: the book core bonus is +12% (tier 3: +8%); inlay numbers are x1.25 of tier 3.
+				'''
+			How:
+				'''
+				Quenching agents are crafted at an alchemy table, after the note "Quenching":
+				· Resonance: 3 Souls of Light.
+				· Fixation: 50 bones, 1 soul seal.
+				· Pool Draw: 10 Mana Bloom seeds, 2 Souls of Might.
+				· Loop: 5 each of the Souls of Might, Sight and Fright.
+				· Radiance: 15 chlorophyte bars.
+				· Heft: 30 lihzahrd bricks.
+				Margin: a trait is written into the crystal and cannot be changed. A crystal that already has one is not accepted.
+				'''
+			Obtain: Quenching only comes from the rite; the agents are crafted at an alchemy table.
+		}
+
+		runecast: {
+			Title: Rune Casting and Boss Shards
+			Hint: Defeat the Wall of Flesh and finish the note "Quenching".
+			Brief: One shard and one crystal cast one rune shard
+			Lore: A shard remembers its owner. Give it a note and it sings the owner's one line.
+			What:
+				'''
+				Boss shards: each of six bosses drops one, to every player who fought it, in every difficulty: Queen Slime, the Twins (only when both are down), the Destroyer, Skeletron Prime, Plantera, the Golem.
+				Rune casting (after the Wall of Flesh):
+				· Core: a crystal of tier 3 or more that fits the shard's theme. Work piece: one shard.
+				· Offerings: 3 mythril (or orichalcum) bars, 1 Enchanted Mercury. 45 seconds. The crystal and the shard are used up and one rune shard is made.
+				· The crystal must hold:
+				· Crystal Tear (Queen Slime): Crystalline; an Earth·Order crystal counts.
+				· Twin Eyes (the Twins): Chaos.
+				· Rust (the Destroyer): Decay; a Life·Void crystal counts.
+				· Tenon (Skeletron Prime): Order.
+				· Thorn (Plantera): Life; Growth counts.
+				· Old Brick (the Golem): Earth.
+				The effects of the rune shards are on the page "Runes for inlay".
+				'''
+			How:
+				'''
+				Fight the boss and pick up the shard, have the matching tier 3 crystal ready, lay the diagram at the seven-star altar: crystal in the core, shard in the work slot.
+				Margin: the Twins only drop when both eyes are down. Do not kill just one.
+				'''
+			Obtain: Shards drop from the six bosses. Rune shards are only made by rune casting.
+		}
+
+		crystal_rules: {
+			Title: How a Crystal Reads Its Aspect
+			Hint: Finish the note "Crystals" first.
+			Brief: A seed reads again at every tier; the last tier decides
+			Lore: A crystal does not ask what you want. It listens to what lies under and beside it.
+			What:
+				'''
+				A seed re-reads its aspect at every tier it grows. The first rule that fits wins:
+				1. Magma crystal: in the underworld, on ash or hellstone: Magma.
+				2. Frost crystal: on snow or ice, once hardmode has begun: Frost.
+				3. Life·Void crystal: underground, on jungle grass or mud, with a corrupt or crimson block within 6 tiles: Life·Void.
+				4. Chaos·Void crystal: the block under the seed is discord land: Chaos·Void.
+				5. A tuning tower within 4 tiles: the aspect of its crystal (a tower without a crystal does not count). Otherwise an aura node within 4 tiles: its aspect.
+				6. Liquid within 4 tiles: lava is Fire, honey is Life, water is Water.
+				7. The tendency of the cell (a tuning tower's overlay wins over the grid's).
+				8. The aspect of the block under the seed; if there is none, Earth.
+				Second aspect: Order when the cell's aura is 400 or more; otherwise the aspect of the block under the seed, empty when it equals the main aspect. Magma, Life·Void and Chaos·Void crystals have their own rules.
+				Liquid used to come before nodes and tendencies, so a pond could outvote a node. Tendency now comes first.
+				'''
+			How:
+				'''
+				Plant the seed where the aspect you want is: beside a node or a tower for theirs; for Life·Void go to a place where the jungle meets the corruption or crimson; for Chaos·Void plant on a block of discord land.
+				Margin: a crystal stops growing at tier 3. Tier 4 only comes from quenching.
+				'''
+			Obtain: Seeds are on the page "Crystals".
+		}
+	}
+}

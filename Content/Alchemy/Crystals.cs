@@ -21,7 +21,9 @@ namespace ArcaneResonance.Content.Alchemy
 	/// Rules (slice, chosen-design 3.2 simplified):
 	///   speed     progress += cell aura / 10 per second; 6000 per tier, tiers 1 -> 3 (aura 600: about 100 s per tier).
 	///             cell aura below 50 (灵枯) stops growth.
-	///   aspect A  lava within 4 tiles = Fire, water = Water, honey = Life; else the cell's tendency; else the block below; else Earth.
+	///   aspect A  (M3 order, see ReadMainAspect) a tuning tower or aura node within 4 tiles; else lava within 4 tiles = Fire, water = Water,
+	///             honey = Life; else the cell's tendency; else the block below; else Earth. Before it, the special ground rules:
+	///             熔晶, 霜晶, 生·虚晶 (jungle ground and a corrupt / crimson block near), 乱·虚晶 (a discord-land block below).
 	///   aspect B  Order when the cell aura is 400 or more ("dense aura settles into order");
 	///             otherwise the aspect of the block below (<see cref="SoilAspect"/>) when it differs from A.
 	///   quality   mean cell aura over the tier-ups / 10.
@@ -82,6 +84,10 @@ namespace ArcaneResonance.Content.Alchemy
 				main = lifeMain;
 				second = lifeSecond;
 			}
+			else if (TryDiscord(out int discordMain, out int discordSecond)) {
+				main = discordMain;
+				second = discordSecond;
+			}
 			else {
 				main = ReadMainAspect(cell);
 				second = ReadSecondAspect(main, aura);
@@ -96,8 +102,22 @@ namespace ArcaneResonance.Content.Alchemy
 			}
 		}
 
+		/// <summary>
+		/// Main aspect, M3 round 3 order (R6, "倾向优先", review M8). The rules before this call are TryMagma, TryFrost and TryWithering
+		/// (熔晶 → 霜晶 → 生·虚晶, each with ground of its own) and TryDiscord (乱·虚晶); then, here:
+		///   ③ an aura node or a tuning tower within <see cref="NearRange"/> tiles: its aspect (a tower first, it is the player's choice);
+		///   ④ liquid within 4 tiles (lava = fire, honey = life, else water);
+		///   ⑤ the cell's tendency (<see cref="TuningTowers.EffectiveTendency"/>: a tower's overlay, else the grid's);
+		///   ⑥ the soil under the seed, else earth.
+		/// Before M3 the liquid came first, so a pond next to a node made a water crystal whatever the node said.
+		/// </summary>
 		private int ReadMainAspect(Point cell)
 		{
+			Point tile = new(Position.X, Position.Y);
+			if (TuningTowers.TryNearest(tile, NearRange, out TowerInfo tower) && tower.Aspect != AspectRegistry.None)
+				return tower.Aspect;
+			if (AuraNodes.TryNearest(new Vector2(Position.X * 16 + 8, Position.Y * 16 + 8), NearRange * 16, out AuraNode node) && node.Aspect != AspectRegistry.None)
+				return node.Aspect;
 			for (int x = Position.X - 4; x <= Position.X + 4; x++) {
 				for (int y = Position.Y - 4; y <= Position.Y + 4; y++) {
 					if (!WorldGen.InWorld(x, y))
@@ -112,11 +132,32 @@ namespace ArcaneResonance.Content.Alchemy
 					};
 				}
 			}
-			byte tendency = AuraSystem.GetTendency(cell.X, cell.Y);
+			int tendency = TuningTowers.EffectiveTendency(cell);
 			if (tendency != AspectRegistry.None)
 				return tendency;
 			int soil = SoilAspect(Position.X, Position.Y + 1);
 			return soil != AspectRegistry.None ? soil : AspectRegistry.Earth;
+		}
+
+		/// <summary>Range in tiles of rule ③ (a node or a tuning tower beside the seed).</summary>
+		public const int NearRange = 4;
+
+		/// <summary>
+		/// 乱·虚晶 (M3 T2-E, round3-plan 2.4): the seed stands on a block of the discord land (<see cref="Dissonance.IsDiscordTile"/>):
+		/// main aspect 乱 (Chaos), second aspect 虚 (Void), the core of the 调律长鸣 rite. Read after the 生·虚 rule (its ground is
+		/// jungle grass and mud, never a discord block) and before the node / liquid / tendency rules, so the land decides.
+		/// </summary>
+		private bool TryDiscord(out int main, out int second)
+		{
+			main = second = AspectRegistry.None;
+			if (!WorldGen.InWorld(Position.X, Position.Y + 1))
+				return false;
+			Tile below = Main.tile[Position.X, Position.Y + 1];
+			if (!below.HasTile || !Dissonance.IsDiscordTile(below.TileType))
+				return false;
+			main = AspectRegistry.Chaos;
+			second = AspectRegistry.Void;
+			return true;
 		}
 
 		/// <summary>
@@ -382,9 +423,14 @@ namespace ArcaneResonance.Content.Alchemy
 			CrystalTE te = TE(i, j);
 			Tile t = Main.tile[i, j];
 			Color light = Lighting.GetColor(i, j);
-			Color tint = te == null || te.Data.IsEmpty ? light : light.MultiplyRGB(te.Data.Color);
 			Vector2 zero = Main.drawToScreen ? Vector2.Zero : new Vector2(Main.offScreenRange);
 			Vector2 pos = new Vector2(i * 16, j * 16 + 2) - Main.screenPosition + zero;
+			// 光晶 and 灵晶 (a tower can set 光 or 灵 as the main aspect) have a coloured frame of their own: not tinted again (art manifest, T2-E).
+			if (te != null && CrystalArt.TryColoredFrame(te.Data, out int coloredFrame)) {
+				spriteBatch.Draw(CrystalArt.LightSpiritSheet, pos, new Rectangle(coloredFrame * CrystalArt.FrameStride, 0, 16, 16), light);
+				return false;
+			}
+			Color tint = te == null || te.Data.IsEmpty ? light : light.MultiplyRGB(te.Data.Color);
 			spriteBatch.Draw(Terraria.GameContent.TextureAssets.Tile[Type].Value, pos, new Rectangle(t.TileFrameX, t.TileFrameY, 16, 16), tint);
 			return false;
 		}

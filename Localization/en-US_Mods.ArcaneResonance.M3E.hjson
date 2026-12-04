@@ -1,0 +1,64 @@
+Items: {
+	QueenSlimeShard: {
+		DisplayName: Queen Slime Shard
+		Tooltip: Rune casting material: at the seven-star altar with a crystal that holds Crystalline, it becomes a Crystal Tear
+	}
+	TwinsShard: {
+		DisplayName: Twins Shard
+		Tooltip: Rune casting material: at the seven-star altar with a crystal that holds Chaos, it becomes Twin Eyes
+	}
+	DestroyerShard: {
+		DisplayName: Destroyer Shard
+		Tooltip: Rune casting material: at the seven-star altar with a crystal that holds Decay, it becomes Rust
+	}
+	PrimeShard: {
+		DisplayName: Skeletron Prime Shard
+		Tooltip: Rune casting material: at the seven-star altar with a crystal that holds Order, it becomes a Tenon
+	}
+	PlanteraShard: {
+		DisplayName: Plantera Shard
+		Tooltip: Rune casting material: at the seven-star altar with a crystal that holds Life, it becomes a Thorn
+	}
+	GolemShard: {
+		DisplayName: Golem Shard
+		Tooltip: Rune casting material: at the seven-star altar with a crystal that holds Earth, it becomes Old Brick
+	}
+	QuenchAgentResonance: {
+		DisplayName: Quenching Agent: Resonance
+		Tooltip: Work piece of quenching: gives a tier 3 crystal the trait Resonance
+	}
+	QuenchAgentFixation: {
+		DisplayName: Quenching Agent: Fixation
+		Tooltip: Work piece of quenching: gives a tier 3 crystal the trait Fixation
+	}
+	QuenchAgentPoolDraw: {
+		DisplayName: Quenching Agent: Pool Draw
+		Tooltip: Work piece of quenching: gives a tier 3 crystal the trait Pool Draw
+	}
+	QuenchAgentLoop: {
+		DisplayName: Quenching Agent: Loop
+		Tooltip: Work piece of quenching: gives a tier 3 crystal the trait Loop
+	}
+	QuenchAgentRadiance: {
+		DisplayName: Quenching Agent: Radiance
+		Tooltip: Work piece of quenching: gives a tier 3 crystal the trait Radiance
+	}
+	QuenchAgentHeft: {
+		DisplayName: Quenching Agent: Heft
+		Tooltip: Work piece of quenching: gives a tier 3 crystal the trait Heft
+	}
+}
+
+Tooltip: {
+	Trait: "Trait: {0}"
+	TraitBook: "  Book core: {0}"
+	TraitInlay: "  Inlay: {0}"
+	TraitCore: "  Rite core: {0}"
+	AgentAsleep: Asleep until {0}.
+}
+
+Stage: {
+	H1: the Wall of Flesh
+	H2: all three mechanical bosses
+	H3: Plantera
+}
