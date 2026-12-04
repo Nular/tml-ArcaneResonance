@@ -123,7 +123,7 @@ namespace ArcaneResonance.Content.Ritual
 			ReturnCore = true,
 			Offerings = () => new (int, int)[] { (ItemID.FragmentStardust, 10), (ItemID.FragmentSolar, 5), (ItemID.FragmentVortex, 5), (ItemID.FragmentNebula, 5) },
 			Time = () => true,
-			Site = te => te.Position.Y < Main.worldSurface / 5, // 太空层, rough approximation; moot while the stage gate blocks this recipe
+			Site = te => Craft.StarCore.StarCoreRite.InSpace(te.Position.Y), // 太空层: the same line as Player.ZoneSkyHeight (M4 T2-E; it was worldSurface / 5, a band much higher than the sky layer)
 			DurationTicks = 90 * 60,
 			Aspect = AspectRegistry.Void,
 			ExtraBlock = _ => NPC.downedAncientCultist ? RiteBlock.None : RiteBlock.StageLocked,

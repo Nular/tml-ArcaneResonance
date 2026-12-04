@@ -1,0 +1,63 @@
+Items: {
+	OrderRing: {
+		DisplayName: Order Ring
+		Tooltip:
+			'''
+			While a glyph book or magic weapon is held, equipment zone damage +4%
+			"The rules on a finger keep the hand steady."
+			'''
+	}
+
+	PoolHeartPendant: {
+		DisplayName: Pool Heart Pendant
+		Tooltip:
+			'''
+			Within 8 tiles of a mana pool, regain 2 more mana per second (stage cap applies)
+			Pool Swallow pays 25% instead of 20%
+			"The heartbeat of the pool, worn on the chest."
+			'''
+	}
+
+	StillnessAmulet: {
+		DisplayName: Stillness Amulet
+		Tooltip:
+			'''
+			Insight fades twice as fast, hallucinations come half as often
+			The life cost of the overflow tier falls to 1.5%
+			"Not everything you hear is true."
+			'''
+		Now: Insight now: {0}
+	}
+}
+
+Stage: {
+	H4: the Lunatic Cultist
+	H5: the Moon Lord
+}
+
+Effects: {
+	Aether: {
+		Name: Aether
+		Desc: A fatal hit leaves 1 life and 1 second of immunity; once per weapon per 120 seconds
+	}
+}
+
+Aether: {
+	Saved: The aether holds you up.
+	Wait: Aether: ready again in {0} s
+}
+
+Gate3: {
+	Riddle: Behind two doors, the third is not in the earth. Go where no wind blows. Four colours of light for a key, and stardust the heaviest.
+}
+
+Rumor: {
+	Gate3: Do not put the two-socket staff away. The third door is not underground. It is where no wind blows, and it wants fragments of four colours.
+	Aether: Aether in a staff is not for hitting harder. It lets you stand one second longer when you fall.
+	Gear: Some keep the rules on a ring, some wear the pool on their chest. Small things. Do not sneer at them.
+}
+
+Condition: {
+	Cultist: Defeat the Lunatic Cultist
+	AnyRing: Any ring
+}
