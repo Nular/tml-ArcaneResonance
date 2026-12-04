@@ -9,6 +9,7 @@ UI: {
 	LockMark: Lock
 	LockedHead: This page is locked.
 	LockedNoHint: Keep researching, scanning and fighting bosses. It opens by itself.
+	PendingCard: Not unlocked yet. Click for the hint.
 	What: Notes
 	How: Method
 	Obtain: Source
@@ -66,14 +67,15 @@ Entries: {
 				'''
 			What:
 				'''
-				Contents on the left, the page on the right. Grey pages marked Lock are still closed; click one to see what is missing. An opened page stays open.
-				The gold line at the top is the next step. Click it to jump to that route page.
-				Words with a dotted underline are links: hover for a small card, click to turn to the page. Words for closed pages never light up.
+				Contents on the left, the page on the right. The contents list only the pages you can see: names mentioned on a page you have opened, and the next page of each chapter, float up. A page that has not floated up is not listed and cannot be searched.
+				Grey pages marked Lock show only a title; click one to see what is missing. An opened page stays open. A chapter with no visible page is not listed.
+				The line at the foot of the left page is the next step. Click it to jump to that route page.
+				Words with a dotted underline are links: hover for a small card, click to turn to the page. A grey word points to a page that is still locked.
 				'''
 			How:
 				'''
 				Press the codex key (default P, rebindable) to open or close. Hover an item (inventory, chest, shop, ground), an enemy or a block and press it again to jump to its page; with no page of its own you land in the closest category.
-				The search box finds pages by title, and by text for open pages; right-click it to clear. Back returns to the last page, Home comes here.
+				The search box above the contents finds pages by title, and by text for open pages; right-click it to clear. Back returns to the last page, Home comes here.
 				To play from the start, read the four route pages. Each is a checklist; finish one step and the next lights up.
 				Margin: Unknown word? Hover it first. The card is faster than the contents.
 				'''
