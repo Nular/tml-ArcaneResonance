@@ -93,7 +93,7 @@ namespace ArcaneResonance.Content.Ritual.Purify
 		private static void HandleWave(BinaryReader r, int from)
 		{
 			var c = new Vector2(r.ReadSingle(), r.ReadSingle());
-			float radius = Math.Clamp((int)r.ReadInt16(), 16, 60 * 16);
+			float radius = Math.Clamp((int)r.ReadInt16(), 16, 80 * 16);
 			if (float.IsFinite(c.X) && float.IsFinite(c.Y))
 				StartWave(c, radius);
 		}

@@ -107,13 +107,14 @@ namespace ArcaneResonance.Content.Ritual.Purify
 		{
 			Point core = new(te.Position.X, te.Position.Y);
 			Point mid = new(core.X + 1, core.Y + 1);
-			Point c0 = AuraGrid.CellOfTile(mid.X - Radius, mid.Y - Radius), c1 = AuraGrid.CellOfTile(mid.X + Radius, mid.Y + Radius);
+			int reach = DiscordLand.PurifyRadius(Radius); // M3 T3 (T2-C): 40 tiles, 80 after Plantera
+			Point c0 = AuraGrid.CellOfTile(mid.X - reach, mid.Y - reach), c1 = AuraGrid.CellOfTile(mid.X + reach, mid.Y + reach);
 			for (int cx = c0.X; cx <= c1.X; cx++)
 				for (int cy = c0.Y; cy <= c1.Y; cy++)
 					AuraSystem.AddDissonance(cx, cy, -Calm);
 			DiscordLand.QueueRestore(mid, Radius);
 			PurifyWorld.AddPoint(core);
-			PurifyFx.SendWave(te.Center, Radius * 16f);
+			PurifyFx.SendWave(te.Center, reach * 16f);
 		}
 	}
 }

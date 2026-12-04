@@ -118,8 +118,18 @@ Research: {
 		B_M3e_DeepPool: Deep pool
 		C_M3g_Note_Grove: Note: The Grove Seed
 		C_M3g_RiteGrove: Rite: Arcane Grove
-		B_M3i_Note_Runes: Note: Rune Casting
-		B_M3i_Runes: Rune shards
+		A_M3d_Note_LightLaw: Note: Law of Light
+		A_M3d_Note_ShadowDecay: Note: Shadow of Decay
+		B_M3h_Light: Haloorchid and Dawnstar
+		B_M3h_Redvein: Redvein
+		B_M3h_Elixir: Arcane Elixir
+		A_M3d_GeoFuseLight: "Geo-fusion: Light"
+		A_M3d_GeoFuseSpirit: "Geo-fusion: Spirit"
+		B_M3x_Note_Infuse: "Note: Infusion"
+		B_M3x_Note_Quench: "Note: Quenching"
+		B_M3x_Fuse: Crystal fusing
+		B_M3x_Quench: Quenching and traits
+		B_M3x_Forge: Rune casting
 		A_M2g_Foot: Underfoot
 		A_M2g_Heal: Mend
 		A_M2g_Disrupt: Disrupt
@@ -378,9 +388,25 @@ Research: {
 			Gate: defeat the Wall of Flesh
 		}
 
-		Runes: {
-			Name: Rune Casting
-			Body: A shard remembers its owner. Press a soul into it and it will sing the owner's one line.
+		LightLaw: {
+			Name: Law of Light
+			Body: Light is fire that keeps to a rule. Hold the flame to order and the dawn flower opens.
+		}
+
+		ShadowDecay: {
+			Name: Shadow of Decay
+			Body: Rot is life with a hollow in it. Follow it down to the earth and the air above, and the dark has a door.
+		}
+
+		Infuse: {
+			Name: Infusion
+			Body: Two crystals meet on the seven-star altar and what they are made of is asked again. Some pairs answer, and some never will.
+			Gate: enter hardmode
+		}
+
+		Quench: {
+			Name: Quenching
+			Body: A crystal held in the fire of a catalyst remembers the fire. Press a boss's shard against it and it will sing the boss's line.
 			Gate: enter hardmode
 		}
 	}
@@ -742,6 +768,31 @@ Ritual: {
 		Grove: {
 			Name: Arcane Grove
 			Success: The rite is complete. A small altar, green at the edges, rests in your hands.
+		}
+
+		Fuse: {
+			Name: Crystal Fusing
+			Success: The two crystals have become one.
+		}
+
+		GeoFuseLight: {
+			Name: Fusing of Light
+			Success: The crystal drinks the daylight and keeps it.
+		}
+
+		GeoFuseSpirit: {
+			Name: Fusing of Spirit
+			Success: The crystal has taken a voice from the dungeon's cold.
+		}
+
+		Quench: {
+			Name: Quenching
+			Success: The crystal has been through the fire and remembers it.
+		}
+
+		ForgeRune: {
+			Name: Rune Casting
+			Success: The shard has taken the shape of its rune.
 		}
 	}
 

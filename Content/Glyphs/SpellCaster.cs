@@ -81,12 +81,17 @@ namespace ArcaneResonance.Content.Glyphs
 		{
 			float cut = 0f;
 			if (!core.IsEmpty) {
+				bool same = false;
 				foreach (SpellChain c in sentences) {
 					if (CoreMatches(c, core)) {
-						cut = SpellBalance.CoreManaCut;
+						same = true;
 						break;
 					}
 				}
+				// M3 T3 (T2-E 需集成): the trait columns of the book core. A plain core still gives -10% on a same-aspect glyph;
+				// 共鸣 makes it -15% (replaces), 汲池 adds -5% beside a mana pool (with or without a same-aspect glyph).
+				bool nearPool = core.TraitValue == CrystalTrait.PoolDraw && !Main.dedServ && Mana.ManaPoolSystem.Serving(Main.LocalPlayer) != null;
+				cut = BookCore.ManaCut(core, same, nearPool);
 			}
 			// M3 R7 (T2-A, round3-plan 6.2): a mana pool beside the caster that tunes a glyph's aspect cuts its cost by 10%.
 			// Takes the larger of the two, they do not add (design 5.3.3); the 35% mod-wide cap still applies. Local player only.
@@ -154,6 +159,9 @@ namespace ArcaneResonance.Content.Glyphs
 			while (!replaying && stage > 1 && player.statMana < ManaCost(rel, glyphBook.Tier, stage, core))
 				stage--;
 			int mana = replaying ? 0 : ManaCost(rel, glyphBook.Tier, stage, core);
+			// 回环 (T2-E): a full-stage cast costs no mana with a small chance. Rolled here, on the casting client, once per cast.
+			if (mana > 0 && stage >= 3 && Main.rand.NextFloat() < BookCore.FreeCastChance(core))
+				mana = 0;
 			float damageScale = replaying ? SpellBalance.EchoDamage : 1f;
 			float pactBonus = glyphBook.ActiveHasSeal(GlyphId.Pact) ? SpellBalance.PactBodyBonus : 0f;
 			int rawStage = stage; // mana, sigma and pollution use it; everything the projectiles read (colour, counts, durations) tops out at 3
@@ -316,7 +324,8 @@ namespace ArcaneResonance.Content.Glyphs
 			PayPact(player, glyphBook);
 			// Pollution must use the un-scaled mana (SpellBalance.Pollution's doc), via tier 1 (see ManaCost's doc above).
 			int unscaledMana = ManaCost(rel, 1, rawStage, core);
-			Dissonance.Pollute(player.Center, DissonanceSource.Spell, SpellBalance.Pollution(unscaledMana));
+			// 固灵 (T2-E): the trait cuts the dissonance a cast adds by 40%.
+			Dissonance.Pollute(player.Center, DissonanceSource.Spell, Math.Max(1, (int)MathF.Round(SpellBalance.Pollution(unscaledMana) * BookCore.DissonanceMult(core))));
 			// 回响: a chance to replay this release 0.6 s later. A replay never rolls again, and carries no sub-clauses (so none are queued from a replayed release).
 			if (glyphBook.ActiveHasSeal(GlyphId.Echo) && Main.rand.NextFloat() < SpellBalance.EchoChance)
 				player.GetModPlayer<GlyphSealPlayer>().QueueEcho(new EchoReplay(new GlyphPage.Release(rel.Sentences, new SubClause[rel.Sentences.Length], rel.NextCursor, rel.Final, rel.Delay, rel.ControlMana), releaseTag), rawStage);

@@ -282,7 +282,7 @@ namespace ArcaneResonance.Content.Ritual
 			}
 			Point cell = AuraGrid.CellOfTile(left, top);
 			int dissonanceExtra = AuraSystem.GetDissonance(cell.X, cell.Y) >= AuraSystem.HighDissonance ? 1 : 0;
-			check.Instability = Math.Max(0, check.Unmirrored - candlePairs) + dissonanceExtra;
+			check.Instability = Craft.CoreTraits.InstabilityAfter(Math.Max(0, check.Unmirrored - candlePairs) + dissonanceExtra, te.Core); // 固灵 (T2-E): -1
 
 			check.TimeOk = recipe.Time();
 			check.SiteOk = recipe.Site(te);

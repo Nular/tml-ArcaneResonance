@@ -52,7 +52,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Withering
 			player.QuickSpawnItem(src, ModContent.ItemType<RiteCoreItem>());
 			player.QuickSpawnItem(src, ModContent.ItemType<ChalkItem>(), 10);
 			player.QuickSpawnItem(src, ItemID.ChlorophyteBar, 5);
-			player.QuickSpawnItem(src, ItemID.Bone, 30);
+			player.QuickSpawnItem(src, ModContent.ItemType<Potions2.BoneDraught>());
 
 			string tail = "研究需自己做（多人时研究在你自己的客户端，服务器改不了）。";
 			if (player.whoAmI == Main.myPlayer && Main.netMode == NetmodeID.SinglePlayer) {

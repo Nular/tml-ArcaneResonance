@@ -1779,7 +1779,7 @@ Entries: {
 			What:
 				'''
 				A small rite: at least 1 purification pedestal per side, at least 4 chalk, no core, any time or place, 20 seconds. Offerings: 20 purification powder, 3 Daybloom, 3 bottled water.
-				On success: discord blocks within 40 tiles of the core turn back to stone, dirt, sand and snow row by row; every aura cell the circle touches loses 500 dissonance; the core becomes a purification circle (at most 32), which keeps discord land from spreading within 25 tiles while it stands, and stops if broken.
+				On success: discord blocks within 40 tiles of the core (80 after Plantera) turn back to stone, dirt, sand and snow row by row; every aura cell the circle touches loses 500 dissonance; the core becomes a purification circle (at most 32), which keeps discord land from spreading within 25 tiles while it stands, and stops if broken.
 				Purification clears dissonance only; it gives no aura back.
 				'''
 			How:
@@ -2170,13 +2170,13 @@ Entries: {
 			Lore: A place off-key for too long turns even its stones violet.
 			What:
 				'''
-				Discord land is four blocks: discord stone, dirt, sand and snow, one for each of stone, dirt, sand and snow blocks. An aura cell must reach 800 dissonance before blocks turn (Mild: no crossing cells, no spreading; Standard is the same as Mild for now).
+				Discord land is four blocks: discord stone, dirt, sand and snow, one for each of stone, dirt, sand and snow blocks. An aura cell must reach 800 dissonance before blocks turn (Mild: no crossing cells, no spreading; in hardmode Standard spreads to neighbouring cells, see "Discord spread").
 				Never turned: blocks behind house walls, blocks under furniture and plants, actuated blocks; within beds, pylons, town residents' homes, and 25 tiles of a purification circle.
 				Speed: a batch every third of a second, each picking a random 8×8 window in one aura cell, at most 8 blocks per sixtieth of a second. Turned blocks give off a faint violet glow and rising motes.
 				'''
 			How:
 				'''
-				Mining discord blocks drops vanilla blocks, and they place as vanilla. Clear wide areas with the purification rite; protect a house with a bed inside or a pylon nearby. The server setting Discord land can be Off or Mild; with Allow world changes off nothing new turns.
+				Mining discord blocks drops vanilla blocks, and they place as vanilla. Clear wide areas with the purification rite; protect a house with a bed inside or a pylon nearby. The server setting Discord land can be Off, Mild or Standard; with Allow world changes off nothing new turns.
 				Margin: Keep your house walls. Blocks behind them are safe.
 				'''
 		}

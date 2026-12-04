@@ -341,10 +341,11 @@ namespace ArcaneResonance.Content.Ritual
 						Dissonance.Pollute(Center, DissonanceSource.Rite, CompleteDissonance);
 					break;
 				case RiteResult.Failed: {
+					float refund = Craft.CoreTraits.FailRefundFraction(Core); // 回环 (T2-E): 25% more offerings come back
 					if (present)
-						RiteDiagram.Refund(p, recipe, 0.5f);
+						RiteDiagram.Refund(p, recipe, refund);
 					else
-						DropOfferings(recipe, 0.5f);
+						DropOfferings(recipe, refund);
 					ReturnWork(present ? p : null); // M3 S3 (design 5.6.4/5.7.3): the work item goes back unchanged, never lost
 					Point cell = AuraGrid.CellOfTile(Position.X, Position.Y);
 					AuraSystem.AddDissonance(cell.X, cell.Y, FailDissonance);

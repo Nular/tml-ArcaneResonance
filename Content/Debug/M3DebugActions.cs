@@ -32,7 +32,6 @@ namespace ArcaneResonance.Content.Debug
 			ArcaneDebugger.RegisterAction("事件：海盗入侵（开始/停止）", p => ToggleInvasion(p, InvasionID.PirateInvasion));
 			ArcaneDebugger.RegisterAction("事件：日食（开始/停止）", ToggleEclipse);
 			ArcaneDebugger.RegisterAction("事件：旧日军团（开始）", StartOldOnes);
-			ArcaneDebugger.RegisterAction("事件：不谐潮（开始/停止）", ToggleTide);
 
 			ArcaneDebugger.RegisterAction("晶体：主魔素 +1", p => CycleAspect(p, ref plantMain, "主魔素", false));
 			ArcaneDebugger.RegisterAction("晶体：第二魔素 +1（含无）", p => CycleAspect(p, ref plantSecond, "第二魔素", true));
@@ -98,16 +97,6 @@ namespace ArcaneResonance.Content.Debug
 			}
 			Terraria.GameContent.Events.DD2Event.StartInvasion();
 			ArcaneDebugger.Reply(player, "旧日军团已开始");
-		}
-
-		private static void ToggleTide(Player player)
-		{
-			// T2-C turns this state into the real event; until then it only flips the flag the other systems read.
-			if (DiscordTideState.Active)
-				DiscordTideState.End();
-			else
-				DiscordTideState.Start();
-			ArcaneDebugger.Reply(player, DiscordTideState.Active ? "不谐潮已开始" : "不谐潮已结束");
 		}
 
 		// ---- crystal planting: settings are kept per run of the server / single player, not per player ----

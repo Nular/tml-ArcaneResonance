@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using ArcaneResonance.Common.Aspects;
+using ArcaneResonance.Common.Data;
 using ArcaneResonance.Common.Fx;
 using ArcaneResonance.Common.Net;
 using ArcaneResonance.Content.Ritual.Counters;
@@ -267,14 +268,14 @@ namespace ArcaneResonance.Content.Ritual
 			}
 			Signature sig = Signatures.Get(boss.type);
 			int matches = Signatures.Match(sig, sigil);
-			if (matches < 2 || !TryApply(target, boss, sig, matches))
+			if (matches < 2 || !TryApply(target, boss, sig, matches, sigil.Core))
 				return false;
 			teamCounters++;
 			BroadcastState();
 			return true;
 		}
 
-		private static bool TryApply(NPC target, NPC boss, Signature sig, int matches)
+		private static bool TryApply(NPC target, NPC boss, Signature sig, int matches, CrystalData core)
 		{
 			if (!boss.TryGetGlobalNPC(out CounterGlobalNPC g))
 				return false;
@@ -289,6 +290,7 @@ namespace ArcaneResonance.Content.Ritual
 				ticks *= 1.3f;
 			if (g.AnyAdapted)
 				ticks *= 0.5f;
+			ticks *= Craft.CoreTraits.CounterDurationMult(core); // 共鸣 (T2-E): +10%
 			int duration = Math.Max(60, (int)ticks);
 			target.AddBuff(sig.CounterBuff, duration); // the server's AddBuff syncs the NPC's buffs
 			AnnounceCounter(target, boss.type, duration);
@@ -327,6 +329,7 @@ namespace ArcaneResonance.Content.Ritual
 				length *= 1.3f;
 			if (areaAdapted.Count > 0)
 				length *= 0.5f;
+			length *= Craft.CoreTraits.CounterDurationMult(sigil.Core); // 共鸣 (T2-E): +10%
 			int duration = Math.Max(60, (int)length);
 			var area = new Area(sig.CounterBuff, Main.GameUpdateCount + (uint)duration, center, Math.Max(16f, radius), (int[])npcTypes.Clone(),
 				Math.Clamp(rescanEvery, 1, 60), repType);

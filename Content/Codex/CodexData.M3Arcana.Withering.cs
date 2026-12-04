@@ -34,6 +34,8 @@ namespace ArcaneResonance.Content.Codex
 			CodexRegistry.Get("arcana.overview")?.See("arcana.plantera");
 			CodexRegistry.Get("herbs.biome")?.See("herbs.withering");
 			CodexRegistry.Get("research.notes")?.See("research.n_dawndusk");
+			// M3 T3 (T2-D 需集成): this page leads on to the next dualism note; the other pages are in CodexData.M3D.
+			CodexRegistry.Get("research.n_dawndusk")?.See("research.n_lightlaw");
 		}
 	}
 }

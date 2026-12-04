@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ArcaneResonance.Common.Casting;
+using ArcaneResonance.Common.Data;
 using ArcaneResonance.Common.Fx;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -136,7 +137,7 @@ namespace ArcaneResonance.Content.Glyphs
 				bool blocked = before < top && Ticks + 1 >= nextTicks && rel.Sentences.Length > 0
 					&& owner.statMana < SpellCaster.ManaCost(rel, book.Tier, before + 1, book.Core);
 				if (Ticks < (overload ? SpellBalance.OverloadTicks : SpellBalance.StageTicks[2]) && !blocked)
-					Projectile.ai[1]++;
+					Projectile.ai[1] += 1f / BookCore.StageTimeMult(book.Core); // 明辉 (T2-E): each stage takes 10% less time; 1 without the trait
 				if (CastStage != before)
 					Projectile.netUpdate = true;
 				return;

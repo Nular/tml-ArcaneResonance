@@ -42,7 +42,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Withering
 	///   diagram part  M1 重岩基座 (<see cref="RitePartKind.StonePedestal"/>, read only), 2 per side, 6 chalk marks (round = domain);
 	///   core          <see cref="CoreOk"/>: matches Plantera's signature in at least 2 aspects (生·虚 by default). The 生·虚 crystal grows
 	///                 where jungle meets the evil biomes (Crystals.cs, <c>TryWithering</c>). Another core still runs and makes a 残印;
-	///   offerings     枯荣花 x3 (bred, Garden.cs), chlorophyte bar x5, bone x30 (shortcut: the design's 骸骨药剂 is T2-D's, T3 swaps it in);
+	///   offerings     枯荣花 x3 (bred, Garden.cs), chlorophyte bar x5, one 骸骨药剂 (T2-D's BoneDraught, swapped in at T3 for the stand-in 30 bones);
 	///   time / site   any time / underground jungle: below the surface layer with at least <see cref="JungleTilesNeeded"/> jungle tiles near the core
 	///                 (the vanilla ZoneJungle test needs a player, a recipe only has the core's tile);
 	///   output        <see cref="WitheringSigil"/>; 60 s build;
@@ -90,7 +90,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Withering
 				CoreOk = CoreOk,
 				ResidualAllowed = true,
 				Output = RiteOutput.Sigil,
-				Offerings = () => new (int, int)[] { (WitherbloomType, 3), (ItemID.ChlorophyteBar, 5), (ItemID.Bone, 30) },
+				Offerings = () => new (int, int)[] { (WitherbloomType, 3), (ItemID.ChlorophyteBar, 5), (ModContent.ItemType<Potions2.BoneDraught>(), 1) },
 				Time = () => true,
 				Site = te => UndergroundJungle(te.Position.X, te.Position.Y),
 				DurationTicks = BuildTicks,

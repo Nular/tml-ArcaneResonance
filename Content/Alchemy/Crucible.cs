@@ -31,6 +31,8 @@ namespace ArcaneResonance.Content.Alchemy
 
 		public string Describe()
 		{
+			if (NeedB <= 0) // a brew of one aspect only (enchanted mercury: mist 3)
+				return $"{AspectRegistry.Get(AspectA).DisplayName.Value} {NeedA}";
 			string s = $"{AspectRegistry.Get(AspectA).DisplayName.Value} {NeedA} + {AspectRegistry.Get(AspectB).DisplayName.Value} {NeedB}";
 			return AspectC < 0 ? s : s + $" + {AspectRegistry.Get(AspectC).DisplayName.Value} {NeedC}";
 		}
@@ -46,6 +48,8 @@ namespace ArcaneResonance.Content.Alchemy
 			// M2 B1 (plan.md 4.3): 血水 also in the clay pot; 热汤药剂 needs three aspects, so brass only.
 			new(AspectRegistry.Life, 3, AspectRegistry.Chaos, 3, () => ModContent.ItemType<BloodWater>()),
 			new(AspectRegistry.Fire, 4, AspectRegistry.Water, 4, () => ModContent.ItemType<HeartyBroth>(), AspectRegistry.Life, 4),
+			// M3 T3 (T2-E): the design's recipe of the enchanted mercury, mist x3 in the mithril crucible (NeedB 0: no second aspect). Append only.
+			EnchantedMercury.Brew,
 		};
 
 		/// <summary>
