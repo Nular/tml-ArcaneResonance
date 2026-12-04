@@ -1,0 +1,128 @@
+UI: {
+	Rebind8: {
+		Locked: "{0}: the gate is not met, no recipe is visible yet."
+		NeedNote: "{0}: the gate is met; make the matching research note at the research table to see the recipe."
+		Recipe: "{0}: the core must hold \"{1}\"; offerings {2}; {3}."
+		Offer: one each of lead, tin, iron, copper, silver and gold bar, 1 Enchanted Mercury, 20 Luminite Bars
+		Site: any hour, in space
+	}
+}
+
+Entries: {
+	rite: {
+		rebind_gold: {
+			Title: Rebinding: Gold Tier
+			Hint: After the Lunatic Cultist and the Solar Pillar have fallen, the note "Rite of the Gold Tier" teaches it.
+			Brief: Silver to gold: noon, the surface, 30 gold bars
+			Lore: Gold is the metal of the sun. The sun will not know anyone in the dark.
+			What:
+				'''
+				Binds a silver-tier glyph book to the gold tier (tier 7). The same book rises one tier; its pages, chain, book core and seals stay as they were. A gold-tier book has base damage 123 and 2 seal slots.
+				The core is a tier 3 light crystal (fire·order): a crystal with "light", or one with both fire and order, counts.
+				'''
+			How:
+				'''
+				Gather:
+				· Research: the note "Rite of the Gold Tier" (anchors fire, order, air). The Lunatic Cultist and the Solar Pillar are down.
+				· Diagram: at least 3 seven-star altars per side, at least 18 chalk marks, symmetric. The core goes in the middle, the book in the work slot.
+				· Offerings: 30 gold bars, 12 solar fragments, 10 hallowed bars.
+				· Time and place: around noon (a short span in mid-day), on the surface. The rite takes 120 seconds.
+				If any of these is not met the rite will not start, and the preview marks it red.
+				Margin: noon is a short span; miss it and wait for the next day.
+				'''
+			Obtain: The rite makes no new item. It raises the book one tier.
+		}
+		rebind_quint: {
+			Title: Rebinding: Quintessence Tier
+			Hint: After the Moon Lord has fallen, the note "Rite of the Quintessence" teaches it.
+			Brief: The last tier: an aether crystal core, in space, one of each metal
+			Lore: Seven metals make one hand, and the fifth thing lies in the palm.
+			What:
+				'''
+				Binds a gold-tier glyph book to the quintessence tier (tier 8, the last). The same book rises one tier; its pages, chain, book core and seals stay as they were. A quintessence-tier book has base damage 162.
+				The core must be a tier 3 aether crystal. A light crystal and a spirit crystal cannot be the core one by one, and they cannot share a crystal: only the aether crystal will do.
+				'''
+			How:
+				'''
+				Gather:
+				· Research: the note "Rite of the Quintessence" (finish "Rite of the Gold Tier" first; anchors order, life, void). The Moon Lord is down.
+				· Diagram: at least 4 seven-star altars per side, at least 20 chalk marks, symmetric. The core goes in the middle, the book in the work slot.
+				· Offerings: one each of lead, tin, iron, copper, silver and gold bar, 1 Enchanted Mercury, 20 Luminite Bars.
+				· Time and place: any hour, in space. The rite takes 120 seconds.
+				Margin: a world with a single ore cannot find all six bars. Make up the missing ones by alchemical gold-making in the Sage's Cauldron.
+				'''
+			Obtain: The rite makes no new item. It raises the book one tier.
+		}
+	}
+	aspects: {
+		aether: {
+			Title: Aether
+			Hint: After the Moon Lord has fallen, the fourth layer of the synthesis tree opens.
+			Brief: Light + spirit, deathless and unchanging; used only in binding and the end game
+			Lore: Below the moon are four elements. Above it is the fifth.
+			What:
+				'''
+				The 18th aspect, the one node of the fourth layer of the synthesis tree, made from light and spirit. Aether does not decay and does not change: it never grows by itself in the world, and it is never among the first three of any arcanum signature.
+				Its uses are at the end: the core of the quintessence binding, and the aether inlay in a weapon's third socket.
+				'''
+			How:
+				'''
+				Three ways to get it:
+				· On a seven-star altar in space, fuse a light crystal and a spirit crystal into an aether crystal (see the aether crystal page).
+				· In the mithril crucible or the Sage's Cauldron, combine the amounts of light and spirit. Once the fourth layer is open this step is available by itself.
+				· Scan a Luminite Bar: 2 points the first time, half after that.
+				'''
+			Obtain: Aether has no item form, only amounts and the aether crystal.
+		}
+	}
+	alchemy: {
+		aethercrystal: {
+			Title: Aether Crystal
+			Hint: After the Moon Lord has fallen, the fusing rite has one more way.
+			Brief: A light crystal and a spirit crystal, fused in space
+			Lore: The kept daylight and the echo of the dead meet at the end of the sky and set into one crystal.
+			What:
+				'''
+				In the fusing rite, put a light crystal in the core and a spirit crystal in the work slot (both tier 3, no trait). It makes a single-aspect aether crystal: tier 3, quality the mean of the two minus 10.
+				It can only be made after the Moon Lord has fallen, and only in space. On the ground the preview says why in red and the rite will not start.
+				The aether crystal is the core of the quintessence binding.
+				'''
+			How:
+				'''
+				Gather:
+				· Research: the note "Infusion" (the fusing rite asks for it anyway).
+				· Diagram: at least 2 seven-star altars per side, at least 8 chalk marks. Light crystal in the core, spirit crystal in the work slot.
+				· Offerings: 5 mythril or orichalcum bars (whichever the world has), 1 Enchanted Mercury.
+				· Place: space, and 500 aura in the core's cell. The rite takes 45 seconds.
+				Where light and spirit crystals come from: geo-fusing (see the fusing page).
+				'''
+			Obtain: An aether crystal is made by the rite. It cannot be crafted.
+		}
+		ultforge: {
+			Title: Forging the Ultimate
+			Hint: After any celestial pillar has fallen, its recipe shows.
+			Brief: 20 pillar shards + 10 souls of light, in space, one ultimate glyph
+			Lore: The pillar has fallen, but its shards remember how it stood.
+			What:
+				'''
+				Four crafting rites, one per pillar, each making the matching ultimate glyph item:
+				· solar pillar -> Sunfall, the core must hold fire;
+				· vortex pillar -> Starshatter, the core must hold air;
+				· nebula pillar -> Nebula Fall, the core must hold chaos;
+				· stardust pillar -> Starfall, the core must hold order.
+				The core is a tier 3 crystal; a composite aspect that has it as a part counts, a star core does not. The core is given back when the rite ends. The work slot must stay empty: with something in it (a crystal, say) the diagram is a fusing rite's, not a forging.
+				The rite only starts once that pillar has been defeated. Right-click the item to learn the glyph; how to use it is on the ultimate glyph page.
+				'''
+			How:
+				'''
+				Gather:
+				· 20 shards of that pillar, 10 souls of light.
+				· Diagram: at least 2 seven-star altars per side, at least 12 chalk marks, symmetric.
+				· Place: space, any hour. The rite takes 60 seconds.
+				The shards you carry tell which of the four rites it is.
+				Margin: each player learns a glyph once. Right-click it again when you know it, and the item turns to dust.
+				'''
+			Obtain: The ultimate glyph item is made by the rite. It cannot be crafted.
+		}
+	}
+}

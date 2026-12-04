@@ -23,6 +23,9 @@ namespace ArcaneResonance.Content.Ritual.Craft
 
 		public static bool IsPlain3(Item item) => IsPlain3(Of(item));
 
+		/// <summary>M4 T2-F: the crystal is a single-aspect 以太 crystal (what fusing 光 and 灵 makes once the Moon Lord is down).</summary>
+		public static bool IsAether(in CrystalData d) => !d.IsEmpty && !d.IsStarCore && d.AspectA == IdOf("Aether") && d.AspectA != AspectRegistry.None;
+
 		private static bool Named(string name, out int id)
 		{
 			id = AspectRegistry.None;
@@ -41,7 +44,7 @@ namespace ArcaneResonance.Content.Ritual.Craft
 		/// <summary>
 		/// 融晶 (C1): what fusing the crystals <paramref name="a"/> and <paramref name="b"/> makes, or false when nothing reacts.
 		/// Each of the (up to two) aspects of one is tried against each of the other, in order; the first pair with a recipe in the synthesis tree
-		/// (<see cref="AspectTree.RecipeFor"/>, its layer open) decides. 光 and 灵 are never a product here (only 地利融晶 makes them, design 5.6.7), and an opposite
+		/// (<see cref="AspectTree.RecipeFor"/>, its layer open) decides. 光 and 灵 are never a product here (only 地利融晶 makes them, design 5.6.7); 以太 is, once layer 4 is open (M4 T2-F: 光 + 灵, the rite itself asks for space, see CraftRites.Fuse), and an opposite
 		/// diagonal (火+水, 土+风) gives 乱 or 虚 like the tree says. The result is a single-aspect crystal of tier 3, quality = the mean - 10.
 		/// </summary>
 		public static bool TryFuse(in CrystalData a, in CrystalData b, out CrystalData result)

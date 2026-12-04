@@ -16,14 +16,15 @@ namespace ArcaneResonance.Content.Ritual
 	/// Shares <see cref="QiyaoAltarTile"/> and the <see cref="RiteOutput.Craft"/> plumbing with
 	/// <see cref="RebindRite"/>; only the aspect, offerings, time/site and stage gate differ per tier.
 	/// 金阶 (7) is registered like the rest, but its own gate (design 5.7.4: 教徒已击败且日耀柱已击破) is an M4
-	/// condition, so it stays unreachable in M3 play without any extra code (design's "按门槛不可用").
-	/// 精粹阶 (8) is NOT registered here: design calls it "只登记数据", and 以太 has no aspect id yet (M4), so there
-	/// is no real aspect a CoreOk could check; see docs/dev/m3/s3c-tiers.md.
+	/// condition, so it stayed unreachable in M3 play without any extra code (design's "按门槛不可用").
 	/// M3 R3 (design 5.7.4 步骤 2-3): 铁/铜/汞/银 (3-6) now also need their M3cResearchIds note through
 	/// <see cref="RiteRecipe.Research"/>, same mechanism as everywhere else in the ritual system (RiteDiagram's
-	/// generic check, not special-cased here). 金 (7) gets no note: it has no M3cResearchIds entry (M4 scope,
-	/// same cutoff <see cref="Content.Research.M3cResearchIds"/> itself documents), so it keeps only its ExtraBlock
-	/// world-stage gate, exactly as before.
+	/// generic check, not special-cased here).
+	/// M4 T2-F: 金 (7) gets its note 「金阶之礼」 too, and 精粹阶 (8) is registered here as RiteKind.Rebind8 (95):
+	/// core = an 以太 crystal (tier 3), offerings 铅/锡/铁/铜/银/金锭 ×1 each + 魔化汞液 ×1 + 夜明锭 ×20, any time, in space,
+	/// 120 s, 4 七曜台 per side and 20 chalk marks, gate NPC.downedMoonlord (BindingStage), note 「精粹阶之礼」.
+	/// The kind of a tier is NOT computed for the 8th: 68 + 8 - 3 = 73 is RiteKind.Fuse, so Build takes the kind
+	/// as an optional argument and tier 8 passes it explicitly (plan review M6; RiteRecipes.Register throws on a repeated kind).
 	/// </summary>
 	public sealed class RebindRiteTiers : ModSystem
 	{
@@ -46,7 +47,15 @@ namespace ArcaneResonance.Content.Ritual
 				new (int, int)[] { (ItemID.GoldBar, 30), (ItemID.FragmentSolar, 12), (ItemID.HallowedBar, 10) },
 				// design 5.7.4 金阶: 正午 (noon, read as a ~50s window around Main.time 27000 on a 54000-tick day).
 				time: () => Main.dayTime && Main.time > 24300 && Main.time < 27300,
-				site: te => te.Position.Y < Main.worldSurface, ticks: 120, note: null));
+				site: te => te.Position.Y < Main.worldSurface, ticks: 120, note: M3cResearchIds.NoteRebindGold));
+			// M4 T2-F (design 5.7.4 精粹阶): 七金属各一份＝"合七为一"; 汞 is the 魔化汞液, the other six are the vanilla bars of the cauldron's ladder.
+			RiteRecipes.Register(Build(8, "Aether",
+				new (int, int)[] {
+					(ItemID.LeadBar, 1), (ItemID.TinBar, 1), (ItemID.IronBar, 1), (ItemID.CopperBar, 1), (ItemID.SilverBar, 1), (ItemID.GoldBar, 1),
+					(ModContent.ItemType<EnchantedMercury>(), 1), (ItemID.LunarBar, 20),
+				},
+				time: () => true, site: te => Craft.StarCore.StarCoreRite.InSpace(te.Position.Y), ticks: 120, note: M3cResearchIds.NoteRebindQuint,
+				kind: RiteKind.Rebind8));
 		}
 
 		private static bool Underground(RiteCoreTE te) => te.Position.Y >= Main.worldSurface;
@@ -71,23 +80,27 @@ namespace ArcaneResonance.Content.Ritual
 		/// at tier >= 3 (design 5.7.3).
 		/// </summary>
 		private static RiteRecipe Build(int newTier, string aspectName, (int type, int stack)[] offerings,
-			Func<bool> time, Func<RiteCoreTE, bool> site, int ticks, string note)
+			Func<bool> time, Func<RiteCoreTE, bool> site, int ticks, string note, RiteKind? kind = null)
 		{
 			if (!AspectRegistry.TryGet(aspectName, out AspectDef aspect))
 				throw new InvalidOperationException($"RebindRiteTiers: unknown aspect '{aspectName}'.");
-			var kind = (RiteKind)(68 + newTier - 3); // Rebind3=68 .. Rebind7=72 (S5's Open1-3 took 65-67 first)
+			// Rebind3=68 .. Rebind7=72 (S5's Open1-3 took 65-67 first). The formula ends at tier 7: tier 8 would be 73 = Fuse, so it passes its kind (M4 T2-F).
+			if (kind == null && newTier > 7)
+				throw new InvalidOperationException($"RebindRiteTiers: tier {newTier} must pass its RiteKind (the number formula ends at tier 7).");
+			RiteKind riteKind = kind ?? (RiteKind)(68 + newTier - 3);
 			int fromTier = newTier - 1;
 			return new RiteRecipe {
-				Kind = kind,
+				Kind = riteKind,
 				Key = "Rebind" + newTier,
 				Research = note == null ? Array.Empty<string>() : new[] { note },
 				Form = RiteForm.Qiyao,
 				PedestalTile = ModContent.TileType<QiyaoAltarTile>,
 				Part = RitePartKind.QiyaoAltar,
 				PedestalItem = ModContent.ItemType<QiyaoAltarItem>,
-				// design 5.7.3: 每侧七曜台数量随装订阶变多 (2-8 档: 1/1/2/2/3/3/4); 本任务做 3-7 档 = 1/2/2/3/3.
-				MinPerSide = newTier switch { 3 => 1, 4 or 5 => 2, _ => 3 },
-				MinChalk = newTier switch { 3 => 10, 4 => 12, 5 => 14, 6 => 16, _ => 18 },
+				// design 5.7.3: 每侧七曜台数量随装订阶变多 (2-8 档: 1/1/2/2/3/3/4), 粉笔 8/10/12/14/16/18/20.
+				// 3-7 档 = 1/2/2/3/3 (the default arms); the 8th is listed on its own (plan review M6): 4 per side, 20 chalk.
+				MinPerSide = newTier switch { 3 => 1, 4 or 5 => 2, 8 => 4, _ => 3 },
+				MinChalk = newTier switch { 3 => 10, 4 => 12, 5 => 14, 6 => 16, 8 => 20, _ => 18 },
 				NeedsCore = true,
 				CoreOk = core => core.Tier >= 3 && core.Satisfies(aspect.Id),
 				WorkFilter = item => item.ModItem is GlyphBook book && book.Tier == fromTier,

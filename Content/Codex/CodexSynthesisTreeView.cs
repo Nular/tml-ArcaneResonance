@@ -51,6 +51,27 @@ namespace ArcaneResonance.Content.Codex
 
 		private static string TreeText(string suffix, string name) => Mod.GetLocalization($"Aspects.Tree.{suffix}.{name}", () => "").Value;
 
+		/// <summary>
+		/// The riddle of a node whose layer is open. Layers 1-3 read the main file's Aspects.Tree.Hint.*; the 以太 node (layer 4, M4 T2-F) has no key there
+		/// (the main file is not this group's), so it reads M4F.Tree.AetherHint, which says the ingredients without naming the product.
+		/// </summary>
+		private static string HintOf(string product)
+		{
+			string text = TreeText("Hint", product);
+			return text.Length == 0 && product == "Aether" ? Content.Ritual.Craft.M4FText.Get("Tree.AetherHint", "Two things meet that the world keeps apart: the daylight kept, and what the dead leave behind.").Value : text;
+		}
+
+		/// <summary>
+		/// What a grey node says. The 以太 node (layer 4) says when it opens: layers 1-3 keep the one line of the main file ("higher things have no shape yet"),
+		/// but the 以太 node's layer opens with the Moon Lord, and before that the card names that, not the ingredients.
+		/// </summary>
+		private static string LockedOf(string product, bool layerOpen)
+		{
+			if (product == "Aether" && !layerOpen)
+				return Content.Ritual.Craft.M4FText.Get("Tree.AetherLocked", "A fifth thing is above the moon. It has no shape until the moon itself falls.").Value;
+			return Mod.GetLocalization("Aspects.Tree.Locked", () => "").Value;
+		}
+
 		protected override void DrawSelf(SpriteBatch sb)
 		{
 			CalculatedStyle d = GetDimensions();
@@ -89,12 +110,12 @@ namespace ArcaneResonance.Content.Codex
 					UiDraw.Rect(sb, hit, new Color(170, 150, 110));
 					UiDraw.Text(sb, "?+?", p - new Vector2(UiDraw.Width("?+?", 0.65f) / 2f, UiDraw.LineHeight(0.65f) / 2f), Ink.Soft, 0.65f);
 					if (hover)
-						UiCard.Show(p, "？＋？", "", TreeText("Hint", n.Product));
+						UiCard.Show(p, "？＋？", "", HintOf(n.Product));
 				}
 				else {
 					UiDraw.Rect(sb, hit, new Color(110, 100, 94));
 					if (hover)
-						UiCard.Show(p, "？", "", Mod.GetLocalization("Aspects.Tree.Locked", () => "").Value);
+						UiCard.Show(p, "？", "", LockedOf(n.Product, layerOpen));
 				}
 			}
 		}

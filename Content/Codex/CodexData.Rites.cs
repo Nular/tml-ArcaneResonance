@@ -70,9 +70,9 @@ namespace ArcaneResonance.Content.Codex
 		/// <summary>
 		/// M3 S3c (design 5.7.4 步骤 2): one line per tier 3-7, revealed once that tier's stage gate is met.
 		/// M3 R3: <c>note</c> is the M3cResearchIds note the rite itself now also requires (RebindRiteTiers.cs's
-		/// <see cref="RiteRecipe.Research"/>); null for 7 (金阶 is M4, no note). Reaching the stage without having
+		/// <see cref="RiteRecipe.Research"/>); 7 (金阶) has its note since M4 T2-F. Reaching the stage without having
 		/// researched the note yet shows a line pointing at the note instead of the full recipe (design 5.7.4
-		/// step 2: "研究桌笔记池里出现该档的研究笔记").
+		/// step 2: "研究桌笔记池里出现该档的研究笔记"). The line of tier 8 is added by M4F() (its texts are in the M4F group file).
 		/// </summary>
 		// Text lives under UI.RebindTier.* (Locked / NeedNote / Recipe, Offer{tier} / Site{tier}).
 		private static readonly (int tier, string aspectName, string note)[] RebindTierInfo = {
@@ -80,7 +80,7 @@ namespace ArcaneResonance.Content.Codex
 			(4, "Growth", M3cResearchIds.NoteRebindCopper),
 			(5, "Mist", M3cResearchIds.NoteRebindMercury),
 			(6, "Frost", M3cResearchIds.NoteRebindSilver),
-			(7, "Light", null),
+			(7, "Light", M3cResearchIds.NoteRebindGold),
 		};
 
 		private static IEnumerable<(string, Color)> RebindDiscovery(Player player)

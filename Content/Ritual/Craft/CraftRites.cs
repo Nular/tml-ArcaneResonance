@@ -130,7 +130,11 @@ namespace ArcaneResonance.Content.Ritual.Craft
 			r.CoreOk = core => CrystalCraft.IsPlain3(core);
 			r.WorkFilter = item => CrystalCraft.IsPlain3(item);
 			r.Offerings = () => new (int, int)[] { (Bar, 5), (ModContent.ItemType<EnchantedMercury>(), 1) };
-			r.Site = te => AuraAt(te) >= FuseAura && CrystalCraft.TryFuse(te.Core, CrystalCraft.Of(te.Work), out _);
+			// M4 T2-F (m4-systems 5.2): a 光 crystal and a 灵 crystal make an 以太 crystal, but only in space (and only once layer 4 is open, which TryFuse itself asks).
+			r.Site = te => AuraAt(te) >= FuseAura && CrystalCraft.TryFuse(te.Core, CrystalCraft.Of(te.Work), out CrystalData product)
+				&& (!CrystalCraft.IsAether(product) || StarCore.StarCoreRite.InSpace(te.Position.Y));
+			r.Refusal = te => CrystalCraft.TryFuse(te.Core, CrystalCraft.Of(te.Work), out CrystalData product) && CrystalCraft.IsAether(product) && !StarCore.StarCoreRite.InSpace(te.Position.Y)
+				? M4FText.Get("Refusal.AetherSpace", "An aether crystal only forms in space: the sky is too thick here.").Value : null;
 			r.ExtraBlock = Hardmode;
 			r.Produce = (te, p, residual) => {
 				if (!CrystalCraft.TryFuse(te.Core, CrystalCraft.Of(te.Work), out CrystalData made))
