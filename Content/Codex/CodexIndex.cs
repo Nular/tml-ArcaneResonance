@@ -89,6 +89,21 @@ namespace ArcaneResonance.Content.Codex
 			["world.rod"] = new[] { "占卜叉", "灵视护符" },
 		};
 
+		// M4 T0 0-16 (plan-review M9): the groups add their own words from OnModLoad (in their CodexData.M4x.cs), so nobody edits the table above.
+		private static readonly Dictionary<string, List<string>> registeredAliasesZh = new();
+
+		/// <summary>
+		/// Extra Chinese words that link to a page (a new aspect, an item, an arcanum name), added by the group that owns the page. Same rules as the table above:
+		/// words under 2 characters or with a colon, a dot or brackets are skipped, a word already taken by another page is skipped. Call before the first page is drawn
+		/// (OnModLoad or the group's CodexData method); the index is built once the entry list is complete. An id that is not a page is skipped.
+		/// </summary>
+		public static void RegisterAlias(string entryId, params string[] zh)
+		{
+			if (!registeredAliasesZh.TryGetValue(entryId, out List<string> list))
+				registeredAliasesZh[entryId] = list = new List<string>();
+			list.AddRange(zh);
+		}
+
 		private static Dictionary<char, List<(string word, string id)>> byFirst;
 		private static string builtFor;
 
@@ -114,6 +129,9 @@ namespace ArcaneResonance.Content.Codex
 				Add(CodexText.Title(e.Id), e.Id);
 				if (IsChinese && AliasesZh.TryGetValue(e.Id, out string[] extra))
 					foreach (string a in extra)
+						Add(a, e.Id);
+				if (IsChinese && registeredAliasesZh.TryGetValue(e.Id, out List<string> more))
+					foreach (string a in more)
 						Add(a, e.Id);
 			}
 			foreach (List<(string word, string id)> list in map.Values)

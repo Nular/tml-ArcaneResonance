@@ -4,8 +4,13 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Data;
+using ArcaneResonance.Content.Npcs;
 using ArcaneResonance.Content.Ritual;
+using ArcaneResonance.Content.Ritual.Craft;
+using Microsoft.Xna.Framework;
+using Terraria.ModLoader.IO;
 
 // Rite selection matrix (round3-plan 2.2, T0 acceptance 4). Stub recipes carry the conditions of the real ones (M1 / M2 from the code,
 // M3 from round3-plan 3.1); the selection itself is the mod's real RiteDiagram.PickAmong. OldPick is the order before M3 T0, to show
@@ -15,22 +20,39 @@ using ArcaneResonance.Content.Ritual;
 const int Fire = 0, Water = 1, Earth = 2, Air = 3, Life = 4, Void = 5, Order = 6, Chaos = 7;
 
 // ---- the world of one scenario (stub recipes read it) ----
-bool day = false, rain = false, dusk = false, newMoon = false;
+// M4 T0 0-15: windless = the still-wind curse's time (|windSpeedTarget| < 0.1); site tags added by M4: space, temple, ocean, high, dungeon.
+bool day = false, rain = false, dusk = false, newMoon = false, windless = false;
 var site = new HashSet<string>();
 var carried = new HashSet<string>();
 
-// ---- helpers ----
-CrystalData Core(int a, int b, int tier)
+// ---- the aspect table (M4 T0: AspectRegistry needs a loaded mod to build itself, so it is filled by reflection with the same 18 entries, ids and parents as EnsureBase) ----
 {
-	object box = default(CrystalData);
-	void Set(string f, object v) => typeof(CrystalData).GetField(f, BindingFlags.Public | BindingFlags.Instance).SetValue(box, v);
-	Set("AspectA", (byte)a);
-	Set("AspectB", (byte)(b < 0 ? 255 : b));
-	Set("Quality", (byte)80);
-	Set("Tier", (byte)tier);
-	return (CrystalData)box;
+	Type reg = typeof(AspectRegistry);
+	BindingFlags st = BindingFlags.NonPublic | BindingFlags.Static;
+	var all = (List<AspectDef>)reg.GetField("all", st).GetValue(null);
+	var byName = (Dictionary<string, AspectDef>)reg.GetField("byName", st).GetValue(null);
+	var byParents = (Dictionary<(int, int), AspectDef>)reg.GetField("byParents", st).GetValue(null);
+	(string name, int pa, int pb)[] defs = {
+		("Fire", -1, -1), ("Water", -1, -1), ("Earth", -1, -1), ("Air", -1, -1), ("Life", -1, -1), ("Void", -1, -1), ("Order", -1, -1), ("Chaos", -1, -1),
+		("Magma", 0, 2), ("Growth", 4, 1), ("Mist", 1, 3), ("Crystalline", 2, 6), ("Decay", 4, 5), ("Storm", 3, 7), ("Light", 0, 6), ("Spirit", 12, 10), ("Frost", 11, 1), ("Aether", 14, 15),
+	};
+	foreach ((string name, int pa, int pb) in defs) {
+		var def = (AspectDef)Activator.CreateInstance(typeof(AspectDef), BindingFlags.NonPublic | BindingFlags.Instance, null, new object[] { name, Color.White, false, pa, pb }, null);
+		typeof(AspectDef).GetProperty("Id").SetValue(def, all.Count);
+		all.Add(def);
+		byName[name] = def;
+		if (pa >= 0)
+			byParents[pa < pb ? (pa, pb) : (pb, pa)] = def;
+	}
 }
-bool Has(CrystalData c, int a) => !c.IsEmpty && (c.AspectA == a || c.AspectB == a);
+int AspectId(string name) => AspectRegistry.TryGet(name, out AspectDef d) ? d.Id : -1;
+
+// ---- helpers ----
+CrystalData Core(int a, int b, int tier) => new CrystalData(a, b, 80, tier);
+CrystalData Star(int a, int b, int c) => new CrystalData(a, b, 80, 3, CrystalTrait.None, c);
+bool Has(CrystalData c, int a) => c.Has(a);
+// Aspects in common the way the sigil is matched (composites split, star core as it is): the mod's own Signatures.Match.
+int M(CrystalData c, RiteForm form, params int[] aspects) => Signatures.Match(new Signature(aspects, form, 0, 0, null), new SigilData(c, form, false));
 int Matches(CrystalData c, params int[] aspects) => aspects.Count(a => Has(c, a));
 
 RiteRecipe Rec(RiteKind kind, string part, Func<CrystalData, bool> coreOk, Func<bool> time, Func<bool> siteOk, string[] offers, bool fallback = false) =>
@@ -42,7 +64,7 @@ RiteRecipe Rec(RiteKind kind, string part, Func<CrystalData, bool> coreOk, Func<
 		Site = _ => siteOk(),
 		Offerings = () => offers.Select(o => (o.GetHashCode(), 1)).ToArray(),
 		Fallback = fallback,
-		Part = part == "Stone" ? RitePartKind.StonePedestal : part == "Chain" ? RitePartKind.ChainStake : part == "Purify" ? RitePartKind.PurifyCore : part == "Qiyao" ? RitePartKind.QiyaoAltar : part == "Burst" ? RitePartKind.BurstPedestal : RitePartKind.MirrorPedestal,
+		Part = part == "Stone" ? RitePartKind.StonePedestal : part == "Chain" ? RitePartKind.ChainStake : part == "Purify" ? RitePartKind.PurifyCore : part == "Qiyao" ? RitePartKind.QiyaoAltar : part == "Burst" ? RitePartKind.BurstPedestal : part == "Summon" ? RitePartKind.SummonBell : part == "Anchor" ? RitePartKind.AnchorPile : RitePartKind.MirrorPedestal,
 	};
 
 var offerNames = new Dictionary<RiteKind, string[]>();
@@ -65,34 +87,73 @@ domain = new List<RiteRecipe> {
 	Make(RiteKind.RustRain, "Stone", c => Matches(c, Earth, Water) >= 2, () => rain && !day, () => site.Contains("underground"), new[] { "IronBar", "RustDraught", "SoulOfMight" }),
 	Make(RiteKind.SeaVeil, "Stone", c => Matches(c, Water, Air) >= 2, () => rain, () => site.Contains("surface"), new[] { "WaterBucket", "MistDraught", "SoulOfFlight" }),
 	Make(RiteKind.TuneToll, "Stone", c => Matches(c, Chaos, Void) >= 2, () => true, () => site.Contains("nearTower"), new[] { "OffKeyShard", "PurificationPowder" }),
+	// M4 T0 (plan 3.2 stub parameters): the still-wind curse (无风 is a time that must hold), the twilight veil, the furnace heart (Frost Moon). Conditions are the plan's defaults, T4 / T5 replace them.
+	Make(RiteKind.StillWind, "Stone", c => M(c, RiteForm.Domain, Water, Air) >= 2, () => windless, () => site.Contains("ocean"), new[] { "TruffleWorm", "SeaWaterPotion", "SoulOfFlight" }),
+	Make(RiteKind.TwilightVeil, "Stone", c => M(c, RiteForm.Domain, Order, Fire, Air) >= 2, () => !day, () => site.Contains("hallow"), new[] { "Prismatite", "SoulOfLight", "Moonglow" }),
+	Make(RiteKind.FrostHearth, "Stone", c => M(c, RiteForm.Domain, Fire, Earth) >= 2, () => !day, () => site.Contains("surface"), new[] { "Hellstone", "ThermalSoup", "SoulSeal" }),
 	// DomainBasic is registered here first on purpose: Fallback must keep it last whatever the order.
 	Make(RiteKind.DomainBasic, "Stone", c => !c.IsEmpty && c.Tier >= 2 && !OtherDomainAccepts(c, RiteKind.DomainBasic), () => true, () => true, new[] { "Stone", "Mossbell" }, fallback: true),
 };
 domain.Insert(0, domain[^1]);
 domain.RemoveAt(domain.Count - 1);
 
+// The generic arcana of M4 (plan 0-17 GenericCoreOk): no other non-fallback recipe on the same pedestal accepts the core. The signature check of the real rule is covered by CoreOk here, since every stub signature has one.
+bool OtherAccepts(Func<List<RiteRecipe>> list, CrystalData core, RiteKind self) =>
+	list().Any(r => r.Kind != self && !r.Fallback && r.CoreOk != null && r.CoreOk(core));
+
 // ---- Mirror form (mirror pedestal) ----
-var mirror = new List<RiteRecipe> {
+List<RiteRecipe> mirror = null;
+mirror = new List<RiteRecipe> {
 	Make(RiteKind.MirrorVeil, "Mirror", null, () => !day, () => site.Contains("surface"), new[] { "Glass", "Amethyst", "FireOrderDraught" }),
 	Make(RiteKind.TrueSight, "Mirror", c => Has(c, Void), () => !day, () => site.Contains("crimson"), new[] { "Vertebrae", "Crimtane", "BrightEye", "Deathweed" }),
 	Make(RiteKind.TwinPrism, "Mirror", c => Matches(c, Fire, Order) >= 2 && c.Tier >= 3, () => !day, () => site.Contains("surface"), new[] { "SoulOfLight", "CrystalShard", "Glass" }),
 	Make(RiteKind.FalseSun, "Mirror", c => Matches(c, Fire, Order) >= 2, () => day, () => site.Contains("surface"), new[] { "GoldBar", "Fireblossom", "FireOrderDraught" }),
+	// M4 T0: the generic mirror (T5-c): tier 2+, and a core no mirror-form recipe wants. Fallback.
+	Make(RiteKind.MirrorBasic, "Mirror", c => !c.IsEmpty && c.Tier >= 2 && !OtherAccepts(() => mirror, c, RiteKind.MirrorBasic), () => true, () => true, new[] { "Glass", "Gem" }, fallback: true),
 };
 
 // ---- Seal form (chain stake). T4-a added GearLock (律·土, night, a wire between the stakes, cogs / soul of fright / wire). The other three are the M2 recipes. ----
-var seal = new List<RiteRecipe> {
+List<RiteRecipe> seal = null;
+seal = new List<RiteRecipe> {
 	Make(RiteKind.VeinChain, "Chain", c => Has(c, Void), () => !day && newMoon, () => site.Contains("corrupt"), new[] { "RottenChunk", "DemoniteOre", "SoulSealShatter" }),
 	Make(RiteKind.Requiem, "Chain", c => Has(c, Life), () => dusk, () => site.Contains("dungeon"), new[] { "Bone", "HealingPotion" }),
 	Make(RiteKind.BrokenPath, "Chain", c => Matches(c, Order, Earth) >= 2, () => day, () => site.Contains("surface"), new[] { "Stone", "TatteredCloth", "OrderDraught" }),
 	Make(RiteKind.GearLock, "Chain", c => Matches(c, Order, Earth) >= 2, () => !day, () => site.Contains("wire"), new[] { "Cog", "SoulOfFright", "Wire" }),
 	// T5-b: the guard of the Old One's Army ward: 律·土 as well, any hour, an Eternia Crystal stand within 30 tiles, guard draught and stone.
 	Make(RiteKind.CrystalGuard, "Chain", c => Matches(c, Order, Earth) >= 2, () => true, () => site.Contains("stand"), new[] { "GuardDraught", "Stone" }),
+	// M4 T0 (plan 3.2): the sky seal needs a star core that matches all 3 (虚·律·乱) on a new-moon night in space; the golem writ (土·火·律, day, temple); the magnetic chaos ward (乱·律);
+	// the generic bind (T5-b). Seal form. The star core is checked with the sigil match, exactly as the real CoreOk will.
+	Make(RiteKind.SkySeal, "Chain", c => c.IsStarCore && M(c, RiteForm.Seal, Void, Order, Chaos) == 3, () => !day && newMoon, () => site.Contains("space"), new[] { "SolarFragment", "VortexFragment", "NebulaFragment", "StardustFragment", "Embers", "CelestialPotion" }),
+	Make(RiteKind.GolemBrickWrit, "Chain", c => M(c, RiteForm.Seal, Earth, Fire, Order) >= 2, () => day, () => site.Contains("temple"), new[] { "LihzahrdBrick", "SolarTablet", "LizardBattery" }),
+	Make(RiteKind.MagnetChaosWard, "Chain", c => M(c, RiteForm.Seal, Chaos, Order) >= 2, () => true, () => site.Contains("high"), new[] { "Wire", "MeteoriteBar", "ChaosOrderDraught" }),
+	Make(RiteKind.BindBasic, "Chain", c => !c.IsEmpty && c.Tier >= 2 && !OtherAccepts(() => seal, c, RiteKind.BindBasic), () => true, () => true, new[] { "IronBar", "Chain" }, fallback: true),
 };
 
 // ---- Burst form (三角基座). T4-b: the basic burst (M2, no core, no CoreOk) and the Queen Slime's shard chime. ----
 var burst = new List<RiteRecipe> {
 	Make(RiteKind.BurstBasic, "Burst", null, () => true, () => true, new[] { "FallenStar", "Bomb", "Torch" }),
 	Make(RiteKind.CrystalFork, "Burst", c => Matches(c, Chaos, Order) >= 2 && c.Tier >= 3, () => day, () => site.Contains("hallow"), new[] { "PinkGel", "CrystalShard" }),
+	// M4 T0: the wet-wood curse (水·生, rain at night, surface; the Pumpkin Moon).
+	Make(RiteKind.WetWoodCurse, "Burst", c => M(c, RiteForm.Burst, Water, Life) >= 2, () => rain && !day, () => site.Contains("surface"), new[] { "Pumpkin", "Ebonwood", "WaterBottle" }),
+};
+
+// ---- Summon form (唤引铃座, new in M4): the true-name chant, the four pillars, the generic summon. Pillars and the chant share the 律·虚 core; offerings and site part them. ----
+List<RiteRecipe> summon = null;
+summon = new List<RiteRecipe> {
+	Make(RiteKind.TrueNameSong, "Summon", c => M(c, RiteForm.Summon, Void, Order) >= 2, () => true, () => site.Contains("dungeon"), new[] { "DungeonBrick", "SoulOfFright", "SoulOfMight", "SoulOfSight" }),
+	Make(RiteKind.PillarSolar, "Summon", c => M(c, RiteForm.Summon, Fire, Order) >= 2, () => true, () => true, new[] { "SolarFragment", "SoulOfFright", "SoulOfMight", "SoulOfSight" }),
+	Make(RiteKind.PillarVortex, "Summon", c => M(c, RiteForm.Summon, Air, Order) >= 2, () => true, () => true, new[] { "VortexFragment", "SoulOfFright", "SoulOfMight", "SoulOfSight" }),
+	Make(RiteKind.PillarNebula, "Summon", c => M(c, RiteForm.Summon, Chaos, Void) >= 2, () => true, () => true, new[] { "NebulaFragment", "SoulOfFright", "SoulOfMight", "SoulOfSight" }),
+	Make(RiteKind.PillarStardust, "Summon", c => M(c, RiteForm.Summon, Order, Void) >= 2, () => true, () => true, new[] { "StardustFragment", "SoulOfFright", "SoulOfMight", "SoulOfSight" }),
+	Make(RiteKind.SummonBasic, "Summon", c => !c.IsEmpty && c.Tier >= 2 && !OtherAccepts(() => summon, c, RiteKind.SummonBasic), () => true, () => true, new[] { "AnySoul", "Mossbell" }, fallback: true),
+};
+
+// ---- Anchor form (镇渊铁桩): the M2 abyss nail (core has 熔), the node-creating rite (conditions are T2-D's: a stub that takes a tier 3 crystal), the generic anchor ----
+List<RiteRecipe> anchor = null;
+anchor = new List<RiteRecipe> {
+	Make(RiteKind.AbyssNail, "Anchor", c => c.Has(AspectId("Magma")), () => true, () => site.Contains("underworld"), new[] { "Hellstone", "Obsidian" }),
+	Make(RiteKind.NodeCreate, "Anchor", c => !c.IsEmpty && c.Tier >= 3 && !c.Has(AspectId("Magma")), () => true, () => true, new[] { "CrystalShard", "FallenStar" }),
+	Make(RiteKind.AnchorBasic, "Anchor", c => !c.IsEmpty && c.Tier >= 2 && !OtherAccepts(() => anchor, c, RiteKind.AnchorBasic), () => true, () => true, new[] { "Stone", "IronBar" }, fallback: true),
 };
 
 // ---- Purify core (shared by the purification rite and the grove altar, T2-B) ----
@@ -105,7 +166,7 @@ var purify = new List<RiteRecipe> {
 CrystalData curCore = default;
 string work = "none";
 bool Both(CrystalData c, int a, int b) => Has(c, a) && Has(c, b);
-bool Plain3(CrystalData c) => !c.IsEmpty && c.Tier == 3;
+bool Plain3(CrystalData c) => CrystalCraft.IsPlain3(c); // the mod's own rule (M4: a star core is not a plain tier 3 crystal)
 // T2-E: does the pair (core, work crystal) react in the fusing rite? Stub: always (the real rule, CrystalCraft.TryFuse, is in docs/dev/m3/t2-e.md; a Life·Void core with a
 // Water·Air work crystal still reacts as Life + Water = Growth once layer 2 is open, so it is not refused, only 灵 itself is never a product).
 bool FusePair() => true;
@@ -127,7 +188,7 @@ var qiyao = new List<RiteRecipe> {
 	Make(RiteKind.GeoFuseLight, "Qiyao", c => Plain3(c) && Both(c, Fire, Order), () => day, () => site.Contains("hallow"), new[] { "HallowedBar", "SoulOfLight" }),
 	Make(RiteKind.GeoFuseSpirit, "Qiyao", c => Plain3(c) && Both(c, Life, Void), () => true, () => site.Contains("dungeon"), new[] { "SoulSealUndead", "SoulOfNight", "SoulOfFright" }),
 	Make(RiteKind.Quench, "Qiyao", Plain3, () => true, () => work == "agent", new[] { "MythrilBar" }),
-	Make(RiteKind.ForgeRune, "Qiyao", c => !c.IsEmpty && c.Tier >= 3, () => true, () => work == "shard", new[] { "MythrilBar", "EnchantedMercury" }),
+	Make(RiteKind.ForgeRune, "Qiyao", c => !c.IsEmpty && !c.IsStarCore && c.Tier >= 3, () => true, () => work == "shard", new[] { "MythrilBar", "EnchantedMercury" }),
 	Make(RiteKind.Fuse, "Qiyao", Plain3, () => true, () => site.Contains("aura500") && FusePair(), new[] { "MythrilBar", "EnchantedMercury" }),
 };
 RiteRecipe NewQ(CrystalData core) =>
@@ -170,6 +231,7 @@ var cores = new (string name, CrystalData core)[] {
 	("土·水 T3", Core(Earth, Water, 3)), ("火·生 T3", Core(Fire, Life, 3)), ("生 T3", Core(Life, -1, 3)), ("水·风 T3", Core(Water, Air, 3)),
 	("乱·虚 T3", Core(Chaos, Void, 3)), ("生·虚 T3", Core(Life, Void, 3)), ("火·律 T3", Core(Fire, Order, 3)), ("乱·律 T3", Core(Chaos, Order, 3)), ("风·土 T2", Core(Air, Earth, 2)), ("风 T1", Core(Air, -1, 1)), ("无阵核", default),
 	("律·土 T3", Core(Order, Earth, 3)),
+	("星核 虚·律·乱", Star(Void, Order, Chaos)), ("星核 火·土·律", Star(Fire, Earth, Order)),
 };
 
 // ---- the five cases named in round3-plan 2.2 ----
@@ -241,6 +303,76 @@ Case(43, "同阵核＋20 格内没有塔＋只带调律长鸣祭品（地利不�
 Case(44, "乱·虚阶3＋背包空（调律长鸣接受这颗阵核，通用领域让路）", domain, Core(Chaos, Void, 3), true, false, new[] { "nearTower" }, Array.Empty<string>(), RiteKind.TuneToll);
 Case(45, "乱·虚阶3＋夜晚地下丛林＋同时带枯荣轮转和调律长鸣的祭品（枯荣轮转只认生·虚，乱·虚只有调律长鸣接受）", domain, Core(Chaos, Void, 3), false, false, new[] { "undergroundJungle", "nearTower" }, offerNames[RiteKind.Withering].Concat(tollBag).ToArray(), RiteKind.TuneToll);
 
+// ---- M4 T0 (plan 0-15): the new stub recipes. Case2 sets the extra world flags first. ----
+void Case2(int n, string text, List<RiteRecipe> list, CrystalData core, bool d, bool r, string[] sites, string[] bag, RiteKind expect, bool nm = false, bool wl = false)
+{
+	day = d; rain = r; dusk = false; newMoon = nm; windless = wl; site.Clear(); foreach (string s in sites) site.Add(s);
+	carried.Clear(); foreach (string b in bag) carried.Add(b);
+	RiteKind now = New(list, core).Kind, was = Old(list, core).Kind, rev = New(Enumerable.Reverse(list).ToList(), core).Kind;
+	P($"| {n} | {text} | {now} | {was} | {rev} | {expect} {(now == expect && rev == expect ? "✓" : "✗")} |");
+	windless = false;
+}
+string[] BagOf(RiteKind k) => offerNames[k];
+CrystalData vlc = Star(Void, Order, Chaos);
+P();
+P("### M4 T0 新增格（桩配方，条件是 plan 3.2 的默认）");
+P("| # | 情形 | 新顺序选中 | 旧顺序选中 | 反注册顺序选中 | 期望 |");
+P("|---|---|---|---|---|---|");
+Case2(46, "星核晶 虚·律·乱＋锁链桩＋新月夜＋太空层＋天穹封印祭品", seal, vlc, false, false, new[] { "space" }, BagOf(RiteKind.SkySeal), RiteKind.SkySeal, nm: true);
+Case2(47, "同上，但阵核只是 虚·律 双晶（对上 2 个，CoreOk 拒绝，仍选它，成残印）", seal, Core(Void, Order, 3), false, false, new[] { "space" }, BagOf(RiteKind.SkySeal), RiteKind.SkySeal, nm: true);
+Case2(48, "星核晶 虚·律·乱＋背包空（只有天穹封印接受它，通用封锁让路）", seal, vlc, false, false, new[] { "space" }, Array.Empty<string>(), RiteKind.SkySeal, nm: true);
+Case2(49, "火·水 阶2＋锁链桩＋背包空（没有别的秘仪要这颗阵核，通用封锁是唯一接受它的）", seal, Core(Fire, Water, 2), true, false, new[] { "surface" }, Array.Empty<string>(), RiteKind.BindBasic);
+Case2(50, "土·火·律 星核晶＋锁链桩＋白天＋神庙＋古砖密令祭品（星核晶对石巨人也满 3）", seal, Star(Fire, Earth, Order), true, false, new[] { "temple" }, BagOf(RiteKind.GolemBrickWrit), RiteKind.GolemBrickWrit);
+Case2(51, "律·土 阶3＋锁链桩＋夜晚＋有电线＋齿轮卡锁祭品（古砖密令要土·火·律中的 2 个，也接受它；祭品分开）", seal, Core(Order, Earth, 3), false, false, new[] { "wire" }, BagOf(RiteKind.GearLock), RiteKind.GearLock);
+Case2(52, "同阵核＋白天神庙＋只带古砖密令祭品", seal, Core(Order, Earth, 3), true, false, new[] { "temple" }, BagOf(RiteKind.GolemBrickWrit), RiteKind.GolemBrickWrit);
+Case2(53, "乱·律 阶3＋锁链桩＋高处＋磁乱结界祭品", seal, Core(Chaos, Order, 3), true, false, new[] { "high" }, BagOf(RiteKind.MagnetChaosWard), RiteKind.MagnetChaosWard);
+Case2(54, "律·虚 阶3＋唤引铃座＋只带星尘柱祭品", summon, Core(Order, Void, 3), true, false, new[] { "surface" }, BagOf(RiteKind.PillarStardust), RiteKind.PillarStardust);
+Case2(55, "同阵核＋地牢＋只带真名点唱祭品", summon, Core(Order, Void, 3), true, false, new[] { "dungeon" }, BagOf(RiteKind.TrueNameSong), RiteKind.TrueNameSong);
+Case2(56, "火·律 阶3＋唤引铃座＋只带日耀柱祭品", summon, Core(Fire, Order, 3), true, false, new[] { "surface" }, BagOf(RiteKind.PillarSolar), RiteKind.PillarSolar);
+Case2(57, "乱·虚 阶3＋唤引铃座＋只带星云柱祭品", summon, Core(Chaos, Void, 3), true, false, new[] { "surface" }, BagOf(RiteKind.PillarNebula), RiteKind.PillarNebula);
+Case2(58, "风·律 阶3＋唤引铃座＋背包空（只有星旋柱接受它，通用唤引让路）", summon, Core(Air, Order, 3), true, false, new[] { "surface" }, Array.Empty<string>(), RiteKind.PillarVortex);
+Case2(59, "水·火 阶2＋唤引铃座＋背包空（没人要，通用唤引）", summon, Core(Water, Fire, 2), true, false, new[] { "surface" }, Array.Empty<string>(), RiteKind.SummonBasic);
+Case2(60, "水·生 阶3＋三角基座＋夜雨地表＋湿木咒祭品", burst, Core(Water, Life, 3), false, true, new[] { "surface" }, BagOf(RiteKind.WetWoodCurse), RiteKind.WetWoodCurse);
+Case2(61, "水·生 阶3＋三角基座＋背包空（湿木咒接受这颗阵核，通用爆发没有 CoreOk，仍可能抢；看下一行）", burst, Core(Water, Life, 3), false, true, new[] { "surface" }, Array.Empty<string>(), RiteKind.WetWoodCurse);
+Case2(62, "火·土 阶3＋重岩基座＋夜晚地表＋炉心（霜月）祭品", domain, Core(Fire, Earth, 3), false, false, new[] { "surface" }, BagOf(RiteKind.FrostHearth), RiteKind.FrostHearth);
+Case2(63, "律·火·风 星核晶＋重岩基座＋夜晚神圣地＋暮帘祭品", domain, Star(Fire, Air, Order), false, false, new[] { "hallow" }, BagOf(RiteKind.TwilightVeil), RiteKind.TwilightVeil);
+Case2(64, "镜面基座＋阶 2 的 风·土 晶＋背包空（谁都不要，通用镜像）", mirror, Core(Air, Earth, 2), true, false, new[] { "surface" }, Array.Empty<string>(), RiteKind.MirrorBasic);
+Case2(65, "镜面基座＋火·律 阶3＋背包空（镜光帷幕、双镜棱光、伪日轮接受它，通用镜像让路）", mirror, Core(Fire, Order, 3), false, false, new[] { "surface" }, Array.Empty<string>(), RiteKind.TwinPrism);
+Case2(66, "镇渊铁桩＋熔晶＋地狱＋镇渊钉祭品", anchor, Core(AspectId("Magma"), -1, 3), true, false, new[] { "underworld" }, BagOf(RiteKind.AbyssNail), RiteKind.AbyssNail);
+Case2(67, "镇渊铁桩＋水·风 阶2＋背包空（只有通用锚定接受）", anchor, Core(Water, Air, 2), true, false, new[] { "surface" }, Array.Empty<string>(), RiteKind.AnchorBasic);
+
+// ---- the cell of plan-review S6 / plan 0-15: 水·风 core on the stone pedestal, no offerings, still-wind curse vs sea veil (same pedestal, same signature) ----
+P();
+P("### 评审 S6 那一格：阵核 水·风 阶3＋重岩基座＋两边祭品都不带（静风咒 vs 海雾帷）");
+P("静风咒的天时是\"无风\"（`windless`），海雾帷的天时是\"雨天\"。表中每行一个世界；`注册顺序` 是 静风咒先／海雾帷先 两种加载顺序下选中的配方。");
+P();
+P("| 无风 | 雨 | 地点 | 静风咒先注册 | 海雾帷先注册 | 结论 |");
+P("|---|---|---|---|---|---|");
+{
+	var sea = domain.Find(r => r.Kind == RiteKind.SeaVeil);
+	var still = domain.Find(r => r.Kind == RiteKind.StillWind);
+	foreach (bool wl in new[] { true, false }) foreach (bool rn in new[] { true, false }) foreach (string place in new[] { "ocean", "inland" }) {
+		day = false; rain = rn; windless = wl; newMoon = false; site.Clear(); site.Add(place == "ocean" ? "ocean" : "surface"); if (place == "ocean") site.Add("surface");
+		carried.Clear();
+		RiteKind a = New(new List<RiteRecipe> { still, sea }, Core(Water, Air, 3)).Kind, b = New(new List<RiteRecipe> { sea, still }, Core(Water, Air, 3)).Kind;
+		P($"| {(wl ? "是" : "否")} | {(rn ? "是" : "否")} | {(place == "ocean" ? "海洋" : "内陆地表")} | {a} | {b} | {(a == b ? "确定：" + a : "⚠ 顺序相关（两边天时都不满足，地利也都满足）")} |");
+	}
+	windless = false;
+}
+
+// ---- 律·虚 shared by the true-name chant (dungeon) and the stardust pillar (any site), both with their own offerings ----
+P();
+P("### 律·虚 阶3＋唤引铃座：真名点唱与星尘柱共用签名，两套祭品都带");
+P("| 地点 | 星尘柱先注册 | 真名点唱先注册 | 结论 |");
+P("|---|---|---|---|");
+foreach (string place in new[] { "surface", "dungeon" }) {
+	day = true; rain = false; site.Clear(); site.Add(place);
+	carried.Clear(); foreach (string o in offerNames[RiteKind.PillarStardust].Concat(offerNames[RiteKind.TrueNameSong])) carried.Add(o);
+	var songR = summon.Find(r => r.Kind == RiteKind.TrueNameSong); var pillarR = summon.Find(r => r.Kind == RiteKind.PillarStardust);
+	RiteKind a = New(new List<RiteRecipe> { pillarR, songR }, Core(Order, Void, 3)).Kind, b = New(new List<RiteRecipe> { songR, pillarR }, Core(Order, Void, 3)).Kind;
+	P($"| {(place == "dungeon" ? "地牢" : "地表")} | {a} | {b} | {(a == b ? "确定：" + a : "⚠ 顺序相关")} |");
+}
+
 // ---- intended recipe x core grid ----
 void Grid(string title, List<RiteRecipe> list)
 {
@@ -271,6 +403,8 @@ Grid("领域形（石座）", domain);
 Grid("镜像形（镜座）", mirror);
 Grid("封锁形（锁链桩）", seal);
 Grid("爆发形（三角基座）", burst);
+Grid("唤引形（唤引铃座，M4 新）", summon);
+Grid("锚定形（镇渊铁桩）", anchor);
 Grid("净化基座（净化与林地祭坛）", purify);
 
 // ---- Qiyao altar: intended rite (its own work item, offerings, time and site) x core ----
@@ -316,5 +450,89 @@ day = true; rain = false; site.Clear();
 carried.Clear(); foreach (string o in offerNames[RiteKind.Purify].Concat(offerNames[RiteKind.GroveAltar])) carried.Add(o);
 foreach ((string name, CrystalData core) in cores)
 	P($"| {name} | {New(purify, core).Kind} |");
+
+// ---- T0 acceptance checks that can run outside the game (no Terraria world state): 2 (zone tables), 3 / 9 (crystal v3: save, network, stack, craft refusal), Match = 3 ----
+P();
+P("### T0 验收：能在游戏外跑的检查");
+P("| 项 | 结果 |");
+P("|---|---|");
+int failed = 0;
+void Check(string name, bool ok, string detail = "")
+{
+	if (!ok) failed++;
+	P($"| {name} | {(ok ? "✓" : "✗")} {detail} |");
+}
+// 2: the stage tables
+{
+	Type zones = typeof(ArcaneResonance.Common.Players.ArcaneZones);
+	float[] Arr(string n) => (float[])zones.GetField(n, BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
+	float[] oldStage = { 1.25f, 1.30f, 1.35f, 1.40f, 1.42f, 1.45f }, oldBody = { 0.25f, 0.25f, 0.25f, 0.26f, 0.30f, 0.33f }, oldGear = { 0.12f, 0.12f, 0.12f, 0.12f, 0.12f, 0.16f };
+	float[] oldPool = { 2f, 2f, 2f, 4f, 4f, 6f };
+	string[] names = { "stageCaps", "bodyCaps", "gearCaps", "potionCaps", "poolRegens" };
+	foreach (string n in names)
+		Check($"2 ArcaneZones.{n} 有 8 项", Arr(n).Length == 8, string.Join(" / ", Arr(n)));
+	Check("2 P0-H3 阶段上限与旧代码逐档相同", Arr("stageCaps").Take(6).SequenceEqual(oldStage));
+	Check("2 P0-H3 身体区上限相同", Arr("bodyCaps").Take(6).SequenceEqual(oldBody));
+	Check("2 P0-H3 装备区上限相同", Arr("gearCaps").Take(6).SequenceEqual(oldGear));
+	Check("2 P0-H3 药剂区上限相同（8%）", Arr("potionCaps").Take(6).All(v => v == 0.08f));
+	Check("2 P0-H3 池旁回魔相同", Arr("poolRegens").Take(6).SequenceEqual(oldPool));
+	Check("2 H4 = 阶段 1.50 / 身体 33% / 装备 20% / 药剂 10% / 回魔 6", Arr("stageCaps")[6] == 1.50f && Arr("bodyCaps")[6] == 0.33f && Arr("gearCaps")[6] == 0.20f && Arr("potionCaps")[6] == 0.10f && Arr("poolRegens")[6] == 6f);
+	Check("2 H5 = 阶段 1.55 / 身体 33% / 装备 20% / 药剂 10% / 回魔 8", Arr("stageCaps")[7] == 1.55f && Arr("bodyCaps")[7] == 0.33f && Arr("gearCaps")[7] == 0.20f && Arr("potionCaps")[7] == 0.10f && Arr("poolRegens")[7] == 8f);
+}
+// 3 / 9: the crystal
+{
+	CrystalData star = Star(Chaos, Void, Order); // given out of order on purpose
+	Check("3 星核晶三槽按 id 升序、阶 3、无特性", star.IsStarCore && star.AspectA == Void && star.AspectB == Order && star.AspectC == Chaos && star.Tier == 3 && star.Trait == 0);
+	CrystalData plain = Core(Void, Order, 3), old2 = Core(Fire, -1, 2);
+	Check("3 两槽晶体 AspectC = None、不是星核晶", plain.AspectC == AspectRegistry.None && !plain.IsStarCore && old2.AspectC == AspectRegistry.None);
+	// an old (v2) save has no "c" key
+	var v2 = new TagCompound { ["ver"] = 2, ["a"] = "Void", ["b"] = "Order", ["q"] = 80, ["t"] = 3 };
+	CrystalData fromV2 = CrystalData.Load(v2);
+	Check("3 旧档（v2，没有 c 键）读出 AspectC = None，内容与原晶体相等", fromV2.AspectC == AspectRegistry.None && fromV2 == plain);
+	CrystalData back = CrystalData.Load(star.Save());
+	Check("3 星核晶存读档往返：三魔素、相等；两槽晶体不写 c 键", back == star && back.AspectC == Chaos && star.Save().ContainsKey("c") && !plain.Save().ContainsKey("c"));
+	byte[] bytes;
+	using (var ms = new MemoryStream()) { using (var w = new BinaryWriter(ms)) star.Write(w); bytes = ms.ToArray(); }
+	CrystalData net;
+	using (var r = new BinaryReader(new MemoryStream(bytes))) net = CrystalData.Read(r);
+	Check("3 网络往返：6 字节，三魔素、相等", bytes.Length == 6 && net == star && net.IsStarCore, $"（{bytes.Length} 字节）");
+	Check("3 堆叠：星核晶 ≠ 同 A、B 的两槽晶体；两颗同样的星核晶相等", star != Core(Void, Order, 3) && star == Star(Void, Order, Chaos) && star.GetHashCode() == Star(Order, Chaos, Void).GetHashCode());
+	Check("3 三个槽要是三个不同的基础魔素：重复或带复合时丢掉第三槽", !new CrystalData(Void, Void, 80, 3, CrystalTrait.None, Order).IsStarCore && !new CrystalData(Void, Order, 80, 3, CrystalTrait.None, AspectId("Magma")).IsStarCore);
+	Check("3 WithTier / WithTrait 带上第三槽，阶仍是 3、不带特性", star.WithTier(4).AspectC == Chaos && star.WithTier(4).Tier == 3 && star.WithTrait(CrystalTrait.Resonance).AspectC == Chaos && star.WithTrait(CrystalTrait.Resonance).Trait == 0);
+	var sealSig = new Signature(new[] { Void, Order, Chaos }, RiteForm.Summon, 0, 0, null);
+	Check("3 Signatures.Match：星核晶 虚·律·乱 对月总签名 = 3", Signatures.Match(sealSig, new SigilData(star, RiteForm.Summon, false)) == 3);
+	Check("3 同签名，虚·律 双晶 = 2、虚晶 = 1", Signatures.Match(sealSig, new SigilData(plain, RiteForm.Summon, false)) == 2 && Signatures.Match(sealSig, new SigilData(Core(Void, -1, 3), RiteForm.Summon, false)) == 1);
+	Check("3 星核晶 火·土·律 对石巨人签名 土·火·律 = 3", Signatures.Match(new Signature(new[] { Earth, Fire, Order }, RiteForm.Seal, 0, 0, null), new SigilData(Star(Fire, Earth, Order), RiteForm.Seal, false)) == 3);
+	Check("9 Has：三个槽都认；Satisfies 认以槽中两个基础魔素为父母的复合", star.Has(Void) && star.Has(Order) && star.Has(Chaos) && !star.Has(Fire) && Star(Fire, Order, Void).Satisfies(AspectId("Light")) && !Star(Fire, Void, Chaos).Satisfies(AspectId("Light")));
+	Check("9 IsPlain3 拒收星核晶（融晶、地利融晶、淬晶的阵核和工件都过它）", !CrystalCraft.IsPlain3(star) && CrystalCraft.IsPlain3(plain));
+	Check("9 TryFuse 拒收星核晶", !CrystalCraft.TryFuse(star, plain, out _) && !CrystalCraft.TryFuse(plain, star, out _));
+	Check("9 铸符 RuneCoreOk 拒收星核晶", Enumerable.Range(0, 6).All(i => !CrystalCraft.RuneCoreOk(i, star)));
+	Check("9 镶嵌件 InlayPiece.OfCrystal 拒收星核晶", InlayPiece.OfCrystal(star).IsEmpty && !InlayPiece.OfCrystal(plain).IsEmpty);
+	Check("3 default(CrystalData) 空、AspectC = None", default(CrystalData).IsEmpty && default(CrystalData).AspectC == AspectRegistry.None && !default(CrystalData).IsStarCore);
+	Check("以太：id 17，父母 光·灵（本表由反射按 EnsureBase 的顺序灌入，真实登记要进游戏看）", AspectId("Aether") == 17 && AspectRegistry.Get(17).ParentA == AspectId("Light") && AspectRegistry.Get(17).ParentB == AspectId("Spirit"));
+}
+// signature stubs: a stub gives way to the real registration, whichever comes first
+{
+	var sig = new Signature(new[] { Fire, Order }, RiteForm.Summon, 0, 0, null);
+	Signatures.RegisterStub(900001, sig);
+	bool stubIn = Signatures.Has(900001);
+	bool replaced = true;
+	try { Signatures.Register(900001, sig); } catch { replaced = false; }
+	bool twiceThrows = false;
+	try { Signatures.Register(900001, sig); } catch (InvalidOperationException) { twiceThrows = true; }
+	Signatures.Register(900002, sig);
+	Signatures.RegisterStub(900002, sig); // a stub after the real one does nothing
+	Check("登记：桩可被真签名替换；真签名重复仍抛错；真签名之后的桩被忽略", stubIn && replaced && twiceThrows);
+}
+// scholar rumors: the registry (the conditions of the M3 lines read Terraria world flags, which need a running world)
+{
+	new ScholarRumorSystem().OnModLoad();
+	Check("0-9 M3 的学者传闻挪成登记后仍是 8 条（2 条常驻、5 条按进度互斥、1 条真名书）", ScholarRumors.Count == 8, $"（{ScholarRumors.Count} 条）");
+	bool dupThrows = false;
+	try { ScholarRumors.Register("Line.Any1", () => true); } catch (InvalidOperationException) { dupThrows = true; }
+	Check("0-9 同一个 key 登记两次抛错", dupThrows);
+}
+P();
+P(failed == 0 ? "**游戏外检查：全部通过。**" : $"**游戏外检查：{failed} 项未通过。**");
 
 File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "matrix.md"), sb.ToString(), new UTF8Encoding(false));
