@@ -1,0 +1,88 @@
+Glyph: {
+	Sunfall: "焚日"
+	Starshatter: "碎星"
+	NebulaFall: "星云坠"
+	Starfall: "星陨"
+	PoolSwallow: "吞池"
+	Rewind: "逆时"
+	VoidStep: "虚步"
+	Blindcrowd: "群盲"
+	SoulEat: "噬灵"
+	Eclipse: "星蚀"
+	NameSeal: "名之缄"
+}
+
+Items: {
+	SunfallGlyphItem: {
+		DisplayName: "终极字形：焚日"
+		Tooltip: "右键学会这个字形。装进印位，一本书只能带一个终极字形。"
+	}
+	StarshatterGlyphItem: {
+		DisplayName: "终极字形：碎星"
+		Tooltip: "右键学会这个字形。装进印位，一本书只能带一个终极字形。"
+	}
+	NebulaFallGlyphItem: {
+		DisplayName: "终极字形：星云坠"
+		Tooltip: "右键学会这个字形。装进印位，一本书只能带一个终极字形。"
+	}
+	StarfallGlyphItem: {
+		DisplayName: "终极字形：星陨"
+		Tooltip: "右键学会这个字形。装进印位，一本书只能带一个终极字形。"
+	}
+	Learned: "你学会了终极字形：{0}"
+	Known: "你已经会「{0}」了，字形化成了灰。"
+}
+
+Tooltip: {
+	Ultimate: "终极：{0}（{1}）"
+	UltimateReady: "可用"
+	UltimateWait: "还要 {0} 秒"
+}
+
+UI: {
+	UltimateRefused: "这本书已经带着一个终极字形，一本书只带一个。"
+}
+
+Codex: {
+	UltimateReady: "冷却：好了。下一次蓄满松手时放出。"
+	UltimateWait: "冷却：还要 {0} 秒。"
+}
+
+Cast: {
+	OverflowTooWeak: "脑中太满，生命这样低，书不会回应。"
+}
+
+Research: {
+	Notes: {
+		Veil: {
+			Name: "禁·一「破幕」"
+			Body: "拜月教徒倒下以后，旧书里有几行读法变了：它们从来不是在讲书写。其中两个字形，价钱不只是魔力。"
+			Gate: "击败拜月教邪教徒"
+		}
+		Blind: {
+			Name: "禁·二「群盲」"
+			Body: "看一眼天界柱上的护盾。造它的人知道怎样让一群东西失去方向。"
+			Gate: "完成「破幕」，并扫描过一根天界柱"
+		}
+		SoulEat: {
+			Name: "禁·三「噬灵」"
+			Body: "月亮领主倒下以后，被你杀死的东西会留下一缕灵，可以收走。它尝起来像它生前的样子。"
+			Gate: "击败月亮领主"
+		}
+		Eclipse: {
+			Name: "禁·四「星蚀」"
+			Body: "以太与虚，立成一根柱。三秒里它站在月亮该站的地方，近旁的一切都不再恢复。"
+			Gate: "完成「噬灵」"
+		}
+		NameSeal: {
+			Name: "禁·五「以命代魔」"
+			Body: "把名字签出去。这一页每耗一点魔力，就用半点生命来付。"
+			Gate: "完成「星蚀」"
+		}
+		Swallow: {
+			Name: "第二座池"
+			Body: "一页字可以靠在身边的一座池上。池替你付五分之一，省下的魔力记在池的账上。"
+			Gate: "击败拜月教邪教徒"
+		}
+	}
+}

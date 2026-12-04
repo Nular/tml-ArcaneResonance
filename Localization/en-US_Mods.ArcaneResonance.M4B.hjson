@@ -1,0 +1,88 @@
+Glyph: {
+	Sunfall: Sunfall
+	Starshatter: Starshatter
+	NebulaFall: Nebula Fall
+	Starfall: Starfall
+	PoolSwallow: Pool Swallow
+	Rewind: Rewind
+	VoidStep: Void Step
+	Blindcrowd: Blind the Crowd
+	SoulEat: Soul Eater
+	Eclipse: Eclipse
+	NameSeal: Name Seal
+}
+
+Items: {
+	SunfallGlyphItem: {
+		DisplayName: Ultimate Glyph: Sunfall
+		Tooltip: Right-click to learn this glyph. It goes into a seal slot; a book carries one ultimate glyph.
+	}
+	StarshatterGlyphItem: {
+		DisplayName: Ultimate Glyph: Starshatter
+		Tooltip: Right-click to learn this glyph. It goes into a seal slot; a book carries one ultimate glyph.
+	}
+	NebulaFallGlyphItem: {
+		DisplayName: Ultimate Glyph: Nebula Fall
+		Tooltip: Right-click to learn this glyph. It goes into a seal slot; a book carries one ultimate glyph.
+	}
+	StarfallGlyphItem: {
+		DisplayName: Ultimate Glyph: Starfall
+		Tooltip: Right-click to learn this glyph. It goes into a seal slot; a book carries one ultimate glyph.
+	}
+	Learned: "You learn the ultimate glyph: {0}"
+	Known: "You already know {0}. The glyph dissolves into dust."
+}
+
+Tooltip: {
+	Ultimate: "Ultimate: {0} ({1})"
+	UltimateReady: ready
+	UltimateWait: "{0} s"
+}
+
+UI: {
+	UltimateRefused: This book already carries an ultimate glyph. A book holds only one.
+}
+
+Codex: {
+	UltimateReady: "Cooldown: ready. The next release held to a full charge lets it go."
+	UltimateWait: "Cooldown: {0} s left."
+}
+
+Cast: {
+	OverflowTooWeak: Your head is too full to answer at this low a life.
+}
+
+Research: {
+	Notes: {
+		Veil: {
+			Name: "Forbidden I: Lifting the Veil"
+			Body: Past the Lunatic Cultist, a few lines of the old books read differently. They were never about writing. They name two glyphs that cost more than mana.
+			Gate: defeat the Lunatic Cultist
+		}
+		Blind: {
+			Name: "Forbidden II: The Blinded Crowd"
+			Body: Scan a celestial pillar and look at the shield on it. Whoever made it knew how to leave a crowd without a direction.
+			Gate: finish Forbidden I and scan a celestial pillar
+		}
+		SoulEat: {
+			Name: "Forbidden III: The Soul Eater"
+			Body: With the Moon Lord down, the spirit left in what you kill can be collected. It tastes of the thing it was.
+			Gate: defeat the Moon Lord
+		}
+		Eclipse: {
+			Name: "Forbidden IV: The Eclipse"
+			Body: Aether and void in one column. For three seconds it stands where the moon would have, and nothing near it recovers.
+			Gate: finish Forbidden III
+		}
+		NameSeal: {
+			Name: "Forbidden V: Life for Mana"
+			Body: A name, signed away. Every point of mana the page costs is paid as half a point of life.
+			Gate: finish Forbidden IV
+		}
+		Swallow: {
+			Name: The Second Pool
+			Body: A page can lean on a pool beside you. The pool pays a fifth of every cast, and the mana you save is the pool's.
+			Gate: defeat the Lunatic Cultist
+		}
+	}
+}

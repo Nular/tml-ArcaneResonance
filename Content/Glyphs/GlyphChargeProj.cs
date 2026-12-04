@@ -135,7 +135,7 @@ namespace ArcaneResonance.Content.Glyphs
 				int top = overload ? 4 : 3;
 				int nextTicks = before < 3 ? SpellBalance.StageTicks[before] : SpellBalance.OverloadTicks;
 				bool blocked = before < top && Ticks + 1 >= nextTicks && rel.Sentences.Length > 0
-					&& owner.statMana < SpellCaster.ManaCost(rel, book.Tier, before + 1, book.Core);
+					&& !SpellCaster.Affordable(owner, book, rel, before + 1);
 				if (Ticks < (overload ? SpellBalance.OverloadTicks : SpellBalance.StageTicks[2]) && !blocked)
 					Projectile.ai[1] += 1f / BookCore.StageTimeMult(book.Core); // 明辉 (T2-E): each stage takes 10% less time; 1 without the trait
 				if (CastStage != before)
@@ -267,6 +267,15 @@ namespace ArcaneResonance.Content.Glyphs
 				float pulse = 0.8f + 0.2f * MathF.Sin(time * 9f);
 				sb.Draw(FxTextures.Glow, hand - Main.screenPosition, null, look.AccentGlow(k * 0.5f * pulse), 0f, FxTextures.Glow.Size() / 2f, 1.5f, SpriteEffects.None, 0f);
 				sb.Draw(FxTextures.Glow, foot - Main.screenPosition, null, look.AccentGlow(k * 0.25f * pulse), 0f, FxTextures.Glow.Size() / 2f, new Vector2(7f, 7f * Squash), SpriteEffects.None, 0f);
+			}
+
+			// M4 T2-B: a full charge on a page with a ready ultimate shows its rune above the hand ("冷却好了，下一次蓄满就会放出"). Only the owner knows the cooldown.
+			if (Projectile.owner == Main.myPlayer && CastStage >= SpellBalance.UltimateMinStage && Owner.HeldItem?.ModItem is GlyphBook ultBook
+				&& ultBook.ActiveUltimate() is GlyphId ult && ult != GlyphId.None && Owner.GetModPlayer<UltimatePlayer>().Ready) {
+				float beat = 0.75f + 0.25f * MathF.Sin(time * 8f);
+				Vector2 above = hand - new Vector2(0f, 34f);
+				sb.Draw(FxTextures.Glow, above - Main.screenPosition, null, look.AccentGlow(k * 0.6f * beat), 0f, FxTextures.Glow.Size() / 2f, 0.9f, SpriteEffects.None, 0f);
+				GlyphRunes.Draw(sb, ult, above - Main.screenPosition, look.Core(k), time, 1.2f);
 			}
 
 			// The chain's glyphs, standing in a row in front of the hand, light up one after another.

@@ -52,6 +52,9 @@ namespace ArcaneResonance.Common.Casting
 					return false;
 				if (Has(GlyphId.Phase) && Form != GlyphId.Bolt && Form != GlyphId.Ray)
 					return false;
+				// M4 T2-B: 虚步 is a jump and 星蚀 a standing column; neither lands in the way that releases shards or arcs.
+				if ((Form == GlyphId.VoidStep || Form == GlyphId.Eclipse) && (Has(GlyphId.Split) || Has(GlyphId.Chain)))
+					return false;
 				// M3-g3 (m3-glyph-combo 3.9 rule 5): a sentence carries at most one 引 (Trigger/Timer), and only on
 				// a form that can carry it (3.4's "谁能带"). Timer is bolt-only; the ray/orbit forms 触发 also allows
 				// are not implemented yet (m3-systems 5.2), so only bolt/touch/strike are accepted here.

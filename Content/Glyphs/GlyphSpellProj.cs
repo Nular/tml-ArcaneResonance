@@ -144,6 +144,13 @@ namespace ArcaneResonance.Content.Glyphs
 			if (c.Has(GlyphId.Bind))
 				target.AddBuff(ModContent.BuffType<GlyphBound>(), SpellBalance.BindTicks(s));
 
+			// ---- M4 T2-B: the two forbidden effects (m4-systems 2.2) ----
+			if (c.Has(GlyphId.Blindcrowd) && !target.boss && !(target.realLife >= 0 && Main.npc[target.realLife].boss))
+				target.AddBuff(BuffID.Confused, SpellBalance.BlindTicks);
+			// 噬灵: only the owner's client keeps the wisps; a kill is a hit that leaves no life.
+			if (c.Has(GlyphId.SoulEat) && Projectile.owner == Main.myPlayer && target.life <= 0 && target.lifeMax > 5 && !target.immortal)
+				SoulWisps.Leave(target.Center);
+
 			// Chain: the first hit starts an arc to the next enemy; arcs pass the jumps left along (no recursion beyond 3 jumps).
 			if (c.Has(GlyphId.Chain) && Projectile.owner == Main.myPlayer && !chained && code.Children > 0 && (!code.Child || this is GlyphArcProj)) {
 				chained = true;
