@@ -1,0 +1,75 @@
+Entries: {
+	rite: {
+		grove: {
+			Title: Grove Altar
+			Hint: Defeat the Wall of Flesh and finish the tier 2 note "The Grove Seed".
+			Brief: One life crystal, one altar; the grove grows to 80 tiles
+			Lore: Green begins on one small altar. Where it stands, the grove grows.
+			What:
+				'''
+				The Grove Altar rite is a small rite and leaves no residual sigil: with a wrong condition the diagram will not start. It makes one altar, and the life crystal in the core is used up.
+				The altar is placed on the ground. It turns a circle of 6 tiles around itself first, then grows outward ring by ring:
+				· Grass, corrupt grass and crimson grass become Grove Grass; stone, ebonstone and crimstone become Grove Stone; dirt becomes Grove Leaf Block; natural walls become Grove Wall. Hallowed grass and pearlstone are left alone unless the server setting "Purify Hallow" is on.
+				· One batch every 0.25 seconds, at most 8 tiles per batch. Only when the circle has nothing left to turn does it grow by 1 tile, up to the server setting "Arcane Grove Radius" (20 to 80 tiles, default 80).
+				· Not turned: blocks behind house walls, and blocks that carry furniture, a chest, an herb or a tree. Blocks under cuttable grass are turned as usual.
+				· At most 8 altars grow at once in one world; the others sleep until an earlier one is mined.
+				Mine the altar and the growth stops; the blocks it has turned stay.
+				'''
+			How:
+				'''
+				Preparation:
+				· Research: the tier 2 note "The Grove Seed" (see its page).
+				· Diagram: at least 1 purification pedestal per side and at least 4 chalk marks; put a crystal that holds life in the core, any tier, used up when the rite succeeds.
+				· Offerings: 10 acorns, 10 grass seeds, 3 daybloom, 5 fallen stars.
+				· Hour and site: any. The rite takes 30 seconds. It cannot start while the server has "Allow World Changes" off; with "Host-Only Rituals" on, only the host can perform it.
+				Then place the altar on the ground where the grove should grow; it needs solid ground under it.
+				Margin: place the altar in the open. Walls inside a house are house walls, and not one of them turns.
+				'''
+			Obtain: The altar is only made by the rite and cannot be crafted. The pedestal is the one of the purification rite: 5 stone blocks, 5 glass, 5 purification powder, at a work bench.
+		}
+	}
+
+	world: {
+		grove: {
+			Title: Arcane Grove
+			Hint: Place a Grove Altar.
+			Brief: Ground that resists corruption; natural aura +200
+			Lore: Green ground remembers who woke it.
+			What:
+				'''
+				The Arcane Grove is ground turned by an altar. It has four parts: Grove Grass (from grass), Grove Stone (from stone), Grove Leaf Block (from dirt) and Grove Wall (from natural walls). Mined, they drop dirt or stone blocks.
+				· Aura: each aura cell the grove reaches gets +200 natural aura, up to 1000; mining the altar does not lower it.
+				· Spread resistance: inside the reached circle of a growing altar, Corruption, Crimson and Hallow cannot turn blocks or walls, the Clentaminator included. Grove blocks themselves are never turned by them. One thing cannot be stopped: vanilla grass spreading straight onto bare dirt.
+				· Biome: with 50 or more grove blocks in view you count as standing in the grove, and the music becomes the vanilla forest theme.
+				· Creatures: the Grove Hare, found only on Grove Grass and Leaf Blocks, harmless; the Grove Wisp, which drifts around the nearest altar, harmless and untouchable.
+				· Undoing: when a purification rite finishes, grove blocks within 40 tiles turn back into dirt and stone row by row, walls into dirt or cave walls, and the aura stays raised. A standing altar grows the circle again, so mine the altar first.
+				'''
+			How:
+				'''
+				· To grow one: perform the Grove Altar rite and place the altar where the grove should grow.
+				· To stop: mine the altar.
+				· To undo: mine the altar, then perform a purification rite inside the grove (see "Purification Diagram").
+				Margin: to keep the ground as it is, do not place an altar next to it.
+				'''
+		}
+	}
+
+	research: {
+		n_grove: {
+			Title: Tier 2 Note: The Grove Seed
+			Hint: Finish the tier 2 note "Purification" and defeat the Wall of Flesh.
+			Brief: Life 4, Earth 3, Water 3; a life line joins them
+			Lore: To keep ground green, give it a place to stand.
+			What:
+				'''
+				A tier 2 note. Cost: Life 4, Earth 3, Water 3. Made at a Research Desk with aura 400 or more, after the tier 2 note "Purification", with the Wall of Flesh down.
+				Anchors: Life, Water, Earth. Unlocks: the Grove Altar rite.
+				'''
+			How:
+				'''
+				Water and earth are the two parents of life, so lay a line of life on the board: from the life anchor toward water, then toward earth; neighbours link.
+				Margin: the two middle cells are blocked; go around over the top.
+				'''
+		}
+	}
+}

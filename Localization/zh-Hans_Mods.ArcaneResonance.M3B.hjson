@@ -1,0 +1,34 @@
+Items: {
+	GroveAltarItem: {
+		DisplayName: 林地祭坛
+		Tooltip:
+			'''
+			立在地上，向外转出奥术林地
+			“绿从一座台上起。”
+			'''
+	}
+}
+
+Tiles: {
+	GroveGrassTile.MapEntry: 林地草
+	GroveStoneTile.MapEntry: 林地石
+	GroveLeafTile.MapEntry: 林地叶块
+	GroveAltarTile.MapEntry: 林地祭坛
+}
+
+Walls: {
+	GroveWall.MapEntry: 林地墙
+}
+
+NPCs: {
+	GroveHare.DisplayName: 林地灵兔
+	GroveWisp.DisplayName: 林地灵光
+}
+
+Biomes: {
+	GroveBiome.DisplayName: 奥术林地
+}
+
+Altar: {
+	Hover: 林地：{0} / {1} 格
+}
