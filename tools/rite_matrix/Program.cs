@@ -975,6 +975,11 @@ Check("恰好一份供品的矩阵用例", exact >= 92, exact.ToString());
 Terraria.Program.SavePath = AppContext.BaseDirectory;
 M6Regression.Run((name, ok) => Check(name, ok));
 P();
+P("### 晶种试种与采收");
+P("| 项 | 结果 |");
+P("|---|---|");
+CrystalRegression.Run((name, ok) => Check(name, ok));
+P();
 P(failed == 0 ? "**游戏外检查：全部通过。**" : $"**游戏外检查：{failed} 项未通过。**");
 
 File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "matrix.md"), sb.ToString(), new UTF8Encoding(false));

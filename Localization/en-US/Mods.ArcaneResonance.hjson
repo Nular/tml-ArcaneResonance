@@ -536,6 +536,38 @@ Alchemy: {
 		TraitHelp: Bountiful +1 herb; Moon-loving x2 at night; Shade-hardy x1.5 underground; Vigorous x1.5 always
 	}
 
+	Lens: {
+		Plant: "Plant here  {0}"
+		Next: "Tier {0} next  {1}"
+		Harvest: "Harvest  {1}  ·  T{0}  ·  Q{2}"
+		Mature: "Fully grown. Aspects are set."
+		Seedling: "T1 seedling. Dig up to recover seed."
+		Dense: "{0}  +  Order (aura ≥ {1})"
+		Ground: "{0}  +  {1} from ground"
+		Stopped: "Growth stops below {0}"
+		Syncing: "Checking progress..."
+		Estimate: "Next in ~{0}"
+		Aura: "Aura {0}   ·   {1}"
+		OnGlass: "On glass  {0}"
+		OnStone: "On stone  {0}"
+
+		Source: {
+			Magma: "Underworld ash or hellstone"
+			Frost: "Frozen ground"
+			Withering: "Underground jungle near evil"
+			Discord: "Discord land"
+			Tower: "Tower ({0})"
+			Node: "Node ({0})"
+			Lava: "Lava"
+			Water: "Water"
+			Shimmer: "Shimmer (Water)"
+			Honey: "Honey"
+			Tendency: "Tendency ({0})"
+			Soil: "Ground ({0})"
+			Earth: "Earth by default"
+		}
+	}
+
 	Crystal.BookCoreLine: As a book core: {0} glyphs cost 10% less mana, body +{1}%
 
 	Crucible: {
@@ -1160,8 +1192,8 @@ Items: {
 		Tooltip:
 			'''
 			Place on a solid block; grows with the local aura
-			Lava nearby gives Fire, water gives Water; the block below adds its own aspect
-			Aura 400 or more adds Order instead
+			Aim just above solid ground to preview the crystal before planting
+			Hover a cluster to compare harvesting now with waiting one more tier
 			'''
 	}
 

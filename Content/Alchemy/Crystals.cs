@@ -18,21 +18,8 @@ namespace ArcaneResonance.Content.Alchemy
 {
 	/// <summary>
 	/// A growing crystal (1x1 tile + tile entity). Growth runs on the server / single player only.
-	/// Rules (slice, chosen-design 3.2 simplified):
-	///   speed     progress += cell aura / 10 per second; 6000 per tier, tiers 1 -> 3 (aura 600: about 100 s per tier).
-	///             cell aura below 50 (灵枯) stops growth.
-	///   aspect A  (M3 order, see ReadMainAspect) a tuning tower or aura node within 4 tiles; else lava within 4 tiles = Fire, water = Water,
-	///             honey = Life; else the cell's tendency; else the block below; else Earth. Before it, the special ground rules:
-	///             熔晶, 霜晶, 生·虚晶 (jungle ground and a corrupt / crimson block near), 乱·虚晶 (a discord-land block below).
-	///   aspect B  Order when the cell aura is 400 or more ("dense aura settles into order");
-	///             otherwise the aspect of the block below (<see cref="SoilAspect"/>) when it differs from A.
-	///   quality   mean cell aura over the tier-ups / 10.
-	/// Aspects are re-read at every tier-up, so the last tier decides. The three M1 crystals:
-	///   Fire·Order  next to lava, aura >= 400              (镜光帷幕 rite core)
-	///   Water·Earth next to water, on stone or dirt, aura < 400 (重山印 rite core)
-	///   Fire·Earth  next to lava, on stone, aura < 400
-	///   Magma·Order underworld, on hellstone or ash, a node within 8 tiles, aura >= 600 (镇渊钉 rite core, M2-4)
-	/// Any other mix also grows; those three are the ones rites and notes ask for.
+	/// Reads the same site as the seed preview, once per tier-up. The last tier decides the aspects,
+	/// while all tier-ups contribute to quality. Breaking a seedling gives the seed back.
 	/// </summary>
 	public sealed class CrystalTE : ModTileEntity
 	{
@@ -46,6 +33,7 @@ namespace ArcaneResonance.Content.Alchemy
 		public int AuraSum, AuraSamples;
 		public CrystalData Data;
 		private int tick;
+		internal uint? LastSync { get; private set; }
 
 		public override bool IsTileValidForEntity(int x, int y)
 		{
@@ -56,14 +44,15 @@ namespace ArcaneResonance.Content.Alchemy
 		public override void Update()
 		{
 			// TileEntity.Update only runs on the server / single player.
-			if (++tick < 60 || Tier >= CrystalData.MaxGrowTier)
+			if (Tier >= CrystalData.MaxGrowTier || ++tick < 60)
 				return;
 			tick = 0;
 			Point cell = AuraGrid.CellOfTile(Position.X, Position.Y);
 			int aura = AuraSystem.GetAura(cell.X, cell.Y);
-			if (aura < DrainedAura)
+			int rate = CrystalGrowth.Rate(aura);
+			if (rate == 0)
 				return;
-			Progress += aura / 10;
+			Progress += rate;
 			if (Progress < ProgressPerTier)
 				return;
 
@@ -71,28 +60,8 @@ namespace ArcaneResonance.Content.Alchemy
 			Tier++;
 			AuraSum += aura;
 			AuraSamples++;
-			int main, second;
-			if (TryMagma(aura, out int magma, out int magmaSecond)) {
-				main = magma;
-				second = magmaSecond;
-			}
-			else if (TryFrost(out int frost)) {
-				main = frost;
-				second = AspectRegistry.None;
-			}
-			else if (TryWithering(out int lifeMain, out int lifeSecond)) {
-				main = lifeMain;
-				second = lifeSecond;
-			}
-			else if (TryDiscord(out int discordMain, out int discordSecond)) {
-				main = discordMain;
-				second = discordSecond;
-			}
-			else {
-				main = ReadMainAspect(cell);
-				second = ReadSecondAspect(main, aura);
-			}
-			Data = new CrystalData(main, second, AuraSum / AuraSamples / 10, Tier);
+			CrystalReading reading = CrystalGrowth.Read(Position.X, Position.Y, aura);
+			Data = new CrystalData(reading.Primary, reading.Secondary, AuraSum / AuraSamples / 10, Tier);
 
 			Tile t = Main.tile[Position.X, Position.Y];
 			t.TileFrameX = (short)((Tier - 1) * 18);
@@ -102,156 +71,10 @@ namespace ArcaneResonance.Content.Alchemy
 			}
 		}
 
-		/// <summary>
-		/// Main aspect, M3 round 3 order (R6, "倾向优先", review M8). The rules before this call are TryMagma, TryFrost and TryWithering
-		/// (熔晶 → 霜晶 → 生·虚晶, each with ground of its own) and TryDiscord (乱·虚晶); then, here:
-		///   ③ an aura node or a tuning tower within <see cref="NearRange"/> tiles: its aspect (a tower first, it is the player's choice);
-		///   ④ liquid within 4 tiles (lava = fire, honey = life, else water);
-		///   ⑤ the cell's tendency (<see cref="TuningTowers.EffectiveTendency"/>: a tower's overlay, else the grid's);
-		///   ⑥ the soil under the seed, else earth.
-		/// Before M3 the liquid came first, so a pond next to a node made a water crystal whatever the node said.
-		/// </summary>
-		private int ReadMainAspect(Point cell)
-		{
-			Point tile = new(Position.X, Position.Y);
-			if (TuningTowers.TryNearest(tile, NearRange, out TowerInfo tower) && tower.Aspect != AspectRegistry.None)
-				return tower.Aspect;
-			if (AuraNodes.TryNearest(new Vector2(Position.X * 16 + 8, Position.Y * 16 + 8), NearRange * 16, out AuraNode node) && node.Aspect != AspectRegistry.None)
-				return node.Aspect;
-			for (int x = Position.X - 4; x <= Position.X + 4; x++) {
-				for (int y = Position.Y - 4; y <= Position.Y + 4; y++) {
-					if (!WorldGen.InWorld(x, y))
-						continue;
-					Tile t = Main.tile[x, y];
-					if (t.LiquidAmount == 0)
-						continue;
-					return t.LiquidType switch {
-						LiquidID.Lava => AspectRegistry.Fire,
-						LiquidID.Honey => AspectRegistry.Life,
-						_ => AspectRegistry.Water,
-					};
-				}
-			}
-			int tendency = TuningTowers.EffectiveTendency(cell);
-			if (tendency != AspectRegistry.None)
-				return tendency;
-			int soil = SoilAspect(Position.X, Position.Y + 1);
-			return soil != AspectRegistry.None ? soil : AspectRegistry.Earth;
-		}
-
-		/// <summary>Range in tiles of rule ③ (a node or a tuning tower beside the seed).</summary>
 		public const int NearRange = 4;
-
-		/// <summary>
-		/// 乱·虚晶 (M3 T2-E, round3-plan 2.4): the seed stands on a block of the discord land (<see cref="Dissonance.IsDiscordTile"/>):
-		/// main aspect 乱 (Chaos), second aspect 虚 (Void), the core of the 调律长鸣 rite. Read after the 生·虚 rule (its ground is
-		/// jungle grass and mud, never a discord block) and before the node / liquid / tendency rules, so the land decides.
-		/// </summary>
-		private bool TryDiscord(out int main, out int second)
-		{
-			main = second = AspectRegistry.None;
-			if (!WorldGen.InWorld(Position.X, Position.Y + 1))
-				return false;
-			Tile below = Main.tile[Position.X, Position.Y + 1];
-			if (!below.HasTile || !Dissonance.IsDiscordTile(below.TileType))
-				return false;
-			main = AspectRegistry.Chaos;
-			second = AspectRegistry.Void;
-			return true;
-		}
-
-		/// <summary>
-		/// 熔律晶 (M2-4, plan.md 3 step 2b), checked before the lava rule (lava would make it Fire):
-		/// in the underworld layer on hellstone or ash, the main aspect is 熔 (Magma); the second is Order only with an aura node
-		/// within <see cref="MagmaNodeRange"/> tiles and cell aura of at least <see cref="MagmaOrderAura"/> (600, not the surface 400).
-		/// Otherwise the second aspect stays empty (the soil's Fire is already part of Magma).
-		/// </summary>
-		private bool TryMagma(int aura, out int main, out int second)
-		{
-			main = second = AspectRegistry.None;
-			if (Position.Y < Main.maxTilesY - 200 || !WorldGen.InWorld(Position.X, Position.Y + 1))
-				return false;
-			Tile below = Main.tile[Position.X, Position.Y + 1];
-			if (!below.HasTile || below.TileType != TileID.Hellstone && below.TileType != TileID.Ash)
-				return false;
-			if (!AspectRegistry.TryGet("Magma", out AspectDef magma))
-				return false;
-			main = magma.Id;
-			bool nearNode = AuraNodes.TryNearest(new Vector2(Position.X * 16 + 8, Position.Y * 16 + 8), MagmaNodeRange * 16, out _);
-			if (nearNode && aura >= MagmaOrderAura)
-				second = AspectRegistry.Order;
-			return true;
-		}
-
 		public const int MagmaOrderAura = 600;
 		public const int MagmaNodeRange = 8;
-
-		/// <summary>
-		/// 霜晶 (M3 S3c, design 5.7.2 银阶阵核; design 3.3 "非合成来源"): on snow or ice, once layer 3 is open
-		/// (<see cref="AspectTree.IsLayerOpen"/> = <see cref="Main.hardMode"/>, which 银阶's own stage gate, Plantera,
-		/// already implies). Before that it falls back to the plain growth rule (soil 水 on snow/ice, design's
-		/// "回落成它的第一个父母" - 霜's own first parent 晶构 has no raw-aspect form, so this falls back one step
-		/// further to 晶构's own first parent, 土, read through the ordinary soil/aura path instead).
-		/// </summary>
-		private bool TryFrost(out int main)
-		{
-			main = AspectRegistry.None;
-			if (!AspectTree.IsLayerOpen(3) || !WorldGen.InWorld(Position.X, Position.Y + 1))
-				return false;
-			Tile below = Main.tile[Position.X, Position.Y + 1];
-			if (!below.HasTile || (below.TileType != TileID.SnowBlock && below.TileType != TileID.IceBlock))
-				return false;
-			if (!AspectRegistry.TryGet("Frost", out AspectDef frost))
-				return false;
-			main = frost.Id;
-			return true;
-		}
-
-		/// <summary>
-		/// 生·虚晶 (M3 T1, round3-plan 2.3 step 3, the core of the 枯荣轮转 rite). Underground (below the surface layer), the seed on jungle grass or mud,
-		/// a corrupt or crimson block within <see cref="WitherRange"/> tiles: main aspect 生 (Life), second aspect 虚 (Void). Where the world's
-		/// Plantera signature rolled another second aspect (config RandomSignatures), the second follows the signature, so the core
-		/// the rite asks for can always be grown here.
-		/// Place in the chain: after the magma and frost rules (their ground is hellstone and snow, never jungle), before
-		/// <see cref="ReadMainAspect"/> (liquid, then the cell's tendency, then the soil), so a pond beside the seed does not make it a water crystal [评审 M8].
-		/// T2-E: keep this call where it is when ReadMainAspect is reordered; the tendency / tuning tower rules go after it.
-		/// </summary>
-		private bool TryWithering(out int main, out int second)
-		{
-			main = second = AspectRegistry.None;
-			if (Position.Y <= Main.worldSurface || !WorldGen.InWorld(Position.X, Position.Y + 1, WitherRange + 1))
-				return false;
-			Tile below = Main.tile[Position.X, Position.Y + 1];
-			if (!below.HasTile || below.TileType != TileID.JungleGrass && below.TileType != TileID.Mud)
-				return false;
-			bool dark = false;
-			for (int x = Position.X - WitherRange; x <= Position.X + WitherRange && !dark; x++) {
-				for (int y = Position.Y - WitherRange; y <= Position.Y + WitherRange; y++) {
-					Tile t = Main.tile[x, y];
-					if (t.HasTile && (TileID.Sets.Corrupt[t.TileType] || TileID.Sets.Crimson[t.TileType])) {
-						dark = true;
-						break;
-					}
-				}
-			}
-			if (!dark)
-				return false;
-			main = AspectRegistry.Life;
-			second = AspectRegistry.Void;
-			if (global::ArcaneResonance.Content.Ritual.Signatures.Get(NPCID.Plantera) is { Aspects.Length: > 1 } sig && sig.Aspects[1] != main)
-				second = sig.Aspects[1];
-			return true;
-		}
-
 		public const int WitherRange = 6;
-		/// <summary>Order in dense aura; otherwise the block under the seed, when it differs from the main aspect.</summary>
-		private int ReadSecondAspect(int main, int aura)
-		{
-			if (aura >= OrderAura)
-				return AspectRegistry.Order;
-			int soil = SoilAspect(Position.X, Position.Y + 1);
-			return soil == main ? AspectRegistry.None : soil;
-		}
 
 		/// <summary>Aspect of the block a seed sits on ("培养基"), or None.</summary>
 		public static int SoilAspect(int x, int y)
@@ -261,7 +84,11 @@ namespace ArcaneResonance.Content.Alchemy
 			Tile t = Main.tile[x, y];
 			if (!t.HasTile)
 				return AspectRegistry.None;
-			int type = t.TileType;
+			return SoilAspect(t.TileType);
+		}
+
+		internal static int SoilAspect(int type)
+		{
 			switch (type) {
 				case TileID.Mud:
 				case TileID.JungleGrass:
@@ -346,8 +173,9 @@ namespace ArcaneResonance.Content.Alchemy
 		public override void NetReceive(BinaryReader reader)
 		{
 			Tier = Math.Clamp((int)reader.ReadByte(), 1, CrystalData.MaxGrowTier);
-			Progress = reader.ReadUInt16();
+			Progress = Math.Min((int)reader.ReadUInt16(), ProgressPerTier - 1);
 			Data = CrystalData.Read(reader);
+			LastSync = Main.GameUpdateCount;
 		}
 	}
 
@@ -370,7 +198,7 @@ namespace ArcaneResonance.Content.Alchemy
 			DustType = DustID.Glass;
 		}
 
-		private static CrystalTE TE(int i, int j) =>
+		internal static CrystalTE TE(int i, int j) =>
 			TileEntity.ByPosition.TryGetValue(new Point16(i, j), out TileEntity te) ? te as CrystalTE : null;
 
 		public override IEnumerable<Item> GetItemDrops(int i, int j)
@@ -391,19 +219,12 @@ namespace ArcaneResonance.Content.Alchemy
 			ModContent.GetInstance<CrystalTE>().Kill(i, j);
 		}
 
-		public override void MouseOver(int i, int j)
+		public override void MouseOver(int i, int j) => MouseOverFar(i, j);
+
+		public override void MouseOverFar(int i, int j)
 		{
-			Player player = Main.LocalPlayer;
-			CrystalTE te = TE(i, j);
-			player.cursorItemIconEnabled = true;
-			player.cursorItemIconID = ModContent.ItemType<CrystalSeed>();
-			Common.HoverLine.Remember();
-			if (te == null)
-				return;
-			string aspects = te.Data.IsEmpty ? "?" : te.Data.AspectText;
-			player.cursorItemIconText = te.Tier >= CrystalData.MaxGrowTier
-				? $"{aspects} T{te.Tier} Q{te.Data.Quality}"
-				: $"{aspects} T{te.Tier} {te.Progress * 100 / CrystalTE.ProgressPerTier}%";
+			if (TE(i, j) is CrystalTE te)
+				ModContent.GetInstance<CrystalLens>().Inspect(te);
 		}
 
 		public override void ModifyLight(int i, int j, ref float r, ref float g, ref float b)

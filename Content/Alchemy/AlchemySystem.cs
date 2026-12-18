@@ -27,6 +27,9 @@ namespace ArcaneResonance.Content.Alchemy
 		PlantData = 88,
 		/// <summary>Server -> one client: a monster died within soul-jar range (npc type).</summary>
 		SoulKill = 89,
+		// 90 and 91 belong to MithrilMsg.
+		/// <summary>Client -> server: refresh just the growing cluster being inspected.</summary>
+		InspectCrystal = 92,
 	}
 
 	/// <summary>

@@ -173,8 +173,8 @@ Entries: {
 				s2: Grow and harvest a herb
 				s3: Craft a clay crucible
 				s4: Brew a Fire-Order Draught
-				s5: Craft a crystal seed and plant it by lava
-				s6: Grow a tier 2 or higher crystal
+				s5: Get a crystal seed
+				s6: Get an arcane crystal
 				s7: Research the tier 2 note Second Brewing
 				s8: Craft a brass crucible
 				s9: Craft a mana pool and plant mana blooms
@@ -1155,7 +1155,8 @@ Entries: {
 				'''
 			How:
 				'''
-				Place seeds on solid blocks. To grow a given kind, see Crystal aspects. Hover a cluster for aspects, tier and progress. Crystals serve as book cores, rite cores and inlay.
+				Hold a seed over a dry, empty space above solid ground. You can see what would grow there, why and how long it might take without spending a seed. See Crystal aspects for more.
+				Hover a cluster to compare the current harvest with the next tier. If you like the tier 2 crystal, remember that removing a lava pool can change the next harvest. Crystals serve as book cores, rite cores and inlay.
 				Margin: Rebinding from Iron up and the second opening gate want tier 3 crystals. Plant it and leave it.
 				'''
 			Obtain: "Craft: 5 glass, 1 iron or lead bar at a furnace, 3 seeds per craft. Research Mirror or Crystals first. The Witch sells seeds after that research."
@@ -1171,20 +1172,22 @@ Entries: {
 				A crystal ends with one or two aspects, read at each tier-up in this order:
 				· Underworld, on hellstone or ash: main Magma; second Order with a node within 8 tiles and aura 600 or more, else none.
 				· In hardmode, on snow or ice: a single aspect, Frost.
-				· Otherwise: a liquid within 4 tiles decides (lava Fire, water Water, honey Life); else the cell's tendency; else the block below; else Earth. Second: Order at aura 400 or more; else the aspect of the block below, none if it equals the main.
+				· Underground jungle grass or mud near corruption or crimson, and blocks of discord land, also give special results. A question mark in the preview keeps an undiscovered world signature hidden.
+				· For other sites, a nearby tuning tower takes priority over an aura node. If neither sets the main aspect, check liquids within 4 tiles (lava gives Fire, water gives Water, honey gives Life). Next come the local tendency, the block below and finally Earth.
+				· The second aspect is Order at aura 400 or more. Otherwise the ground supplies it. Identical aspects count only once.
 				Block below: mud, jungle grass, mushroom grass, living wood → Life; sand, sandstone, hardened sand, cloud → Air; snow, ice → Water; ash, hellstone, obsidian, meteorite → Fire; marble, glass → Order; ebonstone, crimstone, ebonsand, crimsand → Void; pearlstone, pearlsand → Chaos; stone, granite, dirt, grass, clay, silt → Earth.
 				Common targets:
-				· Fire·Order: lava within 4 tiles, aura 400 or more (Mirror Veil core).
+				· Fire·Order: lava gives Fire. Get Order from aura 400 or more, or plant on glass at lower aura (Mirror Veil core).
 				· Water·Earth: water within 4 tiles, on stone or dirt, aura below 400 (Mountain Seal core).
 				· Fire·Earth: lava within 4 tiles, on stone, aura below 400.
 				· Magma·Order: the underworld, see above (Abyss Nail core).
 				· Frost: snow in hardmode (Silver rebinding core).
-				· Life·Void: on underground jungle grass or mud with corruption or crimson blocks within 6 tiles (Wheel of Wither and Bloom core).
+				· Life·Void: on underground jungle grass or mud with corruption or crimson blocks within 6 tiles. With random signatures enabled, the second aspect follows Plantera in this world (Wheel of Wither and Bloom core).
 				'''
 			How:
 				'''
 				Only rebinding lets both parents in one crystal stand in for a composite: Magma by a Fire·Earth crystal, Mist by Water·Air. The Abyss Nail takes Magma itself only. Boss signatures count differently, see Signature and core matching.
-				Margin: Past aura 400 Order takes the second slot. For Water·Earth, find thin ground.
+				Margin: For Water·Earth, try stone beside water with aura below 400. Stay at 50 or above so the seed can grow.
 				'''
 		}
 
@@ -1939,7 +1942,7 @@ Entries: {
 				'''
 				Preparation:
 				· Research: note Mirror, which unlocks the mirror diagram.
-				· Diagram: at least 2 mirror pedestals per side, at least 4 chalk; a Fire·Order crystal in the core, grown by lava at aura 400 or more.
+				· Diagram: at least 2 mirror pedestals per side, at least 4 chalk; a Fire·Order crystal in the core. Try lava for Fire and either glass or aura 400 or more for Order.
 				· Offerings: 20 glass, 3 amethyst, 1 Fire-Order Draught.
 				· Time: night, surface. Wrong time or place makes a residual sigil: veil, no counter. The rite runs 30 s.
 				Margin: Wait for phase two and the dashing. Release early and the counter burns out in phase one.

@@ -21,7 +21,7 @@ def main():
     scratch.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="matrix-check-", dir=scratch) as temp:
         work = Path(temp)
-        for name in ("RiteMatrix.csproj", "M6Regression.cs"):
+        for name in ("RiteMatrix.csproj", "M6Regression.cs", "CrystalRegression.cs"):
             shutil.copyfile(here / name, work / name)
         (work / "Program.cs").write_text(source, encoding="utf-8")
         run = subprocess.run(
