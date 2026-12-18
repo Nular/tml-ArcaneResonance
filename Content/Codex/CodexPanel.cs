@@ -26,7 +26,9 @@ namespace ArcaneResonance.Content.Codex
 
 		private sealed record Block(Kind Kind, string Text = null, Color? Color = null, string Link = null, int[] Items = null, bool Done = false);
 
-		private const int PageInset = 18, PageBottom = 26;
+		private const int PageInset = CodexLayout.Inset;
+		private CodexLayout layout;
+		private Point laidFor;
 
 		private CodexBook root;
 		private UIList tree, article;
@@ -128,17 +130,15 @@ namespace ArcaneResonance.Content.Codex
 		/// <summary>Size of the window from the current UI size: wide enough to read, narrow enough to keep the HUD clear.</summary>
 		public void Relayout()
 		{
-			float w = Main.screenWidth / Main.UIScale, h = Main.screenHeight / Main.UIScale;
-			float width = MathHelper.Clamp(w - 560f, 640f, 940f);
-			width = Math.Min(width, w - 70f); // the bookmarks stick out of the right edge
-			float height = MathHelper.Clamp(h - 190f, 380f, 640f);
-			height = Math.Min(height, h - 100f);
-			root.Width.Set(width, 0f);
-			root.Height.Set(height, 0f);
-			root.Top.Set(Math.Max(70f, Math.Min((h - height) * 0.42f, h - height - 24f)), 0f);
+			laidFor = UiDraw.ScreenSize.ToPoint();
+			int lh = (int)MathF.Ceiling(UiDraw.LineHeight(1f));
+			layout = CodexLayout.Fit(laidFor.X, laidFor.Y, lh);
+			int W = layout.Width, H = layout.Height;
+			root.Width.Set(W, 0f);
+			root.Height.Set(H, 0f);
+			root.Top.Set(layout.Top, 0f);
 
-			int W = (int)width, H = (int)height;
-			int pw = W / 2 - 6 - PageInset, ph = H - PageInset - PageBottom;
+			int pw = layout.PageWidth, ph = layout.PageHeight;
 			var pageL = new Rectangle(PageInset, PageInset, pw, ph);
 			var pageR = new Rectangle(W - PageInset - pw, PageInset, pw, ph);
 			root.PageL = pageL;
@@ -147,22 +147,18 @@ namespace ArcaneResonance.Content.Codex
 
 			// left page: title row, search, list well, next-step ribbon
 			// All text is drawn at scale 1 (whole-pixel glyphs); every height below follows the measured line height.
-			int lh = (int)MathF.Ceiling(UiDraw.LineHeight(1f));
 			int lx = pageL.X + 20, lw = pageL.Width - 20 - 28;
-			int bh = Math.Max(28, lh + 8);
+			int bh = layout.ButtonHeight;
 			int backW = (int)MathF.Ceiling(UiDraw.Width(backBtn.Text, 1f)) + 22, homeW = (int)MathF.Ceiling(UiDraw.Width(homeBtn.Text, 1f)) + 22;
 			root.Title.SetText(UiDraw.Ellipsize(CodexText.Get("UI.Title"), lw - backW - homeW - 18, 1f));
 			Place(root.Title, lx, pageL.Y + 12 + (bh - lh) / 2, UiDraw.Width(root.Title.Text, 1f), lh);
 			Place(backBtn, lx + lw - backW, pageL.Y + 12, backW, bh);
 			Place(homeBtn, lx + lw - backW - 6 - homeW, pageL.Y + 12, homeW, bh);
-			int sy = pageL.Y + 12 + bh + 8, sh = lh + 8;
-			Place(search, lx, sy, lw, sh);
-			int nh = 2 * lh + 10, nextTop = pageL.Bottom - nh - 12;
-			int wellTop = sy + sh + 8, wellBottom = nextTop - 8;
-			root.Well = new Rectangle(lx, wellTop, lw, wellBottom - wellTop);
-			Place(tree, lx + 4, wellTop + 4, lw - 8 - 16, wellBottom - wellTop - 8);
-			Place(treeBar, lx + lw - 4 - 14, wellTop + 4, 14f, wellBottom - wellTop - 8);
-			Place(nextLine, lx, nextTop, lw, nh);
+			Place(search, lx, layout.SearchY, lw, layout.SearchHeight);
+			root.Well = new Rectangle(lx, layout.WellY, lw, layout.WellHeight);
+			Place(tree, lx + 4, layout.WellY + 4, lw - 8 - 16, layout.TreeHeight);
+			Place(treeBar, lx + lw - 4 - 14, layout.WellY + 4, 14f, layout.TreeHeight);
+			Place(nextLine, lx, layout.RibbonY, lw, layout.RibbonHeight);
 
 			// right page: header (icon, title, category), rule, scrolling text
 			int rx = pageR.X + 28, rw = pageR.Width - 28 - 22;
@@ -170,10 +166,10 @@ namespace ArcaneResonance.Content.Codex
 			Place(headIcon, rx, pageR.Y + 14, 44f, 44f);
 			Place(headTitle, rx + 54, pageR.Y + 12, headRoom, lh);
 			Place(headCrumb, rx + 54, pageR.Y + 14 + lh, headRoom, lh);
-			int ruleY = Math.Max(66, 16 + 2 * lh + 8);
+			int ruleY = layout.RuleY;
 			root.Rule = new Rectangle(rx, pageR.Y + ruleY, rw, 2);
-			int ty = pageR.Y + ruleY + 10, th = ph - ruleY - 10 - 16;
-			Place(article, rx, ty, rw - 18, th);
+			int ty = pageR.Y + ruleY + 10, th = layout.ArticleHeight;
+			Place(article, rx, ty, layout.ArticleWidth, th);
 			Place(articleBar, rx + rw - 14, ty, 14f, th);
 
 			Place(tabs, W - 7, 44f, 24f, H - 88f);
@@ -273,6 +269,8 @@ namespace ArcaneResonance.Content.Codex
 		{
 			if (!layoutDone)
 				return;
+			if (laidFor != UiDraw.ScreenSize.ToPoint() || layout.Line != (int)MathF.Ceiling(UiDraw.LineHeight(1f)))
+				Relayout();
 			base.Update(gameTime);
 			Player player = Main.LocalPlayer;
 			CodexPlayer cp = player.GetModPlayer<CodexPlayer>();
@@ -537,7 +535,7 @@ namespace ArcaneResonance.Content.Codex
 					var btn = new BrassButton(b.Text) { Scale = 1f };
 					btn.Left.Set(0f, 0f);
 					btn.Top.Set(4f, 0f);
-					btn.Width.Set(MathF.Ceiling(UiDraw.Width(b.Text, 1f)) + 28f, 0f);
+					btn.Width.Set(Math.Min(layout.ArticleWidth, MathF.Ceiling(UiDraw.Width(b.Text, 1f)) + 28f), 0f);
 					btn.Height.Set(bh, 0f);
 					btn.OnLeftClick += (_, _) => {
 						SoundEngine.PlaySound(SoundID.MenuTick);
@@ -549,11 +547,12 @@ namespace ArcaneResonance.Content.Codex
 				case Kind.Icons: {
 					var row = new UIElement();
 					row.Width.Set(0f, 1f);
-					row.Height.Set(50f * (1 + (b.Items.Length - 1) / 7) + 4f, 0f);
+					int cols = layout.ItemColumns;
+					row.Height.Set(CodexLayout.ItemPitch * (1 + (b.Items.Length - 1) / cols) + 4f, 0f);
 					for (int i = 0; i < b.Items.Length; i++) {
 						var icon = new CodexItemIcon(b.Items[i]);
-						icon.Left.Set((i % 7) * 50f, 0f);
-						icon.Top.Set((i / 7) * 50f, 0f);
+						icon.Left.Set(i % cols * CodexLayout.ItemPitch, 0f);
+						icon.Top.Set(i / cols * CodexLayout.ItemPitch, 0f);
 						row.Append(icon);
 					}
 					return row;

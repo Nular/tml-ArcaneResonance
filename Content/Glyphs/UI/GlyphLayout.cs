@@ -30,6 +30,15 @@ namespace ArcaneResonance.Content.Glyphs.UI
 
 		public static int Slots() => SpellBalance.SlotsNow(Tier);
 
+		/// <summary>The first binding that guarantees a page, independent of early boss progression.</summary>
+		internal static int UnlockTier(int slot)
+		{
+			for (int tier = 2; tier <= SpellBalance.PageCapacity.Length; tier++)
+				if (slot < SpellBalance.SlotsNow(tier))
+					return tier;
+			throw new ArgumentOutOfRangeException(nameof(slot));
+		}
+
 		/// <summary>页容量 (m3-glyph-combo 5): how many of the <see cref="MaxCells"/> physical cells a row can use now.</summary>
 		public static int Capacity() => SpellBalance.PageCapacityNow(Tier);
 
@@ -95,6 +104,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		/// <summary>One release's preview numbers (m3-glyph-combo 9's preview mock): pure read, nothing here casts anything.</summary>
 		public readonly struct ReleasePreview
 		{
+			internal GlyphPage.Release Plan { get; init; }
 			public readonly int Sentences, Delay, Wait, Mana, Projectiles;
 			public readonly float Damage, Arrange, Cap;
 			public readonly bool Final, Capped;
@@ -130,7 +140,6 @@ namespace ArcaneResonance.Content.Glyphs.UI
 				return list;
 			int w = SpellBalance.BindingDamageFor(tier);
 			float totalDamage = 0f, totalWait = 0f;
-			int totalMana = 0;
 			int cursor = 0;
 			for (int guard = 0; guard <= parsed.Sentences.Length; guard++) {
 				GlyphPage.Release rel = GlyphPage.PlanRelease(parsed, tier, cursor);
@@ -139,7 +148,6 @@ namespace ArcaneResonance.Content.Glyphs.UI
 				float arrange = GlyphPage.Arrange(rel.Sentences, rel.Subs, rel.Delay, rel.Final);
 				float cap = GlyphPage.Cap(arrange);
 				float damage = w * GlyphPage.SumDamageRatio(rel.Sentences, rel.Subs) * cap;
-				int mana = SpellCaster.ManaCost(rel, tier, 1, core);
 				int projectiles = 0;
 				foreach (SpellChain c in rel.Sentences)
 					projectiles += SpellBalance.MaxProjectiles(c);
@@ -148,19 +156,33 @@ namespace ArcaneResonance.Content.Glyphs.UI
 						projectiles += SpellBalance.MaxProjectiles(sc.Chain);
 				}
 				int wait = Math.Max(1, rel.Final ? Math.Max(rel.Delay, SpellBalance.MinCycle) : rel.Delay);
-				list.Add(new ReleasePreview(rel.Sentences.Length, rel.Delay, wait, mana, projectiles, damage, arrange, cap, rel.Final));
+				list.Add(new ReleasePreview(rel.Sentences.Length, rel.Delay, wait, 0, projectiles, damage, arrange, cap, rel.Final) { Plan = rel });
 				totalDamage += damage;
-				totalMana += mana;
 				totalWait += wait;
 				if (rel.Final)
 					break;
 				cursor = rel.NextCursor;
 			}
-			if (totalWait > 0f) {
+			if (totalWait > 0f)
 				dps = totalDamage * 60f / totalWait;
-				manaPerSecond = totalMana * 60f / totalWait;
-			}
+			manaPerSecond = RefreshMana(list, core);
 			return list;
+		}
+
+		// A cut from an accessory or a tuned pool can change while the editor is open.
+		// Reprice the saved release plans without parsing the page or allocating fresh sentence arrays.
+		internal static float RefreshMana(List<ReleasePreview> list, CrystalData core)
+		{
+			int total = 0, ticks = 0, tier = Tier;
+			for (int i = 0; i < list.Count; i++) {
+				ReleasePreview r = list[i];
+				int mana = SpellCaster.ManaCost(r.Plan, tier, 1, core);
+				if (r.Mana != mana)
+					list[i] = new ReleasePreview(r.Sentences, r.Delay, r.Wait, mana, r.Projectiles, r.Damage, r.Arrange, r.Cap, r.Final) { Plan = r.Plan };
+				total += mana;
+				ticks += r.Wait;
+			}
+			return ticks > 0 ? total * 60f / ticks : 0f;
 		}
 	}
 }

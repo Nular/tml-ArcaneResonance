@@ -25,7 +25,7 @@ namespace ArcaneResonance.Content.Research.Insight
 		private const int IconW = 36, IconH = 22, FrameStride = 38;
 
 		/// <summary>Top-left of the icon in UI pixels.</summary>
-		private static Point Anchor => new((int)(Main.screenWidth / Main.UIScale / 2f) - IconW / 2, 44); // M5 T2: UI units (the layer is InterfaceScaleType.UI), so the centre is half of screenWidth / UIScale
+		private static Point Anchor => new((Main.screenWidth - IconW) / 2, 44);
 
 		private static bool Visible(Player p) =>
 			p != null && p.active && !Main.gameMenu && !ArcaneUi.AnyOpen
@@ -33,16 +33,16 @@ namespace ArcaneResonance.Content.Research.Insight
 
 		private static Rectangle Box => new(Anchor.X, Anchor.Y, IconW, IconH);
 
-		private static bool Over()
+		internal static bool Over()
 		{
-			Vector2 mouse = Vector2.Transform(Main.MouseScreen, Matrix.Invert(Main.UIScaleMatrix));
 			Rectangle box = Box;
 			box.Inflate(4, 4);
-			return box.Contains(mouse.ToPoint());
+			return box.Contains(Main.MouseScreen.ToPoint());
 		}
 
 		/// <summary>The tick half of the mouse block (the draw half is in the layer): clicks and the held item do not go through the icon.</summary>
-		public override void PostUpdateEverything()
+		// UpdateUI and our InterfaceScaleType.UI layer receive the same already scaled coordinates.
+		public override void UpdateUI(GameTime gameTime)
 		{
 			if (!Main.dedServ && Visible(Main.LocalPlayer))
 				FrameClock.HoldMouse(Over());

@@ -122,11 +122,15 @@ namespace ArcaneResonance.Common
 			return text[..n] + dots;
 		}
 
-		/// <summary>The screen in UI units, read from the UI state (the game computes it itself), with the plain formula as a fallback.</summary>
+		/// <summary>Matches UserInterface.GetDimensions even before the next UIState recalculation.
+		/// Main.screenWidth and Main.mouseX are already scaled during UpdateUI and in UI layers.</summary>
+		public static Vector2 ScreenSize => Terraria.GameInput.PlayerInput.OriginalScreenSize / Main.UIScale;
+
+		/// <summary>The current UI state's dimensions, with a fallback before its first layout.</summary>
 		public static Vector2 UiScreen(UIState state)
 		{
 			CalculatedStyle d = state.GetDimensions();
-			return d.Width < 200f || d.Height < 200f ? new Vector2(Main.screenWidth / Main.UIScale, Main.screenHeight / Main.UIScale) : new Vector2(d.Width, d.Height);
+			return d.Width < 200f || d.Height < 200f ? ScreenSize : new Vector2(d.Width, d.Height);
 		}
 
 		/// <summary>Breaks a text into lines by measured width. CJK breaks anywhere; a Latin word or a number is never split.</summary>
@@ -543,7 +547,7 @@ namespace ArcaneResonance.Common
 			if (p == null)
 				return;
 			if (screen.Width < 200 || screen.Height < 200)
-				screen = new Rectangle(0, 0, (int)(Main.screenWidth / Main.UIScale), (int)(Main.screenHeight / Main.UIScale));
+				screen = new Rectangle(0, 0, Main.screenWidth, Main.screenHeight);
 			const int margin = 14, iconSize = 40, edge = 8;
 			int width = Math.Min(250, screen.Width - 2 * edge);
 			float bodyScale = p.Crisp ? 1f : 0.78f;

@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """Offline layout audit of this mod's panels (M5 B).  Run:  python tools/ui_layout_audit.py [lineheight ...]
 
-The panels size and place everything from the screen size in UI units (pixels / UI scale) and the measured line height of the
-vanilla MouseText font (UiDraw.LineHeight(1)). Nobody could measure that height here (the font is compressed inside Mouse_Text.xnb), so the
-audit runs it for 24 and 30 (the range the vanilla font can have) unless you pass others. The formulas are copied from the code
-(CodexPanel.Relayout, ResearchPanel.Relayout, AspectSynthesisPanel.Relayout, TrueNamePanel.Relayout, GlyphAssemblyPanel.Update /
-AssemblyBoard, PillarSpreadView.PlaceAround); change both when you change one. Prints one line per check: OK or the overflow in pixels.
-shortcut: the glyph palette uses the real glyph counts per lane (13 form + 3 circle, 23 effect, 8 enhance, 4 control, 2 trigger, 10 seal) but
-the row count and preview lines are assumptions; the in-game numbers are the ones that count.
+The font line height and screen sizes are samples in UI pixels. Keep this quick check
+runnable without .NET or tModLoader. The compiled regression in tools/rite_matrix/UiRegression.cs
+also exercises the actual CodexLayout / AssemblyLayout, live glyph table and individual hit targets.
 """
+from collections import Counter
 import math
+from pathlib import Path
+import re
 import sys
 
+GLYPHS = (Path(__file__).resolve().parents[1] / "Common/Casting/Glyph.cs").read_text(encoding="utf-8")
+LANES = Counter(re.findall(r"new\(GlyphId\.\w+, GlyphKind\.(\w+),", GLYPHS))
 SCREENS = [(1366, 768, 1.0), (1366, 768, 1.45), (1920, 1080, 1.0), (1920, 1080, 1.45)]
 
 
@@ -21,21 +22,20 @@ def clamp(v, a, b):
 
 def codex(w, h, lh):
     out = []
-    width = clamp(w - 560, 640, 940)
-    width = min(width, w - 70)
-    height = clamp(h - 190, 380, 640)
-    height = min(height, h - 100)
-    top = max(70, min((h - height) * 0.42, h - height - 24))
-    W, H = int(width), int(height)
+    w, h = int(w), int(h)
+    W = min(clamp(w - 560, 640, 940), w - 70)
+    # Allow four rows even when every visible row is a category. Deduct the 4px well border on both sides.
+    row = lh + 10
+    fixed = 18 + 26 + 12 + max(28, lh + 8) + (lh + 8) + 8 + (2 * lh + 10) + 12
+    H = min(max(clamp(h - 190, 380, 640), fixed + 3 * 8 + 4 * row), h - 40)
+    gap = clamp((H - fixed - 4 * row) // 3, 1, 8)
+    tree = H - fixed - 3 * gap
+    top = min(h - H - 20, max(70, int((h - H) * 0.42)))
     pw, ph = W // 2 - 6 - 18, H - 18 - 26
-    bh = max(28, lh + 8)
-    sy = 18 + 12 + bh + 8
-    sh = lh + 8
-    nh = 2 * lh + 10
-    next_top = 18 + ph - nh - 12
-    well_top, well_bottom = sy + sh + 8, next_top - 8
-    well = well_bottom - well_top
-    out.append(("图录 左栏列表高度", well, well >= 4 * (lh + 6), f"{well}px，够 {well // (lh + 6)} 行"))
+    out.append(("图录 左栏列表高度", tree, tree >= 4 * row, f"{tree}px，够 {tree // row} 行分类"))
+    room = pw - 28 - 22 - 18
+    cols = max(1, room // 50)
+    out.append(("图录 物品图标换行", room, cols * 50 <= room, f"正文宽 {room}px，每行 {cols} 件"))
     rule = max(66, 16 + 2 * lh + 8)
     out.append(("图录 右栏页眉不压分隔线", rule - (14 + 2 * lh), rule - (14 + 2 * lh) >= 0, f"余 {rule - (14 + 2 * lh)}px"))
     text_h = ph - rule - 10 - 16
@@ -97,35 +97,48 @@ def truename(w, h, lh):
 
 
 def glyph(w, h, lh):
-    line_h = lh + 2
-    W = clamp(w - 24, 580, 860)
-    inner = W - 2 * 28 - 12
-    max_h = max(440, h - 80)
-    plaque_h = max(30, lh + 6)
-    head_h = max(40, plaque_h + 10)
-    avail = max_h - 2 * 28 - head_h - 14
+    # Independent fit check with a long label and the largest book available at each visible row count.
+    line = lh + 2
+    inner = min(int(w) - 24, 860) - 68
+    frame = 70 + max(40, line + 14)
+    tab = line + 4
+    footer = 8 + 2 * line
+    longest = max(LANES.values())
+
+    def grid(width, stride):
+        return math.ceil(longest / max(1, width // stride)) * stride
+
     out = []
-    for rows in (4, 5, 6):
-        found = None
-        need = 0
-        for pal_stride in (38, 34, 30, 27):
-            cols = max(1, int((inner / 6) / pal_stride))
-            pal_h = line_h + math.ceil(23 / cols) * pal_stride
-            slots_top = line_h + pal_h + line_h + 6
-            rows_bottom = slots_top + rows * 50  # row 50 high, the name stands left of the cells
-            for preview, help_lines in ((5, 4), (5, 2), (3, 2), (3, 0), (2, 0), (1, 0)):
-                need = rows_bottom + 10 + line_h + (preview + 2) * line_h + 6 + help_lines * line_h
-                if need <= avail:
-                    found = (pal_stride, preview, help_lines, need)
-                    break
-            if found:
+    for rows, cells, heads, seals in ((4, 3, 0, 0), (5, 6, 1, 0), (6, 12, 2, 2)):
+        height = int(h) - frame - 80
+        pitch = 50
+        row_width = inner
+        mode = "六栏"
+        for stride in range(38, 29, -1):
+            content = tab + grid(inner // 6, stride) + 6 + rows * pitch
+            if content + footer <= height:
                 break
-        label = f"字形装配 {rows} 行槽位（面板宽 {int(W)}）"
-        if found:
-            out.append((label, avail - found[3], True, f"格距 {found[0]}，预览 {found[1]} 行，帮助 {found[2]} 行，需 {int(found[3])}/{int(avail)}px"))
         else:
-            out.append((label, avail - need, False, f"放不下：最小配置仍需 {int(need)}px，可用 {int(avail)}px"))
+            mode = "侧栏"
+            lane = min(240, inner // 3)
+            row_width -= lane + 16
+            tabs = 3 * tab + 4
+            ideal = max(rows * pitch, tabs + 4 * 38) + footer
+            height = min(int(h) - frame - 20, max(ideal, height))
+            pitch = max(line + 3, 30, min(pitch, (height - footer) // rows))
+            for stride in range(38, 17, -1):
+                content = max(tabs + grid(lane, stride), rows * pitch)
+                if content + footer <= height:
+                    break
+        gaps = 12 * (int(heads > 0) + int(seals > 0))
+        cell = min(34, pitch - 14, (row_width - 84 - gaps) // (cells + seals)) - 4
+        preview = min(5, (height - content - 8) // line - 1)
+        ok = len(LANES) == 6 and preview >= 1 and stride >= 22 and cell >= 18 and pitch >= line
+        label = f"字形装配 {rows} 行槽位（面板宽 {inner + 68}）"
+        detail = f"{mode}，格宽 {cell}，预览 {preview} 行，至少需 {content + footer}/{height}px"
+        out.append((label, height - content - footer, ok, detail))
     return out
+
 
 def main():
     lhs = [int(a) for a in sys.argv[1:]] or [24, 30]

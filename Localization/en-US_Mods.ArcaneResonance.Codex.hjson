@@ -1032,15 +1032,16 @@ Entries: {
 			What:
 				'''
 				The assembly panel lets you write pages. Carry a glyph book within 8 tiles of a research table or desk and press the assembly key (default K, rebindable under Controls). It will not open with a boss within 50 tiles or during an invasion, blood moon, eclipse, pumpkin moon or frost moon.
-				At the top, the glyph palette in lanes: form, effect, enhancement, chant, trigger; unresearched ones grey. Below, one row per page with as many cells as this tier's capacity; the cells left of the bar are the page head.
+				The palette groups forms, effects, enhancements, chants, triggers and seals. Unresearched glyphs are grey. On a short screen, pick a group on the left. Each row is a page. Purple cells hold seals. Head glyphs to the left of the divider affect the entire page.
 				A sentence has a line under its cells, sentences in one release share a light backing, a chant draws a bracket over what it reads, and a trigger draws a curved arrow to its sub-clause.
 				'''
 			How:
 				'''
-				· Drag a glyph from the palette into a cell; dropping on a glyph inserts.
+				· Drag a glyph into a cell to insert it. On a full page it replaces the glyph there.
 				· Drag it out, or right-click the cell, to remove.
 				· Every change is checked at once. A valid page is written to the book; an invalid row turns red (hover for why) and the book keeps the last valid page.
-				Under the selected page is a preview: per release the sentences, delay, wait, damage, mana, projectiles and arrangement value, glowing gold at the top; the last line is the rotation's single-target damage per second and mana per second. These come from the same code that casts.
+				· Click a page number or edit that page to preview it. Blue marks the preview. The gold bar stays beside your equipped page.
+				The preview shows single-target DPS and mana per second for the rotation. Use the arrows to review each release's sentences, delay, wait, damage, mana, projectiles and arrangement. The arrangement glows gold at its cap. Hover over shortened text to read the rest.
 				It closes when you press the key again, open your inventory or a chest, die, walk 12 tiles away, or danger comes near.
 				Margin: Preview damage leaves out the four zones. A release at the top will not grow with more glyphs.
 				'''
