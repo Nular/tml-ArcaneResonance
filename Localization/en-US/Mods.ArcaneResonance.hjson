@@ -269,10 +269,12 @@ Research: {
 		Clues: Signature clues
 		Counters: Counters seen
 		CounterRow: "{0}: {1} worked (x{2})"
-		Attempts: Tries
+		Attempts: My attempts (best matches across worlds)
 		AttemptNone: "{0}: {1} - no resonance"
 		AttemptWeak: "{0}: {1} - faint resonance"
-		AttemptWorked: "{0}: {1} - it worked"
+		AttemptMatched: "{0}: {1} - aspects matched"
+		LegacyClue: "Old note, world unknown · {0} · {1}"
+		OwnCounter: " (my sigils ×{0})"
 
 		Hint: {
 			Scan: Scan {0} more kinds of things with the Observation Prism (hold left mouse for 1 second).
@@ -976,12 +978,17 @@ Ritual: {
 	}
 
 	Rite: {
-		ResidualWarning: The time or place is wrong (see the preview above): this will only make a residual sigil.
+		ResidualWarning: The time, site or core does not match. This will produce a residual result.
 		WardFull: The world already holds as many wards as it can bear. The offerings are given back and the core stays in the heart.
 		Ok: yes
 		No: NO
 		Preview: "{0}: {1} L{2} R{3} (>= {4} each) | chalk {5}/{6} | candles {7} | instability {8} | time {9} | site {10}"
-		PreviewWork: Work item: {0}
+		PreviewWork: "Work item: {0}"
+		Quote: "Offerings · {0} | Core match · {1}"
+		FullSigil: This will produce a full sigil.
+		Confirm: "Right-click again within {0} seconds to pay and begin."
+		Cycle: "{0} recipes have enough offerings. Ctrl + right-click to switch."
+		Returned: The offerings have been returned.
 		UnstableParts: Unstable diagram (instability {0}): imbalance events may break the rite.
 		NeedPedestalsOf: "{0}: left {1}, right {2}; at least {3} on each side, mirrored around the core."
 		TendNoMana: Not enough mana to steady the pedestal ({0}).
@@ -1010,16 +1017,18 @@ Ritual: {
 			Disabled: Weather and world rites are turned off in the server settings.
 			HostOnly: Only the host may start this rite.
 			None: ""
-			RecipeChanged: The server reads this diagram as another rite. Your offerings are returned; check the preview and try again.
+			RecipeChanged: The diagram, conditions or cost changed. Any payment is returned. Preview again to start.
 			NoWork: Place a work item at the core first (right-click it holding the thing to rebind or open a socket in).
 			StageLocked: The world has not reached the stage this rite needs yet.
 		}
 
 		Result: {
 			Success: The rite is complete. A Mirror Veil sigil appears.
-			Residual: The rite is complete, but the conditions were wrong: a residual sigil appears.
-			Failed: The rite collapsed. Half the offerings came back; the core is safe.
+			Residual: The time, site or core did not match. The rite left a residual effect.
+			Failed: The rite collapsed. Some offerings were returned based on the core trait. The core is safe.
 			Cancelled: The rite was cancelled.
+			NodeBlocked: The node could not be placed. Offerings returned and core retained.
+			Refused: Conditions changed. The rite had no effect and the offerings were returned.
 			Imbalance: ""
 		}
 	}
@@ -1825,8 +1834,8 @@ Configs: {
 		}
 
 		FlashIntensity: {
-			Label: Flash intensity (%)
-			Tooltip: Full-screen flashes are always short (0.15 s) and dim (30%).
+			Label: Flash intensity (%) (inactive)
+			Tooltip: Reserved for future use. Changing this setting has no effect in this version.
 		}
 
 		TeammateEffectBrightness: {
@@ -1835,13 +1844,13 @@ Configs: {
 		}
 
 		EnemyProjectileOutline: {
-			Label: Enemy projectile outline (M3)
-			Tooltip: Adds a thin outline to enemy projectiles so glow never hides them.
+			Label: Enemy projectile outline (inactive)
+			Tooltip: Reserved for future use. Changing this setting has no effect in this version.
 		}
 
 		Distortion: {
-			Label: Distortion effects
-			Tooltip: Screen ripples and heat haze for sigils and rituals. Always off on Low.
+			Label: Distortion effects (inactive)
+			Tooltip: Reserved for future use. Changing this setting has no effect in this version.
 		}
 	}
 
@@ -1945,8 +1954,8 @@ Configs: {
 		}
 
 		Backlash: {
-			Label: Backlash (M3)
-			Tooltip: Forcing a large spell in a drained cell hurts the caster (never fatal).
+			Label: Backlash (inactive)
+			Tooltip: Reserved for future use. Changing this setting has no effect in this version.
 		}
 
 		AuraAffectsSpells: {
@@ -1955,8 +1964,8 @@ Configs: {
 		}
 
 		AuraAffectsAllMagic: {
-			Label: Aura affects all magic weapons (M3)
-			Tooltip: Also apply aura to vanilla and other mods' magic weapons.
+			Label: Aura affects all magic weapons (inactive)
+			Tooltip: Reserved for future use. Changing this setting has no effect in this version.
 		}
 
 		RandomSignatures: {
@@ -1965,8 +1974,8 @@ Configs: {
 		}
 
 		ShareResearchWithTeam: {
-			Label: Share research with team (M2)
-			Tooltip: Players on the same team share research progress.
+			Label: Share signature clues with teammates
+			Tooltip: Teammates share newly discovered signature clues. Research unlocks remain personal.
 		}
 
 		MaxProjectilesPerCast: {

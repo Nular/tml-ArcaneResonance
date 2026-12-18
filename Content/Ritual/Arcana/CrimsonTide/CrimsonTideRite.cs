@@ -89,7 +89,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.CrimsonTide
 				Site = te => te.Position.Y < Main.worldSurface,
 				DurationTicks = 40 * 60,
 				Aspect = AspectRegistry.Life,
-				Complete = Complete,
+				TryComplete = Complete,
 			});
 			Signatures.Register(SignatureNpc, new Signature(
 				new[] { AspectRegistry.Life, AspectRegistry.Chaos }, RiteForm.Domain, ModContent.BuffType<CrimsonTideDebuff>(), CounterTicks,
@@ -105,7 +105,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.CrimsonTide
 
 		public override void Unload() => windows.Clear();
 
-		private static void Complete(RiteCoreTE te, Player starter, bool residual)
+		private static RiteResult Complete(RiteCoreTE te, Player starter, bool residual)
 		{
 			var ward = new WardData {
 				Kind = RiteKind.CrimsonTide,
@@ -117,10 +117,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.CrimsonTide
 				EffectTicks = EffectTicks,
 				Owner = starter?.whoAmI ?? -1,
 			};
-			if (WardSystem.Add(ward))
-				te.Core = default;
-			else
-				WardSystem.Refuse(starter, RiteKind.CrimsonTide);
+			return WardSystem.TryPlace(te, ward);
 		}
 
 		/// <summary>Blood moon monsters the tide pulls: hostile, not a boss, not a critter, not a worm segment.</summary>

@@ -280,12 +280,33 @@ var cores = new (string name, CrystalData core)[] {
 P("### 必测情形（1–5 是 T0 的五条，6 起是各批 worker 往后加的）");
 P("| # | 情形 | 新顺序选中 | 旧顺序选中 | 反注册顺序选中 | 期望 |");
 P("|---|---|---|---|---|---|");
+int failed = 0, exact = 0;
+void AfterPayment(List<RiteRecipe> list, RiteKind kind, CrystalData core, string[] bag)
+{
+	if (!offerNames.TryGetValue(kind, out var costs) || !carried.SetEquals(costs))
+		return;
+	exact++;
+	carried.Clear();
+	bool reranked = false;
+	var paid = RiteDiagram.Select(list, kind, () => { reranked = true; return New(list, core); });
+	if (!Expect(!reranked && paid?.Kind == kind))
+		P($"| ✗ 扣完最后一份供品后未能复核 {kind} |");
+	carried.UnionWith(bag);
+}
+
+bool Expect(bool ok)
+{
+	if (!ok) failed++;
+	return ok;
+}
+
 void Case(int n, string text, List<RiteRecipe> list, CrystalData core, bool d, bool r, string[] sites, string[] bag, RiteKind expect)
 {
 	day = d; rain = r; dusk = false; newMoon = false; site.Clear(); foreach (string s in sites) site.Add(s);
 	carried.Clear(); foreach (string b in bag) carried.Add(b);
 	RiteKind now = New(list, core).Kind, was = Old(list, core).Kind, rev = New(Enumerable.Reverse(list).ToList(), core).Kind;
-	P($"| {n} | {text} | {now} | {was} | {rev} | {expect} {(now == expect && rev == expect ? "✓" : "✗")} |");
+	AfterPayment(list, now, core, bag);
+	P($"| {n} | {text} | {now} | {was} | {rev} | {expect} {(Expect(now == expect && rev == expect) ? "✓" : "✗")} |");
 }
 Case(1, "土·水阵核＋重岩基座＋晴天＋只带重山印祭品", domain, Core(Earth, Water, 3), true, false, new[] { "surface" }, offerNames[RiteKind.MountainSeal], RiteKind.MountainSeal);
 Case(2, "同阵核＋雨夜地下＋带锈药（锈蚀雨祭品）", domain, Core(Earth, Water, 3), false, true, new[] { "underground" }, offerNames[RiteKind.RustRain], RiteKind.RustRain);
@@ -352,8 +373,9 @@ void Case2(int n, string text, List<RiteRecipe> list, CrystalData core, bool d, 
 	day = d; rain = r; dusk = false; newMoon = nm; windless = wl; moonEvent = me; midnight = mn; site.Clear(); foreach (string s in sites) site.Add(s);
 	carried.Clear(); foreach (string b in bag) carried.Add(b);
 	RiteKind now = New(list, core).Kind, was = Old(list, core).Kind, rev = New(Enumerable.Reverse(list).ToList(), core).Kind;
+	AfterPayment(list, now, core, bag);
 	bool ok = now == expect && (fixedOrder || rev == expect);
-	P($"| {n} | {text} | {now} | {was} | {(fixedOrder ? "（登记顺序固定）" : rev.ToString())} | {expect} {(ok ? "✓" : "✗")} |");
+	P($"| {n} | {text} | {now} | {was} | {(fixedOrder ? "（登记顺序固定）" : rev.ToString())} | {expect} {(Expect(ok) ? "✓" : "✗")} |");
 	windless = false; moonEvent = false; midnight = false;
 }
 string[] BagOf(RiteKind k) => offerNames[k];
@@ -395,7 +417,7 @@ void CaseQ(int n, string text, CrystalData core, string workName, bool d, string
 	Func<RiteRecipe, bool> offerOk = r => r.Offerings().All(o => carried.Any(c => c.GetHashCode() == o.Item1));
 	RiteKind now = RiteDiagram.PickAmong(new List<RiteRecipe>(qiyao), workOk, core, r => r.Site(null), offerOk).Kind;
 	RiteKind rev = RiteDiagram.PickAmong(Enumerable.Reverse(qiyao).ToList(), workOk, core, r => r.Site(null), offerOk).Kind;
-	P($"| {n} | {text} | {now} | - | {rev} | {expect} {(now == expect && rev == expect ? "✓" : "✗")} |");
+	P($"| {n} | {text} | {now} | - | {rev} | {expect} {(Expect(now == expect && rev == expect) ? "✓" : "✗")} |");
 }
 string[] starBag = BagOf(RiteKind.StarCore), fuseBag = BagOf(RiteKind.Fuse);
 CaseQ(68, "七曜台＋虚晶阵核＋工件水晶＋夜晚太空层＋只带星核仪式祭品", Core(Void, -1, 3), "crystal", false, new[] { "space" }, starBag, RiteKind.StarCore);
@@ -730,11 +752,9 @@ P();
 P("### T0 验收：能在游戏外跑的检查");
 P("| 项 | 结果 |");
 P("|---|---|");
-int failed = 0;
 void Check(string name, bool ok, string detail = "")
 {
-	if (!ok) failed++;
-	P($"| {name} | {(ok ? "✓" : "✗")} {detail} |");
+	P($"| {name} | {(Expect(ok) ? "✓" : "✗")} {detail} |");
 }
 // 2: the stage tables
 {
@@ -948,6 +968,14 @@ void Check(string name, bool ok, string detail = "")
 	Check("0-9 同一个 key 登记两次抛错", dupThrows);
 }
 P();
+P("### M6-A 回归检查");
+P("| 项 | 结果 |");
+P("|---|---|");
+Check("恰好一份供品的矩阵用例", exact >= 92, exact.ToString());
+Terraria.Program.SavePath = AppContext.BaseDirectory;
+M6Regression.Run((name, ok) => Check(name, ok));
+P();
 P(failed == 0 ? "**游戏外检查：全部通过。**" : $"**游戏外检查：{failed} 项未通过。**");
 
 File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "matrix.md"), sb.ToString(), new UTF8Encoding(false));
+Environment.ExitCode = failed == 0 ? 0 : 1;

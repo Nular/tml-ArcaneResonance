@@ -117,7 +117,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SeaVeil
 				Site = te => te.Position.Y < (int)Main.worldSurface,
 				DurationTicks = BuildTicks,
 				Aspect = AspectRegistry.Water,
-				Complete = Complete,
+				TryComplete = Complete,
 			});
 
 			int buff = ModContent.BuffType<SeaFogDebuff>();
@@ -154,7 +154,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SeaVeil
 		public static bool CoreOk(CrystalData core) =>
 			Signatures.Get(SignatureNpc) is Signature sig && Signatures.Match(sig, new SigilData(core, RiteForm.Domain, false)) >= 2;
 
-		private static void Complete(RiteCoreTE te, Player starter, bool residual)
+		private static RiteResult Complete(RiteCoreTE te, Player starter, bool residual)
 		{
 			var ward = new WardData {
 				Kind = RiteKind.SeaVeil,
@@ -166,10 +166,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SeaVeil
 				EffectTicks = EffectTicks,
 				Owner = starter?.whoAmI ?? -1,
 			};
-			if (WardSystem.Add(ward))
-				te.Core = default;
-			else
-				WardSystem.Refuse(starter, RiteKind.SeaVeil);
+			return WardSystem.TryPlace(te, ward);
 		}
 
 		/// <summary>Server: the ward waits for the Flying Dutchman inside a pirate invasion (it only comes after half of the invasion is done).</summary>

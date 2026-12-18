@@ -1,12 +1,10 @@
 using System;
-using System.Collections.Generic;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Configs;
 using ArcaneResonance.Common.Players;
 using ArcaneResonance.Content.World;
 using Microsoft.Xna.Framework;
 using Terraria;
-using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
@@ -31,16 +29,7 @@ namespace ArcaneResonance.Content.Ritual.Weather
 	{
 		public const int DurationTicks = 20 * 60;
 
-		/// <summary>Server / single player: the variant chosen when the rite at this core started.</summary>
-		private static readonly Dictionary<Point16, RiteKind> chosen = new();
-
-		/// <summary>Variant of the last Site check (Evaluate calls Site, then ExtraBlock, in one go).</summary>
-		private static RiteKind lastVariant;
 		private static uint hintTick;
-
-		/// <summary>The variant the last diagram check chose (for RitualNet's cooldown line, 需集成 #2).</summary>
-		public static RiteKind LastVariant => lastVariant;
-
 		private static LocalizedText hint;
 
 		public static bool IsWeather(RiteKind kind) => Array.IndexOf(RainRiteSystem.Kinds, kind) >= 0;
@@ -88,8 +77,6 @@ namespace ArcaneResonance.Content.Ritual.Weather
 			Mod.GetLocalization("Ritual.Weather.NeedMoonLock", () => "Locking the moon needs its own research.");
 		}
 
-		public override void ClearWorld() => chosen.Clear();
-
 		private void Register(RiteKind kind, string key, RitePartKind part, Func<int> tile, Func<int> item, Func<(int, int)[]> offerings,
 			string research, int aspect, Func<RiteCoreTE, RiteKind> variant, string name, string success)
 		{
@@ -111,59 +98,58 @@ namespace ArcaneResonance.Content.Ritual.Weather
 				Offerings = offerings,
 				Time = () => true,
 				Site = te => Site(te, variant),
+				VariantOnly = kind is not (RiteKind.Dawn or RiteKind.CallWind),
+				Variant = variant,
 				DurationTicks = DurationTicks,
 				Aspect = aspect,
-				ExtraBlock = Block,
-				Complete = (te, p, residual) => Complete(te, p, variant),
+				ExtraBlock = starter => Block(starter, kind),
+				TryComplete = Complete,
 			});
 		}
 
 		/// <summary>Surface only (the sky must be reachable); the time skips also wait for a running fast-forward.</summary>
 		private static bool Site(RiteCoreTE te, Func<RiteCoreTE, RiteKind> variant)
 		{
-			if (!te.Running) {
-				lastVariant = variant(te);
-				if (Main.netMode != NetmodeID.MultiplayerClient)
-					chosen[te.Position] = lastVariant;
-			}
+			RiteKind v = te.Running ? te.Recipe : variant(te);
 			if (te.Position.Y >= Main.worldSurface)
 				return false;
-			RiteKind v = te.Running && chosen.TryGetValue(te.Position, out RiteKind k) ? k : lastVariant;
 			return !(v is RiteKind.Dawn or RiteKind.Dusk && Main.IsFastForwardingTime());
 		}
 
-		private static RiteBlock Block(int starter)
+		private static RiteBlock Block(int starter, RiteKind kind)
 		{
 			var cfg = ArcaneServerConfig.Instance;
 			if (!cfg.AllowWorldChanges || !cfg.WeatherRituals)
 				return RiteBlock.Disabled;
 			if (cfg.HostOnlyRituals && Main.netMode == NetmodeID.Server && !NetMessage.DoesPlayerSlotCountAsAHost(starter))
 				return RiteBlock.HostOnly;
-			if (lastVariant == RiteKind.LockMoon && starter >= 0 && starter < Main.maxPlayers && !Main.player[starter].Arcane().IsUnlocked(LeyResearchIds.MoonLock)) {
+			if (kind == RiteKind.LockMoon && starter >= 0 && starter < Main.maxPlayers && !Main.player[starter].Arcane().IsUnlocked(LeyResearchIds.MoonLock)) {
 				if (!Main.dedServ && starter == Main.myPlayer)
 					Main.NewText(ModContent.GetInstance<ArcaneResonance>().GetLocalization("Ritual.Weather.NeedMoonLock").Value, Color.IndianRed);
 				return RiteBlock.NotResearched;
 			}
-			if (RainRiteSystem.CooldownOf(lastVariant) > 0)
+			if (RainRiteSystem.CooldownOf(kind) > 0)
 				return RiteBlock.Cooldown;
 			// Client: say which rite this diagram will run (once per click; single player evaluates twice in one tick).
 			if (!Main.dedServ && starter == Main.myPlayer && hintTick != Main.GameUpdateCount) {
 				hintTick = Main.GameUpdateCount;
-				RiteRecipe head = RiteRecipes.Get(lastVariant is RiteKind.CallWind or RiteKind.CalmWind or RiteKind.StopRain ? RiteKind.CallWind : RiteKind.Dawn);
-				Main.NewText(hint.Format(RitualNet.RecipeName(head), RitualNet.RecipeName(RiteRecipes.Get(lastVariant))), new Color(200, 220, 255));
+				RiteRecipe head = RiteRecipes.Get(kind is RiteKind.CallWind or RiteKind.CalmWind or RiteKind.StopRain ? RiteKind.CallWind : RiteKind.Dawn);
+				Main.NewText(hint.Format(RitualNet.RecipeName(head), RitualNet.RecipeName(RiteRecipes.Get(kind))), new Color(200, 220, 255));
 			}
 			return RiteBlock.None;
 		}
 
-		/// <summary>Server / single player: run the variant fixed at the start (or the current one if the start was not seen).</summary>
-		private static void Complete(RiteCoreTE te, Player starter, Func<RiteCoreTE, RiteKind> variant)
+		private static RiteResult Complete(RiteCoreTE te, Player starter, bool residual)
 		{
-			RiteKind v = chosen.Remove(te.Position, out RiteKind k) ? k : variant(te);
-			if (v == RiteKind.LockMoon)
-				te.Core = default; // the Order crystal holds the moon
-			RainRiteSystem.Perform(v, starter?.direction ?? 1);
-			// RiteCoreTE.Finish broadcasts te.Recipe right after Complete: name the rite that ran.
-			te.Recipe = v;
+			var cfg = ArcaneServerConfig.Instance;
+			if (!cfg.AllowWorldChanges || !cfg.WeatherRituals)
+				return RiteResult.Refused;
+			if (RainRiteSystem.CooldownOf(te.Recipe) > 0)
+				return RiteResult.Cooldown;
+			if (te.Recipe == RiteKind.LockMoon)
+				te.Core = default;
+			RainRiteSystem.Perform(te.Recipe, starter?.direction ?? 1);
+			return RiteResult.Success;
 		}
 	}
 }

@@ -5,6 +5,7 @@ using ArcaneResonance.Common.Data;
 using ArcaneResonance.Common.Net;
 using ArcaneResonance.Content.Alchemy;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Input;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.ID;
@@ -20,6 +21,10 @@ namespace ArcaneResonance.Content.Ritual
 	/// </summary>
 	public sealed class RitualNet : ModSystem
 	{
+		private static readonly RiteConfirmation confirmation = new();
+
+		public override void ClearWorld() => confirmation.Clear();
+
 		public override void OnModLoad()
 		{
 			ArcaneNet.Register(RitualMsg.InsertCore, NetReceiver.Server, (r, from) => {
@@ -31,9 +36,12 @@ namespace ArcaneResonance.Content.Ritual
 			ArcaneNet.Register(RitualMsg.StartRequest, NetReceiver.Server, (r, from) => {
 				int x = r.ReadInt16(), y = r.ReadInt16();
 				byte ticket = r.ReadByte();
-				ServerStart(from, x, y, ticket, (RiteKind)r.ReadByte());
+				ServerStart(from, x, y, ticket, (RiteKind)r.ReadByte(), r.ReadBytes(RitePlan.StampSize));
 			});
-			ArcaneNet.Register(RitualMsg.StartRejected, NetReceiver.Client, (r, from) => ShowBlock((RiteBlock)r.ReadByte(), null));
+			ArcaneNet.Register(RitualMsg.StartRejected, NetReceiver.Client, (r, from) => {
+				var reason = (RiteBlock)r.ReadByte();
+				ShowBlock(reason, null, new RiteCheck { EffectiveKind = (RiteKind)r.ReadByte() });
+			});
 			ArcaneNet.Register(RitualMsg.RiteResult, NetReceiver.Client, (r, from) => {
 				int x = r.ReadInt16(), y = r.ReadInt16();
 				var result = (RiteResult)r.ReadByte();
@@ -54,6 +62,7 @@ namespace ArcaneResonance.Content.Ritual
 
 		public override void Unload()
 		{
+			confirmation.Clear();
 			RiteRecipes.Unload();
 			RiteParts.Unload();
 		}
@@ -74,6 +83,7 @@ namespace ArcaneResonance.Content.Ritual
 			Item held = HeldItems.Real(player); // F1: the cursor item itself when one is on the cursor (HeldItem is a clone then)
 
 			if (Main.keyState.PressingShift()) {
+				confirmation.Clear();
 				if (te.Running)
 					return;
 				// M3 S3: take the work item back first (it is usually the personal one, a half-rebound book);
@@ -89,6 +99,7 @@ namespace ArcaneResonance.Content.Ritual
 			}
 
 			if (!te.Running && te.Core.IsEmpty && held.ModItem is ArcaneCrystal crystal && !crystal.Data.IsEmpty) {
+				confirmation.Clear();
 				CrystalData data = crystal.Data;
 				Item paid = held.Clone();
 				paid.stack = 1;
@@ -103,6 +114,7 @@ namespace ArcaneResonance.Content.Ritual
 			// M3 S3 (design 5.6.3 step 1): put an item in the work slot. Accepted if some registered Craft recipe
 			// would take it (RiteDiagram.PickRecipe sorts out *which* recipe once pedestals and core narrow it down).
 			if (!te.Running && te.Work.IsAir && !held.IsAir && RiteRecipes.AcceptsAsWork(held)) {
+				confirmation.Clear();
 				Item paid = held.Clone();
 				paid.stack = 1;
 				held.stack--;
@@ -115,27 +127,40 @@ namespace ArcaneResonance.Content.Ritual
 				return;
 			}
 
-			RiteCheck check = RiteDiagram.Evaluate(te, player);
-			if (!te.Running)
-				ShowPreview(check);
-			if (check.Block != RiteBlock.None) {
-				ShowBlock(check.Block, check.Recipe, check);
+			bool cycle = Main.keyState.IsKeyDown(Keys.LeftControl) || Main.keyState.IsKeyDown(Keys.RightControl);
+			uint now = Main.GameUpdateCount;
+			RiteCheck check = RiteDiagram.Evaluate(te, player, null, confirmation.Selected(te.ID, now), cycle);
+			var bill = new RiteBill(check.Recipe.Offerings());
+			if (check.Block != RiteBlock.None || !bill.CanPay(player)) {
+				confirmation.Clear();
+				if (!te.Running) {
+					// An unavailable recipe must not trap Ctrl-cycling, or authorize the next click.
+					if (check.Choices > 1)
+						confirmation.RememberBlocked(new RitePlan(te, check, bill), now);
+					ShowPreview(check, bill);
+				}
+				ShowBlock(check.Block == RiteBlock.None ? RiteBlock.NoOfferings : check.Block, check.Recipe, check);
 				return;
 			}
-			if (!RiteDiagram.HasOfferings(player, check.Recipe)) {
+
+			var plan = new RitePlan(te, check, bill);
+			if (!confirmation.Confirm(plan, now, cycle)) {
+				ShowPreview(check, bill);
+				Main.NewText(Text("Rite.Confirm").Format(RitePlan.ConfirmSeconds), Color.Gold);
+				return;
+			}
+
+			if (Main.netMode == NetmodeID.SinglePlayer) {
+				// In single player the same inventory is available after validation. Pay there, once.
+				ServerStart(player.whoAmI, x, y, 0, plan.Kind, plan.Stamp);
+				return;
+			}
+			if (!bill.TryPay(player)) {
 				ShowBlock(RiteBlock.NoOfferings, check.Recipe);
 				return;
 			}
-			RiteDiagram.ConsumeOfferings(player, check.Recipe);
-			byte offerTicket = ClientRefunds.Record(check.Recipe.Offerings());
-			if (check.Residual)
-				Main.NewText(Text("Rite.ResidualWarning").Value, Color.Gray);
-			if (check.Instability > 0)
-				Main.NewText(Text("Rite.UnstableParts", "Unstable diagram (instability {0}): imbalance events may break the rite.").Format(check.Instability), Color.Orange);
-			// The recipe this client paid for goes with the request; the server starts only that one (review 3.1).
-			RiteKind paidFor = check.Recipe.Kind;
-			Send(RitualMsg.StartRequest, x, y, w => { w.Write(offerTicket); w.Write((byte)paidFor); },
-				() => ServerStart(player.whoAmI, x, y, offerTicket, paidFor));
+			byte offerTicket = ClientRefunds.Record(bill.Items);
+			Send(RitualMsg.StartRequest, x, y, w => { w.Write(offerTicket); w.Write((byte)plan.Kind); w.Write(plan.Stamp); }, null);
 		}
 
 		/// <summary>Client: right-click on a flashing pedestal. Pays the mana here (vanilla style), the server checks the rest.</summary>
@@ -152,7 +177,7 @@ namespace ArcaneResonance.Content.Ritual
 		}
 
 		/// <summary>One chat line with every part of the recipe (chosen-design 4.4 "法阵预览").</summary>
-		private static void ShowPreview(RiteCheck c)
+		private static void ShowPreview(RiteCheck c, RiteBill bill)
 		{
 			if (Main.dedServ)
 				return;
@@ -160,9 +185,19 @@ namespace ArcaneResonance.Content.Ritual
 			string ok = Text("Rite.Ok", "yes").Value, no = Text("Rite.No", "NO").Value;
 			int pedItem = r.PedestalItem();
 			string line = Text("Rite.Preview", "{0}: {1} L{2} R{3} (>= {4} each) | chalk {5}/{6} | candles {7} | instability {8} | time {9} | site {10}")
-				.Format(RecipeName(r), Lang.GetItemNameValue(pedItem), c.LeftPedestals, c.RightPedestals, r.MinPerSide,
+				.Format(RecipeName(RiteRecipes.Get(c.EffectiveKind)), Lang.GetItemNameValue(pedItem), c.LeftPedestals, c.RightPedestals, r.MinPerSide,
 					c.Chalk, r.MinChalk, c.Candles, c.Instability, c.TimeOk ? ok : no, c.SiteOk ? ok : no);
 			Main.NewText(line, new Color(200, 220, 255));
+			string costs = string.Join(", ", bill.Items.Select(o => $"{Lang.GetItemNameValue(o.type)} ×{o.stack}"));
+			Main.NewText(Text("Rite.Quote").Format(costs, c.CoreOk ? ok : no), new Color(200, 220, 255));
+			if (c.Residual && r.ResidualAllowed)
+				Main.NewText(Text("Rite.ResidualWarning").Value, Color.Gray);
+			else if (r.Output == RiteOutput.Sigil && !c.Residual && r.Kind != RiteKind.BurstBasic && c.Block == RiteBlock.None)
+				Main.NewText(Text("Rite.FullSigil").Value, Color.Gold);
+			if (c.Instability > 0)
+				Main.NewText(Text("Rite.UnstableParts").Format(c.Instability), Color.Orange);
+			if (c.Choices > 1)
+				Main.NewText(Text("Rite.Cycle").Format(c.Choices), Color.LightBlue);
 			// M3 S3 (design 5.6.3): a Craft recipe also shows whether its work slot is filled and qualifies.
 			if (r.WorkFilter != null)
 				Main.NewText(Text("Rite.PreviewWork", "Work item: {0}").Format(c.WorkOk ? ok : no), new Color(200, 220, 255));
@@ -191,23 +226,8 @@ namespace ArcaneResonance.Content.Ritual
 
 		private static void ShowBlock(RiteBlock block, RiteRecipe recipe) => ShowBlock(block, recipe, default);
 
-		/// <summary>
-		/// Ticks left on the rite this diagram runs. A weather head recipe (call wind, dawn) stands for the variant the last
-		/// diagram check chose (C2 需集成 #2).
-		/// shortcut: a multiplayer client that never checked this diagram itself may hold another core's variant; it then
-		/// falls back to the head recipe's own cooldown. Send the variant with the block reply if that shows wrong minutes.
-		/// </summary>
-		private static int CooldownOf(RiteRecipe recipe)
-		{
-			if (recipe == null)
-				return RainRiteSystem.CooldownOf(RiteKind.Rain);
-			RiteKind kind = recipe.Kind;
-			if (Weather.WeatherRites.IsWeather(kind) && RiteRecipes.Get(Weather.WeatherRites.LastVariant)?.Part == recipe.Part)
-				kind = Weather.WeatherRites.LastVariant;
-			if (Sky.SkyRiteSystem.IsSky(kind)) // M4 T3 (t2-d.md 8.1): the sky rites (91-93) keep their own cooldowns
-				return Sky.SkyRiteSystem.CooldownOf(kind);
-			return RainRiteSystem.CooldownOf(kind);
-		}
+		private static int CooldownOf(RiteKind kind) =>
+			Sky.SkyRiteSystem.IsSky(kind) ? Sky.SkyRiteSystem.CooldownOf(kind) : RainRiteSystem.CooldownOf(kind);
 
 		private static void ShowBlock(RiteBlock block, RiteRecipe recipe, RiteCheck check)
 		{
@@ -224,13 +244,13 @@ namespace ArcaneResonance.Content.Ritual
 				RiteBlock.NoChalk when recipe != null =>
 					Text("Rite.Block.NoChalkCount", "Draw the diagram first: {0} of {1} chalk marks (mirrored).").Format(check.Chalk, recipe.MinChalk),
 				RiteBlock.Cooldown =>
-					Text("Rite.Block.Cooldown", "The sky is still settling. Try again in about {0} min.").Format(System.Math.Max(1, CooldownOf(recipe) / 3600)),
+					Text("Rite.Block.Cooldown", "The sky is still settling. Try again in about {0} min.").Format(System.Math.Max(1, CooldownOf(check.EffectiveKind) / 3600)),
 				RiteBlock.Invalid when check.Refusal != null => string.Empty, // the preview already said why, in red (M4 T1)
 				RiteBlock.NoChalk => Text("Rite.Block.NoChalk", "Not enough chalk marks.").Value,
 				RiteBlock.WrongConditions => Text("Rite.Block.WrongConditions", "Wrong time or place for this rite.").Value,
 				RiteBlock.Disabled => Text("Rite.Block.Disabled", "Weather and world rites are turned off in the server settings.").Value,
 				RiteBlock.HostOnly => Text("Rite.Block.HostOnly", "Only the host may start this rite.").Value,
-				RiteBlock.RecipeChanged => Text("Rite.Block.RecipeChanged", "The server reads this diagram as another rite. Your offerings are returned; check the preview and try again.").Value,
+				RiteBlock.RecipeChanged => Text("Rite.Block.RecipeChanged").Value,
 				_ => Text("Rite.Block." + block).Value,
 			};
 			if (text.Length > 0)
@@ -248,6 +268,9 @@ namespace ArcaneResonance.Content.Ritual
 				return;
 			string text = result switch {
 				RiteResult.Imbalance => Text("Rite.ImbalanceLevel", "Imbalance! ({0}/{1})").Format(LevelAt(x, y), RiteCoreTE.MaxImbalance),
+				RiteResult.WardFull => Text("Rite.WardFull").Value,
+				RiteResult.NoMeteor => Sky.SkyText.Get("MeteorEnough", "The meteor could not land.").Value,
+				RiteResult.Cooldown => Text("Rite.Block.Cooldown").Format(System.Math.Max(1, CooldownOf(kind) / 3600)),
 				RiteResult.Steadied => Text("Rite.Steadied", "The circle steadies.").Value,
 				RiteResult.Success when kind == RiteKind.Rain => Text("Recipes.Rain.Success", "The rite is done. Clouds gather: rain is coming.").Value,
 				RiteResult.Success when kind == RiteKind.MountainSeal => Text("Recipes.MountainSeal.Success", "The rite is complete. A Mountain Seal sigil appears.").Value,
@@ -261,6 +284,8 @@ namespace ArcaneResonance.Content.Ritual
 				_ => Color.Orange,
 			};
 			Main.NewText(text, col);
+			if (result is RiteResult.NoMeteor or RiteResult.Cooldown)
+				Main.NewText(Text("Rite.Returned").Value, col);
 		}
 
 		private static int LevelAt(int x, int y) =>
@@ -279,13 +304,13 @@ namespace ArcaneResonance.Content.Ritual
 				return;
 			Player p = Main.player[from];
 			RiteCoreTE te = TEAt(x, y);
-			if (data.IsEmpty)
-				return;
-			if (te == null || te.Running || !te.Core.IsEmpty || !InReach(p, te)) {
+			if (data.IsEmpty || te == null || te.Running || te.PendingRefund || !te.Core.IsEmpty || !InReach(p, te)) {
 				ClientRefunds.SendRefund(from, ticket); // rejected: the client takes its crystal back from its own ledger
 				return;
 			}
 			te.Core = data;
+			ClientRefunds.SendRefund(from, ticket, 0f);
+			te.SlotRevision++;
 			te.Sync();
 		}
 
@@ -299,6 +324,7 @@ namespace ArcaneResonance.Content.Ritual
 				return;
 			RiteDiagram.GiveCrystal(p, te.Core);
 			te.Core = default;
+			te.SlotRevision++;
 			te.Sync();
 		}
 
@@ -309,13 +335,13 @@ namespace ArcaneResonance.Content.Ritual
 				return;
 			Player p = Main.player[from];
 			RiteCoreTE te = TEAt(x, y);
-			if (item == null || item.IsAir)
-				return;
-			if (te == null || te.Running || !te.Work.IsAir || !InReach(p, te) || !RiteRecipes.AcceptsAsWork(item)) {
+			if (item == null || item.IsAir || item.stack != 1 || te == null || te.Running || te.PendingRefund || !te.Work.IsAir || !InReach(p, te) || !RiteRecipes.AcceptsAsWork(item)) {
 				ClientRefunds.SendRefund(from, ticket);
 				return;
 			}
 			te.Work = item;
+			ClientRefunds.SendRefund(from, ticket, 0f);
+			te.SlotRevision++;
 			te.Sync();
 		}
 
@@ -329,27 +355,33 @@ namespace ArcaneResonance.Content.Ritual
 				return;
 			p.QuickSpawnItem(p.GetSource_Misc("ArcaneRiteWork"), te.Work.Clone());
 			te.Work = new Item();
+			te.SlotRevision++;
 			te.Sync();
 		}
 
-		private static void ServerStart(int from, int x, int y, byte ticket, RiteKind paidFor)
+		private static void ServerStart(int from, int x, int y, byte ticket, RiteKind paidFor, byte[] stamp)
 		{
 			if (from < 0 || from >= Main.maxPlayers)
 				return;
 			Player p = Main.player[from];
 			RiteCoreTE te = TEAt(x, y);
-			RiteCheck check = RiteDiagram.Evaluate(te, p);
-			if (check.Block == RiteBlock.None && !InReach(p, te))
+			RiteCheck check = RiteDiagram.Evaluate(te, p, paidFor);
+			RiteBill bill = null;
+			if (check.Block == RiteBlock.None && (!InReach(p, te) || (Main.netMode == NetmodeID.Server && ticket == 0)))
 				check.Block = RiteBlock.Invalid;
-			// The offerings the client paid were for paidFor; a different pick here (the inventory step of PickRecipe can
-			// differ between the two sides) must not start a rite nobody paid for.
-			if (check.Block == RiteBlock.None && check.Recipe.Kind != paidFor)
-				check.Block = RiteBlock.RecipeChanged;
+			if (check.Block == RiteBlock.None) {
+				bill = new RiteBill(check.Recipe.Offerings());
+				if (!new RitePlan(te, check, bill).Matches(stamp))
+					check.Block = RiteBlock.RecipeChanged;
+				else if (Main.netMode == NetmodeID.SinglePlayer && !bill.TryPay(p))
+					check.Block = RiteBlock.NoOfferings;
+			}
 			if (check.Block != RiteBlock.None) {
 				ClientRefunds.SendRefund(from, ticket); // the client paid; it refunds itself from its own ledger (M1 review 1.6)
 				if (Main.netMode == NetmodeID.Server) {
 					ModPacket pk = ArcaneNet.Start(RitualMsg.StartRejected);
 					pk.Write((byte)check.Block);
+					pk.Write((byte)check.EffectiveKind);
 					pk.Send(toClient: from);
 				}
 				else
@@ -359,7 +391,8 @@ namespace ArcaneResonance.Content.Ritual
 			// shortcut: an accepted start still trusts that the client paid the offerings (the server cannot see inventories
 			// without server-side characters, same as vanilla). The later half / full refunds of a failed or abandoned rite stay
 			// server-side because the rite was accepted. Upgrade: let the server take the offerings when SSC is used.
-			te.Begin(from, check);
+			ClientRefunds.SendRefund(from, ticket, 0f);
+			te.Begin(from, check, bill);
 		}
 
 		private static void ServerTend(int from, int x, int y)

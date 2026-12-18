@@ -75,8 +75,9 @@ namespace ArcaneResonance.Content.Ritual.Craft
 			Produce = (te, p, residual) => {
 				int type = UltimateItems.ItemTypeOf(row.Glyph);
 				var made = new System.Collections.Generic.List<Item>();
-				if (type > 0)
-					made.Add(new Item(type));
+				if (type <= 0)
+					return System.Array.Empty<Item>();
+				made.Add(new Item(type));
 				if (!te.Work.IsAir)
 					made.Add(te.Work); // nothing was asked of the work slot: whatever lay there goes back
 				return made.ToArray();

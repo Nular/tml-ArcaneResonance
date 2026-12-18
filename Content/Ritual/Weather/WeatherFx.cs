@@ -6,7 +6,6 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.Audio;
-using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -17,7 +16,7 @@ namespace ArcaneResonance.Content.Ritual.Weather
 	/// FxSafety.Intensity, particles through FxQuality, segments through the MagicCircle tier.
 	///   build (wind)      three wind arcs turning over the core, plus streaks blowing sideways;
 	///   build (twilight)  a half disc on the horizon line with turning rays and a tick ring;
-	///   result            seen as the core's running -> done change, once:
+	///   result            emitted only by the successful result packet:
 	///     wind / calm / stop rain  a rising column of wind rings and streaks running off in the wind's direction;
 	///     dawn / dusk              a light pillar into the sky and the disc rising (dawn) or sinking (dusk);
 	///     end blood moon           a red ring that shrinks and turns white;
@@ -57,7 +56,6 @@ namespace ArcaneResonance.Content.Ritual.Weather
 
 		private const int BurstLife = 120;
 		private static readonly List<Burst> bursts = new();
-		private static readonly Dictionary<Point16, bool> wasRunning = new();
 
 		public override void Load()
 		{
@@ -71,15 +69,21 @@ namespace ArcaneResonance.Content.Ritual.Weather
 				FxSystem.DrawWorldBehindNPCs -= Draw;
 		}
 
-		public override void OnWorldUnload()
+		public override void OnWorldUnload() => bursts.Clear();
+
+		private static bool IsWind(RiteKind k) => k is RiteKind.CallWind or RiteKind.CalmWind or RiteKind.StopRain;
+
+		private static bool IsTwilight(RiteKind k) => k is RiteKind.Dawn or RiteKind.Dusk or RiteKind.LockMoon or RiteKind.EndBloodMoon;
+
+		internal static void OnSuccess(Vector2 center, RiteKind kind)
 		{
-			bursts.Clear();
-			wasRunning.Clear();
+			Vector2 floor = center + new Vector2(0f, 16f);
+			if (!Main.LocalPlayer.active || Main.LocalPlayer.Distance(floor) >= 2000f)
+				return;
+			bursts.Add(new Burst { Pos = floor, Kind = kind, Life = BurstLife, Dir = Main.windSpeedTarget < 0f ? -1f : 1f });
+			SoundEngine.PlaySound((IsWind(kind) ? SoundID.Item45 : SoundID.Item29) with { Volume = 0.6f, Pitch = -0.2f }, floor);
+			FxParticles.Burst(floor - new Vector2(0f, 30f), 30, 5f, Tint(kind), 0.35f, 45, intensity: FxSafety.Intensity(Main.myPlayer, floor, 120f));
 		}
-
-		private static bool IsWindHead(RiteKind k) => k == RiteKind.CallWind;
-
-		private static bool IsTwilightHead(RiteKind k) => k == RiteKind.Dawn;
 
 		private static Vector2 Floor(RiteCoreTE r) => r.Center + new Vector2(0f, 16f);
 
@@ -96,22 +100,14 @@ namespace ArcaneResonance.Content.Ritual.Weather
 			}
 			Player me = Main.LocalPlayer;
 			foreach (RiteCoreTE r in RiteCoreTE.All) {
-				wasRunning.TryGetValue(r.Position, out bool before);
-				wasRunning[r.Position] = r.Running;
 				Vector2 floor = Floor(r);
 				bool near = me.active && me.Distance(floor) < 2000f;
-				if (before && !r.Running && WeatherRites.IsWeather(r.Recipe) && near) {
-					bursts.Add(new Burst { Pos = floor, Kind = r.Recipe, Life = BurstLife, Dir = Math.Sign(Main.windSpeedTarget) is 0 ? 1f : Math.Sign(Main.windSpeedTarget) });
-					SoundEngine.PlaySound((r.Recipe is RiteKind.CallWind or RiteKind.CalmWind or RiteKind.StopRain ? SoundID.Item45 : SoundID.Item29) with { Volume = 0.6f, Pitch = -0.2f }, floor);
-					Color c = Tint(r.Recipe);
-					FxParticles.Burst(floor - new Vector2(0f, 30f), 30, 5f, c, 0.35f, 45, intensity: FxSafety.Intensity(Main.myPlayer, floor, 120f));
-				}
 				if (!r.Running || !near)
 					continue;
-				if (IsWindHead(r.Recipe) || IsTwilightHead(r.Recipe))
-					Lighting.AddLight(floor - new Vector2(0f, 30f), (IsWindHead(r.Recipe) ? WindCol : Main.dayTime ? SunCol : MoonCol).ToVector3() * 0.4f);
+				if (IsWind(r.Recipe) || IsTwilight(r.Recipe))
+					Lighting.AddLight(floor - new Vector2(0f, 30f), (IsWind(r.Recipe) ? WindCol : Main.dayTime ? SunCol : MoonCol).ToVector3() * 0.4f);
 				// Build: wind streaks blow sideways past the core.
-				if (IsWindHead(r.Recipe) && Main.rand.NextFloat() < FxQuality.Particles(5) / 10f) {
+				if (IsWind(r.Recipe) && Main.rand.NextFloat() < FxQuality.Particles(5) / 10f) {
 					float dir = Main.windSpeedTarget < 0f ? -1f : 1f;
 					FxParticles.Spawn(new FxParticle {
 						Position = floor + new Vector2(-dir * Main.rand.NextFloat(60f, 120f), -Main.rand.NextFloat(10f, 110f)),
@@ -127,7 +123,7 @@ namespace ArcaneResonance.Content.Ritual.Weather
 						Intensity = 0.6f,
 					});
 				}
-				else if (IsTwilightHead(r.Recipe) && Main.rand.NextFloat() < FxQuality.Particles(4) / 10f) {
+				else if (IsTwilight(r.Recipe) && Main.rand.NextFloat() < FxQuality.Particles(4) / 10f) {
 					FxParticles.Spawn(new FxParticle {
 						Anchor = floor,
 						Squash = Squash,
@@ -145,8 +141,6 @@ namespace ArcaneResonance.Content.Ritual.Weather
 					});
 				}
 			}
-			if (wasRunning.Count > RiteCoreTE.All.Count + 8)
-				wasRunning.Clear();
 		}
 
 		private static Color Tint(RiteKind k) => k switch {
@@ -167,14 +161,14 @@ namespace ArcaneResonance.Content.Ritual.Weather
 
 			FxPrim.Begin();
 			foreach (RiteCoreTE r in RiteCoreTE.All) {
-				if (!r.Running || !(IsWindHead(r.Recipe) || IsTwilightHead(r.Recipe)))
+				if (!r.Running || !(IsWind(r.Recipe) || IsTwilight(r.Recipe)))
 					continue;
 				Vector2 floor = Floor(r);
 				if (!view.Contains(floor.ToPoint()))
 					continue;
 				float k = FxSafety.Intensity(r.Starter < 0 ? Main.myPlayer : r.Starter, floor, 100f) * 0.55f;
 				float progress = Math.Clamp(r.ProgressFraction * 1.5f, 0f, 1f);
-				if (IsWindHead(r.Recipe)) {
+				if (IsWind(r.Recipe)) {
 					// Three tilted arcs lift above the core like a turning gust.
 					for (int i = 0; i < 3; i++) {
 						Vector2 c = floor - new Vector2(0f, 30f + i * 28f);
@@ -263,7 +257,7 @@ namespace ArcaneResonance.Content.Ritual.Weather
 			SpriteBatch sb = Main.spriteBatch;
 			bool begun = false;
 			foreach (RiteCoreTE r in RiteCoreTE.All) {
-				if (!r.Running || !(IsWindHead(r.Recipe) || IsTwilightHead(r.Recipe)))
+				if (!r.Running || !(IsWind(r.Recipe) || IsTwilight(r.Recipe)))
 					continue;
 				Vector2 floor = Floor(r);
 				if (!view.Contains(floor.ToPoint()))
@@ -274,8 +268,8 @@ namespace ArcaneResonance.Content.Ritual.Weather
 				}
 				float k = FxSafety.Intensity(r.Starter < 0 ? Main.myPlayer : r.Starter, floor, 100f) * 0.5f;
 				float progress = Math.Clamp(r.ProgressFraction * 1.5f, 0f, 1f);
-				MagicCircle glyph = IsWindHead(r.Recipe) ? WindGlyph : TwilightGlyph;
-				Color col = IsWindHead(r.Recipe) ? WindCol : Main.dayTime ? SunCol : MoonCol;
+				MagicCircle glyph = IsWind(r.Recipe) ? WindGlyph : TwilightGlyph;
+				Color col = IsWind(r.Recipe) ? WindCol : Main.dayTime ? SunCol : MoonCol;
 				glyph.DrawRunes(sb, floor, time, 1f, progress, FxColor.Glow(col, k), Squash);
 			}
 			if (begun)

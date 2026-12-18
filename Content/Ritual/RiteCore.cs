@@ -26,6 +26,11 @@ namespace ArcaneResonance.Content.Ritual
 		Imbalance,
 		/// <summary>An imbalance event was handled in time.</summary>
 		Steadied,
+		WardFull,
+		Cooldown,
+		NoMeteor,
+		NodeBlocked,
+		Refused,
 	}
 
 	/// <summary>失衡事件 (chosen-design 4.4). Sent over the network; append only.</summary>
@@ -52,8 +57,8 @@ namespace ArcaneResonance.Content.Ritual
 	/// </summary>
 	public sealed class RiteCoreTE : ModTileEntity
 	{
-		/// <summary>3 (M3 S3): adds "work" (ItemIO), the Craft rite work item. v1/v2 saves have none (Work loads air).</summary>
-		public const int SaveVersion = 3;
+		/// <summary>v3 added the work slot. v4 stores the original bill for interrupted rites.</summary>
+		public const int SaveVersion = 4;
 		public const int ImbalanceRollTicks = 15 * 60;
 		public const int MaxImbalance = 3;
 		public const int StartDrain = 100;
@@ -86,9 +91,10 @@ namespace ArcaneResonance.Content.Ritual
 		/// <summary>Server only: the wisps of a Mobs event.</summary>
 		private readonly List<int> eventMobs = new();
 
-		/// <summary>Set by LoadData when the world was saved mid-rite: the offerings drop at the core on the first update.</summary>
-		private bool pendingRefund;
-		private RiteKind pendingKind;
+		internal uint SlotRevision;
+		private RiteBill paid;
+		internal bool BillMatches((int type, int stack)[] costs) => paid != null && System.Linq.Enumerable.SequenceEqual(paid.Items, costs);
+		internal bool PendingRefund => !Running && paid != null;
 
 		public Vector2 Center => new(Position.X * 16 + 16, Position.Y * 16 + 16);
 
@@ -153,10 +159,12 @@ namespace ArcaneResonance.Content.Ritual
 		}
 
 		/// <summary>Server / single player.</summary>
-		public void Begin(int starter, RiteCheck check)
+		internal void Begin(int starter, RiteCheck check, RiteBill bill)
 		{
+			SlotRevision++;
+			paid = bill;
 			Running = true;
-			Recipe = check.Recipe.Kind;
+			Recipe = check.EffectiveKind;
 			Progress = 0;
 			Imbalance = 0;
 			Instability = check.Instability;
@@ -164,17 +172,19 @@ namespace ArcaneResonance.Content.Ritual
 			Starter = starter;
 			ClearEvent();
 			Point cell = AuraGrid.CellOfTile(Position.X, Position.Y);
-			AuraSystem.AddAura(cell.X, cell.Y, -StartDrain);
+			if (AuraSystem.DrainEnabled)
+				AuraSystem.AddAura(cell.X, cell.Y, -StartDrain);
 			AuraSystem.AddDissonance(cell.X, cell.Y, 20 + 20 * Instability);
 			Sync();
 		}
 
 		public override void Update()
 		{
-			if (pendingRefund) {
-				pendingRefund = false;
-				DropOfferings(RiteRecipes.Get(pendingKind), 1f);
-				ReturnWork(null); // M3 S3 (design 5.6.4): a rite saved mid-run is not resumed; the work item drops at the core too
+			if (PendingRefund) {
+				Refund(null, TakeBill(), 1f);
+				ReturnWork(null);
+				SlotRevision++;
+				Sync();
 			}
 			if (!Running)
 				return;
@@ -188,7 +198,7 @@ namespace ArcaneResonance.Content.Ritual
 
 			Progress++;
 			bool changed = UpdateEvent();
-			if (EventKind == RiteEventKind.None && Progress % ImbalanceRollTicks == 0
+			if (EventKind == RiteEventKind.None && CanRollEvent(Progress, RecipeDef.DurationTicks)
 				&& Main.rand.NextFloat() < Math.Min(0.9f, Instability * 0.2f)) {
 				StartEvent();
 				changed = true;
@@ -207,11 +217,17 @@ namespace ArcaneResonance.Content.Ritual
 
 		// ---------- imbalance events (server / single player) ----------
 
+		internal static bool CanRollEvent(int elapsed, int duration) =>
+			elapsed % ImbalanceRollTicks == 0 && duration - elapsed >= FlareWarnTicks;
+
 		private void StartEvent()
 		{
 			RiteCheck check = RiteDiagram.Evaluate(this, Main.player[Starter]);
-			var kinds = new List<RiteEventKind> { RiteEventKind.Mobs, RiteEventKind.Flare };
-			if (check.Pedestals.Count > 0)
+			int remaining = RecipeDef.DurationTicks - Progress;
+			var kinds = new List<RiteEventKind> { RiteEventKind.Flare };
+			if (remaining >= MobEventTicks)
+				kinds.Add(RiteEventKind.Mobs);
+			if (remaining >= PedestalEventTicks && check.Pedestals.Count > 0)
 				kinds.Add(RiteEventKind.Pedestal);
 			EventKind = kinds[Main.rand.Next(kinds.Count)];
 			switch (EventKind) {
@@ -324,50 +340,63 @@ namespace ArcaneResonance.Content.Ritual
 
 		// ---------- end ----------
 
+		internal readonly record struct Settlement(RiteResult Result, RiteBill Refund, float Fraction, int Pollution);
+
+		/// <summary>Consume the pending transaction exactly once. Only a delivered effect earns completion pollution.</summary>
+		internal Settlement? Settle(RiteRecipe recipe, Player p, RiteResult result)
+		{
+			if (!Running)
+				return null;
+			if (result is RiteResult.Success or RiteResult.Residual) {
+				if (recipe.Output == RiteOutput.Craft) {
+					if (!FinishCraft(recipe, p, result == RiteResult.Residual))
+						result = RiteResult.Refused;
+				}
+				else
+					result = recipe.Resolve(this, p, result == RiteResult.Residual);
+			}
+
+			Running = false;
+			RiteBill bill = TakeBill();
+			if (result is RiteResult.Success or RiteResult.Residual) {
+				bool purifying = recipe.Kind is RiteKind.Purify or RiteKind.GroveAltar;
+				return new Settlement(result, null, 0f, purifying ? 0 : CompleteDissonance);
+			}
+			bool failed = result == RiteResult.Failed;
+			return new Settlement(result, bill, failed ? Craft.CoreTraits.FailRefundFraction(Core) : 1f, failed ? FailDissonance : 0);
+		}
+
 		private void Finish(RiteResult result)
 		{
 			Player p = Starter >= 0 && Starter < Main.maxPlayers ? Main.player[Starter] : null;
-			bool present = p != null && p.active;
-			RiteRecipe recipe = RecipeDef;
-			switch (result) {
-				case RiteResult.Success:
-				case RiteResult.Residual:
-					if (recipe.Output == RiteOutput.Craft)
-						FinishCraft(recipe, present ? p : null, result == RiteResult.Residual);
-					else
-						recipe.Complete(this, present ? p : null, result == RiteResult.Residual);
-					// A finished rite leaves discord behind (plan.md 2.2 #5); purification is the one that takes it away.
-					if (recipe.Kind != RiteKind.Purify && recipe.Kind != RiteKind.GroveAltar) // the grove altar is a purifying rite too (T3: T2-B's suggestion)
-						Dissonance.Pollute(Center, DissonanceSource.Rite, CompleteDissonance);
-					break;
-				case RiteResult.Failed: {
-					float refund = Craft.CoreTraits.FailRefundFraction(Core); // 回环 (T2-E): 25% more offerings come back
-					if (present)
-						RiteDiagram.Refund(p, recipe, refund);
-					else
-						DropOfferings(recipe, refund);
-					ReturnWork(present ? p : null); // M3 S3 (design 5.6.4/5.7.3): the work item goes back unchanged, never lost
-					Point cell = AuraGrid.CellOfTile(Position.X, Position.Y);
-					AuraSystem.AddDissonance(cell.X, cell.Y, FailDissonance);
-					break;
-				}
-				case RiteResult.Cancelled:
-					DropOfferings(recipe, 1f); // the starter left the world: nothing is lost
-					ReturnWork(null); // the starter is gone; it drops at the core like the offerings do
-					break;
+			if (p?.active != true)
+				p = null;
+			if (Settle(RecipeDef, p, result) is not Settlement outcome)
+				return;
+			if (outcome.Refund != null) {
+				Refund(p, outcome.Refund, outcome.Fraction);
+				ReturnWork(p);
 			}
-			Running = false;
+			if (outcome.Result == RiteResult.Failed) {
+				Point cell = AuraGrid.CellOfTile(Position.X, Position.Y);
+				AuraSystem.AddDissonance(cell.X, cell.Y, outcome.Pollution);
+			}
+			else if (outcome.Pollution > 0)
+				Dissonance.Pollute(Center, DissonanceSource.Rite, outcome.Pollution);
+
 			Progress = 0;
 			Starter = -1;
 			ClearEvent();
-			RitualNet.BroadcastResult(this, result);
+			RitualNet.BroadcastResult(this, outcome.Result);
 			Sync();
 		}
 
 		/// <summary>M3 S3 (design 5.6.3 step 6): the common plumbing for every Output == Craft recipe.</summary>
-		private void FinishCraft(RiteRecipe recipe, Player p, bool residual)
+		private bool FinishCraft(RiteRecipe recipe, Player p, bool residual)
 		{
 			Item[] produced = recipe.Produce?.Invoke(this, p, residual) ?? Array.Empty<Item>();
+			if (!Array.Exists(produced, item => item != null && !item.IsAir))
+				return false;
 			var src = new EntitySource_TileEntity(this);
 			foreach (Item item in produced) {
 				if (item != null && !item.IsAir)
@@ -378,6 +407,7 @@ namespace ArcaneResonance.Content.Ritual
 				RiteDiagram.GiveCrystal(p, Core);
 				Core = default;
 			}
+			return true;
 		}
 
 		/// <summary>M3 S3 (design 5.6.4): gives the work item back unchanged, to the starter if present, else dropped at the core.</summary>
@@ -392,17 +422,24 @@ namespace ArcaneResonance.Content.Ritual
 			Work = new Item();
 		}
 
-		/// <summary>Server / single player: offerings fall out at the core.</summary>
-		private void DropOfferings(RiteRecipe recipe, float fraction)
+		/// <summary>Detach the bill before issuing anything, including on kill or immediate re-save.</summary>
+		internal RiteBill TakeBill()
+		{
+			var bill = paid;
+			paid = null;
+			return bill;
+		}
+
+		private void Refund(Player player, RiteBill bill, float fraction)
 		{
 			if (Main.netMode == NetmodeID.MultiplayerClient)
 				return;
-			var src = new EntitySource_TileEntity(this);
-			foreach ((int type, int stack) in recipe.Offerings()) {
-				int n = (int)(stack * fraction);
-				if (n > 0)
-					Item.NewItem(src, Center, type, n);
-			}
+			if (bill == null)
+				return;
+			if (player != null)
+				bill.Refund(fraction, (type, n) => player.QuickSpawnItem(player.GetSource_Misc("ArcaneRiteRefund"), type, n));
+			else
+				bill.Refund(fraction, (type, n) => Item.NewItem(new EntitySource_TileEntity(this), Center, type, n));
 		}
 
 		public void Sync()
@@ -424,10 +461,7 @@ namespace ArcaneResonance.Content.Ritual
 			}
 			if (!Work.IsAir) // M3 S3: the work item is never destroyed, even when the core itself is broken
 				Item.NewItem(new EntitySource_TileBreak(Position.X, Position.Y), Center, Work.Clone());
-			if (Running)
-				DropOfferings(RecipeDef, 0.5f);
-			if (pendingRefund)
-				DropOfferings(RiteRecipes.Get(pendingKind), 1f);
+			Refund(null, TakeBill(), Running ? 0.5f : 1f);
 		}
 
 		public override void SaveData(TagCompound tag)
@@ -436,11 +470,10 @@ namespace ArcaneResonance.Content.Ritual
 				t["core"] = Core.Save();
 				if (!Work.IsAir)
 					t["work"] = ItemIO.Save(Work);
-				// A rite in progress: remember which offerings were paid so the next load gives them back.
-				if (Running)
+				if (paid != null) {
 					t["pending"] = (byte)Recipe;
-				else if (pendingRefund)
-					t["pending"] = (byte)pendingKind;
+					t["paid"] = paid.Save();
+				}
 			});
 		}
 
@@ -449,15 +482,25 @@ namespace ArcaneResonance.Content.Ritual
 			ArcaneSave.Read(tag, "data", SaveVersion, t => {
 				Core = CrystalData.Load(t.GetCompound("core"));
 				Work = t.ContainsKey("work") ? ItemIO.Load(t.GetCompound("work")) : new Item();
-				if (t.ContainsKey("pending")) {
-					pendingRefund = true;
-					pendingKind = RiteRecipes.Sanitize(t.GetByte("pending"));
-				}
-			}, migrate: (t, from) => from >= 1); // v1 had only "core"; v2/v3 only add optional keys, nothing to transform
+				LoadBill(t);
+			}, migrate: (t, from) => from >= 1);
+		}
+
+		internal void LoadBill(TagCompound t)
+		{
+			paid = null;
+			if (!t.ContainsKey("pending"))
+				return;
+			Recipe = (RiteKind)t.GetByte("pending");
+			if (t.ContainsKey("paid"))
+				paid = RiteBill.Load(t.GetList<TagCompound>("paid"));
+			else if (t.GetInt(ArcaneSave.VersionKey) < 4 && RiteRecipes.IsKnown(Recipe))
+				paid = new RiteBill(RecipeDef.Offerings());
 		}
 
 		public override void NetSend(BinaryWriter writer)
 		{
+			writer.Write(SlotRevision);
 			Core.Write(writer);
 			ItemIO.Send(Work, writer, writeStack: true);
 			writer.Write(Running);
@@ -475,6 +518,7 @@ namespace ArcaneResonance.Content.Ritual
 
 		public override void NetReceive(BinaryReader reader)
 		{
+			SlotRevision = reader.ReadUInt32();
 			Core = CrystalData.Read(reader);
 			Work = ItemIO.Receive(reader, readStack: true);
 			Running = reader.ReadBoolean();
@@ -494,7 +538,7 @@ namespace ArcaneResonance.Content.Ritual
 
 	/// <summary>
 	/// 阵心 (2x2). Right-click: holding a crystal and the core is empty = set it as the rite core;
-	/// otherwise = show the diagram check and start the rite. Shift + right-click = take the crystal back.
+	/// otherwise preview, then right-click again to confirm. Shift + right-click = take the crystal back.
 	/// </summary>
 	public sealed class RiteCoreTile : ModTile
 	{

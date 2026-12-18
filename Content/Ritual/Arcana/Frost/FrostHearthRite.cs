@@ -124,7 +124,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Frost
 				Site = te => te.Position.Y < Main.worldSurface,
 				DurationTicks = BuildTicks,
 				Aspect = AspectRegistry.Fire,
-				Complete = Complete,
+				TryComplete = Complete,
 			});
 
 			int buff = ModContent.BuffType<HearthDebuff>();
@@ -193,7 +193,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Frost
 		public static bool CoreOk(CrystalData core) =>
 			!core.IsEmpty && Signatures.Get(SignatureNpc) is Signature sig && Signatures.Match(sig, new SigilData(core, RiteForm.Domain, false)) >= 2;
 
-		private static void Complete(RiteCoreTE te, Player starter, bool residual)
+		private static RiteResult Complete(RiteCoreTE te, Player starter, bool residual)
 		{
 			var ward = new WardData {
 				Kind = RiteKind.FrostHearth,
@@ -205,10 +205,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Frost
 				EffectTicks = EffectTicks,
 				Owner = starter?.whoAmI ?? -1,
 			};
-			if (WardSystem.Add(ward))
-				te.Core = default;
-			else
-				WardSystem.Refuse(starter, RiteKind.FrostHearth);
+			return WardSystem.TryPlace(te, ward);
 		}
 
 		/// <summary>K3 tweak: a marked queen's ice flies at <see cref="SpeedKeep"/> of its speed.</summary>

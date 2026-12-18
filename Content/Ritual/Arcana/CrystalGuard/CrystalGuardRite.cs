@@ -116,7 +116,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.CrystalGuard
 				Site = te => StandNear(te.Position.X, te.Position.Y, StandTiles),
 				DurationTicks = BuildTicks,
 				Aspect = AspectRegistry.Order,
-				Complete = Complete,
+				TryComplete = Complete,
 			});
 
 			Signatures.Register(SignatureNpc, new Signature(
@@ -176,7 +176,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.CrystalGuard
 
 		public static bool StandNear(int cx, int cy, int range) => StandNear(cx, cy, range, out _);
 
-		private static void Complete(RiteCoreTE te, Player starter, bool residual)
+		private static RiteResult Complete(RiteCoreTE te, Player starter, bool residual)
 		{
 			var ward = new WardData {
 				Kind = RiteKind.CrystalGuard,
@@ -188,10 +188,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.CrystalGuard
 				EffectTicks = EffectTicks,
 				Owner = starter?.whoAmI ?? -1,
 			};
-			if (WardSystem.Add(ward))
-				te.Core = default;
-			else
-				WardSystem.Refuse(starter, RiteKind.CrystalGuard);
+			return WardSystem.TryPlace(te, ward);
 		}
 
 		/// <summary>Server: the ward waits for the Old One's Army to start with the crystal inside the band. The crystal exists only while the event runs.</summary>

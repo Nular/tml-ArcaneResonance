@@ -50,9 +50,11 @@ namespace ArcaneResonance.Content.World.Tuning
 			return ores;
 		}
 
+		internal static bool Enabled(ArcaneServerConfig cfg) => cfg.AllowWorldChanges && cfg.OreRegrowth;
+
 		public static void Step(IReadOnlyList<TowerBeam> beams)
 		{
-			if (Main.netMode == NetmodeID.MultiplayerClient || !ArcaneServerConfig.Instance.OreRegrowth)
+			if (Main.netMode == NetmodeID.MultiplayerClient || !Enabled(ArcaneServerConfig.Instance))
 				return;
 			foreach (TowerBeam beam in beams) {
 				TuningTowerTE owner = beam.A;

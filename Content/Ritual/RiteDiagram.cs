@@ -121,6 +121,9 @@ namespace ArcaneResonance.Content.Ritual
 	{
 		public RiteBlock Block;
 		public RiteRecipe Recipe;
+		internal Dictionary<RitePartKind, List<Point>> Parts;
+		internal RiteKind EffectiveKind;
+		internal int Choices;
 		/// <summary>Pedestals of the recipe's type on each side.</summary>
 		public int LeftPedestals, RightPedestals;
 		public int Chalk, Candles;
@@ -204,18 +207,43 @@ namespace ArcaneResonance.Content.Ritual
 		/// </summary>
 		public static RiteRecipe PickRecipe(Dictionary<RitePartKind, List<Point>> parts, RiteCoreTE te, Player starter)
 		{
+			var tied = Candidates(parts, RiteRecipes.All);
+			return Recommend(tied, te, starter);
+		}
+
+		internal static List<RiteRecipe> Candidates(Dictionary<RitePartKind, List<Point>> parts, IReadOnlyList<RiteRecipe> recipes)
+		{
 			int most = 0;
-			foreach (RiteRecipe r in RiteRecipes.All)
+			foreach (RiteRecipe r in recipes)
 				most = Math.Max(most, parts[r.Part].Count);
-			if (most == 0)
-				return RiteRecipes.All[0]; // no pedestal yet: unchanged from M1
 			var tied = new List<RiteRecipe>();
-			foreach (RiteRecipe r in RiteRecipes.All)
-				if (parts[r.Part].Count == most)
+			foreach (RiteRecipe r in recipes)
+				if (most > 0 && parts[r.Part].Count == most && !r.VariantOnly)
 					tied.Add(r);
+			return tied;
+		}
+
+		// Never re-rank against a paid inventory, and never resolve an unknown id via Get's fallback.
+		internal static RiteRecipe Select(List<RiteRecipe> tied, RiteKind? paidFor, Func<RiteRecipe> recommend) =>
+			paidFor.HasValue ? tied.Find(r => r.Kind == paidFor.Value) : recommend();
+
+		private static RiteRecipe Recommend(List<RiteRecipe> tied, RiteCoreTE te, Player starter)
+		{
+			if (tied.Count == 0)
+				return RiteRecipes.All[0]; // no pedestal yet
 			return PickAmong(tied, r => r.WorkFilter == null || (te != null && r.WorkFilter(te.Work)), te?.Core ?? default,
 				te != null ? r => r.Site == null || r.Site(te) : null,
-				starter != null ? r => r.Offerings == null || HasOfferings(starter, r) : null);
+				starter != null ? r => HasOfferings(starter, r) : null);
+		}
+
+		internal static RiteRecipe Choose(List<RiteRecipe> choices, RiteRecipe recommended, RiteKind? selected, bool cycle)
+		{
+			int i = choices.FindIndex(r => r.Kind == selected);
+			if (!cycle || choices.Count == 0)
+				return i < 0 ? recommended : choices[i];
+			if (i < 0)
+				i = choices.IndexOf(recommended);
+			return choices[(i + 1) % choices.Count];
 		}
 
 		/// <summary>
@@ -254,17 +282,39 @@ namespace ArcaneResonance.Content.Ritual
 		}
 
 		/// <summary>Checks everything except the offerings (the server cannot see inventories).</summary>
-		public static RiteCheck Evaluate(RiteCoreTE te, Player starter)
+		public static RiteCheck Evaluate(RiteCoreTE te, Player starter) => Evaluate(te, starter, null, null, false);
+
+		internal static RiteCheck Evaluate(RiteCoreTE te, Player starter, RiteKind? paidFor, RiteKind? selected = null, bool cycle = false)
 		{
-			var check = new RiteCheck { Pedestals = new List<Point>() };
-			if (te == null) {
-				check.Block = RiteBlock.Invalid;
-				check.Recipe = RiteRecipes.Get(RiteKind.MirrorVeil);
-				return check;
-			}
+			if (te == null)
+				return new RiteCheck { Block = RiteBlock.Invalid, Recipe = RiteRecipes.Get(RiteKind.MirrorVeil), Pedestals = new List<Point>() };
+			return CheckParts(te, starter, ScanParts(te.Position.X, te.Position.Y), starter.Arcane().IsUnlocked,
+				BossOrEventNear(te.Center), paidFor, selected, cycle);
+		}
+
+		/// <summary>Shared preview and start validation using one scan and the starter's research.</summary>
+		internal static RiteCheck CheckParts(RiteCoreTE te, Player starter, Dictionary<RitePartKind, List<Point>> parts,
+			Func<string, bool> unlocked, bool threatened, RiteKind? paidFor = null, RiteKind? selected = null, bool cycle = false)
+		{
 			int left = te.Position.X, top = te.Position.Y;
-			var parts = ScanParts(left, top);
-			RiteRecipe recipe = te.Running ? RiteRecipes.Get(te.Recipe) : PickRecipe(parts, te, starter);
+			var check = new RiteCheck { Parts = parts, Pedestals = new List<Point>() };
+			RiteRecipe recipe;
+			if (te.Running)
+				recipe = RiteRecipes.Get(te.Recipe);
+			else {
+				var tied = Candidates(parts, RiteRecipes.All);
+				int available = 0;
+				recipe = Select(tied, paidFor, () => {
+					var choices = tied.FindAll(r => (r.WorkFilter == null || r.WorkFilter(te.Work)) && HasOfferings(starter, r));
+					available = choices.Count;
+					return Choose(choices, Recommend(tied, te, starter), selected, cycle);
+				});
+				check.Choices = available;
+				if (recipe == null) {
+					check.Block = RiteBlock.RecipeChanged;
+					return check;
+				}
+			}
 			check.Recipe = recipe;
 			check.Pedestals.AddRange(parts[recipe.Part]);
 			foreach (Point p in check.Pedestals) {
@@ -292,17 +342,17 @@ namespace ArcaneResonance.Content.Ritual
 
 			check.TimeOk = recipe.Time();
 			check.SiteOk = recipe.Site(te);
+			check.EffectiveKind = te.Running ? te.Recipe : recipe.Variant?.Invoke(te) ?? recipe.Kind;
 			check.CoreOk = recipe.CoreOk == null || te.Core.IsEmpty || recipe.CoreOk(te.Core);
 			check.WorkOk = recipe.WorkFilter == null || recipe.WorkFilter(te.Work);
 			if (recipe.Refusal != null && !te.Core.IsEmpty && (recipe.WorkFilter == null || check.WorkOk))
 				check.Refusal = recipe.Refusal(te);
 
-			ArcanePlayer ap = starter.Arcane();
 			bool researched = true;
 			foreach (string id in recipe.Research)
-				researched &= ap.IsUnlocked(id);
+				researched &= unlocked(id);
 
-			if (te.Running)
+			if (te.Running || te.PendingRefund)
 				check.Block = RiteBlock.Running;
 			else if (!researched)
 				check.Block = RiteBlock.NotResearched;
@@ -316,12 +366,14 @@ namespace ArcaneResonance.Content.Ritual
 				check.Block = RiteBlock.NeedPedestals;
 			else if (check.Chalk < recipe.MinChalk)
 				check.Block = RiteBlock.NoChalk;
-			else if (BossOrEventNear(te.Center))
+			else if (threatened)
 				check.Block = RiteBlock.BossNearby;
 			else if (!recipe.ResidualAllowed && check.Residual)
 				check.Block = RiteBlock.WrongConditions;
-			else if (recipe.ExtraBlock != null)
-				check.Block = recipe.ExtraBlock(starter.whoAmI);
+			else {
+				var effective = check.EffectiveKind == recipe.Kind ? recipe : RiteRecipes.Get(check.EffectiveKind);
+				check.Block = effective.ExtraBlock?.Invoke(starter.whoAmI) ?? RiteBlock.None;
+			}
 			return check;
 		}
 
@@ -335,30 +387,7 @@ namespace ArcaneResonance.Content.Ritual
 			return false;
 		}
 
-		public static bool HasOfferings(Player p, RiteRecipe recipe)
-		{
-			foreach ((int type, int stack) in recipe.Offerings())
-				if (p.CountItem(type, stack) < stack)
-					return false;
-			return true;
-		}
-
-		public static void ConsumeOfferings(Player p, RiteRecipe recipe)
-		{
-			foreach ((int type, int stack) in recipe.Offerings())
-				for (int n = 0; n < stack; n++)
-					p.ConsumeItem(type);
-		}
-
-		/// <summary>Server / single player: gives offerings back. fraction 1 = all, 0.5 = half (rounded down).</summary>
-		public static void Refund(Player p, RiteRecipe recipe, float fraction)
-		{
-			foreach ((int type, int stack) in recipe.Offerings()) {
-				int n = (int)(stack * fraction);
-				if (n > 0)
-					p.QuickSpawnItem(p.GetSource_Misc("ArcaneRiteRefund"), type, n);
-			}
-		}
+		public static bool HasOfferings(Player p, RiteRecipe recipe) => new RiteBill(recipe.Offerings()).CanPay(p);
 
 		/// <summary>Server / single player: gives a crystal back to a player.</summary>
 		public static void GiveCrystal(Player p, CrystalData data)

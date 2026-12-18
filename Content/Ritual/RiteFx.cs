@@ -107,6 +107,8 @@ namespace ArcaneResonance.Content.Ritual
 		public static void OnResult(Vector2 center, RiteResult result, RiteRecipe recipe)
 		{
 			Color col = RecipeColor(recipe);
+			if (result == RiteResult.Success && Weather.WeatherRites.IsWeather(recipe.Kind))
+				Weather.WeatherFx.OnSuccess(center, recipe.Kind);
 			switch (result) {
 				case RiteResult.Success:
 				case RiteResult.Residual:

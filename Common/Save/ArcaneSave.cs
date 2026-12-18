@@ -43,12 +43,11 @@ namespace ArcaneResonance.Common.Save
 				return false;
 
 			int ver = sub.ContainsKey(VersionKey) ? sub.GetInt(VersionKey) : 0;
-			var log = ModContent.GetInstance<ArcaneResonance>().Logger;
 			if (ver > version)
-				log.Warn($"Save module '{module}' is version {ver}, newer than {version}; reading what is readable.");
+				ModContent.GetInstance<ArcaneResonance>().Logger.Warn($"Save module '{module}' is version {ver}, newer than {version}; reading what is readable.");
 			else if (ver < version) {
 				if (migrate == null || !migrate(sub, ver)) {
-					log.Warn($"Save module '{module}' version {ver} could not be migrated to {version}; dropped.");
+					ModContent.GetInstance<ArcaneResonance>().Logger.Warn($"Save module '{module}' version {ver} could not be migrated to {version}; dropped.");
 					return false;
 				}
 			}

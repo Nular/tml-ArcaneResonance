@@ -115,7 +115,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TuneToll
 				Site = te => TuningTowers.TryNearest(new Point(te.Position.X, te.Position.Y), TowerTiles, out _),
 				DurationTicks = BuildTicks,
 				Aspect = AspectRegistry.Chaos,
-				Complete = Complete,
+				TryComplete = Complete,
 			});
 
 			Signatures.Register(SignatureNpc, new Signature(
@@ -147,7 +147,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TuneToll
 		public static bool CoreOk(CrystalData core) =>
 			Signatures.Get(SignatureNpc) is Signature sig && Signatures.Match(sig, new SigilData(core, RiteForm.Domain, false)) >= 2;
 
-		private static void Complete(RiteCoreTE te, Player starter, bool residual)
+		private static RiteResult Complete(RiteCoreTE te, Player starter, bool residual)
 		{
 			var ward = new WardData {
 				Kind = RiteKind.TuneToll,
@@ -159,10 +159,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TuneToll
 				EffectTicks = EffectTicks,
 				Owner = starter?.whoAmI ?? -1,
 			};
-			if (WardSystem.Add(ward))
-				te.Core = default;
-			else
-				WardSystem.Refuse(starter, RiteKind.TuneToll);
+			return WardSystem.TryPlace(te, ward);
 		}
 
 		/// <summary>Server: the ward waits for the tide to run and one of its rifts to open inside the band.</summary>

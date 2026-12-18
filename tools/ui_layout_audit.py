@@ -105,7 +105,7 @@ def glyph(w, h, lh):
     head_h = max(40, plaque_h + 10)
     avail = max_h - 2 * 28 - head_h - 14
     out = []
-    for rows in (2, 4, 6):
+    for rows in (4, 5, 6):
         found = None
         need = 0
         for pal_stride in (38, 34, 30, 27):
@@ -139,7 +139,7 @@ def main():
                     print(f"  {'OK ' if ok else '!! '} {name}: {note}")
                     bad += 0 if ok else 1
     print(f"\n{bad} 项不通过")
-    return 0
+    return int(bad > 0)
 
 
 if __name__ == "__main__":

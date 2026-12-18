@@ -25,8 +25,9 @@ namespace ArcaneResonance.Common.Aura
 		/// <summary>
 		/// 2: adds the "base" layer (natural aura). Version 1 saves get Base = current aura.
 		/// 3 (M3 S2): adds "drainNoticeGiven" (a world saved before S2 gets the one-time chat notice, design 2.4 / section 8).
+		/// 4: adds prepaid half-points for dissonance.
 		/// </summary>
-		public const int SaveVersion = 3;
+		public const int SaveVersion = 4;
 
 		/// <summary>Ticks between two <see cref="AuraFlow"/> steps (5 s).</summary>
 		public const int FlowInterval = 300;
@@ -100,8 +101,8 @@ namespace ArcaneResonance.Common.Aura
 		/// </summary>
 		public static bool DrainEnabled => ArcaneServerConfig.Instance.AuraDrain;
 
-		/// <summary>R2's per-cell fractional aura drain (delta/2 per rising dissonance), kept in memory only, never saved.</summary>
-		private static readonly Dictionary<int, float> dissonanceDrainFraction = new();
+		/// <summary>Cells with half a point already paid towards the next rise in dissonance.</summary>
+		private static readonly HashSet<int> dissonanceCredit = new();
 
 		/// <summary>Server / single player only. Positive values are ignored while dissonance is off.</summary>
 		public static void AddDissonance(int cx, int cy, int delta)
@@ -109,34 +110,35 @@ namespace ArcaneResonance.Common.Aura
 			if (!CanWrite(cx, cy) || delta > 0 && !DissonanceEnabled)
 				return;
 			int idx = Grid.Index(cx, cy);
-			Grid.Dissonance[idx] = (ushort)Math.Clamp(Grid.Dissonance[idx] + delta, 0, AuraGrid.MaxValue);
+			int before = Grid.Dissonance[idx];
+			Grid.Dissonance[idx] = (ushort)Math.Clamp(before + delta, 0, AuraGrid.MaxValue);
 			dirty.Add(idx);
-			DrainForDissonance(idx, delta);
+			int rise = Grid.Dissonance[idx] - before;
+			if (rise > 0 && DrainEnabled)
+				TryDrainHalfPoints(idx, rise, dissonanceCredit);
 		}
 
-		/// <summary>
-		/// R2 (design 2.4): rising dissonance (delta &gt; 0) also drains half as much aura from the same cell. The
-		/// fractional amount (delta/2) accumulates until a whole point is due (n=1 would otherwise never drain), and the
-		/// drain only happens while the result would stay at or above <see cref="DrainedBelow"/>; a refused drain keeps
-		/// its accumulated amount for next time. Purify (delta &lt;= 0) never returns aura (R4: purification is pure).
-		/// </summary>
-		private static void DrainForDissonance(int idx, int delta)
+		/// <summary>Charge in half-points. Round up once, then use the paid half on the next request.
+		/// A refused cycle changes neither the balance nor the credit.</summary>
+		internal static bool TryDrainHalfPoints(int idx, int halves, HashSet<int> credit)
 		{
-			if (delta <= 0 || !DrainEnabled)
-				return;
-			dissonanceDrainFraction.TryGetValue(idx, out float frac);
-			frac += delta / 2f;
-			int whole = (int)frac;
-			if (whole > 0) {
-				int current = Grid.Aura[idx];
-				if (current - whole >= DrainedBelow) {
-					Grid.Aura[idx] = (ushort)(current - whole);
-					frac -= whole;
-					dirty.Add(idx);
-				}
-				// else: refused this time; the whole accumulated amount (including the pending point) waits for the aura to recover
+			if (halves <= 0)
+				return true;
+			if (Grid == null || Main.netMode == NetmodeID.MultiplayerClient || (uint)idx >= Grid.Aura.Length)
+				return false;
+			int due = halves - (credit.Contains(idx) ? 1 : 0);
+			int charge = (due + 1) / 2;
+			if (charge > 0) {
+				if (Grid.Aura[idx] - charge < DrainedBelow)
+					return false;
+				Grid.Aura[idx] -= (ushort)charge;
+				dirty.Add(idx);
 			}
-			dissonanceDrainFraction[idx] = frac;
+			if ((due & 1) == 1)
+				credit.Add(idx);
+			else
+				credit.Remove(idx);
+			return true;
 		}
 
 		/// <summary>Aura below this is 灵枯 (drained).</summary>
@@ -212,7 +214,7 @@ namespace ArcaneResonance.Common.Aura
 			refreshTimer = 0;
 			needsSeed = true;
 			lastRequestCell = new Point(-9999, -9999);
-			dissonanceDrainFraction.Clear();
+			dissonanceCredit.Clear();
 			drainNoticeGiven = true; // LoadWorldData flips this to false for a world saved before S2 existed
 			AuraFlow.Reset();
 		}
@@ -240,6 +242,8 @@ namespace ArcaneResonance.Common.Aura
 				// Tendency stores runtime ids; the palette maps them back to names if composite ids move.
 				t["palette"] = AspectRegistry.All.Select(a => a.Name).ToList();
 				t["drainNoticeGiven"] = drainNoticeGiven;
+				if (dissonanceCredit.Count > 0)
+					t["dissonanceCredit"] = dissonanceCredit.ToList();
 			});
 		}
 
@@ -265,6 +269,10 @@ namespace ArcaneResonance.Common.Aura
 				Grid.Fill(DefaultAura, 0, AspectRegistry.None);
 				return;
 			}
+			dissonanceCredit.Clear();
+			foreach (int idx in t.GetList<int>("dissonanceCredit"))
+				if ((uint)idx < Grid.Aura.Length)
+					dissonanceCredit.Add(idx);
 			RemapTendency(t.GetList<string>("palette"));
 			bool baseOk = false;
 			if (t.ContainsKey("base")) {

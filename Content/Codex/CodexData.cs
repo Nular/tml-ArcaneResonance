@@ -107,13 +107,13 @@ namespace ArcaneResonance.Content.Codex
 		private static readonly Func<Player, bool> AnyNote = p => ResearchData.Notes.Any(n => p.Arcane().IsUnlocked(n.Id));
 
 		/// <summary>A boss signature clue was read, by any source.</summary>
-		private static readonly Func<Player, bool> AnyClue = p => p.Research().Clues.Count > 0;
+		private static readonly Func<Player, bool> AnyClue = p => p.Research().Clues.Current().Any();
 
 		/// <summary>A counter was seen working on this NPC type (the codex records it by itself).</summary>
 		private static Func<Player, bool> CounterOn(int npcType) =>
 			p => p.Research().Counters.Keys.Any(k => k.boss == ScanTargets.NpcKey(npcType));
 
-		private static readonly Func<Player, bool> AnyCounter = p => p.Research().Counters.Count > 0 || p.Research().Attempts.Count > 0;
+		private static readonly Func<Player, bool> AnyCounter = p => p.Research().HasSeenCounter;
 
 		/// <summary>Before the Eye / evil boss fight gate of the "Anchor" and "Study" notes.</summary>
 		private static readonly Func<bool> EyeOrEvilDown = () => NPC.downedBoss1 || NPC.downedBoss2;

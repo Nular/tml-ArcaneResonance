@@ -102,7 +102,7 @@ namespace ArcaneResonance.Content.Ritual.Anchor
 				Site = te => InUnderworld(te.Position.Y),
 				DurationTicks = 45 * 60,
 				Aspect = AspectRegistry.Order,
-				Complete = Complete,
+				TryComplete = Complete,
 			});
 			Signatures.Register(NPCID.WallofFlesh, new Signature(
 				new[] { AspectRegistry.Fire, AspectRegistry.Earth, AspectRegistry.Order }, RiteForm.Anchor,
@@ -115,7 +115,7 @@ namespace ArcaneResonance.Content.Ritual.Anchor
 		}
 
 		/// <summary>Server / single player: the rite finished. The core crystal goes into the ward.</summary>
-		private static void Complete(RiteCoreTE te, Player starter, bool residual)
+		private static RiteResult Complete(RiteCoreTE te, Player starter, bool residual)
 		{
 			var ward = new WardData {
 				Kind = RiteKind.AbyssNail,
@@ -127,10 +127,7 @@ namespace ArcaneResonance.Content.Ritual.Anchor
 				EffectTicks = EffectTicks,
 				Owner = starter?.whoAmI ?? -1,
 			};
-			if (WardSystem.Add(ward))
-				te.Core = default;
-			else
-				WardSystem.Refuse(starter, RiteKind.AbyssNail);
+			return WardSystem.TryPlace(te, ward);
 		}
 
 		/// <summary>Any boss whose centre enters the band; the Wall's eyes do not count (the mouth carries the signature).</summary>

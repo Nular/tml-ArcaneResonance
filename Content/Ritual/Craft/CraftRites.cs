@@ -138,7 +138,7 @@ namespace ArcaneResonance.Content.Ritual.Craft
 			r.ExtraBlock = Hardmode;
 			r.Produce = (te, p, residual) => {
 				if (!CrystalCraft.TryFuse(te.Core, CrystalCraft.Of(te.Work), out CrystalData made))
-					return new[] { te.Work }; // the pair was checked at the start; if the world changed since, give the work crystal back and keep the core
+					return System.Array.Empty<Item>(); // settlement returns the unchanged work and the original bill
 				te.Core = default;
 				return new[] { ArcaneCrystal.Make(made) };
 			};
@@ -194,7 +194,7 @@ namespace ArcaneResonance.Content.Ritual.Craft
 			r.ExtraBlock = Hardmode;
 			r.Produce = (te, p, residual) => {
 				if (te.Work.ModItem is not QuenchAgent agent)
-					return new[] { te.Work };
+					return System.Array.Empty<Item>(); // settlement returns the unchanged work and the original bill
 				CrystalData core = te.Core;
 				// Design 5.6.7: from hardmode on a tier 3 crystal with the trait; from "all three mechanical bosses" a tier 4 crystal with it.
 				int tier = ArcaneZones.Stage() >= 4 ? CrystalData.MaxTier : CrystalData.MaxGrowTier;
@@ -216,7 +216,7 @@ namespace ArcaneResonance.Content.Ritual.Craft
 			r.ExtraBlock = Hardmode;
 			r.Produce = (te, p, residual) => {
 				if (te.Work.ModItem is not BossShard shard || !RuneNames.TryItemType(shard.RuneIndex, out int rune))
-					return new[] { te.Work }; // no rune item in this build: nothing is lost
+					return System.Array.Empty<Item>(); // settlement returns the unchanged work and the original bill
 				te.Core = default;
 				return new[] { new Item(rune) };
 			};

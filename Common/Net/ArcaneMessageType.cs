@@ -24,5 +24,11 @@ namespace ArcaneResonance.Common.Net
 		RiteWorkInsert = 7,
 		/// <summary>Client -> server: x i16, y i16. M3 S3: takes the work item back out of a craft rite's work slot.</summary>
 		RiteWorkTake = 8,
+		/// <summary>Client -> server: current missing mana u8. The server selects and debits one pool.</summary>
+		PoolRegenRequest = 9,
+		/// <summary>Server -> client: grant id u8, amount u8.</summary>
+		PoolRegenGrant = 10,
+		/// <summary>Client -> server: grant id u8, unused amount u8 (e.g. natural regen during transit).</summary>
+		PoolRegenReturn = 11,
 	}
 }

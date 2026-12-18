@@ -47,7 +47,10 @@ namespace ArcaneResonance.Content.Ritual
 
 		// K4 (server / single player). One entry per running area counter; shortcut: areaAdapted is cleared when the fight changes
 		// (a boss or an event starts or ends), not per event type.
-		private sealed record Area(int Buff, uint End, Vector2 Center, float Radius, int[] Types, int Rescan, int Rep);
+		private sealed record Area(int Buff, uint End, Vector2 Center, float Radius, int[] Types, int Rescan, int Rep, int Caster)
+		{
+			public bool Announced;
+		}
 		private static readonly List<Area> areas = new();
 		private static readonly HashSet<int> areaAdapted = new();
 		private static readonly List<Func<Player, SigilData, bool>> eventCasts = new();
@@ -242,7 +245,7 @@ namespace ArcaneResonance.Content.Ritual
 				return false;
 			Signature sig = Signatures.Get(tower.type);
 			int matches = Signatures.Match(sig, sigil);
-			if (matches < 2 || !TryApply(tower, tower, sig, matches, sigil.Core))
+			if (matches < 2 || !TryApply(tower, tower, sig, matches, sigil.Core, owner))
 				return false;
 			pillarDone.Add(tower.whoAmI);
 			PillarCounterApplied?.Invoke(tower);
@@ -374,14 +377,14 @@ namespace ArcaneResonance.Content.Ritual
 			}
 			Signature sig = Signatures.Get(boss.type);
 			int matches = Signatures.Match(sig, sigil);
-			if (matches < 2 || !TryApply(target, boss, sig, matches, sigil.Core))
+			if (matches < 2 || !TryApply(target, boss, sig, matches, sigil.Core, src == CounterSource.Sigil ? owner : -1))
 				return false;
 			teamCounters++;
 			BroadcastState();
 			return true;
 		}
 
-		private static bool TryApply(NPC target, NPC boss, Signature sig, int matches, CrystalData core)
+		private static bool TryApply(NPC target, NPC boss, Signature sig, int matches, CrystalData core, int caster)
 		{
 			if (!boss.TryGetGlobalNPC(out CounterGlobalNPC g))
 				return false;
@@ -399,7 +402,9 @@ namespace ArcaneResonance.Content.Ritual
 			ticks *= Craft.CoreTraits.CounterDurationMult(core); // 共鸣 (T2-E): +10%
 			int duration = Math.Max(60, (int)ticks);
 			target.AddBuff(sig.CounterBuff, duration); // the server's AddBuff syncs the NPC's buffs
-			AnnounceCounter(target, boss.type, duration);
+			if (!target.HasBuff(sig.CounterBuff))
+				return false;
+			AnnounceCounter(target, boss.type, duration, caster);
 			return true;
 		}
 
@@ -438,27 +443,26 @@ namespace ArcaneResonance.Content.Ritual
 			length *= Craft.CoreTraits.CounterDurationMult(sigil.Core); // 共鸣 (T2-E): +10%
 			int duration = Math.Max(60, (int)length);
 			var area = new Area(sig.CounterBuff, Main.GameUpdateCount + (uint)duration, center, Math.Max(16f, radius), (int[])npcTypes.Clone(),
-				Math.Clamp(rescanEvery, 1, 60), repType);
+				Math.Clamp(rescanEvery, 1, 60), repType, src == CounterSource.Sigil ? owner : -1);
 			areas.Add(area);
 			teamCounters++;
 			BroadcastState();
-			NPC first = ApplyArea(area, duration);
-			if (first != null)
-				AnnounceCounter(first, repType, duration);
+			ApplyArea(area, duration);
 			return true;
 		}
 
-		/// <summary>Gives the area's debuff to every matching NPC that lacks it; returns the first one hit (the line and burst go there).</summary>
-		private static NPC ApplyArea(Area area, int ticksLeft)
+		/// <summary>Announce once, on the first actual hit, even if it only comes on a later scan.</summary>
+		private static void ApplyArea(Area area, int ticksLeft)
 		{
-			NPC first = null;
 			foreach (NPC n in Main.ActiveNPCs) {
 				if (n.HasBuff(area.Buff) || Array.IndexOf(area.Types, n.type) < 0 || n.Distance(area.Center) > area.Radius)
 					continue;
 				n.AddBuff(area.Buff, Math.Max(1, ticksLeft));
-				first ??= n;
+				if (!area.Announced && n.HasBuff(area.Buff)) {
+					area.Announced = true;
+					AnnounceCounter(n, area.Rep, ticksLeft, area.Caster);
+				}
 			}
-			return first;
 		}
 
 		public override void PostUpdateNPCs()
@@ -479,17 +483,18 @@ namespace ArcaneResonance.Content.Ritual
 		}
 
 		/// <summary>Server: tells clients to play the counter's line and burst at an NPC; single player plays it. sigOwner = the NPC type whose signature it is.</summary>
-		private static void AnnounceCounter(NPC at, int sigOwner, int duration)
+		private static void AnnounceCounter(NPC at, int sigOwner, int duration, int caster)
 		{
 			if (Main.netMode == NetmodeID.Server) {
 				ModPacket p = ArcaneNet.Start(RitualMsg.SigilCounter);
 				p.Write((byte)at.whoAmI);
 				p.Write((ushort)duration);
 				p.Write(sigOwner);
+				p.Write((short)caster);
 				p.Send();
 			}
 			else
-				CounterFx(at, sigOwner);
+				CounterFx(at, sigOwner, caster);
 		}
 
 		private static void HandleCounter(BinaryReader r, int from)
@@ -497,16 +502,19 @@ namespace ArcaneResonance.Content.Ritual
 			int who = r.ReadByte();
 			r.ReadUInt16();
 			int sigOwner = r.ReadInt32();
+			int caster = r.ReadInt16();
 			if (who < Main.maxNPCs && Main.npc[who].active)
-				CounterFx(Main.npc[who], sigOwner);
+				CounterFx(Main.npc[who], sigOwner, caster);
 		}
 
 		/// <summary>Client: the boss's line above its head and a burst in its signature's first aspect colour. sigOwner = NPC type that holds the signature (a part shows its boss's line).</summary>
-		private static void CounterFx(NPC npc, int sigOwner)
+		private static void CounterFx(NPC npc, int sigOwner, int caster)
 		{
 			if (Main.dedServ)
 				return;
 			Signature sig = Signatures.Get(sigOwner);
+			if (sig != null)
+				Research.CodexSystem.Confirmed(npc, sigOwner, sig, caster);
 			Color gold = AspectRegistry.Get(sig?.Aspects[0] ?? AspectRegistry.Order).Color;
 			CombatText.NewText(npc.Hitbox, gold, (sig?.Line ?? CounterLine).Value, dramatic: true);
 			FxParticles.Burst(npc.Center, 60, 6f, gold, 0.4f, 40, layer: FxLayer.BehindProjectiles);

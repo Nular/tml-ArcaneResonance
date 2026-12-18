@@ -22,7 +22,7 @@ namespace ArcaneResonance.Content.Research
 		private readonly Dictionary<(string world, string boss), HashSet<int>> seen = new();
 
 		/// <summary>Synced world id (WorldData sends UniqueId); "" before a world is loaded.</summary>
-		private static string WorldKey => Main.ActiveWorldFileData?.UniqueId.ToString() ?? "";
+		internal static string WorldKey => Main.ActiveWorldFileData?.UniqueId.ToString() ?? "";
 
 		public static int MovesSeen(Player player, int npcType)
 		{

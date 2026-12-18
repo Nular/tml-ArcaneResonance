@@ -269,10 +269,12 @@ Research: {
 		Clues: 签名线索
 		Counters: 见过的克制
 		CounterRow: "{0}：{1} 生效（×{2}）"
-		Attempts: 尝试记录
+		Attempts: 我的尝试（各世界历次最佳匹配）
 		AttemptNone: "{0}：{1} - 无共鸣"
 		AttemptWeak: "{0}：{1} - 有微弱共鸣"
-		AttemptWorked: "{0}：{1} - 生效"
+		AttemptMatched: "{0}：{1} - 魔素相合"
+		LegacyClue: "旧笔记，世界不明 · {0} · {1}"
+		OwnCounter: "（其中我的秘印 ×{0}）"
 
 		Hint: {
 			Scan: 用观测棱镜再扫描 {0} 种东西（按住左键 1 秒）。
@@ -976,12 +978,17 @@ Ritual: {
 	}
 
 	Rite: {
-		ResidualWarning: 天时或地利不对（看上面的预览）：这次只能铸出残印。
+		ResidualWarning: 天时、地利或阵核不合，这次只能得到残缺效果。
 		WardFull: 世上的镇印已经多得载不动了。供品退还给你，阵核仍留在阵心。
 		Ok: 有
 		No: 缺
 		Preview: "{0}：{1} 左 {2} 右 {3}（每边 ≥ {4}） | 粉笔 {5}/{6} | 烛台 {7} | 不稳定 {8} | 天时 {9} | 地利 {10}"
 		PreviewWork: 工件：{0}
+		Quote: "祭品 · {0} | 阵核相合 · {1}"
+		FullSigil: 预计铸成正印。
+		Confirm: "{0} 秒内再次右键，支付祭品并开始仪式。"
+		Cycle: "已备齐 {0} 套配方的祭品。按住 Ctrl 右键切换。"
+		Returned: 祭品已退回。
 		UnstableParts: 法阵不稳（不稳定度 {0}）：可能出失衡事件，处理不好仪式会失败。
 		NeedPedestalsOf: "{0}：左 {1}、右 {2}；每边至少 {3} 个，以阵心为轴左右镜像。"
 		TendNoMana: 魔力不够，稳不住基座（要 {0}）。
@@ -1010,16 +1017,18 @@ Ritual: {
 			Disabled: 服务器设置关掉了天象与改动世界的仪式。
 			HostOnly: 只有房主能开始这个仪式。
 			None: ""
-			RecipeChanged: 服务器把这个法阵认成了另一个仪式。祭品已退回，看一下预览再试。
+			RecipeChanged: 法阵、条件或祭品已变，仪式未开始。已付祭品会退回，请重新预览。
 			NoWork: 先往阵心里放一件工件（手持要装订/开孔的东西右键阵心）。
 			StageLocked: 世界的进度还不够做这个仪式。
 		}
 
 		Result: {
 			Success: 秘仪完成，镜光帷幕秘印出现了。
-			Residual: 秘仪完成，但天时地利不对：得到一枚残印。
-			Failed: 仪式失衡崩溃了。祭品返还一半，阵核保住了。
+			Residual: 天时、地利或阵核不合，仪式只留下残缺效果。
+			Failed: 仪式失衡崩溃了。已按阵核特性退回部分祭品，阵核保留。
 			Cancelled: 仪式中断了。
+			NodeBlocked: 此处无法再立灵脉。祭品已退，阵核保留。
+			Refused: 仪式条件已变，本次未生效，祭品已退回。
 			Imbalance: ""
 		}
 	}
@@ -1825,8 +1834,8 @@ Configs: {
 		}
 
 		FlashIntensity: {
-			Label: 闪光强度（%）
-			Tooltip: 全屏闪光始终很短（0.15 秒）且不超过 30% 亮度。
+			Label: 闪光强度（%）（暂未启用）
+			Tooltip: 当前版本保留此设置，调整它暂时不会改变游戏效果。
 		}
 
 		TeammateEffectBrightness: {
@@ -1835,13 +1844,13 @@ Configs: {
 		}
 
 		EnemyProjectileOutline: {
-			Label: 敌弹描边 (M3)
-			Tooltip: 给敌方弹幕加一圈细描边，保证光效不挡住它们。
+			Label: 敌弹描边（暂未启用）
+			Tooltip: 当前版本保留此设置，调整它暂时不会改变游戏效果。
 		}
 
 		Distortion: {
-			Label: 扭曲效果
-			Tooltip: 秘印和仪式的屏幕波纹、热浪。“低”档始终关闭。
+			Label: 扭曲效果（暂未启用）
+			Tooltip: 当前版本保留此设置，调整它暂时不会改变游戏效果。
 		}
 	}
 
@@ -1945,8 +1954,8 @@ Configs: {
 		}
 
 		Backlash: {
-			Label: 反噬 (M3)
-			Tooltip: 在灵枯的格里硬施大法术会伤到施法者（不致死）。
+			Label: 反噬（暂未启用）
+			Tooltip: 当前版本保留此设置，调整它暂时不会改变游戏效果。
 		}
 
 		AuraAffectsSpells: {
@@ -1955,8 +1964,8 @@ Configs: {
 		}
 
 		AuraAffectsAllMagic: {
-			Label: 灵气调制全部魔法武器 (M3)
-			Tooltip: 原版和其他 mod 的魔法武器也受灵气影响。
+			Label: 灵气调制全部魔法武器（暂未启用）
+			Tooltip: 当前版本保留此设置，调整它暂时不会改变游戏效果。
 		}
 
 		RandomSignatures: {
@@ -1965,8 +1974,8 @@ Configs: {
 		}
 
 		ShareResearchWithTeam: {
-			Label: 队伍共享研究 (M2)
-			Tooltip: 同队玩家共享研究进度。
+			Label: 队伍共享签名线索
+			Tooltip: 同队玩家共享新发现的首领签名线索。研究解锁进度由个人保存。
 		}
 
 		MaxProjectilesPerCast: {

@@ -113,7 +113,7 @@ namespace ArcaneResonance.Content.Ritual.Sky
 			(ItemID.SoulofFright, 3), (ItemID.SoulofMight, 3), (ItemID.SoulofSight, 3),
 		};
 
-		private void Register(RiteKind kind, string key, string research, int aspect, Func<(int, int)[]> offerings, Func<bool> time, Action<RiteCoreTE, Player> run)
+		private void Register(RiteKind kind, string key, string research, int aspect, Func<(int, int)[]> offerings, Func<bool> time, Func<RiteCoreTE, RiteResult> run)
 		{
 			RiteRecipes.Register(new RiteRecipe {
 				Kind = kind,
@@ -134,7 +134,11 @@ namespace ArcaneResonance.Content.Ritual.Sky
 				DurationTicks = BuildTicks,
 				Aspect = aspect,
 				ExtraBlock = starter => Block(starter, kind),
-				Complete = (te, p, residual) => run(te, p),
+				TryComplete = (te, p, residual) => Block(te.Starter, kind) switch {
+					RiteBlock.None => run(te),
+					RiteBlock.Cooldown => RiteResult.Cooldown,
+					_ => RiteResult.Refused,
+				},
 			});
 		}
 
@@ -164,61 +168,32 @@ namespace ArcaneResonance.Content.Ritual.Sky
 			return SkyRiteSystem.CooldownOf(kind) > 0 ? RiteBlock.Cooldown : RiteBlock.None;
 		}
 
-		/// <summary>
-		/// M5 T6 (t5a S4): <see cref="Block"/> only runs when a rite starts, so two sky discs started together both pass the cooldown. The one that finishes second finds it running,
-		/// gives the offerings back and says so. True when the rite may go on.
-		/// </summary>
-		private static bool StillReady(Player starter, RiteKind kind)
+		private static RiteResult Meteor(RiteCoreTE te)
 		{
-			int left = SkyRiteSystem.CooldownOf(kind);
-			if (left <= 0)
-				return true;
-			if (starter != null && starter.active) {
-				RiteDiagram.Refund(starter, RiteRecipes.Get(kind), 1f);
-				var text = NetworkText.FromKey("Mods.ArcaneResonance.Ritual.Rite.Block.Cooldown", Math.Max(1, left / 3600));
-				if (Main.netMode == NetmodeID.Server)
-					Terraria.Chat.ChatHelper.SendChatMessageToClient(text, Color.IndianRed, starter.whoAmI);
-				else
-					Main.NewText(text.ToString(), Color.IndianRed);
-			}
-			return false;
+			if (!SkyRiteSystem.CallMeteor(out _))
+				return RiteResult.NoMeteor;
+			return StartCooldown(RiteKind.CallMeteor);
 		}
 
-		private static void Meteor(RiteCoreTE te, Player starter)
+		private static RiteResult Shower(RiteCoreTE te)
 		{
-			if (!StillReady(starter, RiteKind.CallMeteor))
-				return;
-			if (SkyRiteSystem.CallMeteor(out bool capReached)) {
-				SkyRiteSystem.StartCooldown(RiteKind.CallMeteor);
-				SkyRiteSystem.Sync();
-				return;
-			}
-			// Nothing landed: give the offerings back, no cooldown.
-			if (starter != null && starter.active)
-				RiteDiagram.Refund(starter, RiteRecipes.Get(RiteKind.CallMeteor), 1f);
-			string line = SkyText.Get("MeteorEnough", "The sky already holds enough stone. The rite finds nothing to call.").Value;
-			if (Main.netMode == NetmodeID.Server)
-				Terraria.Chat.ChatHelper.BroadcastChatMessage(NetworkText.FromKey("Mods.ArcaneResonance.M4D.Sky.MeteorEnough"), Color.IndianRed);
-			else
-				Main.NewText(line, Color.IndianRed);
-		}
-
-		private static void Shower(RiteCoreTE te, Player starter)
-		{
-			if (!StillReady(starter, RiteKind.StarShower))
-				return;
 			SkyRiteSystem.StartShower();
-			SkyRiteSystem.StartCooldown(RiteKind.StarShower);
-			SkyRiteSystem.Sync();
+			return StartCooldown(RiteKind.StarShower);
 		}
 
-		private static void FinalMoon(RiteCoreTE te, Player starter)
+		private static RiteResult FinalMoon(RiteCoreTE te)
 		{
-			if (!StillReady(starter, RiteKind.FinalMoon))
-				return;
+			if (!(Main.snowMoon || Main.pumpkinMoon) || !te.BillMatches(MoonOfferings()))
+				return RiteResult.Refused;
 			SkyRiteSystem.EndMoons();
-			SkyRiteSystem.StartCooldown(RiteKind.FinalMoon);
+			return StartCooldown(RiteKind.FinalMoon);
+		}
+
+		private static RiteResult StartCooldown(RiteKind kind)
+		{
+			SkyRiteSystem.StartCooldown(kind);
 			SkyRiteSystem.Sync();
+			return RiteResult.Success;
 		}
 	}
 

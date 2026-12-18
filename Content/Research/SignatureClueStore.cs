@@ -101,16 +101,8 @@ namespace ArcaneResonance.Content.Research
 			p.Send(to);
 		}
 
-		public IReadOnlyCollection<int> Known(Player player, int npcType)
-		{
-			var result = new List<int>();
-			if (!player.Research().Clues.TryGetValue(ScanTargets.NpcKey(npcType), out HashSet<string> set))
-				return result;
-			foreach (string name in set)
-				if (AspectRegistry.TryGet(name, out AspectDef def))
-					result.Add(def.Id);
-			return result;
-		}
+		public IReadOnlyCollection<int> Known(Player player, int npcType) =>
+			player.Research().Clues.Known(TrueNamePlayer.WorldKey, ScanTargets.NpcKey(npcType), Ritual.Signatures.Get(npcType));
 	}
 
 	/// <summary>A clue lands: a small rune ring closes in on the player and follows them (FxParticle.Follow). Client only.</summary>

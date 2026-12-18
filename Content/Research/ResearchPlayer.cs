@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
-using ArcaneResonance.Common.Aspects;
+using ArcaneResonance.Content.Ritual;
 using ArcaneResonance.Common.Players;
 using ArcaneResonance.Common.Save;
 using Terraria.ModLoader;
@@ -16,8 +16,8 @@ namespace ArcaneResonance.Content.Research
 	public sealed class ResearchPlayer : ModPlayer
 	{
 		public const string SaveKey = "a.research";
-		/// <summary>v2 (M2 A1): adds "cluesrc". v1 saves load unchanged (sources unknown).</summary>
-		public const int SaveVersion = 2;
+		/// <summary>v3 scopes randomized clues and records personal sigil successes separately.</summary>
+		public const int SaveVersion = 3;
 
 		/// <summary>Scans done per pool.</summary>
 		public readonly Dictionary<string, int> PoolScans = new();
@@ -28,11 +28,12 @@ namespace ArcaneResonance.Content.Research
 
 		/// <summary>Scans done on the pool of a codex key.</summary>
 		public int TimesForKey(string key) => TimesScanned(KeyPools.TryGetValue(key, out string pool) ? pool : key, key);
-		/// <summary>Boss NPC key -> revealed signature aspect names.</summary>
-		public readonly Dictionary<string, HashSet<string>> Clues = new();
+		internal readonly ClueJournal Clues = new();
 		/// <summary>(boss NPC key, counter buff name) -> times seen working.</summary>
 		public readonly Dictionary<(string boss, string counter), int> Counters = new();
-		/// <summary>(boss NPC key, arcanum id) -> best aspect matches of a try (0 none, 1 faint, 2+ worked).</summary>
+		internal readonly Dictionary<(string boss, string counter), int> OwnCounters = new();
+		internal bool HasSeenCounter => Counters.Count > 0;
+		/// <summary>Best matches across attempts. Even a full match can be blocked by the team cap.</summary>
 		public readonly Dictionary<(string boss, string arcanum), int> Attempts = new();
 
 		public int TimesScanned(string pool, string key)
@@ -64,22 +65,17 @@ namespace ArcaneResonance.Content.Research
 			return given.ToArray();
 		}
 
-		/// <summary>(boss NPC key, aspect name) -> where the clue first came from (M2 A1; ClueSource as a byte).</summary>
-		public readonly Dictionary<(string boss, string aspect), byte> ClueSources = new();
-
-		/// <summary>Returns true when the aspect was new for this boss. Prefer SignatureClues.Reveal, which also records the source and shares.</summary>
 		public bool AddClue(int bossType, int aspect) => AddClue(bossType, aspect, Common.Research.ClueSource.Scan);
 
-		public bool AddClue(int bossType, int aspect, Common.Research.ClueSource src)
+		public bool AddClue(int bossType, int aspect, Common.Research.ClueSource src) =>
+			Clues.Add(TrueNamePlayer.WorldKey, ScanTargets.NpcKey(bossType), Signatures.Get(bossType), aspect, (byte)src);
+
+		internal void Observe((string boss, string counter) key, bool ownSigil, bool firstSeen)
 		{
-			string boss = ScanTargets.NpcKey(bossType);
-			if (!Clues.TryGetValue(boss, out HashSet<string> set))
-				Clues[boss] = set = new HashSet<string>();
-			string name = AspectRegistry.Get(aspect).Name;
-			if (!set.Add(name))
-				return false;
-			ClueSources[(boss, name)] = (byte)src;
-			return true;
+			if (firstSeen)
+				Counters[key] = Counters.GetValueOrDefault(key) + 1;
+			if (ownSigil)
+				OwnCounters[key] = OwnCounters.GetValueOrDefault(key) + 1;
 		}
 
 		public override void Initialize()
@@ -88,7 +84,7 @@ namespace ArcaneResonance.Content.Research
 			CodexKeys.Clear();
 			KeyPools.Clear();
 			Clues.Clear();
-			ClueSources.Clear();
+			OwnCounters.Clear();
 			Counters.Clear();
 			Attempts.Clear();
 		}
@@ -99,10 +95,11 @@ namespace ArcaneResonance.Content.Research
 				t["pools"] = PoolScans.Select(p => new TagCompound { ["k"] = p.Key, ["n"] = p.Value }).ToList();
 				t["codex"] = CodexKeys.ToList();
 				t["keypools"] = KeyPools.Select(p => new TagCompound { ["k"] = p.Key, ["p"] = p.Value }).ToList();
-				t["clues"] = Clues.Select(c => new TagCompound { ["boss"] = c.Key, ["aspects"] = c.Value.ToList() }).ToList();
-				t["counters"] = Counters.Select(c => new TagCompound { ["boss"] = c.Key.boss, ["counter"] = c.Key.counter, ["n"] = c.Value }).ToList();
+				Clues.Save(t);
+				t["counters"] = Counters.Select(c => new TagCompound {
+					["boss"] = c.Key.boss, ["counter"] = c.Key.counter, ["n"] = c.Value, ["own"] = OwnCounters.GetValueOrDefault(c.Key)
+				}).ToList();
 				t["tries"] = Attempts.Select(c => new TagCompound { ["boss"] = c.Key.boss, ["arcanum"] = c.Key.arcanum, ["m"] = c.Value }).ToList();
-				t["cluesrc"] = ClueSources.Select(c => new TagCompound { ["boss"] = c.Key.boss, ["a"] = c.Key.aspect, ["s"] = c.Value }).ToList();
 			});
 		}
 
@@ -116,15 +113,16 @@ namespace ArcaneResonance.Content.Research
 						CodexKeys.Add(k);
 				foreach (TagCompound p in t.GetList<TagCompound>("keypools"))
 					KeyPools[p.GetString("k")] = p.GetString("p");
-				foreach (TagCompound c in t.GetList<TagCompound>("clues"))
-					Clues[c.GetString("boss")] = new HashSet<string>(c.GetList<string>("aspects"));
-				foreach (TagCompound c in t.GetList<TagCompound>("counters"))
-					Counters[(c.GetString("boss"), c.GetString("counter"))] = c.GetInt("n");
+				Clues.Load(t);
+				foreach (TagCompound c in t.GetList<TagCompound>("counters")) {
+					var key = (c.GetString("boss"), c.GetString("counter"));
+					Counters[key] = c.GetInt("n");
+					if (c.GetInt("own") > 0)
+						OwnCounters[key] = c.GetInt("own");
+				}
 				foreach (TagCompound c in t.GetList<TagCompound>("tries"))
 					Attempts[(c.GetString("boss"), c.GetString("arcanum"))] = c.GetInt("m");
-				foreach (TagCompound c in t.GetList<TagCompound>("cluesrc"))
-					ClueSources[(c.GetString("boss"), c.GetString("a"))] = c.GetByte("s");
-			}, migrate: (t, from) => true); // v1 -> v2: "cluesrc" is new and optional; GetList returns empty
+			}, migrate: (t, from) => from >= 1);
 		}
 
 		public override void OnEnterWorld()

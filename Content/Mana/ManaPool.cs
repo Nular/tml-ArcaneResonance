@@ -4,6 +4,7 @@ using System.IO;
 using ArcaneResonance.Common.Aura;
 using ArcaneResonance.Common.Data;
 using ArcaneResonance.Common.Players;
+using ArcaneResonance.Common.Net;
 using ArcaneResonance.Common.Research;
 using ArcaneResonance.Common.Save;
 using ArcaneResonance.Content.Alchemy;
@@ -32,7 +33,7 @@ namespace ArcaneResonance.Content.Mana
 	/// </summary>
 	public sealed class ManaPoolTE : ModTileEntity, IManaSource
 	{
-		public const int SaveVersion = 2;
+		public const int SaveVersion = 3; // v3 stores prepaid bloom half-points
 		/// <summary>Capacity of a pool (level 0). A deep pool (level 1, M3 T2-A) holds <see cref="DeepCapacity"/>; read <see cref="Capacity"/> of the entity.</summary>
 		public const int BaseCapacity = 1000;
 		public const int DeepCapacity = 3000;
@@ -47,8 +48,8 @@ namespace ArcaneResonance.Content.Mana
 
 		/// <summary>R1 (M3 S2, design 2.4/2.4.1): the first this many mature blooms per aura cell never drain it.</summary>
 		public const int FreeBloomsPerCell = 6;
-		/// <summary>R1: each bloom past the free count asks to drain this much aura per fill cycle (2 s), accumulated to a whole point.</summary>
-		public const float ExtraDrainPerCycle = 0.5f;
+		/// <summary>Each bloom beyond the free count costs one half-point per cycle.</summary>
+		public const int ExtraDrainHalves = 1;
 
 		/// <summary>0 = pool, 1 = deep pool (M3 T2-A, design 5.5; saved in v2).</summary>
 		public byte Level;
@@ -62,8 +63,8 @@ namespace ArcaneResonance.Content.Mana
 		private int tick;
 		private bool dirty;
 
-		/// <summary>R1: per aura-cell index, this pool's own running drain commitment for its "extra" blooms. Not saved (2 s of progress at most is lost on reload).</summary>
-		private readonly Dictionary<int, float> cellDrainFraction = new();
+		/// <summary>Cells with a prepaid half-point, persisted with this pool.</summary>
+		private readonly HashSet<int> cellCredit = new();
 
 		/// <summary>Mature bloom tiles in range (server: last fill; client: rescanned by the effects).</summary>
 		internal readonly List<Point16> BloomSpots = new();
@@ -162,7 +163,10 @@ namespace ArcaneResonance.Content.Mana
 
 		/// <summary>True when p stands close enough to drink from this pool and the pool has mana.</summary>
 		public bool Serves(Player p) =>
-			Stored > 0 && p.active && !p.dead && p.statMana < p.statManaMax2 && p.DistanceSQ(Center) < RegenRange * 16f * RegenRange * 16f;
+			p.statMana < p.statManaMax2 && InRange(p.Center) && p.active && !p.dead;
+
+		internal bool InRange(Vector2 center) =>
+			Stored > 0 && Vector2.DistanceSquared(center, Center) < RegenRange * 16f * RegenRange * 16f;
 
 		/// <summary>Fills <see cref="BloomSpots"/> with mature blooms in range (441 tile reads).</summary>
 		internal void ScanBlooms()
@@ -191,7 +195,6 @@ namespace ArcaneResonance.Content.Mana
 			if (tick % 120 == 0)
 				FillFromBlooms();
 			if (tick % 60 == 0) {
-				PayRegen();
 				if (dirty) {
 					dirty = false;
 					if (Main.netMode == NetmodeID.Server)
@@ -218,10 +221,7 @@ namespace ArcaneResonance.Content.Mana
 				return;
 			}
 
-			// R1 (M3 S2, design 2.4/2.4.1): group this pool's own blooms by aura cell. The first FreeBloomsPerCell in a
-			// cell are always free; the rest ask to drain ExtraDrainPerCycle aura each, accumulated to a whole point and
-			// only taken while the result would stay >= AuraSystem.DrainedBelow (AuraSystem.AddAura does that check).
-			// A cell's "extra" blooms produce mana only on a cycle where the drain actually lands.
+			// Each pool gets six free blooms per cell. Only the current cycle's extras need payment.
 			byCell.Clear();
 			foreach (Point16 s in BloomSpots) {
 				Point cell = AuraGrid.CellOfTile(s.X, s.Y);
@@ -230,10 +230,7 @@ namespace ArcaneResonance.Content.Mana
 			bool drainOn = AuraSystem.DrainEnabled;
 			float tuneYield = ManaPoolTuning.YieldOf(this); // R8: x1.2 while a slot crystal matches the tendency of the cell
 			foreach ((Point cell, List<Point16> spots) in byCell) {
-				int extra = Math.Max(0, spots.Count - FreeBloomsPerCell);
-				bool extraPaid = extra == 0 || !drainOn; // nothing to gate, or R1 off (M2 behaviour: always paid)
-				if (extra > 0 && drainOn)
-					extraPaid = TryDrainCell(cell, extra);
+				bool extraPaid = !drainOn || TryPayBlooms(cell, spots.Count);
 				float aura = Math.Clamp(AuraSystem.GetAura(cell.X, cell.Y) / 400f, 0.25f, 2f);
 				for (int i = 0; i < spots.Count; i++) {
 					if (i >= FreeBloomsPerCell && !extraPaid)
@@ -256,43 +253,26 @@ namespace ArcaneResonance.Content.Mana
 			dirty = true;
 		}
 
-		/// <summary>Accumulates this cell's extra-bloom drain commitment and takes it when it reaches a whole point; see FillFromBlooms.</summary>
-		private bool TryDrainCell(Point cell, int extraCount)
+		internal bool TryPayBlooms(Point cell, int count)
 		{
-			if (AuraSystem.Grid == null || !AuraSystem.Grid.InBounds(cell.X, cell.Y))
-				return false;
-			int idx = AuraSystem.Grid.Index(cell.X, cell.Y);
-			cellDrainFraction.TryGetValue(idx, out float frac);
-			frac += extraCount * ExtraDrainPerCycle;
-			int whole = (int)frac;
-			if (whole <= 0) {
-				cellDrainFraction[idx] = frac;
-				return false;
-			}
-			int before = AuraSystem.GetAura(cell.X, cell.Y);
-			if (before - whole < AuraSystem.DrainedBelow) {
-				cellDrainFraction[idx] = frac; // refused; keep the commitment for next cycle
-				return false;
-			}
-			AuraSystem.AddAura(cell.X, cell.Y, -whole);
-			cellDrainFraction[idx] = frac - whole;
-			return true;
+			if (count <= FreeBloomsPerCell)
+				return true;
+			var grid = AuraSystem.Grid;
+			return grid != null && grid.InBounds(cell.X, cell.Y) &&
+				AuraSystem.TryDrainHalfPoints(grid.Index(cell.X, cell.Y), (count - FreeBloomsPerCell) * ExtraDrainHalves, cellCredit);
 		}
 
-		private void PayRegen()
+		internal void ReturnMana(int amount)
 		{
-			int cost = (int)MathF.Ceiling(ArcaneLimits.ClampManaRegen(RegenPerSecond));
-			foreach (Player p in Main.ActivePlayers) {
-				if (!Serves(p))
-					continue;
-				Stored = Math.Max(0, Stored - cost);
-				dirty = true;
-			}
+			Stored = Math.Min(Capacity, Stored + amount);
+			dirty = true;
 		}
 
 		public override void SaveData(TagCompound tag) =>
 			ArcaneSave.Write(tag, "data", SaveVersion, t => {
 				t["stored"] = Stored;
+				if (cellCredit.Count > 0)
+					t["cellCredit"] = new List<int>(cellCredit);
 				// v2 (M3 T2-A): the level and the tuning slots. Empty slots are not written.
 				t["level"] = (int)Level;
 				for (int i = 0; i < Tune.Length; i++)
@@ -307,7 +287,9 @@ namespace ArcaneResonance.Content.Mana
 				for (int i = 0; i < Tune.Length; i++)
 					Tune[i] = t.ContainsKey("tune" + i) ? CrystalData.Load(t.GetCompound("tune" + i)) : default;
 				Stored = Math.Clamp(t.GetInt("stored"), 0, Capacity);
-			});
+				cellCredit.Clear();
+				cellCredit.UnionWith(t.GetList<int>("cellCredit"));
+			}, migrate: (t, from) => from >= 1);
 
 		public override void NetSend(BinaryWriter writer)
 		{
@@ -457,7 +439,20 @@ namespace ArcaneResonance.Content.Mana
 
 		public static IReadOnlyList<ManaPoolTE> Pools => pools;
 
-		public override void OnModLoad() => ManaNetwork.RegisterFinder(FindPool);
+		public override void OnModLoad()
+		{
+			ManaNetwork.RegisterFinder(FindPool);
+			ArcaneNet.Register(ArcaneMessageType.PoolRegenRequest, NetReceiver.Server, (r, from) => {
+				if (from >= 0 && from < Main.maxPlayers)
+					Main.player[from].GetModPlayer<ManaPoolPlayer>().Request(r.ReadByte());
+			});
+			ArcaneNet.Register(ArcaneMessageType.PoolRegenGrant, NetReceiver.Client, (r, _) =>
+				Main.LocalPlayer.GetModPlayer<ManaPoolPlayer>().Receive(r.ReadByte(), r.ReadByte()));
+			ArcaneNet.Register(ArcaneMessageType.PoolRegenReturn, NetReceiver.Server, (r, from) => {
+				if (from >= 0 && from < Main.maxPlayers)
+					Main.player[from].GetModPlayer<ManaPoolPlayer>().ReturnUnused(r.ReadByte(), r.ReadByte());
+			});
+		}
 
 		public override void OnWorldLoad()
 		{
@@ -495,16 +490,19 @@ namespace ArcaneResonance.Content.Mana
 			return best;
 		}
 
-		/// <summary>The pool that serves this player now (closest with mana), or null.</summary>
-		public static ManaPoolTE Serving(Player p)
+		/// <summary>The closest live pool. Clients can receive a replacement TE before the next cache refresh.</summary>
+		public static ManaPoolTE Serving(Player p) =>
+			p.active && !p.dead && p.statMana < p.statManaMax2 ? Closest(p.Center) : null;
+
+		internal static ManaPoolTE Closest(Vector2 center)
 		{
 			ManaPoolTE best = null;
 			float bestD = float.MaxValue;
-			foreach (ManaPoolTE pool in pools) {
-				if (!pool.Serves(p))
+			foreach (ManaPoolTE cached in pools) {
+				if (!TileEntity.ByID.TryGetValue(cached.ID, out TileEntity live) || live is not ManaPoolTE pool || !pool.InRange(center))
 					continue;
-				float d = p.DistanceSQ(pool.Center);
-				if (d < bestD) {
+				float d = Vector2.DistanceSquared(center, pool.Center);
+				if (d < bestD || (d == bestD && pool.ID < best.ID)) {
 					bestD = d;
 					best = pool;
 				}
@@ -513,24 +511,101 @@ namespace ArcaneResonance.Content.Mana
 		}
 	}
 
-	/// <summary>Client side of the pool's regen: the local player owns their mana, so the client adds it.</summary>
+	/// <summary>One transfer per player per second. Only the owning client knows the current mana deficit.</summary>
 	public sealed class ManaPoolPlayer : ModPlayer
 	{
-		private float pending;
+		private int ticks;
+		private uint? lastPeriod;
+		private ManaPoolTE source;
+		private byte grantId;
+		private int granted;
+
+		public override void OnEnterWorld()
+		{
+			ticks = granted = 0;
+			lastPeriod = null;
+			source = null;
+		}
 
 		public override void PostUpdate()
 		{
-			if (Player.whoAmI == Main.myPlayer)
-				ManaPoolTuning.RefreshLocal(Player); // M3 T2-A R7: which tuned pool (if any) the local player stands beside, once per tick
-			if (Player.whoAmI != Main.myPlayer || ManaPoolSystem.Serving(Player) == null) {
-				pending = 0f;
+			if (Player.whoAmI != Main.myPlayer)
+				return;
+			ManaPoolTuning.RefreshLocal(Player);
+			if (++ticks < 60)
+				return;
+			ticks = 0;
+			if (ManaPoolSystem.Serving(Player) == null)
+				return;
+			int missing = Player.statManaMax2 - Player.statMana;
+			if (Main.netMode == NetmodeID.SinglePlayer)
+				Request(missing);
+			else {
+				ModPacket p = ArcaneNet.Start(ArcaneMessageType.PoolRegenRequest);
+				p.Write((byte)Math.Min(missing, byte.MaxValue));
+				p.Send();
+			}
+		}
+
+		internal int Draw(Vector2 center, int missing, int rate, uint now)
+		{
+			uint period = now / 60;
+			if (missing <= 0 || lastPeriod == period)
+				return 0;
+			var pool = ManaPoolSystem.Closest(center);
+			if (pool == null)
+				return 0;
+			int amount = Math.Min(pool.Stored, Math.Min(missing, rate));
+			if (amount <= 0 || !pool.TryDraw(amount))
+				return 0;
+			lastPeriod = period;
+			source = pool;
+			granted = amount;
+			grantId++;
+			return amount;
+		}
+
+		internal void Request(int missing)
+		{
+			if (!Player.active || Player.dead)
+				return;
+			int amount = Draw(Player.Center, missing, (int)ArcaneLimits.ClampManaRegen(ManaPoolTE.RegenPerSecond), Main.GameUpdateCount);
+			if (amount == 0)
+				return;
+			if (Main.netMode == NetmodeID.SinglePlayer) {
+				Receive(grantId, amount);
 				return;
 			}
-			pending += ArcaneLimits.ClampManaRegen(ManaPoolTE.RegenPerSecond) / 60f;
-			while (pending >= 1f && Player.statMana < Player.statManaMax2) {
-				Player.statMana++;
-				pending -= 1f;
+			ModPacket p = ArcaneNet.Start(ArcaneMessageType.PoolRegenGrant);
+			p.Write(grantId);
+			p.Write((byte)amount);
+			p.Send(Player.whoAmI);
+		}
+
+		internal void Receive(byte id, int amount)
+		{
+			int used = Player.active && !Player.dead ? Math.Clamp(Player.statManaMax2 - Player.statMana, 0, amount) : 0;
+			Player.statMana += used;
+			if (used == amount)
+				return;
+			if (Main.netMode == NetmodeID.SinglePlayer) {
+				ReturnUnused(id, amount - used);
+				return;
 			}
+			ModPacket p = ArcaneNet.Start(ArcaneMessageType.PoolRegenReturn);
+			p.Write(id);
+			p.Write((byte)(amount - used));
+			p.Send();
+		}
+
+		internal void ReturnUnused(byte id, int amount)
+		{
+			if (id != grantId || amount <= 0 || amount > granted || source == null)
+				return;
+			if (TileEntity.ByID.TryGetValue(source.ID, out TileEntity live) && live == source)
+				source.ReturnMana(amount);
+			source = null;
+			granted = 0;
 		}
 	}
 }

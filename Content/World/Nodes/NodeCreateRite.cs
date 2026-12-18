@@ -61,7 +61,7 @@ namespace ArcaneResonance.Content.World.NodeMove
 				ExtraBlock = Block,
 				Refusal = te => CoreOk(te.Core) ? null : NodeText.Get("Refusal.CreateCore",
 					"Raising a node takes a crystal of tier 3 or more that holds no Magma. What lies in the core now: {0}.").Format(te.Core.AspectText),
-				Complete = Complete,
+				TryComplete = Complete,
 			});
 		}
 
@@ -93,21 +93,17 @@ namespace ArcaneResonance.Content.World.NodeMove
 			return (short)(int)(AuraNodeSystem.Nodes.Sum(n => (int)n.Strength) / (float)count * StrengthShare);
 		}
 
-		private static void Complete(RiteCoreTE te, Player starter, bool residual)
+		private static RiteResult Complete(RiteCoreTE te, Player starter, bool residual)
 		{
 			byte aspect = te.Core.AspectA;
 			short strength = NewStrength();
-			// M5 T6 (t5a S4): Block only runs when the rite starts; two cores started together at 11 made nodes could both finish, so check the world's limit again here.
-			bool full = NodeTokenSystem.Created >= NodeTokenSystem.MaxCreated;
-			if (full || !AuraNodeSystem.AddNode(te.Position.X, te.Position.Y, aspect, strength, NodeRules.Spacing)) {
-				// Something raised a node here, or the cap filled, while the rite ran: give the offerings back and keep the crystal in the core.
-				if (starter != null && starter.active)
-					RiteDiagram.Refund(starter, RiteRecipes.Get(RiteKind.NodeCreate), 1f);
-				return;
-			}
+			// A concurrent rite or a reserved node slot can fill the world during the cast.
+			if (Block(te.Starter) != RiteBlock.None || !AuraNodeSystem.AddNode(te.Position.X, te.Position.Y, aspect, strength, NodeRules.Spacing))
+				return RiteResult.NodeBlocked;
 			NodeTokenSystem.NoteCreated();
 			te.Core = default; // the crystal is used up
 			NodeNet.Notify(-1, NodeNet.NoticeCreated, NodeRefusal.Ok, te.Position.X, te.Position.Y, aspect, 0);
+			return RiteResult.Success;
 		}
 	}
 }

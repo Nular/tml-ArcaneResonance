@@ -115,7 +115,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BrokenPath
 				Site = te => te.Position.Y < Main.worldSurface,
 				DurationTicks = 40 * 60,
 				Aspect = AspectRegistry.Order,
-				Complete = Complete,
+				TryComplete = Complete,
 			});
 			Signatures.Register(SignatureNpc, new Signature(
 				new[] { AspectRegistry.Order, AspectRegistry.Earth }, RiteForm.Seal, ModContent.BuffType<BrokenPathDebuff>(), CounterTicks,
@@ -135,7 +135,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BrokenPath
 
 		public override void Unload() => windows.Clear();
 
-		private static void Complete(RiteCoreTE te, Player starter, bool residual)
+		private static RiteResult Complete(RiteCoreTE te, Player starter, bool residual)
 		{
 			var ward = new WardData {
 				Kind = RiteKind.BrokenPath,
@@ -147,10 +147,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BrokenPath
 				EffectTicks = EffectTicks,
 				Owner = starter?.whoAmI ?? -1,
 			};
-			if (WardSystem.Add(ward))
-				te.Core = default;
-			else
-				WardSystem.Refuse(starter, RiteKind.BrokenPath);
+			return WardSystem.TryPlace(te, ward);
 		}
 
 		public static bool InRadius(WardData w, Vector2 world, int tiles) =>

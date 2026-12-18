@@ -124,7 +124,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Martian
 				Site = HighEnough,
 				DurationTicks = BuildTicks,
 				Aspect = AspectRegistry.Chaos,
-				Complete = Complete,
+				TryComplete = Complete,
 			});
 
 			int buff = ModContent.BuffType<MagnetDebuff>();
@@ -194,7 +194,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Martian
 		/// <summary>Site: the core's tile is above half of the surface depth (the plan's "阵心高于 worldSurface x 0.5"): a sky island or a very tall tower.</summary>
 		public static bool HighEnough(RiteCoreTE te) => te.Position.Y < Main.worldSurface * 0.5;
 
-		private static void Complete(RiteCoreTE te, Player starter, bool residual)
+		private static RiteResult Complete(RiteCoreTE te, Player starter, bool residual)
 		{
 			var ward = new WardData {
 				Kind = RiteKind.MagnetChaosWard,
@@ -206,10 +206,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Martian
 				EffectTicks = EffectTicks,
 				Owner = starter?.whoAmI ?? -1,
 			};
-			if (WardSystem.Add(ward))
-				te.Core = default;
-			else
-				WardSystem.Refuse(starter, RiteKind.MagnetChaosWard);
+			return WardSystem.TryPlace(te, ward);
 		}
 
 		/// <summary>Server: the ward wakes when the Martian Madness is on and a hostile NPC stands within <see cref="TriggerTiles"/> tiles of it ("事件开始时").</summary>

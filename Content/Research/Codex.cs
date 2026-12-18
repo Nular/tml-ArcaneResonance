@@ -58,7 +58,7 @@ namespace ArcaneResonance.Content.Research
 
 		/// <summary>
 		/// Owner's client, after a sigil is released next to a boss: matches = aspects in common with the boss signature
-		/// when the form matches (0 = no resonance, 1 = faint, 2+ = worked). Keeps the best result per boss and arcanum.
+		/// when the form matches (0 = no resonance, 1 = faint, 2+ = aspects matched). Keeps the best result per boss and arcanum.
 		/// </summary>
 		public static void RecordAttempt(int npcType, string arcanumId, int matches)
 		{
@@ -70,12 +70,34 @@ namespace ArcaneResonance.Content.Research
 				rp.Attempts[key] = matches;
 		}
 
+		private static int SeenId(NPC npc, int type) => Common.BossFight.Counts(npc) ? npc.whoAmI : -1 - type;
+
+		// The server sends the actual signature owner (which may differ from a hit part) and the caster.
+		// A vanilla buff update can arrive first. Merge it with this confirmation instead of counting twice.
+		internal static void Confirmed(NPC target, int type, Signature sig, int caster)
+		{
+			Player me = Main.LocalPlayer;
+			bool own = caster == me.whoAmI;
+			if (!own && target.Distance(me.Center) > SeeRange)
+				return;
+			bool first = seenActive.Add((SeenId(target, type), sig.CounterBuff));
+			Observe(me, type, sig, own, first);
+		}
+
+		private static void Observe(Player me, int type, Signature sig, bool own, bool first)
+		{
+			var key = (ScanTargets.NpcKey(type), BuffLoader.GetBuff(sig.CounterBuff)?.FullName ?? sig.CounterBuff.ToString());
+			me.Research().Observe(key, own, first);
+			if (first)
+				foreach (int a in sig.Aspects)
+					SignatureClues.Reveal(me, type, a, ClueSource.Attempt);
+		}
+
 		public override void PostUpdateNPCs()
 		{
 			if (Main.dedServ || Main.gameMenu || Main.GameUpdateCount % 15 != 0)
 				return;
 			Player me = Main.LocalPlayer;
-			ResearchPlayer rp = me.Research();
 			var now = new HashSet<(int, int)>();
 			foreach (NPC npc in Main.ActiveNPCs) {
 				// Every NPC with a signature (M2-6): bosses, and event monsters countered by wards (blood moon, goblins).
@@ -85,13 +107,10 @@ namespace ArcaneResonance.Content.Research
 				if (sig == null || !npc.HasBuff(sig.CounterBuff))
 					continue;
 				// A boss counts per NPC; event monsters count once per type while any of them has the counter (not once per zombie).
-				int who = Common.BossFight.Counts(npc) ? npc.whoAmI : -1 - npc.type;
+				int who = SeenId(npc, npc.type);
 				if (!now.Add((who, sig.CounterBuff)) || seenActive.Contains((who, sig.CounterBuff)))
 					continue;
-				var key = (ScanTargets.NpcKey(npc.type), BuffLoader.GetBuff(sig.CounterBuff)?.FullName ?? sig.CounterBuff.ToString());
-				rp.Counters[key] = rp.Counters.TryGetValue(key, out int n) ? n + 1 : 1;
-				foreach (int a in sig.Aspects)
-					SignatureClues.Reveal(me, npc.type, a, ClueSource.Attempt); // a counter that worked shows its signature
+				Observe(me, npc.type, sig, false, true);
 			}
 			seenActive.Clear();
 			seenActive.UnionWith(now);

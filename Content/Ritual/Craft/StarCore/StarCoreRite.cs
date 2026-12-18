@@ -158,7 +158,7 @@ namespace ArcaneResonance.Content.Ritual.Craft.StarCore
 				Refusal = te => StarCoreRules.Refusal(te.Core, CrystalCraft.Of(te.Work)),
 				Produce = (te, p, residual) => {
 					if (!StarCoreRules.TryMake(te.Core, CrystalCraft.Of(te.Work), out CrystalData star))
-						return new[] { te.Work }; // checked at the start; if the world changed since, give the work crystal back and keep the core
+						return System.Array.Empty<Item>(); // settlement returns the unchanged work and the original bill
 					te.Core = default;
 					return new[] { ArcaneCrystal.Make(star) };
 				},

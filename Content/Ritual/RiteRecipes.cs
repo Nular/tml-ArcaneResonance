@@ -161,6 +161,9 @@ namespace ArcaneResonance.Content.Ritual
 		public Func<(int type, int stack)[]> Offerings;
 		public Func<bool> Time;
 		public Func<RiteCoreTE, bool> Site;
+		/// <summary>Only the head is selectable. Its world-dependent variant is fixed when the quote is confirmed.</summary>
+		internal bool VariantOnly;
+		internal Func<RiteCoreTE, RiteKind> Variant;
 		public int DurationTicks;
 		/// <summary>Aspect whose colour paints the circle.</summary>
 		public int Aspect;
@@ -168,6 +171,20 @@ namespace ArcaneResonance.Content.Ritual
 		public Func<int, RiteBlock> ExtraBlock;
 		/// <summary>Server / single player: success (residual = time, site or core missed). starter may be null if they left.</summary>
 		public Action<RiteCoreTE, Player, bool> Complete;
+		/// <summary>Fallible effects return a refusal before spending the core. The caller owns all refunds.</summary>
+		internal Func<RiteCoreTE, Player, bool, RiteResult> TryComplete;
+
+		internal RiteResult Resolve(RiteCoreTE te, Player starter, bool residual)
+		{
+			if (TryComplete != null) {
+				RiteResult result = TryComplete(te, starter, residual);
+				if (result != RiteResult.Success)
+					return result;
+			}
+			else
+				Complete(te, starter, residual);
+			return residual ? RiteResult.Residual : RiteResult.Success;
+		}
 
 		/// <summary>
 		/// M3 S3 (design 5.6.2). Null = this recipe has no work item (every M1/M2 recipe). Otherwise: whether an item
@@ -178,7 +195,7 @@ namespace ArcaneResonance.Content.Ritual
 		/// </summary>
 		public Func<Item, bool> WorkFilter;
 
-		/// <summary>Output == Craft only: server call on success/residual. Returns the items to drop at the core (Work is cleared regardless).</summary>
+		/// <summary>Output == Craft only: server call on success/residual. Returns the items to drop at the core (Work is cleared only on success).</summary>
 		public Func<RiteCoreTE, Player, bool, Item[]> Produce;
 
 		/// <summary>Output == Craft only: give Core back to the starter when the rite finishes (success or residual) instead of consuming it.</summary>
@@ -233,6 +250,8 @@ namespace ArcaneResonance.Content.Ritual
 				throw new ArgumentException($"Rite recipe {recipe?.Kind} is missing a required field.");
 			if (recipe.Output == RiteOutput.Craft && recipe.Produce == null)
 				throw new ArgumentException($"Rite recipe {recipe.Kind} has Output.Craft but no Produce.");
+			if (recipe.Output != RiteOutput.Craft && (recipe.Complete == null) == (recipe.TryComplete == null))
+				throw new ArgumentException($"Rite recipe {recipe.Kind} must have exactly one completion handler.");
 			if (byKind.ContainsKey(recipe.Kind))
 				throw new InvalidOperationException($"Rite recipe {recipe.Kind} registered twice.");
 			all.Add(recipe);
@@ -338,7 +357,15 @@ namespace ArcaneResonance.Content.Ritual
 						return RiteBlock.HostOnly;
 					return RainRiteSystem.CooldownOf(RiteKind.Rain) > 0 ? RiteBlock.Cooldown : RiteBlock.None;
 				},
-				Complete = (te, p, residual) => RainRiteSystem.CallRain(),
+				TryComplete = (te, p, residual) => {
+					var cfg = ArcaneServerConfig.Instance;
+					if (!cfg.AllowWorldChanges || !cfg.WeatherRituals)
+						return RiteResult.Refused;
+					if (RainRiteSystem.CooldownOf(RiteKind.Rain) > 0)
+						return RiteResult.Cooldown;
+					RainRiteSystem.CallRain();
+					return RiteResult.Success;
+				},
 			},
 			// 重山印 (chosen-design 5.3, 史莱姆王): Water·Earth core, domain form (round diagram: more chalk), rain, surface.
 			// Offerings (M1-5): gel x30 and mud x20 as in the design; the design's "sunflower in a pot" is replaced by B's

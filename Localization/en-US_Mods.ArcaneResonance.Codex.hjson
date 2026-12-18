@@ -744,11 +744,11 @@ Entries: {
 				· The Book of True Names: half lit reveals the 2nd.
 				· Seeing a counter work on it: the whole signature.
 				· The Scholar's rumours (one chat in three): the fixed one only.
-				With the server setting Team shared research on, new clues from your team are passed to you.
+				Turn on Share signature clues with teammates to share discoveries. Each player unlocks research separately.
 				'''
 			How:
 				'''
-				Clues pick the core: the crystal must share at least 2 aspects with the signature. With partial clues, try the known one and check My records, Arcana records: no resonance, faint resonance, or worked.
+				The crystal needs at least two aspects in common with the signature. Your attempts show the best match. Look under Counters seen to check whether the effect landed.
 				Margin: Faint resonance means one matched. One crystal more and you are there.
 				'''
 		}
@@ -1574,7 +1574,7 @@ Entries: {
 				The rite core (2×2) is the hub of a rite.
 				· Right-click with a crystal while it is empty: the crystal becomes the core crystal.
 				· Right-click with a glyph book or magic weapon: it goes in as the work item (craft rites).
-				· Right-click otherwise: a diagram preview in chat; right-click again to start.
+				· Right-click otherwise: preview the rite and offerings. Ctrl + right-click cycles recipes with enough offerings. Right-click again within 15 seconds to pay. Changed conditions refresh the preview.
 				· Shift + right-click: take the core crystal back. Breaking the core returns it too.
 				A core crystal or work item inside floats and turns above the core.
 				A finished arcanum uses up the core crystal; a failed one keeps it. Craft rites give it back. Rain Calling, weather rites, purification and Universal Burst need none.
@@ -1655,7 +1655,7 @@ Entries: {
 				'''
 			How:
 				'''
-				Right-click the core for the preview and adjust to it. Each side needs at least the rite's pedestals, and chalk in total at least its count. One pedestal kind serving several rites (heavy rock: Mountain Seal, Hearth Campfire, Sleep Incense Cloud, Vermilion Moon Tide) is told apart by core, time and place; the preview says which you will get.
+				Check the preview for pedestals on each side and total chalk. Shared pedestals suggest a rite based on work, offerings, crystal, time and site. Ctrl + right-click to cycle through recipes with enough offerings, then release Ctrl and right-click to pay.
 				Margin: Candles must mirror too. A lopsided candle adds instability.
 				'''
 		}
@@ -1860,7 +1860,7 @@ Entries: {
 			How:
 				'''
 				The order: learn the signature with scans, the Book of True Names and rumours → grow a matching crystal → research the arcanum → lay the diagram, bring offerings, do the rite for the sigil → fight, release once the boss is within 150 tiles.
-				Each boss page lists signature, diagram, offerings, counter and method. My records, Arcana records logs every try: no resonance, faint resonance, worked.
+				Each boss page lists signature, diagram, offerings, counter and method. Arcana records keeps your best match. Even matching aspects can fail to counter a boss if the team is at its limit or the boss has adapted.
 				Margin: A counter happens once. Wait for the move it stops, not the opening.
 				'''
 		}
@@ -2326,7 +2326,7 @@ Entries: {
 				· Host-only great rites: on, great rites, weather and biome changes are host only.
 				· Aura affects spells: Off / Weak / Standard.
 				· Random boss signatures: on, boss signatures past the fixed aspect differ per world.
-				· Team shared research: on, teammates pass each other new signature clues.
+				· Share signature clues with teammates passes new clues to your team.
 				· Projectiles per cast (default 12), per player (default 60).
 				· Backfill old worlds: generate aura cells and nodes in old worlds.
 				· Debug tools: needed to craft and use the Arcane Debugger.
@@ -2347,14 +2347,14 @@ Entries: {
 				Settings > Mod Configuration > Arcane Resonance - Visuals (per player):
 				· Effect quality: Low / Medium / High / Ultra; particle counts and circle detail follow it.
 				· Auto downgrade: drop a tier after 3 seconds below 50 FPS.
-				· Screen shake, flash intensity: percentages.
+				· Adjust screen shake as a percentage.
 				· Teammate effect brightness: how bright others' effects from this mod are (default 50%).
-				· Distortion: screen distortion, always off on Low.
+				· Flash intensity, projectile outlines and distortion are currently inactive.
 				This mod's effects are drawn behind enemies and never hide enemies or their projectiles.
 				'''
 			How:
 				'''
-				If it stutters, lower the tier first, then turn off distortion.
+				If it stutters, lower the effects tier first.
 				Margin: In a busy multiplayer fight, turn teammate brightness down further.
 				'''
 		}
@@ -2405,7 +2405,7 @@ Entries: {
 			Lore: Fights fought deserve a record.
 			What:
 				'''
-				Lists known arcana, each boss's signature clues (a "?" in "Order ?" is an aspect not yet read), counters seen (for example "Eye of Cthulhu: Mirror Glare worked x1"), and your sigil results: no resonance, faint resonance, worked.
+				A question mark means the aspect is unknown here. Fixed clues travel with you. Random clues belong to each world. Old clues of unknown origin remain in your notes. Counters seen includes teammates. Your own successful sigils are marked separately. Attempts show only the best match.
 				Counters record themselves: every 0.25 s, enemies within 150 tiles are checked; a counter of their signature on them is recorded (a teammate's counts too) and the signature written into clues. Event enemies (Blood Zombie, Goblin Sorcerer) count once per kind.
 				'''
 			How:

@@ -64,30 +64,41 @@ namespace ArcaneResonance.Content.Codex
 				yield return ("  " + ResearchText.IdName(id), Color.White);
 
 			yield return (ResearchText.Get("Codex.Clues").Value, Gold);
-			if (rp.Clues.Count == 0)
+			var current = rp.Clues.Current().ToList();
+			if (current.Count == 0)
 				yield return (ResearchText.Get("Codex.None").Value, Color.Gray);
-			foreach ((string boss, HashSet<string> aspects) in rp.Clues) {
-				string shown = string.Join(" ", aspects.Select(a => AspectRegistry.TryGet(a, out AspectDef d) ? d.DisplayName.Value : a));
-				int type = ScanTargets.NpcType(boss);
-				Signature sig = type > 0 ? Signatures.Get(type) : null;
+			foreach (var (boss, aspects, sig) in current) {
+				string shown = string.Join(" ", aspects.Select(a => AspectRegistry.Get(a).DisplayName.Value));
 				int hidden = sig == null ? 1 : System.Math.Max(0, sig.Aspects.Length - aspects.Count);
 				yield return ($"  {ScanTargets.DisplayName(boss)}: {shown}{string.Concat(Enumerable.Repeat(" ?", hidden))}", Color.White);
+			}
+
+			foreach (var (boss, aspect) in rp.Clues.Legacy()) {
+				string name = AspectRegistry.TryGet(aspect, out var a) ? a.DisplayName.Value : aspect;
+				yield return ("  " + ResearchText.Format("Codex.LegacyClue", ScanTargets.DisplayName(boss), name), Color.Gray);
 			}
 
 			yield return (ResearchText.Get("Codex.Counters").Value, Gold);
 			if (rp.Counters.Count == 0)
 				yield return (ResearchText.Get("Codex.None").Value, Color.Gray);
-			foreach (((string boss, string counter), int times) in rp.Counters)
-				yield return ("  " + ResearchText.Format("Codex.CounterRow", ScanTargets.DisplayName(boss), BuffName(counter), times), new Color(255, 220, 140));
+			foreach (((string boss, string counter), int times) in rp.Counters) {
+				string line = ResearchText.Format("Codex.CounterRow", ScanTargets.DisplayName(boss), BuffName(counter), times);
+				if (rp.OwnCounters.TryGetValue((boss, counter), out int own))
+					line += ResearchText.Format("Codex.OwnCounter", own);
+				yield return ("  " + line, new Color(255, 220, 140));
+			}
 
 			if (rp.Attempts.Count > 0) {
 				yield return (ResearchText.Get("Codex.Attempts").Value, Gold);
 				foreach (((string boss, string arcanum), int m) in rp.Attempts) {
-					string k = m >= 2 ? "Codex.AttemptWorked" : m == 1 ? "Codex.AttemptWeak" : "Codex.AttemptNone";
+					string k = AttemptKey(m);
 					yield return ("  " + ResearchText.Format(k, ScanTargets.DisplayName(boss), ResearchText.IdName(arcanum)), Color.White);
 				}
 			}
 		}
+
+		internal static string AttemptKey(int matches) =>
+			matches >= 2 ? "Codex.AttemptMatched" : matches == 1 ? "Codex.AttemptWeak" : "Codex.AttemptNone";
 
 		private static string BuffName(string fullName) =>
 			ModContent.TryFind(fullName, out ModBuff b) ? Lang.GetBuffName(b.Type) : fullName;
