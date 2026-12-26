@@ -1,5 +1,7 @@
 # M6-A 仪式结算、资源和研究记录
 
+[当前工作](../current.md) · [开发记录索引](../history.md)
+
 ## 玩家交互
 
 阵心保留放入晶体、放入工件和 Shift 取回的优先级。普通右键预览，15 秒内再次右键确认。带齐多套供品时，Ctrl 加右键轮换候选。条件不符的候选可以继续切换，条件恢复后仍需重新预览。
@@ -25,18 +27,9 @@
 
 ## 离线回归
 
-从项目根目录执行。编译命令沿用本地 tModLoader 引用，只生成调试程序集，不向玩家 Mods 目录发布。
+编译命令与检查顺序见[验证指南](../testing.md)。本节记录当时验证的场景，后续开局流程见[试玩步骤](../first-steps.md)。
 
-```powershell
-dotnet msbuild ArcaneResonance.csproj -t:Compile -t:CopyFilesToOutputDirectory -p:UseSharedCompilation=false
-dotnet run --project tools/rite_matrix -p:NuGetAudit=false
-python -X utf8 tools/rite_matrix/check_exit.py
-dotnet run --project tools/balance_check -p:NuGetAudit=false
-python -X utf8 tools/codex_check.py
-python -X utf8 tools/ui_layout_audit.py
-```
-
-矩阵会重新验证恰好一份供品的 92 个样例。星雨用真实配方、背包、阵心和灵气网格，摆放扫描与研究解锁使用测试数据。负对照在临时副本里改错三类预期，只有子进程报告 3 项失败且退出码为 1 时才通过。测试项目需要与本机 tModLoader 对应的程序集路径。
+矩阵会重新验证恰好一份供品的 92 个样例。星雨用真实配方、背包、阵心和灵气网格，摆放扫描与研究解锁使用测试数据。负对照在临时副本里改错三类预期，只有子进程报告 3 项失败且退出码为 1 时才通过。
 
 布局脚本按 4、5、6 行估算，任一溢出返回 1。初次检查发现 17 项字形装配和 1 项图录溢出。后续将字形盘改为按空间切换六栏或侧栏，图录按实际行高保留四行分类，右栏物品按可用宽度换行。默认 136 项布局估算已通过。矩阵中的 UiRegression 另外使用模组实际布局和字形表，覆盖 288 种拼装组合及缩放坐标、预览切页和减耗更新。
 

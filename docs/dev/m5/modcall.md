@@ -1,6 +1,8 @@
 # Mod.Call 接口（给别的 mod 的作者）
 
-接口版本 **1**。代码在 `Common/Api/`（`ArcaneApi.cs` 决策与校验，`ApiTarget.cs` 写入目标，`ApiSystem.cs` 关窗口与登记自测，`ApiSelfTest.cs` 调试器自测），入口是 `ArcaneResonance.cs` 里重写的 `Mod.Call`。
+[项目首页](../../../README.md) · [文档导航](../../README.md)
+
+接口版本 **1**。入口见 [ArcaneResonance.Call](../../../ArcaneResonance.cs)。[ArcaneApi](../../../Common/Api/ArcaneApi.cs) 核对参数，[ApiTarget](../../../Common/Api/ApiTarget.cs) 写入目标，[ApiSystem](../../../Common/Api/ApiSystem.cs) 关闭注册窗口并登记[调试器自测](../../../Common/Api/ApiSelfTest.cs)。
 
 ## 1. 先看这三条
 

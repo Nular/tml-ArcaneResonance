@@ -1,49 +1,30 @@
-# Worktree 命名与收尾规矩
+# 工作树与打包
 
-## 1. 为什么要定这个规矩
+[验证指南](testing.md) · [开发约定](conventions.md)
 
-tModLoader 打包 `.tmod` 时按**文件夹名**当 mod 内部名，不是按 `.csproj` 或程序集名。如果某个
-worktree 的文件夹直接叫 `s3c`（不是嵌套在 `ArcaneResonance` 子目录里），在那个 worktree 里
-`dotnet build` 一旦走到打包步骤，就会往 `Mods\` 里生成一个 `s3c.tmod`：体积和真正的
-`ArcaneResonance.tmod` 差不多，但内部名是 `s3c`，和程序集名 `ArcaneResonance` 不一致。
-玩家进游戏会看到报错：“模组名称 s3c 与程序集名称 ArcaneResonance 不匹配”。
+## 路径
 
-2026-12-03 发生过一次：`ArcaneResonance-wt\s3c` 直接用 `s3c` 当文件夹名，build 后产出
-`Mods\s3c.tmod`（1226130 字节），把真正的 `ArcaneResonance.tmod` 顶没顶替倒没有，但多出一个
-会报错的坏 mod。已清理：删掉 `s3c.tmod`，确认 `enabled.json` 没混进 `s3c`/`s3`/`s4`/`s5`
-这些分支名条目，再把已经合并进 main 的 `s3`、`s3c`、`s4`、`s5` 四个 worktree 移除。
+tModLoader 打包时会用源码目录末级名称作为模组内部名。本项目的程序集名为 `ArcaneResonance`。若工作树直接叫 `s3c`，就可能生成内部名与程序集不符的 `s3c.tmod`，导致加载失败。
 
-## 2. 规矩
-
-- 新建 worktree 时，路径必须是 `...\<名字>\ArcaneResonance` 这种嵌套形式，让实际 build 目录的
-  文件夹名等于 `ArcaneResonance`，例如：
-
-  ```powershell
-  git worktree add ..\ArcaneResonance-wt\s3c\ArcaneResonance m3/s3c
-  ```
-
-  不要直接 `git worktree add ..\ArcaneResonance-wt\s3c m3/s3c`（文件夹名就是 `s3c`）。
-- 每个任务收尾前，跑一次 `tools\check_mods_folder.ps1`，确认 `Mods\` 目录没有这种误打包的
-  `.tmod`，`enabled.json` 里也没有混进分支名条目。
-- 已合并进 main、确认没有未提交改动的 worktree，用 `git worktree remove <路径>` 移除；对应分支
-  保留，不删。
-- 一个 worktree 还有未提交改动时，不要移除，先停下来问清楚怎么处理。
-
-## 3. 检查脚本
-
-`tools\check_mods_folder.ps1`：只读，不改任何文件。
+创建工作树时把用途写在上一级目录。下面从当前提交新建分支和工作树，名称可换成自己的任务名。
 
 ```powershell
-powershell -File tools\check_mods_folder.ps1
+git worktree add -b fix/first-rite ..\ArcaneResonance-wt\first-rite\ArcaneResonance HEAD
 ```
 
-它会：
+## 区分编译和打包
 
-1. 读 `Mods\enabled.json`，把其中列出的 mod 名和 `ArcaneResonance` 当作"已知"。
-2. 对 `Mods\` 下每个 `.tmod`：不在"已知"名单里，且（文件名像分支代号，例如 `a1`、`s3c`、
-   `r5b`、`codex`、`copy2`）或（名字很短且体积和 `ArcaneResonance.tmod` 接近），就报警，列出来
-   人工确认、手动删。
-3. 同时检查 `enabled.json` 里有没有混进分支代号样式的条目。
+- 只跑离线回归时，按[验证指南](testing.md)生成调试程序集即可。
+- 要进游戏验证时，在末级名为 `ArcaneResonance` 的源码目录运行 `pwsh -File tools/build_locked.ps1`。各工作树共用玩家的 `Mods` 目录，[打包脚本](../../tools/build_locked.ps1)用锁串行执行构建，后打包的版本会覆盖同名文件。记下实际打包的分支和提交。
 
-shortcut：只按文件名长度和字母数字规律猜分支名，没去解析 `.tmod` 文件头里真正的内部 name
-字段。以后如果真的有短名字、体积又接近的正规 mod 被误报，再升级成读 `.tmod` 二进制头精确比对。
+## 收尾
+
+在仓库根目录运行只读检查。若游戏使用别的目录，可给脚本传 `-ModsDir`。
+
+```powershell
+pwsh -File tools/check_mods_folder.ps1
+```
+
+[检查脚本](../../tools/check_mods_folder.ps1)会查看 `enabled.json` 和 `.tmod` 的名称、体积。它不会解析文件头或删除文件。报告可疑文件时，先核实来源和启用状态，短名称的正规模组也可能被误报。
+
+用 `git worktree list` 查看工作树，逐个确认工作区状态和合并情况。已合并且干净的临时工作树可用 `git worktree remove <路径>` 移除，保留分支。仍有未提交内容时保留现场，先确认归属和处理方式。
