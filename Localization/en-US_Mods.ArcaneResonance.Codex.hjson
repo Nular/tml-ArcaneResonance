@@ -5,7 +5,7 @@ UI: {
 	Search: Search...
 	Found: "{0} pages found"
 	Next: Next ({0}): {1}
-	NextDone: Every step on the routes is done. Browse other pages and try something new.
+	NextDone: You've covered the main steps. Browse other pages and try something new.
 	LockMark: Lock
 	LockedHead: This page is locked.
 	LockedNoHint: Keep researching, scanning and fighting bosses. It opens by itself.
@@ -14,10 +14,15 @@ UI: {
 	How: Method
 	Obtain: Source
 	Steps: Route
+	RiteExample: Layout (click)
+	RiteBag: Offerings
 	Records: Your records
 	RecordsEmpty: (nothing recorded yet)
 	Items: Related things
 	Related: See also
+	BoltCombined: Ignite and Push rode the same bolt. The Codex has recorded your cast.
+	Intro: Press {0} to open the Arcane Codex. Save 2 Fallen Stars tonight for a Glyph Book.
+	IntroUnbound: Make the Arcane Codex at a work bench with 5 wood and 1 torch, or bind the codex key in Controls.
 	NewPages: Codex: {0} new page(s): {1}
 	NoPage: The codex has no page of its own for "{0}". Showing the closest category.
 	TooltipHint: Press {0} to read about this in the codex
@@ -71,27 +76,42 @@ Entries: {
 	guide: {
 		home: {
 			Title: Arcane Codex
-			Brief: Hover a thing and press P to open its page
-			Lore:
-				'''
-				No spells in this book.
-				Only roads others already walked.
-				'''
+			Brief: A prism by day, two stars by night
+			Lore: I left two spaces for you on the third page.
 			What:
 				'''
-				Contents on the left, the page on the right. The contents list only the pages you can see: names mentioned on a page you have opened, and the next page of each chapter, float up. A page that has not floated up is not listed and cannot be searched.
-				Grey pages marked Lock show only a title; click one to see what is missing. An opened page stays open. A chapter with no visible page is not listed.
-				The line at the foot of the left page is the next step. Click it to jump to that route page.
-				Words with a dotted underline are links: hover for a small card, click to turn to the page. A grey word points to a page that is still locked.
+				By day, make an Observation Prism at a work bench with 5 glass and 2 iron or lead bars. Aim at a placed torch and hold left click for 1 second.
+				By night, save 2 Fallen Stars. Add 8 wood and 3 torches at a work bench for a Glyph Book. Hold it and tap left click. Turn to First Bolt to try writing a spell of your own.
 				'''
 			How:
 				'''
-				Press the codex key (default P, rebindable) to open or close. Hover an item (inventory, chest, shop, ground), an enemy or a block and press it again to jump to its page; with no page of its own you land in the closest category.
-				The search box above the contents finds pages by title, and by text for open pages; right-click it to clear. Back returns to the last page, Home comes here.
-				To play from the start, read the four route pages. Each is a checklist; finish one step and the next lights up.
-				Margin: Unknown word? Hover it first. The card is faster than the contents.
+				Open or close the codex with its key (default P), even without the item. Hover an item, enemy or block and press the key to look it up.
+				Click Next at the bottom left to follow a route. While reading a route, click Next to look up its first unfinished step.
+				Click underlined words to follow links. Grey pages show what you still need. Search titles and open pages, then right-click to clear.
 				'''
-			Obtain: "Craft: 5 of any wood and 1 torch at a work bench. The Scholar sells it too."
+			Obtain: Bind a copy at a work bench with 5 of any wood and 1 torch. The Scholar also sells it.
+		}
+
+		route_glyph: {
+			Title: First Bolt
+			Brief: Fit the work of two pages into one bolt
+			Lore: The first page leaves a spark. The second sends it flying.
+			What: At a work bench, bind 2 Fallen Stars, 8 of any wood and 3 torches into a Glyph Book. Hold it, tap left click, then right-click to turn the page and try again.
+			How:
+				'''
+				Craft a Research Table at a work bench with 15 of any wood and 3 torches. Place it, bring the book within 8 tiles and press the assembly key (default K).
+				Page 3 of a new book holds just Bolt. Drag Ignite and Push from Effects into the two cells after it. Valid pages save automatically.
+				Close assembly. With the book in hand, right-click to page 3 and tap left click. One bolt carrying both effects completes the trial. A preset picked by right-clicking the book in your inventory counts too.
+				Margin: For new glyphs, collect points with the Observation Prism. Finish First Glyphs, then pick Glyph Forms or Glyphs of the World.
+				'''
+
+			Step: {
+				s1: Get a Glyph Book
+				s2: Fire a bolt
+				s3: Cast one bolt with Ignite and Push
+				s4: Optional — study First Glyphs
+				s5: Pick Glyph Forms or Glyphs of the World
+			}
 		}
 
 		prism: {
@@ -106,6 +126,7 @@ Entries: {
 			How:
 				'''
 				Hold the prism, aim at a target within 15 tiles and hold left click for 1 second. When the ring of motes closes, the read is done and chat shows what you got. Release or change target to read again.
+				A placed torch gives 4 Fire and 4 Order on the first scan. Release and scan it again for 2 more of each. Save all 6 Fire and 6 Order to finish Mirror with assistance at a Research Table.
 				Margin: Items in your inventory cannot be read. Drop it, then look.
 				'''
 			Obtain: "Craft: 5 glass and 2 iron or lead bars at a work bench. The Scholar sells it too."
@@ -136,19 +157,20 @@ Entries: {
 			Title: Route 1: Research
 			Brief: Prism, table, desk: the main line starts here
 			Lore: Look first, then think, then act.
-			What: Research turns aspect points into recipes, glyphs and arcana. The other three routes need it to open. Below is a checklist; done steps tick, click a step to open its page.
+			What: Research turns aspect points into recipes, glyphs and arcana. The Glyph Book comes with the first three glyphs. Click any step to open its page.
 			How:
 				'''
-				Go in order. You need not wait between steps 5 and 6: the Eye of Cthulhu, Eater of Worlds and Brain of Cthulhu can be fought any time. After step 8, research moves from the table to the desk, which wants dense aura.
+				For crystals and brewing, scan a placed torch twice and study Mirror at the Research Table. For more glyphs, start with First Glyphs.
+				Collect the six basic notes as you go. You can fight the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu at any time. Tier 2 notes need a desk in dense aura.
 				Margin: One fragment uncovers one tier 2 note. Five notes, five fragments.
 				'''
 
 			Step: {
 				s1: Craft an Observation Prism
-				s2: Scan 5 different things
-				s3: Craft a Research Table
+				s2: Scan once. Try a placed torch
+				s3: Get or use a Research Table
 				s4: Finish your first note
-				s5: Finish the six basic notes: Mirror, Mountain, First Glyphs, Herbalism, Crystals, Rain Calling
+				s5: Optional — collect Mirror, Mountain, First Glyphs, Herbalism, Crystals and Rain Calling
 				s6: Defeat the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu
 				s7: Research the note Study and craft the Research Desk
 				s8: Buy a note fragment from the Scholar to uncover a tier 2 note
@@ -164,16 +186,16 @@ Entries: {
 			What: This route makes things: herbs, potions, crystals. Potions are rite offerings and crystals are rite cores, so it runs ahead of the rite route.
 			How:
 				'''
-				Research Herbalism and grow Mossbell and Rainlily; craft a clay crucible and brew a Fire-Order Draught; craft crystal seeds and grow a Fire·Order crystal for the Mirror Veil. The brass crucible, mana pool and inlay are in the tier 2 note Second Brewing.
+				After Mirror or Crystals, craft crystal seeds at a furnace. After Herbalism, grow Mossbell and Rainlily. Try a Rain Draught first. Fill the clay crucible with a water bucket, add 2 Rainlilies and 2 Gel, then right-click with an empty bottle. Mirror Veil calls for a Fire·Order crystal and a Fire-Order Draught. The brass crucible, mana pool and inlay are in the tier 2 note Second Brewing.
 				Margin: Crystals grow slowly. Plant the seed first, then go brew.
 				'''
 
 			Step: {
 				s1: Research the note Herbalism
 				s2: Grow and harvest a herb
-				s3: Craft a clay crucible
-				s4: Brew a Fire-Order Draught
-				s5: Get a crystal seed
+				s3: Craft a clay crucible or right-click a shared one empty-handed
+				s4: Get a Rain Draught, Mossbell Tonic or Fire-Order Draught
+				s5: Craft crystal seeds at a furnace
 				s6: Get an arcane crystal
 				s7: Research the tier 2 note Second Brewing
 				s8: Craft a brass crucible
@@ -189,7 +211,7 @@ Entries: {
 			What: This route lays chalk, pedestals, a rite core and offerings into a diagram to make sigils, then thickens the aura of a place with ley lines and ley stakes.
 			How:
 				'''
-				Chalk and the core are cheap; the hard part is the layout: mirrored sides, enough pedestals. Walk through Rain Calling once, then make the first sigil. Divining rods, ley stakes, weather rites and the purification rite need tier 2 notes.
+				Rain Calling alone unlocks the Rite Core and Rain Basins. Follow the layout on its page and stay to see the rain. For a sigil, study Mirror or Mountain. Divining rods, ley stakes, other weather rites and purification need tier 2 notes.
 				Margin: Right-click the core for a preview first. The red line is what is missing.
 				'''
 
@@ -197,6 +219,8 @@ Entries: {
 				s1: Craft chalk
 				s2: Craft a rite core
 				s3: Craft a first pedestal (mirror, heavy rock or rain basin)
+				rain: Optional, set out the basins and witness Rain Calling
+				seal: Study Mirror or Mountain to choose a sigil
 				s4: Get a first sigil (Mirror Veil or Mountain Seal)
 				s5: Release a sigil on a boss and see the counter work
 				s6: Craft a divining rod and find a node
@@ -273,7 +297,7 @@ Entries: {
 
 		ring: {
 			Title: Aspect links
-			Hint: Craft a research table.
+			Hint: Get a Research Table or use one already placed.
 			Brief: Same links same, parent links child; else bridge one cell
 			Lore: Only kin can hear one another.
 			What:
@@ -293,7 +317,7 @@ Entries: {
 
 		tree: {
 			Title: Synthesis Tree
-			Hint: Craft a Research Table, then research the note 'First Note'.
+			Hint: Get or use a Research Table, then research the note 'First Note'.
 			Brief: Two notes meet and become a third; rarer higher up
 			Lore:
 				'''
@@ -376,15 +400,15 @@ Entries: {
 				Pick an aspect, left click an empty cell to place, right click to take back. What links: see Aspect links.
 				A finished note costs its base cost plus 1 point of each placed cell's aspect. Without the points, a cell cannot be placed.
 				Assisted finish: skip the board and pay 2x the base cost, 1.5x at a Research Desk, rounded up.
-				A ring of gold light marks a finished note, and chat names what it unlocked.
-				Margin: Linking costs the cells you place; assisting costs one more full base cost. Do the sum.
+				Hover Complete and Assist to compare their costs. The table shows what you still need. When a common target can help, it shows how much your next scan will yield.
+				Margin: For a torch, the figures are for one placed in the world.
 				'''
-			Obtain: "Craft: 15 of any wood and 3 torches at a work bench. No research. The Scholar does not sell it."
+			Obtain: Craft: 15 of any wood and 3 torches at a work bench. No research. You can also use a table someone else placed.
 		}
 
 		notes: {
 			Title: Notes overview
-			Hint: Craft a research table.
+			Hint: Get a Research Table or use one already placed.
 			Brief: Basic, gated, tier 2, plus First Note and five rites
 			Lore: Every note is a puzzle someone already solved.
 			What:
@@ -406,7 +430,7 @@ Entries: {
 
 		n_mirror: {
 			Title: "Note: Mirror"
-			Hint: Craft a research table.
+			Hint: Get a Research Table or use one already placed.
 			Brief: Fire 3, Order 3; the door to alchemy and rites
 			Lore: An eye opened too wide fears mirrors.
 			What:
@@ -417,13 +441,13 @@ Entries: {
 			How:
 				'''
 				A Fire·Order crystal needs the seed, the Fire-Order Draught needs the crucible, the first arcanum needs the mirror diagram: all three are here.
-				Margin: Do this one first. Everything else waits on it.
+				Margin: The first two scans of a placed torch yield 6 Fire and 6 Order in all, just enough for assistance at a Research Table.
 				'''
 		}
 
 		n_mountain: {
 			Title: "Note: Mountain"
-			Hint: Craft a research table.
+			Hint: Get a Research Table or use one already placed.
 			Brief: Earth 3, Water 3; the teaching arcanum for King Slime
 			Lore: Sticky things fear mud. Earth and water, pressed down in the rain.
 			What:
@@ -434,13 +458,13 @@ Entries: {
 			How:
 				'''
 				The Mountain Seal against King Slime is the arcanum that walks you through a rite: the domain diagram gives heavy rock pedestals, laid on the surface in the rain.
-				Margin: The rite core needs any one diagram. This note alone is enough.
+				Margin: Mountain unlocks the Rite Core. Mirror gives both Crystal Seeds and a Clay Crucible.
 				'''
 		}
 
 		n_glyph1: {
 			Title: "Note: First Glyphs"
-			Hint: Craft a research table.
+			Hint: Get a Research Table or use one already placed.
 			Brief: Air 2, Fire 2; Bolt, Ignite, Push
 			Lore: A spell is a shape that flies, burns or pushes.
 			What:
@@ -451,7 +475,7 @@ Entries: {
 			How:
 				'''
 				A glyph book in your inventory gives these three anyway, so this note is mainly the prerequisite of Glyph Forms and Glyphs of the World.
-				Margin: Get the book first. Do this note when points are plenty.
+				Margin: On a clear day, scan the open sky above ground 3 times, then scan sand once. From fresh targets you get 4 Fire and 4 Air, enough for assistance at a Research Table.
 				'''
 		}
 
@@ -468,7 +492,7 @@ Entries: {
 			How:
 				'''
 				After it, a sentence can start with Touch (a sweep in front), Self (an aura at your feet) or Strike (lightning at the cursor). See Form glyphs.
-				Margin: A new book's page 3 is Touch·Ignite. Without this note it stays grey.
+				Margin: Replace Bolt on the first page with Touch. See how far the same flame reaches now.
 				'''
 		}
 
@@ -485,13 +509,13 @@ Entries: {
 			How:
 				'''
 				Freeze turns water into ice bridges; Dig mines with your best pickaxe power. Both have fighting uses too, see Effect glyphs (1).
-				Margin: Dig follows ore veins. Take it for a walk underground.
+				Margin: Save 1 Earth from the sand scan for First Glyphs. The first 3 scans of stone and 2 of water bring you to 6 Earth and 4 Water. Put Freeze after Bolt and skim the surface of a pond. The water freezes if world changes are enabled.
 				'''
 		}
 
 		n_herbs: {
 			Title: "Note: Herbalism"
-			Hint: Craft a research table.
+			Hint: Get a Research Table or use one already placed.
 			Brief: Life 3, Water 2; Mossbell, Rainlily and the crucible
 			Lore: Plants drink aura. A clay pot can boil out what they stored.
 			What:
@@ -501,14 +525,15 @@ Entries: {
 				'''
 			How:
 				'''
-				Mossbell and Rainlily seed recipes appear. Plant them on the right ground and wait for stage 3.
+				From fresh scans, scan a tree trunk twice, grass once and water twice for Life 6 and Water 4. This covers assisted research. Already scanned water? Three fresh scans of a rainy sky also give Water 4.
+				Combine 1 Acorn and 1 Bottled Water for 2 Rainlily Seeds. Plant them on grass and harvest at stage 3.
 				Margin: Mirror gives the crucible too, but these herb seeds come only from here.
 				'''
 		}
 
 		n_crystals: {
 			Title: "Note: Crystals"
-			Hint: Craft a research table.
+			Hint: Get a Research Table or use one already placed.
 			Brief: Earth 2, Order 2; crystal seed and book core
 			Lore: Stone remembers what flowed past it. A glass seed learns slowly.
 			What:
@@ -525,24 +550,24 @@ Entries: {
 
 		n_rain: {
 			Title: "Note: Rain Calling"
-			Hint: Craft a research table.
+			Hint: Get a Research Table or use one already placed.
 			Brief: Water 2, Air 2; the simplest rite
 			Lore: Draw a circle in chalk and open it to the sky.
 			What:
 				'''
 				Basic note. Base cost: Water 2, Air 2. Anchors: Water, Air, Order. No prerequisite.
-				Unlocks: Rain Calling rite, the chalk record, rain basin pedestal recipe.
+				Unlocks Rain Calling, the Rite Core and Rain Basins. Chalk is always available.
 				'''
 			How:
 				'''
-				Rain Calling needs no core and no boss: the right way to learn "lay the diagram, bring offerings, right-click the core". See Rain Calling.
+				With fresh scans, read water twice, the clear daytime sky 3 times and sand once. Release between scans. Water 4 and Air 4 cover Assist. See Rain Calling for a layout.
 				Margin: The Mountain Seal needs rain. Learn to call it first.
 				'''
 		}
 
 		n_anchor: {
 			Title: "Note: Anchor"
-			Hint: Defeat the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu, and craft a research table.
+			Hint: Defeat the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu, and get or use a Research Table.
 			Brief: Fire, Earth, Order 4 each; the ward that nails the Wall
 			Lore: The wall only wants to go forward. On a full moon, in the abyss, nail it down.
 			What:
@@ -559,7 +584,7 @@ Entries: {
 
 		n_truename: {
 			Title: "Note: True Names"
-			Hint: Defeat King Slime or the Eye of Cthulhu, and craft a research table.
+			Hint: Defeat King Slime or the Eye of Cthulhu, and get or use a Research Table.
 			Brief: Order 3, Void 3; the book that reads signatures
 			Lore: Every great beast hides a name. Watch it fight and the name lights up stroke by stroke.
 			What:
@@ -576,7 +601,7 @@ Entries: {
 
 		n_desk: {
 			Title: "Note: The Study"
-			Hint: Defeat the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu, and craft a research table.
+			Hint: Defeat the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu, and get or use a Research Table.
 			Brief: Order 4, Earth 3, Life 2; the door to tier 2
 			Lore: A table holds one note. A study holds a library.
 			What:
@@ -757,14 +782,14 @@ Entries: {
 	glyph: {
 		book: {
 			Title: Glyph Book
-			Hint: Craft a glyph book, or finish the note First Glyphs.
-			Brief: Costs mana, not items; each page is a row of glyphs
+			Brief: 8 wood, 2 Fallen Stars and 3 torches at a work bench
 			Lore: It keeps shapes, not spells. Turn a page and a flying line opens.
 			What:
 				'''
 				The glyph book is a staff: it costs mana, never items. It has pages, each a row of glyphs read left to right, see Reading order.
 				How many pages and cells depends on the binding, see The Order of Binding. A new book is Lead: 3 pages of 3 cells; after the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu, or Skeletron, or in hardmode, 4 pages of 4.
-				The first time a book enters your inventory you learn Bolt, Ignite and Push. Default pages: 1 Bolt·Ignite, 2 Bolt·Push, 3 Touch·Ignite, 4 Underfoot·Ignite, 5 and 6 Bolt·Ignite. A page with an unresearched glyph shows grey in the tooltip.
+				Putting a book in your inventory teaches Bolt, Ignite and Push. A fresh book holds Bolt·Ignite on page 1, Bolt·Push on page 2 and Bolt alone on page 3. Page 4 alternates between the first two spells.
+				Even on a borrowed page, you must know its glyphs and seals to cast it. Rewrite a grey page at a Research Table.
 				'''
 			How:
 				'''
@@ -1212,7 +1237,7 @@ Entries: {
 
 		crucible: {
 			Title: Clay crucible
-			Hint: Finish the note Mirror or Herbalism (unlocks the crucible).
+			Hint: Research Mirror or Herbalism, get a crucible or right-click a shared one empty-handed.
 			Brief: 2 aspects, 20 points; a third one blows it up
 			Lore: What boils here is the aspect of things.
 			What: The clay crucible (2×2) boils aspects out of items and bottles them. It holds at most 2 aspects, 20 points in all. A 3rd aspect blows it up, losing water and contents; past 20 points the item is handed back.
@@ -1223,7 +1248,8 @@ Entries: {
 				· With an item that has aspects: drop 1 in; its aspects go into the pot.
 				· With an empty bottle: if the pot holds a recipe, get 1 potion; the recipe's aspects are taken.
 				· Shift + right-click: empty.
-				An item on the cursor works too and only 1 is used. Hover the pot for its contents and what it can make: line one is plain water or empty plus the aspects; when a recipe fits, line two says "Bottle makes: name". It bubbles in the mixed colour of its aspects. Every recipe is in Crucible recipes.
+				Hold an ingredient over the pot to see how much one adds. This works with items on the cursor too. When only one recipe fits, the pot shows how much more it needs. Switch to a bottle when ready. Water and unused aspects stay in the pot. Check them before changing recipes.
+				Try 2 Rainlilies. You have Water 4 and Life 2, so you need 2 more Life. Add 2 Gel and bottle a Rain Draught. Water 2 remains.
 				Margin: Water first, then ingredients. A dry pot brews nothing.
 				'''
 			Obtain: "Craft: 20 clay blocks, 2 torches at a furnace. Research Mirror or Herbalism first. The Witch does not sell pots."
@@ -1231,18 +1257,18 @@ Entries: {
 
 		recipes: {
 			Title: Crucible recipes
-			Hint: Finish the note Mirror or Herbalism (unlocks the crucible).
+			Hint: Research Mirror or Herbalism, get a crucible or right-click a shared one empty-handed.
 			Brief: Fire 6, Order 4 makes the Fire-Order Draught; five recipes
 			Lore: The pot does not ask what you want. Only what you put in.
 			What:
 				'''
 				With water in the pot and enough aspects, it brews. Three-aspect recipes need the brass or mithril crucible; those try three-aspect recipes first, so Fire, Water and Life together make Hearty Broth, not Rain Draught.
 				· Fire 6, Order 4 → Fire-Order Draught: Mirror Veil offering, not drinkable, glows faintly on the ground.
-				· Earth 4, Life 4 → Moss Tonic: vanilla Ironskin for 4 minutes.
+				· Earth 4, Life 4 → Mossbell Tonic: vanilla Ironskin for 4 minutes.
 				· Water 4, Life 4 → Rain Draught: heals 70, with potion sickness.
 				· Life 3, Chaos 3 → Blood Water: not drinkable, Vermilion Moon Tide (blood moon) offering.
 				· Fire 4, Water 4, Life 4 → Hearty Broth: Warmth for 8 minutes, Hearth Campfire (Deerclops) offering.
-				Mixes: 3 Emberbloom + 1 torch = Fire 7, Order 4; 2 Mossbell + 2 mushrooms = Earth 6, Life 4; 2 Rainlily + 2 gel = Water 6, Life 4. For anything else, drop it and read it with the prism.
+				Mixes: 3 Emberbloom + 1 torch = Fire 7, Order 4; 2 Mossbell + 2 mushrooms = Earth 6, Life 4; 2 Rainlily + 2 gel = Water 6, Life 4. Hold an ingredient over a filled clay crucible to see what one adds. The prism shows research points.
 				'''
 			How:
 				'''
@@ -1323,7 +1349,7 @@ Entries: {
 			What:
 				'''
 				· Fire-Order Draught: Mirror Veil offering, and Tin rebinding needs one. Not drinkable.
-				· Moss Tonic: Ironskin 4 minutes.
+				· Mossbell Tonic: Ironskin 4 minutes.
 				· Rain Draught: heals 70.
 				· Blood Water: Vermilion Moon Tide offering.
 				· Hearty Broth: Warmth 8 minutes, Hearth Campfire offering.
@@ -1437,7 +1463,7 @@ Entries: {
 			What: Aspects Fire 2, Order 1. Trait Night-blooming: x2 growth at night. Grows on grass, hallowed grass, dirt, clay, mud, jungle grass, pots. Glows when mature.
 			How:
 				'''
-				Plant several and harvest at night. 3 Emberbloom + 1 torch boil down to exactly the Fire-Order Draught's aspects.
+				Plant several and harvest at night. 3 Emberbloom and 1 torch make one Fire-Order Draught with Fire 1 left in the pot.
 				Margin: The first opening gate wants 3 Emberbloom. Keep a row spare.
 				'''
 			Obtain: "Seeds: 1 acorn + 3 torches → 2 Emberbloom seeds. Research Mirror first. The Witch sells seeds after that research."
@@ -1451,8 +1477,8 @@ Entries: {
 			What: Aspects Earth 2, Life 1. Trait Shade-loving: x2 growth below the surface layer. Grows on stone, dirt, grass, mud, jungle grass, clay, pots. Lit, not glowing.
 			How:
 				'''
-				Faster underground. 2 Mossbell + 2 mushrooms boil down to the Moss Tonic's aspects; it also goes into the Heartguard Draught.
-				Margin: The Mountain Seal wants a Moss Tonic. Brew it before the rain.
+				Faster underground. 2 Mossbell and 2 mushrooms make one Mossbell Tonic with Earth 2 left over. Save some Mossbell for Heartguard Draughts too.
+				Margin: The Mountain Seal wants a Mossbell Tonic. Brew it before the rain.
 				'''
 			Obtain: "Seeds: 1 acorn + 1 mushroom → 2 Mossbell seeds. Research Herbalism first. The Witch sells seeds after that research."
 		}
@@ -1465,7 +1491,7 @@ Entries: {
 			What: Aspects Water 2, Life 1. Trait Rain-loving: x2 growth in rain, another x1.5 on a full moon night. Grows on grass, hallowed grass, dirt, mud, jungle grass, sand, pots. Lit, not glowing.
 			How:
 				'''
-				Watch it in rain and on full moons. 2 Rainlily + 2 gel brew a Rain Draught.
+				It grows twice as fast in rain and faster still on a full moon night. Add 2 Rainlilies and 2 Gel to a clay crucible filled with water. Right-click with an empty bottle for a Rain Draught.
 				Margin: One Rain Calling hurries a whole crop of Rainlily.
 				'''
 			Obtain: "Seeds: 1 acorn + 1 bottled water → 2 Rainlily seeds. Research Herbalism first. The Witch sells seeds after that research."
@@ -1549,7 +1575,7 @@ Entries: {
 				'''
 			How:
 				'''
-				First time: chalk → rite core → a few pedestals from your notes → How to lay a diagram → Doing a rite. Rain Calling is simplest, no core, no boss.
+				First time: chalk → rite core → a few pedestals from your notes → How to lay a diagram → Doing a rite. Rain Calling needs a Rite Core but no crystal.
 				Margin: Each rite drains 100 aura from the core's cell. Not beside the desk.
 				'''
 		}
@@ -1570,7 +1596,7 @@ Entries: {
 
 		core: {
 			Title: Rite core
-			Hint: Research any diagram (Mirror, Domain, Anchor, Seal, Burst).
+			Hint: Learn Rain Calling or any diagram, or get a Rite Core or chalk.
 			Brief: Holds crystal and work item; preview, then start
 			Lore: Every line leaves from it and returns to it.
 			What:
@@ -1586,9 +1612,9 @@ Entries: {
 			How:
 				'''
 				Set pedestals and chalk around it first. The preview names the chosen rite, pedestals per side, chalk, candles, instability, and whether time and place fit. Red lines are what is missing.
-				Margin: Insert both work item and crystal before the preview, or it picks another rite.
+				Margin: For Rain Calling, set out basins and chalk. Hold chalk and right-click the Rite Core to check.
 				'''
-			Obtain: "Craft: 20 stone blocks, 2 fallen stars at an anvil. Research any diagram first; Mountain is enough."
+			Obtain: Craft: 20 stone blocks, 2 fallen stars at an anvil. Learn Rain Calling or any diagram first.
 		}
 
 		pedestal: {
@@ -1653,13 +1679,13 @@ Entries: {
 			What:
 				'''
 				The core looks 12 tiles left and right and 3 rows up and down from its top edge. Pedestals, chalk and candles there count.
-				Choosing: the most numerous pedestal kind picks its rite. On a tie, in order: does the core crystal fit, time, place, do you carry all offerings. Still tied: the one registered first. Rites on the Qiyao Altar are first told apart by the work item.
+				The Rite Core needs pedestals to choose a rite. If you mix types, the most numerous type takes priority.
 				Symmetry: with the core as axis, the d-th tile left mirrors the d-th tile right, same row, same part. Each unmatched part +1 instability; each mirrored candle pair -1; dissonance 300 or more in the cell +1.
 				No rite can start with a boss within 50 tiles of the core or during an invasion (goblins, pirates, frost legion, martians).
 				'''
 			How:
 				'''
-				Check the preview for pedestals on each side and total chalk. Shared pedestals suggest a rite based on work, offerings, crystal, time and site. Ctrl + right-click to cycle through recipes with enough offerings, then release Ctrl and right-click to pay.
+				Check the preview for pedestals on each side and total chalk. Shared pedestals compare the work item and offerings first. Ties favour rites you know, then the crystal, time and site. Ctrl + right-click to cycle through recipes with enough offerings, then release Ctrl and right-click to pay.
 				Margin: Candles must mirror too. A lopsided candle adds instability.
 				'''
 		}
@@ -1710,19 +1736,19 @@ Entries: {
 		rain: {
 			Title: Rain Calling
 			Hint: Finish the note Rain Calling.
-			Brief: 5 bottled water and 2 Blinkroot buy 6-9 hours of rain
+			Brief: 5 Bottled Water and 2 Waterleaf call the rain
 			Lore: Ask the sky for rain and it usually gives.
 			What:
 				'''
-				The simplest small rite: at least 1 rain basin per side, at least 4 chalk, no core, no boss. Offerings: 5 bottled water, 2 Blinkroot. Conditions: not raining, on the surface. 20 seconds.
-				Success brings rain for 6-9 in-game hours. Once per in-game day. Not possible with Allow world changes or Weather rituals off.
+				Find 8 flat tiles on the surface while it is dry. Place a Rite Core in the middle, draw 2 chalk marks on each side and set a Rain Basin at each end. Leave the crystal slot empty.
+				Rain lasts 6 to 9 in-game hours. Wait one full game day between calls.
 				'''
 			How:
 				'''
-				Practise with it: preview, offerings and events all show up. The rain helps too: the Mountain Seal and Hearth Campfire need rain, and Rainlily grows faster.
-				Margin: In the snow biome, rain is snow. The Hearth Campfire wants exactly that.
+				Hold chalk and right-click the Rite Core to check the offerings. Right-click again within 15 seconds to pay. Stay within 30 tiles for 20 seconds. If rain starts on its own, you get the offerings back.
+				Margin: Scan the rainy sky with your prism for the Water you need for Herbalism. Rain also speeds up Rainlilies and gives you time to make a Mountain Seal.
 				'''
-			Obtain: "Rain basin: 5 stone blocks, 1 bottled water at a work bench, after Rain Calling. Offerings: bottled water can be bought; Blinkroot grows on grass."
+			Obtain: Starting from scratch, gather 31 Stone Blocks, 1 Gel, 2 Fallen Stars, 7 Bottled Water and 2 Waterleaf. Fill bottles near water and look for Waterleaf on desert sand. Make the Rite Core at an anvil. At a work bench make chalk and 2 Rain Basins. Each basin takes 5 stone and 1 bottle of water. Save the other 5 bottles for the rite.
 		}
 
 		weather_wind: {
@@ -1918,14 +1944,13 @@ Entries: {
 			How:
 				'''
 				Preparation:
-				· Research: note Mountain (domain diagram).
+				· Study Mountain for the domain diagram. For Crystal Seeds study Crystals or Mirror. For a Clay Crucible study Herbalism or Mirror.
 				· Diagram: at least 2 heavy rock pedestals per side, at least 6 chalk; core a Water·Earth crystal, grown by water on stone, aura below 400.
-				· Offerings: 30 gel, 20 mud blocks, 1 Moss Tonic.
 				· Time: rain, surface. Wrong time or place gives a residual sigil. The rite takes 30 s.
 				Release it once King Slime is within 150 tiles.
 				Margin: Its jumping is the trouble. Keep it low and the fight is only a chase.
 				'''
-			Obtain: "Sigils come from rites, not crafting. Moss Tonic: Earth 4, Life 4 in a clay crucible."
+			Obtain: Sigils come from rites, not crafting. Mossbell Tonic: Earth 4, Life 4 in a clay crucible.
 		}
 
 		eye: {
@@ -1944,7 +1969,6 @@ Entries: {
 				Preparation:
 				· Research: note Mirror, which unlocks the mirror diagram.
 				· Diagram: at least 2 mirror pedestals per side, at least 4 chalk; a Fire·Order crystal in the core. Try lava for Fire and either glass or aura 400 or more for Order.
-				· Offerings: 20 glass, 3 amethyst, 1 Fire-Order Draught.
 				· Time: night, surface. Wrong time or place makes a residual sigil: veil, no counter. The rite runs 30 s.
 				Margin: Wait for phase two and the dashing. Release early and the counter burns out in phase one.
 				'''

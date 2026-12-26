@@ -68,8 +68,11 @@ namespace ArcaneResonance.Content.Glyphs
 			var p = new GlyphId[SpellBalance.Slots][];
 			p[0] = GlyphPage.OfSingle(SpellChain.Presets[0]);
 			p[1] = GlyphPage.OfSingle(SpellChain.Presets[1]);
-			p[2] = GlyphPage.OfSingle(SpellChain.Presets[4]);
-			p[3] = GlyphPage.OfSingle(SpellChain.Presets[18]);
+			// Leave two cells for experimenting. The fourth page demonstrates two successive releases.
+			p[2] = GlyphPage.OfSingle(new SpellChain(GlyphId.Bolt));
+			p[3] = GlyphPage.OfSingle(SpellChain.Presets[0]);
+			p[3][2] = GlyphId.Bolt;
+			p[3][3] = GlyphId.Push;
 			for (int s = 4; s < p.Length; s++)
 				p[s] = GlyphPage.OfSingle(SpellChain.Presets[0]);
 			return p;
@@ -299,6 +302,34 @@ namespace ArcaneResonance.Content.Glyphs
 				damage.Base += target - Item.damage;
 		}
 
+		// Saves and network packets have no owner when read. Recheck the current reader and world
+		// before charging and again on release (the player can switch books while charging).
+		internal PageProblem CheckPage(int slot, Player player) => CheckPage(slot, player, out _);
+
+		internal PageProblem CheckPage(int slot, Player player, out GlyphDef missing)
+		{
+			missing = null;
+			if (slot < 0 || slot >= SpellBalance.SlotsNow(tier))
+				return PageProblem.TooLong;
+			PageProblem problem = GlyphPage.Check(pages[slot], player, tier, out int index);
+			if (problem != PageProblem.None) {
+				if (problem == PageProblem.NotResearched && index >= 0)
+					missing = GlyphTable.Get(pages[slot][index]);
+				return problem;
+			}
+			for (int i = 0; i < SpellBalance.SealSlotsFor(tier); i++) {
+				GlyphId seal = seals[slot][i];
+				if (seal == GlyphId.None)
+					continue;
+				GlyphDef def = GlyphTable.Get(seal);
+				if (def?.Kind != GlyphKind.Seal || !player.Arcane().IsUnlocked(def.ResearchId)) {
+					missing = def;
+					return PageProblem.NotResearched;
+				}
+			}
+			return PageProblem.None;
+		}
+
 		public override bool CanUseItem(Player player)
 		{
 			if (player.altFunctionUse == 2) {
@@ -313,15 +344,23 @@ namespace ArcaneResonance.Content.Glyphs
 				active = 0;
 			// M3-g1: peek at the release the page's cursor would read right now, so useTime/useAnimation (the vanilla
 			// cooldown that paces the next press) and the mana gate both match this release, not the old flat UseTime.
-			GlyphPage.Release rel = SpellCaster.PeekRelease(player, this, out _);
-			if (rel.Sentences.Length == 0) {
+			PageProblem problem = CheckPage(active, player, out GlyphDef missing);
+			if (problem != PageProblem.None) {
 				Item.useTime = Item.useAnimation = SpellBalance.UseTime;
 				if (Main.GameUpdateCount - lockedMessageTick > 60) {
 					lockedMessageTick = Main.GameUpdateCount;
-					Main.NewText(GlyphText.Locked.Value, Color.Orange);
+					string message = problem == PageProblem.TooLong
+						? UI.GlyphUIText.Format("Problem.TooLong", SpellBalance.PageCapacityNow(tier))
+						: GlyphText.Locked.Value;
+					if (missing != null)
+						message = UI.GlyphUIText.Format("HoverLocked", missing.DisplayName.Value) + "  " + message;
+					Main.NewText(message, Color.Orange);
 				}
 				return false;
 			}
+			GlyphPage.Release rel = SpellCaster.PeekRelease(player, this, out _);
+			if (rel.Sentences.Length == 0)
+				return false;
 			Item.useTime = Item.useAnimation = Math.Max(1, rel.Final ? Math.Max(rel.Delay, SpellBalance.MinCycle) : rel.Delay);
 			// M3-g5 契约: below half life the page cannot be cast (it never kills, m3-systems 5.2).
 			if (!SpellCaster.PactAllows(player, this)) {
@@ -416,26 +455,30 @@ namespace ArcaneResonance.Content.Glyphs
 				}
 				return;
 			}
-			CyclePreset(player);
+			if (TryCyclePreset(player, out SpellChain preset)) {
+				Main.NewText(GlyphText.PresetChanged.Format(active + 1, preset.DisplayText), new Color(255, 214, 120));
+				Terraria.Audio.SoundEngine.PlaySound(SoundID.MenuTick);
+			}
 		}
 
-		private void CyclePreset(Player player)
+		internal bool TryCyclePreset(Player player, out SpellChain preset)
 		{
+			preset = default;
 			if (active >= SpellBalance.SlotsNow(tier))
 				active = 0;
 			int current = CurrentPresetIndex();
 			for (int step = 1; step <= SpellChain.Presets.Length; step++) {
 				int next = ((current < 0 ? -1 : current) + step + SpellChain.Presets.Length) % SpellChain.Presets.Length;
 				SpellChain c = SpellChain.Presets[next];
+				if (next == current || !c.IsUnlockedFor(player))
+					continue;
 				GlyphId[] candidate = GlyphPage.OfSingle(c);
-				if (!c.IsUnlockedFor(player) || UsedByOtherSlot(candidate))
+				if (UsedByOtherSlot(candidate) || !SetPage(active, candidate, player))
 					continue;
-				if (!SetPage(active, candidate, player))
-					continue;
-				Main.NewText(GlyphText.PresetChanged.Format(active + 1, c.DisplayText), new Color(255, 214, 120));
-				Terraria.Audio.SoundEngine.PlaySound(SoundID.MenuTick);
-				return;
+				preset = c;
+				return true;
 			}
+			return false;
 		}
 
 		private int CurrentPresetIndex()
@@ -459,7 +502,8 @@ namespace ArcaneResonance.Content.Glyphs
 
 		private bool UsedByOtherSlot(GlyphId[] page)
 		{
-			for (int s = 0; s < SpellBalance.Slots; s++) {
+			// Closed slots still store defaults. They must not reserve a preset the player wants back.
+			for (int s = 0; s < SpellBalance.SlotsNow(tier); s++) {
 				if (s != active && PagesEqual(pages[s], page))
 					return true;
 			}
@@ -499,17 +543,19 @@ namespace ArcaneResonance.Content.Glyphs
 				string next = BindingStage.NextOpen(tier) ? GlyphText.TierNames[tier].Value : GlyphText.NextTierUnknown.Value;
 				tooltips.Add(new TooltipLine(Mod, "GlyphNextTier", GlyphText.NextTierLine.Format(next)) { OverrideColor = new Color(180, 170, 150) });
 			}
-			int headSlots = SpellBalance.PageHeadSlotsFor(tier);
 			for (int s = 0; s < SpellBalance.Slots; s++) {
-				GlyphPage.Parsed parsed = ParsedOf(s);
 				string mark = s == active ? GlyphText.ActiveMark.Value : "";
 				if (s >= open) {
-					tooltips.Add(new TooltipLine(Mod, "GlyphSlot" + s, GlyphText.SlotClosed.Format(mark, s + 1)) { OverrideColor = Color.Gray });
+					tooltips.Add(new TooltipLine(Mod, "GlyphSlot" + s, UI.GlyphUIText.ClosedPage(s)) { OverrideColor = Color.Gray });
 					continue;
 				}
-				bool unlocked = GlyphPage.Check(pages[s], player, tier, out _) == PageProblem.None;
+				GlyphPage.Parsed parsed = ParsedOf(s);
+				PageProblem problem = CheckPage(s, player);
+				bool unlocked = problem == PageProblem.None;
 				string display = PageDisplay(parsed, tier);
-				string text = (unlocked ? GlyphText.SlotLine : GlyphText.SlotLocked).Format(mark, s + 1, display);
+				string text = problem == PageProblem.TooLong
+					? GlyphText.SlotLine.Format(mark, s + 1, UI.GlyphUIText.Format("Problem.TooLong", SpellBalance.PageCapacityNow(tier)))
+					: (unlocked ? GlyphText.SlotLine : GlyphText.SlotLocked).Format(mark, s + 1, display);
 				Color color = Color.Gray;
 				if (unlocked) {
 					color = Color.LightGray;
@@ -553,8 +599,9 @@ namespace ArcaneResonance.Content.Glyphs
 			}
 			tooltips.Add(new TooltipLine(Mod, "GlyphControls", GlyphText.Controls.Value) { OverrideColor = new Color(180, 180, 200) });
 			List<string> keys = UI.GlyphAssemblySystem.Keybind?.GetAssignedKeys();
-			string key = keys is { Count: > 0 } ? keys[0] : "-";
-			tooltips.Add(new TooltipLine(Mod, "GlyphAssembly", UI.GlyphUIText.Format("BookHint", key)) { OverrideColor = new Color(180, 180, 200) });
+			string hint = keys is { Count: > 0 } && !string.IsNullOrEmpty(keys[0])
+				? UI.GlyphUIText.Format("BookHint", keys[0]) : UI.GlyphUIText.Get("BookUnbound").Value;
+			tooltips.Add(new TooltipLine(Mod, "GlyphAssembly", hint) { OverrideColor = new Color(180, 180, 200) });
 		}
 
 		// ---------- data ----------

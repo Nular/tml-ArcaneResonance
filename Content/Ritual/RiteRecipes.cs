@@ -174,6 +174,14 @@ namespace ArcaneResonance.Content.Ritual
 		/// <summary>Fallible effects return a refusal before spending the core. The caller owns all refunds.</summary>
 		internal Func<RiteCoreTE, Player, bool, RiteResult> TryComplete;
 
+		internal bool KnownBy(Func<string, bool> unlocked)
+		{
+			foreach (string id in Research)
+				if (!unlocked(id))
+					return false;
+			return true;
+		}
+
 		internal RiteResult Resolve(RiteCoreTE te, Player starter, bool residual)
 		{
 			if (TryComplete != null) {
@@ -351,18 +359,18 @@ namespace ArcaneResonance.Content.Ritual
 				Aspect = AspectRegistry.Water,
 				ExtraBlock = starter => {
 					var cfg = ArcaneServerConfig.Instance;
-					if (!cfg.AllowWorldChanges || !cfg.WeatherRituals)
+					if (!RainRiteSystem.Enabled)
 						return RiteBlock.Disabled;
 					if (cfg.HostOnlyRituals && Main.netMode == NetmodeID.Server && !NetMessage.DoesPlayerSlotCountAsAHost(starter))
 						return RiteBlock.HostOnly;
 					return RainRiteSystem.CooldownOf(RiteKind.Rain) > 0 ? RiteBlock.Cooldown : RiteBlock.None;
 				},
 				TryComplete = (te, p, residual) => {
-					var cfg = ArcaneServerConfig.Instance;
-					if (!cfg.AllowWorldChanges || !cfg.WeatherRituals)
-						return RiteResult.Refused;
 					if (RainRiteSystem.CooldownOf(RiteKind.Rain) > 0)
 						return RiteResult.Cooldown;
+					// Natural rain may have started during the 20 s rite. Keep its duration and return the offerings.
+					if (!RainRiteSystem.Enabled || Main.raining)
+						return RiteResult.Refused;
 					RainRiteSystem.CallRain();
 					return RiteResult.Success;
 				},

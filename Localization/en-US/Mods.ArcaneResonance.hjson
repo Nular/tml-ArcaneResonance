@@ -212,6 +212,16 @@ Research: {
 	}
 
 	Scan: {
+		PlacedTorch: a placed torch
+		LiquidWater: Water
+		LiquidLava: Lava
+		LiquidHoney: Honey
+		LiquidShimmer: Shimmer
+		SkyDay: Clear daytime sky
+		SkyNight: Night sky
+		SkyRain: Rainy sky
+		SkyBloodMoon: Blood moon sky
+		SkyEclipse: Eclipsed sky
 		Gain: Scanned {0}: {1}
 		Diminished: Scanned {0} again: {1} (less each time)
 		Exhausted: You have learned all {0} can teach.
@@ -232,8 +242,10 @@ Research: {
 		Done: Already researched.
 		Locked: Needs first: {0}
 		Unlocks: Unlocks: {0}
-		NotEnough: Not enough aspect points. Scan more things with the Observation Prism.
-		Learned: Research complete: {0}. New recipes unlocked.
+		Missing: Short by {0}
+		TryScan: Scan {0} for {1}
+		AfterFirstGlyphs: You can now study Glyph Forms or Glyphs of the World.
+		Learned: Research complete: {0}.
 		InUse: "{0} is using this table."
 		Pick: Pick a note on the left.
 		NeedDesk: This note needs a Research Desk.
@@ -326,7 +338,7 @@ Research: {
 
 		Rain: {
 			Name: Rain Calling
-			Body: Draw a circle in chalk and ask the sky.
+			Body: Call rain on the surface. Unlocks the Rite Core and Rain Basins. No crystal needed.
 		}
 
 		NeedFragment: read a note fragment (the Scholar sells them)
@@ -520,6 +532,7 @@ Research: {
 Alchemy: {
 	Herb: {
 		Growing: Stage {0}/{1}, growth x{2}
+		Drained: Stage {0}/{1}, growth paused below {2} aura
 		Mature: Ready to pick
 		Traits: Traits: {0}
 		Generation: Generation {0}
@@ -578,7 +591,12 @@ Alchemy: {
 		Full: The pot is full ({0} aspect points at most).
 		NoAspects: That holds no aspects the pot can draw out.
 		NoRecipe: Nothing in the pot makes a brew yet. Recipes: {0}
-		Spoiled: A third aspect! The brew boils over and is lost.
+		PerItem: Each adds {0}
+		Missing: "{0} needs {1} more"
+		WillSpoil: Adding {0} will spoil the brew!
+		NoMix: No recipe fits. Shift + right-click to empty
+		NoRoom: Too little room to finish. Shift + right-click to empty
+		Spoiled: Too many aspects! The water and ingredients boiled away.
 		Brewed: Brewed: {0}
 		HasWater: The pot already has water.
 		TooFar: Too far from the pot.
@@ -606,12 +624,12 @@ Glyphs: {
 		NoCore: No book core. Right-click this book with a crystal on the cursor
 		Controls:
 			'''
-			Hold left to charge, release to cast. Right-click to switch slot
-			In the inventory: right-click to change this slot's chain; Shift + right-click takes the core out
+			Tap to cast or hold to charge. Right-click in hand to turn the page
+			Right-click in inventory to replace this page with a preset. Shift + right-click removes the core
 			'''
 		SlotSwitched: Slot {0}: {1}
 		PresetChanged: Slot {0} now holds {1}
-		Locked: A glyph of this chain is not researched yet.
+		Locked: This page needs research. Rewrite it at a Research Table or switch pages.
 		TooMany: Too many of your spells are in the air.
 		StarterLearned: You learn the first glyphs: {0}
 		CoreInserted: Book core set: {0}
@@ -621,7 +639,6 @@ Glyphs: {
 		StageLost: Charge broken!
 		TooLong: This chain is too long for your book yet (defeat a boss to write 4 glyphs).
 		NoCircle: The circle form cannot be cast yet.
-		SlotClosed: "{0}Slot {1}: opens after the Eye of Cthulhu, the Eater of Worlds / Brain of Cthulhu or Skeletron"
 		BindingLine: Binding: {0} ({1}/8), base DPS {2:0.0}, mana x{3:0.0}
 		Tier1: Lead
 		Tier2: Tin
@@ -682,6 +699,7 @@ Glyphs: {
 		ArrangeCapped: " - capped"
 		RotationLine: Rotation: single-target DPS {0:0.0} | mana/s {1:0.0}
 		BookHint: Press {0} next to a research table or desk to assemble pages
+		BookUnbound: Bind Glyph Assembly in Controls, then use it beside a research table or desk
 	}
 }
 
@@ -1017,7 +1035,10 @@ Ritual: {
 		No: NO
 		Preview: "{0}: {1} L{2} R{3} (>= {4} each) | chalk {5}/{6} | candles {7} | instability {8} | time {9} | site {10}"
 		PreviewWork: "Work item: {0}"
-		Quote: "Offerings · {0} | Core match · {1}"
+		Quote: "Offerings · {0} | Crystal · {1}"
+		Unneeded: not needed
+		RainLayout: For Rain Calling, draw 2 chalk marks on each side of the Rite Core and put a Rain Basin at each end.
+		RainRest: A full game day must pass between rain calls.
 		FullSigil: This will produce a full sigil.
 		Confirm: "Right-click again within {0} seconds to pay and begin."
 		Cycle: "{0} recipes have enough offerings. Ctrl + right-click to switch."
@@ -1037,11 +1058,13 @@ Ritual: {
 		Block: {
 			NotResearched: You have not researched this rite.
 			NoCore: Place a crystal in the core first (right-click while holding it).
-			NeedPedestals: Not enough pedestals.
+			NeedPedestals: Place matching pedestals on both sides of the Rite Core. Their type determines the rite.
 			BossNearby: A boss or an invasion is too close.
 			Running: The rite is already running.
-			NoOfferings: Not enough offerings in your inventory.
-			NoOfferingsList: Offerings needed in your inventory: {0}.
+			NoOfferings: Could not pay the offerings. Check your inventory.
+			NoOfferingsList: Still missing {0}.
+			AlreadyRaining: It is already raining. Wait until it stops.
+			RainSurface: Move the Rite Core to the surface to call rain.
 			Invalid: The rite could not start here.
 			NoChalkCount: Draw the diagram first: {0} of {1} chalk marks (mirrored).
 			NoChalk: Not enough chalk marks.
@@ -1168,7 +1191,8 @@ Items: {
 		Tooltip:
 			'''
 			Right-click with a water bucket to fill, with herbs to add, with a bottle to brew
-			Holds two aspects at most; a third boils the pot over
+			Hover with an ingredient to see what one adds
+			Holds up to two aspects. A third spoils the brew
 			Shift + right-click to pour it out
 			'''
 	}
@@ -1211,7 +1235,9 @@ Items: {
 		Tooltip:
 			'''
 			The heart of a rite
-			Right-click with a crystal to set the core; right-click to check the diagram and start; Shift + right-click to take the crystal back
+			Hold chalk and right-click to check the diagram. Right-click again to pay
+			Right-click with a crystal to insert it, Shift + right-click to take it back
+			Rain Calling needs no crystal
 			'''
 	}
 
@@ -1248,7 +1274,7 @@ Items: {
 
 	RainBasinItem: {
 		DisplayName: Rain Basin
-		Tooltip: Pedestal of the rain-calling rite; place them in mirrored pairs
+		Tooltip: Draw 2 chalk marks on each side of the Rite Core and put a Rain Basin at each end
 	}
 
 	ChalkItem: {

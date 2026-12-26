@@ -18,7 +18,7 @@ namespace ArcaneResonance.Content.Codex
 
 		private static void Glyphs()
 		{
-			E("glyph.book", "glyph").Locked(GlyphOpen).Item<GlyphBook>().See("glyph.cast", "glyph.order", "glyph.assembly", "glyph.core", "glyph.binding");
+			E("glyph.book", "glyph").Item<GlyphBook>().See("guide.route_glyph", "glyph.cast", "glyph.order", "glyph.assembly", "glyph.core", "glyph.binding");
 			E("glyph.cast", "glyph").Locked(GlyphOpen).See("glyph.order", "glyph.limits", "glyph.forms");
 			// M3 图录改写 (m3-glyph-combo 3.1-3.3): 读序 and 页首 are how every book reads, so they open with the book.
 			E("glyph.order", "glyph").Locked(GlyphOpen).See("glyph.head", "glyph.chant", "glyph.binding", "glyph.limits");
@@ -43,8 +43,13 @@ namespace ArcaneResonance.Content.Codex
 			E("glyph.reactions", "glyph").Locked(R(GlyphResearchIds.Soak)).See("glyph.effects", "glyph.effects2", "glyph.enhance");
 		}
 
+		private static readonly Func<Player, bool> FoundCrucible = Any(Owned<ClayCrucibleItem>(), Owned<BrassCrucibleItem>(),
+			Owned<MithrilCrucibleItem>(), Owned<PhilosopherCauldronItem>(), p => p.GetModPlayer<CodexPlayer>().UsedCrucible);
+
 		private static void Alchemy()
 		{
+			// Anyone can use a shared pot. Reading its instructions does not unlock the crafting recipe.
+			var knowsPot = Any(R(ResearchIds.CrucibleClay), FoundCrucible);
 			E("alchemy.crystal", "alchemy").Locked(R(ResearchIds.CrystalSeed)).Item<CrystalSeed>().Tile<CrystalClusterTile>()
 				.See("alchemy.crystal_aspects", "alchemy.crystal_use", "aspects.aura");
 			E("alchemy.crystal_aspects", "alchemy").Locked(R(ResearchIds.CrystalSeed)).Item<ArcaneCrystal>()
@@ -52,12 +57,12 @@ namespace ArcaneResonance.Content.Codex
 			E("alchemy.crystal_use", "alchemy").Locked(R(ResearchIds.CrystalSeed)).Item<ArcaneCrystal>()
 				.See("glyph.core", "rite.core", "alchemy.inlay", "arcana.signature");
 
-			E("alchemy.crucible", "alchemy").Locked(R(ResearchIds.CrucibleClay)).Item<ClayCrucibleItem>()
+			E("alchemy.crucible", "alchemy").Locked(knowsPot).Item<ClayCrucibleItem>().Tile<ClayCrucibleTile>()
 				.See("alchemy.recipes", "alchemy.brass", "alchemy.potions");
-			E("alchemy.recipes", "alchemy").Locked(R(ResearchIds.CrucibleClay))
+			E("alchemy.recipes", "alchemy").Locked(knowsPot)
 				.Item<FireOrderDraught>().Item<MossTonic>().Item<RainDraught>().Item<BloodWater>().Item<HeartyBroth>()
-				.See("alchemy.crucible", "alchemy.potions", "alchemy.brass");
-			E("alchemy.brass", "alchemy").Locked(R(B1ResearchIds.BrassCrucible)).Item<BrassCrucibleItem>()
+				.See("alchemy.crucible", "herbs.rainlily", "herbs.mossbell", "herbs.emberbloom", "alchemy.potions", "alchemy.brass");
+			E("alchemy.brass", "alchemy").Locked(R(B1ResearchIds.BrassCrucible)).Item<BrassCrucibleItem>().Tile<BrassCrucibleTile>()
 				.See("alchemy.transmute", "alchemy.recipes", "world.dissonance");
 			// M3 图录改写 (m3-systems 3.3): 秘银坩埚's recipe needs the brass crucible research, so the page opens with it.
 			E("alchemy.mithril", "alchemy").Locked(R(B1ResearchIds.BrassCrucible)).Item<MithrilCrucibleItem>().Tile<MithrilCrucibleTile>()
@@ -82,11 +87,11 @@ namespace ArcaneResonance.Content.Codex
 			E("herbs.basics", "herbs").Locked(Any(R(ResearchIds.HerbEmberbloom), R(ResearchIds.HerbMossbell), R(ResearchIds.HerbRainlily)))
 				.See("herbs.emberbloom", "herbs.mossbell", "herbs.rainlily", "aspects.aura");
 			E("herbs.emberbloom", "herbs").Locked(R(ResearchIds.HerbEmberbloom)).Item<EmberbloomHerb>().Item<EmberbloomSeeds>().Tile<EmberbloomTile>()
-				.See("herbs.basics", "research.n_mirror");
+				.See("herbs.basics", "alchemy.recipes", "research.n_mirror");
 			E("herbs.mossbell", "herbs").Locked(R(ResearchIds.HerbMossbell)).Item<MossbellHerb>().Item<MossbellSeeds>().Tile<MossbellTile>()
-				.See("herbs.basics", "research.n_herbs");
+				.See("herbs.basics", "alchemy.recipes", "research.n_herbs");
 			E("herbs.rainlily", "herbs").Locked(R(ResearchIds.HerbRainlily)).Item<RainlilyHerb>().Item<RainlilySeeds>().Tile<RainlilyTile>()
-				.See("herbs.basics", "research.n_herbs");
+				.See("herbs.basics", "alchemy.recipes", "rite.rain", "research.n_herbs");
 			E("herbs.hybrid", "herbs").Locked(All(R(ResearchIds.HerbEmberbloom), R(ResearchIds.HerbRainlily)))
 				.See("herbs.biome", "herbs.basics");
 			E("herbs.biome", "herbs").Locked(All(R(ResearchIds.HerbEmberbloom), R(ResearchIds.HerbRainlily)))

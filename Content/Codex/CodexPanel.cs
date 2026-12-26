@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using ArcaneResonance.Common;
+using ArcaneResonance.Content.Ritual;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -22,7 +23,7 @@ namespace ArcaneResonance.Content.Codex
 	/// </summary>
 	public sealed class CodexPanel : UIState
 	{
-		private enum Kind { Heading, Para, Lore, Warn, Link, Icons, Step, Tree, Spread }
+		private enum Kind { Heading, Para, Lore, Warn, Link, Icons, Step, Tree, Spread, Diagram }
 
 		private sealed record Block(Kind Kind, string Text = null, Color? Color = null, string Link = null, int[] Items = null, bool Done = false);
 
@@ -76,8 +77,8 @@ namespace ArcaneResonance.Content.Codex
 
 			nextLine = new CodexNextLine();
 			nextLine.OnLeftClick += (_, _) => {
-				if (CodexNext.Find(Main.LocalPlayer, out CodexEntry e, out _))
-					Go(e.Id, true);
+				if (CodexNext.Find(Main.LocalPlayer, out CodexEntry e, out CodexStep next))
+					Go(e.Id == current && next.Link != null ? next.Link : e.Id, true);
 			};
 			root.Append(nextLine);
 
@@ -245,6 +246,7 @@ namespace ArcaneResonance.Content.Codex
 			current = id;
 			folded.Remove(e.Category);
 			cp.LastPage = id;
+			UpdateNext(Main.LocalPlayer);
 			if (cp.IsOpen(id))
 				cp.MarkRead(id);
 			treeSig = articleSig = int.MinValue;
@@ -447,6 +449,22 @@ namespace ArcaneResonance.Content.Codex
 				return list;
 			}
 			AddSection(list, e, "What", "UI.What");
+			if (e.ExampleRite is RiteKind kind) {
+				AddHead(list, "UI.RiteExample");
+				list.Add(new Block(Kind.Diagram));
+				AddHead(list, "UI.RiteBag");
+				foreach (var (type, count) in RiteRecipes.Get(kind).Offerings()) {
+					int have = player.CountItem(type, int.MaxValue); // the default stops at the first stack
+					list.Add(new Block(Kind.Para, $"{Lang.GetItemNameValue(type)}  {have}/{count}", have >= count ? Ink.Good : Ink.Red));
+				}
+				if (kind == RiteKind.Rain) {
+					string warning = !RainRiteSystem.Enabled ? "Rite.Block.Disabled"
+						: Main.raining ? "Rite.Block.AlreadyRaining"
+						: RainRiteSystem.Cooldown > 0 ? "Rite.RainRest" : null;
+					if (warning != null)
+						list.Add(new Block(Kind.Para, RitualNet.Text(warning).Value, Ink.Red));
+				}
+			}
 			AddSection(list, e, "How", "UI.How");
 			AddSection(list, e, "Obtain", "UI.Obtain");
 			if (e.HasPillarSpread && Head("UI.Spread.Open") is string spreadLabel) // no label in the hjson, no button (same rule as the headings)
@@ -525,6 +543,8 @@ namespace ArcaneResonance.Content.Codex
 				}
 				case Kind.Link:
 					return new CodexRichText(b.Text, 1f, b.Color ?? Ink.LinkPage, 3f, null, go, b.Link) { LinkColor = b.Color };
+				case Kind.Diagram:
+					return new CodexRiteDiagram(RiteRecipes.Get(page.ExampleRite.Value), go);
 				case Kind.Tree:
 					return new CodexSynthesisTreeView();
 				case Kind.Spread: {
@@ -932,26 +952,53 @@ namespace ArcaneResonance.Content.Codex
 		}
 	}
 
-	/// <summary>The "next step" line: the first undone step of the first route page that has one.</summary>
+	/// <summary>Follow the route being read, then suggest an early experiment or the regular routes.</summary>
 	public static class CodexNext
 	{
 		public static bool Find(Player player, out CodexEntry route, out CodexStep step)
 		{
 			CodexPlayer cp = player.GetModPlayer<CodexPlayer>();
-			foreach (CodexEntry e in CodexRegistry.Entries) {
-				if (e.Steps.Count == 0 || !cp.IsOpen(e.Id))
-					continue;
-				foreach (CodexStep s in e.Steps) {
-					if (s.Done != null && !s.Done(player)) {
-						route = e;
-						step = s;
-						return true;
-					}
-				}
+			CodexEntry current = CodexRegistry.Get(cp.LastPage);
+			if (current != null && cp.IsOpen(current.Id) && Pending(current, player, out step, out _)) {
+				route = current;
+				return true;
 			}
 			route = null;
 			step = null;
-			return false;
+			foreach (CodexEntry e in CodexRegistry.Entries) {
+				if (e.Steps.Count == 0 || e == current || !cp.IsOpen(e.Id))
+					continue;
+				if (!Pending(e, player, out CodexStep next, out bool preferred))
+					continue;
+				if (preferred) {
+					route = e;
+					step = next;
+					return true;
+				}
+				if (route == null) {
+					route = e;
+					step = next;
+				}
+			}
+			return step != null;
+		}
+
+		private static bool Pending(CodexEntry route, Player player, out CodexStep step, out bool preferred)
+		{
+			step = null;
+			preferred = false;
+			foreach (CodexStep s in route.Steps) {
+				if ((step != null && s.Prefer == null) || s.Done == null || s.Done(player))
+					continue;
+				if (s.Prefer?.Invoke(player) == true) {
+					step = s;
+					preferred = true;
+					return true;
+				}
+				if (!s.Optional)
+					step ??= s;
+			}
+			return step != null;
 		}
 	}
 }

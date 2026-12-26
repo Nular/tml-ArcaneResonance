@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using ArcaneResonance.Common.Players;
 using ArcaneResonance.Content.Research;
+using ArcaneResonance.Content.Ritual;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -11,7 +12,8 @@ using Terraria.ModLoader;
 namespace ArcaneResonance.Content.Codex
 {
 	/// <summary>One step of a route entry (a checklist line). Text key: Entries.{entry}.Step.{id}.</summary>
-	public sealed record CodexStep(string Id, Func<Player, bool> Done, string Link);
+	/// <remarks>Prefer flags a useful next action. Optional goals still show a check but never hold up the route.</remarks>
+	public sealed record CodexStep(string Id, Func<Player, bool> Done, string Link, Func<Player, bool> Prefer = null, bool Optional = false);
 
 	/// <summary>
 	/// One page of the manual (the codex wiki). Data only: id, category, unlock rule, linked game objects.
@@ -120,9 +122,9 @@ namespace ArcaneResonance.Content.Codex
 			return this;
 		}
 
-		public CodexEntry Step(string id, Func<Player, bool> done, string link = null)
+		public CodexEntry Step(string id, Func<Player, bool> done, string link = null, Func<Player, bool> prefer = null, bool optional = false)
 		{
-			Steps.Add(new CodexStep(id, done, link));
+			Steps.Add(new CodexStep(id, done, link, prefer, optional));
 			return this;
 		}
 
@@ -166,6 +168,15 @@ namespace ArcaneResonance.Content.Codex
 		public CodexEntry PillarSpread()
 		{
 			HasPillarSpread = true;
+			return this;
+		}
+
+		/// <summary>Optional flat-ground example for an introductory rite with single-column pedestals.</summary>
+		internal RiteKind? ExampleRite { get; private set; }
+
+		internal CodexEntry Diagram(RiteKind kind)
+		{
+			ExampleRite = kind;
 			return this;
 		}
 

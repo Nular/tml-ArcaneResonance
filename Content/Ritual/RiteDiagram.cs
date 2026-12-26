@@ -120,6 +120,7 @@ namespace ArcaneResonance.Content.Ritual
 	public struct RiteCheck
 	{
 		public RiteBlock Block;
+		/// <summary>Null if there is no matching pedestal or a paid recipe no longer matches.</summary>
 		public RiteRecipe Recipe;
 		internal Dictionary<RitePartKind, List<Point>> Parts;
 		internal RiteKind EffectiveKind;
@@ -189,7 +190,7 @@ namespace ArcaneResonance.Content.Ritual
 					into.AddRange(parts[r.Part]);
 		}
 
-		/// <summary>The recipe the diagram asks for: the pedestal type with the most pieces (ties: the first recipe).</summary>
+		/// <summary>The recipe the diagram asks for, or null before a pedestal has been placed.</summary>
 		public static RiteRecipe PickRecipe(Dictionary<RitePartKind, List<Point>> parts) => PickRecipe(parts, null, null);
 
 		/// <summary>
@@ -199,6 +200,7 @@ namespace ArcaneResonance.Content.Ritual
 		/// recipe whose CoreOk is narrower than its neighbours' cannot hide one the player brought offerings for:
 		///   0. the work item qualifies (craft rites);
 		///   1. the starter carries every offering;
+		///   1b. when several remain, prefer ones the starter has researched;
 		///   2. CoreOk exists and accepts the core in the core slot;
 		///   2b. drop recipes whose CoreOk refuses that core (keeps M1: a recipe without CoreOk, such as Mirror Veil or
 		///       Mountain Seal, is not lost to a newer recipe just because its own time is wrong);
@@ -208,7 +210,7 @@ namespace ArcaneResonance.Content.Ritual
 		public static RiteRecipe PickRecipe(Dictionary<RitePartKind, List<Point>> parts, RiteCoreTE te, Player starter)
 		{
 			var tied = Candidates(parts, RiteRecipes.All);
-			return Recommend(tied, te, starter);
+			return Recommend(tied, te, starter, starter == null ? null : starter.Arcane().IsUnlocked);
 		}
 
 		internal static List<RiteRecipe> Candidates(Dictionary<RitePartKind, List<Point>> parts, IReadOnlyList<RiteRecipe> recipes)
@@ -227,13 +229,13 @@ namespace ArcaneResonance.Content.Ritual
 		internal static RiteRecipe Select(List<RiteRecipe> tied, RiteKind? paidFor, Func<RiteRecipe> recommend) =>
 			paidFor.HasValue ? tied.Find(r => r.Kind == paidFor.Value) : recommend();
 
-		private static RiteRecipe Recommend(List<RiteRecipe> tied, RiteCoreTE te, Player starter)
+		private static RiteRecipe Recommend(List<RiteRecipe> tied, RiteCoreTE te, Player starter, Func<string, bool> unlocked)
 		{
 			if (tied.Count == 0)
-				return RiteRecipes.All[0]; // no pedestal yet
+				return null; // no pedestal yet, so there is no quote to show
 			return PickAmong(tied, r => r.WorkFilter == null || (te != null && r.WorkFilter(te.Work)), te?.Core ?? default,
 				te != null ? r => r.Site == null || r.Site(te) : null,
-				starter != null ? r => HasOfferings(starter, r) : null);
+				starter != null ? r => HasOfferings(starter, r) : null, unlocked);
 		}
 
 		internal static RiteRecipe Choose(List<RiteRecipe> choices, RiteRecipe recommended, RiteKind? selected, bool cycle)
@@ -252,7 +254,11 @@ namespace ArcaneResonance.Content.Ritual
 		/// tools/rite_matrix) can run it on stub recipes outside the game.
 		/// </summary>
 		public static RiteRecipe PickAmong(List<RiteRecipe> tied, Func<RiteRecipe, bool> workOk, CrystalData core,
-			Func<RiteRecipe, bool> siteOk, Func<RiteRecipe, bool> offeringsOk)
+			Func<RiteRecipe, bool> siteOk, Func<RiteRecipe, bool> offeringsOk) =>
+			PickAmong(tied, workOk, core, siteOk, offeringsOk, null);
+
+		private static RiteRecipe PickAmong(List<RiteRecipe> tied, Func<RiteRecipe, bool> workOk, CrystalData core,
+			Func<RiteRecipe, bool> siteOk, Func<RiteRecipe, bool> offeringsOk, Func<string, bool> unlocked)
 		{
 			// M3 S3 (design 5.6.6/5.7.3): several recipes can share one pedestal type (七曜台's 8 rebinding tiers).
 			// The work item (if any is placed) is the real disambiguator, so it narrows first.
@@ -260,6 +266,10 @@ namespace ArcaneResonance.Content.Ritual
 				Narrow(tied, workOk);
 			if (offeringsOk != null)
 				Narrow(tied, offeringsOk);
+			// An incomplete set should lead to a useful shopping list, not a locked late-game recipe
+			// that accepts the same crystal. A uniquely prepared recipe still gets its own lock message.
+			if (unlocked != null)
+				Narrow(tied, r => r.KnownBy(unlocked));
 			bool hasCore = !core.IsEmpty;
 			Narrow(tied, r => hasCore && r.CoreOk != null && r.CoreOk(core));
 			Narrow(tied, r => !hasCore || r.CoreOk == null || r.CoreOk(core));
@@ -307,11 +317,12 @@ namespace ArcaneResonance.Content.Ritual
 				recipe = Select(tied, paidFor, () => {
 					var choices = tied.FindAll(r => (r.WorkFilter == null || r.WorkFilter(te.Work)) && HasOfferings(starter, r));
 					available = choices.Count;
-					return Choose(choices, Recommend(tied, te, starter), selected, cycle);
+					return Choose(choices, Recommend(tied, te, starter, unlocked), selected, cycle);
 				});
 				check.Choices = available;
 				if (recipe == null) {
-					check.Block = RiteBlock.RecipeChanged;
+					check.Block = paidFor.HasValue ? RiteBlock.RecipeChanged
+						: te.PendingRefund ? RiteBlock.Running : RiteBlock.NeedPedestals;
 					return check;
 				}
 			}
@@ -348,13 +359,9 @@ namespace ArcaneResonance.Content.Ritual
 			if (recipe.Refusal != null && !te.Core.IsEmpty && (recipe.WorkFilter == null || check.WorkOk))
 				check.Refusal = recipe.Refusal(te);
 
-			bool researched = true;
-			foreach (string id in recipe.Research)
-				researched &= unlocked(id);
-
 			if (te.Running || te.PendingRefund)
 				check.Block = RiteBlock.Running;
-			else if (!researched)
+			else if (!recipe.KnownBy(unlocked))
 				check.Block = RiteBlock.NotResearched;
 			else if (recipe.NeedsCore && te.Core.IsEmpty)
 				check.Block = RiteBlock.NoCore;

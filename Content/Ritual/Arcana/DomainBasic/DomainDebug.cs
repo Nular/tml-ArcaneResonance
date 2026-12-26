@@ -85,6 +85,10 @@ namespace ArcaneResonance.Content.Ritual.Arcana.DomainBasic
 				return;
 			}
 			RiteCheck check = RiteDiagram.Evaluate(nearest, player);
+			if (check.Recipe == null) {
+				ArcaneDebugger.Reply(player, "领域：阵心旁还没有基座。");
+				return;
+			}
 			var parts = new List<string> {
 				$"会选 {check.Recipe.Kind}",
 				$"阻止原因 {check.Block}",

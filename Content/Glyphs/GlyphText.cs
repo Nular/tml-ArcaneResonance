@@ -35,10 +35,10 @@ namespace ArcaneResonance.Content.Glyphs
 			StatsLine = Get("Book.StatsLine", "Charge 1/2/3: {0} / {1} / {2} mana, up to {3} projectiles");
 			CoreLine = Get("Book.CoreLine", "Book core: {0} (quality {1}) - {2}");
 			NoCore = Get("Book.NoCore", "No book core. Right-click this book with a crystal on the cursor");
-			Controls = Get("Book.Controls", "Hold left to charge, release to cast. Right-click to switch slot\nIn the inventory: right-click to change this slot's chain; Shift + right-click takes the core out");
+			Controls = Get("Book.Controls", "Tap to cast or hold to charge. Right-click in hand to turn the page\nRight-click in inventory to replace this page with a preset. Shift + right-click removes the core");
 			SlotSwitched = Get("Book.SlotSwitched", "Slot {0}: {1}");
 			PresetChanged = Get("Book.PresetChanged", "Slot {0} now holds {1}");
-			Locked = Get("Book.Locked", "A glyph of this chain is not researched yet.");
+			Locked = Get("Book.Locked", "This page needs research. Rewrite it at a Research Table or switch pages.");
 			TooMany = Get("Book.TooMany", "Too many of your spells are in the air.");
 			StarterLearned = Get("Book.StarterLearned", "You learn the first glyphs: {0}");
 			CoreInserted = Get("Book.CoreInserted", "Book core set: {0}");
@@ -51,7 +51,6 @@ namespace ArcaneResonance.Content.Glyphs
 			// Register every glyph name (Research.Names.*) with its English default while loading.
 			foreach (Common.Casting.GlyphDef def in Common.Casting.GlyphTable.All)
 				_ = def.DisplayName;
-			SlotClosed = Get("Book.SlotClosed", "{0}Slot {1}: opens after the Eye of Cthulhu, the Eater of Worlds / Brain of Cthulhu or Skeletron");
 			BindingLine = Get("Book.BindingLine", "Binding: {0} ({1}/8) - base DPS {2:0.0}, mana x{3:0.0}");
 			string[] tierFallback = { "Lead", "Tin", "Iron", "Copper", "Mercury", "Silver", "Gold", "Quintessence" };
 			TierNames = new LocalizedText[tierFallback.Length];
@@ -64,7 +63,6 @@ namespace ArcaneResonance.Content.Glyphs
 
 		public static LocalizedText TooLong { get; private set; }
 		public static LocalizedText NoCircle { get; private set; }
-		public static LocalizedText SlotClosed { get; private set; }
 
 		/// <summary>M3 S1 (design 5.4): the book's tooltip line for its binding tier, base DPS and mana multiplier.</summary>
 		public static LocalizedText BindingLine { get; private set; }

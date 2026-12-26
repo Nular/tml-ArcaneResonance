@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Casting;
 using ArcaneResonance.Common.Research;
@@ -23,20 +24,25 @@ using ArcaneResonance.Content.World;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace ArcaneResonance.Content.Codex
 {
 	public static partial class CodexData
 	{
 		/// <summary>The rite chapters open once the player has a diagram, the rain rite or chalk.</summary>
-		private static readonly Func<Player, bool> RiteOpen = Any(R(ResearchIds.DiagramMirror), R(ResearchIds.DiagramDomain), R(ResearchIds.RiteRain), Owned<ChalkItem>());
+		private static readonly Func<Player, bool> RiteOpen = Any(
+			Any(RiteCoreItem.ResearchOptions.Select(R).ToArray()), Owned<ChalkItem>(), Owned<RiteCoreItem>());
 
 		private static void Rites()
 		{
-			E("rite.overview", "rite").Locked(RiteOpen).Item<RiteCoreItem>().Tile<RiteCoreTile>()
+			E("rite.overview", "rite").Locked(RiteOpen).IconItem(ModContent.ItemType<RiteCoreItem>)
 				.See("rite.chalk", "rite.core", "rite.pedestal", "rite.diagram", "rite.flow", "arcana.overview");
 			E("rite.chalk", "rite").Locked(RiteOpen).Item<ChalkItem>().Tile<ChalkTile>().See("rite.diagram", "aspects.aura");
-			E("rite.core", "rite").Locked(RiteOpen).Item<RiteCoreItem>().Tile<RiteCoreTile>().See("rite.diagram", "alchemy.crystal_use", "arcana.signature");
+			E("rite.core", "rite").Locked(RiteOpen).Item<RiteCoreItem>().Tile<RiteCoreTile>().See("rite.rain", "rite.diagram", "alchemy.crystal_use", "arcana.signature");
+			// Specific recipe before the pedestal catalogue so the hover key leads straight to its layout.
+			E("rite.rain", "rite").Locked(R(ResearchIds.RiteRain)).Item<RainBasinItem>().Tile<RainBasinTile>()
+				.Diagram(RiteKind.Rain).See("rite.core", "rite.chalk", "rite.pedestal", "research.n_rain", "research.n_herbs", "herbs.rainlily", "research.n_mountain", "rite.weather_wind");
 			E("rite.pedestal", "rite").Locked(RiteOpen)
 				.Item<MirrorPedestalItem>().Item<StonePedestalItem>().Item<RainBasinItem>().Item<ChainStakeItem>().Item<BrokenPathStoneItem>()
 				.Item<BurstPedestalItem>().Item<AnchorPileItem>().Item<PurifyPedestalItem>().Item<WindPedestalItem>().Item<DuskPedestalItem>()
@@ -45,9 +51,8 @@ namespace ArcaneResonance.Content.Codex
 				.See("rite.diagram", "rite.candle", "arcana.overview");
 			E("rite.candle", "rite").Locked(RiteOpen).Item<RiteCandleItem>().Tile<RiteCandleTile>().See("rite.diagram", "rite.instability");
 			E("rite.diagram", "rite").Locked(RiteOpen).See("rite.pedestal", "rite.candle", "rite.flow", "rite.instability");
-			E("rite.flow", "rite").Locked(RiteOpen).See("rite.diagram", "rite.instability", "arcana.signature");
+			E("rite.flow", "rite").Locked(RiteOpen).See("rite.diagram", "rite.instability", "arcana.slime", "arcana.eye", "arcana.signature");
 			E("rite.instability", "rite").Locked(RiteOpen).See("rite.candle", "rite.flow", "world.dissonance");
-			E("rite.rain", "rite").Locked(R(ResearchIds.RiteRain)).Item<RainBasinItem>().See("rite.weather_wind", "research.n_rain");
 			E("rite.weather_wind", "rite").Locked(R(LeyResearchIds.Wind)).Item<WindPedestalItem>().Tile<WindPedestalTile>()
 				.See("rite.weather_time", "rite.rain", "research.n_ley");
 			E("rite.weather_time", "rite").Locked(R(LeyResearchIds.Twilight)).Item<DuskPedestalItem>().Tile<DuskPedestalTile>()
@@ -113,9 +118,9 @@ namespace ArcaneResonance.Content.Codex
 
 			// ---- one page per boss or event ----
 			E("arcana.slime", "arcana").Locked(R(ResearchIds.ArcanumMountainSeal)).Item<MountainSealSigil>().Npc(NPCID.KingSlime)
-				.See("research.n_mountain", "arcana.signature", "alchemy.recipes");
+				.Diagram(RiteKind.MountainSeal).See("research.n_mountain", "arcana.signature", "alchemy.crystal_aspects", "alchemy.recipes", "rite.rain");
 			E("arcana.eye", "arcana").Locked(R(ResearchIds.ArcanumMirrorVeil)).Item<MirrorVeilSigil>().Npc(NPCID.EyeofCthulhu)
-				.See("research.n_mirror", "arcana.signature", "alchemy.recipes");
+				.Diagram(RiteKind.MirrorVeil).See("research.n_mirror", "arcana.signature", "alchemy.crystal_aspects", "alchemy.recipes");
 			E("arcana.eow", "arcana").Locked(R(R4aResearchIds.ArcanumVeinChain)).Item<VeinChainSigil>().Npc(NPCID.EaterofWorldsHead).Npc(NPCID.EaterofWorldsBody).Npc(NPCID.EaterofWorldsTail)
 				.See("research.n_ley", "alchemy.soul_jar", "arcana.signature");
 			E("arcana.brain", "arcana").Locked(R(TrueSightRite.ArcanumId)).Item<TrueSightSigil>().Npc(NPCID.BrainofCthulhu)

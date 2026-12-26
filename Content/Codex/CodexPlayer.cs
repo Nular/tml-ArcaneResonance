@@ -1,6 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
+using ArcaneResonance.Common.Casting;
+using ArcaneResonance.Common.Players;
 using ArcaneResonance.Common.Save;
+using ArcaneResonance.Content.Ritual;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Audio;
@@ -10,6 +13,9 @@ using Terraria.ModLoader.IO;
 
 namespace ArcaneResonance.Content.Codex
 {
+	// Only a projectile that actually got a slot counts. Two separate bolts never make a combined one.
+	internal enum BoltTrial : byte { None, Fired, Combined }
+
 	/// <summary>
 	/// The manual's personal data (unsynced): entries opened so far, entries already read, and the items this player has held
 	/// (so "made the item" can open a page without touching the crafting code). Entries stay open once opened.
@@ -26,7 +32,37 @@ namespace ArcaneResonance.Content.Codex
 		private readonly HashSet<string> open = new(), read = new(), owned = new(), seen = new();
 		private readonly HashSet<string> scanned = new();
 		private string scannedLang;
-		private bool primed;
+		private bool primed, introduced;
+
+		internal bool UsedTable { get; set; }
+		internal bool UsedCrucible { get; set; }
+		internal bool WitnessedRain { get; private set; }
+
+		// Only a successful rite counts. Teammates at the circle see it too.
+		internal void ObserveRite(RiteKind kind, RiteResult result, Vector2 center)
+		{
+			if (kind == RiteKind.Rain && result == RiteResult.Success
+				&& Player.active && !Player.dead && Player.Distance(center) <= RiteDiagram.StayRange)
+				WitnessedRain = true;
+		}
+
+		internal BoltTrial Trial { get; private set; }
+
+		internal static BoltTrial ObserveBolt(BoltTrial best, SpellChain chain, int projectile)
+		{
+			if (best == BoltTrial.Combined || chain.Form != GlyphId.Bolt || projectile < 0 || projectile >= Main.maxProjectiles)
+				return best;
+			return chain.Has(GlyphId.Ignite) && chain.Has(GlyphId.Push) ? BoltTrial.Combined : BoltTrial.Fired;
+		}
+
+		internal void RecordTrial(BoltTrial result)
+		{
+			if (result <= Trial)
+				return;
+			Trial = result;
+			if (result == BoltTrial.Combined && !Main.gameMenu && (LastPage == "guide.route_glyph" || !SpellBalance.PreHardmodeTier))
+				Main.NewText(CodexText.Get("UI.BoltCombined"), new Color(255, 225, 140));
+		}
 
 		/// <summary>The page shown the last time the codex was open.</summary>
 		public string LastPage { get; set; }
@@ -78,7 +114,8 @@ namespace ArcaneResonance.Content.Codex
 			seen.Clear();
 			scanned.Clear();
 			LastPage = null;
-			primed = false;
+			primed = introduced = UsedTable = UsedCrucible = WitnessedRain = false;
+			Trial = BoltTrial.None;
 		}
 
 		public override void SaveData(TagCompound tag)
@@ -89,6 +126,11 @@ namespace ArcaneResonance.Content.Codex
 				t["owned"] = owned.ToList();
 				t["seen"] = seen.ToList();
 				t["last"] = LastPage ?? "";
+				t["introduced"] = introduced;
+				t["usedTable"] = UsedTable;
+				t["usedCrucible"] = UsedCrucible;
+				t["witnessedRain"] = WitnessedRain;
+				t["trial"] = (byte)Trial;
 			});
 		}
 
@@ -101,6 +143,12 @@ namespace ArcaneResonance.Content.Codex
 				seen.UnionWith(t.GetList<string>("seen")); // an old save has none: Reveal rebuilds them from the open pages
 				string last = t.GetString("last");
 				LastPage = string.IsNullOrEmpty(last) ? null : last;
+				introduced = t.GetBool("introduced");
+				UsedTable = t.GetBool("usedTable");
+				UsedCrucible = t.GetBool("usedCrucible");
+				WitnessedRain = t.GetBool("witnessedRain");
+				byte trial = t.GetByte("trial");
+				Trial = trial <= (byte)BoltTrial.Combined ? (BoltTrial)trial : BoltTrial.None;
 			});
 		}
 
@@ -114,8 +162,23 @@ namespace ArcaneResonance.Content.Codex
 		{
 			if (Player.whoAmI != Main.myPlayer || Main.dedServ || !CodexRegistry.Built)
 				return;
-			if (Main.GameUpdateCount % CheckEvery == 0)
+			if (Main.GameUpdateCount % CheckEvery == 0) {
 				Refresh();
+				if (!Main.gameMenu && TakeIntroduction()) {
+					string key = CodexUISystem.Keybind?.GetAssignedKeys().FirstOrDefault();
+					Main.NewText(string.IsNullOrEmpty(key) ? CodexText.Get("UI.IntroUnbound") : CodexText.Format("UI.Intro", key),
+						new Color(255, 225, 140));
+				}
+			}
+		}
+
+		// Called on the local client after joining. Existing readers and researchers already found the mod.
+		internal bool TakeIntroduction()
+		{
+			if (introduced)
+				return false;
+			introduced = true;
+			return LastPage == null && Trial == BoltTrial.None && Player.Arcane().Scanned.Count == 0 && Player.Arcane().Unlocked.Count == 0;
 		}
 
 		/// <summary>Records held items, then opens every entry whose rule is met. Also callable by other code after a big change.</summary>

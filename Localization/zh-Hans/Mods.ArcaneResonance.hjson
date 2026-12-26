@@ -212,6 +212,16 @@ Research: {
 	}
 
 	Scan: {
+		PlacedTorch: 插好的火把
+		LiquidWater: 水
+		LiquidLava: 熔岩
+		LiquidHoney: 蜂蜜
+		LiquidShimmer: 微光
+		SkyDay: 晴日天空
+		SkyNight: 夜空
+		SkyRain: 雨天的天空
+		SkyBloodMoon: 血月夜空
+		SkyEclipse: 日食的天空
 		Gain: 扫描 {0}：{1}
 		Diminished: 再次扫描 {0}：{1}（一次比一次少）
 		Exhausted: "{0} 能教你的你都学会了。"
@@ -229,11 +239,13 @@ Research: {
 		Help: 把所有锚点连起来。相邻两格是同一魔素、在魔素环上相邻、或是复合魔素和它的一个母魔素时相连。左键放下选中的魔素，右键拿掉。完成时每个放下的格花 1 点该魔素。
 		Linked: 锚点全部连通了。
 		NotLinked: 锚点还没连通。
-		Done: 已学会。去合成栏看看。
+		Done: 已学会。
 		Locked: 要先研究：{0}
 		Unlocks: 解锁：{0}
-		NotEnough: 魔素点不够。用观测棱镜多扫描一些东西。
-		Learned: 研究完成：{0}。新配方已解锁。
+		Missing: 还缺 {0}
+		TryScan: 用棱镜照一照{0}，可得 {1}
+		AfterFirstGlyphs: 现在可以研究“字形之形”或“世界字形”了。
+		Learned: 研究完成：{0}。
 		InUse: "{0} 正在使用这张研究桌。"
 		Pick: 在左边选一张笔记。
 		NeedDesk: 这张笔记要在研究书斋上做。
@@ -326,7 +338,7 @@ Research: {
 
 		Rain: {
 			Name: 祈雨
-			Body: 用粉笔画一个圈，向天空开口。
+			Body: 在地表摆阵祈雨。学会后能做阵心和雨盆，无须阵核晶体。
 		}
 
 		NeedFragment: 读一张笔记残页（学者有卖）
@@ -520,6 +532,7 @@ Research: {
 Alchemy: {
 	Herb: {
 		Growing: 第 {0}/{1} 阶，生长 ×{2}
+		Drained: 第 {0}/{1} 阶，灵气低于 {2}，暂停生长
 		Mature: 可以采了
 		Traits: 性状：{0}
 		Generation: 第 {0} 代
@@ -578,7 +591,12 @@ Alchemy: {
 		Full: 锅满了（最多 {0} 点魔素）。
 		NoAspects: 这东西里没有锅能熬出的魔素。
 		NoRecipe: 锅里的东西还配不成药。配方：{0}
-		Spoiled: 第三种魔素！锅炸了，里面的都没了。
+		PerItem: 每件添入 {0}
+		Missing: "{0}还缺 {1}"
+		WillSpoil: 再添 {0} 会炸锅！
+		NoMix: 魔素配不成药。Shift + 右键可倒空
+		NoRoom: 锅里盛不下剩余的料。Shift + 右键可倒空
+		Spoiled: 魔素种类太多，锅里的水和料都没了。
 		Brewed: 熬成了：{0}
 		HasWater: 锅里已经有水了。
 		TooFar: 离锅太远了。
@@ -606,12 +624,12 @@ Glyphs: {
 		NoCore: 没有书芯。鼠标拿着晶体，右键这本书放入
 		Controls:
 			'''
-			按住左键蓄力，松开施放。右键换书槽
-			背包里：右键换本槽的字形链；Shift + 右键取出书芯
+			左键轻点施放，按住蓄力。手持时右键翻页
+			背包里右键会用预设改写当前页，Shift + 右键取出书芯
 			'''
 		SlotSwitched: 槽 {0}：{1}
 		PresetChanged: 槽 {0} 换成 {1}
-		Locked: 这条链里有还没研究的字形。
+		Locked: 这一页还有没学会的字形或印。到研究桌改写，或右键换页。
 		TooMany: 你放出的法术太多了，等一会儿。
 		StarterLearned: 你学会了最初的字形：{0}
 		CoreInserted: 书芯已放入：{0}
@@ -621,7 +639,6 @@ Glyphs: {
 		StageLost: 蓄力被打断！
 		TooLong: 这条链对你的书还太长（打倒一个 Boss 后才能写 4 个字形）。
 		NoCircle: '''"阵"形态暂时还不能施放。'''
-		SlotClosed: "{0}第 {1} 槽：打倒克苏鲁之眼、世界吞噬怪 / 克苏鲁之脑或骷髅王后开启"
 		BindingLine: 装订：{0}（{1}/8），基础 DPS {2:0.0}，耗魔倍率 ×{3:0.0}
 		Tier1: 铅阶
 		Tier2: 锡阶
@@ -682,6 +699,7 @@ Glyphs: {
 		ArrangeCapped: ，已到顶
 		RotationLine: 一轮：单体 DPS {0:0.0}｜每秒耗魔 {1:0.0}
 		BookHint: 在研究桌或研究书斋旁按 {0} 拼装字形页
+		BookUnbound: 在控制设置里绑定字形拼装键，站到研究桌或研究书斋旁使用
 	}
 }
 
@@ -1017,7 +1035,10 @@ Ritual: {
 		No: 缺
 		Preview: "{0}：{1} 左 {2} 右 {3}（每边 ≥ {4}） | 粉笔 {5}/{6} | 烛台 {7} | 不稳定 {8} | 天时 {9} | 地利 {10}"
 		PreviewWork: 工件：{0}
-		Quote: "祭品 · {0} | 阵核相合 · {1}"
+		Quote: "祭品 · {0} | 阵核 · {1}"
+		Unneeded: 无须放入
+		RainLayout: 祈雨可这样摆。阵心左右各画 2 枚粉笔印，再在两端各放 1 座雨盆。
+		RainRest: 距上次祈雨还不足一个游戏日。
 		FullSigil: 预计铸成正印。
 		Confirm: "{0} 秒内再次右键，支付祭品并开始仪式。"
 		Cycle: "已备齐 {0} 套配方的祭品。按住 Ctrl 右键切换。"
@@ -1037,11 +1058,13 @@ Ritual: {
 		Block: {
 			NotResearched: 你还没研究这个秘仪。
 			NoCore: 先放入阵核晶体（手持晶体右键阵心）。
-			NeedPedestals: 基座不够。
+			NeedPedestals: 在阵心左右成对摆放基座。基座的种类决定做哪一类仪式。
 			BossNearby: 附近有 Boss 或入侵事件。
 			Running: 仪式已经在进行了。
-			NoOfferings: 背包里的祭品不够。
-			NoOfferingsList: 背包里要有祭品：{0}。
+			NoOfferings: 未能支付祭品，请检查背包。
+			NoOfferingsList: 祭品还缺 {0}。
+			AlreadyRaining: 已经在下雨。等雨停了再祈雨。
+			RainSurface: 祈雨要在地表摆阵。请把阵心移到地表。
 			Invalid: 这里无法开始仪式。
 			NoChalkCount: 先用粉笔画好法阵：{0}/{1} 个粉笔印（要镜像）。
 			NoChalk: 粉笔印不够。
@@ -1168,6 +1191,7 @@ Items: {
 		Tooltip:
 			'''
 			手持水桶右键装水，手持草药右键投料，手持玻璃瓶右键出药
+			拿着材料指向锅，查看每件能添多少魔素
 			最多装两种魔素，第三种会炸锅
 			Shift + 右键倒空
 			'''
@@ -1211,7 +1235,8 @@ Items: {
 		Tooltip:
 			'''
 			秘仪的中心
-			手持晶体右键放入阵核；右键查看法阵并开始仪式；Shift + 右键取回晶体
+			拿粉笔右键查看法阵，再右键支付祭品
+			手持晶体右键放入阵核，Shift + 右键取回。祈雨无须阵核
 			'''
 	}
 
@@ -1248,7 +1273,7 @@ Items: {
 
 	RainBasinItem: {
 		DisplayName: 雨盆基座
-		Tooltip: 祈雨仪式的基座，左右成对镜像摆放
+		Tooltip: 祈雨用。阵心左右各画 2 枚粉笔印，再在两端各放 1 座雨盆
 	}
 
 	ChalkItem: {

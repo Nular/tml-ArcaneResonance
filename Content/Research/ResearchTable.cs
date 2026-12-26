@@ -317,6 +317,20 @@ namespace ArcaneResonance.Content.Research
 			packet.Send();
 		}
 
+		/// <summary>Apply a confirmed note once. Check all balances before spending any points.</summary>
+		internal static bool TryLearn(ArcanePlayer ap, ResearchNote note, AspectList cost, out AspectList missing)
+		{
+			missing = ResearchAdvice.Missing(cost, ap.AspectPoints);
+			if (ap.IsUnlocked(note.Id) || missing.Count != 0)
+				return false;
+			foreach ((int a, int n) in cost.Entries)
+				ap.AspectPoints.TrySpend(a, n);
+			ap.Unlock(note.Id);
+			foreach (string id in note.Unlocks)
+				ap.Unlock(id);
+			return true;
+		}
+
 		/// <summary>
 		/// The server finished the note: pay the cost and unlock. Local player only.
 		/// M1 review 1.10: the server has already cleared the board. When the points ran short in between (spent elsewhere),
@@ -329,21 +343,19 @@ namespace ArcaneResonance.Content.Research
 			ResearchNote note = ResearchData.Notes[noteIndex];
 			Player player = Main.LocalPlayer;
 			ArcanePlayer ap = player.Arcane();
-			foreach ((int a, int n) in cost.Entries) {
-				if (ap.AspectPoints[a] < n) {
-					Main.NewText(ResearchText.Get("Table.NotEnough").Value, Color.IndianRed);
+			if (!TryLearn(ap, note, cost, out AspectList missing)) {
+				if (!ap.IsUnlocked(note.Id)) {
+					Main.NewText(ResearchAdvice.Hint(player.Research(), missing), Color.IndianRed);
 					RestoreBoard(p, noteIndex, board);
-					return;
 				}
+				return;
 			}
-			foreach ((int a, int n) in cost.Entries)
-				ap.AspectPoints.TrySpend(a, n);
-			ap.Unlock(note.Id);
-			foreach (string id in note.Unlocks)
-				ap.Unlock(id);
 			ResearchData.RaiseNoteComplete(player, note.Id); // M4 T0 0-16
 			Color gold = AspectRegistry.Get(AspectRegistry.Order).Color;
-			Main.NewText(ResearchText.Format("Table.Learned", note.Name), gold);
+			string learned = ResearchText.Format("Table.Learned", note.Name);
+			if (note.Id == Common.Research.ResearchIds.NoteGlyphsFirst)
+				learned += " " + ResearchText.Get("Table.AfterFirstGlyphs").Value;
+			Main.NewText(learned, gold);
 			SoundEngine.PlaySound(SoundID.Item4);
 			if (!Main.dedServ) {
 				FxParticles.Burst(player.Center, 40, 4f, gold, 0.35f, 30, layer: FxLayer.BehindProjectiles,

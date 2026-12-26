@@ -244,7 +244,7 @@ internal static class CrystalRegression
 		check($"{count} 种光标及缩放后尺寸，卡片留在屏内且避让指针", bad == 0);
 	}
 
-	private static void LoadLanguage(string lang)
+	internal static void LoadLanguage(string lang)
 	{
 		// Load actual mod strings instead of duplicating them in the fixture.
 		string path = Path.Combine(AppContext.BaseDirectory, "../../../../../Localization", lang, "Mods.ArcaneResonance.hjson");
@@ -265,6 +265,7 @@ internal static class CrystalRegression
 				else
 					table[root + kv.Key] = Text(root + kv.Key, (string)kv.Value);
 		}
-		Add((Hjson.JsonObject)file["Alchemy"]["Lens"], "Mods.ArcaneResonance.Alchemy.Lens.");
+		foreach (string section in new[] { "Lens", "Crucible", "Herb" })
+			Add((Hjson.JsonObject)file["Alchemy"][section], "Mods.ArcaneResonance.Alchemy." + section + ".");
 	}
 }

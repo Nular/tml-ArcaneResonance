@@ -4,6 +4,7 @@ using ArcaneResonance.Common.Casting;
 using ArcaneResonance.Common.Configs;
 using ArcaneResonance.Common.Data;
 using ArcaneResonance.Common.Players;
+using ArcaneResonance.Content.Codex;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Audio;
@@ -161,6 +162,8 @@ namespace ArcaneResonance.Content.Glyphs
 			bool replaying = replay != null;
 			CastingPlayer casting = player.Casting();
 			int slot = glyphBook.ActiveSlot;
+			if (!replaying && glyphBook.CheckPage(slot, player) != PageProblem.None)
+				return false;
 			GlyphPage.Parsed parsed = glyphBook.ActiveParsed;
 			int cursor = replaying ? 0 : casting.CursorOf(slot, glyphBook.PageKey(slot));
 			GlyphPage.Release rel = replaying ? replay.Rel : GlyphPage.PlanRelease(parsed, glyphBook.Tier, cursor);
@@ -224,6 +227,7 @@ namespace ArcaneResonance.Content.Glyphs
 			float kb = player.GetWeaponKnockback(book);
 			bool lead = true;
 			bool anySpawned = false;
+			BoltTrial trial = BoltTrial.None;
 			// M3-g3 (m3-glyph-combo 7.2 必改 2, 6.1): one snapshot per release, used only as the owner-local Boss-ledger
 			// key (GlyphPayloads) and to bucket this release's own trigger count; never synced, never stored on a projectile's ai.
 			uint releaseTag = replaying ? replay.Tag : GlyphPayloads.NewReleaseTag();
@@ -276,6 +280,7 @@ namespace ArcaneResonance.Content.Glyphs
 							float off = (i - (count - 1) / 2f) * spread;
 							int who = Spawn<GlyphBoltProj>(src, hand, chainAim.RotatedBy(off) * GlyphBoltProj.Speed * speed, damage, kb, player, code.WithLead(lead && i == 0));
 							RegisterRelease(who, releaseTag, sub, triggerDepthBudget, subDamage, code.ColorAspect, kb, src);
+							trial = CodexPlayer.ObserveBolt(trial, chain, who);
 						}
 						break;
 					}
@@ -368,6 +373,8 @@ namespace ArcaneResonance.Content.Glyphs
 					player.manaRegenDelay = Math.Max(player.manaRegenDelay, SpellBalance.EclipseRegenDelay);
 			}
 			casting.SetCursor(slot, rel.NextCursor, glyphBook.PageKey(slot));
+			if (trial != BoltTrial.None)
+				player.GetModPlayer<CodexPlayer>().RecordTrial(trial);
 			PayPact(player, glyphBook);
 			if (poolShare > 0)
 				pool.Pay(poolShare);

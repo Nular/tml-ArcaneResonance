@@ -1,12 +1,12 @@
 using System;
 using System.IO;
-using System.Linq;
 using ArcaneResonance.Common;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Aura;
 using ArcaneResonance.Common.Data;
 using ArcaneResonance.Common.Fx;
 using ArcaneResonance.Common.Net;
+using ArcaneResonance.Content.Codex;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Audio;
@@ -76,6 +76,7 @@ namespace ArcaneResonance.Content.Alchemy
 
 		public static void ClientInteract(CrucibleTE te, Player player)
 		{
+			player.GetModPlayer<CodexPlayer>().UsedCrucible = true;
 			int x = te.Position.X, y = te.Position.Y;
 			Item held = HeldItems.Real(player); // F1: the cursor item itself when one is on the cursor (HeldItem is a clone then)
 
@@ -91,7 +92,6 @@ namespace ArcaneResonance.Content.Alchemy
 					return;
 				}
 				Pay(held, 1);
-				player.QuickSpawnItem(player.GetSource_Misc("ArcaneCrucible"), ItemID.EmptyBucket);
 				byte ticket = ClientRefunds.Record(new Item(ItemID.WaterBucket));
 				Send(AlchemyMsg.CrucibleFill, x, y, w => w.Write(ticket), () => ServerFill(player.whoAmI, x, y, ticket));
 				return;
@@ -100,8 +100,8 @@ namespace ArcaneResonance.Content.Alchemy
 			if (held.type == ItemID.Bottle) {
 				int recipe = CrucibleRecipes.Find(te.Contents, te.MaxAspects);
 				if (!te.Water || recipe < 0) {
-					// F1: no recipe list in chat; the pot's hover text shows what it holds and what a bottle would make.
-					Say(F1Text.Get("Crucible.NoBrew", "Nothing in the pot makes a brew yet.").Value, Color.Gray);
+					string hint = !te.Water ? AlchemyText.Get("Crucible.NeedWater").Value : (te as ClayCrucibleTE)?.Shortage();
+					Say(hint ?? F1Text.Get("Crucible.NoBrew", "Nothing in the pot makes a brew yet.").Value, Color.Gray);
 					return;
 				}
 				if (te.Brass && !ClientPayMana(player))
@@ -240,12 +240,13 @@ namespace ArcaneResonance.Content.Alchemy
 
 		private static void ServerFill(int from, int x, int y, byte ticket)
 		{
-			CrucibleTE te = Check(from, x, y, out _);
-			if (te == null || te.Water) {
+			CrucibleTE te = Check(from, x, y, out Player p);
+			if (te == null || !te.TryFill()) {
 				ClientRefunds.SendRefund(from, ticket); // the client gives itself the water bucket back from its own ledger
 				return;
 			}
-			te.Water = true;
+			// Do not also award an empty bucket to the losing request when two players fill at once.
+			Give(p, ItemID.EmptyBucket);
 			te.Sync();
 			Fx(te, FxKind.Splash, new Color(80, 140, 230));
 		}
@@ -255,26 +256,12 @@ namespace ArcaneResonance.Content.Alchemy
 			CrucibleTE te = Check(from, x, y, out _);
 			bool validType = type > ItemID.None && type < ItemLoader.ItemCount;
 			AspectList add = validType ? AspectSystem.GetItemAspects(type) : null;
-			if (te == null || add == null || add.Count == 0) {
+			if (te == null) {
 				ClientRefunds.SendRefund(from, ticket);
-				if (te != null && add == null)
-					Tell(from, "NoAspects");
 				return;
 			}
-			if (!te.Water) {
-				ClientRefunds.SendRefund(from, ticket);
-				Tell(from, "NeedWater");
-				return;
-			}
-			int adding = add.Entries.Sum(e => e.Value);
-			if (te.Total + adding > te.Capacity) {
-				ClientRefunds.SendRefund(from, ticket);
-				Tell(from, "Full", te.Capacity.ToString());
-				return;
-			}
-			if (te.WouldSpoil(add)) {
-				te.Water = false;
-				te.Contents.Clear();
+			IngredientResult result = te.AddIngredient(add);
+			if (result == IngredientResult.Spoiled) {
 				te.Sync();
 				Fx(te, FxKind.Spoil, Color.Gray);
 				if (te.Brass)
@@ -282,8 +269,11 @@ namespace ArcaneResonance.Content.Alchemy
 				Tell(from, "Spoiled");
 				return;
 			}
-			foreach (var e in add.Entries)
-				te.Contents.Add(e.Key, e.Value);
+			if (result != IngredientResult.Added) {
+				ClientRefunds.SendRefund(from, ticket);
+				Tell(from, result.ToString(), result == IngredientResult.Full ? te.Capacity.ToString() : "");
+				return;
+			}
 			te.Sync();
 			Fx(te, FxKind.Splash, te.BrewColor);
 		}
@@ -303,10 +293,7 @@ namespace ArcaneResonance.Content.Alchemy
 			}
 			CrucibleRecipe r = CrucibleRecipes.All[recipe];
 			Color color = te.BrewColor;
-			te.Contents.TrySpend(r.AspectA, r.NeedA);
-			te.Contents.TrySpend(r.AspectB, r.NeedB);
-			if (r.AspectC >= 0)
-				te.Contents.TrySpend(r.AspectC, r.NeedC);
+			r.Spend(te.Contents);
 			te.Sync();
 			int result = r.Result();
 			Give(p, result);

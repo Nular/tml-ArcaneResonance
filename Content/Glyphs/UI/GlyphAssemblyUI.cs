@@ -149,6 +149,9 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		private string ProblemText(int s)
 		{
 			PageProblem p = problems[s];
+			if (p == PageProblem.NotResearched && badIndex[s] >= 0 && badIndex[s] < drafts[s].Count
+				&& GlyphTable.Get(drafts[s][badIndex[s]]) is GlyphDef missing)
+				return GlyphUIText.Format("HoverLocked", missing.DisplayName.Value);
 			return p switch {
 				PageProblem.TooLong => GlyphUIText.Format("Problem.TooLong", GlyphLayout.Capacity()),
 				_ => GlyphUIText.Get("Problem." + p).Value,
@@ -567,9 +570,10 @@ namespace ArcaneResonance.Content.Glyphs.UI
 				DrawCellFrame(sb, c, CellSize, hovered ? Color.White : seal * 0.85f);
 				if (id != GlyphId.None) {
 					GlyphDef g = GlyphTable.Get(id);
-					DrawGlyph(sb, c, g, 1f, 1.7f * CellSize / 30f, time, lit);
+					bool known = g != null && Researched(g);
+					DrawGlyph(sb, c, g, known ? 1f : 0.25f, 1.7f * CellSize / 30f, time, lit);
 					// M4 T2-B: the ultimate's cooldown, a dark veil that shrinks away and the seconds left (it lets go on the next full charge once it is ready).
-					if (g != null && g.Ultimate) {
+					if (known && g.Ultimate) {
 						UltimatePlayer up = Main.LocalPlayer.GetModPlayer<UltimatePlayer>();
 						if (!up.Ready) {
 							float h = CellSize * up.Fraction;
@@ -578,7 +582,8 @@ namespace ArcaneResonance.Content.Glyphs.UI
 						}
 					}
 					if (hovered && !Dragging && g != null)
-						Main.hoverItemName = GlyphUIText.Format("Hover", g.DisplayName.Value, LaneName(5), 0, 0, PlacementText(g));
+						Main.hoverItemName = known ? GlyphUIText.Format("Hover", g.DisplayName.Value, LaneName(5), 0, 0, PlacementText(g))
+							: GlyphUIText.Format("HoverLocked", g.DisplayName.Value);
 				}
 				else {
 					sb.Draw(FxTextures.Glow, c, null, FxColor.Glow(seal, hovered && Dragging ? 0.5f : 0.12f), 0f, FxTextures.Glow.Size() / 2f, CellSize * 0.55f / 32f, SpriteEffects.None, 0f);
@@ -600,7 +605,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 				bool open = SlotOpen(s);
 				List<GlyphId> row = drafts[s];
 				PageProblem p = problems[s];
-				bool bad = p != PageProblem.None && p != PageProblem.Empty;
+				bool bad = open && p != PageProblem.None && p != PageProblem.Empty;
 				Rectangle labelBox = layout.Label(s);
 				if (!open)
 					labelBox.Width = layout.Width - layout.RowX;
@@ -614,9 +619,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 					if (inspecting)
 						UiDraw.Rect(sb, new Rectangle(inset.X, inset.Bottom - 2, inset.Width, 2), new Color(138, 209, 254));
 				}
-				string label = open ? GlyphUIText.Format("Slot", s + 1)
-					: s < SpellBalance.SlotsNow(2) ? GlyphUIText.Format("SlotLocked", s + 1)
-					: GlyphUIText.Format("SlotBinding", s + 1, GlyphLayout.UnlockTier(s));
+				string label = open ? GlyphUIText.Format("Slot", s + 1) : GlyphUIText.ClosedPage(s);
 				Color labelColor = !open ? Color.Gray : bad ? Color.IndianRed : s == active ? gold : Color.White;
 				if (open && s == active)
 					UiDraw.Rect(sb, new Rectangle(labelBox.X, labelBox.Y + 3, 3, labelBox.Height - 6), gold);

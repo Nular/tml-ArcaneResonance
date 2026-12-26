@@ -112,7 +112,7 @@ namespace ArcaneResonance.Content.Research
 			return tableAspect;
 		}
 
-		private static string SkyState()
+		internal static string SkyState()
 		{
 			if (Main.bloodMoon)
 				return "BloodMoon";
@@ -211,6 +211,8 @@ namespace ArcaneResonance.Content.Research
 						: (TileID.Search.TryGetId(name, out int id) ? id : -1);
 					if (type < 0)
 						break;
+					if (type == TileID.Torches)
+						return ResearchText.Get("Scan.PlacedTorch").Value;
 					string s = Lang.GetMapObjectName(MapHelper.TileToLookup(type, 0));
 					return string.IsNullOrEmpty(s) ? name : s;
 				}
@@ -227,13 +229,9 @@ namespace ArcaneResonance.Content.Research
 						return Lang.GetNPCNameValue(type);
 					break;
 				}
-				case "Liquid":
-					return name switch {
-						"Water" => Lang.GetItemNameValue(ItemID.WaterBucket),
-						"Lava" => Lang.GetItemNameValue(ItemID.LavaBucket),
-						"Honey" => Lang.GetItemNameValue(ItemID.HoneyBucket),
-						_ => name,
-					};
+				case "Liquid" when Array.IndexOf(ResearchData.LiquidNames, name) >= 0:
+				case "Sky" when Array.Exists(ResearchData.Sky, s => s.name == name):
+					return ResearchText.Get("Scan." + kind + name).Value;
 			}
 			return name;
 		}

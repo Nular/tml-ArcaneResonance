@@ -254,6 +254,7 @@ namespace ArcaneResonance.Common.Casting
 			new(GlyphId.Strike, GlyphId.Thunder),                 // 61
 			new(GlyphId.Bolt, GlyphId.Bind),                      // 62
 			new(GlyphId.Bolt, GlyphId.Ignite, GlyphId.Phase),     // 63
+			new(GlyphId.Bolt),                                    // 64: clean starter page, also reachable after cycling a preset
 		};
 
 		public static SpellChain Preset(int index) => Presets[Math.Clamp(index, 0, Presets.Length - 1)];

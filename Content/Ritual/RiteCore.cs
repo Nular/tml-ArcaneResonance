@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using ArcaneResonance.Common.Aura;
 using ArcaneResonance.Common.Data;
+using ArcaneResonance.Common.Research;
 using ArcaneResonance.Common.Save;
 using ArcaneResonance.Content.Alchemy;
 using ArcaneResonance.Content.World;
@@ -613,6 +614,12 @@ namespace ArcaneResonance.Content.Ritual
 
 	public sealed class RiteCoreItem : ModItem
 	{
+		// Rain Calling teaches the rite core itself. It needs neither an arcanum diagram nor a crystal.
+		internal static readonly string[] ResearchOptions = {
+			ResearchIds.RiteRain, ResearchIds.DiagramMirror, ResearchIds.DiagramDomain, ResearchIds.DiagramAnchor,
+			Arcana.VeinChain.R4aResearchIds.DiagramSeal, Arcana.Burst.BurstResearchIds.DiagramBurst,
+		};
+
 		public override void SetDefaults()
 		{
 			Item.DefaultToPlaceableTile(ModContent.TileType<RiteCoreTile>());
@@ -628,9 +635,7 @@ namespace ArcaneResonance.Content.Ritual
 				.AddIngredient(ItemID.StoneBlock, 20)
 				.AddIngredient(ItemID.FallenStar, 2)
 				.AddTile(TileID.Anvils)
-				// Either arcanum diagram opens the core: the Mountain note (重山印) is the tutorial rite and has no prerequisite.
-				.AddCondition(Common.Research.ResearchConditions.UnlockedAny(Common.Research.ResearchIds.DiagramMirror, Common.Research.ResearchIds.DiagramDomain, Common.Research.ResearchIds.DiagramAnchor,
-					Arcana.VeinChain.R4aResearchIds.DiagramSeal, Arcana.Burst.BurstResearchIds.DiagramBurst))
+				.AddCondition(ResearchConditions.UnlockedAny(ResearchOptions))
 				.Register();
 		}
 	}

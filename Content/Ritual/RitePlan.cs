@@ -20,7 +20,16 @@ namespace ArcaneResonance.Content.Ritual
 			items = costs.GroupBy(o => o.type).Select(g => (g.Key, g.Sum(o => o.stack))).ToArray();
 		}
 
-		internal bool CanPay(Player player) => items.All(o => player.CountItem(o.type, o.stack) >= o.stack);
+		internal IEnumerable<(int type, int stack)> Missing(Player player)
+		{
+			foreach (var (type, stack) in items) {
+				int need = stack - player.CountItem(type, stack);
+				if (need > 0)
+					yield return (type, need);
+			}
+		}
+
+		internal bool CanPay(Player player) => !Missing(player).Any();
 
 		internal bool TryPay(Player player) => CanPay(player) && Take(
 			type => player.ConsumeItem(type),

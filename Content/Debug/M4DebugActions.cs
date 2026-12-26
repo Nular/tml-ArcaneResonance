@@ -256,26 +256,22 @@ namespace ArcaneResonance.Content.Debug
 				return;
 			}
 			var parts = RiteDiagram.ScanParts(te.Position.X, te.Position.Y);
-			int most = 0;
-			foreach (RiteRecipe r in RiteRecipes.All)
-				most = Math.Max(most, parts[r.Part].Count);
-			if (most == 0) {
-				ArcaneDebugger.Reply(player, "没有基座：取第一条（" + RiteRecipes.All[0].Kind + "）");
+			var tied = RiteDiagram.Candidates(parts, RiteRecipes.All);
+			if (tied.Count == 0) {
+				ArcaneDebugger.Reply(player, "阵心旁没有基座，尚未选中仪式。");
 				return;
 			}
-			var tied = new List<RiteRecipe>();
-			foreach (RiteRecipe r in RiteRecipes.All)
-				if (parts[r.Part].Count == most)
-					tied.Add(r);
+			int most = parts[tied[0].Part].Count;
 			Say(player, $"阵核：{(te.Core.IsEmpty ? "无" : te.Core.AspectText + " 阶" + te.Core.Tier)}；同基座候选（{most} 座）：{Names(tied)}");
 			bool hasCore = !te.Core.IsEmpty;
 			Step(player, tied, "工件", r => r.WorkFilter == null || r.WorkFilter(te.Work));
 			Step(player, tied, "祭品", r => r.Offerings == null || RiteDiagram.HasOfferings(player, r));
+			Step(player, tied, "已研究", r => r.KnownBy(player.Arcane().IsUnlocked));
 			Step(player, tied, "阵核合格", r => hasCore && r.CoreOk != null && r.CoreOk(te.Core));
 			Step(player, tied, "阵核不被拒", r => !hasCore || r.CoreOk == null || r.CoreOk(te.Core));
 			Step(player, tied, "天时", r => r.Time == null || r.Time());
 			Step(player, tied, "地利", r => r.Site == null || r.Site(te));
-			RiteRecipe mine = tied.Find(r => !r.Fallback) ?? tied[0];
+			RiteRecipe mine = tied.Find(r => r.Preferred && !r.Fallback) ?? tied.Find(r => !r.Fallback) ?? tied[0];
 			RiteRecipe real = RiteDiagram.PickRecipe(parts, te, player);
 			Say(player, $"这里的结果：{mine.Kind}；PickRecipe 实际：{real.Kind}" + (mine.Kind == real.Kind ? "（一致）" : "（不一致！）"));
 		}

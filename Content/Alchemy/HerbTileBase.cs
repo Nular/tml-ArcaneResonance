@@ -203,10 +203,14 @@ namespace ArcaneResonance.Content.Alchemy
 			player.cursorItemIconEnabled = true;
 			player.cursorItemIconID = SeedType;
 			int stage = Stage(Main.tile[i, j]);
-			float rate = GrowthRate(i, j);
-			player.cursorItemIconText = stage >= MatureStage
-				? AlchemyText.Get("Herb.Mature").Value
-				: AlchemyText.Get("Herb.Growing").Format(stage + 1, MatureStage + 1, rate.ToString("0.00"));
+			if (stage >= MatureStage)
+				player.cursorItemIconText = AlchemyText.Get("Herb.Mature").Value;
+			else {
+				float rate = GrowthRate(i, j);
+				player.cursorItemIconText = rate == 0f
+					? AlchemyText.Get("Herb.Drained").Format(stage + 1, MatureStage + 1, DrainedAura)
+					: AlchemyText.Get("Herb.Growing").Format(stage + 1, MatureStage + 1, rate.ToString("0.00"));
+			}
 			if (Species != HerbSpecies.None && HerbGardenSystem.TryGet(i, j, out PlantData data)) {
 				if (HerbTraits.Special(data.Seed))
 					player.cursorItemIconText += "\n" + AlchemyText.Get("Herb.Traits").Format(HerbTraits.Describe(data.Seed.TraitMask))

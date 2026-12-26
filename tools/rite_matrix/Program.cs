@@ -985,6 +985,11 @@ P("| 项 | 结果 |");
 P("|---|---|");
 UiRegression.Run((name, ok) => Check(name, ok));
 P();
+P("### 开局与第一发");
+P("| 项 | 结果 |");
+P("|---|---|");
+FirstStepsRegression.Run((name, ok) => Check(name, ok));
+P();
 P(failed == 0 ? "**游戏外检查：全部通过。**" : $"**游戏外检查：{failed} 项未通过。**");
 
 File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "matrix.md"), sb.ToString(), new UTF8Encoding(false));

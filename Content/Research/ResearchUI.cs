@@ -113,6 +113,7 @@ namespace ArcaneResonance.Content.Research
 				return;
 			}
 			TablePos = p;
+			Main.LocalPlayer.GetModPlayer<Codex.CodexPlayer>().UsedTable = true;
 			ui.SetState(Panel);
 			Main.playerInventory = false;
 			SoundEngine.PlaySound(SoundID.MenuOpen);

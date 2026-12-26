@@ -1,0 +1,101 @@
+using System;
+using System.Linq;
+using ArcaneResonance.Common;
+using ArcaneResonance.Content.Ritual;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Terraria;
+using Terraria.GameContent;
+using Terraria.ModLoader;
+using Terraria.UI;
+
+namespace ArcaneResonance.Content.Codex
+{
+	/// <summary>A flat, mirrored example using the same top-left tile coordinates as the rite scanner.</summary>
+	internal sealed class CodexRiteDiagram : UIElement
+	{
+		internal readonly record struct Piece(int X, int Width, int Height, int Tile, int Item, string Link)
+		{
+			internal Rectangle Bounds(Rectangle grid)
+			{
+				int cell = grid.Height / 2;
+				return new Rectangle(grid.X + X * cell, grid.Bottom - Height * cell, Width * cell, Height * cell);
+			}
+		}
+
+		// Round an odd minimum up to a pair. Only the introductory, single-column pedestals use this example.
+		internal static Piece[] Arrange(RiteRecipe recipe)
+		{
+			int side = recipe.MinPerSide + (recipe.MinChalk + 1) / 2;
+			var result = new Piece[side * 2 + 1];
+			result[side] = new Piece(side, 2, 2, ModContent.TileType<RiteCoreTile>(), ModContent.ItemType<RiteCoreItem>(), "rite.core");
+			for (int x = 0; x < side; x++) {
+				Piece piece = x < recipe.MinPerSide
+					? new Piece(x, 1, 2, recipe.PedestalTile(), recipe.PedestalItem(), "rite.pedestal")
+					: new Piece(x, 1, 1, ModContent.TileType<ChalkTile>(), ModContent.ItemType<ChalkItem>(), "rite.chalk");
+				result[x] = piece;
+				result[side * 2 - x] = piece with { X = side * 2 + 1 - x };
+			}
+			return result;
+		}
+
+		internal static Rectangle Grid(Rectangle box, int columns)
+		{
+			int cell = Math.Clamp((box.Width - 12) / columns, 1, 32);
+			return new Rectangle(box.Center.X - columns * cell / 2, box.Center.Y - cell, columns * cell, 2 * cell);
+		}
+
+		private readonly Piece[] pieces;
+		private Rectangle GridBox => Grid(GetDimensions().ToRectangle(), pieces.Length + 1);
+
+		public CodexRiteDiagram(RiteRecipe recipe, Action<string> go)
+		{
+			pieces = Arrange(recipe);
+			Width.Set(0f, 1f);
+			Height.Set(84f, 0f);
+			OnLeftClick += (evt, _) => {
+				int i = Hit(GridBox, evt.MousePosition.ToPoint());
+				if (i >= 0)
+					go(pieces[i].Link);
+			};
+		}
+
+		private int Hit(Rectangle grid, Point mouse)
+		{
+			for (int i = 0; i < pieces.Length; i++)
+				if (pieces[i].Bounds(grid).Contains(mouse))
+					return i;
+			return -1;
+		}
+
+		protected override void DrawSelf(SpriteBatch sb)
+		{
+			Rectangle grid = GridBox;
+			int cell = grid.Height / 2;
+			var frame = grid;
+			frame.Inflate(5, 5);
+			UiDraw.Rect(sb, frame, Ink.Gold);
+			frame.Inflate(-1, -1);
+			UiDraw.Rect(sb, frame, new Color(36, 43, 57));
+			UiDraw.Rect(sb, new Rectangle(grid.X, grid.Bottom, grid.Width, 2), Ink.Faint);
+			int hovered = IsMouseHovering ? Hit(grid, Main.MouseScreen.ToPoint()) : -1;
+			foreach (Piece piece in pieces) {
+				Rectangle bounds = piece.Bounds(grid);
+				if (hovered >= 0 && piece.Tile == pieces[hovered].Tile)
+					UiDraw.Rect(sb, bounds, Ink.Hover * 0.35f);
+				Texture2D texture = TextureAssets.Tile[piece.Tile].Value;
+				for (int y = 0; y < piece.Height; y++)
+					for (int x = 0; x < piece.Width; x++) {
+						var src = new Rectangle(18 * x, 18 * y, 16, 16);
+						var dest = new Rectangle(bounds.X + cell * x, bounds.Y + cell * y, cell, cell);
+						sb.Draw(texture, dest, src, Color.White);
+					}
+			}
+			if (hovered >= 0) {
+				Piece piece = pieces[hovered];
+				string title = $"{Lang.GetItemNameValue(piece.Item)} ×{pieces.Count(p => p.Item == piece.Item)}";
+				UiCard.Show(Main.MouseScreen, title, CodexText.Title(piece.Link), CodexIndex.Brief(piece.Link), crisp: true);
+			}
+		}
+	}
+}

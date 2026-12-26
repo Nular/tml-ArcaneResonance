@@ -214,8 +214,9 @@ namespace ArcaneResonance.Content.Research
 				return;
 			}
 			AspectList c = HexBoard.Cost(note, te.Board, assisted, te.Tier);
-			if (c.Entries.Any(e => ap.AspectPoints[e.Key] < e.Value)) {
-				Main.NewText(ResearchText.Get("Table.NotEnough").Value, Color.IndianRed);
+			AspectList missing = ResearchAdvice.Missing(c, ap.AspectPoints);
+			if (missing.Count != 0) {
+				Main.NewText(ResearchAdvice.Hint(Main.LocalPlayer.Research(), missing), Color.IndianRed);
 				SoundEngine.PlaySound(SoundID.MenuClose);
 				return;
 			}
@@ -241,7 +242,8 @@ namespace ArcaneResonance.Content.Research
 			ArcanePlayer ap = Main.LocalPlayer.Arcane();
 			int need = HexBoard.Cost(note, te.Board, false)[Selected] + 1;
 			if (ap.AspectPoints[Selected] < need) {
-				Main.NewText(ResearchText.Get("Table.NotEnough").Value, Color.IndianRed);
+				var missing = new AspectList().Add(Selected, need - ap.AspectPoints[Selected]);
+				Main.NewText(ResearchAdvice.Hint(Main.LocalPlayer.Research(), missing), Color.IndianRed);
 				return;
 			}
 			ResearchTableNet.SendPlace(ResearchUISystem.TablePos, cell, Selected);
@@ -298,7 +300,30 @@ namespace ArcaneResonance.Content.Research
 		{
 			FrameClock.HoldMouse(root.GetDimensions().ToRectangle().Contains(Main.MouseScreen.ToPoint())); // M3 R4: vanilla clears it every draw frame
 			base.Draw(spriteBatch);
+			if (completeButton.IsMouseHovering || assistButton.IsMouseHovering)
+				ShowPrice(assistButton.IsMouseHovering);
 			UiCard.Flush(spriteBatch, GetDimensions().ToRectangle());
+		}
+
+		// The ledger on the desk shows board costs. Assistance ignores placed hexes and has its own rounding.
+		private void ShowPrice(bool assisted)
+		{
+			ResearchTableEntity te = ResearchUISystem.Table;
+			ResearchNote note = te?.CurrentNote;
+			if (note == null)
+				return;
+			Player player = Main.LocalPlayer;
+			ArcanePlayer ap = player.Arcane();
+			if (ap.IsUnlocked(note.Id))
+				return;
+			AspectList price = HexBoard.Cost(note, te.Board, assisted, te.Tier);
+			AspectList missing = ResearchAdvice.Missing(price, ap.AspectPoints);
+			string body = ResearchText.Get("Table.Cost").Value + " " + ResearchAdvice.Amounts(price);
+			if (!assisted && !HexBoard.Solved(note, te.Board))
+				body += "\n" + ResearchText.Get("Table.NotLinked").Value;
+			if (missing.Count != 0)
+				body += "\n" + ResearchAdvice.Hint(player.Research(), missing);
+			UiCard.Show(Main.MouseScreen, note.Name, (assisted ? assistButton : completeButton).Text, body);
 		}
 
 		// ---------- drawing helpers ----------

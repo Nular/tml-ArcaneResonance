@@ -85,6 +85,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 				Main.NewText(GlyphUIText.Get("Danger").Value, Color.Orange);
 				return;
 			}
+			player.GetModPlayer<Codex.CodexPlayer>().UsedTable = true;
 			bookIndex = index;
 			openedAt = player.Center;
 			Main.playerInventory = false;

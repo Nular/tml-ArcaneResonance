@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using ArcaneResonance.Common.Configs;
 using ArcaneResonance.Common.Save;
 using Terraria;
 using Terraria.ID;
@@ -53,6 +54,8 @@ namespace ArcaneResonance.Content.Ritual
 
 		/// <summary>M1 rain cooldown (ticks). The C2 rites: <see cref="CooldownOf"/>.</summary>
 		public static int Cooldown => rainCooldown;
+
+		internal static bool Enabled => ArcaneServerConfig.Instance.AllowWorldChanges && ArcaneServerConfig.Instance.WeatherRituals;
 
 		private static int IndexOf(RiteKind kind) => Array.IndexOf(Kinds, kind);
 
@@ -144,20 +147,31 @@ namespace ArcaneResonance.Content.Ritual
 			Sync();
 		}
 
+		// A client also checks cooldowns before offering confirmation. Send the transition to ready
+		// even when nothing else would trigger WorldData, once for all rites becoming ready this tick.
+		internal static bool AdvanceCooldowns(int step)
+		{
+			bool ready = rainCooldown > 0 && rainCooldown <= step;
+			rainCooldown = Math.Max(0, rainCooldown - step);
+			for (int i = 0; i < cooldowns.Length; i++) {
+				ready |= cooldowns[i] > 0 && cooldowns[i] <= step;
+				cooldowns[i] = Math.Max(0, cooldowns[i] - step);
+			}
+			return ready;
+		}
+
 		public override void PostUpdateWorld()
 		{
-			// Server / single player. Clients keep the last WorldData values; they are only used for friendlier messages.
-			int step = (int)Math.Ceiling(Main.dayRate); // follows game time (0 while time is frozen)
-			rainCooldown = Math.Max(0, rainCooldown - step);
-			for (int i = 0; i < cooldowns.Length; i++)
-				cooldowns[i] = Math.Max(0, cooldowns[i] - step);
+			bool sync = AdvanceCooldowns((int)Math.Ceiling(Main.dayRate)); // frozen time = 0
 
 			// Moon lock: vanilla moves moonPhase on at every day start (Main.UpdateTime_StartDay); put it back.
 			if (Main.dayTime && !wasDay && LockDaysLeft > 0) {
 				Main.moonPhase = LockedPhase;
 				LockDaysLeft--;
-				Sync();
+				sync = true;
 			}
+			if (sync)
+				Sync();
 			wasDay = Main.dayTime;
 		}
 

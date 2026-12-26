@@ -29,6 +29,15 @@ namespace ArcaneResonance.Content.Alchemy
 
 		public int Kinds => AspectC < 0 ? 2 : 3;
 
+		// Called after the server has checked this recipe and collected any mana.
+		internal void Spend(AspectList contents)
+		{
+			contents.TrySpend(AspectA, NeedA);
+			contents.TrySpend(AspectB, NeedB);
+			if (AspectC >= 0)
+				contents.TrySpend(AspectC, NeedC);
+		}
+
 		public string Describe()
 		{
 			if (NeedB <= 0) // a brew of one aspect only (enchanted mercury: mist 3)
@@ -68,6 +77,8 @@ namespace ArcaneResonance.Content.Alchemy
 		/// <summary>"火 6 + 律 4, ..." for the "no recipe" hint.</summary>
 		public static string Describe(int maxKinds = 2) => string.Join(", ", All.Where(r => r.Kinds <= maxKinds).Select(r => r.Describe()));
 	}
+
+	internal enum IngredientResult { Added, NoAspects, NeedWater, Full, Spoiled }
 
 	/// <summary>
 	/// Crucible state shared by the clay pot (M1) and the brass crucible (M2 B1). Server / single player owns it;
@@ -116,37 +127,64 @@ namespace ArcaneResonance.Content.Alchemy
 			}
 		}
 
-		/// <summary>
-		/// F1: the hover text of the pot (it used to be a chat line too). Line 1: the water and the aspects in it. Line 2: what a bottle
-		/// would make right now (and the brass mana). Line 3 (brass): transmutation is possible. The recipe list is the codex's job.
-		/// </summary>
+		internal static string Describe(AspectList list) =>
+			string.Join(" ", list.Entries.OrderBy(e => e.Key).Select(e => $"{AspectRegistry.Get(e.Key).DisplayName.Value} {e.Value}"));
+
 		public string ContentsText()
 		{
 			if (!Water)
-				return AlchemyText.Get("Crucible.Empty").Value;
+				return AlchemyText.Get("Crucible.NeedWater").Value;
 			if (Contents.Count == 0)
 				return AlchemyText.Get("Crucible.WaterOnly").Value;
-			string list = string.Join(" ", Contents.Entries.OrderBy(e => e.Key).Select(e => $"{AspectRegistry.Get(e.Key).DisplayName.Value} {e.Value}"));
-			string text = AlchemyText.Get("Crucible.Contents").Format(list);
+			string text = AlchemyText.Get("Crucible.Contents").Format(Describe(Contents));
 			int recipe = CrucibleRecipes.Find(Contents, MaxAspects);
 			if (recipe >= 0) {
 				string made = Lang.GetItemNameValue(CrucibleRecipes.All[recipe].Result());
 				text += "\n" + (Brass ? F1Text.Get("Crucible.CanBrewBrass", "Bottle makes: {0} ({1} mana)").Format(made, CrucibleNet.BrassMana)
 					: F1Text.Get("Crucible.CanBrew", "Bottle makes: {0}").Format(made));
 			}
+			else if (this is ClayCrucibleTE clay && clay.Shortage() is string hint)
+				text += "\n" + hint;
 			if (Brass && Contents[AspectRegistry.Order] >= CrucibleNet.TransmuteOrder)
 				text += "\n" + F1Text.Get("Crucible.CanTransmute", "Hold {0} ores or bars to transmute").Format(CrucibleNet.TransmuteCount);
 			return text;
 		}
 
-		/// <summary>True when adding these aspects would bring in a third kind.</summary>
-		public bool WouldSpoil(AspectList add)
+		internal bool TryFill()
 		{
-			int kinds = Contents.Entries.Count(e => e.Value > 0);
-			foreach (var e in add.Entries)
-				if (e.Value > 0 && Contents[e.Key] <= 0)
-					kinds++;
-			return kinds > MaxAspects;
+			if (Water)
+				return false;
+			Water = true;
+			return true;
+		}
+
+		public bool WouldSpoil(AspectList add) =>
+			Contents.Count + add.Entries.Count(e => Contents[e.Key] == 0) > MaxAspects;
+
+		// Capacity is checked before spoilage. A full pot returns the item without boiling over.
+		internal IngredientResult CheckIngredient(AspectList add)
+		{
+			if (add == null || add.Count == 0)
+				return IngredientResult.NoAspects;
+			if (!Water)
+				return IngredientResult.NeedWater;
+			if (Total + add.Entries.Sum(e => e.Value) > Capacity)
+				return IngredientResult.Full;
+			return WouldSpoil(add) ? IngredientResult.Spoiled : IngredientResult.Added;
+		}
+
+		internal IngredientResult AddIngredient(AspectList add)
+		{
+			IngredientResult result = CheckIngredient(add);
+			if (result == IngredientResult.Added) {
+				foreach (var e in add.Entries)
+					Contents.Add(e.Key, e.Value);
+			}
+			else if (result == IngredientResult.Spoiled) {
+				Water = false;
+				Contents.Clear();
+			}
+			return result;
 		}
 
 		public void Sync()
@@ -192,6 +230,48 @@ namespace ArcaneResonance.Content.Alchemy
 		public override int MaxAspects => 2;
 		public override int Capacity => 20;
 		protected override int TileType => ModContent.TileType<ClayCrucibleTile>();
+
+		// Only suggest a recipe when the ingredients identify one. Life alone has several uses.
+		internal string Shortage()
+		{
+			if (!Water || Contents.Count == 0)
+				return null;
+			CrucibleRecipe? possible = null;
+			foreach (var recipe in CrucibleRecipes.All) {
+				if (recipe.Kinds > MaxAspects)
+					continue;
+				int matched = (Contents[recipe.AspectA] > 0 ? 1 : 0) + (recipe.NeedB > 0 && Contents[recipe.AspectB] > 0 ? 1 : 0);
+				if (matched != Contents.Count)
+					continue;
+				if (possible.HasValue)
+					return null;
+				possible = recipe;
+			}
+			if (possible is not CrucibleRecipe r)
+				return AlchemyText.Get("Crucible.NoMix").Value;
+			int a = Math.Max(0, r.NeedA - Contents[r.AspectA]);
+			int b = Math.Max(0, r.NeedB - Contents[r.AspectB]);
+			if (Total + a + b > Capacity)
+				return AlchemyText.Get("Crucible.NoRoom").Value;
+			if (a + b == 0)
+				return null;
+			string missing = Describe(new AspectList().Add(r.AspectA, a).Add(r.AspectB, b));
+			return AlchemyText.Get("Crucible.Missing").Format(Lang.GetItemNameValue(r.Result()), missing);
+		}
+
+		internal string IngredientHint(Item held)
+		{
+			if (!Water || held.IsAir || held.type is ItemID.Bottle or ItemID.WaterBucket)
+				return null;
+			AspectList add = AspectSystem.GetItemAspects(held.type);
+			return CheckIngredient(add) switch {
+				IngredientResult.Added => AlchemyText.Get("Crucible.PerItem").Format(Describe(add)),
+				IngredientResult.NoAspects when held.material => AlchemyText.Get("Crucible.NoAspects").Value,
+				IngredientResult.Full => AlchemyText.Get("Crucible.Full").Format(Capacity),
+				IngredientResult.Spoiled => AlchemyText.Get("Crucible.WillSpoil").Format(Describe(add)),
+				_ => null
+			};
+		}
 	}
 
 	/// <summary>
@@ -254,8 +334,11 @@ namespace ArcaneResonance.Content.Alchemy
 			player.cursorItemIconID = ItemType;
 			HoverLine.Remember();
 			CrucibleTE te = Find(i, j);
-			if (te != null)
+			if (te != null) {
 				player.cursorItemIconText = te.ContentsText();
+				if (te is ClayCrucibleTE clay && !Main.keyState.PressingShift() && clay.IngredientHint(HeldItems.Real(player)) is string hint)
+					player.cursorItemIconText += "\n" + hint;
+			}
 		}
 
 		public override void NearbyEffects(int i, int j, bool closer)

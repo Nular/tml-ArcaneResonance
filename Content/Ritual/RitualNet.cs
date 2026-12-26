@@ -3,6 +3,9 @@ using System.Linq;
 using ArcaneResonance.Common;
 using ArcaneResonance.Common.Data;
 using ArcaneResonance.Common.Net;
+using ArcaneResonance.Common.Players;
+using ArcaneResonance.Common.Research;
+using ArcaneResonance.Content.Codex;
 using ArcaneResonance.Content.Alchemy;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
@@ -130,6 +133,15 @@ namespace ArcaneResonance.Content.Ritual
 			bool cycle = Main.keyState.IsKeyDown(Keys.LeftControl) || Main.keyState.IsKeyDown(Keys.RightControl);
 			uint now = Main.GameUpdateCount;
 			RiteCheck check = RiteDiagram.Evaluate(te, player, null, confirmation.Selected(te.ID, now), cycle);
+			if (check.Recipe == null) {
+				confirmation.Clear();
+				if (check.Block == RiteBlock.NeedPedestals && RainRiteSystem.Enabled && player.Arcane().IsUnlocked(ResearchIds.RiteRain)
+					&& !player.GetModPlayer<CodexPlayer>().WitnessedRain)
+					Main.NewText(Text("Rite.RainLayout").Value, Color.LightBlue);
+				else
+					ShowBlock(check.Block, null);
+				return;
+			}
 			var bill = new RiteBill(check.Recipe.Offerings());
 			if (check.Block != RiteBlock.None || !bill.CanPay(player)) {
 				confirmation.Clear();
@@ -139,7 +151,10 @@ namespace ArcaneResonance.Content.Ritual
 						confirmation.RememberBlocked(new RitePlan(te, check, bill), now);
 					ShowPreview(check, bill);
 				}
-				ShowBlock(check.Block == RiteBlock.None ? RiteBlock.NoOfferings : check.Block, check.Recipe, check);
+				if (check.Block == RiteBlock.None)
+					ShowShortage(bill, player);
+				else
+					ShowBlock(check.Block, check.Recipe, check);
 				return;
 			}
 
@@ -156,7 +171,7 @@ namespace ArcaneResonance.Content.Ritual
 				return;
 			}
 			if (!bill.TryPay(player)) {
-				ShowBlock(RiteBlock.NoOfferings, check.Recipe);
+				ShowShortage(bill, player);
 				return;
 			}
 			byte offerTicket = ClientRefunds.Record(bill.Items);
@@ -189,7 +204,9 @@ namespace ArcaneResonance.Content.Ritual
 					c.Chalk, r.MinChalk, c.Candles, c.Instability, c.TimeOk ? ok : no, c.SiteOk ? ok : no);
 			Main.NewText(line, new Color(200, 220, 255));
 			string costs = string.Join(", ", bill.Items.Select(o => $"{Lang.GetItemNameValue(o.type)} ×{o.stack}"));
-			Main.NewText(Text("Rite.Quote").Format(costs, c.CoreOk ? ok : no), new Color(200, 220, 255));
+			string core = !r.NeedsCore ? Text("Rite.Unneeded").Value
+				: c.Block == RiteBlock.NoCore || !c.CoreOk ? no : ok;
+			Main.NewText(Text("Rite.Quote").Format(costs, core), new Color(200, 220, 255));
 			if (c.Residual && r.ResidualAllowed)
 				Main.NewText(Text("Rite.ResidualWarning").Value, Color.Gray);
 			else if (r.Output == RiteOutput.Sigil && !c.Residual && r.Kind != RiteKind.BurstBasic && c.Block == RiteBlock.None)
@@ -224,6 +241,14 @@ namespace ArcaneResonance.Content.Ritual
 			p.Send();
 		}
 
+		// Report what remains on the same quote we showed, even for recipes with dynamic costs.
+		private static void ShowShortage(RiteBill bill, Player player)
+		{
+			string missing = string.Join(", ", bill.Missing(player).Select(o => $"{Lang.GetItemNameValue(o.type)} ×{o.stack}"));
+			Main.NewText(missing.Length > 0 ? Text("Rite.Block.NoOfferingsList").Format(missing)
+				: Text("Rite.Block.NoOfferings").Value, Color.IndianRed);
+		}
+
 		private static void ShowBlock(RiteBlock block, RiteRecipe recipe) => ShowBlock(block, recipe, default);
 
 		private static int CooldownOf(RiteKind kind) =>
@@ -238,15 +263,16 @@ namespace ArcaneResonance.Content.Ritual
 					Text("Rite.NeedPedestalsOf", "{0}: left {1}, right {2}; at least {3} on each side, mirrored around the core.")
 						.Format(Lang.GetItemNameValue(recipe.PedestalItem()),
 							check.LeftPedestals, check.RightPedestals, recipe.MinPerSide),
-				RiteBlock.NoOfferings when recipe != null =>
-					Text("Rite.Block.NoOfferingsList", "Offerings needed in your inventory: {0}.")
-						.Format(string.Join(", ", recipe.Offerings().Select(o => $"{Lang.GetItemNameValue(o.type)} {o.stack}"))),
 				RiteBlock.NoChalk when recipe != null =>
 					Text("Rite.Block.NoChalkCount", "Draw the diagram first: {0} of {1} chalk marks (mirrored).").Format(check.Chalk, recipe.MinChalk),
+				RiteBlock.Cooldown when check.EffectiveKind == RiteKind.Rain && Main.netMode == NetmodeID.MultiplayerClient =>
+					Text("Rite.RainRest").Value, // the client only knows the last WorldData snapshot
 				RiteBlock.Cooldown =>
 					Text("Rite.Block.Cooldown", "The sky is still settling. Try again in about {0} min.").Format(System.Math.Max(1, CooldownOf(check.EffectiveKind) / 3600)),
 				RiteBlock.Invalid when check.Refusal != null => string.Empty, // the preview already said why, in red (M4 T1)
 				RiteBlock.NoChalk => Text("Rite.Block.NoChalk", "Not enough chalk marks.").Value,
+				RiteBlock.WrongConditions when recipe?.Kind == RiteKind.Rain =>
+					Text(check.SiteOk ? "Rite.Block.AlreadyRaining" : "Rite.Block.RainSurface").Value,
 				RiteBlock.WrongConditions => Text("Rite.Block.WrongConditions", "Wrong time or place for this rite.").Value,
 				RiteBlock.Disabled => Text("Rite.Block.Disabled", "Weather and world rites are turned off in the server settings.").Value,
 				RiteBlock.HostOnly => Text("Rite.Block.HostOnly", "Only the host may start this rite.").Value,
@@ -264,6 +290,7 @@ namespace ArcaneResonance.Content.Ritual
 			var center = new Vector2(x * 16 + 16, y * 16 + 16);
 			RiteRecipe recipe = RiteRecipes.Get(kind);
 			RiteFx.OnResult(center, result, recipe);
+			Main.LocalPlayer.GetModPlayer<CodexPlayer>().ObserveRite(kind, result, center);
 			if (Main.LocalPlayer.Distance(center) > 100 * 16)
 				return;
 			string text = result switch {

@@ -58,9 +58,16 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			["RotationLine"] = "Rotation: single-target DPS {0:0.0} | mana/s {1:0.0}",
 
 			["BookHint"] = "Press {0} next to a research table or desk to assemble pages",
+			["BookUnbound"] = "Bind Glyph Assembly in Controls, then use it beside a research table or desk",
 		};
 
 		private static readonly Dictionary<string, LocalizedText> cache = new();
+
+		internal static string ClosedPage(int slot)
+		{
+			int tier = GlyphLayout.UnlockTier(slot);
+			return tier == 2 ? Format("SlotLocked", slot + 1) : Format("SlotBinding", slot + 1, tier);
+		}
 
 		public static LocalizedText Get(string key)
 		{
