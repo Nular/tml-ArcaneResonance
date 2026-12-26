@@ -1040,6 +1040,14 @@ Ritual: {
 		RainLayout: For Rain Calling, draw 2 chalk marks on each side of the Rite Core and put a Rain Basin at each end.
 		RainRest: A full game day must pass between rain calls.
 		FullSigil: This will produce a full sigil.
+		MirrorWindow: on the surface at night
+		MountainWindow: on the surface while it rains
+		SigilResidual: This will make a residual sigil. It casts its spell but cannot counter. For a full sigil, start {0}.
+		SigilMatch: This will make a full sigil. The crystal matches the signature of {0}.
+		SigilMismatch: This will make a full sigil, but it cannot counter {0}. Shift + right-click to take the crystal back. Use one with {1}.
+		SigilUnmatched: Cannot counter {0}. The core needs {1}
+		UseMirror: Aim at {0} in phase two and cast within {1} tiles
+		UseMountain: Aim at {0} and cast within {1} tiles
 		Confirm: "Right-click again within {0} seconds to pay and begin."
 		Cycle: "{0} recipes have enough offerings. Ctrl + right-click to switch."
 		Returned: The offerings have been returned.
@@ -1199,12 +1207,12 @@ Items: {
 
 	FireOrderDraught: {
 		DisplayName: Fire-Order Draught
-		Tooltip: A rite offering. Too hot to drink
+		Tooltip: Study Mirror to use this in Mirror Veil. Too hot to drink
 	}
 
 	MossTonic: {
 		DisplayName: Mossbell Tonic
-		Tooltip: Your skin hardens like stone
+		Tooltip: Grants Ironskin for 4 minutes. Or study Mountain and save it for Mountain Seal
 	}
 
 	RainDraught: {
@@ -1266,7 +1274,7 @@ Items: {
 			'''
 			Presses a heavy mountain domain of 25 tiles around your feet for 10 seconds
 			Enemies inside fall twice as hard and are hurt when they land
-			Some great foes may fear it
+			Left-click to cast. Consumes the sigil
 			'''
 		CoreLine: Core: {0}
 		ResidualLine: Residual sigil: no counter effect
@@ -1297,7 +1305,7 @@ Items: {
 			'''
 			Raises a turning mirror veil in front of you for 12 seconds
 			It swallows enemy shots and burns enemies that touch it
-			Some great foes may fear it
+			Left-click to cast. Consumes the sigil
 			'''
 		CoreLine: Core: {0}
 		ResidualLine: Residual sigil: no counter effect

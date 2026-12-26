@@ -111,16 +111,16 @@ namespace ArcaneResonance.Content.Codex
 
 		private static void Arcana()
 		{
-			E("arcana.overview", "arcana").Locked(ArcanumOpen).Item<MirrorVeilSigil>().See("arcana.signature", "rite.flow", "guide.route_arcana", "records.arcana");
+			E("arcana.overview", "arcana").Locked(ArcanumOpen).IconItem(ModContent.ItemType<MirrorVeilSigil>).See("arcana.signature", "rite.flow", "guide.route_arcana", "records.arcana");
 			E("arcana.signature", "arcana").Locked(ArcanumOpen).See("research.signature", "rite.core", "alchemy.crystal_aspects");
 			E("arcana.ward", "arcana").Locked(Any(R(ResearchIds.ArcanumAbyssNail), R(CrimsonTideRite.ArcanumId), R(BrokenPathRite.ArcanumId)))
 				.Item<AnchorPileItem>().See("arcana.wall", "arcana.bloodmoon", "arcana.goblin");
 
 			// ---- one page per boss or event ----
-			E("arcana.slime", "arcana").Locked(R(ResearchIds.ArcanumMountainSeal)).Item<MountainSealSigil>().Npc(NPCID.KingSlime)
-				.Diagram(RiteKind.MountainSeal).See("research.n_mountain", "arcana.signature", "alchemy.crystal_aspects", "alchemy.recipes", "rite.rain");
-			E("arcana.eye", "arcana").Locked(R(ResearchIds.ArcanumMirrorVeil)).Item<MirrorVeilSigil>().Npc(NPCID.EyeofCthulhu)
-				.Diagram(RiteKind.MirrorVeil).See("research.n_mirror", "arcana.signature", "alchemy.crystal_aspects", "alchemy.recipes");
+			E("arcana.slime", "arcana").Locked(Any(R(ResearchIds.ArcanumMountainSeal), Owned<MountainSealSigil>())).Item<MountainSealSigil>().Npc(NPCID.KingSlime)
+				.Diagram(RiteKind.MountainSeal).See("research.n_mountain", "arcana.signature", "alchemy.crystal_aspects", "alchemy.recipes", "rite.rain", "rite.flow");
+			E("arcana.eye", "arcana").Locked(Any(R(ResearchIds.ArcanumMirrorVeil), Owned<MirrorVeilSigil>())).Item<MirrorVeilSigil>().Npc(NPCID.EyeofCthulhu)
+				.Diagram(RiteKind.MirrorVeil).See("research.n_mirror", "arcana.signature", "alchemy.crystal_aspects", "alchemy.recipes", "rite.flow");
 			E("arcana.eow", "arcana").Locked(R(R4aResearchIds.ArcanumVeinChain)).Item<VeinChainSigil>().Npc(NPCID.EaterofWorldsHead).Npc(NPCID.EaterofWorldsBody).Npc(NPCID.EaterofWorldsTail)
 				.See("research.n_ley", "alchemy.soul_jar", "arcana.signature");
 			E("arcana.brain", "arcana").Locked(R(TrueSightRite.ArcanumId)).Item<TrueSightSigil>().Npc(NPCID.BrainofCthulhu)

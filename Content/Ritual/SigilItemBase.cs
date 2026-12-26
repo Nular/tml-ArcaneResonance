@@ -62,8 +62,19 @@ namespace ArcaneResonance.Content.Ritual
 			if (Data.Core.IsEmpty)
 				return;
 			tooltips.Add(new TooltipLine(Mod, "SigilCore", Mod.GetLocalization($"Items.{Name}.CoreLine").Format(Data.Core.AspectText)) { OverrideColor = Data.Core.Color });
-			if (Data.Residual)
+			if (Data.Residual) {
 				tooltips.Add(new TooltipLine(Mod, "SigilResidual", Mod.GetLocalization($"Items.{Name}.ResidualLine").Value) { OverrideColor = Color.Gray });
+				return;
+			}
+			var advice = this switch {
+				MirrorVeilSigil => SigilAdvice.For(RiteKind.MirrorVeil),
+				MountainSealSigil => SigilAdvice.For(RiteKind.MountainSeal),
+				_ => null
+			};
+			if (advice?.UseHint(Data) is { Text: not null } hint)
+				tooltips.Add(new TooltipLine(Mod, "SigilTarget", hint.Text) {
+					OverrideColor = hint.Matched ? new Color(150, 235, 175) : Color.Orange
+				});
 		}
 
 		public override void SaveData(TagCompound tag) => tag["data"] = Data.Save();

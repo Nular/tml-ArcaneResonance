@@ -103,6 +103,8 @@ namespace ArcaneResonance.Content.Ritual
 	/// </summary>
 	public static class Signatures
 	{
+		internal const int CounterMinimum = 2;
+
 		private static readonly Dictionary<int, Signature> table = new();
 		private static readonly Dictionary<int, Signature> rolledCache = new();
 

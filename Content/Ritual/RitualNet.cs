@@ -149,7 +149,7 @@ namespace ArcaneResonance.Content.Ritual
 					// An unavailable recipe must not trap Ctrl-cycling, or authorize the next click.
 					if (check.Choices > 1)
 						confirmation.RememberBlocked(new RitePlan(te, check, bill), now);
-					ShowPreview(check, bill);
+					ShowPreview(check, bill, te.Core);
 				}
 				if (check.Block == RiteBlock.None)
 					ShowShortage(bill, player);
@@ -160,7 +160,7 @@ namespace ArcaneResonance.Content.Ritual
 
 			var plan = new RitePlan(te, check, bill);
 			if (!confirmation.Confirm(plan, now, cycle)) {
-				ShowPreview(check, bill);
+				ShowPreview(check, bill, te.Core);
 				Main.NewText(Text("Rite.Confirm").Format(RitePlan.ConfirmSeconds), Color.Gold);
 				return;
 			}
@@ -192,7 +192,7 @@ namespace ArcaneResonance.Content.Ritual
 		}
 
 		/// <summary>One chat line with every part of the recipe (chosen-design 4.4 "法阵预览").</summary>
-		private static void ShowPreview(RiteCheck c, RiteBill bill)
+		private static void ShowPreview(RiteCheck c, RiteBill bill, CrystalData crystal)
 		{
 			if (Main.dedServ)
 				return;
@@ -204,10 +204,15 @@ namespace ArcaneResonance.Content.Ritual
 					c.Chalk, r.MinChalk, c.Candles, c.Instability, c.TimeOk ? ok : no, c.SiteOk ? ok : no);
 			Main.NewText(line, new Color(200, 220, 255));
 			string costs = string.Join(", ", bill.Items.Select(o => $"{Lang.GetItemNameValue(o.type)} ×{o.stack}"));
+			var advice = SigilAdvice.For(c.EffectiveKind);
 			string core = !r.NeedsCore ? Text("Rite.Unneeded").Value
-				: c.Block == RiteBlock.NoCore || !c.CoreOk ? no : ok;
+				: crystal.IsEmpty || !c.CoreOk ? no : advice.HasValue ? crystal.AspectText : ok;
 			Main.NewText(Text("Rite.Quote").Format(costs, core), new Color(200, 220, 255));
-			if (c.Residual && r.ResidualAllowed)
+			if (c.Block == RiteBlock.None && advice is SigilAdvice guide) {
+				var quote = guide.Quote(crystal, c.Residual);
+				Main.NewText(quote.Text, quote.Matched ? Color.Gold : Color.Orange);
+			}
+			else if (c.Residual && r.ResidualAllowed)
 				Main.NewText(Text("Rite.ResidualWarning").Value, Color.Gray);
 			else if (r.Output == RiteOutput.Sigil && !c.Residual && r.Kind != RiteKind.BurstBasic && c.Block == RiteBlock.None)
 				Main.NewText(Text("Rite.FullSigil").Value, Color.Gold);

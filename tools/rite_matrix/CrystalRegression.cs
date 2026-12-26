@@ -244,7 +244,7 @@ internal static class CrystalRegression
 		check($"{count} 种光标及缩放后尺寸，卡片留在屏内且避让指针", bad == 0);
 	}
 
-	internal static void LoadLanguage(string lang)
+	internal static void LoadLanguage(string lang, bool sigils = false)
 	{
 		// Load actual mod strings instead of duplicating them in the fixture.
 		string path = Path.Combine(AppContext.BaseDirectory, "../../../../../Localization", lang, "Mods.ArcaneResonance.hjson");
@@ -264,6 +264,23 @@ internal static class CrystalRegression
 					Add(group, root + kv.Key + ".");
 				else
 					table[root + kv.Key] = Text(root + kv.Key, (string)kv.Value);
+		}
+		if (sigils) {
+			Add((Hjson.JsonObject)file["Ritual"]["Rite"], "Mods.ArcaneResonance.Ritual.Rite.");
+			var codex = Hjson.HjsonValue.Load(Path.Combine(AppContext.BaseDirectory, "../../../../../Localization", lang + "_Mods.ArcaneResonance.Codex.hjson"));
+			Add((Hjson.JsonObject)codex["UI"], "Mods.ArcaneResonance.Codex.UI.");
+			// Vanilla's name tables are populated by the game client, absent in the matrix.
+			void Names(string key, int count, params int[] ids)
+			{
+				var field = typeof(Lang).GetField(key, BindingFlags.Static | BindingFlags.NonPublic);
+				var names = (LocalizedText[])field.GetValue(null);
+				if (names == null)
+					field.SetValue(null, names = new LocalizedText[count]);
+				foreach (int id in ids)
+					names[id] ??= Text(key + id, key + id);
+			}
+			Names("_npcNameCache", NPCID.Count, NPCID.EyeofCthulhu, NPCID.KingSlime);
+			Names("_itemNameCache", ItemID.Count, ItemID.MudBlock, ItemID.Gel, ItemID.IronskinPotion, ItemID.Glass, ItemID.Amethyst, ItemID.GillsPotion);
 		}
 		foreach (string section in new[] { "Lens", "Crucible", "Herb" })
 			Add((Hjson.JsonObject)file["Alchemy"][section], "Mods.ArcaneResonance.Alchemy." + section + ".");

@@ -67,6 +67,9 @@ internal static partial class FirstStepsRegression
 			ItemType(new ResearchTableItem(), ItemID.WorkBench);
 			ItemType(new ObservationPrism(), ItemID.Lens);
 			ItemType(new CrystalSeed(), ItemID.Acorn);
+			ItemType(new ArcaneCrystal(), ItemID.CrystalShard);
+			ItemType(new MirrorVeilSigil(), ItemID.MagicMirror);
+			ItemType(new MountainSealSigil(), ItemID.IceMirror);
 			ItemType(new ChalkItem(), ItemID.WhiteTorch);
 			ItemType(new RiteCoreItem(), ItemID.Campfire);
 			ItemType(new RainBasinItem(), ItemID.WaterCandle);
@@ -88,14 +91,16 @@ internal static partial class FirstStepsRegression
 			TileType(new MirrorPedestalTile(), TileID.Chairs);
 			TileType(new StonePedestalTile(), TileID.Candles);
 			Register(new TestMod(), typeof(global::ArcaneResonance.ArcaneResonance));
+			Signatures.RegisterM1(ModContent.GetInstance<global::ArcaneResonance.ArcaneResonance>());
 			CodexRegistry.Clear();
 			CodexData.Register();
 			CodexRegistry.Finish();
 			// Keep the opening pages. Other chapters require unrelated world systems to run their unlock rules.
 			CodexRegistry.Entries.RemoveAll(e => e.Category != "guide" && e.Id is not ("glyph.book" or "glyph.cast"
 				or "glyph.assembly" or "research.table" or "research.notes" or "research.n_mirror" or "research.n_glyph1"
-				or "research.n_glyph2" or "research.n_glyph3" or "alchemy.crystal" or "herbs.basics" or "rite.chalk"
+				or "research.n_glyph2" or "research.n_glyph3" or "alchemy.crystal" or "alchemy.crystal_aspects" or "herbs.basics" or "rite.chalk"
 				or "herbs.rainlily" or "research.n_herbs" or "alchemy.crucible" or "alchemy.recipes"
+				or "research.n_mountain" or "research.n_crystals" or "arcana.overview" or "rite.flow"
 				or "rite.core" or "rite.rain" or "rite.pedestal" or "research.n_rain" or "arcana.slime" or "arcana.eye"));
 			Guide(player, check);
 			Book(player, check);
@@ -104,6 +109,7 @@ internal static partial class FirstStepsRegression
 			Branches(player, check);
 			FirstRite(player, check);
 			FirstBrew(player, check);
+			FirstSigil(player, check);
 			Texts(check);
 		}
 		finally {

@@ -23,9 +23,9 @@ namespace ArcaneResonance.Content.Codex
 	/// </summary>
 	public sealed class CodexPanel : UIState
 	{
-		private enum Kind { Heading, Para, Lore, Warn, Link, Icons, Step, Tree, Spread, Diagram }
+		internal enum Kind { Heading, Para, Lore, Warn, Link, Icons, Step, Tree, Spread, Diagram }
 
-		private sealed record Block(Kind Kind, string Text = null, Color? Color = null, string Link = null, int[] Items = null, bool Done = false);
+		internal sealed record Block(Kind Kind, string Text = null, Color? Color = null, string Link = null, int[] Items = null, bool Done = false);
 
 		private const int PageInset = CodexLayout.Inset;
 		private CodexLayout layout;
@@ -78,7 +78,7 @@ namespace ArcaneResonance.Content.Codex
 			nextLine = new CodexNextLine();
 			nextLine.OnLeftClick += (_, _) => {
 				if (CodexNext.Find(Main.LocalPlayer, out CodexEntry e, out CodexStep next))
-					Go(e.Id == current && next.Link != null ? next.Link : e.Id, true);
+					Go(e.Id == current ? next.Target(Main.LocalPlayer) ?? e.Id : e.Id, true);
 			};
 			root.Append(nextLine);
 
@@ -429,7 +429,7 @@ namespace ArcaneResonance.Content.Codex
 			return string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 		}
 
-		private List<Block> BuildBlocks(CodexEntry e, Player player, CodexPlayer cp)
+		internal static List<Block> BuildBlocks(CodexEntry e, Player player, CodexPlayer cp)
 		{
 			var list = new List<Block>();
 			bool open = cp.IsOpen(e.Id);
@@ -453,9 +453,27 @@ namespace ArcaneResonance.Content.Codex
 				AddHead(list, "UI.RiteExample");
 				list.Add(new Block(Kind.Diagram));
 				AddHead(list, "UI.RiteBag");
-				foreach (var (type, count) in RiteRecipes.Get(kind).Offerings()) {
+				var recipe = RiteRecipes.Get(kind);
+				string PrepPage(string page, string note) => cp.IsOpen(page) ? page : cp.IsOpen(note) ? note : "research.table";
+				foreach (var (type, count) in recipe.Offerings()) {
 					int have = player.CountItem(type, int.MaxValue); // the default stops at the first stack
-					list.Add(new Block(Kind.Para, $"{Lang.GetItemNameValue(type)}  {have}/{count}", have >= count ? Ink.Good : Ink.Red));
+					string label = $"{Lang.GetItemNameValue(type)}  {have}/{count}";
+					string link = null;
+					if (CodexRegistry.ForItem(type)?.Id == "alchemy.recipes") {
+						link = PrepPage("alchemy.recipes", "research.n_herbs");
+						label += "  ·  " + CodexText.Title(link);
+					}
+					list.Add(new Block(link == null ? Kind.Para : Kind.Link, label, have >= count ? Ink.Good : Ink.Red, link));
+				}
+				if (SigilAdvice.For(kind) is SigilAdvice guide) {
+					AddHead(list, "UI.SigilCheck");
+					var crystal = guide.InBag(player);
+					string link = PrepPage("alchemy.crystal_aspects", "research.n_crystals");
+					string label = crystal.IsEmpty ? CodexText.Format("UI.SigilNeed", guide.Required)
+						: CodexText.Format("UI.SigilHave", crystal.AspectText);
+					list.Add(new Block(Kind.Link, label + "  ·  " + CodexText.Title(link), crystal.IsEmpty ? Ink.LinkPage : Ink.Good, link));
+					bool now = recipe.Time();
+					list.Add(new Block(Kind.Para, CodexText.Format(now ? "UI.SigilNow" : "UI.SigilWait", guide.Window), now ? Ink.Good : Ink.Red));
 				}
 				if (kind == RiteKind.Rain) {
 					string warning = !RainRiteSystem.Enabled ? "Rite.Block.Disabled"
@@ -474,7 +492,7 @@ namespace ArcaneResonance.Content.Codex
 				foreach (CodexStep s in e.Steps) {
 					bool done = s.Done != null && s.Done(player);
 					string txt = CodexText.Get($"Entries.{e.Id}.Step.{s.Id}");
-					list.Add(new Block(Kind.Step, txt, done ? Ink.Good : Ink.Text, s.Link, Done: done));
+					list.Add(new Block(Kind.Step, txt, done ? Ink.Good : Ink.Text, s.Target(player), Done: done));
 				}
 			}
 			if (e.Dynamic != null) {

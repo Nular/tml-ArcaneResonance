@@ -34,6 +34,37 @@ namespace ArcaneResonance.Content.Codex
 				|| (!Main.dayTime && !cp.HasOwned(ModContent.ItemType<ObservationPrism>()));
 		}
 
+		private static string SigilNote(Player p)
+		{
+			int fire = ModContent.ItemType<FireOrderDraught>();
+			if (p.HeldItem.type == fire)
+				return "research.n_mirror";
+			if (p.HasItem(ModContent.ItemType<MossTonic>()))
+				return "research.n_mountain";
+			return p.HasItem(fire) ? "research.n_mirror" : null;
+		}
+
+		// Prefer the sigil being carried, then a potion that can go into the matching rite.
+		private static string SigilPage(Player p)
+		{
+			var cp = p.GetModPlayer<CodexPlayer>();
+			bool eye = cp.IsOpen("arcana.eye"), slime = cp.IsOpen("arcana.slime");
+			if (!eye || !slime)
+				return eye ? "arcana.eye" : slime ? "arcana.slime" : null;
+			int mirror = ModContent.ItemType<MirrorVeilSigil>(), mountain = ModContent.ItemType<MountainSealSigil>();
+			if (p.HeldItem.type == mountain)
+				return "arcana.slime";
+			if (p.HasItem(mirror))
+				return "arcana.eye";
+			if (p.HasItem(mountain))
+				return "arcana.slime";
+			return SigilNote(p) switch {
+				"research.n_mountain" => "arcana.slime",
+				"research.n_mirror" => "arcana.eye",
+				_ => cp.HasOwned(mountain) && !cp.HasOwned(mirror) ? "arcana.slime" : "arcana.eye"
+			};
+		}
+
 		private static void Guide()
 		{
 			// Once research has started, offer something this player can use before the first boss.
@@ -71,7 +102,8 @@ namespace ArcaneResonance.Content.Codex
 
 			var herb = Any(Owned<EmberbloomHerb>(), Owned<MossbellHerb>(), Owned<RainlilyHerb>());
 			var firstBottle = Any(Owned<FireOrderDraught>(), Owned<MossTonic>(), Owned<RainDraught>());
-			var brew = All(early, p => !firstBottle(p));
+			var hasSigil = Any(Owned<MirrorVeilSigil>(), Owned<MountainSealSigil>());
+			var brew = All(early, p => !firstBottle(p) && !hasSigil(p));
 			// After calling rain, a fresh sky scan can replace the water scans just spent on that rite.
 			var rainGarden = All(brew, R(ResearchIds.NoteRain), p => p.GetModPlayer<CodexPlayer>().WitnessedRain
 				&& !p.Arcane().IsUnlocked(ResearchIds.CrucibleClay) && !FoundCrucible(p) && ScanTargets.SkyState() == "Rain");
@@ -81,36 +113,40 @@ namespace ArcaneResonance.Content.Codex
 				.Step("s3", FoundCrucible, "alchemy.crucible", All(brew, R(ResearchIds.CrucibleClay), herb))
 				.Step("s4", firstBottle, "alchemy.recipes", All(brew, FoundCrucible))
 				.Step("s5", Owned<CrystalSeed>(), "alchemy.crystal", All(early, R(ResearchIds.CrystalSeed),
-					p => !p.GetModPlayer<CodexPlayer>().HasOwned(ModContent.ItemType<ArcaneCrystal>())))
+					p => !hasSigil(p) && !p.GetModPlayer<CodexPlayer>().HasOwned(ModContent.ItemType<ArcaneCrystal>())))
 				.Step("s6", Owned<ArcaneCrystal>(), "alchemy.crystal_aspects")
 				.Step("s7", R(B1ResearchIds.BrassCrucible), "research.n_brewing")
 				.Step("s8", Owned<BrassCrucibleItem>(), "alchemy.brass")
 				.Step("s9", Owned<ManaPoolItem>(), "alchemy.mana_pool")
-				.See("alchemy.crucible", "alchemy.crystal", "herbs.basics");
+				.See("alchemy.crucible", "alchemy.crystal", "herbs.basics", "guide.route_rite");
 
 			var rain = All(R(ResearchIds.RiteRain), CodexCond.World(() => RainRiteSystem.Enabled));
-			var firstCircle = All(early, Any(R(ResearchIds.NoteMountain), rain), p => !p.GetModPlayer<CodexPlayer>().WitnessedRain);
-			E("guide.route_rite", "guide").Locked(Any(R(ResearchIds.NoteMirror), R(ResearchIds.NoteMountain), R(ResearchIds.NoteRain)))
+			var knowsSigil = Any(R(ResearchIds.NoteMountain), R(ResearchIds.NoteMirror));
+			var firstCircle = All(early, Any(R(ResearchIds.NoteMountain), rain),
+				p => !hasSigil(p) && !p.GetModPlayer<CodexPlayer>().WitnessedRain);
+			E("guide.route_rite", "guide").Locked(Any(knowsSigil, R(ResearchIds.NoteRain), firstBottle, hasSigil))
 				.Step("s1", Owned<ChalkItem>(), "rite.chalk", firstCircle)
 				.Step("s2", Owned<RiteCoreItem>(), "rite.core", firstCircle)
 				.Step("s3", Any(Owned<MirrorPedestalItem>(), Owned<StonePedestalItem>(), Owned<RainBasinItem>()), "rite.pedestal",
 					All(firstCircle, p => !rain(p)))
 				.Step("rain", p => p.GetModPlayer<CodexPlayer>().WitnessedRain, "rite.rain", All(rain,
 					Any(early, p => p.GetModPlayer<CodexPlayer>().LastPage == "guide.route_rite"),
-					Owned<ChalkItem>(), Owned<RiteCoreItem>()), optional: true)
-				.Step("seal", Any(R(ResearchIds.NoteMountain), R(ResearchIds.NoteMirror)), "research.notes",
-					All(early, p => p.GetModPlayer<CodexPlayer>().WitnessedRain))
-				.Step("s4", Any(Owned<MirrorVeilSigil>(), Owned<MountainSealSigil>()), "rite.flow")
-				.Step("s5", AnyCounter, "arcana.overview")
+					Owned<ChalkItem>(), Owned<RiteCoreItem>(), p => !hasSigil(p) && !(knowsSigil(p) && firstBottle(p))), optional: true)
+				.Step("seal", knowsSigil, "research.notes", All(early, p => !hasSigil(p),
+					Any(firstBottle, p => p.GetModPlayer<CodexPlayer>().WitnessedRain)),
+					detail: p => TableKnown(p) ? SigilNote(p) : "research.table")
+				.Step("s4", hasSigil, "rite.flow", All(early, knowsSigil), detail: SigilPage)
+				.Step("s5", OwnCounter, "arcana.overview", All(early, hasSigil), optional: true, detail: SigilPage)
 				.Step("s6", Owned<DiviningRod>(), "world.rod")
 				.Step("s7", Owned<LeyStakeItem>(), "world.stake")
 				.Step("s8", Any(Owned<WindPedestalItem>(), Owned<DuskPedestalItem>()), "rite.weather_wind")
 				.Step("s9", Owned<PurifyPedestalItem>(), "rite.purify")
 				.See("rite.overview", "rite.rain", "arcana.slime", "arcana.eye", "rite.flow", "world.node");
 
-			E("guide.route_arcana", "guide").Locked(Any(R(ResearchIds.ArcanumMirrorVeil), R(ResearchIds.ArcanumMountainSeal)))
+			E("guide.route_arcana", "guide").Locked(ArcanumOpen)
 				.Step("s1", CounterOn(NPCID.KingSlime), "arcana.slime")
-				.Step("s2", CounterOn(NPCID.EyeofCthulhu), "arcana.eye")
+				.Step("s2", CounterOn(NPCID.EyeofCthulhu), "arcana.eye",
+					p => p.GetModPlayer<CodexPlayer>().LastPage == "guide.route_arcana" && SigilPage(p) == "arcana.eye")
 				.Step("s3", CounterOn(NPCID.EaterofWorldsHead), "arcana.eow")
 				.Step("s4", CounterOn(NPCID.BrainofCthulhu), "arcana.brain")
 				.Step("s5", CounterOn(NPCID.QueenBee), "arcana.bee")

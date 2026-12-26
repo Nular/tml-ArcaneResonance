@@ -13,7 +13,14 @@ namespace ArcaneResonance.Content.Codex
 {
 	/// <summary>One step of a route entry (a checklist line). Text key: Entries.{entry}.Step.{id}.</summary>
 	/// <remarks>Prefer flags a useful next action. Optional goals still show a check but never hold up the route.</remarks>
-	public sealed record CodexStep(string Id, Func<Player, bool> Done, string Link, Func<Player, bool> Prefer = null, bool Optional = false);
+	public sealed record CodexStep(string Id, Func<Player, bool> Done, string Link, Func<Player, bool> Prefer = null, bool Optional = false)
+	{
+		// Link is the stable page revealed to all readers. Only jump to a more specific page once it is open.
+		internal Func<Player, string> Detail { get; init; }
+
+		internal string Target(Player player) =>
+			Detail?.Invoke(player) is string page && player.GetModPlayer<CodexPlayer>().IsOpen(page) ? page : Link;
+	}
 
 	/// <summary>
 	/// One page of the manual (the codex wiki). Data only: id, category, unlock rule, linked game objects.
@@ -122,9 +129,10 @@ namespace ArcaneResonance.Content.Codex
 			return this;
 		}
 
-		public CodexEntry Step(string id, Func<Player, bool> done, string link = null, Func<Player, bool> prefer = null, bool optional = false)
+		public CodexEntry Step(string id, Func<Player, bool> done, string link = null, Func<Player, bool> prefer = null, bool optional = false,
+			Func<Player, string> detail = null)
 		{
-			Steps.Add(new CodexStep(id, done, link, prefer, optional));
+			Steps.Add(new CodexStep(id, done, link, prefer, optional) { Detail = detail });
 			return this;
 		}
 

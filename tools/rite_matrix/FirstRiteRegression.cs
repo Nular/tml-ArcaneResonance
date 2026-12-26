@@ -149,6 +149,7 @@ internal static partial class FirstStepsRegression
 				check(id + " 按图摆放可起阵，左右镜像", preview.Recipe?.Kind == kind && preview.Block == RiteBlock.None
 					&& !preview.Residual && preview.Unmirrored == 0 && preview.Chalk == preview.Recipe.MinChalk
 					&& preview.LeftPedestals == preview.Recipe.MinPerSide && preview.RightPedestals == preview.Recipe.MinPerSide);
+				CheckSigilPlan(p, te, kind, preview, check);
 			}
 		}
 		finally {

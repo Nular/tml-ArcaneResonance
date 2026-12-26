@@ -1040,6 +1040,14 @@ Ritual: {
 		RainLayout: 祈雨可这样摆。阵心左右各画 2 枚粉笔印，再在两端各放 1 座雨盆。
 		RainRest: 距上次祈雨还不足一个游戏日。
 		FullSigil: 预计铸成正印。
+		MirrorWindow: 夜晚的地表
+		MountainWindow: 下雨时的地表
+		SigilResidual: 这次只能做出残印，能施法，无法克制。想做正印，请在{0}起阵。
+		SigilMatch: 预计铸成正印。阵核与{0}的签名相合。
+		SigilMismatch: 预计铸成正印，但它无法克制{0}。按住 Shift 右键取回阵核，换一颗含{1}的晶体。
+		SigilUnmatched: 无法克制{0}，需要含{1}的阵核
+		UseMirror: 等{0}进入二阶段，在 {1} 格内瞄准它施放
+		UseMountain: 等{0}靠近到 {1} 格内，瞄准它施放
 		Confirm: "{0} 秒内再次右键，支付祭品并开始仪式。"
 		Cycle: "已备齐 {0} 套配方的祭品。按住 Ctrl 右键切换。"
 		Returned: 祭品已退回。
@@ -1199,12 +1207,12 @@ Items: {
 
 	FireOrderDraught: {
 		DisplayName: 火·律药剂
-		Tooltip: 秘仪祭品。太烫了，不能喝
+		Tooltip: 研究“镜”后可用来做镜光帷幕。太烫了，不能喝
 	}
 
 	MossTonic: {
 		DisplayName: 苔铃滋补剂
-		Tooltip: 皮肤变得像石头一样硬
+		Tooltip: 喝下获得 4 分钟铁皮。也可留给“山”，用来做重山印
 	}
 
 	RainDraught: {
@@ -1265,7 +1273,7 @@ Items: {
 			'''
 			在脚下压下一片半径 25 格的重山领域，持续 10 秒
 			领域里的敌人下落加倍，重重落地时受伤
-			某些强敌也许怕它
+			左键施放，消耗这枚秘印
 			'''
 		CoreLine: 阵核：{0}
 		ResidualLine: 残印：没有克制效果
@@ -1296,7 +1304,7 @@ Items: {
 			'''
 			在身前展开一面旋转的镜幕，持续 12 秒
 			吞掉碰到它的敌方弹幕，灼烧碰到它的敌人
-			某些强敌也许怕它
+			左键施放，消耗这枚秘印
 			'''
 		CoreLine: 阵核：{0}
 		ResidualLine: 残印：没有克制效果

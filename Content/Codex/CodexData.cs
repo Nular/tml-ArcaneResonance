@@ -113,7 +113,7 @@ namespace ArcaneResonance.Content.Codex
 		private static Func<Player, bool> CounterOn(int npcType) =>
 			p => p.Research().Counters.Keys.Any(k => k.boss == ScanTargets.NpcKey(npcType));
 
-		private static readonly Func<Player, bool> AnyCounter = p => p.Research().HasSeenCounter;
+		private static readonly Func<Player, bool> OwnCounter = p => p.Research().OwnCounters.Count > 0;
 
 		/// <summary>Before the Eye / evil boss fight gate of the "Anchor" and "Study" notes.</summary>
 		private static readonly Func<bool> EyeOrEvilDown = () => NPC.downedBoss1 || NPC.downedBoss2;

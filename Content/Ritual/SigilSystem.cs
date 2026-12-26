@@ -245,7 +245,7 @@ namespace ArcaneResonance.Content.Ritual
 				return false;
 			Signature sig = Signatures.Get(tower.type);
 			int matches = Signatures.Match(sig, sigil);
-			if (matches < 2 || !TryApply(tower, tower, sig, matches, sigil.Core, owner))
+			if (matches < Signatures.CounterMinimum || !TryApply(tower, tower, sig, matches, sigil.Core, owner))
 				return false;
 			pillarDone.Add(tower.whoAmI);
 			PillarCounterApplied?.Invoke(tower);
@@ -377,7 +377,7 @@ namespace ArcaneResonance.Content.Ritual
 			}
 			Signature sig = Signatures.Get(boss.type);
 			int matches = Signatures.Match(sig, sigil);
-			if (matches < 2 || !TryApply(target, boss, sig, matches, sigil.Core, src == CounterSource.Sigil ? owner : -1))
+			if (matches < Signatures.CounterMinimum || !TryApply(target, boss, sig, matches, sigil.Core, src == CounterSource.Sigil ? owner : -1))
 				return false;
 			teamCounters++;
 			BroadcastState();
@@ -429,7 +429,7 @@ namespace ArcaneResonance.Content.Ritual
 				return false;
 			Signature sig = Signatures.Get(repType);
 			int matches = Signatures.Match(sig, sigil);
-			if (matches < 2 || areaAdapted.Contains(sig.CounterBuff) || areas.Exists(a => a.Buff == sig.CounterBuff))
+			if (matches < Signatures.CounterMinimum || areaAdapted.Contains(sig.CounterBuff) || areas.Exists(a => a.Buff == sig.CounterBuff))
 				return false;
 			float length = ticks > 0 ? ticks : sig.BaseTicks;
 			if (Main.masterMode)

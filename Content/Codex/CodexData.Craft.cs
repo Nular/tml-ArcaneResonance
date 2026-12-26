@@ -61,7 +61,7 @@ namespace ArcaneResonance.Content.Codex
 				.See("alchemy.recipes", "alchemy.brass", "alchemy.potions");
 			E("alchemy.recipes", "alchemy").Locked(knowsPot)
 				.Item<FireOrderDraught>().Item<MossTonic>().Item<RainDraught>().Item<BloodWater>().Item<HeartyBroth>()
-				.See("alchemy.crucible", "herbs.rainlily", "herbs.mossbell", "herbs.emberbloom", "alchemy.potions", "alchemy.brass");
+				.See("alchemy.crucible", "herbs.rainlily", "herbs.mossbell", "herbs.emberbloom", "guide.route_rite", "arcana.slime", "arcana.eye", "alchemy.potions", "alchemy.brass");
 			E("alchemy.brass", "alchemy").Locked(R(B1ResearchIds.BrassCrucible)).Item<BrassCrucibleItem>().Tile<BrassCrucibleTile>()
 				.See("alchemy.transmute", "alchemy.recipes", "world.dissonance");
 			// M3 图录改写 (m3-systems 3.3): 秘银坩埚's recipe needs the brass crucible research, so the page opens with it.

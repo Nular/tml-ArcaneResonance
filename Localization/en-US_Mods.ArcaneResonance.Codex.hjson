@@ -16,6 +16,11 @@ UI: {
 	Steps: Route
 	RiteExample: Layout (click)
 	RiteBag: Offerings
+	SigilCheck: Preparing a counter
+	SigilNeed: No crystal with {0} in your bag
+	SigilHave: Your {0} crystal fits
+	SigilNow: The timing is right. Start {0}.
+	SigilWait: For a full sigil, wait to start {0}.
 	Records: Your records
 	RecordsEmpty: (nothing recorded yet)
 	Items: Related things
@@ -186,7 +191,7 @@ Entries: {
 			What: This route makes things: herbs, potions, crystals. Potions are rite offerings and crystals are rite cores, so it runs ahead of the rite route.
 			How:
 				'''
-				After Mirror or Crystals, craft crystal seeds at a furnace. After Herbalism, grow Mossbell and Rainlily. Try a Rain Draught first. Fill the clay crucible with a water bucket, add 2 Rainlilies and 2 Gel, then right-click with an empty bottle. Mirror Veil calls for a Fire·Order crystal and a Fire-Order Draught. The brass crucible, mana pool and inlay are in the tier 2 note Second Brewing.
+				After Mirror or Crystals, craft crystal seeds at a furnace. After Herbalism, grow Mossbell and Rainlily. Try a Rain Draught first. Fill the clay crucible with a water bucket, add 2 Rainlilies and 2 Gel, then right-click with an empty bottle. Keep the Rain Draught for healing. Save a Mossbell Tonic and a Water·Earth crystal for Mountain Seal, or a Fire-Order Draught and a Fire·Order crystal for Mirror Veil. The brass crucible, mana pool and inlay are in the tier 2 note Second Brewing.
 				Margin: Crystals grow slowly. Plant the seed first, then go brew.
 				'''
 
@@ -205,14 +210,14 @@ Entries: {
 
 		route_rite: {
 			Title: Route 3: Rites and aura
-			Hint: Research the note Mirror, Mountain or Rain Calling.
+			Hint: Study Mirror, Mountain or Rain Calling. A Rain Draught, Mossbell Tonic, Fire-Order Draught, Mirror Veil or Mountain Seal also opens this page.
 			Brief: Chalk, core, pedestals: call some rain to practise
 			Lore: The first rain is the first time the sky listens.
 			What: This route lays chalk, pedestals, a rite core and offerings into a diagram to make sigils, then thickens the aura of a place with ley lines and ley stakes.
 			How:
 				'''
-				Rain Calling alone unlocks the Rite Core and Rain Basins. Follow the layout on its page and stay to see the rain. For a sigil, study Mirror or Mountain. Divining rods, ley stakes, other weather rites and purification need tier 2 notes.
-				Margin: Right-click the core for a preview first. The red line is what is missing.
+				Rain Calling alone unlocks the Rite Core and Rain Basins. Follow the layout on its page and stay to see the rain. Have a Mossbell Tonic? Study Mountain. Have a Fire-Order Draught? Study Mirror. Save the bottle for the rite. Divining rods, ley stakes, other weather rites and purification need tier 2 notes.
+				Margin: Right-click the core with chalk to check whether your crystal fits the boss.
 				'''
 
 			Step: {
@@ -222,7 +227,7 @@ Entries: {
 				rain: Optional, set out the basins and witness Rain Calling
 				seal: Study Mirror or Mountain to choose a sigil
 				s4: Get a first sigil (Mirror Veil or Mountain Seal)
-				s5: Release a sigil on a boss and see the counter work
+				s5: Optional, counter a boss with a sigil yourself
 				s6: Craft a divining rod and find a node
 				s7: Craft a ley stake and raise a node
 				s8: Craft a wind or twilight pedestal and do a weather rite
@@ -232,7 +237,7 @@ Entries: {
 
 		route_arcana: {
 			Title: Route 4: Arcana and bosses
-			Hint: Research the note Mirror or Mountain.
+			Hint: Study Mirror or Mountain, or get a Mirror Veil or Mountain Seal.
 			Brief: One arcanum per pre-hardmode boss, in order
 			Lore: Great beasts have names. Say the right one and they lag a beat.
 			What: Every boss has its arcanum. The list follows the pre-hardmode bosses in order; a tick means a counter has worked on that boss once.
@@ -1264,7 +1269,7 @@ Entries: {
 				'''
 				With water in the pot and enough aspects, it brews. Three-aspect recipes need the brass or mithril crucible; those try three-aspect recipes first, so Fire, Water and Life together make Hearty Broth, not Rain Draught.
 				· Fire 6, Order 4 → Fire-Order Draught: Mirror Veil offering, not drinkable, glows faintly on the ground.
-				· Earth 4, Life 4 → Mossbell Tonic: vanilla Ironskin for 4 minutes.
+				· Earth 4, Life 4 → Mossbell Tonic. Drink it for 4 minutes of Ironskin or study Mountain and save one for Mountain Seal.
 				· Water 4, Life 4 → Rain Draught: heals 70, with potion sickness.
 				· Life 3, Chaos 3 → Blood Water: not drinkable, Vermilion Moon Tide (blood moon) offering.
 				· Fire 4, Water 4, Life 4 → Hearty Broth: Warmth for 8 minutes, Hearth Campfire (Deerclops) offering.
@@ -1569,7 +1574,7 @@ Entries: {
 				'''
 				Three kinds of rite:
 				· Small rites: Rain Calling, weather rites, purification. They change the world, not items. Wrong time or place: they will not start.
-				· Arcana: aimed at a boss or event, they make a sigil (used up) or a ward (stays in the world). Wrong time, place or core: they still finish, as a residual sigil.
+				· Arcana target a boss or event. They make a sigil (single use) or a ward (stays in the world). Check the preview for a full or residual sigil before starting.
 				· Craft rites: Rebinding and Opening. A work item (a glyph book or a weapon) goes into the core and comes out one step higher. Unmet conditions: they will not start, and there is no flawed result.
 				All are built from the same parts: chalk draws, the core leads, pedestals stand left and right, candles steady it, offerings pay; most also need a core crystal.
 				'''
@@ -1605,7 +1610,7 @@ Entries: {
 				· Right-click with a crystal while it is empty: the crystal becomes the core crystal.
 				· Right-click with a glyph book or magic weapon: it goes in as the work item (craft rites).
 				· Right-click otherwise: preview the rite and offerings. Ctrl + right-click cycles recipes with enough offerings. Right-click again within 15 seconds to pay. Changed conditions refresh the preview.
-				· Shift + right-click: take the core crystal back. Breaking the core returns it too.
+				· Shift + right-click to retrieve the crystal. If a workpiece is inside, take it out first, then repeat to get the crystal.
 				A core crystal or work item inside floats and turns above the core.
 				A finished arcanum uses up the core crystal; a failed one keeps it. Craft rites give it back. Rain Calling, weather rites, purification and Universal Burst need none.
 				'''
@@ -1871,7 +1876,7 @@ Entries: {
 	arcana: {
 		overview: {
 			Title: Sigils, arcana and counters
-			Hint: Research the note Mirror or Mountain.
+			Hint: Study Mirror or Mountain, or get a Mirror Veil or Mountain Seal.
 			Brief: A sigil matching the signature throws one boss move off
 			Lore: Great beasts have names. Say the right one and they lag a beat.
 			What:
@@ -1897,7 +1902,7 @@ Entries: {
 
 		signature: {
 			Title: Signature and core matching
-			Hint: Research the note Mirror or Mountain.
+			Hint: Study Mirror or Mountain, or get a Mirror Veil or Mountain Seal.
 			Brief: 2-3 aspects and a form; 2 must match
 			Lore: One voice: two or three notes and a beat.
 			What:
@@ -1905,7 +1910,8 @@ Entries: {
 				A boss signature is 2-3 aspects (the 1st fixed) and a diagram form: mirror, domain, seal, anchor or burst.
 				Matching: the sigil's form must equal the signature's, and the core crystal must share 2 or more aspects with it. Composites split into their parents, so a Magma·Order crystal matches 3 against Fire·Earth·Order.
 				With the server setting Random boss signatures on (default), some bosses' aspects past the fixed 1st differ per world, the same for everyone in it.
-				Residual sigil: made with a wrong core or wrong time or place. Only its own spell, no counter; its tooltip says Residual.
+				A residual sigil casts its spell but cannot counter. Starting Mirror Veil or Mountain Seal at the wrong time or place makes a residual sigil.
+				Both rites accept any crystal for a full sigil. To counter a boss, the crystal must also match its signature.
 				'''
 			How:
 				'''
@@ -1933,7 +1939,7 @@ Entries: {
 
 		slime: {
 			Title: "King Slime: Mountain Seal"
-			Hint: Finish the note Mountain.
+			Hint: Finish Mountain or get a Mountain Seal.
 			Brief: Earth·Water, domain; 40% lower jumps, 1 s longer shrink
 			Lore: Sticky things fear mud. Press it into the ground.
 			What:
@@ -1943,11 +1949,11 @@ Entries: {
 				'''
 			How:
 				'''
-				Preparation:
-				· Study Mountain for the domain diagram. For Crystal Seeds study Crystals or Mirror. For a Clay Crucible study Herbalism or Mirror.
-				· Diagram: at least 2 heavy rock pedestals per side, at least 6 chalk; core a Water·Earth crystal, grown by water on stone, aura below 400.
-				· Time: rain, surface. Wrong time or place gives a residual sigil. The rite takes 30 s.
-				Release it once King Slime is within 150 tiles.
+				Already have a Mountain Seal? Read its tooltip. When King Slime is within 150 tiles, aim and left-click. Each sigil works once.
+				· To make one, study Mountain. Study Crystals or Mirror for seeds and Herbalism or Mirror for a clay crucible.
+				· Try stone by water at 50–399 aura. Hold a seed over the space above the stone and check for Water·Earth before planting. At 400 aura, Order replaces Earth.
+				· Place 2 heavy rock pedestals on each side and 6 chalk marks as shown. Start on the surface while it rains or you will get a residual sigil.
+				· Right-click the core with a crystal, then with chalk to check the offerings and counter. Right-click again within 15 seconds to pay. Stay within 30 tiles for 30 seconds.
 				Margin: Its jumping is the trouble. Keep it low and the fight is only a chase.
 				'''
 			Obtain: Sigils come from rites, not crafting. Mossbell Tonic: Earth 4, Life 4 in a clay crucible.
@@ -1955,7 +1961,7 @@ Entries: {
 
 		eye: {
 			Title: "Eye of Cthulhu: Mirror Veil"
-			Hint: Finish the note Mirror.
+			Hint: Finish Mirror or get a Mirror Veil.
 			Brief: Make it see itself: dashes 30% slower, 0.4 s longer pause
 			Lore: That eye has seen all of night, but never itself. Give it a mirror.
 			What:
@@ -1966,11 +1972,11 @@ Entries: {
 				'''
 			How:
 				'''
-				Preparation:
-				· Research: note Mirror, which unlocks the mirror diagram.
-				· Diagram: at least 2 mirror pedestals per side, at least 4 chalk; a Fire·Order crystal in the core. Try lava for Fire and either glass or aura 400 or more for Order.
-				· Time: night, surface. Wrong time or place makes a residual sigil: veil, no counter. The rite runs 30 s.
-				Margin: Wait for phase two and the dashing. Release early and the counter burns out in phase one.
+				Already have a Mirror Veil? Read its tooltip. Wait for phase two, then aim at the Eye of Cthulhu and left-click within 150 tiles. Each sigil works once.
+				· To make one, study Mirror. Try glass beside lava, or a lava pool with at least 400 aura. Check for Fire·Order before planting.
+				· Place 2 mirror pedestals on each side and 4 chalk marks as shown. Start on the surface at night or you will get a residual sigil.
+				· Right-click the core with a crystal, then with chalk to check the offerings and counter. Right-click again within 15 seconds to pay. Stay within 30 tiles for 30 seconds.
+				Margin: Wait for the teeth. Cast too soon and the counter can wear off in phase one.
 				'''
 			Obtain: "Sigils come from rites, not crafting. The Fire-Order Draught brews from Fire 6 and Order 4 in a clay crucible. Emberbloom carries Fire 2, Order 1 and a torch Fire 1, Order 1: 3 Emberbloom and 1 torch give exactly Fire 7, Order 4."
 		}
