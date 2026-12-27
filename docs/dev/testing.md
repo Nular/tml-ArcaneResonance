@@ -26,6 +26,7 @@ dotnet msbuild ArcaneResonance.csproj -restore -t:Compile -t:CopyFilesToOutputDi
 | --- | --- | --- |
 | 玩法、存档、结算、界面逻辑 | `dotnet run --project tools/rite_matrix -p:UseSharedCompilation=false` | [程序入口](../../tools/rite_matrix/Program.cs)运行矩阵和各回归组。看失败项、末尾汇总和原命令退出码。 |
 | 矩阵用例或失败判定 | `python -X utf8 tools/rite_matrix/check_exit.py` | [负对照](../../tools/rite_matrix/check_exit.py)在临时副本故意改错三项。子进程应只报这三项失败，退出 1。外层脚本确认后退出 0。 |
+| 战锤动作、升级、攻速和伤害 | 运行上面的矩阵，再执行 `python -X utf8 tools/hammer_balance.py` | [战锤回归](../../tools/rite_matrix/VigilRegression.cs)在离线地形里逐刻调挥击和接触判定，模拟命中回调。独立脚本比较 432 组单目标节奏。[实战清单](../design/vigil-hammer.md)另查引擎伤害、音画手感、服务器同步和真实命中率。 |
 | 数值、倍率或上限 | `dotnet run --project tools/balance_check` | [数值复算](../../tools/balance_check/Program.cs)区分未解释偏差与[已知差异](m5/d.md)。强弱和手感仍需试玩。 |
 | 图录、路线和双语文案 | `python -X utf8 tools/codex_check.py` | [图录检查](../../tools/codex_check.py)核对条目、提示、步骤和双语键。看警告，另查图录外的 HJSON。加 `--catalog` 可列出条目。 |
 | 界面布局与缩放 | `python -X utf8 tools/ui_layout_audit.py` | [布局估算](../../tools/ui_layout_audit.py)用样本行高和尺寸筛查溢出。再跑矩阵里的 [UiRegression](../../tools/rite_matrix/UiRegression.cs) 检查实际布局计算和点击范围。 |

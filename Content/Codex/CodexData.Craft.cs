@@ -1,8 +1,10 @@
 using System;
 using ArcaneResonance.Common.Casting;
+using ArcaneResonance.Common.Players;
 using ArcaneResonance.Common.Research;
 using ArcaneResonance.Content.Alchemy;
 using ArcaneResonance.Content.Glyphs;
+using ArcaneResonance.Content.Hammers;
 using ArcaneResonance.Content.Inlay;
 using ArcaneResonance.Content.Mana;
 using ArcaneResonance.Content.Potions2;
@@ -18,7 +20,10 @@ namespace ArcaneResonance.Content.Codex
 
 		private static void Glyphs()
 		{
-			E("glyph.book", "glyph").Item<GlyphBook>().See("guide.route_glyph", "glyph.cast", "glyph.order", "glyph.assembly", "glyph.core", "glyph.binding");
+			E("glyph.hammer", "glyph").Item<VigilHammer>().See("glyph.book", "glyph.reactions", "research.n_glyph1", "research.n_glyph3", "research.n_deep", "settings.keys", "glyph.vigil");
+			E("glyph.vigil", "glyph").Locked(p => p.Arcane().Scanned.Contains(ScanTargets.NpcKey(NPCID.Paladin)))
+				.See("glyph.hammer", "research.n_mirror");
+			E("glyph.book", "glyph").Item<GlyphBook>().See("glyph.hammer", "guide.route_glyph", "glyph.cast", "glyph.order", "glyph.assembly", "glyph.core", "glyph.binding");
 			E("glyph.cast", "glyph").Locked(GlyphOpen).See("glyph.order", "glyph.limits", "glyph.forms");
 			// M3 图录改写 (m3-glyph-combo 3.1-3.3): 读序 and 页首 are how every book reads, so they open with the book.
 			E("glyph.order", "glyph").Locked(GlyphOpen).See("glyph.head", "glyph.chant", "glyph.binding", "glyph.limits");
@@ -39,8 +44,8 @@ namespace ArcaneResonance.Content.Codex
 			E("glyph.limits", "glyph").Locked(GlyphOpen).See("aspects.zones", "glyph.cast", "settings.server");
 			// M3 S1/S3: binding tiers (书的装订阶梯) and the rite that raises them.
 			E("glyph.binding", "glyph").Locked(GlyphOpen).Item<GlyphBook>().See("glyph.book", "rite.rebind");
-			// M3-g4 (m3-glyph-combo 3.10, 10 step 4): 配伍反应, emergent from existing effect glyphs only (no new glyph id).
-			E("glyph.reactions", "glyph").Locked(R(GlyphResearchIds.Soak)).See("glyph.effects", "glyph.effects2", "glyph.enhance");
+			E("glyph.reactions", "glyph").Locked(Any(R(ResearchIds.GlyphFreeze), R(GlyphResearchIds.Soak)))
+				.See("glyph.hammer", "glyph.effects", "glyph.effects2", "glyph.enhance");
 		}
 
 		private static readonly Func<Player, bool> FoundCrucible = Any(Owned<ClayCrucibleItem>(), Owned<BrassCrucibleItem>(),

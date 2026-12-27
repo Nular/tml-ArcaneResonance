@@ -1,4 +1,5 @@
 using System;
+using ArcaneResonance.Content.Hammers;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -29,6 +30,13 @@ internal static class UiRegression
 			NPC.downedBoss1 = NPC.downedBoss2 = NPC.downedBoss3 = false;
 			foreach (var (width, height, scale) in sizes) {
 				int w = (int)(width / scale), h = (int)(height / scale);
+				Rectangle box = VigilUI.Bounds(new Point(w, h));
+				int span = box.Width - 60;
+				Rectangle save = VigilUI.Cell(box, span - 158, 369, 158);
+				Rectangle lastChoice = VigilUI.Cell(box, 3 * (span / 4), 225, span / 4 - 5, 43);
+				check($"{width}×{height} / {scale} 战锤末格和确认键均在屏内",
+					new Rectangle(0, 0, w, h).Contains(box) && box.Contains(save) && box.Contains(lastChoice)
+					&& lastChoice.Bottom < save.Top && save.Height >= 36);
 				foreach (int font in new[] { 24, 30 }) {
 					string tag = $"{width}×{height} / {scale} 行高 {font}";
 					CodexLayout book = CodexLayout.Fit(w, h, font);

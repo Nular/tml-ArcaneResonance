@@ -59,15 +59,7 @@ namespace ArcaneResonance.Content.Glyphs
 		public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
 		{
 			SpellCode code = Code;
-			if (code.Chain.Has(GlyphId.Push)) {
-				modifiers.Knockback.Base += SpellBalance.PushKnockback(code.Stage);
-				modifiers.HitDirectionOverride = target.Center.X >= PushOrigin.X ? 1 : -1;
-			}
-			else if (code.Chain.Has(GlyphId.Pull)) {
-				// Pull: knockback toward the spell's origin instead of away.
-				modifiers.Knockback.Base += SpellBalance.PullKnockback(code.Stage);
-				modifiers.HitDirectionOverride = target.Center.X >= PushOrigin.X ? -1 : 1;
-			}
+			GlyphImpact.Modify(target, code.Chain, code.Stage, PushOrigin, ref modifiers);
 			if (code.Chain.Has(GlyphId.Purify) && IsDiscord(target))
 				modifiers.SourceDamage *= 1f + SpellBalance.PurifyBonus;
 			// M3-g3 (m3-glyph-combo 6.1, 已定问题 4): one release may deal at most 10% of a Boss's max life. Projectile.damage
@@ -94,32 +86,17 @@ namespace ArcaneResonance.Content.Glyphs
 			// own effect glyphs (right below) add anything of their own.
 			if (Projectile.owner == Main.myPlayer)
 				GlyphReactions.Apply(this, target, code, damageDone);
-			if (c.Has(GlyphId.Ignite))
-				target.AddBuff(BuffID.OnFire, SpellBalance.IgniteTicks(s));
-			if (c.Has(GlyphId.Freeze)) {
-				target.AddBuff(ModContent.BuffType<GlyphChill>(), SpellBalance.ChillTicks(s));
-				target.AddBuff(BuffID.Frostburn, 60 * s);
-			}
+			GlyphImpact.Apply(target, c, s);
 			if (c.Has(GlyphId.Disrupt) && !target.boss)
 				target.AddBuff(BuffID.Confused, SpellBalance.ConfuseTicks(s));
-			if (c.Has(GlyphId.Soak)) {
-				target.AddBuff(BuffID.Wet, SpellBalance.WetTicks(s));
-				target.AddBuff(ModContent.BuffType<GlyphChill>(), SpellBalance.SoakChillTicks(s));
-			}
 			if (c.Has(GlyphId.Drain) && Projectile.owner == Main.myPlayer && !target.immortal && target.lifeMax > 5)
 				Owner.Glyphs().BudgetMana(SpellBalance.DrainMana(s));
 			if (c.Has(GlyphId.Light))
 				target.AddBuff(ModContent.BuffType<GlyphMarked>(), SpellBalance.MarkTicks(s));
-			if (c.Has(GlyphId.Corrode)) {
-				target.AddBuff(BuffID.Poisoned, SpellBalance.PoisonTicks(s));
-				target.AddBuff(ModContent.BuffType<GlyphShattered>(), SpellBalance.ShatterTicks(1));
-			}
 			if (c.Has(GlyphId.Root))
 				target.AddBuff(ModContent.BuffType<GlyphRooted>(), SpellBalance.RootTicks(s));
 			if (c.Has(GlyphId.Gust) && !target.boss)
 				target.AddBuff(ModContent.BuffType<GlyphLofted>(), SpellBalance.LoftTicks);
-			if (c.Has(GlyphId.Shatter))
-				target.AddBuff(ModContent.BuffType<GlyphShattered>(), SpellBalance.ShatterTicks(s));
 
 			// ---- M3-g5 / T2-G: the six new effects. Control and set-up only, no damage of their own. ----
 			if (c.Has(GlyphId.Frost)) {

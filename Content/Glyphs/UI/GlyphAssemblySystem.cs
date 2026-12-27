@@ -72,6 +72,10 @@ namespace ArcaneResonance.Content.Glyphs.UI
 				return;
 			}
 			Player player = Main.LocalPlayer;
+			if (Hammers.VigilUI.IsOpen || player.HeldItem.ModItem is Hammers.VigilHammer) {
+				Hammers.VigilUI.Toggle(player);
+				return;
+			}
 			int index = FindBook(player);
 			if (index < 0) {
 				Main.NewText(GlyphUIText.Get("NoBook").Value, Color.Orange);
@@ -117,14 +121,14 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		}
 
 		/// <summary>F1: a research table or its level 2 upgrade, the research desk (the desk does everything the table does).</summary>
-		private static int NearbyTableTier(Player player)
+		internal static int NearbyTableTier(Player player)
 		{
 			int table = ModContent.TileType<ResearchTableTile>(), desk = ModContent.TileType<ResearchDeskTile>();
 			Point c = player.Center.ToTileCoordinates();
 			int tier = 0;
 			for (int x = c.X - TableRangeTiles; x <= c.X + TableRangeTiles; x++) {
 				for (int y = c.Y - TableRangeTiles; y <= c.Y + TableRangeTiles; y++) {
-					if (!WorldGen.InWorld(x, y) || !Main.tile[x, y].HasTile)
+					if (!WorldGen.InWorld(x, y) || !Main.tile[x, y].HasUnactuatedTile)
 						continue;
 					int type = Main.tile[x, y].TileType;
 					if (type == desk)

@@ -1,0 +1,58 @@
+BreakIce: Shatter ice +15%
+Empty: Empty
+Unknown: Unknown glyph
+Inactive: "{0} (inactive)"
+Loadout: Tier {0}    Front {1}    Back {2}    Grip {3}
+Edit: Hold at a research table or anvil and press {0} to change glyphs. Upgrade at an anvil
+Unbound: Bind Glyph Assembly in Controls to carve or upgrade at an anvil
+History: “The night the gate fell, the paladins took down the bell’s clapper.”
+HistoryIron: “I’ll hold the gate. Get the wounded out. Cross when the bell rings.”
+HistoryGold: “Every recruit learns to ring the bell for the friend behind them.”
+Learned: You now know Ignite and Push. Use them on a hammer or in a glyph book.
+Station: Find a research table, desk or anvil. Wait for nearby bosses and events to clear.
+Done: Hammer updated.
+Failed: Check the hammer and materials, then reopen the panel.
+Title: Vigil Hammer · Tier {0}
+Carve: Glyphs
+Upgrade: Upgrade
+Slot0: Left · Sweep
+Slot1: Right · Slam
+Slot2: Grip · Style
+Gate2: Defeat the Eye, Eater, Brain or Skeletron to unlock grips
+Gate3: Defeat Skeletron
+Gate4: Enter Hardmode to unlock the Wide grip
+Gate5: Defeat any mechanical boss
+Gate6: Defeat Plantera to unlock the Pause grip
+Gate7: Defeat Golem
+Gate8: Defeat the Moon Lord
+Power: Base damage {0} → {1}    Slam {2} with an empty grip
+Cost: "{0}    Have {1} / Need {2}"
+Max: Max tier reached
+Anvil: Move closer to an anvil
+Spend: Spend listed materials and keep glyphs
+Skip: Skip tiers and pay only the tier shown
+EffectNone: An empty face deals melee damage. An empty grip keeps the usual speed.
+EffectIgnite: Set your target on fire for damage over time.
+EffectPush: Knock enemies away. Break ice on chilled enemies.
+EffectFreeze: Chill and slow your target and inflict Frostburn.
+EffectSoak: Soak your target and briefly slow it.
+EffectCorrode: Poison your target and lower its defense.
+EffectPull: Pull enemies toward you if they can be knocked back.
+EffectShatter: Reduce defense, especially on poisoned non-boss enemies.
+EffectTouch: Apply the front glyph to all three sweep targets. Only the first can trigger a combo.
+EffectHaste: Swings take 10% less time and deal 10% less damage.
+EffectHeavy: Swings take 25% longer and deal 25% more damage.
+EffectArea: Extend your reach by 15% and guard an ally up to 9 tiles behind you.
+EffectPause: A ground slam spends your charge and rings there half a second later. Enemy hits ring at once.
+NeedTier: Requires hammer tier {0} and knowledge of the glyph.
+World: Complete Glyphs of the World to learn Freeze.
+Research: Complete Deep Glyphs to learn this glyph.
+Swap: Swap faces
+Overwrite: Replace an inactive glyph?
+Unsaved: Save glyphs before upgrading
+Hint: Pick a slot, then a glyph
+Waiting: Waiting for server
+Confirm: Confirm
+Save: Save glyphs
+First: Complete First Glyphs to learn Touch.
+Blows: Sweep {0} damage / {1:0.00}s    Slam {2} damage / {3:0.00}s

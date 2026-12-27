@@ -8,26 +8,13 @@ using Terraria.ModLoader;
 
 namespace ArcaneResonance.Content.Glyphs
 {
-	/// <summary>
-	/// 配伍反应 (m3-glyph-combo 3.10, 10 step 4): only looks at what a target already carries the moment a new hit
-	/// lands, never at which sentence or release either side came from (design's own words: "只看敌人身上已有的状态
-	/// 和新命中的字形，不管来自哪一句、哪一发") — that is exactly what gives a rotating page or a multi-cast release
-	/// its point. Called once per hit from <see cref="GlyphSpellProj.OnHitNPC"/>, before that hit's own effect
-	/// glyphs run, so "先有" always reads a state an *earlier* hit left behind, never this hit's own.
-	/// 联机：判定和效果都只在弹幕主人的客户端跑 (<see cref="GlyphSpellProj.OnHitNPC"/> 的调用处已经守着
-	/// <c>Projectile.owner == Main.myPlayer</c>，这里不用重复判断)，和现有分裂/连锁/世界用途一个道理；结果靠 NPC
-	/// 自己的 buff、防御、生命这些原版就会同步的字段传给其余客户端，没有新的网络消息。
-	/// 回响（印字形，还没实现）：这里不对"是不是回响重放出来的弹幕"做任何假设或特判——等回响真的落地，它的重放
-	/// 代码应该在生成弹幕时就不让它们进入会调用这个方法的命中路径（同 <see cref="GlyphPayloads"/> 顶部注释的约定），
-	/// 而不是让这个文件去猜。
-	/// </summary>
+	// Spell-only follow-ups run on the projectile owner. Shared statuses live in GlyphImpact.
 	public static class GlyphReactions
 	{
 		public static void Apply(GlyphSpellProj source, NPC target, SpellCode code, int damageDone)
 		{
 			SpellChain c = code.Chain;
 
-			// 浸湿 + 冰冻 = 冻结 (design 3.10): consumes the wet; 普通敌人定身，Boss 改为减速更深一点.
 			// 雷殛: an enemy charged by an earlier 雷殛 hit passes this hit's strike on to others (the charge is spent).
 			int charged = target.FindBuffIndex(ModContent.BuffType<GlyphCharged>());
 			if (charged >= 0) {
@@ -35,34 +22,12 @@ namespace ArcaneResonance.Content.Glyphs
 				Conduct(source, target, damageDone);
 			}
 
-			// 浸湿 + 霜凝 counts as 冰冻 here too (M3-g5): 霜凝 is the colder cousin of 冰冻.
-			if (c.Has(GlyphId.Freeze) || c.Has(GlyphId.Frost)) {
-				int wet = target.FindBuffIndex(BuffID.Wet);
-				if (wet >= 0) {
-					target.DelBuff(wet);
-					if (target.boss)
-						target.AddBuff(ModContent.BuffType<GlyphReactionSlow>(), SpellBalance.ReactionSlowTicks);
-					else
-						target.AddBuff(BuffID.Frozen, SpellBalance.ReactionFreezeTicks);
-				}
-			}
-
-			// 浸湿 + 点燃 = 蒸腾: consumes the wet; splashes 30% of this hit's own damage onto nearby other enemies.
-			if (c.Has(GlyphId.Ignite)) {
-				int wet = target.FindBuffIndex(BuffID.Wet);
-				if (wet >= 0) {
-					target.DelBuff(wet);
-					Splash(source, target, damageDone, SpellBalance.VaporShare, SpellBalance.VaporRadius);
-				}
-			}
+			if (GlyphImpact.React(target, c))
+				Splash(source, target, damageDone, SpellBalance.VaporShare, SpellBalance.VaporRadius);
 
 			// 点燃 + 疾风 = 燎原: the target is already on fire; ignite the closest other enemies around it too.
 			if (c.Has(GlyphId.Gust) && target.HasBuff(BuffID.OnFire))
 				IgniteNearby(target, SpellBalance.WildfireRadius, SpellBalance.WildfireMaxTargets, SpellBalance.WildfireTicks);
-
-			// 腐蚀 + 碎裂 = 溃甲: the target is already poisoned; a normal enemy's Shatter goes 8 -> 12 defense. Boss: 不变.
-			if (c.Has(GlyphId.Shatter) && !target.boss && target.HasBuff(BuffID.Poisoned))
-				target.AddBuff(ModContent.BuffType<GlyphReactionCorrode>(), SpellBalance.CorrodeShatterTicks);
 
 			// 辉光标记 + 连锁 = 引雷: handled where the chain picks its next target (GlyphArcProj.Jump), not here —
 			// that is the one reaction that changes a *choice* (which NPC gets jumped to) rather than adding an effect.

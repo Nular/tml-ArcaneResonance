@@ -11,6 +11,7 @@ using ArcaneResonance.Common.Research;
 using ArcaneResonance.Content.Codex;
 using ArcaneResonance.Content.Alchemy;
 using ArcaneResonance.Content.Glyphs;
+using ArcaneResonance.Content.Hammers;
 using ArcaneResonance.Content.Research;
 using ArcaneResonance.Content.Ritual;
 using Microsoft.Xna.Framework;
@@ -56,7 +57,7 @@ internal static partial class FirstStepsRegression
 			Main.hardMode = NPC.downedBoss1 = NPC.downedBoss2 = NPC.downedBoss3 = false;
 			Player player = Main.player[Main.myPlayer] = new Player { active = true, whoAmI = Main.myPlayer, statMana = 20 };
 			ModPlayer[] parts = { new ArcanePlayer(), new ResearchPlayer(), new CodexPlayer(), new CastingPlayer(),
-				new LimitAccumulator(), new PoolSwallowPlayer() };
+				new LimitAccumulator(), new PoolSwallowPlayer(), new VigilPlayer() };
 			typeof(Player).GetField("modPlayers", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).SetValue(player, parts);
 			for (ushort i = 0; i < parts.Length; i++) {
 				typeof(ModType<Player>).GetProperty("Entity").SetValue(parts[i], player);
@@ -64,6 +65,7 @@ internal static partial class FirstStepsRegression
 				Register(parts[i]);
 			}
 			ItemType(new GlyphBook(), ItemID.Book);
+			ItemType(new VigilHammer(), ItemID.PaladinsHammer);
 			ItemType(new ResearchTableItem(), ItemID.WorkBench);
 			ItemType(new ResearchDeskItem(), ItemID.Piano);
 			ItemType(new NoteFragment(), ItemID.PaperAirplaneA);
@@ -98,7 +100,7 @@ internal static partial class FirstStepsRegression
 			CodexData.Register();
 			CodexRegistry.Finish();
 			// Keep the opening pages. Other chapters require unrelated world systems to run their unlock rules.
-			CodexRegistry.Entries.RemoveAll(e => e.Category != "guide" && e.Id is not ("glyph.book" or "glyph.cast"
+			CodexRegistry.Entries.RemoveAll(e => e.Category != "guide" && e.Id is not ("glyph.book" or "glyph.hammer" or "glyph.vigil" or "glyph.reactions" or "glyph.cast"
 				or "glyph.assembly" or "research.table" or "research.notes" or "research.n_mirror" or "research.n_glyph1"
 				or "research.n_glyph2" or "research.n_glyph3" or "alchemy.crystal" or "alchemy.crystal_aspects" or "herbs.basics" or "rite.chalk"
 				or "herbs.rainlily" or "research.n_herbs" or "alchemy.crucible" or "alchemy.recipes"
@@ -118,6 +120,7 @@ internal static partial class FirstStepsRegression
 			HandStudy(player, check);
 			AfterBoss(player, check);
 			DeskSite(check);
+			Vigil(player, check);
 			Texts(check);
 		}
 		finally {

@@ -659,11 +659,11 @@ Glyphs: {
 	Assembly: {
 		Title: 字形拼装
 		Palette: 已研究的字形
-		KindForm: 形
-		KindEffect: 效
-		KindEnhance: 增
-		KindControl: 诵
-		KindTrigger: 引
+		KindForm: 形态
+		KindEffect: 效果
+		KindEnhance: 强化
+		KindControl: 连放
+		KindTrigger: 触发
 		Slot: 页 {0}
 		SlotActive: 页 {0}（当前）
 		SlotLocked: "页 {0}　装订至 2 阶，或击败克苏鲁之眼、世界吞噬怪、克苏鲁之脑或骷髅王之一"
@@ -671,14 +671,14 @@ Glyphs: {
 		Head: 页首
 		Hover: "{0}（{1}），延迟 {2}，耗蓝 +{3}，{4}"
 		HoverLocked: "{0}：未研究"
-		PlaceForm: 开启一句
-		PlaceModifier: 可放句内或页首
-		PlaceModifierBody: 可放句内
-		Help: 把字形拖进格子，右键或拖出可移除。点击页码看预览，金条标出装备页，蓝底标出预览页。用箭头翻看每一发。一句以形态开头，后面最多再带 3 个。页首字形对整页生效。红色或空白的行保留上次保存的内容。
+		PlaceForm: 开始一个法术
+		PlaceModifier: 接在形态后，或放到页首
+		PlaceModifierBody: 接在形态后
+		Help: 先放形态，比如投射。再接最多 3 个字形，比如点燃。放入下一个形态就开始新的法术。页首影响整页。右键移除字形。金色标记表示装备页，蓝底标记正在查看的页。用箭头查看每次施法。红色或空白的行会保留上次保存的内容。
 		Saved: 页 {0}：{1}
 		Cleared: 页 {0} 是空的：留着上一页
 		CircleCount: 已放阵：{0} / {1}
-		NoBook: 身上要带一本字形书才能拼装。
+		NoBook: 请携带字形书，或手持守钟战锤。
 		NeedTable: 站到研究桌或研究书斋旁边才能拼装。
 		Danger: 这里太危险：附近有 Boss 或事件。
 
@@ -687,20 +687,20 @@ Glyphs: {
 			Empty: 空
 			TooLong: 太长：最多 {0} 格
 			NotResearched: 未研究或未知字形
-			NoForm: 一句必须以形态开头
+			NoForm: 先放一个形态，例如投射或触碰。
 			Rule: 不允许：分裂和连锁不能同句；追踪只配投射 / 触碰 / 落雷；延时只配投射 / 落雷 / 脚下
-			HeadBad: 页首合并进这一句会超过 3 个修饰
+			HeadBad: 算上页首，每个法术最多加 3 个字形。请移除一个。
 			GroupBad: 一发至多 6 句，自身、脚下、环绕、召唤、星蚀各限一次。请分开发。
 			TooManyProjectiles: 这一发的弹幕超过 12 个。用「顿」分开发，或减少分裂。
-			CastEmpty: 诵无可诵：双诵、三诵之后要有足够的句子，页尾不会绕回
-			TriggerBad: 引接不上：触发只配投射 / 触碰 / 落雷，定时只配投射；子句只能是投射 / 触碰 / 落雷 / 脚下
-			TriggerEmpty: 引后无句：触发、定时之后要紧跟一句，不能是页尾，也不能是诵
-			TooDeep: 引套得太深：子句里再带引，要装订到第 4 阶以上；前三阶只容一层
+			CastEmpty: 双诵后要接 2 个法术，三诵后要接 3 个。请补齐或移到更靠前的位置。
+			TriggerBad: 投射能带触发或定时，触碰和落雷只能带触发。后续法术要用投射、触碰、落雷或脚下。
+			TriggerEmpty: 触发或定时后面紧接一个法术，不能留空或接双诵、三诵、顿。
+			TooDeep: 想让后续法术再次触发，请先把书升到 4 阶。
 		}
 
-		HeadHint: 页首空位：可拖入效 / 增，对这一页每一句生效
-		ReleaseLine: 发 {0}：{1} 句｜延迟 {2}｜等待 {3}｜伤害 {4}｜耗魔 {5}｜弹幕 {6}/12
-		ArrangeLine: 编排 ×{0:0.00}（上限 1.61）
+		HeadHint: 页首放效果或强化，整页的法术都生效
+		ReleaseLine: 第 {0} 发｜{1} 个法术｜延迟 {2}｜等待 {3}｜伤害 {4}｜耗魔 {5}｜弹幕 {6}/12
+		ArrangeLine: 伤害倍率 ×{0:0.00}（上限 1.61）
 		ArrangeCapped: ，已到顶
 		RotationLine: 一轮：单体 DPS {0:0.0}｜每秒耗魔 {1:0.0}
 		BookHint: 在研究桌或研究书斋旁按 {0} 拼装字形页
@@ -1167,9 +1167,14 @@ Items: {
 			'''
 	}
 
+	VigilHammer: {
+		DisplayName: 守钟战锤
+		Tooltip: "左键横挥，最多击中三个敌人。命中后头顶出现 3 秒的金色能量条。\n右键朝准星重砸。有能量时，砸中敌人或地面可保护自己和身后一名队友。"
+	}
+
 	GlyphBook: {
 		DisplayName: 字形书
-		Tooltip: 装着字形链的书，随研究成长
+		Tooltip: 把字形排成法术，按书页上的顺序施放
 	}
 
 	EmberbloomSeeds: {
@@ -1869,6 +1874,7 @@ Projectiles: {
 	RiteFlareProj.DisplayName: 跳火
 	MountainSealProj.DisplayName: 重山领域
 	GlyphBoltProj.DisplayName: 字形飞弹
+	VigilSwing.DisplayName: 守钟战锤
 	GlyphTouchProj.DisplayName: 字形触击
 	GlyphSelfProj.DisplayName: 字形光环
 	GlyphStrikeProj.DisplayName: 字形落雷

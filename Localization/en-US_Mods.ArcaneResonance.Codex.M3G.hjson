@@ -13,7 +13,7 @@ Entries: {
 				- Transmute (after the mechanical bosses): adds the book core's aspect effect to every sentence of the page, taking no glyph cell. Fire and magma give Ignite, water Freeze, earth Shatter, air Updraft, life and growth Root, void Corrode, order and light Radiance, chaos Disrupt, mist Veil of Mist, crystalline Crystal Thorn, decay Decay, storm Stormstrike, spirit Spirit Bind, frost Rime. A sentence that already has three modifiers gets nothing. No core, no effect.
 				- Pact (after Plantera): each release costs 3% of max life, and below half life you cannot cast; it never kills. Damage +3% (counted in the body zone).
 				'''
-			How: "In the assembly screen, drag a seal from the Seal column above into the seal cell at the start of a page row. Right-click the cell to take it out. Changing a seal sends that page's reading back to its first item."
+			How: "In the assembly screen, drag a seal from the Seal column above into the seal cell at the start of a page row. Right-click the cell to take it out. After a seal change, casting starts at the beginning of the page."
 			Obtain: "Research notes Seals and the Open Hand (after the Wall of Flesh), Seals of Weight (after the mechanical bosses), The Seal of Debt (after Plantera)."
 		}
 		forms3: {
@@ -39,7 +39,7 @@ Entries: {
 			Lore: "The new aspects are not fiercer, only better at choosing the moment."
 			What:
 				'''
-				The six new effects only control or set up; they add no damage to the hit.
+				These six effects control enemies or set up your next hit. They add no direct damage.
 				- Rime (frost): slowed 35% (boss 10%). A second hit while still rimed freezes a normal enemy for half a second, once per 6 s. On a wet enemy it counts as Freeze, so it triggers the freeze reaction.
 				- Veil of Mist (mist): the enemy's contact damage x0.75 (boss x0.9); your own aggro -300, so enemies find you harder to target.
 				- Crystal Thorn (crystalline): half a second after the hit, thorns break the ground and pin a normal enemy for 0.6 s (a boss is only slowed 15%).

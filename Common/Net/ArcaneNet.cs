@@ -74,8 +74,8 @@ namespace ArcaneResonance.Common.Net
 		public const byte AccessoryFirst = 223, AccessoryLast = 223;
 		/// <summary>T2-F star core and forge-ultimate rites.</summary>
 		public const byte StarForgeFirst = 224, StarForgeLast = 224;
-		/// <summary>M5 (225-254 stay free).</summary>
-		public const byte M5First = 225, M5Last = 254;
+		/// <summary>Vigil hammer. Reserve 230-254 for future modules.</summary>
+		public const byte VigilFirst = 225, VigilLast = 229;
 
 		private static readonly Handler[] handlers = new Handler[256];
 		private static readonly NetReceiver[] receivers = new NetReceiver[256];

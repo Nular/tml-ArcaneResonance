@@ -633,7 +633,7 @@ Entries: {
 				· Form: Underfoot.
 				· Effects: Mend, Disrupt, Soak, Drain, Pull, Radiance, Corrode, Root, Updraft, Shatter, Purify.
 				· Enhancements: Widen, Split, Seek, Delay, Chain, Haste, Weight.
-				· Chants: Double Cast, Triple Cast, Pause.
+				· Multi-cast and Pause.
 				· Triggers: Trigger, Timer.
 				'''
 			How:
@@ -791,7 +791,7 @@ Entries: {
 			Lore: It keeps shapes, not spells. Turn a page and a flying line opens.
 			What:
 				'''
-				The glyph book is a staff: it costs mana, never items. It has pages, each a row of glyphs read left to right, see Reading order.
+				The glyph book is a staff: it costs mana, never items. It has pages, each a row of glyphs read left to right, see Casting order.
 				How many pages and cells depends on the binding, see The Order of Binding. A new book is Lead: 3 pages of 3 cells; after the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu, or Skeletron, or in hardmode, 4 pages of 4.
 				Putting a book in your inventory teaches Bolt, Ignite and Push. A fresh book holds Bolt·Ignite on page 1, Bolt·Push on page 2 and Bolt alone on page 3. Page 4 alternates between the first two spells.
 				Even on a borrowed page, you must know its glyphs and seals to cast it. Rewrite a grey page at a Research Table.
@@ -809,47 +809,37 @@ Entries: {
 
 		cast: {
 			Title: Casting
-			Hint: Craft a glyph book, or finish the note First Glyphs.
-			Brief: Tap for stage 1, hold to 3; charging keeps single-target DPS
-			Lore: One hand is enough. A tap is a word, a hold is a phrase.
+			Hint: Craft a glyph book or finish First Glyphs.
+			Brief: Tap for steady attacks. Hold and release to cover more ground.
+			Lore: The first lesson on the range is when to let go.
 			What:
 				'''
-				Three charge stages:
-				· Tap: stage 1.
-				· Hold 0.5 s: stage 2.
-				· Hold 1.2 s: stage 3.
-				While charging you move 20% slower and a hit drops a stage. Mana is paid on release; if you cannot pay a stage, it falls back to one you can.
-				Mana per stage is x1 / x1.9 / x3.2. A stage's damage factor is the release's delay plus the time held (30 for stage 2, 72 for stage 3), divided by the release's delay; at most x2.35 for stage 2 and x4.25 for stage 3. Charging does not change single-target damage per second; it buys more shots, area, stronger effects and cheaper mana.
+				Tap for a quick cast. Hold for half a second for stage 2 or 1.2 seconds for stage 3. Charging slows movement by 20%. Taking a hit costs one stage.
+				You pay mana on release. The three stages cost 1, 1.9 and 3.2 times the usual amount. If mana runs low, the spell drops to a stage you can afford.
 				'''
 			How:
 				'''
-				A sentence's damage = book base damage x form multiplier x damage modifiers in the sentence x arrangement value x stage factor x the four zones (within the stage cap). It is split across the sentence's projectiles, so more shots do not raise single-target damage.
-				Mana is paid per release, see Reading order.
-				Margin: A stage 3 Bolt is a fan of 3. Point-blank on one target, tapping is just as good.
+				Try a fully charged Bolt against a crowd. It fires three shots in a fan. Against a single target, tapping works well too. All shots from one spell split its damage.
+				Charging compensates for time spent waiting. Stage 2 deals up to 2.35 times damage and stage 3 up to 4.25 times. The main benefits are coverage, stronger effects and mana efficiency.
 				'''
 		}
 
 		order: {
-			Title: Reading order
-			Hint: Craft a glyph book, or finish the note First Glyphs.
-			Brief: A page reads left to right; a release casts at once
-			Lore: Words have an order. Misplace one and the sentence goes mute.
+			Title: Casting order
+			Hint: Craft a glyph book or finish First Glyphs.
+			Brief: Cast from left to right. At the end, start over.
+			Lore: Soak the target, then light a fire. Try swapping the two.
 			What:
 				'''
-				· Page: one slot of the book, a row of glyphs.
-				· Sentence: one form plus up to 3 effects, enhancements or triggers right after it; it ends at the next form or chant.
-				· Release: what one let-go casts. Every sentence read into it is cast at the same time.
-				Each release reads on from where the last stopped. How many items depends on the book's casts per release: Lead to Iron 1, Copper to Silver 2, Gold and Quintessence 3. A sentence is one item; a chant is one item too. Reaching the page end makes it the final release; the next starts from the top. No wrapping, no shuffling.
-				Delay: a release's delay = the book's base delay + each glyph's own delay. Forms 10, effects and enhancements 0, Haste -4, Weight +6, Double Cast +2, Triple Cast +4, Trigger and Timer +2, Pause 0. Base delay falls from 12 to 6 with the binding. After a normal release you wait its delay; after the final one, at least 22. Delays count sixtieths of a second, as the assembly preview does.
-				Arrangement: add the damage multipliers of every sentence in a release (sub-clauses included), times 22 (the shortest wait after a final release), divided by the release's wait. That arrangement value tops out at 1.61; above it every sentence's damage is scaled down by the same ratio, and so is the mana.
-				Mana: only each sentence's form is multiplied by the binding's mana multiplier; effects, enhancements, triggers and chants are at base price, and a 4-glyph sentence adds 3. The release total is then multiplied by the stage factor, cut by the same ratio when the arrangement value hits its cap, minus the book core's cut.
+				Start with a form such as Bolt. Add up to 3 glyphs. Bolt and Ignite make a fireball. The next form starts a new spell. Elsewhere in the codex, a spell is called a sentence.
+				Let go to cast a group. Lead through Iron cast 1 entry, Copper through Silver 2, Gold and Quintessence 3. Double Cast or Triple Cast packs several spells into one entry. Put Pause between spells that need to hit in order.
+				Each page remembers its place. Switching pages keeps your cooldown.
 				'''
 			How:
 				'''
-				A one-sentence page is final every time, so its rhythm is the old one. A multi-sentence page rotates: a Tin book with "Bolt·Soak | Bolt·Freeze" soaks with the first release and freezes with the second, which sets off Freezing (see Reactions).
-				A glyph may appear several times on a page, never twice in one sentence.
-				Each page keeps its own place; turning pages neither resets it nor skips a wait.
-				Margin: Past the 1.61 top, more glyphs buy area and control, not single-target damage.
+				Try Bolt, Freeze, Bolt, Push in a Tin book. Tap once to chill an enemy, then tap again to break the ice. Hit the same enemy both times.
+				Check the damage, mana cost and wait for each cast in Glyph Assembly. A wait of 60 is one second. The last cast on a page takes at least 22.
+				The damage multiplier caps at 1.61. Above that, damage and mana costs scale down together. Try adding area for crowds or dropping a glyph to save mana.
 				'''
 		}
 
@@ -959,7 +949,7 @@ Entries: {
 			How:
 				'''
 				Mend and Drain are metered: at most 4 life and 2 mana per second.
-				Margin: Soak, Ignite, Updraft, Corrode, Shatter and Radiance are reaction fuel, see Reactions.
+				Set up your next hit with a status effect. See Elemental combos.
 				'''
 		}
 
@@ -988,49 +978,41 @@ Entries: {
 		}
 
 		chant: {
-			Title: "Chants: Double Cast, Triple Cast, Pause"
-			Hint: Finish the tier 2 note Deep Glyphs.
-			Brief: Double reads 2 more, Triple 3, Pause stops here
-			Lore: Say two lines in one breath and both land together.
+			Title: Multi-cast and Pause
+			Hint: Complete Deep Glyphs.
+			Brief: Cast several spells together, or split them with Pause.
+			Lore: I put two lightning strikes on one line. The tree in the yard lost two branches.
 			What:
 				'''
-				A chant is not a sentence. It stands between sentences and changes only the reading:
-				· Double Cast (Order, mana 3, delay +2): reads the next 2 items into this release.
-				· Triple Cast (Order, mana 6, delay +4): reads the next 3 items into this release.
-				· Pause (Void, mana 0, delay 0): ends the read it is in. At the top level the release stops here; inside a Double or Triple Cast it only cuts that chant short.
-				A chant takes one of the book's casts per release but brings back 2 or 3 items, so a book that reads 1 item can still cast two sentences at once. Chants nest: "Triple Cast, Double Cast, A, B, C, D" casts four sentences.
-				Rules:
-				· A chant needs enough items after it; the page end does not wrap.
-				· The page cannot start with Pause.
-				· At most 6 sentences per release, sub-clauses included; at most one Self and one Underfoot per release.
-				· At most 12 projectiles per release, counted at stage 3.
+				· Double Cast groups the next 2 entries. Costs 3 mana and adds 2 delay.
+				· Triple Cast groups the next 3 entries. Costs 6 mana and adds 4 delay.
+				· Pause saves later spells for your next cast. Inside a multi-cast it ends just that group. Leave it out of the first slot.
+				A multi-cast and its spells take up one entry together. Even an Iron book can cast two spells at once this way. Put enough spells after it. The book cannot wrap around to fill the group.
 				'''
 			How:
 				'''
-				Example: an Iron book with "Double Cast, Strike·Ignite, Strike·Delay" drops two volleys at once. Delay 33, arrangement 2.01, scaled to 1.61: single-target damage 15% above Strike·Ignite alone, plus a second landing spot.
-				Margin: A Pause at the start of a release is skipped; the book reads on and never gets stuck.
+				Try Double Cast, Strike, Ignite, Strike, Delay. One bolt of lightning ignites the target. The second lands a moment later. Remove Double Cast and see how many taps it takes.
+				Each cast allows up to 6 spells including follow-ups, and up to 12 projectiles at full charge. Self, Underfoot, Orbit, Summon and Eclipse each fit once per cast.
 				'''
 		}
 
 		trigger: {
-			Title: "Triggers: Trigger and Timer"
-			Hint: Finish the tier 2 note Deep Glyphs.
-			Brief: On hit or after half a second, cast another sentence there
-			Lore: A sentence hides the next one. It speaks only when struck.
+			Title: On-hit and timed spells
+			Hint: Complete Deep Glyphs.
+			Brief: Call lightning on impact or launch a spell after half a second of flight.
+			Lore: Sometimes thunder follows the first spark home.
 			What:
 				'''
-				A trigger takes one modifier slot, at most one per sentence. The sentence carrying it takes the next sentence as its sub-clause:
-				· Trigger (Chaos, mana 3, delay +2): when each of this sentence's main projectiles first hits an enemy, the sub-clause is cast there. Bolt, Touch and Strike can carry it; a Bolt hitting a solid block counts, and a Strike counts the moment it lands.
-				· Timer (Order, mana 3, delay +2): Bolt only. After half a second of flight the sub-clause is cast where the Bolt is; if it hits or fades earlier, at that spot.
-				Sub-clauses are Bolt, Touch, Strike or Underfoot, never a chant. A Touch sub-clause comes from you; an Underfoot one lands on the ground below the hit.
-				A sub-clause casts one main projectile and keeps the stage factor; its damage is split by the parent's number of main projectiles. Split shards and chain arcs never trigger and are not counted.
-				Depth: a trigger inside a sub-clause makes a sub-sub-clause. Lead to Iron allow one level, Copper and up two.
-				Limits: at most 6 triggers per release and 20 per person per second; at 60 live projectiles no sub-clause appears. Sub-clause mana is paid on release, missed or not.
+				Give a spell Trigger or Timer. Put the follow-up spell right after it. Each uses one slot, costs 3 mana and adds 2 delay. Pick one per spell.
+				· Trigger works with Bolt, Touch and Strike. Each main projectile fires the follow-up on its first hit. Bolts hitting walls and Strikes landing count. Split and Chain cannot trigger extra casts.
+				· Timer works on Bolt. Fire the follow-up after half a second of flight, or where the projectile hits or disappears if earlier.
+				Follow with Bolt, Touch, Strike or Underfoot. Touch still fires from you. Underfoot lands on the ground below the impact.
 				'''
 			How:
 				'''
-				Example: "Bolt·Trigger, Strike·Ignite·Widen": wherever the Bolt hits, a big burning strike falls. At stage 3 that is 3 Bolts, each triggering, each strike taking a third.
-				Margin: The sub-clause follows its sentence directly, no chant between.
+				Try Bolt, Trigger, Strike, Ignite, Widen. Fiery lightning falls where your projectile hits. At full charge, all three bolts can trigger lightning. Each strike gets a third of the damage.
+				Each follow-up fires a single main projectile. Mana is paid on release, even on a miss. At tier 4, a follow-up can trigger one more spell.
+				Limits are 6 triggers per cast and 20 per second per player. Follow-ups stop while you have 60 projectiles active.
 				'''
 		}
 
@@ -1105,8 +1087,8 @@ Entries: {
 				· At most 60 of this book's projectiles alive per person; past that, fewer or none are cast, with a "too many spells" message. Mend motes and Radiance glyphs count.
 				· At most 6 sentences per release, sub-clauses included.
 				· At most 6 triggers per release and 20 per person per second.
-				· One release deals at most 10% of a boss's max life to it; a segmented boss counts as one. Enemies under 2000 max life are exempt. Reaction splash counts against the same release.
-				· The arrangement value tops at 1.61, see Reading order.
+				· One release deals at most 10% of a boss's max life to it; a segmented boss counts as one. Enemies under 2000 max life are exempt. Splash damage counts toward the same limit.
+				· The arrangement value tops at 1.61, see Casting order.
 				· World use per release: Dig 40 tiles, Freeze 24 water tiles, Purify 45 dissonance.
 				· Pages and cells come from the binding, see The Order of Binding.
 				'''
@@ -1135,7 +1117,7 @@ Entries: {
 				· Quintessence: 6 x 12, 3, 6, 2, 2, x5.1, 162
 				A Lead book becomes 4 x 4 after the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu, or Skeletron, or in hardmode.
 				Total cells go from 9 to 72. Every tier adds at least one more thing to arrange.
-				The mana multiplier applies only to each sentence's form, see Reading order. Hover the book for its binding, base DPS and mana multiplier; the next line names the next tier, or "?" until its gate is met.
+				The mana multiplier applies only to each sentence's form, see Casting order. Hover the book for its binding, base DPS and mana multiplier; the next line names the next tier, or "?" until its gate is met.
 				'''
 			How:
 				'''
@@ -1145,29 +1127,56 @@ Entries: {
 				'''
 		}
 
-		reactions: {
-			Title: Reactions
-			Hint: Finish the Deep Glyphs note.
-			Brief: Soak, then freeze: two effects strike a third
-			Lore:
-				'''
-				No effect stands alone.
-				Stacked together, they make a third.
-				'''
+		hammer: {
+			Title: Vigil Hammer
+			Brief: Sweep a crowd, slam a boss or ring the bell to guard an ally.
+			Lore: The night the gate fell, the paladins took down the clapper. A smith forged it into a two-faced hammer. With no hand free to help the wounded, the gatekeeper struck the ground.
 			What:
 				'''
-				A state the enemy already carries, met by a new hit, adds one more effect. Which sentence or release made either does not matter:
-				· Wet meets Freeze = Freezing: removes Wet, the enemy is held for 1 s; a boss is slowed 15% for 1.5 s instead.
-				· Wet meets Ignite = Vapour: removes Wet, other enemies within 4 tiles take 30% of this hit.
-				· On Fire meets Updraft = Wildfire: up to 4 nearest other enemies within 6 tiles catch fire for 3 s.
-				· Poisoned meets Shatter = Armour Break: a normal enemy's defense loss goes from 8 to 12 for 2.5 s; not on bosses.
-				· Radiance mark meets Chain = Lightning Rod: Chain jumps to marked enemies first; a first jump onto a marked enemy gives one extra jump.
-				Wet comes from Soak or from water; Poisoned from Corrode.
+				Uses no mana. Left-click to sweep up to three enemies. The front glyph affects the first. A hit lights the gold bar for 3 seconds. Another hit refreshes it.
+				Right-click to slam with the back face for 1.4 times damage. Aim high to catch flying bosses. While charged, slam an enemy or the ground to ring the bell. A miss keeps the charge.
+				You and the nearest teammate up to 6 tiles behind you resist knockback and gain 8% damage reduction for 1.5 seconds, subject to the current cap. The blue bar shows each player's 5-second cooldown. If nobody can benefit, you keep the charge. PvP players receive no protection.
 				'''
 			How:
 				'''
-				No need to plan them. Rotate two or three sentences, or chant several at once, and they happen.
-				Margin: Vapour's splash also counts against the release's 10% of a boss.
+				Hold the hammer near a research table, desk or anvil and press Glyph Assembly. Pick a face or grip, choose a glyph and save. Your book and hammer share learned glyphs. Switching weapons clears the charge.
+				Try a Touch grip to spread an effect across a crowd. Try Freeze on the front and Push on the back against a boss.
+				At an anvil, pick a tier to see the cost. You can skip tiers and keep the glyphs and prefix.
+				'''
+			Obtain: Craft at an iron or lead anvil with 8 Wood, 6 Iron or Lead Bars and 1 Fallen Star. The hammer teaches Ignite and Push.
+		}
+
+		vigil: {
+			Title: The notch in the clapper
+			Hint: Scan a Paladin in the Dungeon with the Observation Prism.
+			Brief: Trace the shield and hammer side by side. The two notches form a gate.
+			Lore: “I’ll hold the gate. Get the wounded out. Cross when the bell rings.”
+			What:
+				'''
+				Through the prism I could make out the mark on the rim of his shield. The right half of an arch, just where my hammer has a gap.
+				The bell tower had fallen that night. The paladin took the hammer forged from its clapper and wedged his shield against the gate. Each time another group reached the bridge, he struck the ground.
+				'''
+			How: The bridge is long gone. Today I turned my back to my friend and struck the ground once. He heard it clearly.
+		}
+
+		reactions: {
+			Title: Elemental combos
+			Hint: Learn Freeze or Soak.
+			Brief: Apply a status, then follow up with another glyph.
+			Lore: The veteran poured a bucket of water over a target and handed me two hammers with different glyphs.
+			What:
+				'''
+				· Freeze or Soak → Push. Break the chill for 15% extra base damage, even on bosses immune to knockback.
+				· Soak → Freeze or Rime. Consume Wet to freeze regular enemies for 1 second or slow bosses by 15% for 1.5 seconds.
+				· Soak → Ignite. Consume Wet to splash 30% of the hit onto other enemies within 4 tiles. The hammer splashes up to two enemies the swing missed.
+				· Corrode → Shatter. Lower a poisoned non-boss enemy's defense by 12 instead of 8 for 2.5 seconds.
+				· Ignite → Updraft. Set up to four nearby enemies on fire for 3 seconds.
+				· Radiance → Chain. Favor marked enemies. A marked first jump adds a jump.
+				'''
+			How:
+				'''
+				Two hits can come from one book, different hammer faces or two teammates. The status has to be there before the hit lands.
+				Try swapping Soak and Ignite. How many hits does it take to get a splash?
 				'''
 		}
 	}

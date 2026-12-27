@@ -70,6 +70,7 @@ namespace ArcaneResonance.Content.Codex
 			Main.playerInventory = false;
 			ResearchUISystem.Close(); // one big panel at a time, so none sits on top of another
 			GlyphAssemblySystem.Close();
+			Hammers.VigilUI.Close();
 			ui.SetState(panel);
 			panel.OnOpen(entryId);
 			SoundEngine.PlaySound(SoundID.MenuOpen);
@@ -97,7 +98,7 @@ namespace ArcaneResonance.Content.Codex
 		{
 			if (!IsOpen)
 				return;
-			if (Main.LocalPlayer.dead || Main.playerInventory || ResearchUISystem.IsOpen || GlyphAssemblySystem.IsOpen) {
+			if (Main.LocalPlayer.dead || Main.playerInventory || ResearchUISystem.IsOpen || GlyphAssemblySystem.IsOpen || Hammers.VigilUI.IsOpen) {
 				ui.SetState(null);
 				return;
 			}
