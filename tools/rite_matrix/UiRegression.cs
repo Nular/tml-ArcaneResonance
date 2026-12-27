@@ -103,7 +103,9 @@ internal static class UiRegression
 		if (b.PanelWidth > w - 16 || b.PanelTop < 0 || b.PanelTop + b.PanelHeight > h - 10)
 			return "外框出屏";
 		if (b.PreviewLines < 1 || b.PreviewY + (b.PreviewLines + 1) * b.Line > b.Height ||
-			b.Pager(-1).Intersects(b.Pager(1)) || b.Pager(1).Right > b.Width)
+			b.Pager(-1).Intersects(b.Pager(1)) || b.Pager(1).Right > b.Width ||
+			b.PauseButton.Left < b.LabelWidth || b.PauseButton.Right > b.Width || b.PauseButton.Top < b.PreviewY ||
+			b.PauseButton.Bottom > b.PreviewY + b.Line)
 			return "预览或翻页按钮越界";
 		if (b.CellSize < 18 || b.PaletteStride < 22 || b.RowHeight < b.Line)
 			return "格子或页码过小";

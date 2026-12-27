@@ -65,6 +65,36 @@ namespace ArcaneResonance.Content.Codex
 			};
 		}
 
+		private static bool StudiedTier2(Player p)
+		{
+			var ap = p.Arcane();
+			foreach (var note in ResearchData.Notes)
+				if (note.Tier == 2 && ap.IsUnlocked(note.Id))
+					return true;
+			return false;
+		}
+
+		// NoteFragment reveals the first hidden topic in registration order. When several are read
+		// before a trip to the desk, the last revealed topic is the one the reader just saw in chat.
+		private static string LatestTopic(Player p)
+		{
+			var ap = p.Arcane();
+			for (int i = ResearchData.Notes.Length - 1; i >= 0; i--) {
+				var note = ResearchData.Notes[i];
+				if (note.Fragment == null || !note.IsDiscovered(ap))
+					continue;
+				return note.Id switch {
+					A1ResearchIds.NoteGlyphsDeep => "research.n_deep",
+					A1ResearchIds.NoteBrewing => "research.n_brewing",
+					A1ResearchIds.NoteCircles => "research.n_circles",
+					A1ResearchIds.NotePurity => "research.n_purity",
+					A1ResearchIds.NoteLey => "research.n_ley",
+					_ => null
+				};
+			}
+			return null;
+		}
+
 		private static void Guide()
 		{
 			// Once research has started, offer something this player can use before the first boss.
@@ -88,17 +118,20 @@ namespace ArcaneResonance.Content.Codex
 			E("guide.glossary", "guide").See("aspects.aspect", "aspects.aura", "arcana.signature", "world.dissonance");
 
 			// ---- routes: checklists that point at the next thing to do ----
+			var studiedDesk = R(A1ResearchIds.NoteDesk);
+			var foundDesk = Any(Owned<ResearchDeskItem>(), p => p.GetModPlayer<CodexPlayer>().UsedDesk);
 			E("guide.route_research", "guide")
 				.Step("s1", Owned<ObservationPrism>(), "guide.prism")
 				.Step("s2", CodexCond.Scans(1), "guide.prism")
 				.Step("s3", TableKnown, "research.table")
 				.Step("s4", AnyNote, "research.notes")
 				.Step("s5", All(R(ResearchIds.NoteMirror), R(ResearchIds.NoteMountain), R(ResearchIds.NoteGlyphsFirst), R(ResearchIds.NoteHerbs), R(ResearchIds.NoteCrystals), R(ResearchIds.NoteRain)), "research.notes", optional: true)
-				.Step("s6", CodexCond.World(EyeOrEvilDown), "research.n_desk")
-				.Step("s7", Owned<ResearchDeskItem>(), "research.desk")
-				.Step("s8", Owned<NoteFragment>(), "research.fragment")
-				.Step("s9", Any(R(A1ResearchIds.NoteGlyphsDeep), R(A1ResearchIds.NoteBrewing), R(A1ResearchIds.NoteCircles), R(A1ResearchIds.NotePurity), R(A1ResearchIds.NoteLey)), "research.n_deep")
-				.See("research.table", "research.notes", "npc.scholar");
+				.Step("s6", Any(CodexCond.World(EyeOrEvilDown), studiedDesk, StudiedTier2), "research.notes")
+				.Step("s7", Any(StudiedTier2, All(studiedDesk, foundDesk)), "research.notes",
+					detail: p => studiedDesk(p) ? "research.desk" : EyeOrEvilDown() ? "research.n_desk" : null)
+				.Step("s8", Any(StudiedTier2, p => LatestTopic(p) != null), "research.fragment")
+				.Step("s9", StudiedTier2, "research.fragment", detail: LatestTopic)
+				.See("research.table", "research.notes", "research.n_desk", "research.desk", "npc.scholar");
 
 			var herb = Any(Owned<EmberbloomHerb>(), Owned<MossbellHerb>(), Owned<RainlilyHerb>());
 			var firstBottle = Any(Owned<FireOrderDraught>(), Owned<MossTonic>(), Owned<RainDraught>());
@@ -122,6 +155,11 @@ namespace ArcaneResonance.Content.Codex
 
 			var rain = All(R(ResearchIds.RiteRain), CodexCond.World(() => RainRiteSystem.Enabled));
 			var knowsSigil = Any(R(ResearchIds.NoteMountain), R(ResearchIds.NoteMirror));
+			// After a boss, let a potion or seal in the current inventory carry the experiment forward.
+			// Remembering an old bottle is enough for the checklist, but should not take priority forever.
+			var hasReagent = Any(early, p => SigilNote(p) != null);
+			var carryingSigil = Any(early, p => p.HasItem(ModContent.ItemType<MirrorVeilSigil>())
+				|| p.HasItem(ModContent.ItemType<MountainSealSigil>()));
 			var firstCircle = All(early, Any(R(ResearchIds.NoteMountain), rain),
 				p => !hasSigil(p) && !p.GetModPlayer<CodexPlayer>().WitnessedRain);
 			E("guide.route_rite", "guide").Locked(Any(knowsSigil, R(ResearchIds.NoteRain), firstBottle, hasSigil))
@@ -132,11 +170,16 @@ namespace ArcaneResonance.Content.Codex
 				.Step("rain", p => p.GetModPlayer<CodexPlayer>().WitnessedRain, "rite.rain", All(rain,
 					Any(early, p => p.GetModPlayer<CodexPlayer>().LastPage == "guide.route_rite"),
 					Owned<ChalkItem>(), Owned<RiteCoreItem>(), p => !hasSigil(p) && !(knowsSigil(p) && firstBottle(p))), optional: true)
-				.Step("seal", knowsSigil, "research.notes", All(early, p => !hasSigil(p),
+				.Step("seal", knowsSigil, "research.notes", All(hasReagent, p => !hasSigil(p),
 					Any(firstBottle, p => p.GetModPlayer<CodexPlayer>().WitnessedRain)),
 					detail: p => TableKnown(p) ? SigilNote(p) : "research.table")
-				.Step("s4", hasSigil, "rite.flow", All(early, knowsSigil), detail: SigilPage)
-				.Step("s5", OwnCounter, "arcana.overview", All(early, hasSigil), optional: true, detail: SigilPage)
+				.Step("s4", hasSigil, "rite.flow", All(hasReagent, knowsSigil),
+					detail: p => SigilNote(p) switch {
+						"research.n_mountain" when !p.Arcane().IsUnlocked(ResearchIds.NoteMountain) => "research.n_mountain",
+						"research.n_mirror" when !p.Arcane().IsUnlocked(ResearchIds.NoteMirror) => "research.n_mirror",
+						_ => SigilPage(p)
+					})
+				.Step("s5", OwnCounter, "arcana.overview", All(carryingSigil, hasSigil), optional: true, detail: SigilPage)
 				.Step("s6", Owned<DiviningRod>(), "world.rod")
 				.Step("s7", Owned<LeyStakeItem>(), "world.stake")
 				.Step("s8", Any(Owned<WindPedestalItem>(), Owned<DuskPedestalItem>()), "rite.weather_wind")

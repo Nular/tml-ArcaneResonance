@@ -106,11 +106,15 @@ namespace ArcaneResonance.Content.Research
 		/// <summary>Table level (M2 A1): 1 = research table, 2 = research desk. Read from the tile, so nothing new is saved.</summary>
 		public int Tier => WorldGen.InWorld(Position.X, Position.Y) && Main.tile[Position.X, Position.Y].TileType == ModContent.TileType<ResearchDeskTile>() ? 2 : 1;
 
+		// The middle tile in the top row is the sampling point for both the placed desk and its cursor hint.
+		internal static Point AuraCell(int left, int top) => Common.Aura.AuraGrid.CellOfTile(left + 1, top);
+		internal static int AuraShortage(int aura) => Math.Max(0, ResearchData.Tier2Aura - aura);
+
 		/// <summary>Aura of the table's cell (server: whole grid; client: the synced region around the player).</summary>
 		public int Aura
 		{
 			get {
-				var cell = Common.Aura.AuraGrid.CellOfTile(Position.X + 1, Position.Y);
+				var cell = AuraCell(Position.X, Position.Y);
 				return Common.Aura.AuraSystem.GetAura(cell.X, cell.Y);
 			}
 		}
@@ -122,8 +126,11 @@ namespace ArcaneResonance.Content.Research
 				return null;
 			if (Tier < note.Tier)
 				return ResearchText.Get("Table.NeedDesk").Value;
-			if (Aura < ResearchData.Tier2Aura)
-				return ResearchText.Format("Table.NeedAura", ResearchData.Tier2Aura, Aura);
+			if (!Common.Aura.AuraSystem.HasReading(AuraCell(Position.X, Position.Y)))
+				return ResearchText.Get("Table.WaitAura").Value;
+			int aura = Aura;
+			if (AuraShortage(aura) > 0)
+				return ResearchText.Format("Table.NeedAura", ResearchData.Tier2Aura, aura);
 			return null;
 		}
 
@@ -318,9 +325,9 @@ namespace ArcaneResonance.Content.Research
 		}
 
 		/// <summary>Apply a confirmed note once. Check all balances before spending any points.</summary>
-		internal static bool TryLearn(ArcanePlayer ap, ResearchNote note, AspectList cost, out AspectList missing)
+		internal static bool TryLearn(ArcanePlayer ap, ResearchNote note, AspectList cost, out AspectList missing, byte[] board = null)
 		{
-			missing = ResearchAdvice.Missing(cost, ap.AspectPoints);
+			missing = ResearchAdvice.Missing(cost, ap.AspectPoints, board == null ? null : HexBoard.Pieces(note, board));
 			if (ap.IsUnlocked(note.Id) || missing.Count != 0)
 				return false;
 			foreach ((int a, int n) in cost.Entries)
@@ -338,12 +345,12 @@ namespace ArcaneResonance.Content.Research
 		/// </summary>
 		private static void ClientCompleted(Point16 p, int noteIndex, bool assisted, AspectList cost, byte[] board, int tier)
 		{
-			if (noteIndex >= ResearchData.Notes.Length)
+			if (noteIndex >= ResearchData.Notes.Length || board == null)
 				return;
 			ResearchNote note = ResearchData.Notes[noteIndex];
 			Player player = Main.LocalPlayer;
 			ArcanePlayer ap = player.Arcane();
-			if (!TryLearn(ap, note, cost, out AspectList missing)) {
+			if (!TryLearn(ap, note, cost, out AspectList missing, assisted ? null : board)) {
 				if (!ap.IsUnlocked(note.Id)) {
 					Main.NewText(ResearchAdvice.Hint(player.Research(), missing), Color.IndianRed);
 					RestoreBoard(p, noteIndex, board);
@@ -484,11 +491,12 @@ namespace ArcaneResonance.Content.Research
 		{
 			ResearchTableEntity te = Owned(from, p);
 			ResearchNote note = te?.CurrentNote;
-			if (note == null)
+			// A shared board may have changed hands, or the cell may have lost aura since selection.
+			if (note == null || !note.RequirementsMet(Main.player[from].Arcane()) || te.TierProblem(note) != null)
 				return;
 			if (!assisted && !HexBoard.Solved(note, te.Board))
 				return;
-			AspectList cost = HexBoard.Cost(note, te.Board, assisted, te.Tier);
+			AspectList cost = HexBoard.Cost(note, assisted, te.Tier);
 			int index = te.Note;
 			byte[] board = (byte[])te.Board.Clone();
 			te.Note = -1;

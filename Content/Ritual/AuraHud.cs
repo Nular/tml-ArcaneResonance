@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using ArcaneResonance.Common;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Aura;
+using ArcaneResonance.Content.Research;
 using ArcaneResonance.Content.World;
 using ArcaneResonance.Content.World.Tuning;
 using Microsoft.Xna.Framework;
@@ -9,6 +10,7 @@ using Terraria;
 using Terraria.GameContent;
 using Terraria.Localization;
 using Terraria.ModLoader;
+using Terraria.ObjectData;
 using Terraria.UI;
 using Terraria.UI.Chat;
 
@@ -105,6 +107,29 @@ namespace ArcaneResonance.Content.Ritual
 				|| t == ModContent.ItemType<LeyStakeItem>() || t == ModContent.ItemType<TuningTowerItem>(); // M3 T2-A: the tower item too
 		}
 
+		// The desk may straddle two aura cells. Sample where it would read, without predicting tile placement.
+		private static void DrawDeskSite(Player p)
+		{
+			int x = Player.tileTargetX, y = Player.tileTargetY;
+			if (Main.gameMenu || Main.mapFullscreen || Main.hideUI || ArcaneUi.AnyOpen || p.mouseInterface || p.dead
+				|| !WorldGen.InWorld(x, y, 2) || p.Distance(new Vector2(x * 16 + 8, y * 16 + 8)) > 10 * 16)
+				return;
+			var data = TileObjectData.GetTileData(ModContent.TileType<ResearchDeskTile>(), 0);
+			if (data == null)
+				return;
+			Point cell = ResearchTableEntity.AuraCell(x - data.Origin.X, y - data.Origin.Y);
+			if (!AuraSystem.HasReading(cell)) {
+				DrawLine(ResearchText.Get("Table.WaitAura").Value, Color.LightGray, 84);
+				return;
+			}
+			int aura = AuraSystem.GetAura(cell.X, cell.Y);
+			int missing = ResearchTableEntity.AuraShortage(aura);
+			string text = missing == 0
+				? ResearchText.Format("Table.SiteReady", aura, ResearchData.Tier2Aura)
+				: ResearchText.Format("Table.SiteLow", aura, ResearchData.Tier2Aura, missing);
+			DrawLine(text, missing == 0 ? new Color(175, 235, 210) : new Color(255, 200, 140), 84);
+		}
+
 		public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)
 		{
 			int at = layers.FindIndex(l => l.Name == "Vanilla: Resource Bars");
@@ -112,7 +137,13 @@ namespace ArcaneResonance.Content.Ritual
 				return;
 			layers.Insert(at + 1, new LegacyGameInterfaceLayer("ArcaneResonance: Aura HUD", () => {
 				Player p = Main.LocalPlayer;
-				if (p == null || !p.active || !Holding(p) || AuraSystem.Grid == null || line == null)
+				if (p == null || !p.active || AuraSystem.Grid == null || line == null)
+					return true;
+				if (Main.mouseItem.ModItem is ResearchDeskItem || (Main.mouseItem.IsAir && p.HeldItem.ModItem is ResearchDeskItem)) {
+					DrawDeskSite(p);
+					return true;
+				}
+				if (!Holding(p))
 					return true;
 				Point c = AuraGrid.CellOfWorld(p.Center);
 				int aura = AuraSystem.GetAura(c.X, c.Y);

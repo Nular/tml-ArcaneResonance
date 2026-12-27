@@ -8,7 +8,7 @@ namespace ArcaneResonance.Content.Research
 {
 	/// <summary>
 	/// One fixed research note (chosen-design 3.1: M1 uses fixed notes).
-	/// <see cref="Cost"/> is the base cost paid on completion; each placed hex adds 1 point of its aspect.
+	/// <see cref="Cost"/> is the base cost of a solved note. Placed hexes are reusable.
 	/// <see cref="Anchors"/> are (cell index, aspect) fixed on the board; <see cref="Blocked"/> cells cannot be used.
 	/// </summary>
 	public sealed record ResearchNote(
@@ -99,13 +99,13 @@ namespace ArcaneResonance.Content.Research
 				new[] { C(0, -1), C(0, 0), C(0, 1) }),
 			new(ResearchIds.NoteGlyphsFirst, "GlyphsFirst",
 				new[] { (Air, 2), (Fire, 2) },
-				new[] { ResearchIds.GlyphBolt, ResearchIds.GlyphIgnite, ResearchIds.GlyphPush },
+				new[] { ResearchIds.GlyphBolt, ResearchIds.GlyphIgnite, ResearchIds.GlyphPush, ResearchIds.GlyphTouch },
 				new string[0],
 				new[] { (C(-2, -1), Air), (C(2, 1), Fire), (C(0, -3), Order) },
 				new[] { C(0, 0) }),
 			new(ResearchIds.NoteGlyphsForms, "GlyphsForms",
 				new[] { (Order, 3), (Life, 2) },
-				new[] { ResearchIds.GlyphTouch, ResearchIds.GlyphSelf, ResearchIds.GlyphStrike, ResearchIds.ToolGlyphBook },
+				new[] { ResearchIds.GlyphSelf, ResearchIds.GlyphStrike, ResearchIds.ToolGlyphBook },
 				new[] { ResearchIds.NoteGlyphsFirst },
 				new[] { (C(-3, 3), Life), (C(3, -3), Order), (C(0, -3), Chaos) },
 				new[] { C(0, 0), C(-1, 1), C(1, -1) }),

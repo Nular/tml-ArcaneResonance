@@ -142,10 +142,8 @@ namespace ArcaneResonance.Common.Casting
 
 		/// <summary>
 		/// Splits a compact page into its 页首, its sentences, and the left-to-right read order of the two (M3-g3:
-		/// sentences and standalone 诵 interleaved). Assumes the page already passed <see cref="Check"/> (true for
-		/// anything <see cref="Content.Glyphs.GlyphBook"/> stores); on a malformed page it degrades gracefully (a
-		/// non-form where a form was expected becomes an invalid sentence <see cref="SpellChain.IsValid"/> will
-		/// refuse, not a crash).
+		/// sentences and standalone 诵 interleaved). Drafts and rebound pages may not be castable.
+		/// A non-form where a form was expected becomes an invalid sentence that SpellChain.IsValid refuses.
 		/// </summary>
 		public static Parsed Parse(ReadOnlySpan<GlyphId> page, int headSlots)
 		{
@@ -522,6 +520,33 @@ namespace ArcaneResonance.Common.Casting
 			return problem;
 		}
 
+		internal static bool ReleaseConflict(PageProblem problem) =>
+			problem is PageProblem.GroupBad or PageProblem.TooManyProjectiles;
+
+		/// <summary>
+		/// Read-only compatibility for books that have changed their grouping since the page was written.
+		/// Keep a blocked layout only if a lower binding could really have held and cast it. The player
+		/// may have upgraded several times without editing it. Never use this to authorize a cast or edit.
+		/// </summary>
+		internal static bool CanLoad(ReadOnlySpan<GlyphId> page, int tier)
+		{
+			PageProblem problem = Check(page, null, tier, out _, structureOnly: true);
+			if (!ReleaseConflict(problem))
+				return problem == PageProblem.None;
+
+			int length = LengthOf(page);
+			// The highest tier before each wider read has the most room for that grouping.
+			for (int old = tier - 1; old > 0; old--) {
+				if (SpellBalance.CastsPerReleaseFor(old) == SpellBalance.CastsPerReleaseFor(old + 1))
+					continue;
+				if (length > SpellBalance.PageCapacity[old - 1])
+					break;
+				if (Check(page, null, old, out _, structureOnly: true) == PageProblem.None)
+					return true;
+			}
+			return false;
+		}
+
 		/// <param name="badIndex">A best-effort index into the raw page for the UI to point at (step 2); -1 when there is no single cell to blame.</param>
 		/// <param name="structureOnly">评审必改 1: for loading a saved / received page. Capacity is only checked against <see cref="MaxCells"/> (the tier-1 capacity depends on world flags that are not known yet while a character loads; the real capacity limit is enforced when a page is written by <see cref="Content.Glyphs.GlyphBook.SetPage"/>).</param>
 		public static PageProblem Check(ReadOnlySpan<GlyphId> page, Player player, int tier, out int badIndex, bool structureOnly = false)
@@ -530,6 +555,14 @@ namespace ArcaneResonance.Common.Casting
 			int n = LengthOf(page);
 			if (n == 0)
 				return PageProblem.Empty;
+			// Pages are compact. A glyph after the first empty cell would be ignored when cast
+			// and disappear on the next edit. Refuse it on write and on load alike.
+			for (int i = n + 1; i < page.Length; i++) {
+				if (page[i] != GlyphId.None) {
+					badIndex = n;
+					return PageProblem.Empty;
+				}
+			}
 			if (n > (structureOnly ? MaxCells : SpellBalance.PageCapacityNow(tier))) {
 				badIndex = SpellBalance.PageCapacityNow(tier);
 				return PageProblem.TooLong;

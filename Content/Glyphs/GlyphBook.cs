@@ -227,7 +227,7 @@ namespace ArcaneResonance.Content.Glyphs
 		public GlyphPage.Parsed ActiveParsed => ParsedOf(active);
 
 		/// <summary>
-		/// For the (not yet rewritten) assembly UI and the debugger: writes a page after <see cref="GlyphPage.Check"/>
+		/// For the assembly UI and the debugger: writes a page after <see cref="GlyphPage.Check"/>
 		/// passes (false, no-op, otherwise — same "refuse, do not half-write" contract <see cref="SetChain"/> had).
 		/// </summary>
 		public bool SetPage(int slot, ReadOnlySpan<GlyphId> page, Player player)
@@ -349,9 +349,11 @@ namespace ArcaneResonance.Content.Glyphs
 				Item.useTime = Item.useAnimation = SpellBalance.UseTime;
 				if (Main.GameUpdateCount - lockedMessageTick > 60) {
 					lockedMessageTick = Main.GameUpdateCount;
-					string message = problem == PageProblem.TooLong
-						? UI.GlyphUIText.Format("Problem.TooLong", SpellBalance.PageCapacityNow(tier))
-						: GlyphText.Locked.Value;
+					string message = problem switch {
+						PageProblem.TooLong => UI.GlyphUIText.Format("Problem.TooLong", SpellBalance.PageCapacityNow(tier)),
+						PageProblem.NotResearched => GlyphText.Locked.Value,
+						_ => UI.GlyphUIText.Get("Problem." + problem).Value,
+					};
 					if (missing != null)
 						message = UI.GlyphUIText.Format("HoverLocked", missing.DisplayName.Value) + "  " + message;
 					Main.NewText(message, Color.Orange);
@@ -543,6 +545,7 @@ namespace ArcaneResonance.Content.Glyphs
 				string next = BindingStage.NextOpen(tier) ? GlyphText.TierNames[tier].Value : GlyphText.NextTierUnknown.Value;
 				tooltips.Add(new TooltipLine(Mod, "GlyphNextTier", GlyphText.NextTierLine.Format(next)) { OverrideColor = new Color(180, 170, 150) });
 			}
+			bool canReadActive = false;
 			for (int s = 0; s < SpellBalance.Slots; s++) {
 				string mark = s == active ? GlyphText.ActiveMark.Value : "";
 				if (s >= open) {
@@ -552,11 +555,15 @@ namespace ArcaneResonance.Content.Glyphs
 				GlyphPage.Parsed parsed = ParsedOf(s);
 				PageProblem problem = CheckPage(s, player);
 				bool unlocked = problem == PageProblem.None;
-				string display = PageDisplay(parsed, tier);
-				string text = problem == PageProblem.TooLong
-					? GlyphText.SlotLine.Format(mark, s + 1, UI.GlyphUIText.Format("Problem.TooLong", SpellBalance.PageCapacityNow(tier)))
-					: (unlocked ? GlyphText.SlotLine : GlyphText.SlotLocked).Format(mark, s + 1, display);
-				Color color = Color.Gray;
+				if (s == active)
+					canReadActive = unlocked;
+				string display = problem switch {
+					PageProblem.None or PageProblem.NotResearched => PageDisplay(parsed, tier),
+					PageProblem.TooLong => UI.GlyphUIText.Format("Problem.TooLong", SpellBalance.PageCapacityNow(tier)),
+					_ => UI.GlyphUIText.Get("Problem." + problem).Value,
+				};
+				string text = (problem == PageProblem.NotResearched ? GlyphText.SlotLocked : GlyphText.SlotLine).Format(mark, s + 1, display);
+				Color color = GlyphPage.ReleaseConflict(problem) ? Color.Orange : Color.Gray;
 				if (unlocked) {
 					color = Color.LightGray;
 					if (s == active && parsed.Sentences.Length > 0) {
@@ -572,17 +579,19 @@ namespace ArcaneResonance.Content.Glyphs
 					tooltips.Add(new TooltipLine(Mod, "GlyphSeal" + s, M3GText.Get("Tooltip.Seals", "  Seals: {0}").Format(sealText)) { OverrideColor = new Color(190, 170, 230) });
 			}
 			GlyphPage.Release rel = GlyphPage.PlanRelease(ActiveParsed, tier, ActiveCursor(Main.LocalPlayer));
-			int m1 = SpellCaster.ManaCost(rel, tier, 1, Core);
-			int m2 = SpellCaster.ManaCost(rel, tier, 2, Core);
-			int m3 = SpellCaster.ManaCost(rel, tier, 3, Core);
-			int maxProj = 0;
-			foreach (SpellChain c in rel.Sentences)
-				maxProj += SpellBalance.MaxProjectiles(c);
-			foreach (SubClause sub in rel.Subs) {
-				for (SubClause s = sub; s != null; s = s.Sub)
-					maxProj += SpellBalance.MaxProjectiles(s.Chain);
+			if (canReadActive) {
+				int m1 = SpellCaster.ManaCost(rel, tier, 1, Core);
+				int m2 = SpellCaster.ManaCost(rel, tier, 2, Core);
+				int m3 = SpellCaster.ManaCost(rel, tier, 3, Core);
+				int maxProj = 0;
+				foreach (SpellChain c in rel.Sentences)
+					maxProj += SpellBalance.MaxProjectiles(c);
+				foreach (SubClause sub in rel.Subs) {
+					for (SubClause s = sub; s != null; s = s.Sub)
+						maxProj += SpellBalance.MaxProjectiles(s.Chain);
+				}
+				tooltips.Add(new TooltipLine(Mod, "GlyphStats", GlyphText.StatsLine.Format(m1, m2, m3, maxProj)));
 			}
-			tooltips.Add(new TooltipLine(Mod, "GlyphStats", GlyphText.StatsLine.Format(m1, m2, m3, maxProj)));
 			// M4 T2-B: the ultimate on the active page and its cooldown (it lets go on the next release held to a full charge).
 			GlyphId ult = ActiveUltimate();
 			if (ult != GlyphId.None) {
@@ -698,20 +707,8 @@ namespace ArcaneResonance.Content.Glyphs
 					int i = s * GlyphPage.MaxCells + c;
 					page[c] = i < flat.Length ? (GlyphId)flat[i] : GlyphId.None;
 				}
-				SetLoadedPage(s, page);
+				pages[s] = GlyphPage.CanLoad(page, tier) ? page : DefaultPages()[s];
 			}
-		}
-
-		/// <summary>Trust boundary (save and net both call this): an unknown id becomes <see cref="GlyphId.None"/>, and a page
-		/// that fails <see cref="GlyphPage.Check"/> (structure only — no player to check research against here) falls back
-		/// to its default (m3-glyph-combo 7.4).</summary>
-		private void SetLoadedPage(int slot, GlyphId[] page)
-		{
-			for (int i = 0; i < page.Length; i++) {
-				if (GlyphTable.Get(page[i]) == null && page[i] != GlyphId.None)
-					page[i] = GlyphId.None;
-			}
-			pages[slot] = GlyphPage.Check(page, null, tier, out _, structureOnly: true) == PageProblem.None ? page : DefaultPages()[Math.Clamp(slot, 0, SpellBalance.Slots - 1)];
 		}
 
 		public override void NetSend(BinaryWriter writer)

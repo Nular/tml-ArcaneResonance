@@ -1,11 +1,13 @@
 using System.IO;
 using System.Linq;
 using ArcaneResonance.Common;
+using ArcaneResonance.Common.Casting;
 using ArcaneResonance.Common.Data;
 using ArcaneResonance.Common.Net;
 using ArcaneResonance.Common.Players;
 using ArcaneResonance.Common.Research;
 using ArcaneResonance.Content.Codex;
+using ArcaneResonance.Content.Glyphs;
 using ArcaneResonance.Content.Alchemy;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
@@ -149,7 +151,7 @@ namespace ArcaneResonance.Content.Ritual
 					// An unavailable recipe must not trap Ctrl-cycling, or authorize the next click.
 					if (check.Choices > 1)
 						confirmation.RememberBlocked(new RitePlan(te, check, bill), now);
-					ShowPreview(check, bill, te.Core);
+					ShowPreview(check, bill, te);
 				}
 				if (check.Block == RiteBlock.None)
 					ShowShortage(bill, player);
@@ -160,7 +162,7 @@ namespace ArcaneResonance.Content.Ritual
 
 			var plan = new RitePlan(te, check, bill);
 			if (!confirmation.Confirm(plan, now, cycle)) {
-				ShowPreview(check, bill, te.Core);
+				ShowPreview(check, bill, te);
 				Main.NewText(Text("Rite.Confirm").Format(RitePlan.ConfirmSeconds), Color.Gold);
 				return;
 			}
@@ -191,12 +193,31 @@ namespace ArcaneResonance.Content.Ritual
 			Send(RitualMsg.TendPedestal, x, y, null, () => ServerTend(player.whoAmI, x, y));
 		}
 
+		private static void ShowRebind(GlyphBook book, int newTier)
+		{
+			var blocked = RebindRiteTiers.BlockedPages(book, newTier);
+			int before = SpellBalance.CastsPerReleaseFor(book.Tier), after = SpellBalance.CastsPerReleaseFor(newTier);
+			string line = before == after ? "" : Text("Rite.RebindRead").Format(after, before);
+			int active = book.ActiveSlot;
+			if (!blocked.Contains(active + 1) && !book.ActiveHasSeal(GlyphId.NameSeal)
+				&& book.CheckPage(active, Main.LocalPlayer) == PageProblem.None) {
+				int oldCost = RebindRiteTiers.FirstTap(book, book.Tier), newCost = RebindRiteTiers.FirstTap(book, newTier);
+				if (oldCost != newCost)
+					line += (line.Length == 0 ? "" : " ") + Text("Rite.RebindCost").Format(active + 1, oldCost, newCost);
+			}
+			if (line.Length > 0)
+				Main.NewText(line, Color.LightBlue);
+			if (blocked.Count > 0)
+				Main.NewText(Text("Rite.RebindBlocked").Format(string.Join(", ", blocked)), Color.Orange);
+		}
+
 		/// <summary>One chat line with every part of the recipe (chosen-design 4.4 "法阵预览").</summary>
-		private static void ShowPreview(RiteCheck c, RiteBill bill, CrystalData crystal)
+		private static void ShowPreview(RiteCheck c, RiteBill bill, RiteCoreTE te)
 		{
 			if (Main.dedServ)
 				return;
 			RiteRecipe r = c.Recipe;
+			CrystalData crystal = te.Core;
 			string ok = Text("Rite.Ok", "yes").Value, no = Text("Rite.No", "NO").Value;
 			int pedItem = r.PedestalItem();
 			string line = Text("Rite.Preview", "{0}: {1} L{2} R{3} (>= {4} each) | chalk {5}/{6} | candles {7} | instability {8} | time {9} | site {10}")
@@ -208,6 +229,8 @@ namespace ArcaneResonance.Content.Ritual
 			string core = !r.NeedsCore ? Text("Rite.Unneeded").Value
 				: crystal.IsEmpty || !c.CoreOk ? no : advice.HasValue ? crystal.AspectText : ok;
 			Main.NewText(Text("Rite.Quote").Format(costs, core), new Color(200, 220, 255));
+			if (r.RebindTier > 0 && c.WorkOk && te.Work.ModItem is GlyphBook book)
+				ShowRebind(book, r.RebindTier);
 			if (c.Block == RiteBlock.None && advice is SigilAdvice guide) {
 				var quote = guide.Quote(crystal, c.Residual);
 				Main.NewText(quote.Text, quote.Matched ? Color.Gold : Color.Orange);

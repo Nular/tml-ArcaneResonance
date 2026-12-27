@@ -110,6 +110,9 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			return new Rectangle(x, RowY + row * RowHeight + 4, CellSize, CellSize);
 		}
 
+		// Only shown on a blocked page, in the space normally used for the rotation summary.
+		public Rectangle PauseButton => new(Width - 294, PreviewY, 294, Line);
+
 		public Rectangle Pager(int direction) => new(direction < 0 ? Width - 124 : Width - 32, PreviewY, 32, Line);
 
 		// Half a gutter on each side keeps adjacent cells' click targets disjoint.

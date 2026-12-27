@@ -25,6 +25,7 @@ namespace ArcaneResonance.Content.Ritual
 
 		private static RiteRecipe BuildTier2() => new() {
 			Kind = RiteKind.Rebind2,
+			RebindTier = 2,
 			Key = "Rebind2",
 			Research = new[] { M3cResearchIds.NoteRebindTin },
 			Form = RiteForm.Qiyao,

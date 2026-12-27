@@ -38,6 +38,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		private readonly List<GlyphId>[] drafts = new List<GlyphId>[GlyphLayout.MaxSlots];
 		private readonly record struct RowArt(GlyphPage.Parsed Parsed, (int start, int count)[] Ranges, Color[] Shades);
 		private readonly RowArt[] rowArt = new RowArt[GlyphLayout.MaxSlots];
+		private readonly int[] pauseAt = new int[GlyphLayout.MaxSlots];
 		private readonly PageProblem[] problems = new PageProblem[GlyphLayout.MaxSlots];
 		private readonly int[] badIndex = new int[GlyphLayout.MaxSlots];
 
@@ -112,6 +113,8 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		{
 			ReadOnlySpan<GlyphId> span = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(drafts[s]);
 			problems[s] = PageRules.Check(span, Main.LocalPlayer, out badIndex[s]);
+			pauseAt[s] = GlyphPage.ReleaseConflict(problems[s]) && GlyphAssemblySystem.Book is GlyphBook book
+				? PageRules.FindPause(span, Main.LocalPlayer, book.Tier) : -1;
 			// Parsing and release planning allocate arrays. Cell positions are the only part that changes on resize.
 			GlyphPage.Parsed parsed = GlyphPage.Parse(span, HeadSlots);
 			rowArt[s] = new RowArt(parsed, SentenceRanges(parsed), ReleaseShades(parsed));
@@ -128,7 +131,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			if (layout == null)
 				return;
 			ReadOnlySpan<GlyphId> span = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(drafts[s]);
-			// The book always holds a castable page in every slot, so an empty row is not saved either (it keeps the last one).
+			// An invalid draft never replaces the saved page, even if that page itself needs adjustment after rebinding.
 			if (problems[s] != PageProblem.None) {
 				SetStatus(problems[s] == PageProblem.Empty ? GlyphUIText.Format("Cleared", s + 1) : ProblemText(s), problems[s] == PageProblem.Empty ? Color.LightGray : Color.IndianRed);
 				return;
@@ -325,6 +328,17 @@ namespace ArcaneResonance.Content.Glyphs.UI
 					SoundEngine.PlaySound(SoundID.MenuTick);
 					return;
 				}
+			}
+			int slot = preview.Slot;
+			if (pauseAt[slot] >= 0 && layout.PauseButton.Contains(mouse)) {
+				int index = pauseAt[slot];
+				Recheck(slot);
+				if (pauseAt[slot] == index) {
+					drafts[slot].Insert(index, GlyphId.Pause);
+					Commit(slot);
+					SoundEngine.PlaySound(SoundID.MenuTick);
+				}
+				return;
 			}
 			if (preview.PageCount > 1 && (layout.Pager(-1).Contains(mouse) || layout.Pager(1).Contains(mouse))) {
 				preview.Turn(layout.Pager(-1).Contains(mouse) ? -1 : 1);
@@ -784,10 +798,20 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			UiDraw.Border(sb, page, pos, new Color(138, 209, 254));
 			List<PageRules.ReleasePreview> list = previewCache;
 			if (list == null || list.Count == 0) {
+				if (!Dragging && pauseAt[preview.Slot] >= 0) {
+					Rectangle button = layout.PauseButton;
+					button.Offset(Origin);
+					bool hot = button.Contains(Main.MouseScreen.ToPoint());
+					UiDraw.Rect(sb, button, hot ? new Color(77, 65, 105) : new Color(52, 43, 75));
+					string label = GlyphUIText.Format("InsertPause", pauseAt[preview.Slot] + 1);
+					UiDraw.Border(sb, UiDraw.Ellipsize(label, button.Width - 8, 1f), button.Center.ToVector2(), hot ? Ink.Gold : Ink.Cream, 0.5f, 0.5f);
+					if (hot)
+						HoverText(label);
+				}
 				string problem = problems[preview.Slot] == PageProblem.None ? GlyphUIText.Get("Problem.Empty").Value : ProblemText(preview.Slot);
 				string shownProblem = UiDraw.Ellipsize(problem, d.Width, 1f);
 				UiDraw.Border(sb, shownProblem, pos + new Vector2(0f, LineH), Color.LightGray);
-				if (shownProblem != problem && !Dragging && Mouse.Y >= layout.PreviewY && ContainsPoint(Main.MouseScreen))
+				if (shownProblem != problem && !Dragging && Mouse.Y >= layout.PreviewY + LineH && ContainsPoint(Main.MouseScreen))
 					HoverText(problem);
 				return;
 			}

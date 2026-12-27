@@ -203,6 +203,9 @@ namespace ArcaneResonance.Content.Ritual
 		/// </summary>
 		public Func<Item, bool> WorkFilter;
 
+		/// <summary>Target binding for the pre-payment page check. Zero for unrelated crafts.</summary>
+		internal int RebindTier;
+
 		/// <summary>Output == Craft only: server call on success/residual. Returns the items to drop at the core (Work is cleared only on success).</summary>
 		public Func<RiteCoreTE, Player, bool, Item[]> Produce;
 

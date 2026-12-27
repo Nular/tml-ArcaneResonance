@@ -14,12 +14,19 @@ namespace ArcaneResonance.Content.Research
 			TileID.Glass, TileID.Campfire, TileID.Furnaces, TileID.Anvils, TileID.Pots, TileID.Cobweb,
 		};
 
-		internal static AspectList Missing(AspectList cost, AspectList held)
+		// Return the pieces before paying. The same point can cover both, so take the larger
+		// requirement per aspect. An assisted completion ignores the board altogether.
+		internal static AspectList Missing(AspectList cost, AspectList held, AspectList pieces = null)
 		{
 			var missing = new AspectList();
 			foreach ((int aspect, int amount) in cost.Entries)
 				if (held[aspect] < amount)
 					missing.Add(aspect, amount - held[aspect]);
+			if (pieces != null) {
+				foreach ((int aspect, int amount) in pieces.Entries)
+					if (amount > held[aspect] && amount > cost[aspect])
+						missing.Set(aspect, amount - held[aspect]);
+			}
 			return missing;
 		}
 

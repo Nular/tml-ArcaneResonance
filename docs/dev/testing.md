@@ -37,6 +37,8 @@ dotnet msbuild ArcaneResonance.csproj -restore -t:Compile -t:CopyFilesToOutputDi
 | 场景 | 用例入口 |
 | --- | --- |
 | 首次试射、组合记账、研究扣点、水面结冰 | [FirstStepsRegression](../../tools/rite_matrix/FirstStepsRegression.cs) |
+| 重装订前后、存读与收发、超限页和插入“顿” | [RebindRegression](../../tools/rite_matrix/RebindRegression.cs) |
+| 战后推荐、共用书斋、残页与选址灵气 | [AfterBossRegression](../../tools/rite_matrix/AfterBossRegression.cs) |
 | 祈雨条件、法阵摆法、暂停、费用与见证 | [FirstRiteRegression](../../tools/rite_matrix/FirstRiteRegression.cs) |
 | 草药生长和采收、陶锅投料、装水竞争与出药 | [FirstBrewRegression](../../tools/rite_matrix/FirstBrewRegression.cs) |
 | 晶种选址、升阶、试种卡片和同步 | [CrystalRegression](../../tools/rite_matrix/CrystalRegression.cs) |

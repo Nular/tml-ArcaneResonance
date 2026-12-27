@@ -207,6 +207,7 @@ namespace ArcaneResonance.Common.Aura
 		public override void ClearWorld()
 		{
 			Grid = null;
+			receivedRegion = default;
 			dirty.Clear();
 			deltaTimer = 0;
 			Array.Clear(lastRegionReply);
@@ -357,8 +358,10 @@ namespace ArcaneResonance.Common.Aura
 		{
 			int w = reader.ReadUInt16();
 			int h = reader.ReadUInt16();
-			if (w > 0 && h > 0 && (Grid == null || Grid.Width != w || Grid.Height != h))
+			if (w > 0 && h > 0 && (Grid == null || Grid.Width != w || Grid.Height != h)) {
 				Grid = new AuraGrid(w, h); // zeros until the server sends cells
+				receivedRegion = default;
+			}
 		}
 
 		public override void PostUpdateWorld()
@@ -372,6 +375,11 @@ namespace ArcaneResonance.Common.Aura
 			deltaTimer = 0;
 			BroadcastDelta();
 		}
+
+		// A zero in a freshly allocated grid is not a reading. Only trust the last full region on clients.
+		private static Rectangle receivedRegion;
+		internal static bool HasReading(Point cell) => Grid != null && Grid.InBounds(cell.X, cell.Y)
+			&& (Main.netMode != NetmodeID.MultiplayerClient || receivedRegion.Contains(cell));
 
 		private static Point lastRequestCell;
 		private static int followTimer;
@@ -452,6 +460,7 @@ namespace ArcaneResonance.Common.Aura
 						r.ReadBytes(AuraGrid.BytesPerCell);
 				}
 			}
+			receivedRegion = new Rectangle(x0, y0, w, h);
 		}
 
 		private static readonly List<int> sendBuffer = new();

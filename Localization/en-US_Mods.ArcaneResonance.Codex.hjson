@@ -166,7 +166,7 @@ Entries: {
 			How:
 				'''
 				For crystals and brewing, scan a placed torch twice and study Mirror at the Research Table. For more glyphs, start with First Glyphs.
-				Collect the six basic notes as you go. You can fight the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu at any time. Tier 2 notes need a desk in dense aura.
+				Finish the six basic notes at your own pace. After the Eye or an evil biome boss, research The Study at a table. Take chalk back to the battlefield to check for a new aura node.
 				Margin: One fragment uncovers one tier 2 note. Five notes, five fragments.
 				'''
 
@@ -176,9 +176,9 @@ Entries: {
 				s3: Get or use a Research Table
 				s4: Finish your first note
 				s5: Optional — collect Mirror, Mountain, First Glyphs, Herbalism, Crystals and Rain Calling
-				s6: Defeat the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu
-				s7: Research the note Study and craft the Research Desk
-				s8: Buy a note fragment from the Scholar to uncover a tier 2 note
+				s6: Defeat the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu to open The Study
+				s7: Finish The Study and craft a Research Desk or open a teammate’s desk
+				s8: Buy a Note Fragment from the Scholar and use it to uncover a tier 2 note
 				s9: Finish a tier 2 note at a desk where the aura is 400 or more
 			}
 		}
@@ -315,7 +315,7 @@ Entries: {
 			How:
 				'''
 				Link every gold-rimmed anchor into one group. Between different anchors, lay a child or parent they share. Fire to Water: one cell of Chaos (Fire + Water). Fire to Earth: Magma (Fire + Earth). The same aspect can run in a line.
-				Each placed cell costs 1 more point of its aspect when the note is finished; without the points the cell cannot be placed.
+				Each cell borrows 1 point of its aspect. Right-click to move it elsewhere. You get the pieces back before paying the base cost.
 				Margin: Check the synthesis tree for what the two anchors share. One cell is often enough.
 				'''
 		}
@@ -403,7 +403,7 @@ Entries: {
 				'''
 				Right-click the table. Notes on the left (grey ones say what is missing), the board in the middle, text, cost and buttons on the right, the aspect palette at the bottom.
 				Pick an aspect, left click an empty cell to place, right click to take back. What links: see Aspect links.
-				A finished note costs its base cost plus 1 point of each placed cell's aspect. Without the points, a cell cannot be placed.
+				Solve the board to pay only the base cost. With 2 Air you can place two Air pieces, then use those same 2 points to pay for the note.
 				Assisted finish: skip the board and pay 2x the base cost, 1.5x at a Research Desk, rounded up.
 				Hover Complete and Assist to compare their costs. The table shows what you still need. When a common target can help, it shows how much your next scan will yield.
 				Margin: For a torch, the figures are for one placed in the world.
@@ -427,7 +427,7 @@ Entries: {
 				'''
 			How:
 				'''
-				Start with the basic notes that need nothing; Glyph Forms and Glyphs of the World need First Glyphs. After the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu: Anchor and The Study. True Names opens after King Slime or the Eye. With a Research Desk, tier 2 notes appear; each needs its fragment.
+				Start with the basic notes that need nothing; Glyph Forms and Glyphs of the World need First Glyphs. After the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu: Anchor and The Study. True Names opens after King Slime or the Eye. Read fragments to reveal tier 2 notes. After The Study, use your own or a teammate’s Research Desk with at least 400 aura.
 				Each note page lists cost, prerequisites and unlocks. Progress: My records, Note progress.
 				Margin: First Note and the binding rites unlock no recipes. One opens synthesis, the others open rites.
 				'''
@@ -470,16 +470,16 @@ Entries: {
 		n_glyph1: {
 			Title: "Note: First Glyphs"
 			Hint: Get a Research Table or use one already placed.
-			Brief: Air 2, Fire 2; Bolt, Ignite, Push
+			Brief: Air 2, Fire 2. Learn Touch.
 			Lore: A spell is a shape that flies, burns or pushes.
 			What:
 				'''
 				Basic note. Base cost: Air 2, Fire 2. Anchors: Air, Fire, Order. No prerequisite.
-				Unlocks: glyphs Bolt, Ignite, Push.
+				Learn Bolt, Ignite, Push and Touch.
 				'''
 			How:
 				'''
-				A glyph book in your inventory gives these three anyway, so this note is mainly the prerequisite of Glyph Forms and Glyphs of the World.
+				Your book already taught you the first three. Replace Bolt on page one with Touch and try it with Ignite. Then try Glyph Forms or Glyphs of the World.
 				Margin: On a clear day, scan the open sky above ground 3 times, then scan sand once. From fresh targets you get 4 Fire and 4 Air, enough for assistance at a Research Table.
 				'''
 		}
@@ -487,17 +487,17 @@ Entries: {
 		n_glyph2: {
 			Title: "Note: Glyph Forms"
 			Hint: Finish the note First Glyphs.
-			Brief: Order 3, Life 2; Touch, Self, Strike
+			Brief: Order 3, Life 2. Learn Self and Strike.
 			Lore: The same flame can be thrown, held, or called down from the sky.
 			What:
 				'''
 				Basic note. Base cost: Order 3, Life 2. Anchors: Life, Order, Chaos. Prerequisite: First Glyphs.
-				Unlocks: form glyphs Touch, Self, Strike, and the glyph book research record.
+				Learn Self and Strike and unlock the glyph book research record.
 				'''
 			How:
 				'''
-				After it, a sentence can start with Touch (a sweep in front), Self (an aura at your feet) or Strike (lightning at the cursor). See Form glyphs.
-				Margin: Replace Bolt on the first page with Touch. See how far the same flame reaches now.
+				Start a sentence with Self for an aura at your feet, or Strike for lightning at the cursor. See Form glyphs.
+				Margin: Put Push after Self. Let a few slimes surround you and see which one reaches you first.
 				'''
 		}
 
@@ -616,8 +616,8 @@ Entries: {
 				'''
 			How:
 				'''
-				Craft the Research Desk afterwards. All five tier 2 notes need this one.
-				Margin: The desk wants aura 400. Find a node before you move furniture.
+				All five tier 2 notes require The Study. Once you finish it, craft a Research Desk or share a teammate’s.
+				Hold the desk and point at a spot. Tier 2 notes need at least 400 aura there.
 				'''
 		}
 
@@ -719,26 +719,26 @@ Entries: {
 			What:
 				'''
 				The desk is the second-tier research table, 3×2 tiles, sharing the table's panel, lock and rules; glyph pages can be assembled beside it too.
-				Differences: it can do tier 2 notes, which need aura 400 or more in its cell (200 by nature); assisted finish costs only 1.5x the base.
+				Assisted research costs 1.5 times the base fee at a desk. Tier 2 notes need at least 400 aura in the desk’s cell.
 				'''
 			How:
 				'''
-				Raise its cell to 400: near a node, with ley stakes, away from aura-draining rites. When the aura is short, the panel shows the current value.
-				Margin: Each rite drains 100. Keep diagrams away from the desk.
+				Hold chalk to check the aura underfoot and find the nearest node within 40 tiles. Try an old boss arena or look underground.
+				Hold the desk and aim at the ground nearby to check a site. Rites drain aura, so check the desk panel again after a rite.
 				'''
 			Obtain: "Craft: 1 research table, 3 books, 3 fallen stars, 5 iron or lead bars at a bookcase. Research The Study first."
 		}
 
 		fragment: {
 			Title: Note Fragment
-			Hint: Once the Scholar lives in town and a boss is down, buy one from him; or finish the note The Study.
+			Hint: Visit the Scholar after defeating King Slime, the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu, or finish The Study.
 			Brief: Each uncovers one tier 2 note; 75 silver
 			Lore: A torn page with no start and no end, missing exactly the piece you need.
 			What: Tier 2 notes start hidden, shown as "???", until you read their fragment. Each fragment uncovers the next hidden tier 2 note; once all five are uncovered, a fragment gives only 3 random aspect points.
 			How:
 				'''
 				Use it from your hand; chat names the note it uncovered. One fragment, one note, no choosing.
-				Margin: You cannot pick the order. Want one note? Read more.
+				The notes appear in order, starting with Deep Glyphs, then Second Brewing, Second Circles, Purity and Ley Lines.
 				'''
 			Obtain: Sold by the Scholar for 75 silver, after King Slime, the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu is down.
 		}
@@ -884,7 +884,7 @@ Entries: {
 				'''
 				A form is the first glyph of a sentence, one per sentence.
 				· Bolt (Order, mana 5): a projectile. Stage 2 fires 2, stage 3 fires 3 in a fan. Known from the start.
-				· Touch (Life, mana 4): a sweep of about 100° in front, 4 / 5.5 / 7 tiles, hits even point blank, not through walls. Needs Glyph Forms.
+				· Touch (Life, mana 4): a sweep of about 100° in front, 4 / 5.5 / 7 tiles, hits even point blank, not through walls. Needs First Glyphs.
 				· Self (Void, mana 10): an aura at your feet, radius 5 / 6.5 / 8 tiles, 2 / 3 / 4 seconds, a hit every third of a second. One per person; a new one replaces the old. Needs Glyph Forms.
 				· Strike (Chaos, mana 8): at the cursor (up to 32 tiles, snapped to ground), a warning then lightning. Stage 2 strikes 3, stage 3 strikes 5. Needs Glyph Forms.
 				Underfoot (tier 2 note) and the three circles have their own pages.
@@ -1139,9 +1139,9 @@ Entries: {
 				'''
 			How:
 				'''
-				Binding is not brewed; it is redone on the Qiyao Altar, see Rebinding. Each tier first needs the world past a gate: Tin after King Slime, Iron after Skeletron, Copper in hardmode, Mercury after all three mechanical bosses, Silver after Plantera, Gold after the Lunatic Cultist and the Solar Pillar. Quintessence has no rite yet, only its name.
-				Binding only rises. An older book loads as Lead and loses no pages.
-				Margin: Copper is the one to rush: two items per release and nested sub-clauses.
+				Rebind on the Qiyao Altar. Tin opens after King Slime, Iron after Skeletron, Copper in Hardmode, Mercury after all three mechanical bosses, Silver after Plantera, Gold after the Lunatic Cultist and Solar Pillar, and Quintessence after the Moon Lord.
+				Copper reads two items per release and Gold reads three. Separate sentences may now fire together. Check which pages need work before starting the rite.
+				Rebinding keeps every page. If one exceeds the limit, edit it or insert Pause between sentences. You can still cast from the other valid pages.
 				'''
 		}
 

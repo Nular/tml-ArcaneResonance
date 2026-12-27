@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Casting;
 using ArcaneResonance.Common.Data;
@@ -58,6 +59,25 @@ namespace ArcaneResonance.Content.Ritual
 				kind: RiteKind.Rebind8));
 		}
 
+		// A forecast must not rebind the item, change its cursor or discard a page that needs editing.
+		internal static List<int> BlockedPages(GlyphBook book, int newTier)
+		{
+			var blocked = new List<int>();
+			for (int slot = 0; slot < SpellBalance.SlotsNow(book.Tier); slot++) {
+				PageProblem problem = GlyphPage.Check(book.PageOf(slot), null, newTier, out _);
+				if (GlyphPage.ReleaseConflict(problem))
+					blocked.Add(slot + 1);
+			}
+			return blocked;
+		}
+
+		internal static int FirstTap(GlyphBook book, int tier)
+		{
+			int slot = book.ActiveSlot;
+			var parsed = GlyphPage.Parse(book.PageOf(slot), SpellBalance.PageHeadSlotsFor(tier)).WithConvert(book.ConvertGlyphOf(slot));
+			return SpellCaster.ManaCost(GlyphPage.PlanRelease(parsed, tier, 0), tier, 1, book.Core);
+		}
+
 		private static bool Underground(RiteCoreTE te) => te.Position.Y >= Main.worldSurface;
 
 		private static bool NearWater(RiteCoreTE te)
@@ -91,6 +111,7 @@ namespace ArcaneResonance.Content.Ritual
 			int fromTier = newTier - 1;
 			return new RiteRecipe {
 				Kind = riteKind,
+				RebindTier = newTier,
 				Key = "Rebind" + newTier,
 				Research = note == null ? Array.Empty<string>() : new[] { note },
 				Form = RiteForm.Qiyao,

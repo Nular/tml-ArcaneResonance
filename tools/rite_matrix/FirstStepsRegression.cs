@@ -65,6 +65,8 @@ internal static partial class FirstStepsRegression
 			}
 			ItemType(new GlyphBook(), ItemID.Book);
 			ItemType(new ResearchTableItem(), ItemID.WorkBench);
+			ItemType(new ResearchDeskItem(), ItemID.Piano);
+			ItemType(new NoteFragment(), ItemID.PaperAirplaneA);
 			ItemType(new ObservationPrism(), ItemID.Lens);
 			ItemType(new CrystalSeed(), ItemID.Acorn);
 			ItemType(new ArcaneCrystal(), ItemID.CrystalShard);
@@ -101,7 +103,9 @@ internal static partial class FirstStepsRegression
 				or "research.n_glyph2" or "research.n_glyph3" or "alchemy.crystal" or "alchemy.crystal_aspects" or "herbs.basics" or "rite.chalk"
 				or "herbs.rainlily" or "research.n_herbs" or "alchemy.crucible" or "alchemy.recipes"
 				or "research.n_mountain" or "research.n_crystals" or "arcana.overview" or "rite.flow"
-				or "rite.core" or "rite.rain" or "rite.pedestal" or "research.n_rain" or "arcana.slime" or "arcana.eye"));
+				or "rite.core" or "rite.rain" or "rite.pedestal" or "research.n_rain" or "arcana.slime" or "arcana.eye"
+				or "research.n_desk" or "research.desk" or "research.fragment" or "research.n_deep" or "research.n_ley"
+				or "research.n_brewing" or "research.n_circles" or "research.n_purity"));
 			Guide(player, check);
 			Book(player, check);
 			Research(player, check);
@@ -110,6 +114,10 @@ internal static partial class FirstStepsRegression
 			FirstRite(player, check);
 			FirstBrew(player, check);
 			FirstSigil(player, check);
+			Rebind(player, check);
+			HandStudy(player, check);
+			AfterBoss(player, check);
+			DeskSite(check);
 			Texts(check);
 		}
 		finally {
@@ -251,8 +259,8 @@ internal static partial class FirstStepsRegression
 		var ap = p.Arcane();
 		var board = HexBoard.NewBoard();
 		board[Enumerable.Range(0, board.Length).First(i => HexBoard.IsOpen(ResearchData.MirrorNote, i))] = AspectRegistry.Water;
-		check("手动花费包括棋子，辅助忽略棋子，书斋单项向上取整",
-			HexBoard.Cost(ResearchData.MirrorNote, board, false)[AspectRegistry.Water] == 1 &&
+		check("手解与辅助都不收棋子，书斋辅助单项向上取整",
+			HexBoard.Cost(ResearchData.MirrorNote, board, false)[AspectRegistry.Water] == 0 &&
 			HexBoard.Cost(ResearchData.MirrorNote, board, true)[AspectRegistry.Water] == 0 &&
 			HexBoard.Cost(ResearchData.MirrorNote, board, true, 2)[AspectRegistry.Fire] == 5);
 		check("第一扫后辅助还差火2律2，不扣点也不学会",
@@ -266,7 +274,7 @@ internal static partial class FirstStepsRegression
 		check("实际到账和推荐数量相同", received.SequenceEqual(advice.gains));
 		check("火把两次共火6律6，恰够辅助完成镜", before == 1 && Enough() && cost[AspectRegistry.Fire] == 6
 			&& cost[AspectRegistry.Order] == 6 && p.Arcane().AspectPoints.Entries.All(x => cost[x.Key] == x.Value));
-		cp.UsedTable = true;
+		cp.RecordTableUse(1);
 		cp.Refresh();
 		check("借用队友的桌子也能读基础笔记", !cp.HasOwned(ModContent.ItemType<ResearchTableItem>())
 			&& cp.IsOpen("research.notes") && cp.IsOpen("research.n_mirror") && Next(p, "guide.route_glyph", "s4"));
@@ -277,6 +285,10 @@ internal static partial class FirstStepsRegression
 		cp.Initialize();
 		cp.LoadData(save);
 		check("试射与共用桌进度随角色保存", cp.Trial == BoltTrial.Combined && cp.UsedTable && Next(p, "guide.route_research", "s4"));
+		save.GetCompound(CodexPlayer.SaveKey).Remove("usedDesk");
+		cp.Initialize();
+		cp.LoadData(save);
+		check("缺书斋标记的旧图录保留普通桌进度，不替玩家勾选书斋", cp.UsedTable && !cp.UsedDesk);
 		ap.AspectPoints.TrySpend(AspectRegistry.Order, 1);
 		check("只有律少一点时，火不会先被扣走", !ResearchTableNet.TryLearn(ap, ResearchData.MirrorNote, cost, out missing)
 			&& missing.Count == 1 && missing[AspectRegistry.Order] == 1 && ap.AspectPoints[AspectRegistry.Fire] == 6);
@@ -418,6 +430,58 @@ internal static partial class FirstStepsRegression
 		check("主动阅读仪式清单仍从粉笔开始", Next(p, "guide.route_rite", "s1"));
 	}
 
+	private static void HandStudy(Player p, Action<string, bool> check)
+	{
+		var ap = p.Arcane();
+		ap.Initialize();
+		var note = ResearchData.Notes[ResearchData.NoteIndex(ResearchIds.NoteGlyphsFirst)];
+		var board = HexBoard.NewBoard();
+		board[HexBoard.Index(-1, -2)] = board[HexBoard.Index(1, -2)] = AspectRegistry.Air;
+		board[HexBoard.Index(1, -3)] = board[HexBoard.Index(1, -1)] = AspectRegistry.Order;
+		board[HexBoard.Index(1, 0)] = board[HexBoard.Index(1, 1)] = AspectRegistry.Fire;
+		check("初阶字形的六枚棋子按合成树连通三个锚点", HexBoard.Solved(note, board));
+		var cost = HexBoard.Cost(note, board, false);
+		var pieces = HexBoard.Pieces(note, board);
+		check("锚点不占棋子，盘上风火律各借两点", pieces.Count == 3 && pieces.Entries.All(e => e.Value == 2)
+			&& pieces[AspectRegistry.Air] == 2 && pieces[AspectRegistry.Fire] == 2 && pieces[AspectRegistry.Order] == 2);
+		ap.AspectPoints.Add(AspectRegistry.Air, 1).Add(AspectRegistry.Fire, 2).Add(AspectRegistry.Order, 1);
+		var missing = ResearchAdvice.Missing(cost, ap.AspectPoints, pieces);
+		check("重复使用风点只缺一风，盘上另缺一律，结算不扣点",
+			missing.Count == 2 && missing[AspectRegistry.Air] == 1 && missing[AspectRegistry.Order] == 1
+			&& !ResearchTableNet.TryLearn(ap, note, cost, out var confirm, board)
+			&& confirm.Count == 2 && !ap.IsUnlocked(note.Id) && ap.AspectPoints[AspectRegistry.Fire] == 2);
+		ap.AspectPoints.Add(AspectRegistry.Air, 1);
+		check("只够基础费时不能借用别人的棋子完成", !ResearchTableNet.TryLearn(ap, note, cost, out confirm, board)
+			&& confirm.Count == 1 && confirm[AspectRegistry.Order] == 1);
+		ap.AspectPoints.Add(AspectRegistry.Order, 1);
+		check("手解初阶只扣风火各二，保留搭桥的律", ResearchTableNet.TryLearn(ap, note, cost, out _, board)
+			&& ap.AspectPoints.Count == 1 && ap.AspectPoints[AspectRegistry.Order] == 2);
+		var book = new GlyphBook();
+		check("初阶能试触碰点燃，自身和落雷留在下一张", book.SetPage(0, new[] { Touch, Ignite }, p)
+			&& !book.SetPage(0, new[] { Self, Ignite }, p) && !book.SetPage(0, new[] { Strike, Ignite }, p));
+		ap.Initialize();
+		ap.AspectPoints.Add(AspectRegistry.Air, 4).Add(AspectRegistry.Fire, 4);
+		check("辅助仍按双倍，只收风火，不要求盘上的律",
+			ResearchTableNet.TryLearn(ap, note, HexBoard.Cost(note, board, true), out _) && ap.AspectPoints.Count == 0);
+		ap.Initialize();
+		p.Research().Initialize();
+		RecordScans(p, ScanTargets.TileKey(TileID.Torches), ResearchData.Tiles[TileID.Torches], 1);
+		RecordScans(p, "Sky/Day", ResearchData.Sky.Single(s => s.name == "Day").points, 1);
+		RecordScans(p, ScanTargets.TileKey(TileID.Sand), ResearchData.Tiles[TileID.Sand], 1);
+		check("新角色照火把、晴空、沙块各一次，手解初阶并试触碰", ResearchTableNet.TryLearn(ap, note, cost, out _, board)
+			&& ap.AspectPoints[AspectRegistry.Air] == 0 && ap.AspectPoints[AspectRegistry.Fire] == 4
+			&& ap.AspectPoints[AspectRegistry.Order] == 4 && ap.AspectPoints[AspectRegistry.Earth] == 1
+			&& book.SetPage(0, new[] { Touch, Ignite }, p));
+		var legacy = new TagCompound();
+		ap.Initialize();
+		ap.Unlock(ResearchIds.NoteGlyphsFirst);
+		ap.SaveData(legacy);
+		ap.Initialize();
+		ap.LoadData(legacy);
+		check("老角色有初阶笔记即补发触碰，不提前给自身和落雷", ap.IsUnlocked(ResearchIds.GlyphTouch)
+			&& !ap.IsUnlocked(ResearchIds.GlyphSelf) && !ap.IsUnlocked(ResearchIds.GlyphStrike));
+	}
+
 	private static void Texts(Action<string, bool> check)
 	{
 		foreach (string lang in new[] { "zh-Hans", "en-US" }) {
@@ -429,12 +493,25 @@ internal static partial class FirstStepsRegression
 				&& !string.IsNullOrWhiteSpace((string)mod["Glyphs"]["Assembly"]["BookUnbound"]));
 			var scan = mod["Research"]["Scan"];
 			var table = mod["Research"]["Table"];
+			check(lang + " 书斋选址同时写清门槛、差额和等待同步", string.Format((string)table["SiteReady"], 402, 400).Contains("402/400")
+				&& string.Format((string)table["SiteLow"], 397, 400, 3).Contains("397/400") && ((string)table["SiteLow"]).Contains("{2}")
+				&& !string.IsNullOrWhiteSpace((string)table["WaitAura"]));
+			string touch = lang == "zh-Hans" ? "触碰" : "Touch";
+			check(lang + " 借子说明与初阶试射两处一致", string.Format((string)table["Pieces"], "X2").Contains("X2")
+				&& ((string)table["AfterFirstGlyphs"]).Contains(touch)
+				&& ((string)codex["Entries"]["research"]["n_glyph1"]["What"]).Contains(touch)
+				&& !((string)codex["Entries"]["research"]["n_glyph2"]["What"]).Contains(touch));
 			check(lang + " 天色、液体、缺口和收益有译文", ResearchData.Sky.All(v => !string.IsNullOrEmpty((string)scan["Sky" + v.name]))
 				&& ResearchData.LiquidNames.All(v => !string.IsNullOrEmpty((string)scan["Liquid" + v]))
 				&& string.Format((string)table["Missing"], 47).Contains("47")
 				&& string.Format((string)table["TryScan"], "ABC", 29).Contains("ABC"));
 			var rain = codex["Entries"]["rite"]["rain"];
 			var rite = mod["Ritual"]["Rite"];
+			check(lang + " 装订预警与插顿确认能显示页码、耗魔和格号",
+				string.Format((string)rite["RebindRead"], 3, 2).Contains("3")
+				&& string.Format((string)rite["RebindCost"], 4, 16, 42).Contains("42")
+				&& string.Format((string)rite["RebindBlocked"], "2, 5").Contains("2, 5")
+				&& string.Format((string)mod["Glyphs"]["Assembly"]["InsertPause"], 7).Contains("7"));
 			string herb = lang == "zh-Hans" ? "幌菊" : "Waterleaf";
 			check(lang + " 祈雨材料、摆法和路线有译文", ((string)rain["Obtain"]).Contains(herb)
 				&& ((string)rain["Brief"]).Contains(herb) && !((string)rain["Obtain"]).Contains("Blinkroot")

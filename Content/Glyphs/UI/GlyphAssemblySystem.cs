@@ -77,7 +77,8 @@ namespace ArcaneResonance.Content.Glyphs.UI
 				Main.NewText(GlyphUIText.Get("NoBook").Value, Color.Orange);
 				return;
 			}
-			if (!NearTable(player)) {
+			int tableTier = NearbyTableTier(player);
+			if (tableTier == 0) {
 				Main.NewText(GlyphUIText.Get("NeedTable").Value, Color.Orange);
 				return;
 			}
@@ -85,7 +86,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 				Main.NewText(GlyphUIText.Get("Danger").Value, Color.Orange);
 				return;
 			}
-			player.GetModPlayer<Codex.CodexPlayer>().UsedTable = true;
+			player.GetModPlayer<Codex.CodexPlayer>().RecordTableUse(tableTier);
 			bookIndex = index;
 			openedAt = player.Center;
 			Main.playerInventory = false;
@@ -116,17 +117,23 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		}
 
 		/// <summary>F1: a research table or its level 2 upgrade, the research desk (the desk does everything the table does).</summary>
-		private static bool NearTable(Player player)
+		private static int NearbyTableTier(Player player)
 		{
 			int table = ModContent.TileType<ResearchTableTile>(), desk = ModContent.TileType<ResearchDeskTile>();
 			Point c = player.Center.ToTileCoordinates();
+			int tier = 0;
 			for (int x = c.X - TableRangeTiles; x <= c.X + TableRangeTiles; x++) {
 				for (int y = c.Y - TableRangeTiles; y <= c.Y + TableRangeTiles; y++) {
-					if (WorldGen.InWorld(x, y) && Main.tile[x, y].HasTile && (Main.tile[x, y].TileType == table || Main.tile[x, y].TileType == desk))
-						return true;
+					if (!WorldGen.InWorld(x, y) || !Main.tile[x, y].HasTile)
+						continue;
+					int type = Main.tile[x, y].TileType;
+					if (type == desk)
+						return 2;
+					if (type == table)
+						tier = 1;
 				}
 			}
-			return false;
+			return tier;
 		}
 
 		/// <summary>A boss within 50 tiles, or an invasion / moon event / eclipse.</summary>

@@ -236,7 +236,8 @@ Research: {
 		Complete: Complete
 		Assist: Assist (x2 cost)
 		Clear: Clear board
-		Help: Link every anchor. Neighbours link when they are the same aspect, next on the ring, or a composite and its part. Left-click places the chosen aspect, right-click removes it. Each placed hex costs 1 point when you complete.
+		Help: Left-click to place, right-click to remove. Link all anchors using identical aspects or direct neighbours on the synthesis tree. Each cell borrows 1 point. You get the pieces back before paying the base cost.
+		Pieces: "On the board now, {0}. These points return before payment."
 		Linked: All anchors linked.
 		NotLinked: Anchors not linked yet.
 		Done: Already researched.
@@ -244,12 +245,15 @@ Research: {
 		Unlocks: Unlocks: {0}
 		Missing: Short by {0}
 		TryScan: Scan {0} for {1}
-		AfterFirstGlyphs: You can now study Glyph Forms or Glyphs of the World.
+		AfterFirstGlyphs: Swap Bolt for Touch and see how far the flame reaches. Next, try Glyph Forms or Glyphs of the World.
 		Learned: Research complete: {0}.
 		InUse: "{0} is using this table."
 		Pick: Pick a note on the left.
 		NeedDesk: This note needs a Research Desk.
 		NeedAura: This note needs aura {0} at the desk (here: {1}).
+		WaitAura: "Waiting for local aura readings…"
+		SiteReady: "Desk site  {0}/{1}  ·  Enough aura for tier 2 notes"
+		SiteLow: "Desk site  {0}/{1}  ·  Need {2} more. Use chalk to look for a nearby node."
 		TierTable: Table level 1 - aura {0}
 		TierDesk: Desk level 2 - aura {0}
 		AssistDesk: Assist (x1.5 cost)
@@ -313,7 +317,7 @@ Research: {
 
 		GlyphsFirst: {
 			Name: First Glyphs
-			Body: A spell is a shape that flies, burns and pushes.
+			Body: Bolt sends a flame into the distance. Touch sweeps it across the space in front of you.
 		}
 
 		GlyphsForms: {
@@ -678,6 +682,7 @@ Glyphs: {
 		NeedTable: Stand next to a research table or a research desk to assemble glyphs.
 		Danger: Too dangerous here: a boss or an event is near.
 
+		InsertPause: "Insert Pause at cell {0} and save"
 		Problem: {
 			Empty: Empty
 			TooLong: Too long: at most {0} cells
@@ -685,8 +690,8 @@ Glyphs: {
 			NoForm: A sentence must start with a form
 			Rule: Not allowed: Split and Chain together; Seek only with Bolt / Touch / Strike; Delay only with Bolt / Strike / Foot
 			HeadBad: The head would push this sentence past 3 modifiers
-			GroupBad: One release here would read more than 6 sentences, or Self / Foot appears more than once in the same release
-			TooManyProjectiles: One release here would fire more than 12 projectiles
+			GroupBad: Split the release. Limit it to 6 sentences and one each of Self, Foot, Orbit, Summon and Eclipse.
+			TooManyProjectiles: Over 12 projectiles in one release. Add Pause or remove Split.
 			CastEmpty: Nothing to chant: a Double or Triple Cast needs enough sentences after it, and the page does not wrap around
 			TriggerBad: A trigger cannot reach it: Trigger fits Bolt / Touch / Strike, Timer fits Bolt; a sub-clause must be Bolt / Touch / Strike / Foot
 			TriggerEmpty: Nothing follows the trigger: Trigger and Timer must be followed by a sentence, not the page end or a chant
@@ -1036,6 +1041,9 @@ Ritual: {
 		Preview: "{0}: {1} L{2} R{3} (>= {4} each) | chalk {5}/{6} | candles {7} | instability {8} | time {9} | site {10}"
 		PreviewWork: "Work item: {0}"
 		Quote: "Offerings · {0} | Crystal · {1}"
+		RebindRead: "After rebinding, each release reads {0} items by default, up from {1}."
+		RebindCost: "Page {0}, first tap from the start: {1} → {2} mana."
+		RebindBlocked: "Over the limit after rebinding on page(s) {0}. Your writing stays. Edit at a table before casting."
 		Unneeded: not needed
 		RainLayout: For Rain Calling, draw 2 chalk marks on each side of the Rite Core and put a Rain Basin at each end.
 		RainRest: A full game day must pass between rain calls.

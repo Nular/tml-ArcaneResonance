@@ -208,13 +208,21 @@ namespace ArcaneResonance.Content.Research
 				Main.NewText(ResearchText.Get("Table.Done").Value, Color.Gray);
 				return;
 			}
+			if (!note.RequirementsMet(ap)) {
+				Main.NewText(ResearchText.Format("Table.Locked", note.MissingText(ap)), Color.IndianRed);
+				return;
+			}
+			if (te.TierProblem(note) is string problem) {
+				Main.NewText(problem, Color.IndianRed);
+				return;
+			}
 			if (!assisted && !HexBoard.Solved(note, te.Board)) {
 				Main.NewText(ResearchText.Get("Table.NotLinked").Value, Color.IndianRed);
 				SoundEngine.PlaySound(SoundID.MenuClose);
 				return;
 			}
-			AspectList c = HexBoard.Cost(note, te.Board, assisted, te.Tier);
-			AspectList missing = ResearchAdvice.Missing(c, ap.AspectPoints);
+			AspectList c = HexBoard.Cost(note, assisted, te.Tier);
+			AspectList missing = ResearchAdvice.Missing(c, ap.AspectPoints, assisted ? null : HexBoard.Pieces(note, te.Board));
 			if (missing.Count != 0) {
 				Main.NewText(ResearchAdvice.Hint(Main.LocalPlayer.Research(), missing), Color.IndianRed);
 				SoundEngine.PlaySound(SoundID.MenuClose);
@@ -240,7 +248,7 @@ namespace ArcaneResonance.Content.Research
 			if (te.Board[cell] == Selected)
 				return;
 			ArcanePlayer ap = Main.LocalPlayer.Arcane();
-			int need = HexBoard.Cost(note, te.Board, false)[Selected] + 1;
+			int need = HexBoard.Pieces(note, te.Board)[Selected] + 1;
 			if (ap.AspectPoints[Selected] < need) {
 				var missing = new AspectList().Add(Selected, need - ap.AspectPoints[Selected]);
 				Main.NewText(ResearchAdvice.Hint(Main.LocalPlayer.Research(), missing), Color.IndianRed);
@@ -285,7 +293,7 @@ namespace ArcaneResonance.Content.Research
 				SetInfo(body, note.Body);
 				SetInfo(unlocks, ResearchText.Format("Table.Unlocks", string.Join(", ", note.Unlocks.Select(ResearchText.IdName))));
 				bool solved = HexBoard.Solved(note, te.Board);
-				AspectList c = HexBoard.Cost(note, te.Board, false);
+				AspectList c = HexBoard.Cost(note, false);
 				SetInfo(cost, ResearchText.Get("Table.Cost").Value + " " + string.Join(" ", c.Entries.Select(e =>
 					$"[c/{Hex(ap.AspectPoints[e.Key] >= e.Value ? Color.LightGreen : Color.IndianRed)}:{AspectRegistry.Get(e.Key).DisplayName.Value}{ap.AspectPoints[e.Key]}/{e.Value}]")));
 				SetInfo(status, ap.IsUnlocked(note.Id) ? ResearchText.Get("Table.Done").Value
@@ -305,7 +313,7 @@ namespace ArcaneResonance.Content.Research
 			UiCard.Flush(spriteBatch, GetDimensions().ToRectangle());
 		}
 
-		// The ledger on the desk shows board costs. Assistance ignores placed hexes and has its own rounding.
+		// Keep the actual charge and the reusable pieces separate on the completion card.
 		private void ShowPrice(bool assisted)
 		{
 			ResearchTableEntity te = ResearchUISystem.Table;
@@ -316,9 +324,12 @@ namespace ArcaneResonance.Content.Research
 			ArcanePlayer ap = player.Arcane();
 			if (ap.IsUnlocked(note.Id))
 				return;
-			AspectList price = HexBoard.Cost(note, te.Board, assisted, te.Tier);
-			AspectList missing = ResearchAdvice.Missing(price, ap.AspectPoints);
+			AspectList price = HexBoard.Cost(note, assisted, te.Tier);
+			AspectList pieces = assisted ? null : HexBoard.Pieces(note, te.Board);
+			AspectList missing = ResearchAdvice.Missing(price, ap.AspectPoints, pieces);
 			string body = ResearchText.Get("Table.Cost").Value + " " + ResearchAdvice.Amounts(price);
+			if (pieces?.Count > 0)
+				body += "\n" + ResearchText.Format("Table.Pieces", ResearchAdvice.Amounts(pieces));
 			if (!assisted && !HexBoard.Solved(note, te.Board))
 				body += "\n" + ResearchText.Get("Table.NotLinked").Value;
 			if (missing.Count != 0)

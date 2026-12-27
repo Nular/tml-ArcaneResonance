@@ -34,7 +34,15 @@ namespace ArcaneResonance.Content.Codex
 		private string scannedLang;
 		private bool primed, introduced;
 
-		internal bool UsedTable { get; set; }
+		internal bool UsedTable { get; private set; }
+		internal bool UsedDesk { get; private set; }
+
+		internal void RecordTableUse(int tier)
+		{
+			UsedTable = true;
+			UsedDesk |= tier >= 2;
+		}
+
 		internal bool UsedCrucible { get; set; }
 		internal bool WitnessedRain { get; private set; }
 
@@ -114,7 +122,7 @@ namespace ArcaneResonance.Content.Codex
 			seen.Clear();
 			scanned.Clear();
 			LastPage = null;
-			primed = introduced = UsedTable = UsedCrucible = WitnessedRain = false;
+			primed = introduced = UsedTable = UsedDesk = UsedCrucible = WitnessedRain = false;
 			Trial = BoltTrial.None;
 		}
 
@@ -128,6 +136,7 @@ namespace ArcaneResonance.Content.Codex
 				t["last"] = LastPage ?? "";
 				t["introduced"] = introduced;
 				t["usedTable"] = UsedTable;
+				t["usedDesk"] = UsedDesk;
 				t["usedCrucible"] = UsedCrucible;
 				t["witnessedRain"] = WitnessedRain;
 				t["trial"] = (byte)Trial;
@@ -144,7 +153,8 @@ namespace ArcaneResonance.Content.Codex
 				string last = t.GetString("last");
 				LastPage = string.IsNullOrEmpty(last) ? null : last;
 				introduced = t.GetBool("introduced");
-				UsedTable = t.GetBool("usedTable");
+				UsedDesk = t.GetBool("usedDesk");
+				UsedTable = UsedDesk || t.GetBool("usedTable");
 				UsedCrucible = t.GetBool("usedCrucible");
 				WitnessedRain = t.GetBool("witnessedRain");
 				byte trial = t.GetByte("trial");

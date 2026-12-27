@@ -5,6 +5,7 @@ using System.Linq;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Aura;
 using ArcaneResonance.Common.Net;
+using ArcaneResonance.Common.Research;
 using ArcaneResonance.Common.Save;
 using Terraria;
 using Terraria.ID;
@@ -84,6 +85,9 @@ namespace ArcaneResonance.Common.Players
 			ArcaneSave.Read(tag, SaveKey, SaveVersion, t => {
 				AspectPoints.Load(t.GetList<TagCompound>("points"));
 				unlocked.UnionWith(t.GetList<string>("research"));
+				// Touch moved from Forms to the first note. Already learned notes cannot be taken again.
+				if (IsUnlocked(ResearchIds.NoteGlyphsFirst))
+					Unlock(ResearchIds.GlyphTouch);
 				Scanned.UnionWith(t.GetList<string>("scanned"));
 				DiscoveredAspects.UnionWith(t.GetList<string>("discovered"));
 			}, legacyRoot: true);

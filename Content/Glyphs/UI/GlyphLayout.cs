@@ -74,6 +74,28 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		public static PageProblem Check(ReadOnlySpan<GlyphId> page, Player player, out int badIndex) =>
 			GlyphPage.Check(page, player, Tier, out badIndex);
 
+		// Offer a single explicit edit only when it fixes the entire rotation. Check also
+		// verifies Pause is known, the surrounding glyphs are legal, and the page fits.
+		internal static int FindPause(ReadOnlySpan<GlyphId> page, Player player, int tier)
+		{
+			int n = GlyphPage.LengthOf(page);
+			if (n >= SpellBalance.PageCapacityNow(tier))
+				return -1;
+			Span<GlyphId> candidate = stackalloc GlyphId[n + 1];
+			for (int i = 1; i < n; i++) {
+				// Never silence an explicit chant by putting Pause before its first item.
+				if (GlyphTable.Get(page[i - 1])?.Kind == GlyphKind.Control ||
+					GlyphTable.Get(page[i])?.Kind is not (GlyphKind.Form or GlyphKind.Control))
+					continue;
+				page[..i].CopyTo(candidate);
+				candidate[i] = GlyphId.Pause;
+				page[i..n].CopyTo(candidate[(i + 1)..]);
+				if (GlyphPage.Check(candidate, player, tier, out _) == PageProblem.None)
+					return i;
+			}
+			return -1;
+		}
+
 		/// <summary>
 		/// "投射·点燃｜投射·冰冻" (m3-glyph-combo 9: the book tooltip's own format, reused here for "Saved" feedback).
 		/// M3-g3: walks the page release by release (same loop <see cref="Preview"/> and <see cref="GlyphPage.Check"/>'s
