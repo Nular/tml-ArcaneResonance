@@ -4,7 +4,7 @@ Items: {
 		Tooltip:
 			'''
 			Residue of the discord tide, still leaking a little sour light from its cracks
-			"It wants to ring. It rings wrong."
+			"This is a shard left by the discord tide."
 			'''
 	}
 }
@@ -18,9 +18,7 @@ NPCs: {
 	OffKeyOne.DisplayName: The Off-Key One
 }
 
-Projectiles: {
-	OffKeyNote.DisplayName: Off-Key Note
-}
+Projectiles.OffKeyNote.DisplayName: Off-Key Note
 
 Tide: {
 	Start: A low, sour note rises from the ground. The discord tide is coming in!

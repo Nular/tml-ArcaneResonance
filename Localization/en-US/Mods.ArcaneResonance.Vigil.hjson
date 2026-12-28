@@ -2,7 +2,12 @@ BreakIce: Shatter ice +15%
 Empty: Empty
 Unknown: Unknown glyph
 Inactive: "{0} (inactive)"
-Loadout: "Tier {0} · Grip {3}\nLeft  {1}\nRight  {2}"
+Loadout:
+	'''
+	Tier {0} · Grip {3}
+	Left  {1}
+	Right  {2}
+	'''
 Edit: Hold at a research table or anvil and press {0} to change glyphs. Upgrade at an anvil
 Unbound: Bind Glyph Assembly in Controls to carve or upgrade at an anvil
 History: “The night the gate fell, the paladins took down the bell’s clapper.”
@@ -49,7 +54,7 @@ NeedTier: Requires tier {0}. Some glyphs also require research.
 World: Complete Glyphs of the World to learn Freeze.
 Research: Complete Deep Glyphs to learn this glyph.
 Swap: Swap faces
-Overwrite: Replace an inactive glyph?
+Overwrite: Replace this inactive glyph?
 Unsaved: Save glyphs before upgrading
 Hint: Pick a form, effect and boost
 Waiting: Waiting for server

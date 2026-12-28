@@ -3,8 +3,8 @@ Entries: {
 		martian: {
 			Title: Martian Officer - Magnetic Chaos Ward
 			Hint: Scan a Martian probe once (it flees on sight, so it takes a chase), and learn the seal diagram.
-			Brief: Chaos-Order, seal ward; half the shields never return, saucers a fifth slower
-			Lore: Turn the field and the instruments go blind. The Martians live on steadiness.
+			Brief: Chaos-Order ward: half the shields never return, saucers a fifth slower
+			Lore: The magnetic chaos ward often stops a Martian officer from remaking its shield, and it slows the saucer.
 			What:
 				'''
 				Signature: Chaos-Order, fixed, seal form, registered on the Martian officer. A core with both is enough to start the rite.

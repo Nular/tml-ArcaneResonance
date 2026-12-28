@@ -3,8 +3,8 @@ Entries: {
 		skyseal: {
 			Title: Moon Lord - Sky Seal
 			Hint: You will only see how it is made once all four resonance embers have been in your bag.
-			Brief: Star core, three stars: next death ray 30% slower
-			Lore: Three stars together, and the sky consents to a seal. One ray is sealed; the rest go on.
+			Brief: All three aspects match: next death ray 30% slower
+			Lore: All three aspects on the star core must match before you can make the sky seal. It only slows the next death ray.
 			What:
 				'''
 				Signature: Void-Order-Chaos, fixed, seal form. The core must be a star core with all three aspects matching; two is not enough, the preview says why, and no residual sigil is made.
@@ -24,17 +24,18 @@ Entries: {
 				· Time and place: a new moon night, in space; the Lunatic Cultist defeated. The rite takes 120 s. A wrong time or place makes a residual sigil.
 				Timing: 60 seconds after the last celestial pillar falls the Moon Lord arrives, and the moon event ends at the same moment. Embers can only be had during the moon event, which is over once the Moon Lord arrives, so the 120 s rite must be finished before the last pillar falls: leave one pillar alone, wait for a new moon night, prepare the seal, then fell it.
 				Use: once the Moon Lord has come, point the cursor at its head, a hand or a free eye and use the sigil.
-				Margin: it slows the first ray only. Do not count on the second.
+				Margin: it only slows the next death ray. The ray after that is normal again.
 				'''
 			Obtain: The sigil is made by the rite, not crafted.
 		}
 	}
+
 	alchemy: {
 		starcore: {
 			Title: Star Core Rite
 			Hint: After the Lunatic Cultist falls, the note "Three Stars as One" teaches it.
-			Brief: Two tier 3 crystals, exactly three aspects
-			Lore: Two crystals, one altar. Three stars together make a star core.
+			Brief: Two tier 3 crystals that together have exactly three aspects
+			Lore: On a seven-star altar, make a star core from two crystals. Together the two crystals must have exactly three aspects.
 			What:
 				'''
 				Each of the two crystals is split into base aspects (a composite into its two parents, down to fire, water, earth, air, life, void, order and chaos) and the union is taken. Exactly 3 aspects make a star core with one aspect in each slot; 2, or 4 and more, and the preview says "star count off" in red and the rite will not start.

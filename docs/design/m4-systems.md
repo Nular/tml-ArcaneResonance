@@ -2,6 +2,7 @@
 
 > 条目 it_7c3d1768（初版，`822456f`），it_b5c7f38b（按 `docs/dev/m4/plan-review.md` 修订，基线 `d55367b`；改了 1.2、1.3、1.6、2.4、3.2、4.2、7.1、8.2、10.1、10.3、10.4、新 10.5、13，逐条记录在 `docs/dev/m4/plan.md` 第 8 节）。只写设计，不改代码。基线 main `a7d2aba`（M3 完成）。执行计划见 `docs/dev/m4/plan.md`，本文是它的设计依据。
 > 依据：`docs/design/chosen-design.md`（第 3.1 节第 111 行"洞见"、4.5、4.7、5.1–5.4、8.1、11.1 的 M4 行）；`docs/design/m3-systems.md`（所有标 M4、H4、H5 的地方）；`docs/design/m3-glyph-combo.md`（id 49–52、编排上限 T＝1.61）；`docs/design/copy-style.md`；`docs/dev/m3/t6-review.md`、`t7-fix.md`（留到 M4/M5 的项）；现有代码。
+> 文案：本文写于 copy-style 第 2 版时期。现行玩家可见文字按第 3 版「讲人话」写，见 `docs/design/copy-style.md`。
 > 用户要求一路做完 M3、M4、M5，中途不停。所以本文**所有开放问题都给推荐默认，按默认推进，不问用户**。
 > 标注：**【估算】**＝数值、时长是作者估计，要在 M5 实测时调；**【未核实】**＝原版机制、变量名凭记忆，动手前反编译 tML 1.4.4.9 的 `tModLoader.dll` 确认；**【自创】**＝本文新定的规则。
 > 术语：chosen-design 的"混"＝代码里的"乱"（`AspectRegistry.Chaos`），本文统一写"乱"。阶段代号沿用 m3-systems 5.1：H4＝教徒后（`downedAncientCultist`），H5＝月后（`downedMoonlord`）。

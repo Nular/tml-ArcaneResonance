@@ -4,9 +4,7 @@ Ritual: {
 	Triggered: The magnetic ward unfolds: their machines stumble in the wandering field!
 }
 
-Rumor: {
-	Field: Everything the Martians own feeds on a magnet. Turn the field, and the instruments go blind.
-}
+Rumor.Field: During the Martian Madness you can set a magnetic ward. The saucer slows down, and shields often fail to come back.
 
 Buffs: {
 	MagnetDebuff: {

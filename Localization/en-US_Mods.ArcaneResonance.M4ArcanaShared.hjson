@@ -4,13 +4,9 @@ Items: {
 		Tooltip:
 			'''
 			Pedestal of the summon-form arcana; set in pairs on both sides of the core
-			"If the bell does not ring, what comes is not what you wanted"
+			"Pedestal of the summon-form arcana. Set them in pairs on both sides of the core."
 			'''
 	}
 }
 
-Tiles: {
-	SummonBellTile: {
-		MapEntry: Summon Bell Stand
-	}
-}
+Tiles.SummonBellTile.MapEntry: Summon Bell Stand

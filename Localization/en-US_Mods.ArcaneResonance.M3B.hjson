@@ -4,7 +4,7 @@ Items: {
 		Tooltip:
 			'''
 			Place on the ground to grow an Arcane Grove outward
-			"Green begins on one small altar."
+			"Place this altar and the land around it slowly becomes an Arcane Grove."
 			'''
 	}
 }
@@ -16,9 +16,7 @@ Tiles: {
 	GroveAltarTile.MapEntry: Grove Altar
 }
 
-Walls: {
-	GroveWall.MapEntry: Grove Wall
-}
+Walls.GroveWall.MapEntry: Grove Wall
 
 NPCs: {
 	GroveHare.DisplayName: Grove Hare
@@ -26,9 +24,10 @@ NPCs: {
 }
 
 Biomes: {
-	GroveBiome.DisplayName: Arcane Grove
+	GroveBiome: {
+		DisplayName: Arcane Grove
+		TownNPCDialogueName: the Grove Biome
+	}
 }
 
-Altar: {
-	Hover: "Grove: {0} / {1} tiles"
-}
+Altar.Hover: Grove: {0} / {1} tiles

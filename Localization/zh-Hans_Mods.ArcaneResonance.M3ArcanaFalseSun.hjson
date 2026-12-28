@@ -1,6 +1,4 @@
-Ritual: {
-	CounterLine: 伪日照着的地方，蛾魔不肯下蛋。
-}
+Ritual.CounterLine: 伪日照着的地方，蛾魔产的蛋少了一半。
 
 Items: {
 	FalseSunSigil: {
@@ -9,7 +7,7 @@ Items: {
 			'''
 			鼠标处升起伪日轮 16 秒，灼烧 22 格内的敌人
 			日食中：伪日照到的蛾魔产蛋少一半
-			“天上那轮会黑，手里这轮不会。”
+			“日食时对准蛾魔用，它产的蛋会少一半。”
 			'''
 		CoreLine: 阵核：{0}
 		ResidualLine: 残印：没有克制效果
@@ -23,6 +21,4 @@ Buffs: {
 	}
 }
 
-Projectiles: {
-	FalseSunProj.DisplayName: 伪日轮
-}
+Projectiles.FalseSunProj.DisplayName: 伪日轮

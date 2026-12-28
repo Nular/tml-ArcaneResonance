@@ -3,20 +3,20 @@ Entries: {
 		tuning_tower: {
 			Title: Tuning Tower
 			Hint: Finish the note "Ley", then find a ley line with the divining rod.
-			Brief: Stands on a ley line; towers join by light
-			Lore: One string plucked, the next one answers. The tower is the plucking hand.
+			Brief: Tuning towers stand on a ley line; two towers join with a beam
+			Lore: A tuning tower has to stand on a ley line. Once two towers are joined, a beam of light appears between them.
 			What:
 				'''
 				· Standing: 2 tiles wide, 4 tall. The middle of the tower has to be within 8 tiles of a node, or within 12 tiles of the ley line between two nodes. Off the line, it will not stand.
 				· Beams: two towers on the same ley line, at most 60 tiles apart, are joined by a beam of light. A tower has at most 3 beams; the nearest pairs join first.
-				· Tower crystal: once Plantera has fallen, one crystal can sit on top. Its aspect becomes the tendency around the tower, out to 3 aura cells from the tower's own cell (7x7 cells). A crystal of two aspects that make a composite sets that composite. Take the crystal out or pull the tower and the old tendency returns.
+				· Tower crystal: once Plantera has fallen, one crystal can sit on top. Its aspect becomes the tendency around the tower, out to 3 aura cells from the tower's own cell (7x7 cells). If the crystal is a composite of two aspects, it sets that composite aspect. Take the crystal out or pull the tower, and the old tendency returns.
 				'''
 			How:
 				'''
-				Materials are under Source. Before building, find the nodes with the divining rod; the ley lines run between them.
-				Two towers on one line, one near and one far, and a beam lights between them.
+				Materials are under How to get. Before building, find the nodes with the divining rod; the ley lines run between them.
+				Place two towers on the same ley line, one near and one far, and a beam of light lights between them.
 				Right-click a tower with a crystal in hand to set it; Shift + right-click with an empty hand takes it back. A tower does not block the way, and a crystal on it drops when the tower is pulled.
-				Margin: the aura under a beam rises by itself, no need to watch it. One tower is not a line; it takes two.
+				Margin: the aura under a beam rises by itself, so you do not need to watch it. One tower cannot make a line; it takes two.
 				'''
 			Obtain: At an anvil: 40 stone blocks, 8 iron or lead bars, 12 glass, 6 fallen stars. The note "Ley" has to be finished first.
 		}
@@ -24,8 +24,8 @@ Entries: {
 		tuning_net: {
 			Title: Tower Network
 			Hint: Build tuning towers, or finish the note "Ley".
-			Brief: Under the beams the aura rises and ore grows back
-			Lore: Where a line sounds, the ground answers.
+			Brief: Aura rises in cells a beam crosses, and stone grows ore back
+			Lore: Once two tuning towers are joined by a beam, the aura in the cells the beam crosses rises slowly, and ore grows back in the stone.
 			What:
 				'''
 				· Aura: every aura cell a beam crosses gains 2 natural aura every 5 seconds, up to 150 above its old level. When the beam is gone it falls back by 2 every 5 seconds.
@@ -47,28 +47,28 @@ Entries: {
 		pool_tuning: {
 			Title: Tuned Mana Pool
 			Hint: Finish the note "Brewing" and build a mana pool.
-			Brief: A crystal in the pool, same-aspect glyphs cost less
-			Lore: Even the water in the pool has a note of its own. The crystal sets it.
+			Brief: Put a crystal in the mana pool; same-aspect glyphs cost less mana
+			Lore: A mana pool can hold one crystal. Standing beside the pool, glyph spells of the same aspect cost less mana.
 			What:
 				'''
 				· Tuning slot: a mana pool has 1 slot for a crystal of tier 2 or more. Every aspect the crystal carries counts.
 				· Cheaper spells: within 6 tiles of the pool, glyph spells of a tuned aspect cost 10% less mana. It does not add to the book core's cut of the same aspect, the larger one counts, and the total cut stays at 35%.
-				· Output: when the aspect of the slot crystal is the tendency of the pool's aura cell (a tower's tendency counts), the pool fills 1.2 times as fast.
+				· Output: when the aspect of the slot crystal is the tendency of the pool's aura cell (a tendency a tuning tower has changed also counts), the pool fills 1.2 times as fast.
 				· Regen beside the pool: 2 per second before the Wall of Flesh, 4 after it, 6 after Plantera.
 				'''
 			How:
 				'''
 				Right-click the pool with a crystal to set it; Shift + right-click with an empty hand takes it out. A full slot or a crystal of too low a tier gets a message.
-				Hover the pool to see the slot crystals, the tendency of the cell, and whether they match.
-				Margin: a mismatch costs nothing, only the extra fifth. Move the pool to a node cell of the same aspect, or retune the land with a tower.
+				Hover the pool to see the slot crystal, the tendency of the cell, and whether the two match.
+				Margin: a mismatch costs nothing, only the extra fifth. Move the pool to a node cell of the same aspect, or change the tendency with a tuning tower.
 				'''
 		}
 
 		deep_pool: {
 			Title: Deep Pool
 			Hint: Defeat the three mechanical bosses and finish the note "Brewing".
-			Brief: A brass ring on the pool, three times the capacity
-			Lore: Deeper water, longer echo.
+			Brief: Fit the deep pool ring on a mana pool and capacity triples
+			Lore: Fit the deep pool ring on a mana pool and the capacity triples. The tuning slots also go from 1 to 2.
 			What:
 				'''
 				· Upgrade: right-click a mana pool with the deep pool ring and it becomes a deep pool. Capacity rises from 1000 to 3000 and the tuning slots from 1 to 2. The stored mana and the slot crystal stay.

@@ -1,6 +1,7 @@
 # 文案 v2 对照表：五页中文 v1 → v2
 
-> 2026-12-03，分支 m3/copy2（基于 main 570ba3d）。规范见 `docs/design/copy-style.md` 第 2 版。
+> 历史记录。第 2 版把句子收成箴言和口令，已不再作为现行写法。现行要求见 `docs/design/copy-style.md`。
+> 2026-12-03，分支 m3/copy2（基于 main 570ba3d）。当时规范见当时的 copy-style 第 2 版。
 > v1 ＝ 提交 0d05c2b（M3 文案第 1 轮）的中文；v2 ＝ 本分支。只改了 Codex hjson 里这 5 页的 `Entries:`，标题不变。
 > 英文同步改了意思和新增的数字，句子按英文习惯写，不逐字对照。
 

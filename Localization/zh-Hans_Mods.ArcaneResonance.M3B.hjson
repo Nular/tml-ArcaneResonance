@@ -4,7 +4,7 @@ Items: {
 		Tooltip:
 			'''
 			立在地上，向外转出奥术林地
-			“绿从一座台上起。”
+			“放下这座祭坛，周围会慢慢变成奥术林地。”
 			'''
 	}
 }
@@ -16,9 +16,7 @@ Tiles: {
 	GroveAltarTile.MapEntry: 林地祭坛
 }
 
-Walls: {
-	GroveWall.MapEntry: 林地墙
-}
+Walls.GroveWall.MapEntry: 林地墙
 
 NPCs: {
 	GroveHare.DisplayName: 林地灵兔
@@ -26,9 +24,10 @@ NPCs: {
 }
 
 Biomes: {
-	GroveBiome.DisplayName: 奥术林地
+	GroveBiome: {
+		DisplayName: 奥术林地
+		// TownNPCDialogueName: the Grove Biome
+	}
 }
 
-Altar: {
-	Hover: 林地：{0} / {1} 格
-}
+Altar.Hover: 林地：{0} / {1} 格

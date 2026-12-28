@@ -3,8 +3,8 @@ Entries: {
 		discord_spread: {
 			Title: Spreading Discord Land
 			Hint: Defeat the Wall of Flesh.
-			Brief: After the Wall of Flesh, on Standard: discord land creeps outward; after Plantera purification reaches twice as far
-			Lore: Discord does not stop by itself. It only falls quiet where someone is listening.
+			Brief: After the Wall of Flesh on Standard, discord land spreads; after Plantera, purification reaches twice as far
+			Lore: After the Wall of Flesh falls, if the server sets Discord Land to Standard, discord land spreads into neighbouring cells. Purification can clear it.
 			What:
 				'''
 				Once the Wall of Flesh is down and the server setting "Discord Land" is Standard, discord land no longer stays in its own cell. It creeps to the neighbours. Mild keeps the old rule: no spread.
@@ -26,7 +26,7 @@ Entries: {
 			Title: The Discord Tide
 			Hint: Witness one discord tide, or pick up an Off-Key Shard.
 			Brief: When dissonance is high the tide comes in: rifts open, fill the bar, the Off-Key One steps out
-			Lore: The ground listened too long to a wrong note, and began to sing it.
+			Lore: When dissonance builds too high, a discord tide starts. Rifts open on the ground, and the Off-Key One steps out once the bar is full.
 			What:
 				'''
 				The discord tide is a hardmode event.
@@ -50,7 +50,7 @@ Entries: {
 			Title: Tide Creatures
 			Hint: Witness one discord tide, or pick up an Off-Key Shard.
 			Brief: Four tide monsters, the rift and the Off-Key One
-			Lore: They did not come to fight. They came to finish a song.
+			Lore: A discord tide brings four kinds of tide monsters and the rifts. Once the bar is full, the Off-Key One steps out.
 			What:
 				'''
 				Numbers are for Classic mode; Expert and Master scale as vanilla does.

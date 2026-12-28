@@ -3,9 +3,7 @@ Ritual: {
 	Unlocked: You have read the burning tree: the arcanum "Wet Wood Curse" is noted down.
 }
 
-Rumor: {
-	Rain: In the Pumpkin Moon a tree burns of its own accord. Rain on it, and the fire goes hoarse.
-}
+Rumor.Rain: In the Pumpkin Moon, use Wet Wood Curse on Mourning Wood. Fewer of its flames come out, and the rest are weaker.
 
 Items: {
 	CoreLine: Core: {0}
@@ -17,7 +15,7 @@ Items: {
 			'''
 			Rains for 4 s where you point: enemies inside are hurt and soaked for 10 s
 			Against Mourning Wood in the Pumpkin Moon: about 3 in 10 of its flames never leave it, the rest are 30% weaker
-			"Wet wood will not catch"
+			"In the Pumpkin Moon, use it on Mourning Wood. About 3 in 10 of its flames never leave it."
 			'''
 	}
 }
@@ -29,6 +27,4 @@ Buffs: {
 	}
 }
 
-Projectiles: {
-	WetRainProj.DisplayName: Wet Wood Curse
-}
+Projectiles.WetRainProj.DisplayName: Wet Wood Curse

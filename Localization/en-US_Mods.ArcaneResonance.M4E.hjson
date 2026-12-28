@@ -4,7 +4,7 @@ Items: {
 		Tooltip:
 			'''
 			While a glyph book or magic weapon is held, equipment zone damage +4%
-			"The rules on a finger keep the hand steady."
+			"While a glyph book or magic weapon is held, equipment zone damage +4%."
 			'''
 	}
 
@@ -14,7 +14,7 @@ Items: {
 			'''
 			6 to 8 tiles from a mana pool, regain 2 more mana per second (within 6 tiles the pool is already at the cap, so nothing is added)
 			Pool Swallow pays 25% instead of 20%
-			"The heartbeat of the pool, worn on the chest."
+			"6 to 8 tiles from a mana pool, regain 2 more mana per second."
 			'''
 	}
 
@@ -24,7 +24,7 @@ Items: {
 			'''
 			Insight fades twice as fast, hallucinations come half as often
 			The life cost of the overflow tier falls to 1.5%
-			"Not everything you hear is true."
+			"Insight fades faster, and hallucinations come half as often."
 			'''
 		Now: Insight now: {0}
 	}
@@ -47,14 +47,12 @@ Aether: {
 	Wait: Aether: ready again in {0} s
 }
 
-Gate3: {
-	Riddle: Behind two doors, the third is not in the earth. Go where no wind blows. Four colours of light for a key, and stardust the heaviest.
-}
+Gate3.Riddle: A two-socket staff can take a third socket. Do it in space. Offerings are 5 solar, 5 vortex, 5 nebula, and 10 stardust fragments.
 
 Rumor: {
-	Gate3: Do not put the two-socket staff away. The third door is not underground. It is where no wind blows, and it wants fragments of four colours.
-	Aether: Aether in a staff is not for hitting harder. It lets you stand one second longer when you fall.
-	Gear: Some keep the rules on a ring, some wear the pool on their chest. Small things. Do not sneer at them.
+	Gate3: A two-socket staff can take one more socket. The third door is done in space, and it wants four kinds of celestial fragments, with the most stardust.
+	Aether: An aether crystal in a staff leaves you at 1 life after a fatal hit, with 1 second of immunity. Once per weapon per 120 seconds.
+	Gear: The Order Ring adds damage, the Pool Heart Pendant restores more mana near a pool, and the Stillness Amulet makes insight fade faster.
 }
 
 Condition: {

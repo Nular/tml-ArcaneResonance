@@ -10,7 +10,7 @@ Items: {
 			'''
 			Fires a cog rune: the first enemy it hits is held. A normal enemy is rooted for 2 s; a boss or a part of one is slowed 15% for 3 s.
 			Against Skeletron Prime: the arm nearest to your cursor is locked, the other three carry on.
-			"Jam one cog, and one hand stops."
+			"Aim at one of Skeletron Prime's arms to lock that hand."
 			'''
 		CoreLine: Core: {0}
 		ResidualLine: Residual sigil: no counter effect
@@ -29,6 +29,4 @@ Buffs: {
 	}
 }
 
-Projectiles: {
-	GearLockRuneProj.DisplayName: Cog Rune
-}
+Projectiles.GearLockRuneProj.DisplayName: Cog Rune

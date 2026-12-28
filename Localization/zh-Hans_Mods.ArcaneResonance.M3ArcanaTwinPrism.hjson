@@ -1,6 +1,4 @@
-Ritual: {
-	CounterLine: 棱镜一转，光回头找它的主人。
-}
+Ritual.CounterLine: 棱镜一转，光回头找它的主人。
 
 Items: {
 	TwinPrismSigil: {
@@ -9,7 +7,7 @@ Items: {
 			'''
 			两面棱镜浮在身前 16 秒，向最近的敌人射光弹
 			激光眼的激光碰到棱镜，折回去烧它自己
-			“镜不挡光，镜还光。”
+			“激光眼的激光碰到棱镜，会折回去打它自己。”
 			'''
 		CoreLine: 阵核：{0}
 		ResidualLine: 残印：没有克制效果

@@ -4,9 +4,7 @@ Ritual: {
 	Triggered: 炉心点燃了：霜夜里有了一片暖地！
 }
 
-Rumor: {
-	Coals: 冷到极处，火要埋进炉里，才不会灭。
-}
+Rumor.Coals: 霜月夜里可以在地表做炉心。范围内的人不会被冻住，冰雪女王的冰也会变慢。
 
 Buffs: {
 	HearthDebuff: {

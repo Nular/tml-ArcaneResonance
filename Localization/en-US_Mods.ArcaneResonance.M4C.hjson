@@ -5,7 +5,7 @@ Items: {
 			'''
 			Holds 5 aspects, 100 points
 			Right-click: fuse (empty hand), transmute (bars), brew (bottle)
-			"It will change even gold."
+			"Hold 10 bars and right-click to turn them into the next bar, up to gold."
 			'''
 	}
 
@@ -15,7 +15,7 @@ Items: {
 			'''
 			10% increased damage
 			Only the highest potion bonus counts
-			"Stars that will not sink."
+			"Brewed in the Philosopher's Cauldron. Also an offering for the sky seal."
 			'''
 	}
 
@@ -24,14 +24,12 @@ Items: {
 		Tooltip:
 			'''
 			Lowers insight by 25; it cannot rise for 60 seconds
-			"The water is clear. The drinker, not yet."
+			"Drink it and insight drops at once, then cannot rise for one minute."
 			'''
 	}
 }
 
-Tiles: {
-	PhilosopherCauldronTile.MapEntry: Philosopher's Cauldron
-}
+Tiles.PhilosopherCauldronTile.MapEntry: Philosopher's Cauldron
 
 Buffs: {
 	CelestialBuff: {
@@ -49,7 +47,7 @@ Cauldron: {
 	NoBars: The server does not see those bars in your bag. Try again in a moment.
 	Transmuted: Transmuted: {0} x{1}
 	Brewed: Brewed: {0}
-	CanFuse: "Empty hand, right-click: fuse {0} and {1} into {2}"
-	CanBrew: "Bottle makes: {0}"
-	CanTransmute: "Right-click: {0} {1} become {2} {3} (uses {4} order)"
+	CanFuse: Empty hand, right-click: fuse {0} and {1} into {2}
+	CanBrew: Bottle makes: {0}
+	CanTransmute: Right-click: {0} {1} become {2} {3} (uses {4} order)
 }

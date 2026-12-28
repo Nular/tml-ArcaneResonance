@@ -1,6 +1,4 @@
-Ritual: {
-	CounterLine: 水与土渗进铁甲——铁蛇生锈了！
-}
+Ritual.CounterLine: 水与土渗进铁甲——铁蛇生锈了！
 
 Items: {
 	RustRainSigil: {
@@ -9,7 +7,7 @@ Items: {
 			'''
 			落下一场 20 秒的锈雨：雨里的金属和机械类敌人护甲减 15。
 			对毁灭者：每一节体节护甲再减 15，探测器少放出一些。
-			“铁遇水与土，终要生锈。”
+			“雨里的金属和机械敌人护甲会变薄。”
 			'''
 		CoreLine: 阵核：{0}
 		ResidualLine: 残印：没有克制效果
@@ -23,6 +21,4 @@ Buffs: {
 	}
 }
 
-Projectiles: {
-	RustRainFieldProj.DisplayName: 锈蚀雨领域
-}
+Projectiles.RustRainFieldProj.DisplayName: 锈蚀雨领域

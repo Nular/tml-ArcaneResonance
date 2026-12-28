@@ -4,7 +4,7 @@ Entries: {
 			Title: Grove Altar
 			Hint: Defeat the Wall of Flesh and finish the tier 2 note "The Grove Seed".
 			Brief: One life crystal, one altar; the grove grows to 80 tiles
-			Lore: Green begins on one small altar. Where it stands, the grove grows.
+			Lore: After the Grove Altar rite succeeds, place the altar on the ground and an Arcane Grove slowly grows around it.
 			What:
 				'''
 				The Grove Altar rite is a small rite and leaves no residual sigil: with a wrong condition the diagram will not start. It makes one altar, and the life crystal in the core is used up.
@@ -33,8 +33,8 @@ Entries: {
 		grove: {
 			Title: Arcane Grove
 			Hint: Place a Grove Altar.
-			Brief: Ground that resists corruption; natural aura +200
-			Lore: Green ground remembers who woke it.
+			Brief: Ground that resists corruption; natural aura rises by 200
+			Lore: The Arcane Grove is ground turned by an altar. Aura here rises, and Corruption, Crimson and Hallow cannot turn these blocks.
 			What:
 				'''
 				The Arcane Grove is ground turned by an altar. It has four parts: Grove Grass (from grass), Grove Stone (from stone), Grove Leaf Block (from dirt) and Grove Wall (from natural walls). Mined, they drop dirt or stone blocks.
@@ -58,8 +58,8 @@ Entries: {
 		n_grove: {
 			Title: Tier 2 Note: The Grove Seed
 			Hint: Finish the tier 2 note "Purification" and defeat the Wall of Flesh.
-			Brief: Life 4, Earth 3, Water 3; a life line joins them
-			Lore: To keep ground green, give it a place to stand.
+			Brief: Life 4, Earth 3, Water 3; a line of Life joins Water and Earth
+			Lore: After this tier 2 note is finished, you can perform the Grove Altar rite and turn a patch of ground into an Arcane Grove.
 			What:
 				'''
 				A tier 2 note. Cost: Life 4, Earth 3, Water 3. Made at a Research Desk with aura 400 or more, after the tier 2 note "Purification", with the Wall of Flesh down.

@@ -1,6 +1,4 @@
-Ritual: {
-	CounterLine: 枯荣同转——藤蔓忘了自己的步子！
-}
+Ritual.CounterLine: 枯荣同转——藤蔓忘了自己的步子！
 
 Items: {
 	WitheringSigil: {
@@ -9,7 +7,7 @@ Items: {
 			'''
 			立起一座 20 秒的枯荣领域：区内的人每秒回血，敌人每秒受伤，植物类加倍。
 			对世纪之花：钩变慢，转阶段放出的触手少约一半。
-			“花开花谢，只隔一线。”
+			“领域里你回血，敌人受伤，植物类敌人受伤加倍。”
 			'''
 		CoreLine: 阵核：{0}
 		ResidualLine: 残印：没有克制效果
@@ -44,10 +42,8 @@ Tiles: {
 Buffs: {
 	WitheringDebuff: {
 		DisplayName: 枯荣轮转
-		Description: 藤蔓忘了自己的步子
+		Description: 世纪之花的钩变慢了，转阶段放出的触手也少了
 	}
 }
 
-Projectiles: {
-	WitheringFieldProj.DisplayName: 枯荣领域
-}
+Projectiles.WitheringFieldProj.DisplayName: 枯荣领域

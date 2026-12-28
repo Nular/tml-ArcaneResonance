@@ -6,8 +6,8 @@ Items: {
 			Stands on a ley line
 			Towers on the same line, at most 60 tiles apart, are joined by a beam of light
 			Under a beam the aura rises, and ore slowly grows back in the stone
-			After Plantera a crystal can sit on top and retune the land around it
-			"The tower is the hand that plucks the string."
+			After Plantera a crystal can sit on top and change the tendency around it
+			"Put a crystal on the tower to change the tendency around it."
 			'''
 	}
 
@@ -18,7 +18,7 @@ Items: {
 			Right-click a mana pool with it to deepen the pool
 			Capacity 3000, two tuning slots, both aspects count
 			Needs all three mechanical bosses defeated
-			"Deeper water, longer echo."
+			"A deep pool holds more mana and can tune two aspects at once."
 			'''
 	}
 }
@@ -32,9 +32,9 @@ Tower: {
 	NoAspect: none
 	Empty: no crystal
 	Line: Tuning tower  |  beams {0}  |  tower crystal {1}
-	Hint: Right-click with a crystal to retune the land around
+	Hint: Right-click with a crystal to change the tendency around it
 	NotOnLine: A tuning tower has to stand on a ley line: within 8 tiles of a node, or within 12 tiles of the line between two nodes. A divining rod finds them.
-	NeedPlantera: The tower does not answer a crystal yet. Something in the jungle has to fall first.
+	NeedPlantera: Defeat Plantera first. Then the tower can hold a crystal.
 	Full: The tower already holds a crystal. Shift + right-click takes it out.
 }
 
@@ -43,12 +43,12 @@ Pool: {
 	DeepName: Deep Pool
 	SlotEmpty: empty
 	TuneLine: "{0}  |  tuning: {1}"
-	TuneHint: Right-click with a crystal of tier {0} or more: same-aspect glyph spells cost 10% less beside it
+	TuneHint: Right-click with a crystal of tier {0} or higher: same-aspect glyph spells cost 10% less beside it
 	Matches: Matches the land here ({0}): the pool fills 20% faster
 	NoMatch: The land here leans {0}: no match
 	AlreadyDeep: This pool is already deep.
-	NeedMech: The ring will not fit yet. The three mechanical bosses have to fall first.
-	TierLow: The pool only tunes to a crystal of tier {0} or more.
+	NeedMech: Defeat all three mechanical bosses first. Then the deep pool ring will fit.
+	TierLow: This crystal's tier is too low. It needs tier {0} or higher.
 	SlotsFull: Every tuning slot is taken. Shift + right-click takes the last crystal out.
 }
 

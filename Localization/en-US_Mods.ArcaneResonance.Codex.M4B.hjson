@@ -3,8 +3,8 @@ Entries: {
 		forbidden: {
 			Title: Forbidden Glyphs
 			Hint: After the Cultist falls, a few glyphs in the book are marked red.
-			Brief: Six glyphs with a price; each cast raises insight
-			Lore: Not every glyph is free. Some are paid for in something else.
+			Brief: Six glyphs with a cost; each cast raises insight
+			Lore: These six glyphs raise insight every time you cast them. In the Overflow tier they also cost life.
 			What:
 				'''
 				Six glyphs that add insight with every cast: each forbidden glyph in one release counts once, and a minute adds at most 6. In the Overflow insight tier a release with a forbidden glyph also costs 3% of max life, and below 30% of max life it does not leave the book. Their damage goes through the arrangement and is held by its ceiling of 1.61, so they are no stronger than other glyphs.
@@ -18,11 +18,12 @@ Entries: {
 			How: In the assembly screen their cells have a dull red frame. Rewind goes between sentences (the chant lane), Name Seal into a seal slot, the rest as usual.
 			Obtain: Research notes: Forbidden I opens Rewind and Void Step (after the Cultist); Forbidden II opens Blind the Crowd (after Forbidden I and scanning a celestial pillar); Forbidden III opens Soul Eater (after the Moon Lord); Forbidden IV opens Eclipse; Forbidden V opens Name Seal.
 		}
+
 		ultimate: {
 			Title: Ultimate Glyphs
 			Hint: Break a celestial pillar, then forge one.
-			Brief: Once per 30 s, let go with a full charge
-			Lore: When the sentence is said, one more is pressed under the corner of the page.
+			Brief: Once per 30 s, an extra cast when you release a full charge
+			Lore: An ultimate glyph goes in a seal slot. When you release a full charge, it fires once more besides that shot.
 			What:
 				'''
 				The four ultimate glyphs are seals: they go into a seal slot, act on the whole page, and a book carries only one.
@@ -36,11 +37,12 @@ Entries: {
 			How: Right-click the glyph item to learn it, then drag it into a seal slot in the assembly screen. When the charge is full, its rune floats over your hand.
 			Obtain: After the matching pillar is broken, make the glyph item with the forging rite (Qiyao altar).
 		}
+
 		poolswallow: {
 			Title: Pool Swallow
 			Hint: Stand within 8 tiles of a mana pool and the glyph spares your mana.
-			Brief: A pool pays 20% of the cost, multiplied with the core
-			Lore: A pool does not push away a cup held out to it.
+			Brief: A mana pool within 8 tiles pays 20% of the cost
+			Lore: Pool Swallow is a seal. When you cast beside a mana pool, the pool pays part of the mana cost.
 			What:
 				'''
 				Pool Swallow is a seal. When a page that carries it is cast with a mana pool within 8 tiles that holds at least 30 mana, your cost is 20% lower and the pool pays that 20%.
@@ -51,11 +53,12 @@ Entries: {
 			How: Drag it into a seal slot in the assembly screen.
 			Obtain: Research note The Second Pool (after the Cultist).
 		}
+
 		seal2: {
 			Title: The Second Seal Slot
 			Hint: Bind the book to gold and the page gains a seal slot.
-			Brief: Echo and Pact can go together
-			Lore: A corner wide enough takes two stamps.
+			Brief: Echo and Pact can be equipped together
+			Lore: From gold tier on, each page has two seal slots, so you can fit two different seals.
 			What:
 				'''
 				From gold (binding 7) each page has two seal slots, one before. The same seal goes in once; an ultimate glyph once in the whole book.

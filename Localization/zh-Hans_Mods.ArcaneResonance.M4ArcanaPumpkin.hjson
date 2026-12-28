@@ -3,9 +3,7 @@ Ritual: {
 	Unlocked: 烧着的树你读懂了：秘仪“湿木咒”已记下。
 }
 
-Rumor: {
-	Rain: 南瓜月里有棵树自己烧着。雨一浇，它的火就哑了。
-}
+Rumor.Rain: 南瓜月里对哀木用湿木咒。它吐出的火会少一些，剩下的也更弱。
 
 Items: {
 	CoreLine: 阵核：{0}
@@ -17,7 +15,7 @@ Items: {
 			'''
 			落下 4 秒湿雨：范围内的敌人受伤，并被淋湿 10 秒
 			南瓜月里对哀木：吐出的火约少三成，剩下的弱三成
-			“湿木头点不着”
+			“南瓜月里对哀木用，它吐出的火约少三成。”
 			'''
 	}
 }
@@ -29,6 +27,4 @@ Buffs: {
 	}
 }
 
-Projectiles: {
-	WetRainProj.DisplayName: 湿木咒
-}
+Projectiles.WetRainProj.DisplayName: 湿木咒

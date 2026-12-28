@@ -1,6 +1,6 @@
 Items: {
-	CoreLine: "Core: {0}"
-	ResidualLine: "Residual sigil: no counter effect"
+	CoreLine: Core: {0}
+	ResidualLine: Residual sigil: no counter effect
 
 	GenericBlockSigil: {
 		DisplayName: Universal Block Sigil
@@ -8,7 +8,7 @@ Items: {
 			'''
 			Flings a seal mark at the cursor: an enemy it hits is held still for 1.5 s (a boss is only slowed by a tenth, for 8 s)
 			A boss takes at most 6% of its max life; it knows no signature and counters nothing
-			"A lock knows locks. It does not ask whose."
+			"An enemy it hits is held still. A boss is only slowed."
 			'''
 	}
 }
@@ -20,6 +20,4 @@ Buffs: {
 	}
 }
 
-Projectiles: {
-	BindProj.DisplayName: Seal Mark
-}
+Projectiles.BindProj.DisplayName: Seal Mark

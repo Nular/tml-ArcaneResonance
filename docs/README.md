@@ -13,7 +13,7 @@
 | 找源码、改存档、加消息或配方 | [开发约定](dev/conventions.md) · [仪式结算和旧档兼容](dev/m6/a.md) |
 | 编译、跑离线回归、准备多人试玩 | [验证指南](dev/testing.md) · [工作树与打包](dev/worktree-rules.md) |
 | 从其他模组注册魔素、首领签名和线索 | [Mod.Call 接口与示例](dev/m5/modcall.md) · [实现](../Common/Api/ArcaneApi.cs) |
-| 改图录、物品提示或译文 | [文案风格](design/copy-style.md) · [五页改写对照](dev/m3/copy-v2-samples.md) · [双语检查](../tools/codex_check.py) |
+| 改图录、物品提示或译文 | [文案：讲人话](design/copy-style.md) · [双语检查](../tools/codex_check.py) |
 | 找一项改动最早的动机、评审或测试输出 | [开发记录索引](dev/history.md) · [设计决定](design/decisions.md) |
 
 ## 按玩法读设计

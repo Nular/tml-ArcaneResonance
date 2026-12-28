@@ -3,8 +3,8 @@ Entries: {
 		tide: {
 			Title: Discord Tide - Tune Toll
 			Hint: Finish the tier 2 note "Purity", then bring a Chaos-Void crystal, and put a tuning tower within 20 tiles of the circle.
-			Brief: One true note: rifts wait about 1.67 times longer
-			Lore: What is out of tune fears one true note. Once it rings, the noise slows.
+			Brief: Rifts wait about 1.67 times longer between monsters
+			Lore: When the discord tide starts and the first rift opens within 80 tiles, Tune Toll wakes. After it wakes, nearby rifts wait longer between monsters.
 			What:
 				'''
 				Signature: Chaos fixed, the other aspect depends on the world (Void or Order), domain form.

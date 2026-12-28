@@ -2,7 +2,7 @@ UI: {
 	Rebind8: {
 		Locked: "{0}: the gate is not met, no recipe is visible yet."
 		NeedNote: "{0}: the gate is met; make the matching research note at the research table to see the recipe."
-		Recipe: "{0}: the core must hold \"{1}\"; offerings {2}; {3}."
+		Recipe: '''{0}: the core must hold "{1}"; offerings {2}; {3}.'''
 		Offer: one each of lead, tin, iron, copper, silver and gold bar, 1 Enchanted Mercury, 20 Luminite Bars
 		Site: any hour, in space
 	}
@@ -14,7 +14,7 @@ Entries: {
 			Title: Rebinding: Gold Tier
 			Hint: After the Lunatic Cultist and the Solar Pillar have fallen, the note "Rite of the Gold Tier" teaches it.
 			Brief: Silver to gold: noon, the surface, 30 gold bars
-			Lore: Gold is the metal of the sun. The sun will not know anyone in the dark.
+			Lore: Gold tier waits until the Solar Pillar has fallen, and the rite is done at noon on the surface.
 			What:
 				'''
 				Binds a silver-tier glyph book to the gold tier (tier 7). The same book rises one tier; its pages, chain, book core and seals stay as they were. A gold-tier book has base damage 123 and 2 seal slots.
@@ -32,11 +32,12 @@ Entries: {
 				'''
 			Obtain: The rite makes no new item. It raises the book one tier.
 		}
+
 		rebind_quint: {
 			Title: Rebinding: Quintessence Tier
 			Hint: After the Moon Lord has fallen, the note "Rite of the Quintessence" teaches it.
-			Brief: The last tier: an aether crystal core, in space, one of each metal
-			Lore: Seven metals make one hand, and the fifth thing lies in the palm.
+			Brief: The last tier: an aether crystal core, done in space
+			Lore: Quintessence is the last tier. The core must be an aether crystal, and the rite is done in space.
 			What:
 				'''
 				Binds a gold-tier glyph book to the quintessence tier (tier 8, the last). The same book rises one tier; its pages, chain, book core and seals stay as they were. A quintessence-tier book has base damage 162.
@@ -54,12 +55,13 @@ Entries: {
 			Obtain: The rite makes no new item. It raises the book one tier.
 		}
 	}
+
 	aspects: {
 		aether: {
 			Title: Aether
 			Hint: After the Moon Lord has fallen, the fourth layer of the synthesis tree opens.
-			Brief: Light + spirit, deathless and unchanging; used only in binding and the end game
-			Lore: Below the moon are four elements. Above it is the fifth.
+			Brief: Light and spirit make aether, used in binding and the end game
+			Lore: Aether is the 18th aspect, made from light and spirit. It is used in quintessence binding and the aether inlay.
 			What:
 				'''
 				The 18th aspect, the one node of the fourth layer of the synthesis tree, made from light and spirit. Aether does not decay and does not change: it never grows by itself in the world, and it is never among the first three of any arcanum signature.
@@ -75,12 +77,13 @@ Entries: {
 			Obtain: Aether has no item form, only amounts and the aether crystal.
 		}
 	}
+
 	alchemy: {
 		aethercrystal: {
 			Title: Aether Crystal
 			Hint: After the Moon Lord has fallen, the fusing rite has one more way.
-			Brief: A light crystal and a spirit crystal, fused in space
-			Lore: The kept daylight and the echo of the dead meet at the end of the sky and set into one crystal.
+			Brief: Fuse a light crystal and a spirit crystal in space
+			Lore: After the Moon Lord falls, you can fuse a light crystal and a spirit crystal into an aether crystal in space.
 			What:
 				'''
 				In the fusing rite, put a light crystal in the core and a spirit crystal in the work slot (both tier 3, no trait). It makes a single-aspect aether crystal: tier 3, quality the mean of the two minus 10.
@@ -98,11 +101,12 @@ Entries: {
 				'''
 			Obtain: An aether crystal is made by the rite. It cannot be crafted.
 		}
+
 		ultforge: {
 			Title: Forging the Ultimate
 			Hint: After any celestial pillar has fallen, its recipe shows.
-			Brief: 20 pillar shards + 10 souls of light, in space, one ultimate glyph
-			Lore: The pillar has fallen, but its shards remember how it stood.
+			Brief: 20 pillar shards and 10 souls of light, in space, one ultimate glyph
+			Lore: After a celestial pillar falls, you can make the matching ultimate glyph from its shards in space.
 			What:
 				'''
 				Four crafting rites, one per pillar, each making the matching ultimate glyph item:

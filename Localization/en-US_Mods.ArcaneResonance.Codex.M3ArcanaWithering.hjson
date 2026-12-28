@@ -4,7 +4,7 @@ Entries: {
 			Title: Plantera - Wheel of Wither and Bloom
 			Hint: Finish the note "Dawn and Dusk", then gather the witherbloom and a Life-Void crystal.
 			Brief: Life-Void, domain; hooks 20% slower, tentacles halved
-			Lore: Bloom and rot were one flower. Turn it, and the vines lose their own pace.
+			Lore: Cast Wheel of Wither and Bloom on Plantera, and its hooks slow down. About half of the tentacles at the phase change never appear.
 			What:
 				'''
 				Signature: Life fixed, the second aspect is Void or Chaos depending on the world, domain form. Counter "Bloom and rot, turning" lasts 15 s (expert 12 s, master 9.75 s):
@@ -31,7 +31,7 @@ Entries: {
 			Title: Gloommoss and Witherbloom
 			Hint: Finish the note "Dawn and Dusk".
 			Brief: Vineheart crossed with gloommoss gives witherbloom
-			Lore: The vine leans to the light, the moss to the dark. Plant them side by side and a third thing grows.
+			Lore: Plant vineheart and gloommoss side by side and cross them, and you get witherbloom.
 			What:
 				'''
 				· Gloommoss: Void 2, Chaos 1. Grows wild on corrupt and crimson grass by the usual rules of the biome parents; x1.5 growth at night.
@@ -51,8 +51,8 @@ Entries: {
 		n_dawndusk: {
 			Title: Note: Dawn and Dusk
 			Hint: Defeat any mechanical boss and build a research table.
-			Brief: Life, Void, Order; the door to the Wheel
-			Lore: Dawn and dusk lie one line apart. On the line, a flower: half opens, half withers.
+			Brief: Life 3, Void 3, Order 2; unlocks Wheel of Wither and Bloom
+			Lore: After this note is finished, you can cross witherbloom, grow a Life-Void crystal, and make the Wheel of Wither and Bloom sigil.
 			What:
 				'''
 				Gate note. Base cost: Life 3, Void 3, Order 2. Anchors: Life, Void, Order. Needs any mechanical boss defeated, the same condition under which vanilla grows Plantera's bulb.

@@ -8,7 +8,7 @@ Items: {
 			'''
 			在脚下钉一根锚，持续 20 秒：20 格内的非 Boss 敌人移动慢 20%，范围里的玩家不被击退
 			不认任何签名，没有克制效果，也不影响 Boss
-			“锚不管风向，只管不走”
+			“领域里的非 Boss 敌人变慢，玩家不会被击退。”
 			'''
 	}
 }
@@ -20,6 +20,4 @@ Buffs: {
 	}
 }
 
-Projectiles: {
-	AnchorProj.DisplayName: 定锚
-}
+Projectiles.AnchorProj.DisplayName: 定锚

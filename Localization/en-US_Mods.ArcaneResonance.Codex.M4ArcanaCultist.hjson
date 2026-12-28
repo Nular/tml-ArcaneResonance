@@ -3,8 +3,8 @@ Entries: {
 		cultist: {
 			Title: Lunatic Cultist - True Name Chant
 			Hint: Finish the note "True Name"; to start the rite you must also have half of the Lunatic Cultist's page lit in your true-name book.
-			Brief: Say the name: the real one is outlined for two clones
-			Lore: Say the name, and the shadows no longer count.
+			Brief: After the true name, the real one is outlined for two clone rounds
+			Lore: After you speak the Lunatic Cultist's true name, the real one is outlined in gold for two clone rounds.
 			What:
 				'''
 				Signature: Void-Order, fixed, summon form. The core must match both void and order; any other core makes only a residual sigil.

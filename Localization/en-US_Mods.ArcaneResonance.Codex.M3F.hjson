@@ -3,11 +3,11 @@ Entries: {
 		effects: {
 			Title: What the Inlay Sings
 			Hint: Finish the Inlay research and keep a crystal of tier 2 or higher.
-			Brief: The crystal's aspect decides its line
-			Lore: Whatever sits in the socket sings. Each of the eight strings has a line.
+			Brief: The crystal's aspect decides the inlay effect
+			Lore: Set a crystal in a magic weapon's socket, and the effect follows the crystal's aspect. It works only while the weapon is in your hand.
 			What:
 				'''
-				A crystal set in a magic weapon's socket gives an effect by its aspect. It works only while the weapon is in your hand. One line for each base aspect:
+				A crystal set in a magic weapon's socket gives an effect by its aspect. It works only while the weapon is in your hand. Put the weapon down and the effect stops. Each base aspect has one effect:
 				· Fire, Embers: on a kill, other enemies within 6 tiles burn for 3 s. Once per 2 s.
 				· Water, Soaking: a hit makes the enemy wet for 3 s.
 				· Earth, Bulwark: damage taken -3%.
@@ -29,14 +29,15 @@ Entries: {
 				'''
 			Obtain: See "Uses of Crystals" for crystals. Sockets come from the opening rite.
 		}
+
 		unique: {
 			Title: The Composite Lines
-			Hint: Composite aspects sing only after the Wall of Flesh.
-			Brief: A composite crystal sings its own line
-			Lore: Two strings sound together and a ninth note is born. It borrows no voice from its parents.
+			Hint: After the Wall of Flesh, crystals of composite aspects give their own effects.
+			Brief: A composite crystal gives its own unique effect
+			Lore: A crystal with a composite aspect gives its own unique effect, and no longer gives the effects of its two base aspects.
 			What:
 				'''
-				A crystal with a composite aspect gives one of the effects below and no longer gives its parents'. Each wakes when the world reaches a stage; an effect not yet awake is grey in the tooltip.
+				A crystal with a composite aspect gives one of the effects below and no longer gives the effects of its two base aspects. Each effect starts working when the world reaches a stage; an effect that is not yet active is grey in the tooltip.
 				· Magma, Molten Heart (after the Wall of Flesh): every 12th hit leaves a molten pool for 3 s; enemies in it take 20% of the weapon's damage a second. Once per 4 s.
 				· Crystalline, Prism (after the Wall of Flesh): every 6th time a shot ends on a block or an enemy it refracts once at 18% damage. Melee swings do not count.
 				· Growth, Bloom (after the Wall of Flesh): on a kill, magic herbs, mana blooms and lingering plants in the 3x3 around it ripen one stage. Once per 8 s.
@@ -61,11 +62,12 @@ Entries: {
 				'''
 			Obtain: Composite crystals come from fusing, see "Uses of Crystals".
 		}
+
 		runes: {
 			Title: Rune Shards
 			Hint: Hold a rune shard.
-			Brief: No aspect, one line each
-			Lore: A shard remembers its owner. Set it in a socket and it sings for him.
+			Brief: Rune shards ignore aspect; each has one fixed effect
+			Lore: A rune shard is cast from a boss shard. Set it in a weapon socket and you get that shard's fixed effect.
 			What:
 				'''
 				A rune shard is cast from a boss shard and gives one fixed effect, whatever the aspects. It sits in a socket like a crystal but adds no flat number.

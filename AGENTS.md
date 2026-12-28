@@ -9,7 +9,7 @@
 | 上次做到哪，什么还没验证 | [当前工作](docs/dev/current.md) |
 | 玩家应该体验到什么，哪些取舍有来由 | [游戏愿景](docs/design/vision.md) · [设计决定](docs/design/decisions.md) |
 | 编译、回归、打包与实机 | [验证指南](docs/dev/testing.md) · [工作树约定](docs/dev/worktree-rules.md) |
-| 存档、联机、新增内容或文案 | [开发约定](docs/dev/conventions.md) · [文案风格](docs/design/copy-style.md) |
+| 存档、联机、新增内容或文案 | [开发约定](docs/dev/conventions.md) · [文案：讲人话](docs/design/copy-style.md) |
 
 按任务挑选入口，优先搜符号和调用点，按需展开源码。长日志先看失败项和汇总。旧计划里的分工和清单有当时的背景，结合用户最新意图、当前代码和测试判断。
 

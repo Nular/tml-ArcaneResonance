@@ -10,17 +10,17 @@ UI: {
 	LockedHead: This page is locked.
 	LockedNoHint: Keep researching, scanning and fighting bosses. It opens by itself.
 	PendingCard: Not unlocked yet. Click for the hint.
-	What: Notes
-	How: Method
-	Obtain: Source
+	What: Details
+	How: How to
+	Obtain: How to get
 	Steps: Route
 	RiteExample: Layout (click)
 	RiteBag: Offerings
 	SigilCheck: Preparing a counter
 	SigilNeed: No crystal with {0} in your bag
 	SigilHave: Your {0} crystal fits
-	SigilNow: The timing is right. Start {0}.
-	SigilWait: For a full sigil, wait to start {0}.
+	SigilNow: The time and place are right. You can start the rite at {0}.
+	SigilWait: The time and place are not right yet. To make a full sigil, start the rite at {0}.
 	Records: Your records
 	RecordsEmpty: (nothing recorded yet)
 	Items: Related things
@@ -33,6 +33,7 @@ UI: {
 	TooltipHint: Press {0} to read about this in the codex
 	AspectTag: Aspect
 	AspectHover: You hold {0}. Click to pick it, then click a cell to place it.
+
 	Spread: {
 		Open: Open the four-pillar spread
 		Close: Close
@@ -45,10 +46,11 @@ UI: {
 		SealReadyTag: Embers complete
 		SealReady: You took an ember from every pillar.
 	}
+
 	RebindTier: {
-		Locked: "{0}: gate not reached yet, no recipe to see."
-		NeedNote: "{0}: gate reached. Finish that tier's rite note at the research table to see the recipe."
-		Recipe: "{0}: the core must hold {1}; offerings {2}; {3}."
+		Locked: "{0}: this tier is not open yet. The recipe is hidden for now."
+		NeedNote: "{0}: this tier is open. Finish the matching research note at a research table to see the recipe."
+		Recipe: "{0}: the core needs {1}. Offerings: {2}. {3}."
 		Offer3: 15 iron bars, 40 bones, 1 Undead Soul Seal
 		Site3: night, below the surface layer
 		Offer4: 20 copper bars, 5 Souls of Light, 5 Souls of Night, 8 Mana Flowers
@@ -81,7 +83,7 @@ Entries: {
 	guide: {
 		home: {
 			Title: Arcane Codex
-			Brief: A prism by day, two stars by night
+			Brief: Make a prism by day. Save 2 Fallen Stars at night for a Glyph Book
 			Lore: I left two spaces for you on the third page.
 			What:
 				'''
@@ -99,8 +101,8 @@ Entries: {
 
 		route_glyph: {
 			Title: First Bolt
-			Brief: Fit the work of two pages into one bolt
-			Lore: The first page leaves a spark. The second sends it flying.
+			Brief: Put Ignite and Push on the same bolt
+			Lore: The first page of the glyph book fires a bolt. Put Ignite and Push on the same shot, and the bolt carries both effects.
 			What: At a work bench, bind 2 Fallen Stars, 8 of any wood and 3 torches into a Glyph Book. Hold it, tap left click, then right-click to turn the page and try again.
 			How:
 				'''
@@ -121,8 +123,8 @@ Entries: {
 
 		prism: {
 			Title: Observation Prism
-			Brief: Hold on a thing for 1 s to read its aspects
-			Lore: A sliver of glass ground very thin. Stare long enough and something moves inside.
+			Brief: Hold on a thing for 1 second to read its aspects
+			Lore: This is a thin piece of glass. If you look long enough, something seems to move inside.
 			What:
 				'''
 				The prism reads blocks, liquids, enemies, items on the ground and the surface sky. What it reads is kept as aspect points, the currency of research.
@@ -130,24 +132,24 @@ Entries: {
 				'''
 			How:
 				'''
-				Hold the prism, aim at a target within 15 tiles and hold left click for 1 second. When the ring of motes closes, the read is done and chat shows what you got. Release or change target to read again.
+				Hold the prism, aim at a target within 15 tiles and hold left click for 1 second. When the ring of motes closes, the read is done and chat tells you what you got. Release or change target to read again.
 				A placed torch gives 4 Fire and 4 Order on the first scan. Release and scan it again for 2 more of each. Save all 6 Fire and 6 Order to finish Mirror with assistance at a Research Table.
 				Margin: Items in your inventory cannot be read. Drop it, then look.
 				'''
-			Obtain: "Craft: 5 glass and 2 iron or lead bars at a work bench. The Scholar sells it too."
+			Obtain: Craft: 5 glass and 2 iron or lead bars at a work bench. The Scholar sells it too.
 		}
 
 		glossary: {
 			Title: Glossary
-			Brief: The words this book keeps using, on one page
-			Lore: Every craft has its own jargon.
+			Brief: Words the codex keeps using, all on this page
+			Lore: The codex uses some words again and again. This page lists them together.
 			What:
 				'''
-				· Aspect: the nature of things. The four roots are Fire, Water, Earth and Air; they combine into Life, Void, Order, Chaos and the composite aspects.
+				· Aspect: the nature of things. The four base aspects are Fire, Water, Earth and Air. Combining two of them makes Life, Void, Order, Chaos and the composite aspects.
 				· Aspect points: what the prism reads. Spent at the research table.
 				· Aura: how much magic a patch of ground holds. One value per 32×32 tiles, 200 by nature.
 				· Dissonance: the dregs of used magic. Used often enough, they pile up on the ground.
-				· Note: a hex puzzle on the research table. Solving it unlocks something new.
+				· Note: a hex puzzle on the research table. After you finish it, it unlocks something new.
 				· Glyph: a part of a spell. A form starts a sentence, effects and enhancements follow; a page holds several sentences, read left to right.
 				The jargon further on gets its own page when you first meet it.
 				'''
@@ -160,8 +162,8 @@ Entries: {
 
 		route_research: {
 			Title: Route 1: Research
-			Brief: Prism, table, desk: the main line starts here
-			Lore: Look first, then think, then act.
+			Brief: Make a prism and a research table first. The main route starts here
+			Lore: First read aspects with the Observation Prism, then finish notes at the research table, then make what the notes unlock.
 			What: Research turns aspect points into recipes, glyphs and arcana. The Glyph Book comes with the first three glyphs. Click any step to open its page.
 			How:
 				'''
@@ -186,8 +188,8 @@ Entries: {
 		route_alchemy: {
 			Title: Route 2: Alchemy and crystals
 			Hint: Finish any research note.
-			Brief: Grow, brew, crystallize: rite offerings come from here
-			Lore: Alchemists do not trust magic. They trust heat.
+			Brief: Grow herbs, brew potions and grow crystals. Most rite offerings come from here
+			Lore: Alchemy is about growing herbs, brewing potions and growing crystals. Rite offerings and cores come from here.
 			What: This route makes things: herbs, potions, crystals. Potions are rite offerings and crystals are rite cores, so it runs ahead of the rite route.
 			How:
 				'''
@@ -211,8 +213,8 @@ Entries: {
 		route_rite: {
 			Title: Route 3: Rites and aura
 			Hint: Study Mirror, Mountain or Rain Calling. A Rain Draught, Mossbell Tonic, Fire-Order Draught, Mirror Veil or Mountain Seal also opens this page.
-			Brief: Chalk, core, pedestals: call some rain to practise
-			Lore: The first rain is the first time the sky listens.
+			Brief: Lay chalk, a core and pedestals. Call rain first to practise
+			Lore: The first rain rite is the first time you change the weather with a rite.
 			What: This route lays chalk, pedestals, a rite core and offerings into a diagram to make sigils, then thickens the aura of a place with ley lines and ley stakes.
 			How:
 				'''
@@ -238,8 +240,8 @@ Entries: {
 		route_arcana: {
 			Title: Route 4: Arcana and bosses
 			Hint: Study Mirror or Mountain, or get a Mirror Veil or Mountain Seal.
-			Brief: One arcanum per pre-hardmode boss, in order
-			Lore: Great beasts have names. Say the right one and they lag a beat.
+			Brief: Each pre-hardmode boss has one arcanum, listed in fight order
+			Lore: Every boss has a signature. If the signature matches, you can throw off one of its moves.
 			What: Every boss has its arcanum. The list follows the pre-hardmode bosses in order; a tick means a counter has worked on that boss once.
 			How:
 				'''
@@ -248,15 +250,15 @@ Entries: {
 				'''
 
 			Step: {
-				s1: "King Slime: Mountain Seal"
-				s2: "Eye of Cthulhu: Mirror Veil"
-				s3: "Eater of Worlds: Vein-Lock Chain"
-				s4: "Brain of Cthulhu: True-Sight Eye"
-				s5: "Queen Bee: Sleep Incense Cloud"
-				s6: "Skeletron: Requiem Bell"
-				s7: "Deerclops: Hearth Campfire"
-				s8: "Wall of Flesh: Abyss Nail"
-				s9: "Blood Moon or Goblin Army: wards"
+				s1: King Slime: Mountain Seal
+				s2: Eye of Cthulhu: Mirror Veil
+				s3: Eater of Worlds: Vein-Lock Chain
+				s4: Brain of Cthulhu: True-Sight Eye
+				s5: Queen Bee: Sleep Incense Cloud
+				s6: Skeletron: Requiem Bell
+				s7: Deerclops: Hearth Campfire
+				s8: Wall of Flesh: Abyss Nail
+				s9: Blood Moon or Goblin Army: wards
 			}
 		}
 	}
@@ -264,27 +266,27 @@ Entries: {
 	aspects: {
 		aspect: {
 			Title: Aspects
-			Brief: Fire, Water, Earth, Air at the root; the rest combine
-			Lore: Stone has its note, fire has its own. Split them fine and four strings remain.
+			Brief: Fire, Water, Earth and Air are the base. Two aspects can combine into a new one
+			Lore: Everything carries aspects. Fire, Water, Earth and Air are the base. They combine into Life, Void, Order and Chaos, for eight base aspects in all.
 			What:
 				'''
-				Aspects grow from Fire, Water, Earth and Air.
-				Two roots combine into Life, Void, Order and Chaos; with the roots these are the eight base aspects. Magma (Fire + Earth) and Mist (Water + Air) also come from two roots but count as composite aspects. Further up, existing aspects combine into more composites: Growth (Life + Water), Crystalline (Earth + Order), Decay (Life + Void), Storm (Air + Chaos), Light (Fire + Order), Spirit (Decay + Mist), Frost (Crystalline + Water). Which can be made yet: see Synthesis Tree.
+				Aspects start from Fire, Water, Earth and Air.
+				Combining two base aspects makes Life, Void, Order and Chaos. Together with Fire, Water, Earth and Air, these are the eight base aspects. Magma (Fire combined with Earth) and Mist (Water combined with Air) also come from two base aspects, but they count as composite aspects. Further up, combining aspects you already have also makes composite aspects: Growth (Life + Water), Crystalline (Earth + Order), Decay (Life + Void), Storm (Air + Chaos), Light (Fire + Order), Spirit (Decay + Mist), Frost (Crystalline + Water). Which can be made yet: see Synthesis Tree.
 				Colours: Fire orange, Water blue, Earth brown, Air pale cyan, Life green, Void violet, Order gold, Chaos pink; Magma red-orange, Growth teal, Mist grey-white, Crystalline pale cyan-white, Decay grey-violet, Storm grey-blue, Light pale gold, Spirit pale violet, Frost ice-white. Fire, Void, Order, Chaos, Magma, Crystalline, Storm, Light and Spirit glow; the others are only lit.
 				'''
 			How:
 				'''
 				What the Observation Prism reads are aspects.
-				Aspect points are spent at the research table; crystals and cores are matched by aspect; each boss hides 2-3, its signature; glyphs and potions carry aspects too.
-				Margin: A torch is Fire and Order. Do not listen only to the loudest string.
+				Aspect points are spent at the research table. Crystals and cores are matched by aspect. Each boss hides 2-3 aspects, called its signature. Glyphs and potions also carry aspects.
+				Margin: A torch has both Fire and Order. When you read something, do not look only at the most obvious aspect.
 				'''
 			Obtain: Aspect points come from scanning, see Aspect points and scanning.
 		}
 
 		points: {
 			Title: Aspect points and scanning
-			Brief: A new thing gives full points; repeats fade to none
-			Lore: Every thing understood adds a line to your notes.
+			Brief: The first read of a new thing gives full points. Later reads give less
+			Lore: Each time the prism reads something new, you get aspect points.
 			What:
 				'''
 				Aspect points are kept per aspect and spent on research. They are yours alone; friends do not share them.
@@ -303,18 +305,18 @@ Entries: {
 		ring: {
 			Title: Aspect links
 			Hint: Get a Research Table or use one already placed.
-			Brief: Same links same, parent links child; else bridge one cell
-			Lore: Only kin can hear one another.
+			Brief: The same aspect can link, and a parent aspect can link to its child
+			Lore: On the research board, only the same aspect or aspects with a synthesis link can connect.
 			What:
 				'''
 				On the research board two neighbouring cells link when:
 				· they hold the same aspect, or
-				· one is a direct parent of the other in the synthesis tree. Order comes from Fire + Air, so Order links to Fire and to Air.
-				The four roots do not link to each other; bridge them with what they make.
+				· one is a direct parent of the other in the synthesis tree. Order is made from Fire and Air, so Order links to Fire and to Air.
+				Fire, Water, Earth and Air do not link to each other. Bridge them with an aspect they make.
 				'''
 			How:
 				'''
-				Link every gold-rimmed anchor into one group. Between different anchors, lay a child or parent they share. Fire to Water: one cell of Chaos (Fire + Water). Fire to Earth: Magma (Fire + Earth). The same aspect can run in a line.
+				Link every gold-rimmed anchor into one group. Between different anchors, lay a child or parent they share. Fire to Water: one cell of Chaos (Fire combined with Water). Fire to Earth: Magma (Fire combined with Earth). The same aspect can run in a line.
 				Each cell borrows 1 point of its aspect. Right-click to move it elsewhere. You get the pieces back before paying the base cost.
 				Margin: Check the synthesis tree for what the two anchors share. One cell is often enough.
 				'''
@@ -323,16 +325,13 @@ Entries: {
 		tree: {
 			Title: Synthesis Tree
 			Hint: Get or use a Research Table, then research the note 'First Note'.
-			Brief: Two notes meet and become a third; rarer higher up
-			Lore:
-				'''
-				Notes combine two by two, fewer at each step.
-				'''
+			Brief: Combining two aspects makes a new one. Later layers have fewer kinds
+			Lore: Aspects can be combined two at a time. Higher layers have fewer kinds you can make.
 			What:
 				'''
-				Rooted in Fire, Water, Earth and Air, aspects combine two by two into 14 new ones on four layers: 6, 5, 2 and 1.
+				Starting from Fire, Water, Earth and Air, aspects combine two at a time into 14 new ones on four layers: 6, 5, 2 and 1.
 				When each layer opens: layer 1 always; layer 2 once King Slime, the Eye of Cthulhu, the Eater of Worlds or Brain of Cthulhu, or Skeletron is down; layer 3 in hardmode; layer 4 not yet.
-				Each aspect you make lights a node: found ones show their recipe and a line of origin; open but unfound ones show ? + ? and a hint; higher nodes stay grey.
+				After you make an aspect, the codex lights a node: found ones show their recipe and a line of origin; open but unfound ones show ? + ? and a hint; higher nodes stay grey.
 				'''
 			How:
 				'''
@@ -344,16 +343,16 @@ Entries: {
 		aura: {
 			Title: Aura
 			Hint: Finish any research note or craft chalk.
-			Brief: The ground's density, 0-1000; below 50 herbs stop
-			Lore: Ground runs thick or thin, and so does the air. Where it is thick, plants race; where thin, even candles starve.
+			Brief: Aura runs from 0 to 1000. Below 50, herbs stop growing
+			Lore: Aura is thicker in some places than others. Plants grow faster where aura is high, and herbs stop growing when aura is too low.
 			What:
 				'''
 				Aura is kept per aura cell: every 32×32 tiles is one cell with one value, 0-1000, 200 by nature. Each cell also leans toward one aspect, its tendency.
 				Aura flows. A drained cell is refilled by its neighbours, a full one spills over, and in time it returns to its natural value. Nodes raise the natural value around them.
-				Thresholds:
+				These aura levels matter:
 				· Below 50: herbs, crystals and mana blooms stop growing.
 				· Below 100, drained: glyph spells -10%.
-				· 400 or more: a crystal's second aspect becomes Order; tier 2 notes need it; glyph spells start gaining here, +12% at 1000.
+				· 400 or more: a crystal's second aspect becomes Order; tier 2 notes need this level; glyph spells start gaining here, +12% at 1000.
 				· 600 or more on underworld hellstone or ash with a node within 8 tiles: Magma·Order crystals.
 				Dissonance 300 or more: glyph spells another -10%. Server settings can halve or turn off these effects.
 				With the server setting Aura drain on (default), each point of dissonance added to a cell takes half a point of its aura, and the 7th and later mature mana blooms in a cell slowly drink it. It stops at 100, never draining a cell dry.
@@ -369,8 +368,8 @@ Entries: {
 		zones: {
 			Title: Damage zones and caps
 			Hint: Craft a glyph book, or research inlay or the potions.
-			Brief: Four zones multiply, then the stage cap cuts
-			Lore: Power needs a scale. Power without one is a disaster.
+			Brief: Four damage zones multiply, then the current stage cap still applies
+			Lore: Spell damage is four parts multiplied together, and the current stage cap still limits the result.
 			What:
 				'''
 				Spell damage here is four zones multiplied:
@@ -392,11 +391,11 @@ Entries: {
 	research: {
 		table: {
 			Title: Research Table
-			Brief: 37 hexes; link the anchors and the note is done
-			Lore: One table, one lamp, one board of hexes. Most magic starts with a misplaced first piece.
+			Brief: The board has 37 cells. Link the anchors and the note is done
+			Lore: The research table has a hex board. Link the gold-rimmed anchors to finish the note.
 			What:
 				'''
-				Each note is a hex board of 37 cells. It has 3-4 gold-rimmed anchors with set aspects and a few blacked-out cells. Link every anchor into one group and the note is done, unlocking recipes, glyphs or arcana.
+				Each note is a hex board of 37 cells. It has 3-4 gold-rimmed anchors with set aspects and a few blacked-out cells. Link every anchor into one group and the note is done. It unlocks recipes, glyphs or arcana.
 				One person at a table at a time; anyone else sees "[name] is using this research table". It frees up when you walk 12 tiles away, close the panel, die, leave, or stay idle for 60 seconds. The board is saved in the table.
 				'''
 			How:
@@ -414,15 +413,15 @@ Entries: {
 		notes: {
 			Title: Notes overview
 			Hint: Get a Research Table or use one already placed.
-			Brief: Basic, gated, tier 2, plus First Note and five rites
-			Lore: Every note is a puzzle someone already solved.
+			Brief: Notes are basic, boss-gated or tier 2, plus First Note and five binding rites
+			Lore: After you finish a note, it gives you new recipes, glyphs or arcana.
 			What:
 				'''
 				Layers of notes:
 				· Basic (research table): Mirror, Mountain, First Glyphs, Glyph Forms, Glyphs of the World, Herbalism, Crystals, Rain Calling, and First Note. Fixed boards.
-				· Gated (research table, a boss first): Anchor, True Names, The Study.
+				· Boss-gated (research table, a boss first): Anchor, True Names, The Study.
 				· Tier 2 (Research Desk, aura 400 or more, its fragment read first): Deep Glyphs, Second Brewing, Second Circles, Purity, Ley Lines.
-				· Binding rites (research table, shown once the world reaches that tier's gate): Tin, Iron, Copper, Mercury and Silver Tier rites, each opening one tier of rebinding.
+				· Binding rites (research table, shown once the world reaches that tier's requirement): Tin, Iron, Copper, Mercury and Silver Tier rites, each opening one tier of rebinding.
 				True Names, The Study and tier 2 boards are random per world: the same for everyone in one world. The Anchor board is fixed.
 				'''
 			How:
@@ -434,10 +433,10 @@ Entries: {
 		}
 
 		n_mirror: {
-			Title: "Note: Mirror"
+			Title: Note: Mirror
 			Hint: Get a Research Table or use one already placed.
-			Brief: Fire 3, Order 3; the door to alchemy and rites
-			Lore: An eye opened too wide fears mirrors.
+			Brief: Costs Fire 3 and Order 3. This opens alchemy and rites
+			Lore: This note unlocks Emberbloom, crystal seeds, the clay crucible and Mirror Veil.
 			What:
 				'''
 				Basic note. Base cost: Fire 3, Order 3. Anchors: Fire, Order, Void. No prerequisite.
@@ -451,10 +450,10 @@ Entries: {
 		}
 
 		n_mountain: {
-			Title: "Note: Mountain"
+			Title: Note: Mountain
 			Hint: Get a Research Table or use one already placed.
-			Brief: Earth 3, Water 3; the teaching arcanum for King Slime
-			Lore: Sticky things fear mud. Earth and water, pressed down in the rain.
+			Brief: Costs Earth 3 and Water 3. Unlocks the teaching arcanum for King Slime
+			Lore: This note unlocks the domain diagram and Mountain Seal. Mountain Seal is used against King Slime.
 			What:
 				'''
 				Basic note. Base cost: Earth 3, Water 3. Anchors: Earth, Water, Air. No prerequisite.
@@ -468,10 +467,10 @@ Entries: {
 		}
 
 		n_glyph1: {
-			Title: "Note: First Glyphs"
+			Title: Note: First Glyphs
 			Hint: Get a Research Table or use one already placed.
-			Brief: Air 2, Fire 2. Learn Touch.
-			Lore: A spell is a shape that flies, burns or pushes.
+			Brief: Costs Air 2 and Fire 2. After this you can learn Touch
+			Lore: This note unlocks Bolt, Ignite, Push and Touch.
 			What:
 				'''
 				Basic note. Base cost: Air 2, Fire 2. Anchors: Air, Fire, Order. No prerequisite.
@@ -485,10 +484,10 @@ Entries: {
 		}
 
 		n_glyph2: {
-			Title: "Note: Glyph Forms"
+			Title: Note: Glyph Forms
 			Hint: Finish the note First Glyphs.
-			Brief: Order 3, Life 2. Learn Self and Strike.
-			Lore: The same flame can be thrown, held, or called down from the sky.
+			Brief: Costs Order 3 and Life 2. After this you can learn Self and Strike
+			Lore: After this note, you can learn Self and Strike. A spell can sit at your feet or fall from the sky.
 			What:
 				'''
 				Basic note. Base cost: Order 3, Life 2. Anchors: Life, Order, Chaos. Prerequisite: First Glyphs.
@@ -502,10 +501,10 @@ Entries: {
 		}
 
 		n_glyph3: {
-			Title: "Note: Glyphs of the World"
+			Title: Note: Glyphs of the World
 			Hint: Finish the note First Glyphs.
-			Brief: Water 2, Earth 3; Freeze, Dig
-			Lore: Every spell also lands on the world: cold builds bridges, force opens hills.
+			Brief: Costs Water 2 and Earth 3. After this you can learn Freeze and Dig
+			Lore: Freeze can turn water into a bridge, and Dig can break blocks.
 			What:
 				'''
 				Basic note. Base cost: Water 2, Earth 3. Anchors: Water, Earth, Void. Prerequisite: First Glyphs.
@@ -519,10 +518,10 @@ Entries: {
 		}
 
 		n_herbs: {
-			Title: "Note: Herbalism"
+			Title: Note: Herbalism
 			Hint: Get a Research Table or use one already placed.
-			Brief: Life 3, Water 2; Mossbell, Rainlily and the crucible
-			Lore: Plants drink aura. A clay pot can boil out what they stored.
+			Brief: Costs Life 3 and Water 2. Unlocks Mossbell, Rainlily and the clay crucible
+			Lore: Herbs grow on aura. A clay crucible can brew the aspects in herbs into potions.
 			What:
 				'''
 				Basic note. Base cost: Life 3, Water 2. Anchors: Life, Water, Fire. No prerequisite.
@@ -537,10 +536,10 @@ Entries: {
 		}
 
 		n_crystals: {
-			Title: "Note: Crystals"
+			Title: Note: Crystals
 			Hint: Get a Research Table or use one already placed.
-			Brief: Earth 2, Order 2; crystal seed and book core
-			Lore: Stone remembers what flowed past it. A glass seed learns slowly.
+			Brief: Costs Earth 2 and Order 2. Unlocks crystal seeds and the book core
+			Lore: A planted crystal seed slowly grows into a crystal and remembers the aspects around it.
 			What:
 				'''
 				Basic note. Base cost: Earth 2, Order 2. Anchors: Earth, Order, Fire. No prerequisite.
@@ -554,10 +553,10 @@ Entries: {
 		}
 
 		n_rain: {
-			Title: "Note: Rain Calling"
+			Title: Note: Rain Calling
 			Hint: Get a Research Table or use one already placed.
-			Brief: Water 2, Air 2; the simplest rite
-			Lore: Draw a circle in chalk and open it to the sky.
+			Brief: Costs Water 2 and Air 2. This is the simplest rite
+			Lore: This note unlocks Rain Calling, the rite core and rain basin pedestals.
 			What:
 				'''
 				Basic note. Base cost: Water 2, Air 2. Anchors: Water, Air, Order. No prerequisite.
@@ -571,13 +570,13 @@ Entries: {
 		}
 
 		n_anchor: {
-			Title: "Note: Anchor"
+			Title: Note: Anchor
 			Hint: Defeat the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu, and get or use a Research Table.
-			Brief: Fire, Earth, Order 4 each; the ward that nails the Wall
-			Lore: The wall only wants to go forward. On a full moon, in the abyss, nail it down.
+			Brief: Costs Fire, Earth and Order 4 each. Unlocks the ward that nails the Wall
+			Lore: The Wall of Flesh keeps moving forward. On a full moon night, you can nail it down in the underworld.
 			What:
 				'''
-				Gated note. Base cost: Fire 4, Earth 4, Order 4. Anchors: Fire, Order, Earth. Needs the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu down.
+				Boss-gated note. Base cost: Fire 4, Earth 4, Order 4. Anchors: Fire, Order, Earth. Needs the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu down.
 				Unlocks: anchor diagram, arcanum Abyss Nail (a ward against the Wall of Flesh).
 				'''
 			How:
@@ -588,13 +587,13 @@ Entries: {
 		}
 
 		n_truename: {
-			Title: "Note: True Names"
+			Title: Note: True Names
 			Hint: Defeat King Slime or the Eye of Cthulhu, and get or use a Research Table.
-			Brief: Order 3, Void 3; the book that reads signatures
-			Lore: Every great beast hides a name. Watch it fight and the name lights up stroke by stroke.
+			Brief: Costs Order 3 and Void 3. Unlocks the book that reads boss signatures
+			Lore: After this note, you get the Book of True Names. Bring it to a boss fight and you can slowly read the signature.
 			What:
 				'''
-				Gated note. Base cost: Order 3, Void 3. Random board per world. Needs King Slime or the Eye of Cthulhu down.
+				Boss-gated note. Base cost: Order 3, Void 3. Random board per world. Needs King Slime or the Eye of Cthulhu down.
 				Unlocks: Book of True Names, arcanum True-Sight Eye.
 				'''
 			How:
@@ -605,13 +604,13 @@ Entries: {
 		}
 
 		n_desk: {
-			Title: "Note: The Study"
+			Title: Note: The Study
 			Hint: Defeat the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu, and get or use a Research Table.
-			Brief: Order 4, Earth 3, Life 2; the door to tier 2
-			Lore: A table holds one note. A study holds a library.
+			Brief: Costs Order 4, Earth 3 and Life 2. Needed before tier 2 notes
+			Lore: A research table holds one note at a time. A research desk is used for tier 2 notes.
 			What:
 				'''
-				Gated note. Base cost: Order 4, Earth 3, Life 2. Random board per world. Needs the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu down.
+				Boss-gated note. Base cost: Order 4, Earth 3, Life 2. Random board per world. Needs the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu down.
 				Unlocks: the Research Desk recipe.
 				'''
 			How:
@@ -622,10 +621,10 @@ Entries: {
 		}
 
 		n_deep: {
-			Title: "Tier 2: Deep Glyphs"
+			Title: Tier 2: Deep Glyphs
 			Hint: Finish the note The Study.
-			Brief: 26 glyphs at once, chants and triggers included
-			Lore: Under the first glyphs lie others: wind that splits, chaos that hunts.
+			Brief: Unlocks 26 glyphs at once, including chants and triggers
+			Lore: This note unlocks 26 new glyphs at once, including Split and Seek.
 			What:
 				'''
 				Tier 2 note. Theme aspects: Air, Chaos. Cost: 5 of each theme aspect plus Order 2. Done at a Research Desk in a cell of aura 400 or more, after reading Fragment: Deep Glyphs.
@@ -644,10 +643,10 @@ Entries: {
 		}
 
 		n_brewing: {
-			Title: "Tier 2: Second Brewing"
+			Title: Tier 2: Second Brewing
 			Hint: Finish the note The Study.
-			Brief: Water 5, Fire 5, Order 2; alchemy, second layer
-			Lore: Water and fire, three at a time, in brass.
+			Brief: Costs Water 5, Fire 5 and Order 2. This is the second alchemy layer
+			Lore: This note unlocks the brass crucible, mana pool and inlay.
 			What:
 				'''
 				Tier 2 note. Theme aspects: Water, Fire. Cost: Water 5, Fire 5, Order 2. At a desk with aura 400 or more, fragment first.
@@ -661,10 +660,10 @@ Entries: {
 		}
 
 		n_circles: {
-			Title: "Tier 2: Second Circles"
+			Title: Tier 2: Second Circles
 			Hint: Finish the note The Study.
-			Brief: Order 7, Earth 5; circle glyphs and the seal diagram
-			Lore: Order laid on earth holds what walks across it.
+			Brief: Costs Order 7 and Earth 5. Unlocks circle glyphs and the seal diagram
+			Lore: This note unlocks three circle glyphs, the seal diagram and Universal Burst.
 			What:
 				'''
 				Tier 2 note. Theme aspects: Order, Earth. Cost: Order 5, Earth 5, plus Order 2 (Order 7 in all). At a desk with aura 400 or more, fragment first.
@@ -678,10 +677,10 @@ Entries: {
 		}
 
 		n_purity: {
-			Title: "Tier 2: Purity"
+			Title: Tier 2: Purity
 			Hint: Finish the note The Study.
-			Brief: Life 5, Order 7; the purification rite and three arcana
-			Lore: What went off-key can be tuned again.
+			Brief: Costs Life 5 and Order 7. Unlocks the purification rite and three arcana
+			Lore: The purification rite turns discord land back and clears a wide patch of dissonance.
 			What:
 				'''
 				Tier 2 note. Theme aspects: Life, Order. Cost: Life 5, Order 5, plus Order 2 (Order 7 in all). At a desk with aura 400 or more, fragment first.
@@ -695,10 +694,10 @@ Entries: {
 		}
 
 		n_ley: {
-			Title: "Tier 2: Ley Lines"
+			Title: Tier 2: Ley Lines
 			Hint: Finish the note The Study.
-			Brief: Earth 5, Void 5, Order 2; nodes, ley lines, weather
-			Lore: An unseen river runs between the nodes.
+			Brief: Costs Earth 5, Void 5 and Order 2. Unlocks nodes, ley lines and weather tools
+			Lore: Ley lines connect aura nodes. Follow a ley line and you can find nodes.
 			What:
 				'''
 				Tier 2 note. Theme aspects: Earth, Void. Cost: Earth 5, Void 5, Order 2. At a desk with aura 400 or more, fragment first.
@@ -714,8 +713,8 @@ Entries: {
 		desk: {
 			Title: Research Desk
 			Hint: Finish the note The Study.
-			Brief: The table for tier 2 notes; assists cost only 1.5x
-			Lore: The lamp burns in the top-right cell like a half-shut eye.
+			Brief: This is the table for tier 2 notes. Assisted finish costs only 1.5 times
+			Lore: The research desk is for tier 2 notes. Assisting costs 1.5 times the base, and the desk cell needs at least 400 aura.
 			What:
 				'''
 				The desk is the second-tier research table, 3×2 tiles, sharing the table's panel, lock and rules; glyph pages can be assembled beside it too.
@@ -724,16 +723,16 @@ Entries: {
 			How:
 				'''
 				Hold chalk to check the aura underfoot and find the nearest node within 40 tiles. Try an old boss arena or look underground.
-				Hold the desk and aim at the ground nearby to check a site. Rites drain aura, so check the desk panel again after a rite.
+				Hold the desk and aim at the ground nearby to check a site. Rites drain aura, so check the desk panel again after you start a rite.
 				'''
-			Obtain: "Craft: 1 research table, 3 books, 3 fallen stars, 5 iron or lead bars at a bookcase. Research The Study first."
+			Obtain: Craft: 1 research table, 3 books, 3 fallen stars, 5 iron or lead bars at a bookcase. Research The Study first.
 		}
 
 		fragment: {
 			Title: Note Fragment
 			Hint: Visit the Scholar after defeating King Slime, the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu, or finish The Study.
-			Brief: Each uncovers one tier 2 note; 75 silver
-			Lore: A torn page with no start and no end, missing exactly the piece you need.
+			Brief: Each fragment uncovers one tier 2 note. The Scholar sells them for 75 silver
+			Lore: Reading a note fragment uncovers the next hidden tier 2 note.
 			What: Tier 2 notes start hidden, shown as "???", until you read their fragment. Each fragment uncovers the next hidden tier 2 note; once all five are uncovered, a fragment gives only 3 random aspect points.
 			How:
 				'''
@@ -746,8 +745,8 @@ Entries: {
 		truename: {
 			Title: Book of True Names
 			Hint: Finish the note True Names.
-			Brief: Carry it to a boss; half lit reveals the 2nd aspect
-			Lore: A boss's name is written stroke by stroke in the way it fights.
+			Brief: Carry the Book of True Names to a boss. Half lit reveals the second aspect
+			Lore: Bring the Book of True Names to a boss fight. Each attack lights a rune. After half the runes light, the second aspect is revealed.
 			What:
 				'''
 				Every boss with a signature has a page: a turning circle, 8 runes, the known aspects and question marks, and the counters you have seen.
@@ -758,18 +757,18 @@ Entries: {
 				Use it to open the pages; keep it in your inventory near a boss (50 tiles) and runes light on their own.
 				Margin: Carry it in every pre-hardmode boss fight. Wait until you need it and you are one fight late.
 				'''
-			Obtain: "Craft: 1 book, 2 fallen stars, 2 lenses at a work bench. Research True Names first."
+			Obtain: Craft: 1 book, 2 fallen stars, 2 lenses at a work bench. Research True Names first.
 		}
 
 		signature: {
 			Title: Signatures and clues
 			Hint: Read any boss signature clue, or craft the Book of True Names.
-			Brief: The aspects of a signature you know are its clues
-			Lore: It will not say its name. Its every move does.
+			Brief: The signature aspects you already know are called clues
+			Lore: A boss will not tell you its signature. You can scan it, fight it with the Book of True Names, or hear a rumour from the Scholar.
 			What:
 				'''
 				A signature is a boss's aspect mark: 2-3 aspects plus a diagram form. Clues are the ones you know, shown as "Order ?"; a question mark is not yet read.
-				Where clues come from:
+				You can get clues from:
 				· Scanning the boss or its summoning item: the fixed one.
 				· The Book of True Names: half lit reveals the 2nd.
 				· Seeing a counter work on it: the whole signature.
@@ -778,7 +777,7 @@ Entries: {
 				'''
 			How:
 				'''
-				The crystal needs at least two aspects in common with the signature. Your attempts show the best match. Look under Counters seen to check whether the effect landed.
+				The crystal needs at least two aspects in common with the signature. Your attempts show whether the match was none, faint, or the aspects lined up. Look under Counters seen to check whether the effect landed.
 				Margin: Faint resonance means one matched. One crystal more and you are there.
 				'''
 		}
@@ -787,8 +786,8 @@ Entries: {
 	glyph: {
 		book: {
 			Title: Glyph Book
-			Brief: 8 wood, 2 Fallen Stars and 3 torches at a work bench
-			Lore: It keeps shapes, not spells. Turn a page and a flying line opens.
+			Brief: Bind it at a work bench with 8 wood, 2 Fallen Stars and 3 torches
+			Lore: The glyph book stores spells by page. Each page is read left to right and casts those spells.
 			What:
 				'''
 				The glyph book is a staff: it costs mana, never items. It has pages, each a row of glyphs read left to right, see Casting order.
@@ -804,14 +803,14 @@ Entries: {
 				The glyph book cannot be inlaid; it uses a book core.
 				Margin: The right-click cycle gives one-sentence pages only. For more, assemble.
 				'''
-			Obtain: "Craft: 8 of any wood, 2 fallen stars, 3 torches at a work bench. No research."
+			Obtain: Craft: 8 of any wood, 2 fallen stars, 3 torches at a work bench. No research.
 		}
 
 		cast: {
 			Title: Casting
 			Hint: Craft a glyph book or finish First Glyphs.
 			Brief: Tap for steady attacks. Hold and release to cover more ground.
-			Lore: The first lesson on the range is when to let go.
+			Lore: Tap to cast. Hold to charge, then release to fire.
 			What:
 				'''
 				Tap for a quick cast. Hold for half a second for stage 2 or 1.2 seconds for stage 3. Charging slows movement by 20%. Taking a hit costs one stage.
@@ -846,8 +845,8 @@ Entries: {
 		head: {
 			Title: Page head
 			Hint: Craft a glyph book, or finish the note First Glyphs.
-			Brief: Modifiers written before the page apply to every sentence
-			Lore: Written in the margin at the top, obeyed by the whole page.
+			Brief: Effects and enhancements in the page head apply to every sentence on the page
+			Lore: An effect or enhancement in the page head joins every spell on that page.
 			What:
 				'''
 				The page head is the first cells of a page, before the first form. An effect or enhancement placed there joins every sentence on the page, sub-clauses too.
@@ -868,8 +867,8 @@ Entries: {
 		forms: {
 			Title: Form glyphs
 			Hint: Craft a glyph book, or finish the note First Glyphs.
-			Brief: The first word of a sentence: fly, sweep, ring, fall
-			Lore: The form decides how a burst of power arrives.
+			Brief: A form is the first glyph of a sentence and decides how the spell goes out
+			Lore: The form decides whether the spell flies, sweeps nearby, sits at your feet, or falls from above.
 			What:
 				'''
 				A form is the first glyph of a sentence, one per sentence.
@@ -891,8 +890,8 @@ Entries: {
 		effects: {
 			Title: Effect glyphs (1)
 			Hint: Craft a glyph book, or finish the note First Glyphs.
-			Brief: Ignite, Push, Freeze, Dig: for fights and for the world
-			Lore: Effects are the undertone riding on a shape.
+			Brief: Ignite, Push, Freeze and Dig work in fights and can also change the world
+			Lore: Effect glyphs add a combat effect to a spell, and they also change things in the world.
 			What:
 				'''
 				Each effect adds a combat effect and a world use:
@@ -910,10 +909,10 @@ Entries: {
 		}
 
 		foot: {
-			Title: "Form glyph: Underfoot"
+			Title: Form glyph: Underfoot
 			Hint: Finish the tier 2 note Deep Glyphs.
-			Brief: A circle first, then three bursts; radius 4-7 tiles
-			Lore: The ground lights up first. Then it erupts.
+			Brief: Draws a circle at your feet, then bursts three times. Radius 4-7 tiles
+			Lore: Underfoot first draws a circle on the ground, then bursts three times a moment later.
 			What:
 				'''
 				Underfoot (Earth, mana 7) draws a ground circle under you that stays put. After 0.3 s it bursts 3 times, 0.5 s apart, hitting enemies in it and about 0.75 radius above. Radius 4 / 5.5 / 7 tiles. One per person; a new one replaces the old.
@@ -930,8 +929,8 @@ Entries: {
 		effects2: {
 			Title: Effect glyphs (2)
 			Hint: Finish the tier 2 note Deep Glyphs.
-			Brief: Twelve more effects; aspect and mana in brackets
-			Lore: The second batch of undertones: messier, and more useful.
+			Brief: This page lists twelve new effects. Aspect and mana are in brackets
+			Lore: The tier 2 note unlocks twelve more effect glyphs, each with a fight use and a world use.
 			What:
 				'''
 				· Mend (Life, 3): heals you 5 / 7 / 9 on landing and sends a healing mote to each teammate within 25 tiles; grows saplings into trees, ripens herbs.
@@ -957,8 +956,8 @@ Entries: {
 		enhance: {
 			Title: Enhancement glyphs
 			Hint: Finish the tier 2 note Deep Glyphs.
-			Brief: Eight enhancements; Haste -4 delay, Weight +6
-			Lore: Enhancements add nothing. They change the temper.
+			Brief: This page lists eight enhancements. Haste cuts 4 delay, Weight adds 6
+			Lore: Enhancement glyphs do not add a new spell. They change range, speed, damage or tracking.
 			What:
 				'''
 				Eight enhancements (aspect, mana):
@@ -982,27 +981,27 @@ Entries: {
 		etch: {
 			Title: Etch and Detonate
 			Hint: Finish the tier 2 note Deep Glyphs.
-			Brief: Stack marks, then collect at once; up to 10 layers
-			Lore: The first blows go on the account. The last one collects.
+			Brief: Stack Etch marks on an enemy, then detonate them. Up to 10 layers
+			Lore: Etch leaves part of the damage on the enemy. Detonate hits with that stored damage at once.
 			What:
 				'''
-				· Etch (Order, 3): the sentence deals 70% direct damage and stores 50% of the full hit as marks. It needs one of the four voices below.
+				· Etch (Order, 3): the sentence deals 70% direct damage and stores 50% of the full hit as marks. It needs one of the four types below.
 				· Detonate (Fire, 3): the hit detonates the marks on its target. With Etch in the same sentence, it only detonates.
 				· Left alone, marks burn out in 12 payments over 8 s. New marks restart the count.
-				· Each voice adds at most 1 layer per 0.25 s, up to 10. Each layer adds 2% burst damage; each extra charge stage of the book or ring of the hammer adds 12%.
-				Four voices, each with its own aftermath:
+				· Each type adds at most 1 layer per 0.25 s, up to 10. Each layer adds 2% burst damage; each extra charge stage of the book or ring of the hammer adds 12%.
+				Four types, each with its own aftermath:
 				· Flame (Ignite, Radiance): burns up to 8 enemies within 6 tiles.
 				· Frost (Freeze, Rime, Soak, Veil of Mist): freezes a regular enemy for 0.75 s, slows a boss by 15%.
 				· Blight (Corrode, Decay, Shatter, Drain, Soul Eater): shares marks with up to 4 enemies within 10 tiles.
 				· Storm (Push, Pull, Updraft, Stormstrike): lightning strikes the 3 nearest enemies within 15 tiles.
-				Voices on the target and in the detonating sentence count together. With 2, 3 or 4 voices the burst deals x1.1, x1.2 or x1.3.
+				Types on the target and in the detonating sentence count together. With 2, 3 or 4 types the burst deals x1.1, x1.2 or x1.3.
 				'''
 			How:
 				'''
 				Try Bolt, Ignite, Etch, then Strike, Detonate, Push. The ring under an enemy lights one segment per layer. From binding tier 3, Etch fits the page head and covers the whole page.
-				From hammer tier 2, put Etch on the grip. The front face needs an effect with a voice. A right-click hit detonates, and the back face adds its own voice.
+				From hammer tier 2, put Etch on the grip. The front face needs an effect with a type. A right-click hit detonates, and the back face adds its own type.
 				Marks belong to whoever left them. Teammates cannot detonate yours.
-				Margin: Switching voices stacks faster than repeating one.
+				Margin: Switching types stacks faster than repeating one type.
 				'''
 		}
 
@@ -1029,7 +1028,7 @@ Entries: {
 			Title: On-hit and timed spells
 			Hint: Complete Deep Glyphs.
 			Brief: Call lightning on impact or launch a spell after half a second of flight.
-			Lore: Sometimes thunder follows the first spark home.
+			Lore: Trigger can fire lightning when a bolt hits. Timer can fire the next spell after the bolt has flown a while.
 			What:
 				'''
 				Give a spell Trigger or Timer. Put the follow-up spell right after it. Each uses one slot, costs 3 mana and adds 2 delay. Pick one per spell.
@@ -1048,7 +1047,7 @@ Entries: {
 		circles: {
 			Title: Circle glyphs
 			Hint: Finish the tier 2 note Second Circles.
-			Brief: Three circles, each starts a sentence; traps last 30 s
+			Brief: Each of the three circles starts a sentence. Traps last 30 s and burst when stepped on
 			Lore: Spread the spell on the ground and let enemies walk into it.
 			What:
 				'''
@@ -1068,7 +1067,7 @@ Entries: {
 		assembly: {
 			Title: Glyph assembly
 			Hint: Craft a glyph book, or finish the note First Glyphs.
-			Brief: Press K beside a research table; drag glyphs into pages
+			Brief: Press K beside a research table to drag glyphs into a page
 			Lore: Drag glyphs into cells as you set words into a sentence.
 			What:
 				'''
@@ -1091,8 +1090,8 @@ Entries: {
 		core: {
 			Title: Book core
 			Hint: Finish the note Crystals.
-			Brief: A tier 2+ crystal: sets the colour, saves mana
-			Lore: A ripe crystal can tint the whole book with its colour.
+			Brief: Put in a tier 2 or higher crystal to set the spell colour and save mana
+			Lore: Put a tier 2 or higher crystal in the glyph book as a book core to set the spell colour and reduce mana cost.
 			What:
 				'''
 				A book core is a crystal of tier 2 or more inside the glyph book. It sets the spell's main colour.
@@ -1107,9 +1106,9 @@ Entries: {
 
 		limits: {
 			Title: Projectile limits
-			Brief: 12 per release; one release takes at most 10% of a boss
+			Brief: At most 12 projectiles per release. One release deals at most 10% of a boss's max life
 			Hint: Craft a glyph book, or finish the note First Glyphs.
-			Lore: A sky full of light is lovely, until the sky falls.
+			Lore: Projectiles, sentences and boss damage all have caps, so one cast cannot flood the screen.
 			What:
 				'''
 				· At most 12 projectiles per release, sub-clauses, shards and arcs included; server settings can lower this.
@@ -1133,8 +1132,8 @@ Entries: {
 		binding: {
 			Title: The Order of Binding
 			Hint: Craft a glyph book, or finish the note First Glyphs.
-			Brief: Lead, Tin, Iron, Copper, Mercury, Silver, Gold, Quintessence
-			Lore: Seven metals answer seven luminaries, lead at the bottom, gold at the top. Past the seven, one tier more.
+			Brief: Binding starts at Lead and rises to Quintessence, eight tiers in all
+			Lore: A glyph book's binding rises one tier at a time. Each tier adds pages and cells.
 			What:
 				'''
 				A glyph book remembers its binding tier and rises one step at a time, never skipping. Each line: pages x cells per page, casts per release, base delay, head cells, trigger depth, mana multiplier, base damage.
@@ -1148,7 +1147,7 @@ Entries: {
 				· Quintessence: 6 x 12, 3, 6, 2, 2, x5.1, 162
 				A Lead book becomes 4 x 4 after the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu, or Skeletron, or in hardmode.
 				Total cells go from 9 to 72. Every tier adds at least one more thing to arrange.
-				The mana multiplier applies only to each sentence's form, see Casting order. Hover the book for its binding, base DPS and mana multiplier; the next line names the next tier, or "?" until its gate is met.
+				The mana multiplier applies only to each sentence's form, see Casting order. Hover the book for its binding, base DPS and mana multiplier; the next line names the next tier, or "?" until that tier is open.
 				'''
 			How:
 				'''
@@ -1220,8 +1219,8 @@ Entries: {
 		crystal: {
 			Title: Crystal growing
 			Hint: Finish the note Mirror or Crystals (unlocks the seed).
-			Brief: Three tiers; denser aura grows it faster and better
-			Lore: Plant a glass seed where the ground breathes and it slowly learns what the air says.
+			Brief: A crystal is grown at tier 3. Denser aura makes it grow faster and better
+			Lore: A planted crystal seed slowly grows into a crystal. It grows faster where aura is denser.
 			What:
 				'''
 				A planted seed grows into a cluster (1×1), 3 tiers. Each second progress gains aura ÷ 10; each tier needs 6000: about 5 minutes per tier at aura 200, about 100 s at aura 600. Below aura 50 it stops.
@@ -1234,14 +1233,14 @@ Entries: {
 				Hover a cluster to compare the current harvest with the next tier. If you like the tier 2 crystal, remember that removing a lava pool can change the next harvest. Crystals serve as book cores, rite cores and inlay.
 				Margin: Rebinding from Iron up and the second opening gate want tier 3 crystals. Plant it and leave it.
 				'''
-			Obtain: "Craft: 5 glass, 1 iron or lead bar at a furnace, 3 seeds per craft. Research Mirror or Crystals first. The Witch sells seeds after that research."
+			Obtain: Craft: 5 glass, 1 iron or lead bar at a furnace, 3 seeds per craft. Research Mirror or Crystals first. The Witch sells seeds after that research.
 		}
 
 		crystal_aspects: {
 			Title: Crystal aspects
 			Hint: Finish the note Mirror or Crystals (unlocks the seed).
-			Brief: Main aspect from nearby, second from aura and soil
-			Lore: A crystal's colour depends on where it stands.
+			Brief: The main aspect comes from nearby. The second comes from aura and the block below
+			Lore: A crystal's aspects depend on where it grows. The block under it, nearby liquids, aura and nodes all matter.
 			What:
 				'''
 				A crystal ends with one or two aspects, read at each tier-up in this order:
@@ -1269,8 +1268,8 @@ Entries: {
 		crystal_use: {
 			Title: What crystals are for
 			Hint: Finish the note Mirror or Crystals (unlocks the seed).
-			Brief: Book core, rite core, inlay: one crystal, three keys
-			Lore: A crystal is aspect condensed, and a key.
+			Brief: A crystal can be a book core, a rite core, or an inlay
+			Lore: A crystal can go in a glyph book as a book core, in a rite core, or into a magic weapon as inlay.
 			What:
 				'''
 				· Book core: a tier 2+ crystal in the glyph book cuts mana, adds body zone and sets the spell colour.
@@ -1287,8 +1286,8 @@ Entries: {
 		crucible: {
 			Title: Clay crucible
 			Hint: Research Mirror or Herbalism, get a crucible or right-click a shared one empty-handed.
-			Brief: 2 aspects, 20 points; a third one blows it up
-			Lore: What boils here is the aspect of things.
+			Brief: The clay crucible holds 2 aspects and 20 points. A third aspect blows it up
+			Lore: The clay crucible boils aspects out of items, then bottles them as potions.
 			What: The clay crucible (2×2) boils aspects out of items and bottles them. It holds at most 2 aspects, 20 points in all. A 3rd aspect blows it up, losing water and contents; past 20 points the item is handed back.
 			How:
 				'''
@@ -1301,14 +1300,14 @@ Entries: {
 				Try 2 Rainlilies. You have Water 4 and Life 2, so you need 2 more Life. Add 2 Gel and bottle a Rain Draught. Water 2 remains.
 				Margin: Water first, then ingredients. A dry pot brews nothing.
 				'''
-			Obtain: "Craft: 20 clay blocks, 2 torches at a furnace. Research Mirror or Herbalism first. The Witch does not sell pots."
+			Obtain: Craft: 20 clay blocks, 2 torches at a furnace. Research Mirror or Herbalism first. The Witch does not sell pots.
 		}
 
 		recipes: {
 			Title: Crucible recipes
 			Hint: Research Mirror or Herbalism, get a crucible or right-click a shared one empty-handed.
-			Brief: Fire 6, Order 4 makes the Fire-Order Draught; five recipes
-			Lore: The pot does not ask what you want. Only what you put in.
+			Brief: Fire 6 and Order 4 make the Fire-Order Draught. This page lists every pot recipe
+			Lore: If the pot has water and enough aspects, it brews. What you put in decides which bottle you get.
 			What:
 				'''
 				With water in the pot and enough aspects, it brews. Three-aspect recipes need the brass or mithril crucible; those try three-aspect recipes first, so Fire, Water and Life together make Hearty Broth, not Rain Draught.
@@ -1331,8 +1330,8 @@ Entries: {
 		brass: {
 			Title: Brass crucible
 			Hint: Finish the tier 2 note Second Brewing.
-			Brief: Three aspects, transmutes; 20 mana each time
-			Lore: A bigger pot, a dearer fire, more to tinker with.
+			Brief: The brass crucible holds 3 aspects and can transmute. Each use costs 20 mana
+			Lore: The brass crucible is bigger than the clay pot. It can brew three-aspect recipes and swap ores and bars for their partners.
 			What:
 				'''
 				The brass crucible (2×2) upgrades the clay pot: 3 aspects, 30 points, three-aspect recipes (Hearty Broth) and transmutation. Each brew and each transmutation costs 20 mana: in single player from a mana pool within 12 tiles first, then your own; in multiplayer your own only.
@@ -1343,33 +1342,33 @@ Entries: {
 				Use it like the clay pot: right-click, bucket, bottle, Shift to empty. Transmutation: see Transmutation table. A 4th aspect blows it up.
 				Margin: Set the pot by a mana pool. In single player the mana comes from the pool.
 				'''
-			Obtain: "Craft: 1 clay crucible, 10 copper or tin bars, 3 iron or lead bars at an anvil. Research Second Brewing first."
+			Obtain: Craft: 1 clay crucible, 10 copper or tin bars, 3 iron or lead bars at an anvil. Research Second Brewing first.
 		}
 
 		mithril: {
 			Title: Mithril Crucible
 			Hint: Finish the tier 2 note Second Brewing.
-			Brief: 4 aspects, 60 points; empty-hand right-click fuses two
-			Lore: A mithril pot can turn two notes in it into one.
+			Brief: The mithril crucible holds 4 aspects and 60 points. Empty-hand right-click combines two aspects
+			Lore: The mithril crucible can combine two matching aspects in the pot into one new aspect.
 			What:
 				'''
 				The mithril crucible (2×2) holds 4 aspects, 60 points. It brews like the clay pot, three-aspect recipes included; it cannot transmute and its brews cost no mana.
-				It adds one thing: fusing. With 2 or more points each of two aspects that combine in the synthesis tree, it takes 2 of each and gives 3 of what they make. The layer must be open; a fuse that would leave more than 4 aspects in the pot does not happen.
+				It adds one thing: combining. With 2 or more points each of two aspects that combine in the synthesis tree, it takes 2 of each and gives 3 of what they make. The layer must be open. If combining would leave more than 4 aspects in the pot, it does not happen.
 				'''
 			How:
 				'''
-				Right-click with an empty hand to fuse once. When fusing is possible, hovering the pot adds a line naming the two aspects and what they make. With several possible pairs, the one with the lowest aspect numbers goes first.
+				Right-click with an empty hand to combine once. When combining is possible, hovering the pot adds a line naming the two aspects and what they make. With several possible pairs, the one with the lowest aspect numbers goes first.
 				Shift + right-click still empties it.
-				Margin: To fuse one pair only, put in only those two.
+				Margin: To combine one pair only, put in only those two.
 				'''
-			Obtain: "Craft: 1 brass crucible, 6 mythril or orichalcum bars at a mythril or orichalcum anvil. Research the brass crucible first."
+			Obtain: Craft: 1 brass crucible, 6 mythril or orichalcum bars at a mythril or orichalcum anvil. Research the brass crucible first.
 		}
 
 		transmute: {
 			Title: Transmutation table
 			Hint: Finish the tier 2 note Second Brewing.
-			Brief: Three of a kind become one of its partner; 20 mana
-			Lore: Copper has its note, tin has its own. Three alike will change their key.
+			Brief: 3 of the same ore or bar become 1 of its partner. Each swap costs 20 mana
+			Lore: Copper and tin can swap. With water and Order in the crucible, 3 of the same ore or bar become 1 of the partner.
 			What:
 				'''
 				The brass crucible needs water and at least 2 Order. Hold 3 or more of the same ore or bar and right-click: 3 become 1 of its partner, and the pot loses 2 Order.
@@ -1393,7 +1392,7 @@ Entries: {
 		potions: {
 			Title: Potions overview
 			Hint: Finish the note Mirror or Herbalism (unlocks the crucible).
-			Brief: Eight potions: mostly offerings, a few drinkable
+			Brief: There are eight potions. Most are rite offerings, and a few can be drunk
 			Lore: Potions are mostly offerings, and sometimes drinks.
 			What:
 				'''
@@ -1411,14 +1410,14 @@ Entries: {
 				The first five are brewed, see Crucible recipes. The last three are crafted at a placed bottle after researching Second Brewing.
 				Margin: The Witch charges more than brewing costs. Buy only in a pinch.
 				'''
-			Obtain: "The last three: 1 bottled water each, plus: Bright Eye 2 lenses, 1 Blinkroot; Order 2 Daybloom, 1 amethyst; Heartguard 1 Mossbell, 1 Daybloom. The Witch: Bright Eye 50 silver, Order 80 silver, once those potions are researched."
+			Obtain: The last three: 1 bottled water each, plus: Bright Eye 2 lenses, 1 Blinkroot; Order 2 Daybloom, 1 amethyst; Heartguard 1 Mossbell, 1 Daybloom. The Witch: Bright Eye 50 silver, Order 80 silver, once those potions are researched.
 		}
 
 		soul_jar: {
 			Title: Soul jar and soul seals
 			Hint: Finish the tier 2 note Second Brewing.
-			Brief: Carry it, collect 20 souls, get a soul seal
-			Lore: They would not leave, so someone gave them a jar.
+			Brief: Carry the empty soul jar. After 20 souls it becomes a soul seal
+			Lore: The empty soul jar collects souls from nearby dead enemies. After 20 souls, the jar becomes a soul seal.
 			What:
 				'''
 				An empty soul jar in your inventory collects a soul from each enemy that dies within 20 tiles. Not counted: friendly, town residents, critters, statue spawns, 5 life or less, invulnerable.
@@ -1430,14 +1429,14 @@ Entries: {
 				Carry the jar while fighting. Seals are offerings: Shatter for the Vein-Lock Chain (Eater of Worlds), common for the Vermilion Moon Tide (blood moon), Undead for Iron rebinding. Blood has no rite yet.
 				Margin: Want one kind? Fight only where that kind lives.
 				'''
-			Obtain: "Craft: 1 bottle, 1 fallen star, 3 bones at a placed bottle. Research Second Brewing first. Does not stack."
+			Obtain: Craft: 1 bottle, 1 fallen star, 3 bones at a placed bottle. Research Second Brewing first. Does not stack.
 		}
 
 		mana_pool: {
 			Title: Mana pool
 			Hint: Finish the tier 2 note Second Brewing.
-			Brief: Holds 1000 mana; mature blooms nearby pour into it
-			Lore: Mana is kin to water and likes to gather low.
+			Brief: The mana pool holds 1000 mana. Nearby mature blooms send mana into it
+			Lore: The mana pool stores mana. Mature mana blooms send mana into a nearby pool.
 			What:
 				'''
 				The mana pool (3×2) holds up to 1000 mana. Every 2 seconds it counts mature mana blooms within 10 tiles, up to 12, each adding 1 x aura factor x (1 + ley strength). Aura factor = cell aura ÷ 400, kept within 0.25-2.
@@ -1449,28 +1448,28 @@ Entries: {
 				Plant blooms around it and let them flower. On a ley line and in dense aura it fills faster. Hover the pool to see its mana.
 				Margin: Spread blooms over several aura cells. Crowded in one cell, they drink it.
 				'''
-			Obtain: "Craft: 30 stone blocks, 10 glass, 2 sapphires, 3 fallen stars at an anvil. Research Second Brewing first."
+			Obtain: Craft: 30 stone blocks, 10 glass, 2 sapphires, 3 fallen stars at an anvil. Research Second Brewing first.
 		}
 
 		mana_bloom: {
 			Title: Mana bloom
 			Hint: Finish the tier 2 note Second Brewing.
-			Brief: Three stages; in bloom it pours mana into a pool
-			Lore: It flowers not for beauty but to pour mana into the pool.
+			Brief: Mana blooms flower at stage 3, then send mana into a nearby pool
+			Lore: A mana bloom flowers at stage 3, then sends mana into a nearby mana pool.
 			What: Mana blooms have 3 stages and grow on grass, dirt, mud, pots and planter boxes. Each growth step is 0.4 x (0.5 + aura ÷ 800) x (1 + ley strength) stages; below aura 50 they stop. In bloom they glow blue and drop 1-2 seeds when broken. Mature blooms send small motes into mana pools within 10 tiles.
 			How:
 				'''
 				Plant a ring by the pool and leave them flowering. Hover a mature bloom to see its cell's aura and how many mature blooms share it.
 				Margin: A broken bloom is gone. For seeds, break one and replant one.
 				'''
-			Obtain: "Craft: 1 Daybloom seed, 1 fallen star → 2 mana bloom seeds. Research Second Brewing first. The Witch sells them after that research."
+			Obtain: Craft: 1 Daybloom seed, 1 fallen star → 2 mana bloom seeds. Research Second Brewing first. The Witch sells them after that research.
 		}
 
 		inlay: {
 			Title: Inlay
 			Hint: Finish the tier 2 note Second Brewing.
-			Brief: Up to 3 sockets per magic weapon; opened by rite
-			Lore: A crystal set in a socket sings only while held. The socket is carved, not born.
+			Brief: A magic weapon can have at most 3 sockets. Each socket is opened by a rite
+			Lore: A crystal in a weapon socket adds gear-zone damage while you hold the weapon. Sockets must first be opened by a rite.
 			What:
 				'''
 				Inlay adds gear zone damage to vanilla and other-mod magic weapons. A weapon has at most 3 sockets, none at first; each is carved open by an Opening rite.
@@ -1490,8 +1489,8 @@ Entries: {
 		basics: {
 			Title: Herbs overview
 			Hint: Finish the note Mirror or Herbalism.
-			Brief: Three stages; about 0.75 per step at aura 200
-			Lore: Herbs listen to the moon and the aura, not the gardener.
+			Brief: Herbs mature at stage 3. At aura 200, one update is about 0.75 stages
+			Lore: Herb growth depends on aura and on what each herb likes, such as night, underground or rain.
 			What:
 				'''
 				Herbs have 3 stages; only mature (stage 3) ones drop 1-2 herbs and 1-2 seeds, earlier only 1 seed. Each random update adds (0.5 + cell aura ÷ 800) x trait multiplier stages, the fraction by chance: about 0.75 at aura 200, 1.25 at aura 600. Below cell aura 50 they stop. Hover for stage and multiplier.
@@ -1507,7 +1506,7 @@ Entries: {
 		emberbloom: {
 			Title: Emberbloom
 			Hint: Finish the note Mirror.
-			Brief: Fire 2, Order 1; twice as fast at night
+			Brief: Emberbloom has Fire 2 and Order 1. It grows twice as fast at night
 			Lore: It opens only at night, like a pinch of fire not yet out.
 			What: Aspects Fire 2, Order 1. Trait Night-blooming: x2 growth at night. Grows on grass, hallowed grass, dirt, clay, mud, jungle grass, pots. Glows when mature.
 			How:
@@ -1515,42 +1514,42 @@ Entries: {
 				Plant several and harvest at night. 3 Emberbloom and 1 torch make one Fire-Order Draught with Fire 1 left in the pot.
 				Margin: The first opening gate wants 3 Emberbloom. Keep a row spare.
 				'''
-			Obtain: "Seeds: 1 acorn + 3 torches → 2 Emberbloom seeds. Research Mirror first. The Witch sells seeds after that research."
+			Obtain: Seeds: 1 acorn + 3 torches → 2 Emberbloom seeds. Research Mirror first. The Witch sells seeds after that research.
 		}
 
 		mossbell: {
 			Title: Mossbell
 			Hint: Finish the note Herbalism.
-			Brief: Earth 2, Life 1; twice as fast underground
-			Lore: A damp little bell hung where light does not reach.
+			Brief: Mossbell has Earth 2 and Life 1. It grows twice as fast underground
+			Lore: Mossbell likes dark places. Plant it below the surface and it grows faster.
 			What: Aspects Earth 2, Life 1. Trait Shade-loving: x2 growth below the surface layer. Grows on stone, dirt, grass, mud, jungle grass, clay, pots. Lit, not glowing.
 			How:
 				'''
 				Faster underground. 2 Mossbell and 2 mushrooms make one Mossbell Tonic with Earth 2 left over. Save some Mossbell for Heartguard Draughts too.
 				Margin: The Mountain Seal wants a Mossbell Tonic. Brew it before the rain.
 				'''
-			Obtain: "Seeds: 1 acorn + 1 mushroom → 2 Mossbell seeds. Research Herbalism first. The Witch sells seeds after that research."
+			Obtain: Seeds: 1 acorn + 1 mushroom → 2 Mossbell seeds. Research Herbalism first. The Witch sells seeds after that research.
 		}
 
 		rainlily: {
 			Title: Rainlily
 			Hint: Finish the note Herbalism.
-			Brief: Water 2, Life 1; fast in rain, faster at full moon
-			Lore: Its petals always keep a drop of rain.
+			Brief: Rainlily has Water 2 and Life 1. It grows twice as fast in rain, and faster at full moon
+			Lore: Rainlily likes rain. It grows faster while it rains, and faster still on a full moon night.
 			What: Aspects Water 2, Life 1. Trait Rain-loving: x2 growth in rain, another x1.5 on a full moon night. Grows on grass, hallowed grass, dirt, mud, jungle grass, sand, pots. Lit, not glowing.
 			How:
 				'''
 				It grows twice as fast in rain and faster still on a full moon night. Add 2 Rainlilies and 2 Gel to a clay crucible filled with water. Right-click with an empty bottle for a Rain Draught.
 				Margin: One Rain Calling hurries a whole crop of Rainlily.
 				'''
-			Obtain: "Seeds: 1 acorn + 1 bottled water → 2 Rainlily seeds. Research Herbalism first. The Witch sells seeds after that research."
+			Obtain: Seeds: 1 acorn + 1 bottled water → 2 Rainlily seeds. Research Herbalism first. The Witch sells seeds after that research.
 		}
 
 		hybrid: {
 			Title: Breeding and traits
 			Hint: Research Mirror and Herbalism (Emberbloom and Rainlily both open).
-			Brief: Two flowering herbs side by side pollinate
-			Lore: Two flowers a tile apart are enough for a new poem.
+			Brief: Two flowering herbs next to each other may pollinate
+			Lore: When two flowering herbs are close, they may breed a new herb or pick up a new trait.
 			What:
 				'''
 				On each random update a flowering (stage 3) herb has a 1/3 chance to look for another flowering herb within 2 tiles sideways and 1 up or down, and pollinate once.
@@ -1567,8 +1566,8 @@ Entries: {
 		biome: {
 			Title: Biome parents
 			Hint: Research Mirror and Herbalism (Emberbloom and Rainlily both open).
-			Brief: Five wild parents, each tied to its soil
-			Lore: Wild parents, each with its own trick.
+			Brief: Five wild parents each grow in their own biome
+			Lore: Five wild parents can breed with the basic herbs. Smokedew can only be bred.
 			What:
 				'''
 				Five biome parents that breed like the basic herbs:
@@ -1590,8 +1589,8 @@ Entries: {
 		lingering: {
 			Title: Lingering plants
 			Hint: Pick up a lingering plant (Embermoss, Frostfern or Bloodmoss). Hit something with a glyph spell that has a Fire, Water or Chaos effect and one may grow where it lands.
-			Brief: Fire, Water or Chaos spells leave a moss where they land
-			Lore: The spell fades. Something stays.
+			Brief: Fire, Water or Chaos spells may leave a lingering plant where they land
+			Lore: After a glyph spell with Fire, Water or Chaos lands, a lingering plant may grow nearby.
 			What:
 				'''
 				When a glyph spell lands, there is a 15% chance a lingering plant grows within 6 tiles below and 2 sideways, in an empty dry tile over a solid block in the same aura cell:
@@ -1612,13 +1611,13 @@ Entries: {
 		overview: {
 			Title: Rites overview
 			Hint: Research any diagram or Rain Calling, or craft chalk.
-			Brief: Small rites, arcana and craft rites: three kinds
-			Lore: A rite is not a chant. Set things right, then wait.
+			Brief: Small rites change the world, arcana make sigils, and craft rites upgrade items
+			Lore: A rite needs chalk, a core, pedestals and offerings in the right places. Start it, then wait.
 			What:
 				'''
 				Three kinds of rite:
 				· Small rites: Rain Calling, weather rites, purification. They change the world, not items. Wrong time or place: they will not start.
-				· Arcana target a boss or event. They make a sigil (single use) or a ward (stays in the world). Check the preview for a full or residual sigil before starting.
+				· Arcana target a boss or event. They make a sigil (single use) or a ward (stays in the world). Check the preview for a full or residual sigil before you start the rite.
 				· Craft rites: Rebinding and Opening. A work item (a glyph book or a weapon) goes into the core and comes out one step higher. Unmet conditions: they will not start, and there is no flawed result.
 				All are built from the same parts: chalk draws, the core leads, pedestals stand left and right, candles steady it, offerings pay; most also need a core crystal.
 				'''
@@ -1632,22 +1631,22 @@ Entries: {
 		chalk: {
 			Title: Chalk
 			Hint: Research any diagram or Rain Calling, or craft chalk.
-			Brief: The outline of a diagram; count matters, shape does not
-			Lore: The first stroke of a diagram is a sharpened stone and a little gel.
+			Brief: Chalk draws the diagram outline. The count matters, not the shape
+			Lore: Chalk draws the outline of a rite diagram. Craft it at a work bench from stone and gel. Enough pieces is enough.
 			What: Chalk is a small mark on the ground that outlines a diagram. Each rite wants a different count, from 3 to 18. Placing chalk needs no research; it has 3 looks by position. Holding chalk shows your cell's aura, dissonance, tendency and the nearest node.
 			How:
 				'''
 				Place it within 12 tiles left and right of the core and 3 rows up or down. The count matters, not the shape. Misplaced? Mine it and place again.
 				Margin: One craft gives 10. Silver rebinding wants 16: craft twice.
 				'''
-			Obtain: "Craft: 1 stone block, 1 gel → 10 chalk at a work bench. No research."
+			Obtain: Craft: 1 stone block, 1 gel → 10 chalk at a work bench. No research.
 		}
 
 		core: {
 			Title: Rite core
 			Hint: Learn Rain Calling or any diagram, or get a Rite Core or chalk.
-			Brief: Holds crystal and work item; preview, then start
-			Lore: Every line leaves from it and returns to it.
+			Brief: The rite core holds the crystal and work item, and you preview and start here
+			Lore: The rite core is the centre of a rite. You put in the crystal and work item, then preview and start.
 			What:
 				'''
 				The rite core (2×2) is the hub of a rite.
@@ -1669,8 +1668,8 @@ Entries: {
 		pedestal: {
 			Title: Pedestals
 			Hint: Research any diagram or Rain Calling.
-			Brief: Left and right of the core; the most picks the rite
-			Lore: One on each side, like the two leaves of a door.
+			Brief: Pedestals stand left and right of the core. The most common kind picks the rite
+			Lore: Pedestals stand left and right of the core, and the two sides must match.
 			What:
 				'''
 				Pedestals stand left and right of the core. The core picks the rite by the most numerous pedestal kind:
@@ -1709,22 +1708,22 @@ Entries: {
 		candle: {
 			Title: Stable candle
 			Hint: Research any diagram or Rain Calling.
-			Brief: Each mirrored pair lowers instability by 1
-			Lore: It adds no power. It only removes accidents.
+			Brief: Place candles in mirrored pairs. Each pair lowers instability by 1
+			Lore: Stable candles do not add power, but they lower a rite's instability.
 			What: The stable candle is a small ornament. Each mirrored pair lowers the diagram's instability by 1. The Requiem Bell (Skeletron) requires 4 candles in 2 mirrored pairs.
 			How:
 				'''
 				Lower instability, fewer events. If there is room, pair candles beside each pair of pedestals.
 				Margin: Rebinding can take two minutes. Two more pairs of candles beat fighting wisps.
 				'''
-			Obtain: "Craft: 1 torch, 2 stone blocks at a work bench. No research."
+			Obtain: Craft: 1 torch, 2 stone blocks at a work bench. No research.
 		}
 
 		diagram: {
 			Title: How to lay a diagram
 			Hint: Research any diagram or Rain Calling.
-			Brief: 12 tiles each side, 3 rows; mirrored on the core
-			Lore: As the left side goes, so goes the right.
+			Brief: The core checks 12 tiles each side and 3 rows. Layouts must mirror on the core
+			Lore: A diagram must mirror on the rite core. The right side matches the left.
 			What:
 				'''
 				The core looks 12 tiles left and right and 3 rows up and down from its top edge. Pedestals, chalk and candles there count.
@@ -1742,8 +1741,8 @@ Entries: {
 		flow: {
 			Title: Doing a rite
 			Hint: Research any diagram or Rain Calling.
-			Brief: Aura -100, dissonance rises; 20 to 120 seconds
-			Lore: Set it up, pay, wait.
+			Brief: Starting a rite drains 100 aura and raises dissonance. A rite lasts 20 to 120 seconds
+			Lore: Lay the diagram and bring the offerings, then start the rite and wait nearby.
 			What:
 				'''
 				1. Place pedestals, chalk, candles.
@@ -1757,7 +1756,7 @@ Entries: {
 				'''
 			How:
 				'''
-				Read the preview twice before starting. If the world is saved and quit mid-rite, it does not resume: paid offerings and the work item drop by the core, the crystal stays inside. If the starter leaves, all offerings drop by the core. With the server setting Host-only great rites on, only the host can do great rites.
+				Read the preview twice before starting. If the world is saved and quit mid-rite, it does not resume: paid offerings and the work item drop by the core, the crystal stays inside. If the player who started the rite leaves, all offerings drop by the core. With the server setting Host-only great rites on, only the host can do great rites.
 				Margin: A failed craft rite never costs the work item. Only half the offerings; gather again.
 				'''
 		}
@@ -1765,8 +1764,8 @@ Entries: {
 		instability: {
 			Title: Instability events
 			Hint: Research any diagram or Rain Calling.
-			Brief: A roll every 15 s; three levels and it fails
-			Lore: A rite is likeliest to slip right before it finishes.
+			Brief: During a rite, an event may roll every 15 seconds. Three slips and it fails
+			Lore: A rite can become unstable while it runs. If instability reaches 3, the rite fails.
 			What:
 				'''
 				During a rite, every 15 seconds (with no event running) an event may roll: 20% per point of instability, at most 90%. Three kinds:
@@ -1785,8 +1784,8 @@ Entries: {
 		rain: {
 			Title: Rain Calling
 			Hint: Finish the note Rain Calling.
-			Brief: 5 Bottled Water and 2 Waterleaf call the rain
-			Lore: Ask the sky for rain and it usually gives.
+			Brief: Offer 5 Bottled Water and 2 Waterleaf to call rain
+			Lore: On dry surface ground, set out rain basins and chalk, then start Rain Calling.
 			What:
 				'''
 				Find 8 flat tiles on the surface while it is dry. Place a Rite Core in the middle, draw 2 chalk marks on each side and set a Rain Basin at each end. Leave the crystal slot empty.
@@ -1801,10 +1800,10 @@ Entries: {
 		}
 
 		weather_wind: {
-			Title: "Weather rites: wind and rain"
+			Title: Weather rites: wind and rain
 			Hint: Finish the tier 2 note Ley Lines.
-			Brief: One set of pedestals: stop rain, still wind, or raise wind
-			Lore: Even the wind can be persuaded, with patience.
+			Brief: The same wind pedestals stop rain, still wind, or raise wind
+			Lore: The wind and rain rite can stop rain, still wind, or raise wind, depending on the weather.
 			What:
 				'''
 				A small rite on wind pedestals: at least 1 per side, at least 4 chalk, no core, surface only, 20 seconds. Offerings: 10 cobwebs, 1 fallen star. The weather at the start decides which:
@@ -1818,14 +1817,14 @@ Entries: {
 				Raise Wind to travel or fly; Clear Rain to end rain. Allow world changes and Weather rituals must be on.
 				Margin: Read the preview first. The sky changes, so does the result.
 				'''
-			Obtain: "Pedestal: 5 stone blocks, 5 cobwebs at a work bench, after the wind rite (tier 2 note Ley Lines)."
+			Obtain: Pedestal: 5 stone blocks, 5 cobwebs at a work bench, after the wind rite (tier 2 note Ley Lines).
 		}
 
 		weather_time: {
-			Title: "Weather rites: twilight and blood moon"
+			Title: Weather rites: twilight and blood moon
 			Hint: Finish the tier 2 note Ley Lines.
-			Brief: Day jumps to dusk, night to dawn; ends a blood moon early
-			Lore: The sun does not listen. Sometimes it just walks a little faster.
+			Brief: Day can jump to dusk, night to dawn, and a blood moon can end early
+			Lore: The twilight rite can jump time to dusk or dawn, and it can end a blood moon early.
 			What:
 				'''
 				A small rite on twilight pedestals: at least 1 per side, at least 4 chalk, surface only, 20 seconds. Offerings: 10 torches, 2 fallen stars. The world decides which:
@@ -1840,14 +1839,14 @@ Entries: {
 				End a blood moon early, or skip to dusk for dusk arcana (Requiem Bell).
 				Margin: Each once a day. Skip too far and you wait for tomorrow.
 				'''
-			Obtain: "Pedestal: 5 stone blocks, 3 torches, 1 fallen star at a work bench, after the twilight rite (tier 2 note Ley Lines)."
+			Obtain: Pedestal: 5 stone blocks, 3 torches, 1 fallen star at a work bench, after the twilight rite (tier 2 note Ley Lines).
 		}
 
 		moonlock: {
 			Title: Lock the Moon
 			Hint: Finish the tier 2 note Ley Lines.
-			Brief: One Order crystal holds the moon for three nights
-			Lore: Hold the moon in one shape for three nights running.
+			Brief: Put in an Order crystal to hold the current moon phase for three nights
+			Lore: Put an Order crystal in a twilight pedestal core to hold the current moon phase for three nights.
 			What: An Order crystal in a twilight rite's core turns it into Lock the Moon: the crystal is used, the current moon phase is held, and the next 3 dawns do not change it. Needs its own research, Lock the Moon.
 			How:
 				'''
@@ -1859,8 +1858,8 @@ Entries: {
 		purify: {
 			Title: Purification rite
 			Hint: Finish the tier 2 note Purity.
-			Brief: Restores discord land within 40 tiles; dissonance -500
-			Lore: A place that went off-key can be tuned again.
+			Brief: The purification rite restores discord land within 40 tiles and cuts dissonance by 500
+			Lore: The purification rite turns discord land back into the original blocks and clears a wide patch of dissonance.
 			What:
 				'''
 				A small rite: at least 1 purification pedestal per side, at least 4 chalk, no core, any time or place, 20 seconds. Offerings: 20 purification powder, 3 Daybloom, 3 bottled water.
@@ -1872,34 +1871,34 @@ Entries: {
 				For wide discord land. Holding chalk or a purification pedestal shows the dashed 25-tile ring. Works with Allow world changes off, since it only restores.
 				Margin: Do one by your door and leave the core: the house gets a wall.
 				'''
-			Obtain: "Pedestal: 5 stone blocks, 5 glass, 5 purification powder at a work bench, after Purity (tier 2 note)."
+			Obtain: Pedestal: 5 stone blocks, 5 glass, 5 purification powder at a work bench, after Purity (tier 2 note).
 		}
 
 		rebind: {
 			Title: Rebinding - the Order of the Seven Luminaries
 			Hint: Defeat King Slime.
-			Brief: Put the book in the core; when the rite ends, one tier up
-			Lore: The Qiyao Altar makes nothing new. It rebinds what was already written.
+			Brief: Put the glyph book in the core. When the rite finishes, binding rises one tier
+			Lore: Rebinding does not make a new book. It raises an existing glyph book to the next tier.
 			What:
 				'''
 				Rebinding is a craft rite. Qiyao Altars stand left and right, a glyph book goes into the core as the work item with a core crystal, chalk is laid, offerings carried, and it starts. On success the binding rises one tier; pages, book core and selected page stay as they were; the crystal is not used up and comes back. Wrong conditions: it will not start, and there is no flawed book. On failure the book comes back unchanged.
-				Every tier needs the world past that tier's gate (see The Order of Binding). Tin to Silver also need that tier's rite note finished at the research table.
+				Every tier needs the world past that tier's requirement (see The Order of Binding). Tin to Silver also need that tier's rite note finished at the research table.
 				Tin (the teaching tier, all given): at least 1 altar per side, at least 8 chalk; a core with Order; a Lead book; offerings 12 tin bars, 30 gel, 1 Fire-Order Draught; daytime, surface; 45 seconds.
-				Higher tiers: Iron 1 altar per side, 10 chalk, 60 s; Copper 2, 12, 75 s; Mercury 2, 14, 90 s; Silver 3, 16, 105 s; Gold 3, 18, 120 s. All need a tier 3 core. Their core aspect, offerings, time and place are written line by line under Your records on this page once the gate is met and the note is done.
+				Higher tiers: Iron 1 altar per side, 10 chalk, 60 s; Copper 2, 12, 75 s; Mercury 2, 14, 90 s; Silver 3, 16, 105 s; Gold 3, 18, 120 s. All need a tier 3 core. Their core aspect, offerings, time and place are written line by line under Your records on this page once that tier is open and the note is done.
 				'''
 			How:
 				'''
 				Right-click the core holding the book to put in the work item. Then the core crystal. Place altars and chalk, check the preview names the right tier, and right-click to start.
 				Margin: The Qiyao Altar takes gold bars only, never platinum.
 				'''
-			Obtain: "Qiyao Altar: 10 stone blocks, 2 gold bars at a work bench, after King Slime. Enchanted Mercury for the Mercury tier: 2 bottled water, 2 silver bars at a placed bottle."
+			Obtain: Qiyao Altar: 10 stone blocks, 2 gold bars at a work bench, after King Slime. Enchanted Mercury for the Mercury tier: 2 bottled water, 2 silver bars at a placed bottle.
 		}
 
 		open: {
 			Title: Opening - The Twelve Gates
 			Hint: Finish the Inlay research.
-			Brief: Put a weapon in the core and carve a socket; at most three
-			Lore: A socket is a gate carved open. Behind the gate is space, and space can hold things.
+			Brief: Put a weapon in the core to carve one socket. A weapon can have at most three
+			Lore: The opening rite carves inlay sockets into a magic weapon. Sockets are opened one at a time.
 			What:
 				'''
 				Opening also uses the Qiyao Altar, shared with rebinding, told apart by the work item: a weapon with 0 sockets takes the first gate, 1 the second, 2 the third. It must be an inlayable magic weapon; the glyph book is not.
@@ -1913,7 +1912,7 @@ Entries: {
 				Right-click the core holding the weapon to put in the work item. Then the core crystal. Place altars and chalk, check the preview names the right gate, and right-click to start. Sockets stay with the weapon; taking a crystal out keeps the socket.
 				Margin: Palladium does not count here. The Second Gate takes cobalt only.
 				'''
-			Obtain: "Qiyao Altar: 10 stone blocks, 2 gold bars at a work bench, after King Slime."
+			Obtain: Qiyao Altar: 10 stone blocks, 2 gold bars at a work bench, after King Slime.
 		}
 	}
 
@@ -1921,8 +1920,8 @@ Entries: {
 		overview: {
 			Title: Sigils, arcana and counters
 			Hint: Study Mirror or Mountain, or get a Mirror Veil or Mountain Seal.
-			Brief: A sigil matching the signature throws one boss move off
-			Lore: Great beasts have names. Say the right one and they lag a beat.
+			Brief: If a sigil matches the boss signature, it can throw off one of the boss's moves
+			Lore: Every boss has a signature. If the core matches it, the sigil can throw off one of its moves.
 			What:
 				'''
 				An arcanum is a rite aimed at one boss; it makes a sigil. A sigil is used up on release and does not stack. Releasing it does two things:
@@ -1947,8 +1946,8 @@ Entries: {
 		signature: {
 			Title: Signature and core matching
 			Hint: Study Mirror or Mountain, or get a Mirror Veil or Mountain Seal.
-			Brief: 2-3 aspects and a form; 2 must match
-			Lore: One voice: two or three notes and a beat.
+			Brief: A signature has 2-3 aspects and a form. At least 2 aspects must match for a counter
+			Lore: Each boss signature has 2-3 aspects and a matching diagram form.
 			What:
 				'''
 				A boss signature is 2-3 aspects (the 1st fixed) and a diagram form: mirror, domain, seal, anchor or burst.
@@ -1967,7 +1966,7 @@ Entries: {
 		ward: {
 			Title: Wards
 			Hint: Research any ward arcanum (Abyss Nail, Vermilion Moon Tide, Broken Path).
-			Brief: A sigil with no item: the diagram stays and counters for you
+			Brief: A ward gives no item. The diagram stays and counters enemies that enter
 			Lore: You release a sigil yourself. A ward is released by the diagram.
 			What:
 				'''
@@ -1982,10 +1981,10 @@ Entries: {
 		}
 
 		slime: {
-			Title: "King Slime: Mountain Seal"
+			Title: King Slime: Mountain Seal
 			Hint: Finish Mountain or get a Mountain Seal.
-			Brief: Earth·Water, domain; 40% lower jumps, 1 s longer shrink
-			Lore: Sticky things fear mud. Press it into the ground.
+			Brief: Signature Earth and Water, domain form. After the counter it jumps lower and shrinks 1 s longer
+			Lore: Mountain Seal is used against King Slime. After the counter it jumps lower and pauses longer before teleporting.
 			What:
 				'''
 				Signature: Earth·Water, domain form. Counter Crushing Mountain, 20 s: King Slime jumps 40% lower, and its shrink before teleporting lasts 1 s longer.
@@ -2004,10 +2003,10 @@ Entries: {
 		}
 
 		eye: {
-			Title: "Eye of Cthulhu: Mirror Veil"
+			Title: Eye of Cthulhu: Mirror Veil
 			Hint: Finish Mirror or get a Mirror Veil.
-			Brief: Make it see itself: dashes 30% slower, 0.4 s longer pause
-			Lore: That eye has seen all of night, but never itself. Give it a mirror.
+			Brief: Mirror Veil slows the Eye of Cthulhu's dashes by 30% and adds 0.4 s between dashes
+			Lore: The Eye of Cthulhu is always looking elsewhere. Use Mirror Veil on it, and its dashes slow down.
 			What:
 				'''
 				Signature: Order, Fire; mirror form.
@@ -2022,14 +2021,14 @@ Entries: {
 				· Right-click the core with a crystal, then with chalk to check the offerings and counter. Right-click again within 15 seconds to pay. Stay within 30 tiles for 30 seconds.
 				Margin: Wait for the teeth. Cast too soon and the counter can wear off in phase one.
 				'''
-			Obtain: "Sigils come from rites, not crafting. The Fire-Order Draught brews from Fire 6 and Order 4 in a clay crucible. Emberbloom carries Fire 2, Order 1 and a torch Fire 1, Order 1: 3 Emberbloom and 1 torch give exactly Fire 7, Order 4."
+			Obtain: Sigils come from rites, not crafting. The Fire-Order Draught brews from Fire 6 and Order 4 in a clay crucible. Emberbloom carries Fire 2, Order 1 and a torch Fire 1, Order 1: 3 Emberbloom and 1 torch give exactly Fire 7, Order 4.
 		}
 
 		eow: {
-			Title: "Eater of Worlds: Vein-Lock Chain"
+			Title: Eater of Worlds: Vein-Lock Chain
 			Hint: Finish the tier 2 note Ley Lines.
-			Brief: Void fixed, seal; every segment 20% slower, takes 8% more
-			Lore: Each segment minds only itself, unless someone threads a lock through them all.
+			Brief: Void is fixed, seal form. After the counter every segment is 20% slower and takes 8% more damage
+			Lore: Vein-Lock Chain is used against the Eater of Worlds. After the counter, every segment slows and takes more damage.
 			What:
 				'''
 				Signature: Void plus one that differs per world (Earth, Chaos or Water), seal form. Counter Vein Lock, 15 s (Expert 12 s, Master 9.75 s): every segment of the Eater of Worlds moves 20% slower and takes 8% more damage. The counter spreads to every segment, heads split off during it too; afterwards no head takes the same counter again.
@@ -2048,10 +2047,10 @@ Entries: {
 		}
 
 		brain: {
-			Title: "Brain of Cthulhu: True-Sight Eye"
+			Title: Brain of Cthulhu: True-Sight Eye
 			Hint: Finish the note True Names.
-			Brief: Void fixed, mirror; the true body edged gold, illusions fade
-			Lore: It hides behind its own eyes. Open them and there is nowhere left to hide.
+			Brief: Void is fixed, mirror form. After the counter the true body gets a gold edge and illusions fade
+			Lore: True-Sight Eye is used against the Brain of Cthulhu. After the counter, the real body is outlined in gold and the illusions fade.
 			What:
 				'''
 				Signature: Void plus one that differs per world (Chaos, Air or Water), mirror form. Counter Seen Through, 20 s: the Brain's true body gets a gold outline, you are immune to confusion, and Expert illusions turn see-through (opacity x0.35).
@@ -2070,10 +2069,10 @@ Entries: {
 		}
 
 		bee: {
-			Title: "Queen Bee: Sleep Incense Cloud"
+			Title: Queen Bee: Sleep Incense Cloud
 			Hint: Finish the tier 2 note Purity.
-			Brief: Life fixed, domain; 60% fewer bees, 0.3 s longer wind-up
-			Lore: A sleeping swarm does not sting.
+			Brief: Life is fixed, domain form. After the counter 60% fewer bees appear, and wind-up takes 0.3 s longer
+			Lore: Sleep Incense Cloud is used against Queen Bee. After the counter she calls far fewer bees.
 			What:
 				'''
 				Signature: Life plus one that differs per world (Air, Earth or Water), domain form. Counter Hive Slumber, 20 s: 60% of the bees she calls are cleared, and each charge's wind-up takes 0.3 s longer.
@@ -2092,10 +2091,10 @@ Entries: {
 		}
 
 		skeletron: {
-			Title: "Skeletron: Requiem Bell"
+			Title: Skeletron: Requiem Bell
 			Hint: Finish the tier 2 note Purity.
-			Brief: Life fixed, seal; both hands swing 40% slower
-			Lore: The bell tolls for the dead. To the living it is only noise.
+			Brief: Life is fixed, seal form. After the counter Skeletron's hands swing 40% slower
+			Lore: Requiem Bell is used against Skeletron. After the counter its hands swing more slowly.
 			What:
 				'''
 				Signature: Life plus one that differs per world (Order, Void or Air), seal form. Counter Requiem, 15 s: Skeletron's hands swing 40% less often and take 10% more damage.
@@ -2114,10 +2113,10 @@ Entries: {
 		}
 
 		deerclops: {
-			Title: "Deerclops: Hearth Campfire"
+			Title: Deerclops: Hearth Campfire
 			Hint: Finish the tier 2 note Second Brewing.
-			Brief: Fire fixed, domain; no shadow hands in the firelight
-			Lore: On a cold night only one fire is safe.
+			Brief: Fire is fixed, domain form. In the firelight, no shadow hands appear
+			Lore: Hearth Campfire is used against Deerclops. Standing in the firelight can stop shadow hands.
 			What:
 				'''
 				Signature: Fire plus one that differs per world (Life, Air or Order; Fire·Life with random signatures off), domain form. Counter Hearth Campfire, 20 s (Expert 16 s, Master 13 s): while Deerclops or its target stands in any Hearth Campfire's light (radius 25 tiles), no shadow hands appear; outside, shadow hands deal half damage; ice spikes -25%.
@@ -2132,14 +2131,14 @@ Entries: {
 				· Time: rain (snow in the snow biome); at least 40 snow or ice blocks in the 41×31 around the core. The rite takes 40 s.
 				Margin: Once the fight starts, stay in the light. Do not chase.
 				'''
-			Obtain: "Sigils come from rites. Hearty Broth: Fire 4, Water 4, Life 4 in a brass crucible."
+			Obtain: Sigils come from rites. Hearty Broth: Fire 4, Water 4, Life 4 in a brass crucible.
 		}
 
 		wall: {
-			Title: "Wall of Flesh: Abyss Nail"
+			Title: Wall of Flesh: Abyss Nail
 			Hint: Finish the note Anchor.
-			Brief: Fire·Earth·Order, anchor; its speed stops rising
-			Lore: The wall only wants to go forward. So someone has to nail it down.
+			Brief: Signature Fire, Earth and Order, anchor form. After the counter the Wall no longer speeds up
+			Lore: Abyss Nail is used against the Wall of Flesh. After the counter, the wall no longer speeds up as its health drops.
 			What:
 				'''
 				A ward arcanum. Signature: Fire·Earth·Order, anchor form, fixed. Counter Abyss Nail, 25 s (Expert x0.8, Master x0.65): the Wall of Flesh no longer speeds up as it loses life; its speed when the counter starts becomes its limit. A Magma·Order core matches 3 aspects, x1.3 time.
@@ -2155,14 +2154,14 @@ Entries: {
 				Then summon the Wall; entering the belt triggers the counter.
 				Margin: The belt is 300 tiles wide. Summon at one end and let it walk through.
 				'''
-			Obtain: "The ward comes from the rite; there is no item. Abyss pile: 2 hellstone bars, 5 iron bars at an anvil."
+			Obtain: The ward comes from the rite; there is no item. Abyss pile: 2 hellstone bars, 5 iron bars at an anvil.
 		}
 
 		bloodmoon: {
-			Title: "Blood Moon: Vermilion Moon Tide"
+			Title: Blood Moon: Vermilion Moon Tide
 			Hint: Finish the tier 2 note Purity.
-			Brief: Life·Chaos, domain; draws blood moon foes to a ring
-			Lore: On a blood moon, enemies walk toward the light. Give them a place that hurts no one.
+			Brief: Default signature Life and Chaos, domain form. Blood moon enemies gather at the ring
+			Lore: Vermilion Moon Tide is used against the blood moon. After the counter, blood moon enemies are drawn to the diagram edge instead of knocking on doors.
 			What:
 				'''
 				A ward arcanum against the blood moon. Signature: Life plus one that differs per world (Chaos, Void, Water or Fire), domain form, kept on the Blood Zombie. Counter Vermilion Moon Tide, 25 s: blood moon enemies within 80 tiles are drawn to the edge of a 12-tile ring around the core instead of your doors; the ring becomes a place to reap them.
@@ -2181,10 +2180,10 @@ Entries: {
 		}
 
 		goblin: {
-			Title: "Goblin Army: Broken Path"
+			Title: Goblin Army: Broken Path
 			Hint: Finish the tier 2 note Second Circles.
-			Brief: Order·Earth, seal; no sorcerer can teleport
-			Lore: Goblin sorcerers live by teleporting. Cut the path and each is a short man who chants.
+			Brief: Default signature Order and Earth, seal form. After the counter goblin sorcerers cannot teleport
+			Lore: Broken Path is used against the goblin army. After the counter, goblin sorcerers cannot teleport.
 			What:
 				'''
 				A ward arcanum against the Goblin Army. Signature: Order plus one that differs per world (Earth, Air, Water or Fire), seal form, kept on the Goblin Sorcerer. Counter Broken Path, 20 s: no Goblin Sorcerer within 80 tiles can teleport; Goblin Army kills inside the circle count 30% more toward the invasion.
@@ -2205,8 +2204,8 @@ Entries: {
 		burst: {
 			Title: Universal Burst
 			Hint: Finish the tier 2 note Second Circles.
-			Brief: A bang for any boss: three blasts, radius 16 tiles
-			Lore: Aimed at no one. Sometimes a bang is all you need.
+			Brief: Universal Burst is not aimed at any boss. It bursts 3 times in a 16-tile radius
+			Lore: Universal Burst does not counter any boss. It is a blast sigil for clearing a group of enemies.
 			What: Universal Burst has no signature and counters no boss; it is a handy explosive. Its spell: a triangle diagram at the cursor (within 30 tiles), 0.75 s wind-up, then a blast every 0.33 s, 3 in all, radius 16 tiles; 60 damage, knockback 7; at most 6% of a boss in total.
 			How:
 				'''
@@ -2217,7 +2216,7 @@ Entries: {
 				· Time: any. The rite takes 30 s.
 				Margin: Faster than glyphs against a crowd. Keep one for invasions.
 				'''
-			Obtain: "Sigils come from rites. Triangle pedestal: 10 stone blocks, 1 fallen star."
+			Obtain: Sigils come from rites. Triangle pedestal: 10 stone blocks, 1 fallen star.
 		}
 	}
 
@@ -2225,16 +2224,16 @@ Entries: {
 		dissonance: {
 			Title: Dissonance
 			Hint: Research any diagram or Rain Calling, or craft chalk.
-			Brief: The dregs of used aura; trouble from 300, land turns at 800
-			Lore: Aura is a song. Dissonance is the song off-key.
+			Brief: Dissonance is leftover used aura. Trouble starts at 300, and land changes at 800
+			Lore: Dissonance is leftover magic after it has been used. If it piles up, rites become unstable and the ground can change.
 			What:
 				'''
 				Dissonance is kept per aura cell like aura. Every 5 seconds it flows 2.5% to each neighbour, then fades 2% (at least 2), slowly dying away.
-				Sources:
+				Dissonance increases from:
 				· Starting a rite +20 + 20 x instability; success +40 more (not purification); failure +150.
 				· Glyph spells: base mana ÷ 4 (at least 1) in your cell, not raised by the binding multiplier.
 				· Brass crucible: brew +5, transmute +10, blow-up +30.
-				Sinks: natural fading; killing a discord wisp -25; purification rite -500; the Purify glyph -15 / -30 / -45 per cast.
+				Dissonance decreases from: natural fading; killing a discord wisp -25; purification rite -500; the Purify glyph -15 / -30 / -45 per cast.
 				Effects:
 				· 300 or more: rite instability +1, discord wisps spawn nearby (5% spawn weight at 300, 30% at 1000), glyph spells -10%.
 				· 800 or more: discord land begins turning stone, dirt, sand and snow, see Discord land.
@@ -2250,8 +2249,8 @@ Entries: {
 		discord_land: {
 			Title: Discord land
 			Hint: Research any diagram or Rain Calling, or craft chalk.
-			Brief: At 800 dissonance, stone, dirt, sand and snow turn violet
-			Lore: A place off-key for too long turns even its stones violet.
+			Brief: At 800 dissonance, stone, dirt, sand and snow turn into violet discord blocks
+			Lore: When dissonance gets too high, nearby stone, dirt, sand and snow turn into discord blocks.
 			What:
 				'''
 				Discord land is four blocks: discord stone, dirt, sand and snow, one for each of stone, dirt, sand and snow blocks. An aura cell must reach 800 dissonance before blocks turn (Mild: no crossing cells, no spreading; in hardmode Standard spreads to neighbouring cells, see "Discord spread").
@@ -2268,8 +2267,8 @@ Entries: {
 		node: {
 			Title: Aura nodes
 			Hint: Craft chalk or a divining rod.
-			Brief: Unseen little suns in the air; the aura around leans on them
-			Lore: Unseen little suns hang in the air, dyeing it their own colour.
+			Brief: A node is an aura source in the air. Nearby aura is raised mainly by it
+			Lore: Aura nodes are aura sources in the air. Nearby aura is higher, and the tendency becomes the node's aspect.
 			What:
 				'''
 				Nodes are the aura sources of a world: 30, 45 and 60 in small, medium and large worlds, by seed, at least 90 tiles apart, in the air from the upper surface to above the underworld, no solid blocks or liquid within 3×3. A node's cell gets +150-300 natural aura, the 8 around it half that, and takes the node's aspect as tendency.
@@ -2287,8 +2286,8 @@ Entries: {
 		ley: {
 			Title: Ley lines
 			Hint: Finish the tier 2 note Ley Lines.
-			Brief: The rivers between nodes; on them, blooms and pools double
-			Lore: An unseen river runs between the nodes.
+			Brief: Ley lines connect nodes. On a line, mana blooms and pools produce more
+			Lore: Ley lines connect aura nodes. Put mana blooms and pools on a ley line and they produce more.
 			What:
 				'''
 				Ley lines join every aura node by the shortest connections into one tree. Strength is 1 on the line, falling to 0 past 3 tiles. Not saved; computed from the nodes, so old worlds have them too.
@@ -2304,8 +2303,8 @@ Entries: {
 		rod: {
 			Title: Divining rod and ley sight charm
 			Hint: Finish the tier 2 note Ley Lines.
-			Brief: The rod finds nodes; the charm shows ley lines
-			Lore: A fork and a lens, to see the river underfoot.
+			Brief: The divining rod finds nodes. The ley sight charm shows ley lines
+			Lore: The divining rod can find a nearby node. Wear the ley sight charm to see ley lines.
 			What:
 				'''
 				· Divining rod: on use, chat names the nearest node (aspect, distance, one of 8 directions) and the ley strength underfoot; searches 1500 tiles. Held, a small fork-shaped cursor beside you points to the nearest node within 400 tiles, shaking faster as you near it.
@@ -2316,21 +2315,21 @@ Entries: {
 				Find a node with the rod, then follow the line with the charm. Both work only for you.
 				Margin: When the fork shakes hardest, the node is overhead. Look up.
 				'''
-			Obtain: "Divining rod: 8 of any wood, 1 fallen star, 3 copper bars at a work bench. Ley sight charm: 2 lenses, 2 fallen stars, 1 chain at an anvil. Both after Divining and ley sight (tier 2 note Ley Lines)."
+			Obtain: Divining rod: 8 of any wood, 1 fallen star, 3 copper bars at a work bench. Ley sight charm: 2 lenses, 2 fallen stars, 1 chain at an anvil. Both after Divining and ley sight (tier 2 note Ley Lines).
 		}
 
 		stake: {
 			Title: Ley stake
 			Hint: Finish the tier 2 note Ley Lines.
-			Brief: Within 12 tiles of a node: +30 aura every 5 s
-			Lore: A nail that draws the ground's magic to one point.
+			Brief: Plant a ley stake within 12 tiles of a node. Every 5 seconds it adds 30 aura
+			Lore: A ley stake planted near a node temporarily raises that cell's aura.
 			What: A ley stake (1×2) within 12 tiles of a node adds 30 aura to the node's cell every 5 seconds, up to natural + 200. It adds only a temporary push, not natural value, and is not saved: pull it and the aura falls back. A thin line of light joins stake and node.
 			How:
 				'''
 				For a desk or crystals at aura 400 or more, plant 1-3 stakes by a nearby node. Each adds its own 30 per 5 seconds, up to natural + 200.
 				Margin: Stakes raise the node's cell. The desk must share that cell to benefit.
 				'''
-			Obtain: "Craft: 15 stone blocks, 3 fallen stars, 2 iron or lead bars at an anvil. Research Ley stake (tier 2 note Ley Lines) first."
+			Obtain: Craft: 15 stone blocks, 3 fallen stars, 2 iron or lead bars at an anvil. Research Ley stake (tier 2 note Ley Lines) first.
 		}
 	}
 
@@ -2338,7 +2337,7 @@ Entries: {
 		scholar: {
 			Title: The Scholar
 			Hint: Finish any research note (the Scholar moves in).
-			Brief: Sells the prism and fragments; one line in three is a rumour
+			Brief: The Scholar sells the Observation Prism and note fragments. One chat in three is a rumour
 			Lore: He always says "no evidence yet", then hands you a slip of paper.
 			What:
 				'''
@@ -2355,7 +2354,7 @@ Entries: {
 		witch: {
 			Title: The Witch
 			Hint: Defeat the Eye of Cthulhu, or research the clay crucible.
-			Brief: Sells seeds, crystal seeds and two draughts; rude, skilled
+			Brief: The Witch sells seeds, crystal seeds and two potions
 			Lore: Mind the pot. Anything bubbling in this house is either supper or a curse.
 			What:
 				'''
@@ -2373,8 +2372,8 @@ Entries: {
 	settings: {
 		keys: {
 			Title: Hotkeys
-			Brief: Codex P, assembly K; both rebindable
-			Lore: Less mouse is a style too.
+			Brief: Codex defaults to P, assembly to K. Both keys can be changed
+			Lore: The codex and glyph assembly can both be opened with hotkeys.
 			What:
 				'''
 				Two rebindable hotkeys, under Settings > Controls > Mod Controls:
@@ -2391,8 +2390,8 @@ Entries: {
 
 		server: {
 			Title: Server settings
-			Brief: World changes, dissonance, aura, caps; host-only online
-			Lore: The host decides.
+			Brief: Change world, dissonance, aura and caps here. Online, only the host can change them
+			Lore: Online, only the host can change these world settings.
 			What:
 				'''
 				Settings > Mod Configuration > Arcane Resonance - World and balance (only the host can change these online):
@@ -2418,7 +2417,7 @@ Entries: {
 
 		client: {
 			Title: Visual settings
-			Brief: Four effect tiers, auto downgrade; never hides enemies
+			Brief: Effects have four tiers. They drop a tier if the game stutters, and they never hide enemies
 			Lore: Pretty, but never in front of the enemy.
 			What:
 				'''
@@ -2440,15 +2439,15 @@ Entries: {
 		debug: {
 			Title: Arcane Debugger
 			Hint: Turn on Debug tools in server settings, then craft the debugger.
-			Brief: A shortcut for testing; leave it off in normal play
-			Lore: A back door left by the bookmaker. Readers have no use for it.
+			Brief: The debugger is a shortcut for testing. Leave it off in normal play
+			Lore: The Arcane Debugger is only for testing. You do not need it in normal play.
 			What: The debugger is a test item. Debug tools must be on in server settings to craft it (1 dirt block) and use it. Right click opens the action menu: type to filter it, click a row to run it. Left click repeats the selected action. Actions give materials, unlock research, summon bosses, change aura or time, and more.
 			How:
 				'''
 				Use the modes to walk through content without reaching it. World modes (aura, time, rain) are checked again by the server.
 				Margin: A save touched by the debugger is no measure of progress.
 				'''
-			Obtain: "Craft: 1 dirt block, with Debug tools on in server settings."
+			Obtain: Craft: 1 dirt block, with Debug tools on in server settings.
 		}
 	}
 
@@ -2467,8 +2466,8 @@ Entries: {
 
 		notes: {
 			Title: Note progress
-			Brief: Done, open, closed: every note on one list
-			Lore: Notes are signposts.
+			Brief: This page lists whether each note is done, open, or not yet open
+			Lore: This page records your progress on each research note and what it unlocked.
 			What: Lists every research note as done, open or closed (with what is missing), and what each unlocks. Tier 2 notes without their fragment show as "???".
 			How:
 				'''
@@ -2479,8 +2478,8 @@ Entries: {
 
 		arcana: {
 			Title: Arcana records
-			Brief: Clues, counters seen, and each sigil's result
-			Lore: Fights fought deserve a record.
+			Brief: This page records signature clues, counters seen, and each sigil result
+			Lore: This page records what you know about boss signatures, and whether a sigil landed a counter.
 			What:
 				'''
 				A question mark means the aspect is unknown here. Fixed clues travel with you. Random clues belong to each world. Old clues of unknown origin remain in your notes. Counters seen includes teammates. Your own successful sigils are marked separately. Attempts show only the best match.

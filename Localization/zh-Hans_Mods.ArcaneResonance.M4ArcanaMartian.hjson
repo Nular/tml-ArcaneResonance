@@ -4,9 +4,7 @@ Ritual: {
 	Triggered: 磁乱结界展开了：火星人的机器在乱磁里踉跄！
 }
 
-Rumor: {
-	Field: 火星人的东西都吃磁。磁一乱，仪器就瞎。
-}
+Rumor.Field: 火星暴乱时可以做磁乱结界。飞碟会变慢，护盾也常常回不来。
 
 Buffs: {
 	MagnetDebuff: {

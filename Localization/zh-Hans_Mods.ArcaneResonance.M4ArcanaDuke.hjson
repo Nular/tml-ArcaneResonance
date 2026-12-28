@@ -1,14 +1,6 @@
-Ritual: {
-	CounterLine: 风停了，它的龙卷站不稳了。
-}
-
-Refusal: {
-	Wind: 静风咒只在无风时落印。眼下风还在吹，先用止风仪式把它压下去。
-}
-
-Rumor: {
-	Calm: 海上无风的时候，公爵的龙卷走不远。
-}
+Ritual.CounterLine: 风停了，它的龙卷站不稳了。
+Refusal.Wind: 静风咒只在无风时落印。眼下风还在吹，先用止风仪式把它压下去。
+Rumor.Calm: 海上无风时，才能对猪龙鱼公爵用静风咒。它的鲨鱼龙卷会短一半。风大时先做止风仪式。
 
 Items: {
 	CoreLine: 阵核：{0}
@@ -20,7 +12,7 @@ Items: {
 			'''
 			在脚下立起一圈静风，20 秒内，圈里的敌人射出的弹幕慢 10%
 			对猪龙鱼公爵：它放出的鲨鱼龙卷箭和鲨鱼龙卷，存在的时间各减半
-			“风止了，卷起来的水便落回海里”
+			“无风时对公爵用，它的鲨鱼龙卷存在时间减半。”
 			'''
 	}
 }
@@ -32,6 +24,4 @@ Buffs: {
 	}
 }
 
-Projectiles: {
-	StillWindProj.DisplayName: 静风
-}
+Projectiles.StillWindProj.DisplayName: 静风

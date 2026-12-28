@@ -1,6 +1,4 @@
-Ritual: {
-	CounterLine: Bloom and rot turn together - the vines forget their pace!
-}
+Ritual.CounterLine: Bloom and rot turn together - the vines forget their pace!
 
 Items: {
 	WitheringSigil: {
@@ -9,7 +7,7 @@ Items: {
 			'''
 			Raises a 20 s field of wither and bloom: people inside regain life every second, enemies take damage, plants take double.
 			Against Plantera: the hooks slow down, and the tentacles of the phase change are halved.
-			"Bloom and rot lie one line apart."
+			"Inside the field you regain life, enemies take damage, and plants take double."
 			'''
 		CoreLine: Core: {0}
 		ResidualLine: Residual sigil: no counter effect
@@ -17,22 +15,22 @@ Items: {
 
 	Gloommoss: {
 		DisplayName: Gloommoss
-		// Tooltip: ""
+		Tooltip: ""
 	}
 
 	GloommossSeeds: {
 		DisplayName: Gloommoss Seeds
-		// Tooltip: ""
+		Tooltip: ""
 	}
 
 	Witherbloom: {
 		DisplayName: Witherbloom
-		// Tooltip: ""
+		Tooltip: ""
 	}
 
 	WitherbloomSeeds: {
 		DisplayName: Witherbloom Seeds
-		// Tooltip: ""
+		Tooltip: ""
 	}
 }
 
@@ -44,10 +42,8 @@ Tiles: {
 Buffs: {
 	WitheringDebuff: {
 		DisplayName: Wither and Bloom
-		Description: The vines forget their pace
+		Description: Plantera's hooks slow down, and the phase change releases fewer tentacles
 	}
 }
 
-Projectiles: {
-	WitheringFieldProj.DisplayName: Withering Field
-}
+Projectiles.WitheringFieldProj.DisplayName: Withering Field

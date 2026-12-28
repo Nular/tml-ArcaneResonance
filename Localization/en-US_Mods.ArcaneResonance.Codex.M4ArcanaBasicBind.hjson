@@ -3,8 +3,8 @@ Entries: {
 		basics: {
 			Title: What the Five Forms Leave: The Four Plain Arcana
 			Hint: After the Lunatic Cultist falls, finish the note "What the Five Forms Leave".
-			Brief: Plain block, mirror, anchor and summon; at most 6% of a boss
-			Lore: Each form keeps one trick. Do first, ask who later.
+			Brief: Plain block, mirror, anchor, and summon; at most 6% of a boss
+			Lore: The four plain arcana have no signature and counter no boss. They are for early play, and for bosses from other mods.
 			What:
 				'''
 				The four plain arcana have no signature, counter no boss and change none of a boss's mechanics. They are for early play and for other mods' bosses. Damage to a boss totals at most 6% of its max life. The core's aspects only tint the spell; what comes out is always a residual sigil.

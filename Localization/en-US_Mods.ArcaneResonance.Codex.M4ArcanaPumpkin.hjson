@@ -3,8 +3,8 @@ Entries: {
 		pumpkin: {
 			Title: Mourning Wood - Wet Wood Curse
 			Hint: Scan a Mourning Wood once (they only come in the Pumpkin Moon), and learn the burst diagram.
-			Brief: Water-Life, triangle; the tree's flames 3 in 10 gone and weaker
-			Lore: Wet wood will not catch, it only smokes. Even a burning tree must know water.
+			Brief: Water-Life triangle: Mourning Wood flames 3 in 10 gone, damage 30% weaker
+			Lore: Wet Wood Curse makes Mourning Wood spit fewer flames, and the flames that remain deal less damage.
 			What:
 				'''
 				Signature: Water-Life, fixed, triangle (burst form). A core needs both aspects to start the rite; one is not enough.

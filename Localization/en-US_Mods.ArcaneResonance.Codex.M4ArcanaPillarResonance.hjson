@@ -3,8 +3,8 @@ Entries: {
 		pillar: {
 			Title: Pillar Resonance
 			Hint: Open the summon diagram, gather a two-aspect crystal and 10 fragments of one pillar, and wait for the moon event.
-			Brief: Aim at a pillar: shield -25%; aimed at a pillar, it earns an ember
-			Lore: Four pillars, four lights. Pluck one and the rest stay still.
+			Brief: Aim at a celestial pillar: shield -25%, and you earn an ember
+			Lore: Aim a sigil at one celestial pillar: that pillar's shield drops by 25%, and you can earn an ember.
 			What:
 				'''
 				Signature: one pair of aspects per pillar, summon form. Solar Pillar Fire-Order, Vortex Pillar Air-Order, Nebula Pillar Chaos-Void, Stardust Pillar Order-Void. A core matching two aspects is enough to counter.

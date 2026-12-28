@@ -3,8 +3,8 @@ Entries: {
 		duke: {
 			Title: Duke Fishron - Still Wind
 			Hint: Finish the tier 2 note "Ley", and bring a water-air crystal and a truffle worm.
-			Brief: Water-Air, domain form; sharknado bolts and sharknados last half as long
-			Lore: When the wind stops, the water it lifted falls back to the sea.
+			Brief: Water-Air domain: sharknado bolts and sharknados last half as long
+			Lore: Still Wind halves how long Duke Fishron's sharknado bolts and sharknados last.
 			What:
 				'''
 				Signature: Water-Air, fixed, domain form.
@@ -24,7 +24,7 @@ Entries: {
 				· Time: no wind, a wind speed below 0.1. When the wind is up and a core lies in the rite core, the preview says the rite cannot start; do the calming weather rite first, it sets the wind to 0 for 4 game hours.
 				· Place: the ocean, within 380 tiles of either edge of the world and above the surface line. The rite takes 60 s. A wrong place or core makes a residual sigil.
 				Use: once the Duke has come, point the cursor at it and use the sigil.
-				Margin: the sea veil also takes the stone pedestals and a water-air crystal; whichever set of offerings you carry is the one the diagram reads.
+				Margin: the sea veil also uses stone pedestals and a water-air crystal. Whichever set of offerings you carry is the one the rite makes.
 				'''
 			Obtain: The sigil is made by the rite, not crafted. Truffle worms are caught with a bug net in the underground glowing mushroom fields in hardmode; buckets of water and souls of flight as usual.
 		}

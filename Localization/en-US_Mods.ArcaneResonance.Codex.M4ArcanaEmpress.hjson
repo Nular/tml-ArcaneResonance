@@ -3,8 +3,8 @@ Entries: {
 		empress: {
 			Title: Empress of Light - Twilight Veil
 			Hint: After Plantera falls, finish the note "Light Law".
-			Brief: At night the veil slows her rainbows 20%; useless by day
-			Lore: Dusk cannot stop the light, only slow it. Once the sun is high, the veil is paper.
+			Brief: At night rainbow shots are 20% slower; no effect by day
+			Lore: At night the twilight veil slows the Empress of Light's rainbow shots. By day, when she is enraged, the veil does nothing.
 			What:
 				'''
 				Signature: Order-Fire-Air, fixed, domain form. A core matching 2 of them makes a proper sigil; a Light crystal (fire + order) with an Air crystal matches all 3, and the counter lasts 30% longer.
@@ -23,7 +23,7 @@ Entries: {
 				· Offerings: 1 Prismatic Lacewing, 10 souls of light, 3 moonglow.
 				· Time and place: 22:30 to 1:30 on the in-game clock (the middle three hours of the night), on hallowed ground; Plantera defeated. The rite takes 60 s. A wrong time or place makes a residual sigil.
 				Use: at night, with the Empress within 150 tiles, point the cursor at her and use the sigil. A first line, "the veil comes down", appears over her head, then a second that says whether it works.
-				Margin: by day she is always enraged and the veil is no use; wait until the night is half gone.
+				Margin: by day she is always enraged and the veil does nothing. Wait until the night is half gone.
 				'''
 			Obtain: The sigil is made by the rite, not crafted.
 		}

@@ -4,13 +4,9 @@ Items: {
 		Tooltip:
 			'''
 			唤引形秘仪的基座，在阵心两侧成对摆放
-			“铃不响，来的就不是你要的”
+			“唤引形秘仪的基座，要在阵心两侧成对摆放。”
 			'''
 	}
 }
 
-Tiles: {
-	SummonBellTile: {
-		MapEntry: 唤引铃座
-	}
-}
+Tiles.SummonBellTile.MapEntry: 唤引铃座

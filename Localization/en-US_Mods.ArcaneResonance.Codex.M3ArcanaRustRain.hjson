@@ -4,7 +4,7 @@ Entries: {
 			Title: The Destroyer - Rust Rain
 			Hint: Finish the second-tier brewing note at the research desk, then gather an Earth-Water crystal and a Rust Tonic.
 			Brief: Earth-Water, domain; segments lose 15 armor, fewer probes
-			Lore: Iron meets water and earth, and rusts. However long the serpent, it is made of iron.
+			Lore: Cast Rust Rain on the Destroyer, and each of its segments loses 15 armor. Fewer probes come out as well.
 			What:
 				'''
 				Signature: Earth fixed, the second aspect is Water or Fire depending on the world, domain form. Counter "Rust, eating in" lasts 20 s (expert 16 s, master 13 s):

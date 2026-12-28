@@ -4,7 +4,7 @@ Entries: {
 			Title: Infusion: Crystals on the Seven-Star Altar
 			Hint: Defeat the Wall of Flesh, then finish the note "Infusion".
 			Brief: Five rites that rewrite a crystal on the seven-star altar
-			Lore: A grown crystal can be asked once more: what are you made of?
+			Lore: After a crystal has grown, you can still change it on the seven-star altar. Infusion has fusing, fusing of place, quenching and rune casting.
 			What:
 				'''
 				Infusion uses the seven-star altar, the same altar as rebinding and socket opening. The rite core takes two things:
@@ -31,7 +31,7 @@ Entries: {
 			Title: Fusing and Fusing of Place
 			Hint: Defeat the Wall of Flesh and finish the note "Infusion".
 			Brief: Two crystals become one; light and spirit crystals only come from fusing of place
-			Lore: Two hands each hold a note. Together they make a third.
+			Lore: Fusing turns two crystals into one. Light and spirit crystals cannot be made by ordinary fusing; they need fusing of place.
 			What:
 				'''
 				Fusing (after the Wall of Flesh):
@@ -56,7 +56,7 @@ Entries: {
 			Title: Quenching and Traits
 			Hint: Defeat the Wall of Flesh and finish the note "Quenching".
 			Brief: Adds one trait to a crystal; after the three mechanical bosses it rises to tier 4
-			Lore: Fire remembers everything it has burned.
+			Lore: Quenching adds one trait to a crystal. After all three mechanical bosses are down, the product rises to tier 4.
 			What:
 				'''
 				Quenching (after the Wall of Flesh):
@@ -91,7 +91,7 @@ Entries: {
 			Title: Rune Casting and Boss Shards
 			Hint: Defeat the Wall of Flesh and finish the note "Quenching".
 			Brief: One shard and one crystal cast one rune shard
-			Lore: A shard remembers its owner. Give it a note and it sings the owner's one line.
+			Lore: Rune casting turns one boss shard and one crystal of the matching theme into a rune shard. The rune shard can sit in a weapon socket.
 			What:
 				'''
 				Boss shards: each of six bosses drops one, to every player who fought it, in every difficulty: Queen Slime, the Twins (only when both are down), the Destroyer, Skeletron Prime, Plantera, the Golem.
@@ -118,8 +118,8 @@ Entries: {
 		crystal_rules: {
 			Title: How a Crystal Reads Its Aspect
 			Hint: Finish the note "Crystals" first.
-			Brief: A seed reads again at every tier; the last tier decides
-			Lore: A crystal does not ask what you want. It listens to what lies under and beside it.
+			Brief: A seed rereads its aspect at every tier; the last tier decides
+			Lore: A seed rereads its aspect each time it grows a tier. The aspect from the last tier is the crystal's aspect.
 			What:
 				'''
 				A seed re-reads its aspect at every tier it grows. The first rule that fits wins:
@@ -132,7 +132,7 @@ Entries: {
 				7. The tendency of the cell (a tuning tower's overlay wins over the grid's).
 				8. The aspect of the block under the seed; if there is none, Earth.
 				Second aspect: Order when the cell's aura is 400 or more; otherwise the aspect of the block under the seed, empty when it equals the main aspect. Magma, Life·Void and Chaos·Void crystals have their own rules.
-				Liquid used to come before nodes and tendencies, so a pond could outvote a node. Tendency now comes first.
+				Liquid now comes after nodes and tendencies, so a pond no longer covers a node's aspect.
 				'''
 			How:
 				'''

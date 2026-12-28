@@ -3,8 +3,8 @@ Entries: {
 		golem: {
 			Title: Golem - Ancient Brick Writ
 			Hint: Scan a Lihzahrd altar or a temple brick once, and learn the seal diagram.
-			Brief: Earth-Fire-Order, seal form; the head's fire and beams, nearly half gone
-			Lore: The bricks speak, and what they speak is law. The head listens too.
+			Brief: Earth-Fire-Order seal: the head's fireballs and lasers, nearly half gone
+			Lore: Ancient Brick Writ scraps some of the fireballs and lasers that the Golem's head fires.
 			What:
 				'''
 				Signature: Earth-Fire-Order, fixed, seal form. A core with two of them is enough to start the rite; with all three the counter lasts 30% longer.

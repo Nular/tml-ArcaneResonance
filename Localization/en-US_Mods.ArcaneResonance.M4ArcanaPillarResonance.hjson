@@ -1,10 +1,8 @@
-Ritual: {
-	CounterLine: One shield thinner - the pillar answers.
-}
+Ritual.CounterLine: One shield thinner - the pillar answers.
 
 Rumor: {
-	FirstPillar: One pillar has gone dark. I made a note of it: the ones whose shields are still thick can hear the bell.
-	AllPillars: All four pillars are down. Sixty breaths later the Moon Lord comes. To face it, the seal must be ready before the last pillar falls.
+	FirstPillar: One pillar is down. Aim the matching Pillar Resonance sigil at a pillar that is still standing, and its shield drops.
+	AllPillars: All four pillars are down. The Moon Lord comes in one minute. To face it, the seal must be ready before the last pillar falls.
 }
 
 Ember: {
@@ -14,8 +12,8 @@ Ember: {
 }
 
 Items: {
-	CoreLine: "Core: {0}"
-	ResidualLine: "Residual sigil: no counter effect"
+	CoreLine: Core: {0}
+	ResidualLine: Residual sigil: no counter effect
 
 	PillarSolarSigil: {
 		DisplayName: Pillar Resonance: Solar Sigil
@@ -23,7 +21,7 @@ Items: {
 			'''
 			Bursts a square in the pillar's colours at the cursor; a boss takes at most 6% of its max life
 			In the moon event, aim at the solar pillar: its shield is 25% lower, and a matching core earns you its ember
-			"Ring the bell and the pillar bows"
+			"Aim it at a celestial pillar, and that pillar's shield drops."
 			'''
 	}
 
@@ -33,7 +31,7 @@ Items: {
 			'''
 			Bursts a square in the pillar's colours at the cursor; a boss takes at most 6% of its max life
 			In the moon event, aim at the vortex pillar: its shield is 25% lower, and a matching core earns you its ember
-			"Ring the bell and the pillar bows"
+			"Aim it at a celestial pillar, and that pillar's shield drops."
 			'''
 	}
 
@@ -43,7 +41,7 @@ Items: {
 			'''
 			Bursts a square in the pillar's colours at the cursor; a boss takes at most 6% of its max life
 			In the moon event, aim at the nebula pillar: its shield is 25% lower, and a matching core earns you its ember
-			"Ring the bell and the pillar bows"
+			"Aim it at a celestial pillar, and that pillar's shield drops."
 			'''
 	}
 
@@ -53,7 +51,7 @@ Items: {
 			'''
 			Bursts a square in the pillar's colours at the cursor; a boss takes at most 6% of its max life
 			In the moon event, aim at the stardust pillar: its shield is 25% lower, and a matching core earns you its ember
-			"Ring the bell and the pillar bows"
+			"Aim it at a celestial pillar, and that pillar's shield drops."
 			'''
 	}
 
@@ -62,7 +60,7 @@ Items: {
 		Tooltip:
 			'''
 			An offering of the sky seal; cannot be used
-			"Burnt out, and still hot"
+			"This ember is still hot. It is only an offering for the sky seal."
 			'''
 	}
 
@@ -71,7 +69,7 @@ Items: {
 		Tooltip:
 			'''
 			An offering of the sky seal; cannot be used
-			"Burnt out, and still hot"
+			"This ember is still hot. It is only an offering for the sky seal."
 			'''
 	}
 
@@ -80,7 +78,7 @@ Items: {
 		Tooltip:
 			'''
 			An offering of the sky seal; cannot be used
-			"Burnt out, and still hot"
+			"This ember is still hot. It is only an offering for the sky seal."
 			'''
 	}
 
@@ -89,7 +87,7 @@ Items: {
 		Tooltip:
 			'''
 			An offering of the sky seal; cannot be used
-			"Burnt out, and still hot"
+			"This ember is still hot. It is only an offering for the sky seal."
 			'''
 	}
 }
@@ -101,6 +99,4 @@ Buffs: {
 	}
 }
 
-Projectiles: {
-	PillarBurstProj.DisplayName: Pillar Square
-}
+Projectiles.PillarBurstProj.DisplayName: Pillar Square

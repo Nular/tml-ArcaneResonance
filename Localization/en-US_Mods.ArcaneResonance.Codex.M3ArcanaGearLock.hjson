@@ -4,7 +4,7 @@ Entries: {
 			Title: Skeletron Prime - Gear Lock
 			Hint: Learn the seal diagram, then gather an Order-Earth crystal, cogs and wire.
 			Brief: Order-Earth, seal; the arm nearest your cursor is locked
-			Lore: Jam one cog and one hand stops. Decide which hand first.
+			Lore: When you cast Gear Lock on Skeletron Prime, the arm nearest your cursor is the one that locks.
 			What:
 				'''
 				Signature: Order fixed, the second aspect is Earth or Air depending on the world, seal form. Counter "Gear lock" lasts 20 s (expert 16 s, master 13 s):

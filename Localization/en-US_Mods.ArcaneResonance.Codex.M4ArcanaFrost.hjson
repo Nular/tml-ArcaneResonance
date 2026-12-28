@@ -3,8 +3,8 @@ Entries: {
 		frost: {
 			Title: Ice Queen - Hearth Core
 			Hint: Scan the Ice Queen once (she only comes in the last waves of the Frost Moon), and learn the domain diagram.
-			Brief: Fire-Earth, domain ward; warmth and healing, her ice a quarter slower
-			Lore: Ice is the back of fire. The hearth keeps one warm place.
+			Brief: Fire-Earth ward: nearby warmth and healing, ice shots a quarter slower
+			Lore: The hearth-core ward keeps nearby players warm and healing, and it slows the Ice Queen's ice shots.
 			What:
 				'''
 				Signature: Fire-Earth, fixed, domain form. A core with both is enough to start the rite.
@@ -24,7 +24,7 @@ Entries: {
 				· Offerings: 20 hellstone, 1 bowl of soup, 1 soul seal.
 				· Time and place: any night; the core stands on the surface, best beside your base. The rite takes 60 s. A wrong time, place or core makes a residual ward.
 				Use: build it and leave. The ward waits by itself; when the Frost Moon is on and an enemy comes near, it lights.
-				Margin: after the Deerclops's hearthfire has been used, in colder nights the fire must become a hearth core.
+				Margin: after you have used the Deerclops hearth fire, colder nights need the hearth-core ward.
 				'''
 			Obtain: The ward is made by the rite, not crafted. Hellstone is mined in the Underworld; soup is vanilla food, cooked at a cooking pot; soul seals come from the soul jar.
 		}

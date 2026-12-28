@@ -1,6 +1,4 @@
-Ritual: {
-	CounterLine: The prism turns - and the light goes back to its maker.
-}
+Ritual.CounterLine: The prism turns - and the light goes back to its maker.
 
 Items: {
 	TwinPrismSigil: {
@@ -9,7 +7,7 @@ Items: {
 			'''
 			Two prisms float before you for 16 s and throw light bolts at the nearest enemies
 			A laser eye beam that touches a prism turns back and burns its maker
-			"Glass does not stop light. Glass gives it back."
+			"A laser eye beam that hits a prism turns back and hits the eye."
 			'''
 		CoreLine: Core: {0}
 		ResidualLine: Residual sigil: no counter effect

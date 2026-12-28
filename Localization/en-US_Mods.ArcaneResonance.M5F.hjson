@@ -1,3 +1,1 @@
-Api: {
-	CounterLine: The counter takes hold.
-}
+Api.CounterLine: The counter takes hold.

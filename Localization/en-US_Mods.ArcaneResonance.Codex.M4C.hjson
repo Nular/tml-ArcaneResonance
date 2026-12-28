@@ -3,8 +3,8 @@ Entries: {
 		cauldron: {
 			Title: Philosopher's Cauldron
 			Hint: Defeat the Lunatic Cultist and finish the note "The Great Work".
-			Brief: Five aspects in one pot: fuse aether, make gold, brew
-			Lore: Whatever falls in wants a new key. This pot will change even gold.
+			Brief: Fuse aspects, transmute bars, and brew potions
+			Lore: The philosopher's cauldron can fuse aspects, raise bars one rung, and brew potions.
 			What:
 				'''
 				The philosopher's cauldron, 3x2 tiles, holds 5 kinds of aspect, 100 points. Water, ingredients, pouring out, and the old brews of the clay, brass and mithril pots work as before.
@@ -22,14 +22,14 @@ Entries: {
 				· Placing: on the ground or a platform, like the other crucibles: right-click to add water, then throw in things that hold aspects.
 				Margin: a pair that would leave more than 5 kinds is not fused.
 				'''
-			Obtain: Crafted, see Method.
+			Obtain: Crafted. See How to.
 		}
 
 		goldmaking: {
 			Title: Transmuting Metal
 			Hint: Finish the note "The Great Work" and have a philosopher's cauldron.
-			Brief: 10 bars of a kind, 9 of the next rung; costs 5 order
-			Lore: Each metal holds one rung. This pot will push it up one.
+			Brief: 10 bars of one kind become 9 of the next rung; costs 5 order
+			Lore: The philosopher's cauldron turns 10 bars of one kind into 9 bars of the next rung.
 			What:
 				'''
 				Condition: 10 or more bars of one kind in hand, water in the cauldron, 5 points of order or more, the note "The Great Work" finished.
@@ -43,7 +43,7 @@ Entries: {
 			How:
 				'''
 				Hold the bars and right-click the cauldron. 10 bars become 9 each time; repeat as often as you need.
-				Margin: the rung you lack comes up from the one below.
+				Margin: if you lack a rung of bars, transmute it up from the rung below.
 				'''
 			Obtain: Only the philosopher's cauldron transmutes metal.
 		}
@@ -51,8 +51,8 @@ Entries: {
 		clarity: {
 			Title: Clarity Potion
 			Hint: Finish the forbidden note "Lifting the Veil" and have a philosopher's cauldron.
-			Brief: Insight -25, no rise for 60 s
-			Lore: Look too long and the water must be cleared. A little light in it.
+			Brief: Insight -25, and it does not rise for 60 s
+			Lore: A clarity potion lowers insight by 25. For 60 seconds after you drink it, insight does not rise.
 			What:
 				'''
 				Drink: insight falls by 25, down to 0 at most. For the next 60 s insight does not rise.
@@ -62,7 +62,7 @@ Entries: {
 				'''
 				· Research: the forbidden note "Lifting the Veil" (Forbidden I) opens the recipe.
 				· Make the light first: 2 points of fire and 2 of order, right-click with an empty hand, 3 points of light.
-				Margin: with fire and water together the pot fuses chaos first. Fuse, then add the water.
+				Margin: if fire and water are in the pot together, fusing makes chaos first. Make the light first, then add water.
 				'''
 			Obtain: Only the philosopher's cauldron brews it.
 		}
@@ -73,7 +73,7 @@ Entries: {
 			Title: Celestial Draught
 			Hint: Finish the note "The Great Work" and have a philosopher's cauldron.
 			Brief: Potion zone +10% for 8 min; offering of the sky seal
-			Lore: Stars fall into water and will not sink.
+			Lore: The celestial draught raises potion-zone damage, and it is also an offering of the sky seal.
 			What:
 				'''
 				Drink: the potion zone gives +10% damage for 8 min. The zone takes the highest potion only and does not stack with the arcane elixir.
@@ -84,7 +84,7 @@ Entries: {
 				'''
 				· Research: the note "The Great Work" opens the recipe.
 				· Make the spirit first: decay + mist. Decay is life + void, mist is water + air.
-				Margin: spirit = decay + mist, fused step by step; the pot holds 5 kinds at most.
+				Margin: spirit is made from decay and mist, fused step by step. The pot holds at most 5 kinds of aspect.
 				'''
 			Obtain: Only the philosopher's cauldron brews it.
 		}

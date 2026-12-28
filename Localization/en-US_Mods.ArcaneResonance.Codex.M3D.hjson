@@ -4,7 +4,7 @@ Entries: {
 			Title: Haloorchid and Dawnstar
 			Hint: Finish the note "Law of Light".
 			Brief: Haloorchid crossed with windbell gives dawnstar
-			Lore: Light fell to the ground and opened as a flower. The flower borrowed a wind, and became a morning star.
+			Lore: Haloorchid grows in the Hallow. Cross it with windbell and you get dawnstar.
 			What:
 				'''
 				· Haloorchid: Fire 1, Order 2. Grows wild on hallowed grass, on the surface and underground; x1.5 growth by day. Glows when ripe.
@@ -18,11 +18,12 @@ Entries: {
 				'''
 			Obtain: Haloorchid seeds come from hallowed grass, windbell from grass. Dawnstar seeds come only from the cross.
 		}
+
 		redvein: {
 			Title: Redvein
 			Hint: Finish the note "Shadow of Decay".
 			Brief: The crimson dark parent; it crosses with vineheart too
-			Lore: A vine in the dark, red in the veins. It wants no light, only night.
+			Lore: Redvein grows on crimson grass and grows faster at night. Cross it with vineheart and you get witherbloom.
 			What:
 				'''
 				· Redvein: Void 2, Life 1. Grows wild on crimson grass and crimson jungle grass, on the surface and underground; x1.25 growth at night, x2 in a blood moon.
@@ -42,8 +43,8 @@ Entries: {
 		n_lightlaw: {
 			Title: Note: Law of Light
 			Hint: Finish the note "Dawn and Dusk" first.
-			Brief: Fire, Order, Air; the road to Light
-			Lore: Light is fire that keeps to a rule. Loosen the rule and it only burns.
+			Brief: Fire 4, Order 3, Air 2; unlocks the haloorchid cross
+			Lore: After this note is finished, you can cross haloorchid into dawnstar, and you can fuse a Light crystal by fusing of place.
 			What:
 				'''
 				Second note of the dualism line. Base cost: Fire 4, Order 3, Air 2. Anchors: Fire, Order, Air. Needs "Dawn and Dusk" first.
@@ -51,15 +52,16 @@ Entries: {
 				'''
 			How:
 				'''
-				On the board Fire and Order already sit side by side, and Order comes from Air: a run of Fire, one Order, then Air links the three anchors.
+				On the board Fire and Order already sit side by side, and Order comes from Air: lay a run of Fire, then one Order, then Air, and the three anchors link.
 				Margin: when it is done, go find haloorchid in the Hallow.
 				'''
 		}
+
 		n_shadowdecay: {
 			Title: Note: Shadow of Decay
 			Hint: Finish the note "Law of Light" first.
-			Brief: Life, Void, Air; the road to Decay and Spirit
-			Lore: Rot is life with a hollow in it. Follow the hollow down and the dark has a door.
+			Brief: Life 4, Void 4, Earth 2; unlocks the Arcane Elixir
+			Lore: After this note is finished, you can cross redvein, brew the Arcane Elixir, and fuse a Spirit crystal by fusing of place.
 			What:
 				'''
 				Third note of the dualism line. Base cost: Life 4, Void 4, Earth 2. Anchors: Life, Void, Air. Needs "Law of Light" first.
@@ -67,7 +69,7 @@ Entries: {
 				'''
 			How:
 				'''
-				On the board Water meets Life, Earth meets both Life and Void, and Void leans on Air: from Water to Earth to Void, and close on Air.
+				On the board Water meets Life, Earth meets both Life and Void, and Void sits next to Air: lay from Water to Earth, then to Void, and finish on Air.
 				Margin: the elixir wants a herb from each side, light and dark, so both notes must be done.
 				'''
 		}
@@ -78,7 +80,7 @@ Entries: {
 			Title: The Four Offering Draughts
 			Hint: Research the note "Brewing" to open the draught recipes.
 			Brief: Rust, mist, guard and bone; none can be drunk
-			Lore: Some draughts are drunk only by rites. They do not go into a mouth, they go into a circle.
+			Lore: These four draughts are offerings for an arcanum or a ward, and none of them can be drunk. Keep them for the rite after brewing.
 			What:
 				'''
 				Four draughts, all offerings of an arcanum or a ward, none can be drunk. Brewed with bottled water at a placed bottle:
@@ -94,11 +96,12 @@ Entries: {
 				'''
 			Obtain: Brewed with bottled water and the ingredients at a placed bottle.
 		}
+
 		elixir: {
 			Title: Arcane Elixir
 			Hint: Finish the note "Shadow of Decay", and have all three mechanical bosses down.
 			Brief: Drunk: potion zone +8% for 8 minutes
-			Lore: One drop of dawnstar, one of redvein. Light and dark, half each, make the whole.
+			Lore: The Arcane Elixir is brewed from dawnstar and redvein. Drunk, it raises damage by 8% for 8 minutes.
 			What:
 				'''
 				· Drunk: 8% increased damage for 8 minutes (see "The four damage zones" for the potion zone).

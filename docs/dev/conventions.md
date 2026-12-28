@@ -48,7 +48,7 @@
 
 ## 文案、界面与特效
 
-- 按[文案风格](../design/copy-style.md)先写简中，再同步英文。物品和系统文本从[中文主文件](../../Localization/zh-Hans/Mods.ArcaneResonance.hjson)和[英文主文件](../../Localization/en-US/Mods.ArcaneResonance.hjson)查起。图录有[中文](../../Localization/zh-Hans_Mods.ArcaneResonance.Codex.hjson)和[英文](../../Localization/en-US_Mods.ArcaneResonance.Codex.hjson)独立文件，分组页按 [CodexText](../../Content/Codex/CodexText.cs) 的 `TextPrefix` 解析。核对参数占位符、换行、改键和未绑键。
+- 按[文案说明](../design/copy-style.md)先写简中，再同步英文。玩家可见文字要讲人话：数字要准，句子用常用词把事情说完。物品和系统文本从[中文主文件](../../Localization/zh-Hans/Mods.ArcaneResonance.hjson)和[英文主文件](../../Localization/en-US/Mods.ArcaneResonance.hjson)查起。图录有[中文](../../Localization/zh-Hans_Mods.ArcaneResonance.Codex.hjson)和[英文](../../Localization/en-US_Mods.ArcaneResonance.Codex.hjson)独立文件，分组页按 [CodexText](../../Content/Codex/CodexText.cs) 的 `TextPrefix` 解析。核对参数占位符、换行、改键和未绑键。
 - 贴图通常跟同名类放在一起，按[像素美术规范](../art/pixel-guide.md)检查。绘制和粒子留在客户端，专服跳过。粒子数和拖尾长度按高档给出，交给 [FxQuality](../../Common/Fx/FxQuality.cs) 缩放。用 [FxSafety](../../Common/Fx/FxSafety.cs) 控制亮度，保留敌人和危险弹幕的可读性。
 - 地面法阵和领域注意绘制层。没有弹幕承载的世界特效可参考 [RiteFx](../../Content/Ritual/RiteFx.cs)。法阵线宽和符文随 `scale` 一起缩放，按实际像素选参考半径。
 

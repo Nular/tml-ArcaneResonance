@@ -4,7 +4,7 @@ Items: {
 		Tooltip:
 			'''
 			不谐潮的残渣，裂纹里还漏着一点酸光
-			“它想响，响不对。”
+			“这是不谐潮留下的碎片。”
 			'''
 	}
 }
@@ -18,9 +18,7 @@ NPCs: {
 	OffKeyOne.DisplayName: 走调者
 }
 
-Projectiles: {
-	OffKeyNote.DisplayName: 走调音符
-}
+Projectiles.OffKeyNote.DisplayName: 走调音符
 
 Tide: {
 	Start: 地底传来一声酸涩的低鸣。不谐潮来了！

@@ -3,8 +3,8 @@ Entries: {
 		gate3: {
 			Title: The Third Door
 			Hint: Defeat the Lunatic Cultist. The Scholar's words and the tooltip of a two-socket staff hold clues.
-			Brief: Opening III: high and windless, four colours of light, a third socket
-			Lore: The first two doors are cut downward. The third is cut up.
+			Brief: Open a third socket on a two-socket staff, in space
+			Lore: The third door is opened in space. The staff must already have two sockets before you can cut the third.
 			What:
 				'''
 				The third door (Opening III) is cut in a staff that already has two sockets, and leaves it with three. The general rules of opening are on the page "Opening: The Twelve Doors". This door asks for:
@@ -28,7 +28,7 @@ Entries: {
 			Title: The Aether Inlay
 			Hint: Defeat the Moon Lord and have an aether crystal.
 			Brief: Aether in a socket: a fatal blow leaves 1 life, once per 120 s
-			Lore: What does not die will not fall with you.
+			Lore: With an aether crystal in a staff, a fatal hit leaves you at 1 life.
 			What:
 				'''
 				Set an aether crystal in a staff. While that staff is held:
@@ -53,8 +53,8 @@ Entries: {
 		accessories: {
 			Title: Trinkets
 			Hint: Defeat Plantera, or hold one of the three.
-			Brief: Order Ring, Pool Heart Pendant, Stillness Amulet: one burden each
-			Lore: Three small things, each carries one thing for you.
+			Brief: Order Ring, Pool Heart Pendant, Stillness Amulet: one job each
+			Lore: The Order Ring, Pool Heart Pendant, and Stillness Amulet each handle one job. Each takes one accessory slot.
 			What:
 				'''
 				Three accessories. Their numbers go through the shared limits and never pass the stage cap:
@@ -69,7 +69,7 @@ Entries: {
 				· Stillness Amulet: 3 clarity potions, 8 stardust fragments, at an ancient manipulator; after the Lunatic Cultist.
 				Margin: each takes one accessory slot.
 				'''
-			Obtain: Crafted, see Method.
+			Obtain: Crafted. See How to.
 		}
 	}
 }

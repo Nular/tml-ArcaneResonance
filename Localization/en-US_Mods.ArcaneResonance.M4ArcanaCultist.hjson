@@ -1,14 +1,6 @@
-Ritual: {
-	CounterLine: The name is spoken. Only one of you is real.
-}
-
-Rumor: {
-	Names: The people at the dungeon door say one name over and over. Hear it out, and the book gains a line.
-}
-
-Refusal: {
-	Lit: The chant needs the Lunatic Cultist's page of your true-name book at least half lit ({0} of {1} now). Scan the devotees and archers at the dungeon door, or watch him fight.
-}
+Ritual.CounterLine: The name is spoken. Only one of you is real.
+Rumor.Names: The devotees and archers at the dungeon door chant one name. Scan them, or watch the Lunatic Cultist fight with the Book of True Names, and more of the page lights up.
+Refusal.Lit: The chant needs the Lunatic Cultist's page of your true-name book at least half lit ({0} of {1} now). Scan the devotees and archers at the dungeon door, or watch him fight.
 
 Notice: {
 	Lit: A rune of the Lunatic Cultist's name lights ({0} of {1} needed).
@@ -25,7 +17,7 @@ Items: {
 			'''
 			For 15 s, hiding and clone enemies within a screen are marked
 			Lunatic Cultist: the real one gets a gold outline for two clone phases
-			"Say the name and the shadows scatter"
+			"Use it on the Lunatic Cultist, and the real one gets a gold outline."
 			'''
 	}
 }
@@ -37,6 +29,4 @@ Buffs: {
 	}
 }
 
-Projectiles: {
-	TrueNameCarolProj.DisplayName: True Name Chant
-}
+Projectiles.TrueNameCarolProj.DisplayName: True Name Chant

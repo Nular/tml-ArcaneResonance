@@ -20,32 +20,32 @@ Aspects: {
 
 	Tree: {
 		Why: {
-			Life: Water soaks into earth, and everything grows from the mud.
-			Void: The heaviest sinks, the lightest rises, and the middle empties out.
-			Order: Fire climbs through air, straight for the unchanging sky.
-			Chaos: Water and fire meet, and nothing ever settles.
-			Magma: Fire burns earth into something that flows.
-			Mist: Water lifted on air becomes almost nothing.
-			Growth: Life grows long when it drinks water.
-			Crystalline: Scattered earth follows order and sets into crystal.
-			Decay: Life returned to the void is decay.
-			Storm: Air swept into chaos becomes a storm.
-			Light: Fire that keeps to order is light.
-			Spirit: When decay clears, the mist left behind is spirit.
-			Frost: Water set into crystal is frost.
-			Aether: Light and spirit joined, changeless and undying.
+			Life: Water and Earth make Life.
+			Void: Earth and Air make Void.
+			Order: Fire and Air make Order.
+			Chaos: Fire and Water make Chaos.
+			Magma: Fire and Earth make Magma.
+			Mist: Water and Air make Mist.
+			Growth: Life and Water make Growth.
+			Crystalline: Earth and Order make Crystalline.
+			Decay: Life and Void make Decay.
+			Storm: Air and Chaos make Storm.
+			Light: Fire and Order make Light.
+			Spirit: Decay and Mist make Spirit.
+			Frost: Crystalline and Water make Frost.
+			Aether: Light and Spirit make Aether.
 		}
 
 		Hint: {
-			Life: Something forms where damp meets the heavy ground.
-			Void: Something forms when the lightest and the heaviest aspects each step back.
-			Order: Something is scorching heat, carried by a rising thing, straight to the sky.
-			Chaos: Something forms where two opposites meet and never settle.
-			Magma: Something is a heavy, solid thing, tempered by searing heat.
-			Mist: Something forms when a damp thing is lifted by something light.
+			Life: Try putting Water and Earth on the synthesis page.
+			Void: Try putting Earth and Air on the synthesis page.
+			Order: Try putting Fire and Air on the synthesis page.
+			Chaos: Try putting Fire and Water on the synthesis page.
+			Magma: Try putting Fire and Earth on the synthesis page.
+			Mist: Try putting Water and Air on the synthesis page.
 		}
 
-		Locked: Something higher up has not yet taken shape.
+		Locked: This layer is not unlocked yet.
 	}
 }
 
@@ -124,22 +124,22 @@ Research: {
 		B_M3h_Light: Haloorchid and Dawnstar
 		B_M3h_Redvein: Redvein
 		B_M3h_Elixir: Arcane Elixir
-		A_M3d_GeoFuseLight: "Geo-fusion: Light"
-		A_M3d_GeoFuseSpirit: "Geo-fusion: Spirit"
-		B_M3x_Note_Infuse: "Note: Infusion"
-		B_M3x_Note_Quench: "Note: Quenching"
+		A_M3d_GeoFuseLight: Geo-fusion: Light
+		A_M3d_GeoFuseSpirit: Geo-fusion: Spirit
+		B_M3x_Note_Infuse: Note: Infusion
+		B_M3x_Note_Quench: Note: Quenching
 		B_M3x_Fuse: Crystal fusing
 		B_M3x_Quench: Quenching and traits
 		B_M3x_Forge: Rune casting
-		C_M3r_RustRain: "Arcanum: Rust Rain"
-		C_M3r_GearLock: "Arcanum: Gear Lock"
-		C_M3r_ArcanumCrystalFork: "Arcanum: Shard Chime"
-		C_M3r_ArcanumDomain: "Arcanum: Universal Domain"
-		C_M3r_TwinPrism: "Arcanum: Twin Prism"
-		C_M3r_FalseSun: "Arcanum: False Sun"
-		C_M3r_SeaVeil: "Arcanum: Sea Veil"
-		C_M3r_CrystalGuard: "Arcanum: Crystal Guard"
-		C_M3r_TuneToll: "Arcanum: Tune Toll"
+		C_M3r_RustRain: Arcanum: Rust Rain
+		C_M3r_GearLock: Arcanum: Gear Lock
+		C_M3r_ArcanumCrystalFork: Arcanum: Shard Chime
+		C_M3r_ArcanumDomain: Arcanum: Universal Domain
+		C_M3r_TwinPrism: Arcanum: Twin Prism
+		C_M3r_FalseSun: Arcanum: False Sun
+		C_M3r_SeaVeil: Arcanum: Sea Veil
+		C_M3r_CrystalGuard: Arcanum: Crystal Guard
+		C_M3r_TuneToll: Arcanum: Tune Toll
 		A_M2g_Foot: Underfoot
 		A_M2g_Heal: Mend
 		A_M2g_Disrupt: Disrupt
@@ -206,11 +206,56 @@ Research: {
 		C_M4r_WetWood: Arcanum: Wet Wood Curse
 		C_M4r_FrostHearth: Arcanum: Hearth Core
 		C_M4r_MagnetChaos: Arcanum: Magnetic Chaos Ward
-		C_M4r_Basics: "Note: What the Five Forms Leave"
+		C_M4r_Basics: Note: What the Five Forms Leave
 		C_M4r_BasicBind: Arcanum: Universal Block
 		C_M4r_BasicMirror: Arcanum: Universal Mirror
 		C_M4r_BasicAnchor: Arcanum: Universal Anchor
 		C_M4r_BasicSummon: Arcanum: Universal Summon
+		A_M3s_Note_Seal: Seals and the Open Hand
+		A_M3s_Note_Seal2: Second Seals
+		A_M3s_Note_Seal3: Debt Seal
+		A_M3s_Ray: Ray
+		A_M3s_Orbit: Orbit
+		A_M3s_Summon: Summon
+		A_M3s_Phase: Phase
+		A_M3s_Frost: Frostbind
+		A_M3s_Mist: Mistveil
+		A_M3s_Thorn: Crystal Thorn
+		A_M3s_Decay: Decay
+		A_M3s_Thunder: Thunder
+		A_M3s_Bind: Bind
+		A_M3s_Echo: Echo
+		A_M3s_Overload: Overload
+		A_M3s_Convert: Convert
+		A_M3s_Pact: Pact
+		A_M4i_Note_Veil: Forbidden I: Break the Veil
+		A_M4i_Note_Blind: Forbidden II: Blind the Crowd
+		A_M4i_Note_SoulEat: Forbidden III: Eat Spirit
+		A_M4i_Note_Eclipse: Forbidden IV: Star Eclipse
+		A_M4i_Note_NameSeal: Forbidden V: Life for Mana
+		A_M4u_Note_Swallow: The Second Pool
+		A_M4u_Glyph_Sunfall: Sunfall
+		A_M4u_Glyph_Starshatter: Starshatter
+		A_M4u_Glyph_NebulaFall: Nebula Fall
+		A_M4u_Glyph_Starfall: Starfall
+		A_M4u_Glyph_PoolSwallow: Pool Swallow
+		A_M4i_Glyph_Rewind: Rewind
+		A_M4i_Glyph_VoidStep: Void Step
+		A_M4i_Glyph_Blindcrowd: Blind Crowd
+		A_M4i_Glyph_SoulEat: Soul Eat
+		A_M4i_Glyph_Eclipse: Eclipse
+		A_M4i_Glyph_NameSeal: Name Seal
+		A_M4b_Note_RebindGold: Rite of the Gold Tier
+		A_M4b_Note_RebindQuint: Rite of the Quintessence Tier
+		C_M4s_Note_Sky: Sky Disc
+		C_M4s_SkyDisc: Sky Disc
+		C_M4s_RiteMeteor: Rite: Call Meteor
+		C_M4s_RiteShower: Rite: Star Shower
+		C_M4s_RiteFinalMoon: Rite: Final Moon
+		C_M4n_Note_Transplant: Transplant Ley
+		C_M4n_Note_Create: Found a Node
+		C_M4n_LeyPliers: Ley Pliers
+		C_M4n_RiteCreate: Arcanum: Found a Node
 	}
 
 	Scan: {
@@ -226,7 +271,7 @@ Research: {
 		SkyEclipse: Eclipsed sky
 		Gain: Scanned {0}: {1}
 		Diminished: Scanned {0} again: {1} (less each time)
-		Exhausted: You have learned all {0} can teach.
+		Exhausted: "{0} has nothing new left to teach."
 		Nothing: Nothing to read there.
 		Clue: Signature clue for {0}: {1}
 	}
@@ -239,7 +284,7 @@ Research: {
 		Assist: Assist (x2 cost)
 		Clear: Clear board
 		Help: Left-click to place, right-click to remove. Link all anchors using identical aspects or direct neighbours on the synthesis tree. Each cell borrows 1 point. You get the pieces back before paying the base cost.
-		Pieces: "On the board now, {0}. These points return before payment."
+		Pieces: On the board now, {0}. These points return before payment.
 		Linked: All anchors linked.
 		NotLinked: Anchors not linked yet.
 		Done: Already researched.
@@ -253,9 +298,9 @@ Research: {
 		Pick: Pick a note on the left.
 		NeedDesk: This note needs a Research Desk.
 		NeedAura: This note needs aura {0} at the desk (here: {1}).
-		WaitAura: "Waiting for local aura readings…"
-		SiteReady: "Desk site  {0}/{1}  ·  Enough aura for tier 2 notes"
-		SiteLow: "Desk site  {0}/{1}  ·  Need {2} more. Use chalk to look for a nearby node."
+		WaitAura: Reading the aura near the desk…
+		SiteReady: Desk site  {0}/{1}  ·  Enough aura for tier 2 notes
+		SiteLow: Desk site  {0}/{1}  ·  Need {2} more. Use chalk to look for a nearby node.
 		TierTable: Table level 1 - aura {0}
 		TierDesk: Desk level 2 - aura {0}
 		AssistDesk: Assist (x1.5 cost)
@@ -265,7 +310,7 @@ Research: {
 		SynthPick: Pick two aspects.
 		SynthGo: Synthesize
 		SynthNeedNote: Research the note 'First Note' first.
-		SynthLocked: Something higher up has not yet taken shape.
+		SynthLocked: This layer is not unlocked yet.
 		SynthNoRecipe: No reaction.
 		SynthNotEnough: Each slot needs 2 points.
 		SynthMade: Made {0}.
@@ -291,7 +336,7 @@ Research: {
 		AttemptNone: "{0}: {1} - no resonance"
 		AttemptWeak: "{0}: {1} - faint resonance"
 		AttemptMatched: "{0}: {1} - aspects matched"
-		LegacyClue: "Old note, world unknown · {0} · {1}"
+		LegacyClue: Old note, world unknown · {0} · {1}
 		OwnCounter: " (my sigils ×{0})"
 
 		Hint: {
@@ -309,42 +354,42 @@ Research: {
 	Notes: {
 		Mirror: {
 			Name: Mirror
-			Body: An eye opened too wide fears mirrors. Bind fire into order, set it between two mirrors at night.
+			Body: Research this note to make Mirror Veil. Start the rite on the surface at night, with a Fire-Order Draught as an offering. Release the sigil when the Eye of Cthulhu charges, and it will have trouble seeing.
 		}
 
 		Mountain: {
 			Name: Mountain
-			Body: What is sticky fears mud. Earth and water, pressed down under rain.
+			Body: Research this note to make Mountain Seal. Start the rite on the surface while it rains. Enemies in the domain cannot jump high or slip away.
 		}
 
 		GlyphsFirst: {
 			Name: First Glyphs
-			Body: Bolt sends a flame into the distance. Touch sweeps it across the space in front of you.
+			Body: The same flame can be sent far with Bolt, or swept in front of you with Touch. This note also teaches Ignite and Push.
 		}
 
 		GlyphsForms: {
 			Name: Glyph Forms
-			Body: The same fire can be thrown, held in the hand, or called from the sky.
+			Body: The same fire can be thrown, held in the hand, or called from the sky. Research this note to make a Glyph Book and learn Self and Strike.
 		}
 
 		GlyphsWorld: {
 			Name: Glyphs of the World
-			Body: Every spell also works on the world: cold makes bridges, force digs.
+			Body: Spells also work on the world. Freeze can make a bridge on water, and Dig can break tiles.
 		}
 
 		Herbs: {
 			Name: Herbalism
-			Body: Plants drink the aura. A clay pot cooks what they hold.
+			Body: Plants grow on aura. A clay crucible can brew the aspects in herbs into draughts. Research this note to plant Mossbell and Rainlily.
 		}
 
 		Crystals: {
 			Name: Crystals
-			Body: Stone remembers what flows around it. A seed of glass learns it slowly. On pearlstone a crystal grown too full will shatter.
+			Body: Place a crystal seed on a solid block. It grows with the local aura and takes on nearby aspects. On pearlstone it shatters if it grows too full. Research this note to use a crystal as a book core.
 		}
 
 		Rain: {
 			Name: Rain Calling
-			Body: Call rain on the surface. Unlocks the Rite Core and Rain Basins. No crystal needed.
+			Body: You can call rain with a rite on the surface. Research this note to make a Rite Core and Rain Basins. Rain Calling needs no crystal core.
 		}
 
 		NeedFragment: read a note fragment (the Scholar sells them)
@@ -352,131 +397,215 @@ Research: {
 
 		TrueName: {
 			Name: True Names
-			Body: Every great beast hides a name made of runes. Watch it fight and the runes light up one by one. Glass bends light, and the light knows its master. The one in the sky goes dark; the one in your hand does not.
+			Body: Every boss has a true name. Carry the Book of True Names into the fight. Each attack it uses lights one rune in the book. Research this note to also make True Sight Eye.
 			Gate: defeat King Slime or the Eye of Cthulhu
 		}
 
 		Desk: {
 			Name: The Study
-			Body: A table holds a note; a desk holds a library. Deeper notes need a desk where the aura runs strong.
+			Body: A Research Table handles the shallower notes. Deeper notes need a Research Desk placed where the aura is strong.
 		}
 
 		GlyphsDeep: {
 			Name: Deep Glyphs
-			Body: Under the first glyphs lie others: wind that splits, chaos that seeks.
+			Body: There are deeper glyphs under the first set, such as Split and Seek. Research this note to learn them.
 		}
 
 		Brewing: {
 			Name: Second Brewing
-			Body: Water and fire, three at a time, in brass. Iron rusts where water and earth meet.
+			Body: Research this note to make a Brass Crucible. It holds three aspects, and brewing or transmuting costs 20 mana. It also opens the Empty Soul Jar, Inlay, Mana Pool, several draughts, Rust Rain and Hearthfire.
 		}
 
 		Circles: {
 			Name: Second Circles
-			Body: Order laid on earth holds what moves across it. Jam one cog and a hand stops. Stack the stones as high as you like; better to wrap one more layer round the crystal.
+			Body: Research this note to learn circle glyphs, and to make seal, burst, Gear Lock, Shard Chime, Crystal Guard and Universal Domain rites.
 		}
 
 		Purity: {
 			Name: Purity
-			Body: What is out of tune can be tuned again. Life and order, drawn in a ring. Let one true note fall and the clamour slows.
+			Body: Dissonance can be purified. Research this note to make the Purification rite, plus Requiem Bell, Slumber Cloud, Crimson Tide and Tune Toll.
 		}
 
 		Ley: {
 			Name: Ley Lines
-			Body: The nodes are not alone. Earth carries the void between them like a river. When fog rises on the sea, the cannons lose their mark. When the wind dies, even a sea-borne twister cannot stand.
+			Body: Nodes are linked by ley lines. Research this note to make the Divining Fork, Ley Stake, wind rites, twilight rites and moon lock, plus Vein Chain, Sea Veil, Still Wind and the Tuning Tower.
 		}
 
 		Anchor: {
 			Name: Anchor
-			Body: The wall wants to keep moving. Nail it down in the depths, under a full moon, between iron piles.
+			Body: The Wall of Flesh keeps moving, and it gets faster. Research this note to make Abyss Nail. On a full-moon night in the underworld, start the rite between two abyss piles to pin it down.
 			Gate: defeat the Eye of Cthulhu, the Eater of Worlds or the Brain of Cthulhu
 		}
 
 		AspectSynthesis: {
 			Name: First Note
-			Body: Everything shares one key. Two notes meet, and a new one rings out.
+			Body: Two aspects can be combined into a new aspect. Research this note to open the synthesis page on the Research Table.
 		}
 
 		RebindTin: {
 			Name: Rite of the Tin Tier
-			Body: Order is fire shaped by wind. Bind it into tin, under the open sky.
+			Body: Research this note to rebind a book to the tin tier. Start the rite on the surface in daytime. The core must contain Order, and the offerings include a Fire-Order Draught.
 			Gate: defeat the Slime King
 		}
 
 		RebindIron: {
 			Name: Rite of the Iron Tier
-			Body: War tempers fire into iron. What the walking wall left behind remembers that heat.
+			Body: After Skeletron is defeated, you can rebind a glyph book to the iron tier. Start the rite at night below the surface.
 			Gate: defeat Skeletron
 		}
 
 		RebindCopper: {
 			Name: Rite of the Copper Tier
-			Body: Life drinks earth and water both. Copper grows green the same slow way.
+			Body: After hardmode begins, you can rebind a glyph book to the copper tier. Start the rite on the surface at dawn or dusk.
 			Gate: enter hardmode
 		}
 
 		RebindMercury: {
 			Name: Rite of the Mercury Tier
-			Body: Wind keeps no shape; the deep keeps none either. Quicksilver is their cousin.
+			Body: After all three mechanical bosses are defeated, you can rebind a glyph book to the mercury tier. The rite core needs at least 20 tiles of water within 4 tiles, and the offerings include Enchanted Mercury.
 			Gate: defeat all 3 mechanical bosses
 		}
 
 		RebindSilver: {
 			Name: Rite of the Silver Tier
-			Body: Water remembers the moon. Silver is water that stopped moving.
+			Body: After Plantera is defeated, you can rebind a glyph book to the silver tier. Start the rite on the surface on a full-moon night.
 			Gate: defeat Plantera
 		}
 
 		DawnDusk: {
 			Name: Dawn and Dusk
-			Body: A flower that blooms and a flower that rots are one flower. Set life against the void, and let order turn the wheel.
+			Body: Research this note to cross Witherbloom, grow a Life-Void crystal, and make the Wheel of Wither and Bloom.
 			Gate: defeat any mechanical boss
 		}
 
 		Grove: {
 			Name: The Grove Seed
-			Body: Ground that is asked to stay green will stay green. Set life between water and earth, and give it a place to stand.
+			Body: Research this note to make the Arcane Grove rite. The grove stays green around the altar.
 			Gate: defeat the Wall of Flesh
 		}
 
 		LightLaw: {
 			Name: Law of Light
-			Body: Light is fire that keeps to a rule. Hold the flame to order and the dawn flower opens.
+			Body: Fire and Order make Light. Research this note to plant Haloorchid and Dawnstar, and to fuse a crystal toward Light.
 		}
 
 		ShadowDecay: {
 			Name: Shadow of Decay
-			Body: Rot is life with a hollow in it. Follow it down to the earth and the air above, and the dark has a door.
+			Body: Life and Void make Decay. Research this note to plant Redvein, brew the Arcane Elixir, and fuse a crystal toward Spirit.
 		}
 
 		Infuse: {
 			Name: Infusion
-			Body: Two crystals meet on the seven-star altar and what they are made of is asked again. Some pairs answer, and some never will.
+			Body: Two crystals can be fused into one on a Seven Luminaries Altar. Some pairs work, and some do not.
 			Gate: enter hardmode
 		}
 
 		Quench: {
 			Name: Quenching
-			Body: A crystal held in the fire of a catalyst remembers the fire. Press a boss's shard against it and it will sing the boss's line.
+			Body: A crystal can be quenched so it remembers the catalyst's aspects. A boss shard can then be cast into a rune shard.
 			Gate: enter hardmode
 		}
 
 		Cauldron: {
 			Name: The Great Work
-			Body: Light and spirit, held by order in one vessel. What the old books promised of lead, the fifth pot can try.
+			Body: Research this note to make the Philosopher's Cauldron, goldmaking, and the Celestial Draught. Goldmaking turns bars into the next higher bar, up to gold.
 			Gate: the Lunatic Cultist is defeated
 		}
 
 		StarCore: {
 			Name: Three Stars as One
-			Body: Two crystals, one altar, and exactly three aspects between them. Two aspects is a pair; four is a crowd.
+			Body: Place two crystals on a Seven Luminaries Altar. Together they must have exactly three aspects. Research this note to make the Star Core rite, the Summon Diagram, Pillar Resonance and Sky Seal.
 			Gate: the Lunatic Cultist is defeated
 		}
 
 		Basics: {
 			Name: What the Five Forms Leave
-			Body: Every form has a plain version that asks for no boss's name: it only does what its shape does. Set the diagram, keep the core that nobody else wants.
+			Body: Block, Mirror, Anchor and Summon each have a plain rite that is not aimed at one boss. Set the matching diagram and use an ordinary core.
 			Gate: the Lunatic Cultist is defeated
+		}
+
+		Seal: {
+			Name: Seals and the Open Hand
+			Body: A glyph page can carry a seal beside it. After the Wall of Flesh, you can learn the first seal: a page that answers on its own.
+			Gate: defeat the Wall of Flesh
+		}
+
+		Seal2: {
+			Name: Second Seals
+			Body: After the three mechanical bosses, you can learn two more seals: a strike charged to a fourth beat, and a page that takes the book core's own aspects.
+			Gate: defeat all three mechanical bosses
+		}
+
+		Seal3: {
+			Name: Debt Seal
+			Body: After Plantera, you can learn the last seal: a page paid with life, and several forms that stay beside the caster.
+			Gate: defeat Plantera
+		}
+
+		Veil: {
+			Name: Forbidden I: Break the Veil
+			Body: After the Lunatic Cultist falls, a few lines in the old book can be read another way. Two of those glyphs cost more than mana.
+			Gate: defeat the Lunatic Cultist
+		}
+
+		Blind: {
+			Name: Forbidden II: Blind the Crowd
+			Body: Look at the shield on a Celestial Pillar. Research this note to learn Blind Crowd.
+			Gate: finish Break the Veil, and scan a Celestial Pillar
+		}
+
+		SoulEat: {
+			Name: Forbidden III: Eat Spirit
+			Body: After the Moon Lord falls, things you kill leave a bit of spirit that you can take. Research this note to learn Soul Eat.
+			Gate: defeat the Moon Lord
+		}
+
+		Eclipse: {
+			Name: Forbidden IV: Star Eclipse
+			Body: Aether and Void can stand as a pillar. For 3 seconds it sits where the moon should be, and nearby recovery stops.
+			Gate: finish Eat Spirit
+		}
+
+		NameSeal: {
+			Name: Forbidden V: Life for Mana
+			Body: Sign the name away. For every 1 mana this page spends, it also spends half a point of life.
+			Gate: finish Star Eclipse
+		}
+
+		Swallow: {
+			Name: The Second Pool
+			Body: A page can draw from a nearby mana pool. The pool pays one fifth of the cost, and the saved mana is taken from the pool.
+			Gate: defeat the Lunatic Cultist
+		}
+
+		M4RebindGold: {
+			Name: Rite of the Gold Tier
+			Body: After the Lunatic Cultist and the Solar Pillar, you can rebind a glyph book to the gold tier.
+			Gate: defeat the Lunatic Cultist and the Solar Pillar
+		}
+
+		M4RebindQuint: {
+			Name: Rite of the Quintessence Tier
+			Body: After the Moon Lord, you can rebind a glyph book to the quintessence tier.
+			Gate: defeat the Moon Lord
+		}
+
+		M4Sky: {
+			Name: Sky Disc
+			Body: Above the surface line, a flat disc can call a meteor, loosen a star shower, or end a hungry moon early.
+			Gate: defeat the Lunatic Cultist
+		}
+
+		M4Transplant: {
+			Name: Transplant Ley
+			Body: A node can be lifted and moved a short way to where you need it. Each move makes it 10% weaker.
+			Gate: defeat the Lunatic Cultist
+		}
+
+		M4Create: {
+			Name: Found a Node
+			Body: Offer a crystal of tier 3 or higher in the right place to wake a new node. It is weaker than an old node, but it is new.
+			Gate: defeat the Moon Lord
 		}
 	}
 
@@ -508,27 +637,27 @@ Research: {
 
 	Scholar: {
 		Line: {
-			Any1: Scan everything. Even a pebble remembers what flowed past it.
-			Any2: A rite is a sentence. The boss is the one who has to hear it.
-			Early: The big slime and the great eye are good first lessons. Watch them before you strike.
-			Eye: The eye is gone. The worm and the brain below are older and stranger.
-			Evil: There is an old man at the dungeon door. Something wears him like a coat.
-			Skeletron: Below the world a wall walks. It only gets faster. Nail it, if you can.
-			Hardmode: The world has turned. My notes will need a new layer.
-			Book: Carry a Book of True Names when you fight. Every move a beast makes spells its name.
+			Any1: Even a stone can be scanned for aspects. Aim the Observation Prism at it and hold left-click for 1 second.
+			Any2: The sigil must match the boss's aspects. If it matches, one of its attacks gets weaker.
+			Early: King Slime and the Eye of Cthulhu are good first lessons. Watch how they fight before you strike.
+			Eye: The Eye of Cthulhu is down. The Eater of Worlds and the Brain of Cthulhu below fight in stranger ways.
+			Evil: An old man stands at the dungeon door. Talk to him at night to call Skeletron.
+			Skeletron: A Wall of Flesh walks under the world, and it gets faster. Nail it down with Abyss Nail if you can.
+			Hardmode: The world is in hardmode now. Deeper notes need a Research Desk, placed where the aura is strong.
+			Book: Carry a Book of True Names when you fight a boss. Each attack it uses lights one rune of its true name.
 		}
 
 		Rumor: A rumor about {0}: {1}
 
 		AspectHint: {
-			Fire: it is made of something that burns.
-			Water: it is wet to the core.
-			Earth: it is heavy as stone.
-			Air: it is light as the wind.
-			Life: it grows like a plant.
-			Void: it is hollow, like the dark between stars.
-			Order: it keeps to a strict pattern.
-			Chaos: it never moves the same way twice.
+			Fire: it carries Fire.
+			Water: it carries Water.
+			Earth: it carries Earth.
+			Air: it carries Air.
+			Life: it carries Life.
+			Void: it carries Void.
+			Order: it carries Order.
+			Chaos: it carries Chaos.
 		}
 
 		ShopAfterBoss: after the first boss
@@ -556,34 +685,34 @@ Alchemy: {
 	}
 
 	Lens: {
-		Plant: "Plant here  {0}"
-		Next: "Tier {0} next  {1}"
-		Harvest: "Harvest  {1}  ·  T{0}  ·  Q{2}"
-		Mature: "Fully grown. Aspects are set."
-		Seedling: "T1 seedling. Dig up to recover seed."
+		Plant: Plant here  {0}
+		Next: Tier {0} next  {1}
+		Harvest: Harvest  {1}  ·  T{0}  ·  Q{2}
+		Mature: Fully grown. Aspects are set.
+		Seedling: T1 seedling. Dig up to recover seed.
 		Dense: "{0}  +  Order (aura ≥ {1})"
 		Ground: "{0}  +  {1} from ground"
-		Stopped: "Growth stops below {0}"
-		Syncing: "Checking progress..."
-		Estimate: "Next in ~{0}"
-		Aura: "Aura {0}   ·   {1}"
-		OnGlass: "On glass  {0}"
-		OnStone: "On stone  {0}"
+		Stopped: Growth stops below {0}
+		Syncing: Checking progress...
+		Estimate: Next in ~{0}
+		Aura: Aura {0}   ·   {1}
+		OnGlass: On glass  {0}
+		OnStone: On stone  {0}
 
 		Source: {
-			Magma: "Underworld ash or hellstone"
-			Frost: "Frozen ground"
-			Withering: "Underground jungle near evil"
-			Discord: "Discord land"
-			Tower: "Tower ({0})"
-			Node: "Node ({0})"
-			Lava: "Lava"
-			Water: "Water"
-			Shimmer: "Shimmer (Water)"
-			Honey: "Honey"
-			Tendency: "Tendency ({0})"
-			Soil: "Ground ({0})"
-			Earth: "Earth by default"
+			Magma: Underworld ash or hellstone
+			Frost: Frozen ground
+			Withering: Underground jungle near evil
+			Discord: Discord land
+			Tower: Tower ({0})
+			Node: Node ({0})
+			Lava: Lava
+			Water: Water
+			Shimmer: Shimmer (Water)
+			Honey: Honey
+			Tendency: Tendency ({0})
+			Soil: Ground ({0})
+			Earth: Earth by default
 		}
 	}
 
@@ -608,7 +737,7 @@ Alchemy: {
 		TooFar: Too far from the pot.
 		NoMana: The brass crucible needs {0} mana (from a mana pool nearby, or from you).
 		Transmuted: Transmuted: {0}
-		TransmuteHint: Brass: hold 3 ores or bars of one kind with 律 {0} in the pot to transmute them into their partner.
+		TransmuteHint: Brass: hold 3 ores or bars of one kind with Order {0} in the pot to transmute them into their partner.
 		CanFuse: Can fuse: {0} + {1} -> {2} (right-click empty-handed)
 	}
 
@@ -645,7 +774,7 @@ Glyphs: {
 		StageLost: Charge broken!
 		TooLong: This chain is too long for your book yet (defeat a boss to write 4 glyphs).
 		NoCircle: The circle form cannot be cast yet.
-		BindingLine: Binding: {0} ({1}/8), base DPS {2:0.0}, mana x{3:0.0}
+		BindingLine: Binding: {0} ({1}/8), base damage {2:0.0}, mana x{3:0.0}
 		Tier1: Lead
 		Tier2: Tin
 		Tier3: Iron
@@ -668,8 +797,8 @@ Glyphs: {
 		KindTrigger: Trigger
 		Slot: Page {0}
 		SlotActive: Page {0} (active)
-		SlotLocked: "Page {0} opens at binding tier 2 or after the Eye of Cthulhu, Eater of Worlds, Brain of Cthulhu or Skeletron"
-		SlotBinding: "Page {0} opens at binding tier {1}"
+		SlotLocked: Page {0} opens at binding tier 2 or after the Eye of Cthulhu, Eater of Worlds, Brain of Cthulhu or Skeletron
+		SlotBinding: Page {0} opens at binding tier {1}
 		Head: Head
 		Hover: "{0} ({1}), delay {2}, mana +{3}, {4}"
 		HoverLocked: "{0}: not researched"
@@ -683,8 +812,8 @@ Glyphs: {
 		NoBook: Carry a glyph book or hold a Vigil Hammer.
 		NeedTable: Stand next to a research table or a research desk to assemble glyphs.
 		Danger: Too dangerous here: a boss or an event is near.
+		InsertPause: Insert Pause at cell {0} and save
 
-		InsertPause: "Insert Pause at cell {0} and save"
 		Problem: {
 			Empty: Empty
 			TooLong: Too long: at most {0} cells
@@ -704,7 +833,7 @@ Glyphs: {
 		ReleaseLine: Cast {0} | {1} spells | delay {2} | wait {3} | damage {4} | mana {5} | shots {6}/12
 		ArrangeLine: Damage x{0:0.00} (cap 1.61)
 		ArrangeCapped: " - capped"
-		RotationLine: Rotation: single-target DPS {0:0.0} | mana/s {1:0.0}
+		RotationLine: Rotation: single-target damage/s {0:0.0} | mana/s {1:0.0}
 		BookHint: Press {0} next to a research table or desk to assemble pages
 		BookUnbound: Bind Glyph Assembly in Controls, then use it beside a research table or desk
 	}
@@ -871,7 +1000,7 @@ Ritual: {
 
 		Withering: {
 			Name: Wheel of Wither and Bloom
-			Success: The wheel turns once. A sigil of bloom and rot settles in your hands.
+			Success: The Wheel of Wither and Bloom is complete. A matching sigil settles in your hands.
 		}
 
 		Grove: {
@@ -891,7 +1020,7 @@ Ritual: {
 
 		GeoFuseSpirit: {
 			Name: Fusing of Spirit
-			Success: The crystal has taken a voice from the dungeon's cold.
+			Success: The crystal remembers the dungeon's cold.
 		}
 
 		Quench: {
@@ -936,7 +1065,7 @@ Ritual: {
 
 		SeaVeil: {
 			Name: Sea Veil
-			Success: The fog is drawn. It waits for the Flying Dutchman.
+			Success: The ward is left by the water. It waits for the Flying Dutchman.
 		}
 
 		CrystalGuard: {
@@ -946,7 +1075,7 @@ Ritual: {
 
 		TuneToll: {
 			Name: Tune Toll
-			Success: The note is set beside the tower. It waits for the tide.
+			Success: The ward is left beside the Tuning Tower. It waits for the discord tide.
 		}
 
 		StarCore: {
@@ -971,7 +1100,7 @@ Ritual: {
 
 		StillWind: {
 			Name: Still Wind
-			Success: The wind holds its breath. A still-wind sigil settles in your hands.
+			Success: The wind stops. A Still Wind sigil settles in your hands.
 		}
 
 		TwilightVeil: {
@@ -1033,6 +1162,51 @@ Ritual: {
 			Name: Universal Summon
 			Success: The bells answer at once. A summon sigil drops into your hands.
 		}
+
+		Rebind8: {
+			Name: Rebinding - Quintessence
+			Success: The circle steadies. The book is bound to the quintessence tier.
+		}
+
+		ForgeUltSolar: {
+			Name: Final Cast - Sunfall
+			Success: The solar fragments burn down. An ultimate glyph remains: Sunfall.
+		}
+
+		ForgeUltVortex: {
+			Name: Final Cast - Starshatter
+			Success: The vortex fragments spin down. An ultimate glyph remains: Starshatter.
+		}
+
+		ForgeUltNebula: {
+			Name: Final Cast - Nebula Fall
+			Success: The nebula fragments settle. An ultimate glyph remains: Nebula Fall.
+		}
+
+		ForgeUltStardust: {
+			Name: Final Cast - Starfall
+			Success: The stardust fragments fall. An ultimate glyph remains: Starfall.
+		}
+
+		CallMeteor: {
+			Name: Call Meteor
+			Success: A stone falls from the sky.
+		}
+
+		StarShower: {
+			Name: Star Shower
+			Success: Stars fall from overhead.
+		}
+
+		FinalMoon: {
+			Name: Final Moon
+			Success: The moon lets go early.
+		}
+
+		NodeCreate: {
+			Name: Found a Node
+			Success: The crystal breaks, and a new node lights above the rite core.
+		}
 	}
 
 	Rite: {
@@ -1041,11 +1215,11 @@ Ritual: {
 		Ok: yes
 		No: NO
 		Preview: "{0}: {1} L{2} R{3} (>= {4} each) | chalk {5}/{6} | candles {7} | instability {8} | time {9} | site {10}"
-		PreviewWork: "Work item: {0}"
-		Quote: "Offerings · {0} | Crystal · {1}"
-		RebindRead: "After rebinding, each release reads {0} items by default, up from {1}."
-		RebindCost: "Page {0}, first tap from the start: {1} → {2} mana."
-		RebindBlocked: "Over the limit after rebinding on page(s) {0}. Your writing stays. Edit at a table before casting."
+		PreviewWork: Work item: {0}
+		Quote: Offerings · {0} | Crystal · {1}
+		RebindRead: After rebinding, each release reads {0} items by default, up from {1}.
+		RebindCost: Page {0}, first tap from the start: {1} → {2} mana.
+		RebindBlocked: Over the limit after rebinding on page(s) {0}. Your writing stays. Edit at a table before casting.
 		Unneeded: not needed
 		RainLayout: For Rain Calling, draw 2 chalk marks on each side of the Rite Core and put a Rain Basin at each end.
 		RainRest: A full game day must pass between rain calls.
@@ -1058,7 +1232,7 @@ Ritual: {
 		SigilUnmatched: Cannot counter {0}. The core needs {1}
 		UseMirror: Aim at {0} in phase two and cast within {1} tiles
 		UseMountain: Aim at {0} and cast within {1} tiles
-		Confirm: "Right-click again within {0} seconds to pay and begin."
+		Confirm: Right-click again within {0} seconds to pay and begin.
 		Cycle: "{0} recipes have enough offerings. Ctrl + right-click to switch."
 		Returned: The offerings have been returned.
 		UnstableParts: Unstable diagram (instability {0}): imbalance events may break the rite.
@@ -1156,7 +1330,7 @@ Items: {
 
 	ResearchTableItem: {
 		DisplayName: Research Table
-		Tooltip: Right-click to link aspects on research notes
+		Tooltip: Right-click to open. Link aspects on a note to finish the research
 	}
 
 	ArcaneCodex: {
@@ -1171,7 +1345,11 @@ Items: {
 
 	VigilHammer: {
 		DisplayName: Vigil Hammer
-		Tooltip: "Left-click for a light sweep. Each swing that hits builds one echo, up to 3.\nRight-click for a heavy attack. Hold to charge and release to strike. Spend echoes on a hit or ground slam to guard allies."
+		Tooltip:
+			'''
+			Left-click for a light sweep. Each swing that hits builds one echo, up to 3.
+			Right-click for a heavy attack. Hold to charge and release to strike. Spend echoes on a hit or ground slam to guard allies.
+			'''
 	}
 
 	GlyphBook: {
@@ -1273,8 +1451,8 @@ Items: {
 		DisplayName: Seven Luminaries Altar
 		Tooltip:
 			'''
-			The pedestal of craft rites: shared by rebinding (books) and, later, the opening rites
-			Place in mirrored pairs on both sides of a rite core; higher binding tiers need more
+			Pedestal for rebinding and opening rites
+			Place in mirrored pairs on both sides of a rite core. Higher binding tiers need more
 			'''
 	}
 
@@ -1365,13 +1543,13 @@ Items: {
 			SoulJarFill: Empty soul jars +5 souls (kind by your biome)
 			ArcanaKit: Give the next M2 arcanum's kit (sigil, pedestals, chalk, core, offerings)
 			BookTier: Cycle a carried glyph book's binding tier (debug only, no rite yet)
-			AspectSynthKit: Research the note 'First Note' and gain 20 of each root aspect
+			AspectSynthKit: Research the note 'First Note' and gain 20 of each base aspect
 			RebindStagesAll: Open the Iron/Copper/Mercury/Silver binding gates at once (not Gold/Quintessence, that's M4)
 			PageTest: Write a 2-sentence test page into the held book's active slot
 		}
 
 		ArcanaKitGiven: Kit: {0}
-		BookTierSet: Book bound to tier {0} ({1}): base DPS {2:0.0}, mana x{3:0.0}
+		BookTierSet: Book bound to tier {0} ({1}): base damage {2:0.0}, mana x{3:0.0}
 		NoBook: No glyph book in your inventory.
 		PageTestDone: Test page written to slot {0}: {1} | {2}. D={3} B={4} S={5} wait={6}
 	}
@@ -1392,7 +1570,7 @@ Items: {
 
 	ResearchDeskItem: {
 		DisplayName: Research Desk
-		Tooltip: A tier 2 research table: takes the deeper notes, and assisting costs only 1.5 times
+		Tooltip: A tier 2 research table. It takes deeper notes, and assisting costs only 1.5 times
 	}
 
 	BrassCrucibleItem: {
@@ -1581,8 +1759,8 @@ Items: {
 		DisplayName: Order Draught
 		Tooltip:
 			'''
-			Still, clear and heavy
-			An offering for the ward against the Goblin Army
+			An offering for the Broken Path ward
+			Not for drinking
 			'''
 	}
 
@@ -1611,7 +1789,7 @@ Items: {
 			'''
 			Hangs a requiem bell over you for 12 seconds; it tolls three times within 30 tiles
 			Undead within take 15% more damage, other enemies move slower
-			Some great foes may fear it
+			Some bosses fear this bell
 			'''
 	}
 
@@ -1651,7 +1829,7 @@ Items: {
 		CoreLine: Core: {0}
 		ResidualLine: Residual sigil: no counter effect
 		DisplayName: True Sight Eye
-		Tooltip: For 20 s you see hidden foes and traps, cannot be confused and crit more; a sight wave hits nearby enemies
+		Tooltip: For 20 s you see hidden foes and traps, cannot be confused, and crit more. A sight wave also hits nearby enemies
 	}
 
 	SleepCloudSigil: {
@@ -1671,7 +1849,7 @@ Items: {
 		Tooltip:
 			'''
 			Offering for the mercury-tier rebinding rite
-			"A metal that flows, and will not sit still even bottled."
+			This metal flows, and it keeps moving even in a bottle
 			'''
 	}
 }
@@ -1714,6 +1892,7 @@ Tiles: {
 	BurstPedestalTile.MapEntry: Triangle Pedestal
 	BrokenPathStoneTile.MapEntry: Broken Path Stone
 	QiyaoAltarTile.MapEntry: Qiyao Altar Tile
+	DeepPoolTile.MapEntry: Deep Pool Tile
 }
 
 NPCs: {
@@ -1723,14 +1902,14 @@ NPCs: {
 		DisplayName: Scholar
 
 		TownNPCMood: {
-			Content: 我很满足。
-			NoHome: 我讨厌没有家。
-			FarFromHome: 我离家太远了。
-			LoveSpace: 我非常喜欢有这么大的空间。
-			DislikeCrowded: 我不喜欢这么拥挤。
-			HateCrowded: 我讨厌这么拥挤。
-			LikeNPC_Princess: 我喜欢 {NPCName}。
-			Princess_LovesNPC: 我喜欢 {NPCName}。
+			Content: I am content.
+			NoHome: I hate having no home.
+			FarFromHome: I am too far from home.
+			LoveSpace: I love having this much space.
+			DislikeCrowded: I don't like being this crowded.
+			HateCrowded: I hate being this crowded.
+			LikeNPC_Princess: I like {NPCName}.
+			Princess_LovesNPC: I like {NPCName}.
 		}
 
 		Census.SpawnCondition: Conditions unknown
@@ -1738,33 +1917,33 @@ NPCs: {
 
 	WitchNpc: {
 		Dialogue: {
-			Greeting: Mind the pot. Anything that bubbles in this house is either supper or a curse.
-			Herbs: Herbs listen to the moon and the aura more than to the gardener.
-			NoCrucible: No crucible yet? Clay, a furnace and a little patience. Your notes will tell you the rest.
-			NoPool: You drain your own mana for every brew? Grow mana blooms around a pool, like a sensible witch.
-			Pool: Blooms on a ley line fill a pool twice as fast. Dense aura helps too.
-			Inlay: A crystal in a wand's socket sings when the wand is in your hand, and only then.
-			PreWall: Something under the world hums like a nail waiting for a hammer.
-			Hardmode: The world broke open. Even my tea tastes of chaos now.
-			RumorBrain: They say the brain in the crimson hides behind its own eyes. A Bright Eye Draught sees through such tricks.
-			RumorGoblin: Goblin sorcerers blink about like fleas. A circle of stone and an Order Draught keeps them in place.
+			Greeting: Mind that pot. Anything that bubbles in this house is either supper or a curse.
+			Herbs: Herbs listen to the moon and the aura more than to the gardener. Night and dense aura change how they grow.
+			NoCrucible: No clay crucible yet? Clay, a furnace and a little patience. Your notes will tell you the rest.
+			NoPool: You drain your own mana for every brew? Grow mana blooms around a mana pool. The pool can pay the mana for you.
+			Pool: Mana blooms on a ley line fill a mana pool twice as fast. Dense aura helps too.
+			Inlay: A crystal in a weapon socket only works while you hold that weapon.
+			PreWall: A Wall of Flesh walks under the world. You should prepare Abyss Nail to pin it down.
+			Hardmode: The world broke open. Even my tea tastes of Chaos now.
+			RumorBrain: They say the brain in the Crimson hides behind its own eyes. A Bright Eye Draught sees through that trick.
+			RumorGoblin: Goblin sorcerers teleport, and they are hard to catch. A circle of stone and an Order Draught keeps them in place.
 		}
 
 		DisplayName: Witch
 
 		TownNPCMood: {
-			Content: 我很满足。
-			NoHome: 我讨厌没有家。
-			FarFromHome: 我离家太远了。
-			LoveSpace: 我非常喜欢有这么大的空间。
-			DislikeCrowded: 我不喜欢这么拥挤。
-			HateCrowded: 我讨厌这么拥挤。
-			LikeBiome: 我喜欢{BiomeName}。
-			DislikeBiome: 我不喜欢{BiomeName}。
-			LikeNPC: 我喜欢{NPCName}。
-			DislikeNPC: 我不喜欢{NPCName}。
-			LikeNPC_Princess: 我喜欢 {NPCName}。
-			Princess_LovesNPC: 我喜欢 {NPCName}。
+			Content: I am content.
+			NoHome: I hate having no home.
+			FarFromHome: I am too far from home.
+			LoveSpace: I love having this much space.
+			DislikeCrowded: I don't like being this crowded.
+			HateCrowded: I hate being this crowded.
+			LikeBiome: I like the {BiomeName}.
+			DislikeBiome: I dislike the {BiomeName}.
+			LikeNPC: I like {NPCName}.
+			DislikeNPC: I dislike {NPCName}.
+			LikeNPC_Princess: I like {NPCName}.
+			Princess_LovesNPC: I like {NPCName}.
 		}
 
 		Census.SpawnCondition: Conditions unknown
@@ -1814,7 +1993,7 @@ Buffs: {
 
 	AbyssNailDebuff: {
 		DisplayName: Abyss Nail
-		Description: Its growing momentum is nailed down
+		Description: The Wall of Flesh can no longer keep speeding up
 	}
 
 	HeartguardBuff: {
@@ -1901,6 +2080,12 @@ Projectiles: {
 	BurstProj.DisplayName: Arcane Burst
 	TrueSightProj.DisplayName: True Sight Eye
 	SleepCloudProj.DisplayName: Slumber Cloud
+	GlyphEclipseProj.DisplayName: Glyph Eclipse Proj
+	GlyphVoidProj.DisplayName: Glyph Void Proj
+	UltimateNebulaProj.DisplayName: Ultimate Nebula Proj
+	UltimateShardProj.DisplayName: Ultimate Shard Proj
+	UltimateStarProj.DisplayName: Ultimate Star Proj
+	UltimateSunfallProj.DisplayName: Ultimate Sunfall Proj
 }
 
 Configs: {
@@ -1985,7 +2170,7 @@ Configs: {
 
 		AllowWorldChanges: {
 			Label: Allow world changes
-			Tooltip: Master switch for every block, weather and biome change made by this mod.
+			Tooltip: When this is on, this mod can change blocks, weather and biomes.
 		}
 
 		Dissonance: {
@@ -1995,7 +2180,7 @@ Configs: {
 
 		AuraDrain: {
 			Label: Aura drain (M3)
-			Tooltip: Mana blooms past the free 6 per cell, and casting / alchemy / rites, draw down aura. Off: M2 behaviour, nothing drains.
+			Tooltip: Mana blooms past 6 per cell, and casting, alchemy and rites, draw down aura. Off: nothing drains.
 		}
 
 		DiscordLand: {
@@ -2004,7 +2189,7 @@ Configs: {
 				'''
 				Off: dissonance is only a number.
 				Mild: converts natural blocks only in cells with dissonance 800+, no spreading.
-				Standard: in M2 the same as Mild; spreading between cells comes in M3.
+				Standard: currently the same as Mild.
 				'''
 		}
 
@@ -2075,7 +2260,7 @@ Configs: {
 
 		MaxProjectilesPerPlayer: {
 			Label: Max projectiles per player
-			Tooltip: This mod's projectiles alive at once for one player. At the limit you see 'Too many of your spells are in the air.'
+			Tooltip: This mod's projectiles alive at once for one player. At the limit you see that too many spells are in the air.
 		}
 	}
 
@@ -2142,7 +2327,7 @@ Mana: {
 World: {
 	Ley: {
 		RodFound: Nearest node: {0}, {1} tiles to the {2}.
-		RodNone: The fork does not stir. No node within {0} tiles.
+		RodNone: The Divining Fork does not point anywhere. No node within {0} tiles.
 		RodHere: Ley line strength here: {0}%.
 		Dir0: east
 		Dir1: south-east

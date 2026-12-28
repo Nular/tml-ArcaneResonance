@@ -5,7 +5,7 @@ Items: {
 			'''
 			右键按住 3 秒，把 4 格内的节点收成晶球
 			每游戏日全世界限 2 次；地狱的节点不动
-			“钳口一合，脉就松了”
+			“右键按住 3 秒，就能把附近的节点收成晶球。”
 			'''
 	}
 
@@ -15,7 +15,7 @@ Items: {
 			'''
 			右键空地放下节点；每移一次，强度 −10%
 			30 分钟内不放，节点自己飞回原位
-			“里面有一小团灵脉在转”
+			“右键空地放下节点。每移一次，强度少 10%。”
 			'''
 	}
 
@@ -24,21 +24,17 @@ Items: {
 		Tooltip:
 			'''
 			天穹仪式的基座，在太空层成对摆放
-			“金盘上悬着一颗星”
+			“天穹仪式的基座，要在太空层成对摆放。”
 			'''
 	}
 }
 
-Tiles: {
-	SkyDiscTile: {
-		MapEntry: 天穹盘
-	}
-}
+Tiles.SkyDiscTile.MapEntry: 天穹盘
 
 Refusal: {
 	Disabled: 服务器设置里关了改动世界，节点动不了。
 	NoPliers: 手里没有移脉钳。
-	NotResearched: 笔记「移脉」还没做完，钳口不听使唤。
+	NotResearched: 笔记「移脉」还没做完，移脉钳还不能用。
 	NoNode: 那一格没有节点。
 	TooFar: 离得太远。
 	Underworld: 地狱里的节点不动，也不能放进地狱。
@@ -80,20 +76,23 @@ Recipes: {
 Sky: {
 	ShowerStart: 头顶的星松动了，开始往下落。
 	ShowerEnd: 最后一颗星落完了。
-	MoonEnded: 月亮被放了手。夜里只剩夜。
+	MoonEnded: 南瓜月或霜月结束了。夜里恢复平常。
 	MeteorEnough: 天上的石头已经够多。仪式没叫来什么，祭品退还。
+
 	Recipes: {
 		CallMeteor: {
 			Name: 唤陨
-			Success: 天空松手，落下一块石头。
+			Success: 天上掉下一块陨石。
 		}
+
 		StarShower: {
 			Name: 星雨
-			Success: 星从头顶松开。
+			Success: 星星开始往下落。
 		}
+
 		FinalMoon: {
 			Name: 终月
-			Success: 月亮提前放了手。
+			Success: 南瓜月或霜月提前结束了。
 		}
 	}
 }
@@ -102,20 +101,23 @@ Research: {
 	Notes: {
 		M4Transplant: {
 			Name: 移脉
-			Body: 脉不属于脚下的石头。节点能被提起，搬一小段，放在需要它的地方。每搬一次，劲头弱一成。
+			Body: 打败拜月教邪教徒后，可以用移脉钳把节点收成晶球，再放到别处。每移一次，强度少 10%。
 			Gate: 击败拜月教邪教徒
 		}
+
 		M4Create: {
 			Name: 立枢
-			Body: 一颗阶 3 以上的晶体，在对的地方献出去，会醒出一个新节点。比老节点弱，但它是新的。
+			Body: 打败月亮领主后，可以用阶 3 以上、不含熔的晶体做「立枢」，得到一个新节点。它比原来的节点弱。
 			Gate: 击败月亮领主
 		}
+
 		M4Sky: {
 			Name: 天穹盘
-			Body: 地表线以上，天会回应一块平平的盘子。它能放下一块石头，松开星子，或让一轮饿月提前放手。
+			Body: 打败拜月教邪教徒后，可以在太空层摆天穹盘，做唤陨、星雨，或提前结束南瓜月、霜月。
 			Gate: 击败拜月教邪教徒
 		}
 	}
+
 	Names: {
 		C_M4n_LeyPliers: 移脉钳
 		C_M4n_RiteCreate: 秘仪：立枢

@@ -1,10 +1,5 @@
-Ritual: {
-	CounterLine: The veil comes down.
-}
-
-Rumor: {
-	Night: She cannot be touched by day. Wait for the middle of her own night; the account is only settled then.
-}
+Ritual.CounterLine: The veil comes down.
+Rumor.Night: The Empress of Light enrages by day. Twilight Veil works in the middle of the night, and does nothing by day.
 
 Notice: {
 	Works: The rainbow slows.
@@ -21,7 +16,7 @@ Items: {
 			'''
 			Lays dusk at your feet; for 15 s enemy shots inside slow 10%
 			Empress of Light: at night her rainbows slow 20%; useless by day
-			"Dusk lasts only a little while"
+			"Use it on the Empress of Light at night, and her rainbows slow down. Useless by day."
 			'''
 	}
 }
@@ -33,6 +28,4 @@ Buffs: {
 	}
 }
 
-Projectiles: {
-	DuskVeilProj.DisplayName: Twilight Veil
-}
+Projectiles.DuskVeilProj.DisplayName: Twilight Veil

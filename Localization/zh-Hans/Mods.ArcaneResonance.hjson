@@ -20,32 +20,32 @@ Aspects: {
 
 	Tree: {
 		Why: {
-			Life: 水润泥土，万物从泥里生出来。
-			Void: 最重向下，最轻向上，中间空了。
-			Order: 火升入风，直抵不变的天。
-			Chaos: 水火相遇，翻覆不休。
-			Magma: 火烧泥土，炼成流动之物。
-			Mist: 水被风托起，化作若有若无之雾。
-			Growth: 生命得水而长。
-			Crystalline: 散土循律，凝成晶体。
-			Decay: 生命归于空无，便是腐败。
-			Storm: 风卷进混乱，便成风暴。
-			Light: 守法度的火，便是光。
-			Spirit: 腐败散尽，余下的雾，是灵。
-			Frost: 水凝成晶，便是霜。
-			Aether: 光与灵合一，不朽不变。
+			Life: 水和土合成生。
+			Void: 土和风合成虚。
+			Order: 火和风合成律。
+			Chaos: 火和水合成混。
+			Magma: 火和土合成熔。
+			Mist: 水和风合成雾。
+			Growth: 生和水合成育。
+			Crystalline: 土和律合成晶构。
+			Decay: 生和虚合成腐。
+			Storm: 风和混合成暴。
+			Light: 火和律合成光。
+			Spirit: 腐和雾合成灵。
+			Frost: 晶构和水合成霜。
+			Aether: 光和灵合成以太。
 		}
 
 		Hint: {
-			Life: 有一样东西，是浸润与沉重相遇而成。
-			Void: 有一样东西，由灵气里最轻的和最重的，各退一步合成。
-			Order: 有一样东西，是炽热借轻举之物直抵天际。
-			Chaos: 有一样东西，是两种水火不容之物翻覆而成。
-			Magma: 有一样东西，是灼烈淬过的沉实之物。
-			Mist: 有一样东西，是润泽之物被轻扬托起而成。
+			Life: 把水和土放进合成页试试。
+			Void: 把土和风放进合成页试试。
+			Order: 把火和风放进合成页试试。
+			Chaos: 把火和水放进合成页试试。
+			Magma: 把火和土放进合成页试试。
+			Mist: 把水和风放进合成页试试。
 		}
 
-		Locked: 更高处的东西，还没显出形状。
+		Locked: 这一层还没解锁。
 	}
 }
 
@@ -211,6 +211,51 @@ Research: {
 		C_M4r_BasicMirror: 秘仪：通用镜像
 		C_M4r_BasicAnchor: 秘仪：通用锚定
 		C_M4r_BasicSummon: 秘仪：通用唤引
+		// A_M3s_Note_Seal: 印与开掌
+		// A_M3s_Note_Seal2: 重印
+		// A_M3s_Note_Seal3: 债印
+		// A_M3s_Ray: 射线
+		// A_M3s_Orbit: 环绕
+		// A_M3s_Summon: 召唤
+		// A_M3s_Phase: 相位
+		// A_M3s_Frost: 霜凝
+		// A_M3s_Mist: 雾隐
+		// A_M3s_Thorn: 晶刺
+		// A_M3s_Decay: 腐朽
+		// A_M3s_Thunder: 雷殛
+		// A_M3s_Bind: 灵缚
+		// A_M3s_Echo: 回响
+		// A_M3s_Overload: 超载
+		// A_M3s_Convert: 转魔
+		// A_M3s_Pact: 契约
+		// A_M4i_Note_Veil: 禁·一「破幕」
+		// A_M4i_Note_Blind: 禁·二「群盲」
+		// A_M4i_Note_SoulEat: 禁·三「噬灵」
+		// A_M4i_Note_Eclipse: 禁·四「星蚀」
+		// A_M4i_Note_NameSeal: 禁·五「以命代魔」
+		// A_M4u_Note_Swallow: 第二座池
+		// A_M4u_Glyph_Sunfall: 焚日
+		// A_M4u_Glyph_Starshatter: 碎星
+		// A_M4u_Glyph_NebulaFall: 星云坠
+		// A_M4u_Glyph_Starfall: 星陨
+		// A_M4u_Glyph_PoolSwallow: 吞池
+		// A_M4i_Glyph_Rewind: 逆时
+		// A_M4i_Glyph_VoidStep: 虚步
+		// A_M4i_Glyph_Blindcrowd: 群盲
+		// A_M4i_Glyph_SoulEat: 噬灵
+		// A_M4i_Glyph_Eclipse: 星蚀
+		// A_M4i_Glyph_NameSeal: 名之缄
+		// A_M4b_Note_RebindGold: 金阶之礼
+		// A_M4b_Note_RebindQuint: 精粹阶之礼
+		// C_M4s_Note_Sky: 天穹盘
+		// C_M4s_SkyDisc: 天穹盘
+		// C_M4s_RiteMeteor: 仪式：唤陨
+		// C_M4s_RiteShower: 仪式：星雨
+		// C_M4s_RiteFinalMoon: 仪式：终月
+		// C_M4n_Note_Transplant: 移脉
+		// C_M4n_Note_Create: 立枢
+		// C_M4n_LeyPliers: 移脉钳
+		// C_M4n_RiteCreate: 秘仪：立枢
 	}
 
 	Scan: {
@@ -226,7 +271,7 @@ Research: {
 		SkyEclipse: 日食的天空
 		Gain: 扫描 {0}：{1}
 		Diminished: 再次扫描 {0}：{1}（一次比一次少）
-		Exhausted: "{0} 能教你的你都学会了。"
+		Exhausted: "{0} 已经没有新东西可学了。"
 		Nothing: 那里没什么可读的。
 		Clue: "{0} 的签名线索：{1}"
 	}
@@ -239,7 +284,7 @@ Research: {
 		Assist: 辅助完成（花费 ×2）
 		Clear: 清空
 		Help: 左键放子，右键收回。用相同的魔素或合成树上直接相连的两种魔素接通所有锚点。每格借用 1 点，连通后先收回棋子，再付基础花费。
-		Pieces: "盘上借用 {0}，结算前归还。"
+		Pieces: 盘上借用 {0}，结算前归还。
 		Linked: 锚点全部连通了。
 		NotLinked: 锚点还没连通。
 		Done: 已学会。
@@ -253,9 +298,9 @@ Research: {
 		Pick: 在左边选一张笔记。
 		NeedDesk: 这张笔记要在研究书斋上做。
 		NeedAura: 这张笔记要书斋处灵气 {0}（这里：{1}）。
-		WaitAura: "正在同步书斋附近的灵气…"
-		SiteReady: "书斋选址  {0}/{1}  ·  灵气足够研究二级笔记"
-		SiteLow: "书斋选址  {0}/{1}  ·  还差 {2}，拿粉笔去节点附近看看"
+		WaitAura: 正在读取书斋附近的灵气…
+		SiteReady: 书斋选址  {0}/{1}  ·  灵气足够研究二级笔记
+		SiteLow: 书斋选址  {0}/{1}  ·  还差 {2}，拿粉笔去节点附近看看
 		TierTable: 1 级桌 · 灵气 {0}
 		TierDesk: 2 级书斋 · 灵气 {0}
 		AssistDesk: 辅助（花费 ×1.5）
@@ -265,7 +310,7 @@ Research: {
 		SynthPick: 选两个魔素。
 		SynthGo: 合成
 		SynthNeedNote: 先研究笔记“初音”。
-		SynthLocked: 更高处的东西，还没显出形状。
+		SynthLocked: 这一层还没解锁。
 		SynthNoRecipe: 没有反应。
 		SynthNotEnough: 两格各需 2 点。
 		SynthMade: 合出了{0}。
@@ -290,9 +335,9 @@ Research: {
 		Attempts: 我的尝试（各世界历次最佳匹配）
 		AttemptNone: "{0}：{1} - 无共鸣"
 		AttemptWeak: "{0}：{1} - 有微弱共鸣"
-		AttemptMatched: "{0}：{1} - 魔素相合"
-		LegacyClue: "旧笔记，世界不明 · {0} · {1}"
-		OwnCounter: "（其中我的秘印 ×{0}）"
+		AttemptMatched: "{0}：{1} - 魔素对上"
+		LegacyClue: 旧笔记，世界不明 · {0} · {1}
+		OwnCounter: （其中我的秘印 ×{0}）
 
 		Hint: {
 			Scan: 用观测棱镜再扫描 {0} 种东西（按住左键 1 秒）。
@@ -309,42 +354,42 @@ Research: {
 	Notes: {
 		Mirror: {
 			Name: 镜
-			Body: 睁得太大的眼睛，就怕镜子。把火纳入秩序，夜里置于两面镜之间，或许能晃瞎它。
+			Body: 研究这张笔记后，可以做镜光帷幕。夜里在地表起阵，用火·律药剂作祭品。克苏鲁之眼冲锋时放出这枚秘印，能让它看不清。
 		}
 
 		Mountain: {
 			Name: 山
-			Body: 粘的东西怕泥。土和水，在雨里压下去。
+			Body: 研究这张笔记后，可以做重山印。下雨时在地表起阵。领域里的敌人跳不高，也溜不走。
 		}
 
 		GlyphsFirst: {
 			Name: 初阶字形
-			Body: 同一团火，用投射送到远处，用触碰扫过身前。
+			Body: 同一团火，用“投射”送到远处，用“触碰”扫过身前。研究后还能学会点燃和推开。
 		}
 
 		GlyphsForms: {
 			Name: 字形之形
-			Body: 同一团火，可以扔出去，可以握在手里，也可以从天上叫下来。
+			Body: 同一团火，可以扔出去，可以握在手里，也可以从天上叫下来。研究后可以做字形书，并学会自身和落雷。
 		}
 
 		GlyphsWorld: {
 			Name: 世界字形
-			Body: 每个法术也作用于世界：冷能架桥，力能挖掘。
+			Body: 法术也能作用在世界上。冰冻可以在水上架桥，挖掘可以挖开方块。
 		}
 
 		Herbs: {
 			Name: 草木
-			Body: 草木喝的是灵气。一口陶锅能把它们存下的东西熬出来。
+			Body: 草木靠灵气生长。一口陶锅能把草药里的魔素熬成药剂。研究后可以种苔铃和雨百合。
 		}
 
 		Crystals: {
 			Name: 晶体
-			Body: 石头记得它身边流过的东西。一颗玻璃的种子，会慢慢学会。珍珠石上，晶体长得太满就会碎。
+			Body: 把晶种放在实心方块上，它会按当地灵气慢慢长成晶体。晶体会带上身边的魔素。珍珠石上长得太满就会碎。研究后可以把晶体用作书芯。
 		}
 
 		Rain: {
 			Name: 祈雨
-			Body: 在地表摆阵祈雨。学会后能做阵心和雨盆，无须阵核晶体。
+			Body: 在地表摆阵可以祈雨。研究后能做阵心和雨盆。祈雨不需要阵核晶体。
 		}
 
 		NeedFragment: 读一张笔记残页（学者有卖）
@@ -352,131 +397,215 @@ Research: {
 
 		TrueName: {
 			Name: 真名
-			Body: 每只大兽都藏着一个由符文组成的名字。看它打，符文就会一个个亮起来。玻璃折光，光认旧主。天上那轮会黑，手里这轮不会。
+			Body: 每只 Boss 都有一个真名。带着真名之书去打，它每出一招，书上就会亮起一个符文。研究后还能做真视之眼。
 			Gate: 打败史莱姆王或克苏鲁之眼
 		}
 
 		Desk: {
 			Name: 书斋
-			Body: 桌子放得下一张笔记，书斋放得下一整座书库。更深的笔记，要在灵气浓的地方放一张书斋。
+			Body: 研究桌能做较浅的笔记。更深的笔记要在灵气浓的地方放研究书斋。
 		}
 
 		GlyphsDeep: {
 			Name: 字形深层
-			Body: 第一批字形下面还有别的：会分裂的风，会追踪的混沌。
+			Body: 第一批字形下面还有更深的字形，比如分裂和追踪。研究这张笔记后就能学会它们。
 		}
 
 		Brewing: {
 			Name: 炼成二层
-			Body: 水和火，一次三件，在黄铜里。铁遇水与土会锈。
+			Body: 研究后可以做黄铜坩埚。它能装三种魔素，熬药和嬗变各要 20 点魔力。还能做空魂瓶、镶嵌、魔力池和几种药剂，以及锈蚀雨和炉心篝火。
 		}
 
 		Circles: {
 			Name: 阵学二层
-			Body: 铺在土上的律，约束从上面走过的东西。齿轮卡住一颗，就停一只手。石头堆得再高，不如给那块晶叠一层。
+			Body: 研究后可以做阵形字形，以及封锁、爆发、齿轮卡锁、碎晶音叉、守晶叠阵和通用领域这些秘仪。
 		}
 
 		Purity: {
 			Name: 净化
-			Body: 走调的东西可以重新调音。生与律，画成一个环。一个准音落下，满地杂音便慢。
+			Body: 不谐可以净化。研究后可以做净化法阵，以及安魂钟、安眠香云、朱月潮汐和调律长鸣。
 		}
 
 		Ley: {
 			Name: 灵脉
-			Body: 节点不是孤单的。土载着它们之间的虚，像一条河。海上起雾，炮口便找不着靶子。风若停了，龙卷在海上也站不稳。
+			Body: 节点之间有灵脉相连。研究后可以做占卜叉、灵桩、风之仪式、晨昏仪式和锁月相，以及脉锁链、海雾帷、静风咒和调律塔。
 		}
 
 		Anchor: {
 			Name: 锚
-			Body: 墙只想一直往前走。满月之夜，在深渊里、两根铁桩之间，把它钉住。
+			Body: 血肉墙会一直往前走，而且越走越快。研究后可以做镇渊钉。满月夜里，在地狱、两根镇渊铁桩之间起阵，可以把它钉住。
 			Gate: 打败克苏鲁之眼、世界吞噬怪或克苏鲁之脑
 		}
 
 		AspectSynthesis: {
 			Name: 初音
-			Body: 万物同调。两音相遇，换出新音。
+			Body: 两种魔素可以合成一种新的魔素。研究这张笔记后，研究桌上会出现合成页。
 		}
 
 		RebindTin: {
 			Name: 锡阶之礼
-			Body: 律是被风塑过的火。在旷野之下，把它装订进锡。
+			Body: 研究后可以做锡阶重装订。白天在地表起阵，阵核要含律，祭品里有火·律药剂。
 			Gate: 打败史莱姆王
 		}
 
 		RebindIron: {
 			Name: 铁阶之礼
-			Body: 战争把火锤成铁。行墙倒下后，留下的灰里还记得那热。
+			Body: 打败骷髅王后，可以把字形书装订到铁阶。夜里在地表层以下起阵。
 			Gate: 打败骷髅王
 		}
 
 		RebindCopper: {
 			Name: 铜阶之礼
-			Body: 生同时饮下水与土。铜锈成绿，也是这样慢慢长成的。
-			Gate: 进入肉山
+			Body: 进入困难模式后，可以把字形书装订到铜阶。黎明或黄昏时在地表起阵。
+			Gate: 进入困难模式
 		}
 
 		RebindMercury: {
 			Name: 汞阶之礼
-			Body: 风不肯定形，深渊也不肯。水银是它们共有的亲族。
-			Gate: 打败三位机械boss
+			Body: 打败三个机械 Boss 后，可以把字形书装订到汞阶。阵心 4 格内至少要有 20 格水，祭品里有魔化汞液。
+			Gate: 打败三个机械 Boss
 		}
 
 		RebindSilver: {
 			Name: 银阶之礼
-			Body: 水记得月光。银，是停下来的水。
+			Body: 打败世纪之花后，可以把字形书装订到银阶。满月夜里在地表起阵。
 			Gate: 打败世纪之花
 		}
 
 		DawnDusk: {
 			Name: 晨昏二分
-			Body: 开的花与谢的花，原是一朵花。把生放在虚的对面，让律转动它。
+			Body: 研究后可以杂交枯荣花，培育生·虚晶，并做枯荣轮转秘仪。
 			Gate: 打败任一机械 Boss
 		}
 
 		Grove: {
 			Name: 林地之种
-			Body: 地被要求一直绿，便肯一直绿。把生放在水与土之间，再给它一个立足处。
+			Body: 研究后可以做奥术林地仪式。林地会在祭坛周围保持绿色。
 			Gate: 打败肉山
 		}
 
 		LightLaw: {
 			Name: 光之律
-			Body: 光是守了规矩的火。把火交给律，晨花便开。
+			Body: 火和律可以合成光。研究后可以种圣辉兰与晨星花，并做地利融晶：光。
 		}
 
 		ShadowDecay: {
 			Name: 影之腐
-			Body: 腐是有了空洞的生。顺着空洞往下，暗便有了门。
+			Body: 生和虚可以合成腐。研究后可以种赤脉藤、做秘药，并做地利融晶：灵。
 		}
 
 		Infuse: {
 			Name: 注魔
-			Body: 两颗晶体在七曜台上相遇，各自的来历被再问一遍。有的一对应声，有的一对永不应声。
+			Body: 两颗晶体可以在七曜台上融成一颗。有的组合能成功，有的合不成。
 			Gate: 进入困难模式
 		}
 
 		Quench: {
 			Name: 淬晶
-			Body: 晶体在催化剂的火里走一遭，便记得那团火。把 Boss 的残片按上去，它就唱 Boss 的那一句。
+			Body: 晶体可以淬过火，记住催化剂的魔素。把 Boss 的残片用上去，还能铸成铭片。
 			Gate: 进入困难模式
 		}
 
 		Cauldron: {
 			Name: 大业
-			Body: 光与灵，由律托住，放进同一口锅。书上对铅许的愿，这口锅想试一试。
+			Body: 研究后可以做贤者之釜、点金，以及天穹药剂。点金可以把锭换成更高一档，一直换到金锭。
 			Gate: 拜月教邪教徒已被击败
 		}
 
 		StarCore: {
 			Name: 三星同照
-			Body: 两块晶，一座台，不多不少三颗星。两颗是一对，四颗是一群。
+			Body: 两颗晶体放上七曜台，魔素加起来要正好三种。研究后可以做星核仪式、唤引法阵图、四柱共振和天穹封印。
 			Gate: 拜月教邪教徒已击败
 		}
 
 		Basics: {
 			Name: 五形之余
-			Body: 每一形都留着一个不问名字的素版，只做形该做的事。摆好阵，留一颗别人不要的阵核。
+			Body: 封锁、镜像、锚定、唤引都有一个不针对特定 Boss 的通用秘仪。摆好对应的阵，放一颗普通阵核就能做。
 			Gate: 拜月教邪教徒已击败
+		}
+
+		Seal: {
+			// Name: 印与开掌
+			// Body: 一页字形旁边可以刻一枚印。血肉之墙教会你第一枚：会自己应答的一页。光、风与秩序。
+			// Gate: 击败血肉之墙
+		}
+
+		Seal2: {
+			// Name: 重印
+			// Body: 机械三王教会你另外两枚：蓄到第四口气的一击，和披着书芯本色的一页。
+			// Gate: 击败全部三个机械 Boss
+		}
+
+		Seal3: {
+			// Name: 债印
+			// Body: 世纪之花教会你最后一枚：用血付账的一页，还有站在施法者身边的几种形。
+			// Gate: 击败世纪之花
+		}
+
+		Veil: {
+			// Name: 禁·一「破幕」
+			// Body: 拜月教徒倒下以后，旧书里有几行读法变了：它们从来不是在讲书写。其中两个字形，价钱不只是魔力。
+			// Gate: 击败拜月教邪教徒
+		}
+
+		Blind: {
+			// Name: 禁·二「群盲」
+			// Body: 看一眼天界柱上的护盾。造它的人知道怎样让一群东西失去方向。
+			// Gate: 完成「破幕」，并扫描过一根天界柱
+		}
+
+		SoulEat: {
+			// Name: 禁·三「噬灵」
+			// Body: 月亮领主倒下以后，被你杀死的东西会留下一缕灵，可以收走。它尝起来像它生前的样子。
+			// Gate: 击败月亮领主
+		}
+
+		Eclipse: {
+			// Name: 禁·四「星蚀」
+			// Body: 以太与虚，立成一根柱。三秒里它站在月亮该站的地方，近旁的一切都不再恢复。
+			// Gate: 完成「噬灵」
+		}
+
+		NameSeal: {
+			// Name: 禁·五「以命代魔」
+			// Body: 把名字签出去。这一页每耗一点魔力，就用半点生命来付。
+			// Gate: 完成「星蚀」
+		}
+
+		Swallow: {
+			// Name: 第二座池
+			// Body: 一页字可以靠在身边的一座池上。池替你付五分之一，省下的魔力记在池的账上。
+			// Gate: 击败拜月教邪教徒
+		}
+
+		M4RebindGold: {
+			// Name: 金阶之礼
+			// Body: 光是守住法度的火。日耀之柱倒了，黄金才肯认下这份热。
+			// Gate: 击败拜月教邪教徒和日耀柱
+		}
+
+		M4RebindQuint: {
+			// Name: 精粹阶之礼
+			// Body: 七种金属握在一只手里，手之上还有第五样：不锈，不变。它只在空气的尽头成形。
+			// Gate: 击败月亮领主
+		}
+
+		M4Sky: {
+			// Name: 天穹盘
+			// Body: 地表线以上，天会回应一块平平的盘子。它能放下一块石头，松开星子，或让一轮饿月提前放手。
+			// Gate: 击败拜月教邪教徒
+		}
+
+		M4Transplant: {
+			// Name: 移脉
+			// Body: 脉不属于脚下的石头。节点能被提起，搬一小段，放在需要它的地方。每搬一次，劲头弱一成。
+			// Gate: 击败拜月教邪教徒
+		}
+
+		M4Create: {
+			// Name: 立枢
+			// Body: 一颗阶 3 以上的晶体，在对的地方献出去，会醒出一个新节点。比老节点弱，但它是新的。
+			// Gate: 击败月亮领主
 		}
 	}
 
@@ -508,27 +637,27 @@ Research: {
 
 	Scholar: {
 		Line: {
-			Any1: 什么都扫一扫。连一颗石子都记得流过它的东西。
-			Any2: 秘仪是一句话，Boss 是要听到它的那个。
-			Early: 大史莱姆和巨眼是不错的第一课。先看清它们再动手。
-			Eye: 眼睛没了。地下的蠕虫和大脑更古老，也更怪。
-			Evil: 地牢门口有个老人。有东西把他当外套穿着。
-			Skeletron: 世界底下有堵墙在走，只会越来越快。能的话就把它钉住。
-			Hardmode: 世界变了。我的笔记得加新的一层。
-			Book: 打仗时带上真名之书。野兽每出一招，都在拼它的名字。
+			Any1: 连一块石头都能扫出魔素。用观测棱镜对准它，按住左键 1 秒。
+			Any2: 秘印要对上 Boss 的魔素。对上了，它的一个招式会变弱。
+			Early: 史莱姆王和克苏鲁之眼适合当第一课。先看清它们怎么打，再动手。
+			Eye: 克苏鲁之眼已经倒下了。地下还有世界吞噬怪和克苏鲁之脑，它们的打法更怪。
+			Evil: 地牢门口站着一个老人。夜里去和他说话，就能引出骷髅王。
+			Skeletron: 世界底下有一堵血肉墙在走，而且会越走越快。能的话，用镇渊钉把它钉住。
+			Hardmode: 世界进入困难模式了。更深的笔记要在研究书斋上做，书斋要放在灵气浓的地方。
+			Book: 打 Boss 时带上真名之书。它每出一招，书上就会亮起一个真名符文。
 		}
 
 		Rumor: 关于{0}的传闻：{1}
 
 		AspectHint: {
-			Fire: 它是会烧的东西做的。
-			Water: 它从里到外都是湿的。
-			Earth: 它重得像石头。
-			Air: 它轻得像风。
-			Life: 它像植物一样会长。
-			Void: 它是空的，像星星之间的黑。
-			Order: 它严格按规矩走。
-			Chaos: 它从不重复同一种动法。
+			Fire: 它身上带着火。
+			Water: 它身上带着水。
+			Earth: 它身上带着土。
+			Air: 它身上带着风。
+			Life: 它身上带着生。
+			Void: 它身上带着虚。
+			Order: 它身上带着律。
+			Chaos: 它身上带着混。
 		}
 
 		ShopAfterBoss: 打败第一个 Boss 后
@@ -556,38 +685,38 @@ Alchemy: {
 	}
 
 	Lens: {
-		Plant: "试种  {0}"
-		Next: "升到 {0} 阶  {1}"
-		Harvest: "现在采  {1}  ·  {0} 阶  ·  品质 {2}"
-		Mature: "已长满，魔素已定"
-		Seedling: "一阶幼苗，挖出只得晶种"
+		Plant: 试种  {0}
+		Next: 升到 {0} 阶  {1}
+		Harvest: 现在采  {1}  ·  {0} 阶  ·  品质 {2}
+		Mature: 已长满，魔素已定
+		Seedling: 一阶幼苗，挖出只得晶种
 		Dense: "{0}  +  灵气达 {1} 取律"
 		Ground: "{0}  +  脚下取{1}"
-		Stopped: "低于 {0}，暂停生长"
-		Syncing: "正在读取进度…"
-		Estimate: "约 {0} 升阶"
-		Aura: "灵气 {0}   ·   {1}"
-		OnGlass: "换成玻璃试试  {0}"
-		OnStone: "换成石块试试  {0}"
+		Stopped: 低于 {0}，暂停生长
+		Syncing: 正在读取进度…
+		Estimate: 约 {0} 升阶
+		Aura: 灵气 {0}   ·   {1}
+		OnGlass: 换成玻璃试试  {0}
+		OnStone: 换成石块试试  {0}
 
 		Source: {
-			Magma: "地狱的狱石或灰烬"
-			Frost: "冻土凝霜"
-			Withering: "地下丛林与邪地交界"
-			Discord: "不谐之地"
-			Tower: "调律塔取{0}"
-			Node: "节点取{0}"
-			Lava: "岩浆取{0}"
-			Water: "水域取{0}"
-			Shimmer: "微光取水"
-			Honey: "蜂蜜取{0}"
-			Tendency: "当地偏{0}"
-			Soil: "脚下取{0}"
-			Earth: "无其他影响，取土"
+			Magma: 地狱的狱石或灰烬
+			Frost: 冻土凝霜
+			Withering: 地下丛林与邪地交界
+			Discord: 不谐之地
+			Tower: 调律塔取{0}
+			Node: 节点取{0}
+			Lava: 岩浆取{0}
+			Water: 水域取{0}
+			Shimmer: 微光取水
+			Honey: 蜂蜜取{0}
+			Tendency: 当地偏{0}
+			Soil: 脚下取{0}
+			Earth: 无其他影响，取土
 		}
 	}
 
-	Crystal.BookCoreLine: 作书芯：{0}系字形耗蓝 −10%，本体 +{1}%
+	Crystal.BookCoreLine: 用作书芯：{0}系字形少耗 10% 魔力，本体 +{1}%
 
 	Crucible: {
 		Empty: 空锅
@@ -645,7 +774,7 @@ Glyphs: {
 		StageLost: 蓄力被打断！
 		TooLong: 这条链对你的书还太长（打倒一个 Boss 后才能写 4 个字形）。
 		NoCircle: '''"阵"形态暂时还不能施放。'''
-		BindingLine: 装订：{0}（{1}/8），基础 DPS {2:0.0}，耗魔倍率 ×{3:0.0}
+		BindingLine: 装订：{0}（{1}/8），基础伤害 {2:0.0}，耗魔倍率 ×{3:0.0}
 		Tier1: 铅阶
 		Tier2: 锡阶
 		Tier3: 铁阶
@@ -668,10 +797,10 @@ Glyphs: {
 		KindTrigger: 触发
 		Slot: 页 {0}
 		SlotActive: 页 {0}（当前）
-		SlotLocked: "页 {0}　装订至 2 阶，或击败克苏鲁之眼、世界吞噬怪、克苏鲁之脑或骷髅王之一"
-		SlotBinding: "页 {0}　装订至 {1} 阶后开放"
+		SlotLocked: 页 {0}　装订至 2 阶，或击败克苏鲁之眼、世界吞噬怪、克苏鲁之脑或骷髅王之一
+		SlotBinding: 页 {0}　装订至 {1} 阶后开放
 		Head: 页首
-		Hover: "{0}（{1}），延迟 {2}，耗蓝 +{3}，{4}"
+		Hover: "{0}（{1}），延迟 {2}，耗魔 +{3}，{4}"
 		HoverLocked: "{0}：未研究"
 		PlaceForm: 开始一个法术
 		PlaceModifier: 接在形态后，或放到页首
@@ -683,8 +812,8 @@ Glyphs: {
 		NoBook: 请携带字形书，或手持守钟战锤。
 		NeedTable: 站到研究桌或研究书斋旁边才能拼装。
 		Danger: 这里太危险：附近有 Boss 或事件。
+		InsertPause: 第 {0} 格插入「顿」并保存
 
-		InsertPause: "第 {0} 格插入「顿」并保存"
 		Problem: {
 			Empty: 空
 			TooLong: 太长：最多 {0} 格
@@ -704,7 +833,7 @@ Glyphs: {
 		ReleaseLine: 第 {0} 发｜{1} 个法术｜延迟 {2}｜等待 {3}｜伤害 {4}｜耗魔 {5}｜弹幕 {6}/12
 		ArrangeLine: 伤害倍率 ×{0:0.00}（上限 1.61）
 		ArrangeCapped: ，已到顶
-		RotationLine: 一轮：单体 DPS {0:0.0}｜每秒耗魔 {1:0.0}
+		RotationLine: 一轮：单体每秒伤害 {0:0.0}｜每秒耗魔 {1:0.0}
 		BookHint: 在研究桌或研究书斋旁按 {0} 拼装字形页
 		BookUnbound: 在控制设置里绑定字形拼装键，站到研究桌或研究书斋旁使用
 	}
@@ -871,7 +1000,7 @@ Ritual: {
 
 		Withering: {
 			Name: 枯荣轮转
-			Success: 轮转一圈，一枚花谢与花开并存的秘印落入你手中。
+			Success: 枯荣轮转完成了。一枚枯荣轮转秘印落入你手中。
 		}
 
 		Grove: {
@@ -891,7 +1020,7 @@ Ritual: {
 
 		GeoFuseSpirit: {
 			Name: 地利融晶·灵
-			Success: 晶体从地牢的冷里取来一个声音。
+			Success: 晶体记住了地牢里的冷。
 		}
 
 		Quench: {
@@ -936,7 +1065,7 @@ Ritual: {
 
 		SeaVeil: {
 			Name: 海雾帷
-			Success: 雾落成帷，镇印留在水边，等荷兰人来。
+			Success: 镇印留在水边，等荷兰飞盗船来。
 		}
 
 		CrystalGuard: {
@@ -946,7 +1075,7 @@ Ritual: {
 
 		TuneToll: {
 			Name: 调律长鸣
-			Success: 音落在塔边，镇印等着潮来。
+			Success: 镇印留在调律塔边，等不谐潮到来。
 		}
 
 		StarCore: {
@@ -971,7 +1100,7 @@ Ritual: {
 
 		StillWind: {
 			Name: 静风咒
-			Success: 风屏住了呼吸，一枚静风咒的秘印落入你手中。
+			Success: 风停了。一枚静风咒的秘印落入你手中。
 		}
 
 		TwilightVeil: {
@@ -1033,6 +1162,51 @@ Ritual: {
 			Name: 通用唤引
 			Success: 铃一齐应了，一枚唤引秘印落入你手中。
 		}
+
+		Rebind8: {
+			// Name: 重装订·精粹阶
+			// Success: 法阵稳住，书页浮起无色的光：书已装订到精粹阶。
+		}
+
+		ForgeUltSolar: {
+			// Name: 铸终·焚日
+			// Success: 日耀碎片烧到最后，一枚终极字形落在石上：焚日。
+		}
+
+		ForgeUltVortex: {
+			// Name: 铸终·碎星
+			// Success: 星旋碎片转到最后，一枚终极字形落在石上：碎星。
+		}
+
+		ForgeUltNebula: {
+			// Name: 铸终·星云坠
+			// Success: 星云碎片沉到最后，一枚终极字形落在石上：星云坠。
+		}
+
+		ForgeUltStardust: {
+			// Name: 铸终·星陨
+			// Success: 星尘碎片落到最后，一枚终极字形落在石上：星陨。
+		}
+
+		CallMeteor: {
+			// Name: 唤陨
+			// Success: 天空松手，落下一块石头。
+		}
+
+		StarShower: {
+			// Name: 星雨
+			// Success: 星从头顶松开。
+		}
+
+		FinalMoon: {
+			// Name: 终月
+			// Success: 月亮提前放了手。
+		}
+
+		NodeCreate: {
+			// Name: 立枢
+			// Success: 晶体碎开，阵心上方亮起一个新节点。
+		}
 	}
 
 	Rite: {
@@ -1042,10 +1216,10 @@ Ritual: {
 		No: 缺
 		Preview: "{0}：{1} 左 {2} 右 {3}（每边 ≥ {4}） | 粉笔 {5}/{6} | 烛台 {7} | 不稳定 {8} | 天时 {9} | 地利 {10}"
 		PreviewWork: 工件：{0}
-		Quote: "祭品 · {0} | 阵核 · {1}"
-		RebindRead: "装订后每发默认读 {0} 项，原来读 {1} 项。"
-		RebindCost: "第 {0} 页从头轻放，耗魔 {1} → {2}。"
-		RebindBlocked: "第 {0} 页会超限。原页保留，回桌边重排后才能施放。"
+		Quote: 祭品 · {0} | 阵核 · {1}
+		RebindRead: 装订后每发默认读 {0} 项，原来读 {1} 项。
+		RebindCost: 第 {0} 页从头轻放，耗魔 {1} → {2}。
+		RebindBlocked: 第 {0} 页会超限。原页保留，回桌边重排后才能施放。
 		Unneeded: 无须放入
 		RainLayout: 祈雨可这样摆。阵心左右各画 2 枚粉笔印，再在两端各放 1 座雨盆。
 		RainRest: 距上次祈雨还不足一个游戏日。
@@ -1053,13 +1227,13 @@ Ritual: {
 		MirrorWindow: 夜晚的地表
 		MountainWindow: 下雨时的地表
 		SigilResidual: 这次只能做出残印，能施法，无法克制。想做正印，请在{0}起阵。
-		SigilMatch: 预计铸成正印。阵核与{0}的签名相合。
+		SigilMatch: 预计铸成正印。阵核与{0}的签名对上了。
 		SigilMismatch: 预计铸成正印，但它无法克制{0}。按住 Shift 右键取回阵核，换一颗含{1}的晶体。
 		SigilUnmatched: 无法克制{0}，需要含{1}的阵核
 		UseMirror: 等{0}进入二阶段，在 {1} 格内瞄准它施放
 		UseMountain: 等{0}靠近到 {1} 格内，瞄准它施放
 		Confirm: "{0} 秒内再次右键，支付祭品并开始仪式。"
-		Cycle: "已备齐 {0} 套配方的祭品。按住 Ctrl 右键切换。"
+		Cycle: 已备齐 {0} 套配方的祭品。按住 Ctrl 右键切换。
 		Returned: 祭品已退回。
 		UnstableParts: 法阵不稳（不稳定度 {0}）：可能出失衡事件，处理不好仪式会失败。
 		NeedPedestalsOf: "{0}：左 {1}、右 {2}；每边至少 {3} 个，以阵心为轴左右镜像。"
@@ -1156,7 +1330,7 @@ Items: {
 
 	ResearchTableItem: {
 		DisplayName: 研究桌
-		Tooltip: 右键在研究笔记上连通魔素
+		Tooltip: 右键打开。在笔记上连通魔素就能完成研究
 	}
 
 	ArcaneCodex: {
@@ -1171,7 +1345,11 @@ Items: {
 
 	VigilHammer: {
 		DisplayName: 守钟战锤
-		Tooltip: "左键轻击，每次命中积攒一层余音，最多 3 层。\n右键重击，按住蓄力，松开挥锤。带着余音击中敌人或地面能敲钟护人。"
+		Tooltip:
+			'''
+			左键轻击，每次命中积攒一层余音，最多 3 层。
+			右键重击，按住蓄力，松开挥锤。带着余音击中敌人或地面能敲钟护人。
+			'''
 	}
 
 	GlyphBook: {
@@ -1272,8 +1450,8 @@ Items: {
 		DisplayName: 七曜台
 		Tooltip:
 			'''
-			制作类仪式的基座：重装订（书）、将来的开孔仪式共用
-			在阵心左右两侧成对镜像摆放，装订阶越高需要越多
+			重装订和开孔仪式用的基座
+			在阵心左右两侧成对镜像摆放。装订阶越高，需要的越多
 			'''
 	}
 
@@ -1364,13 +1542,13 @@ Items: {
 			SoulJarFill: 空魂瓶 +5 魂（种类按所在群系）
 			ArcanaKit: 给下一个 M2 秘仪的全套（秘印、基座、粉笔、阵核、祭品）
 			BookTier: 循环切换手上字形书的装订阶（仅调试，还没有仪式）
-			AspectSynthKit: 研究“初音”笔记，给四根元素各 20 点
+			AspectSynthKit: 研究“初音”笔记，给四种基础魔素各 20 点
 			RebindStagesAll: 一次性打开铁/铜/汞/银装订的门槛（不碰 M4 的金/精粹）
 			PageTest: 在手上字形书当前槽里写一页两句的测试页
 		}
 
 		ArcanaKitGiven: 全套：{0}
-		BookTierSet: 书已设为 {0} 阶（{1}）：基础 DPS {2:0.0}，耗魔倍率 ×{3:0.0}
+		BookTierSet: 书已设为 {0} 阶（{1}）：基础伤害 {2:0.0}，耗魔倍率 ×{3:0.0}
 		NoBook: 背包里没有字形书。
 		PageTestDone: 测试页已写进第 {0} 槽：{1} | {2}。D={3} B={4} S={5} 等待={6}
 	}
@@ -1391,7 +1569,7 @@ Items: {
 
 	ResearchDeskItem: {
 		DisplayName: 研究书斋
-		Tooltip: 2 级研究桌：能做高阶笔记，辅助只要 1.5 倍
+		Tooltip: 2 级研究桌。能研究高阶笔记，辅助完成只要 1.5 倍花费
 	}
 
 	BrassCrucibleItem: {
@@ -1580,8 +1758,8 @@ Items: {
 		DisplayName: 律药剂
 		Tooltip:
 			'''
-			静、清、沉
-			哥布林军队镇印的祭品
+			断途石圈的祭品
+			不能喝
 			'''
 	}
 
@@ -1610,7 +1788,7 @@ Items: {
 			'''
 			在头顶挂起一口安魂钟，持续 12 秒，在 30 格内敲响三次
 			范围内的亡灵受伤 +15%，其他敌人移动变慢
-			某些强敌也许怕它
+			有的 Boss 怕这口钟
 			'''
 	}
 
@@ -1650,7 +1828,7 @@ Items: {
 		CoreLine: 阵核：{0}
 		ResidualLine: 残印：没有克制效果
 		DisplayName: 真视之眼
-		Tooltip: 20 秒内看见隐藏的敌人和陷阱，免疫混乱，暴击提高；放出一圈视界波打击周围敌人
+		Tooltip: 20 秒内看见隐藏的敌人和陷阱，免疫混乱，暴击提高。同时放出一圈视界波，打击周围敌人
 	}
 
 	SleepCloudSigil: {
@@ -1670,7 +1848,7 @@ Items: {
 		Tooltip:
 			'''
 			汞阶重装订的祭品
-			“流动的金属，装在瓶里也不肯静下来。”
+			这种金属会流动，装进瓶子里也不停
 			'''
 	}
 }
@@ -1713,6 +1891,7 @@ Tiles: {
 	BurstPedestalTile.MapEntry: 三角基座
 	BrokenPathStoneTile.MapEntry: 断途立石
 	// QiyaoAltarTile.MapEntry: Qiyao Altar Tile
+	// DeepPoolTile.MapEntry: Deep Pool Tile
 }
 
 NPCs: {
@@ -1737,16 +1916,16 @@ NPCs: {
 
 	WitchNpc: {
 		Dialogue: {
-			Greeting: 小心锅。这屋里冒泡的东西，不是晚饭就是诅咒。
-			Herbs: 草药听月亮和灵气的，比听园丁的多。
-			NoCrucible: 还没有坩埚？粘土、熔炉，再加一点耐心。剩下的看你的笔记。
-			NoPool: 每熬一锅都抽自己的魔力？在池子边种产能花吧，像个明白的女巫那样。
-			Pool: 灵脉上的花充池快一倍。灵气浓也有用。
-			Inlay: 镶在法杖孔里的晶体，只有握在手里时才会歌唱。
-			PreWall: 世界底下有东西在嗡嗡响，像一根等着锤子的钉。
-			Hardmode: 世界裂开了。连我的茶都有混沌味了。
-			RumorBrain: 听说猩红里那颗脑子躲在自己的眼睛后面。明眸药剂能看穿这种把戏。
-			RumorGoblin: 哥布林术士像跳蚤一样瞬移。一圈石头加一瓶律药剂能把它们钉住。
+			Greeting: 小心那口锅。这屋里冒泡的东西，不是晚饭就是诅咒。
+			Herbs: 草药更听月亮和灵气的，园丁说了不算。夜里和灵气浓的地方，它们长得不一样。
+			NoCrucible: 还没有陶锅？先准备粘土和熔炉，再花一点耐心。剩下的看你的笔记。
+			NoPool: 每熬一锅都抽自己的魔力？在魔力池旁边种产能花。池子会替你出魔力。
+			Pool: 种在灵脉上的产能花，给魔力池充能快一倍。灵气浓也有帮助。
+			Inlay: 镶在武器孔里的晶体，只有你握着那把武器时才会起作用。
+			PreWall: 世界底下有血肉墙在走。你最好准备好镇渊钉，把它钉住。
+			Hardmode: 世界裂开了。连我泡的茶都带着混的味道。
+			RumorBrain: 听说猩红之地里那颗脑子躲在自己的眼睛后面。明眸药剂能看穿这种把戏。
+			RumorGoblin: 哥布林术士会瞬移，很难抓住。一圈石头加上一瓶律药剂，能把它们钉在原地。
 		}
 
 		DisplayName: 女巫
@@ -1813,7 +1992,7 @@ Buffs: {
 
 	AbyssNailDebuff: {
 		DisplayName: 镇渊钉
-		Description: 越打越快的势头被钉住了
+		Description: 血肉墙越走越快的势头被钉住了
 	}
 
 	HeartguardBuff: {
@@ -1900,6 +2079,12 @@ Projectiles: {
 	BurstProj.DisplayName: 奥术爆发
 	TrueSightProj.DisplayName: 真视之眼
 	SleepCloudProj.DisplayName: 安眠香云
+	// GlyphEclipseProj.DisplayName: Glyph Eclipse Proj
+	// GlyphVoidProj.DisplayName: Glyph Void Proj
+	// UltimateNebulaProj.DisplayName: Ultimate Nebula Proj
+	// UltimateShardProj.DisplayName: Ultimate Shard Proj
+	// UltimateStarProj.DisplayName: Ultimate Star Proj
+	// UltimateSunfallProj.DisplayName: Ultimate Sunfall Proj
 }
 
 Configs: {
@@ -1984,7 +2169,7 @@ Configs: {
 
 		AllowWorldChanges: {
 			Label: 允许改造世界
-			Tooltip: 本 mod 所有方块、天象、群系改动的总开关。
+			Tooltip: 打开后，本模组才能改方块、天象和群系。
 		}
 
 		Dissonance: {
@@ -1994,7 +2179,7 @@ Configs: {
 
 		AuraDrain: {
 			Label: 灵气消耗 (M3)
-			Tooltip: 超过每格 6 朵的产能花、以及施法/炼金/仪式会抽走一点灵气。关：退回 M2 的行为，什么都不抽。
+			Tooltip: 超过每格 6 朵的产能花、以及施法、炼金和仪式会抽走一点灵气。关掉后什么都不抽。
 		}
 
 		DiscordLand: {
@@ -2003,7 +2188,7 @@ Configs: {
 				'''
 				关：不谐只是数值。
 				温和：只在不谐 ≥ 800 的格内转化天然方块，不扩散。
-				标准：M2 里和温和相同；跨格扩散在 M3 才有。
+				标准：目前和温和相同。
 				'''
 		}
 
@@ -2049,7 +2234,7 @@ Configs: {
 
 		AuraAffectsSpells: {
 			Label: 灵气影响法术 (M2)
-			Tooltip: 当地灵气对本 mod 法术威力的影响程度。
+			Tooltip: 当地灵气对本模组法术威力的影响程度。
 		}
 
 		AuraAffectsAllMagic: {
@@ -2074,7 +2259,7 @@ Configs: {
 
 		MaxProjectilesPerPlayer: {
 			Label: 每玩家弹幕上限
-			Tooltip: 一名玩家同时存在的本 mod 弹幕数量。到上限时提示"你放出的法术太多了"。
+			Tooltip: 一名玩家同时存在的本模组弹幕数量。到上限时会提示法术太多了。
 		}
 	}
 
@@ -2141,7 +2326,7 @@ Mana: {
 World: {
 	Ley: {
 		RodFound: 最近的节点：{0}，往{2} {1} 格。
-		RodNone: 叉子一动不动。{0} 格内没有节点。
+		RodNone: 占卜叉没有指向任何地方。{0} 格内没有节点。
 		RodHere: 脚下灵脉强度：{0}%。
 		Dir0: 东
 		Dir1: 东南

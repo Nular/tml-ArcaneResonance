@@ -3,8 +3,8 @@ Entries: {
 		transplant: {
 			Title: Node Transplant
 			Hint: After the Lunatic Cultist falls, the note "Moving the Vein" teaches it.
-			Brief: Pliers fold a node in 3 s; 2 a day, -10% strength
-			Lore: The vein knows its keeper, not its stone.
+			Brief: Hold 3 s to take a node; 2 a day, strength -10%
+			Lore: Ley pliers can take a node into an orb and put it down somewhere else. The whole world can move only 2 nodes per game day.
 			What:
 				'''
 				Right-click and hold the ley pliers for 3 s: the nearest node within 4 tiles becomes a node orb in your bag, remembering its aspect, strength and place.
@@ -25,12 +25,13 @@ Entries: {
 			Obtain: The pliers are crafted at an Ancient Manipulator; the node orb is made by the pliers and cannot be crafted.
 		}
 	}
+
 	rite: {
 		nodecreate: {
 			Title: Raise a Node
 			Hint: After the Moon Lord falls, the note "Raising a Hub" teaches it.
-			Brief: Give a tier 3 crystal, raise a node; 12 per world
-			Lore: Old hubs do not multiply. New ones are raised.
+			Brief: Use a tier 3 crystal to raise a node; 12 per world
+			Lore: After the Moon Lord falls, a rite can raise a new node at the core. Each world can have at most 12 of them.
 			What:
 				'''
 				An anchor-form rite that raises a new node at the core. The core is a crystal of tier 3 or more, any aspects, but without Magma (the Magma crystal is the abyss nail's core). The rite uses it up, and the node takes its first aspect.
@@ -46,15 +47,16 @@ Entries: {
 				· Diagram: at least 2 abyss piles per side, at least 4 chalk marks, mirrored.
 				· Offerings: 5 luminite bars, 2 ley stakes, 1 order draught.
 				· The rite takes 90 s. It cannot be done when the server settings forbid changing the world.
-				Margin: The draught need not match the aspect; only the order draught is taken.
+				Margin: The offering draught does not need to match the aspect. Only the order draught is taken.
 				'''
 			Obtain: The rite has no product, only the node.
 		}
+
 		skyrites: {
 			Title: Sky Rites
 			Hint: After the Lunatic Cultist falls, the note "The Sky Disc" teaches them.
 			Brief: Three rites in space: meteor, star shower, final moon
-			Lore: What falls from the sky can also be asked.
+			Lore: Sky rites in space can call a meteor, start a star shower, or end a Pumpkin Moon or Frost Moon early.
 			What:
 				'''
 				The three rites share the sky disc and are done in space, with no core. At the wrong hour, or with no event running, they cannot start, and no residue is made. They are also off when the server settings forbid changing the world or weather rites, and with host-only rituals set, only the host may do them.

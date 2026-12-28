@@ -1,18 +1,10 @@
-Ritual: {
-	CounterLine: The air goes still - the tornado cannot find its feet.
-}
-
-Refusal: {
-	Wind: The still-wind curse is only cast when the air is still. The wind blows now; calm it first with the calming rite.
-}
-
-Rumor: {
-	Calm: When the sea has no wind, the Duke's tornadoes do not get far.
-}
+Ritual.CounterLine: The air goes still - the tornado cannot find its feet.
+Refusal.Wind: The still-wind curse is only cast when the air is still. The wind blows now; calm it first with the calming rite.
+Rumor.Calm: Still-wind can be used on Duke Fishron only when the sea has no wind. His sharknados last half as long. If the wind is up, do the calming rite first.
 
 Items: {
-	CoreLine: "Core: {0}"
-	ResidualLine: "Residual sigil: no counter effect"
+	CoreLine: Core: {0}
+	ResidualLine: Residual sigil: no counter effect
 
 	StillWindSigil: {
 		DisplayName: Still-Wind Sigil
@@ -20,7 +12,7 @@ Items: {
 			'''
 			Stands a ring of still air at your feet; for 20 s, shots fired by enemies inside it are 10% slower
 			On Duke Fishron: the sharknado bolts and sharknados it makes last half as long
-			"When the wind stops, the water it lifted falls back to the sea"
+			"Use it on the Duke when there is no wind. His sharknados last half as long."
 			'''
 	}
 }
@@ -32,6 +24,4 @@ Buffs: {
 	}
 }
 
-Projectiles: {
-	StillWindProj.DisplayName: Still Wind
-}
+Projectiles.StillWindProj.DisplayName: Still Wind

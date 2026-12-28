@@ -4,7 +4,7 @@ Entries: {
 			Title: Solar Eclipse - False Sun
 			Hint: Learn the mirror diagram, then gather a Fire-Order crystal, gold bars, fireblossom and a Fire-Order Draught.
 			Brief: Under the false sun, half the eggs; mirror, Fire-Order
-			Lore: The one in the sky goes dark. The one in your hand does not. Whom it shines on lays one egg less.
+			Lore: Cast False Sun during an eclipse, and Mothron within 22 tiles lays half as many eggs. Without an eclipse, you get only the spell, with no counter.
 			What:
 				'''
 				Signature: Fire fixed, the second aspect is Order or Void depending on the world, mirror form, registered on Mothron. Counter "False sun" lasts 15 s (expert 12 s, master 9.75 s):
