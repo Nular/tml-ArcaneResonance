@@ -22,7 +22,7 @@ namespace ArcaneResonance.Content.Debug
 {
 	/// <summary>
 	/// 奥术调试器 (plan-review 3.3). Only craftable and usable while the server config DebugTools is on.
-	/// Right-click: next mode. Left-click: run the mode.
+	/// Right-click: the searchable action menu (<see cref="DebugMenu"/>). Left-click: run the selected mode again.
 	/// Personal modes run on the client; world modes (aura, time, rain) are requests the server re-checks.
 	/// </summary>
 	public sealed class ArcaneDebugger : ModItem
@@ -76,7 +76,7 @@ namespace ArcaneResonance.Content.Debug
 
 		/// <summary>
 		/// M3 round 3 (round3-plan 0-9): a group's own debugger action, registered from OnModLoad. It appears after the built-in modes,
-		/// right-click cycles to it, left-click runs <paramref name="act"/> on the server / single player (multiplayer goes through the
+		/// the right-click menu lists it by name, running it calls <paramref name="act"/> on the server / single player (multiplayer goes through the
 		/// DebugAction message, checked against the DebugTools config on the server like every other mode). So the action must only
 		/// change world or player state through server-safe calls (QuickSpawnItem, NetMessage, ...) and say its result with <see cref="Reply"/>.
 		/// <paramref name="name"/> is shown as it is (debug only, not localized). Order of registration = mode number, same on both sides.
@@ -105,7 +105,7 @@ namespace ArcaneResonance.Content.Debug
 				registered[index].act(player);
 		}
 
-		private string ModeName(Mode mode)
+		private static string ModeName(Mode mode)
 		{
 			int i = (int)mode - BuiltInModes;
 			return i >= 0 && i < registered.Count ? registered[i].name : Text("Modes." + mode).Value;
@@ -134,7 +134,7 @@ namespace ArcaneResonance.Content.Debug
 			Item.UseSound = SoundID.Item4;
 		}
 
-		private static LocalizedText Text(string key) => ModContent.GetInstance<ArcaneResonance>().GetLocalization($"Items.ArcaneDebugger.{key}");
+		internal static LocalizedText Text(string key) => ModContent.GetInstance<ArcaneResonance>().GetLocalization($"Items.ArcaneDebugger.{key}");
 
 		// English default until the integrator adds both languages to the hjson (plan.md 3 step 7).
 		public override void SetStaticDefaults()
@@ -172,13 +172,21 @@ namespace ArcaneResonance.Content.Debug
 		{
 			if (player.whoAmI != Main.myPlayer || !player.ItemAnimationJustStarted)
 				return null;
-			if (player.altFunctionUse == 2) {
-				Current = (Mode)(((int)Current + 1) % ModeCount);
-				Main.NewText(Text("Mode").Format(ModeName(Current)), Color.LightSkyBlue);
-				return true;
-			}
-			Run(player, Current, ModeName(Current));
+			if (player.altFunctionUse == 2)
+				DebugMenu.Toggle(this);
+			else
+				RunMode(player, Current);
 			return true;
+		}
+
+		/// <summary>Runs one action for the local player: from the item or from the menu (<see cref="DebugMenu"/>).</summary>
+		internal static void RunMode(Player player, Mode mode) => Run(player, mode, ModeName(mode));
+
+		/// <summary>Every action in mode-number order. The key is the enum name of a built-in mode, null for a registered one.</summary>
+		internal static System.Collections.Generic.IEnumerable<(string Name, string Key)> AllModes()
+		{
+			for (int i = 0; i < ModeCount; i++)
+				yield return (ModeName((Mode)i), i < BuiltInModes ? ((Mode)i).ToString() : null);
 		}
 
 		public override void ModifyTooltips(System.Collections.Generic.List<TooltipLine> tooltips)

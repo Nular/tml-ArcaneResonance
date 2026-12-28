@@ -2409,7 +2409,7 @@ Entries: {
 			Hint: Turn on Debug tools in server settings, then craft the debugger.
 			Brief: A shortcut for testing; leave it off in normal play
 			Lore: A back door left by the bookmaker. Readers have no use for it.
-			What: The debugger is a test item. Debug tools must be on in server settings to craft it (1 dirt block) and use it. Right click changes mode, left click runs it. Modes: +20 of every aspect; unlock all M1 research; give a Fire·Order crystal; set the cell's aura to 600; toggle day / night; toggle rain; give both sigils; give all M1 items; cell dissonance +400; give the Mountain Seal kit; unlock all M2 research; give all M2 items; toggle full / new moon; summon the next test boss; place an aura node overhead; give the Abyss Nail kit; soul jar +5 souls; give the next M2 arcanum kit.
+			What: The debugger is a test item. Debug tools must be on in server settings to craft it (1 dirt block) and use it. Right click opens the action menu: type to filter it, click a row to run it. Left click repeats the selected action. Actions give materials, unlock research, summon bosses, change aura or time, and more.
 			How:
 				'''
 				Use the modes to walk through content without reaching it. World modes (aura, time, rain) are checked again by the server.

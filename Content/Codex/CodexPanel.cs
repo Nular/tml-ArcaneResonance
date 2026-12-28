@@ -915,10 +915,15 @@ namespace ArcaneResonance.Content.Codex
 			Focused = false;
 		}
 
-		public override void LeftClick(UIMouseEvent evt)
+		public void Focus()
 		{
 			Main.clrInput();
 			Focused = true;
+		}
+
+		public override void LeftClick(UIMouseEvent evt)
+		{
+			Focus();
 			SoundEngine.PlaySound(SoundID.MenuTick);
 		}
 

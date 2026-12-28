@@ -40,6 +40,7 @@ dotnet msbuild ArcaneResonance.csproj -restore -t:Compile -t:CopyFilesToOutputDi
 | 战锤输入、挥击、护佑、刻字和升阶 | [战锤回归](../../tools/rite_matrix/VigilRegression.cs) |
 | 蓄力松手、不同形态、地形、旧锤和多人收发 | [形态回归](../../tools/rite_matrix/VigilFormsRegression.cs) |
 | 书锤连招在联机两端增删状态 | [联机连招回归](../../tools/rite_matrix/ComboNetRegression.cs)，截取引擎实际发出的减益包，再模拟服务器回发 |
+| 面板布局、界面缩放、调试菜单的搜索和高亮 | [UiRegression](../../tools/rite_matrix/UiRegression.cs) |
 | 首次试射、组合记账、研究扣点、水面结冰 | [FirstStepsRegression](../../tools/rite_matrix/FirstStepsRegression.cs) |
 | 重装订前后、存读与收发、超限页和插入“顿” | [RebindRegression](../../tools/rite_matrix/RebindRegression.cs) |
 | 战后推荐、共用书斋、残页与选址灵气 | [AfterBossRegression](../../tools/rite_matrix/AfterBossRegression.cs) |

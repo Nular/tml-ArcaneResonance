@@ -7,6 +7,7 @@ using ArcaneResonance.Common.Players;
 using ArcaneResonance.Common;
 using ArcaneResonance.Common.Casting;
 using ArcaneResonance.Content.Codex;
+using ArcaneResonance.Content.Debug;
 using ArcaneResonance.Content.Glyphs;
 using ArcaneResonance.Content.Glyphs.UI;
 using ArcaneResonance.Content.Research.Insight;
@@ -37,6 +38,10 @@ internal static class UiRegression
 				check($"{width}×{height} / {scale} 战锤末格和确认键均在屏内",
 					new Rectangle(0, 0, w, h).Contains(box) && box.Contains(save) && box.Contains(lastChoice)
 					&& lastChoice.Bottom < save.Top && save.Height >= 36);
+				Rectangle menu = DebugSearch.Bounds(new Point(w, h));
+				check($"{width}×{height} / {scale} 调试菜单在屏内，宽屏时让出角色",
+					new Rectangle(0, 0, w, h).Contains(menu) && menu.Width >= 340 && menu.Height >= 300
+					&& (w < 784 || menu.Left > w / 2 + 20));
 				foreach (int font in new[] { 24, 30 }) {
 					string tag = $"{width}×{height} / {scale} 行高 {font}";
 					CodexLayout book = CodexLayout.Fit(w, h, font);
@@ -79,6 +84,7 @@ internal static class UiRegression
 		check("第四、五、六页分别在装订 2、4、6 阶保证开放", GlyphLayout.UnlockTier(3) == 2 &&
 			GlyphLayout.UnlockTier(4) == 4 && GlyphLayout.UnlockTier(5) == 6);
 		Scaling(check);
+		DebugMenuSearch(check);
 
 		// Register the player accumulator a real client would use when pricing each release.
 		var content = typeof(ModContent).Assembly.GetType("Terraria.ModLoader.ContentInstance`1")
@@ -97,6 +103,31 @@ internal static class UiRegression
 			mods.SetValue(player, original);
 			content.SetValue(null, previous);
 		}
+	}
+
+	private static void DebugMenuSearch(Action<string, bool> check)
+	{
+		var search = new DebugSearch(new (string, string)[] {
+			("切换白天 / 夜晚", "ToggleTime"), ("开关装订 3–6 阶", "RebindStagesAll"),
+			("唤陨：给暮帘材料", null), ("暮帘：全套（材料）", null), ("暮帘：召唤 Boss", null)
+		}, 1);
+		bool Finds(string query, params int[] expected)
+		{
+			search.Filter(query);
+			return search.Matches.SequenceEqual(expected);
+		}
+		check("调试菜单空搜索列出全部，高亮停在当前动作", Finds("  ", 0, 1, 2, 3, 4) && search.Cursor == 1);
+		check("调试菜单多个词都要命中，名字开头命中的排前", Finds("暮帘", 3, 4, 2) && search.Cursor == 3 && Finds("材料 暮帘", 2, 3));
+		check("调试菜单忽略标点、全角半角和大小写", Finds("暮帘:全套(材料)", 3) && Finds("暮帘全套", 3) && Finds("ｂｏｓｓ", 4));
+		check("调试菜单能用内置模式的英文名找到", Finds("rebindstages", 1));
+		check("调试菜单没有匹配时不留可执行项", Finds("不存在") && search.Cursor == -1);
+		search.Move(1);
+		bool none = search.Cursor == -1;
+		search.Filter("暮帘");
+		search.Move(-1);
+		bool top = search.Cursor == 3;
+		search.Move(9);
+		check("调试菜单方向键停在首尾", none && top && search.Cursor == 2 && search.Current == 1);
 	}
 
 	private static bool BookFits(CodexLayout book, int w, int h) =>

@@ -1328,12 +1328,19 @@ Items: {
 		DisplayName: Arcane Debugger
 		Tooltip:
 			'''
-			[Debug] Right-click to change mode, left-click to use
+			[Debug] Right-click for the action menu, left-click to repeat the selected action
 			Needs the DebugTools server setting
 			'''
 		Disabled: The debugger needs the DebugTools server setting.
 		Mode: Mode: {0}
 		Done: Done: {0}
+
+		Menu: {
+			Title: Debug actions
+			Search: Search, words split by spaces
+			Hint: Left-click runs, right-click selects and closes. Up/Down to pick, Enter to run, Esc to close.
+			Empty: No matching action
+		}
 
 		Modes: {
 			AspectPoints: +20 of every aspect point
