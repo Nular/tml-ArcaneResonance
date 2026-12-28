@@ -40,6 +40,8 @@
 
 | 提交 | 玩家能感知的变化 | 从哪里查 |
 | --- | --- | --- |
+| `6b1d886` | 叠痕与引爆的新打法，贴身吃到锤头和法阵两份伤害，减防封顶 | [设计页](../design/etch.md) · [铭痕回归](../../tools/rite_matrix/EtchRegression.cs) |
+| `c8412e9` | 调试器改成可搜索的动作菜单 | [界面回归](../../tools/rite_matrix/UiRegression.cs) |
 | `7bcfc13` | 联机时连招用一次就要重新铺垫 | [联机连招回归](../../tools/rite_matrix/ComboNetRegression.cs) |
 | `a51e655` | 重击可蓄力并带出余音，震波过台阶，锤印落在准星附近 | [形态回归](../../tools/rite_matrix/VigilFormsRegression.cs) |
 | `961bcaf` | 两面独立选形态和强化，升阶可投掷、回响和召唤圣钟 | [形态回归](../../tools/rite_matrix/VigilFormsRegression.cs) |
