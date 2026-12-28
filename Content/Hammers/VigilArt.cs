@@ -17,7 +17,8 @@ namespace ArcaneResonance.Content.Hammers
 		private readonly float size, gravity;
 		private readonly Vector2 origin, target;
 		private bool pulsePending;
-		private int age, follow, splitLife, hitCount;
+		private int age, follow, splitLife;
+		private float waveDistance;
 		private bool returning, done;
 		private float traveled;
 		private Vector2 point, velocity, impact, from;
@@ -38,7 +39,7 @@ namespace ArcaneResonance.Content.Hammers
 			this.tier = tier;
 			this.facing = facing;
 			pulsePending = field;
-			size = mod == Area ? 1.35f : 1;
+			size = (mod == Area ? 1.35f : 1) * swing.Spread;
 			gravity = p.gravDir;
 			origin = p.MountedCenter;
 			float limit = form == Foot ? 30 * 16 : VigilRules.ThrowRange(tier);
@@ -53,12 +54,11 @@ namespace ArcaneResonance.Content.Hammers
 					}
 					break;
 				case Strike:
-					done = !Visible(origin, target);
-					if (!done)
-						point = from = DropStart(target);
+					target = VigilGround.ClampAim(origin, target);
+					point = from = DropStart(target);
 					break;
 				case Foot:
-					done = !FindFloor(target, 18 * 16, out point, rise: 32) || !Visible(origin, point);
+					point = VigilGround.Brand(origin, target, gravity);
 					break;
 				case None when floor.HasValue:
 					point = floor.Value;
@@ -71,7 +71,7 @@ namespace ArcaneResonance.Content.Hammers
 			}
 		}
 
-		private static bool Visible(Vector2 a, Vector2 b) => Collision.CanHitLine(a, 1, 1, b, 1, 1);
+		private static bool Visible(Vector2 a, Vector2 b) => VigilGround.Visible(a, b);
 
 		private static bool Clear(Vector2 at)
 		{
@@ -85,23 +85,6 @@ namespace ArcaneResonance.Content.Hammers
 			for (int i = 0; i < 20 && Clear(top + step); i++)
 				top += step;
 			return top;
-		}
-
-		// Use the same solid edge as a direct ground strike. The wave can climb one block, never gap a pit.
-		private bool FindFloor(Vector2 at, int depth, out Vector2 result, int rise = 16)
-		{
-			Vector2 down = Vector2.UnitY * gravity;
-			Vector2 previous = at - down * (rise + 2);
-			for (int i = -rise; i <= depth; i += 2) {
-				Vector2 next = at + down * i;
-				if (VigilMotion.Terrain(previous, next, owner) == VigilMotion.Contact.Floor && Clear(previous)) {
-					result = previous;
-					return true;
-				}
-				previous = next;
-			}
-			result = default;
-			return false;
 		}
 
 		private NPC Nearest(Vector2 at, float radius, bool cone)
@@ -142,8 +125,8 @@ namespace ArcaneResonance.Content.Hammers
 				NPC enemy = Nearest(owner.Center, 42 * 16, false);
 				if (enemy == null)
 					pulsePending = false;
-				else if (swing.Project(enemy.Center, 32, 0.26f, 1, repeat: true) is NPC hit) {
-					VigilFx.Impact(hit.Center, facing, false, false, owner.whoAmI);
+				else if (swing.Project(enemy.Center, 44 * swing.Spread, 0.26f, repeat: true) is NPC hit) {
+					VigilFx.Impact(hit.Center, facing, false, false, owner.whoAmI, swing.Face, swing.Spread);
 					pulsePending = false;
 				}
 				else if (age >= 4)
@@ -182,7 +165,7 @@ namespace ArcaneResonance.Content.Hammers
 				if (!blocked) {
 					point += step;
 					traveled += step.Length();
-					struck = swing.Project(point, 17 * size, mod == Trigger ? 0.78f : 0.88f, 1);
+					struck = swing.Project(point, 22 * size, mod == Trigger ? 0.78f : 0.88f);
 				}
 				if (!blocked && struck == null && traveled < VigilRules.ThrowRange(tier))
 					continue;
@@ -195,7 +178,7 @@ namespace ArcaneResonance.Content.Hammers
 				if (mod == Split)
 					SplitHead();
 				if (blocked)
-					VigilFx.Impact(point, facing, false, true, owner.whoAmI);
+					VigilFx.Impact(point, facing, false, true, owner.whoAmI, swing.Face, swing.Spread);
 				break;
 			}
 		}
@@ -221,7 +204,7 @@ namespace ArcaneResonance.Content.Hammers
 						break;
 					}
 					shards[i] += step;
-					if (swing.Project(shards[i], 11, 0.48f, 1) != null) {
+					if (swing.Project(shards[i], 13 * size, 0.48f) != null) {
 						speeds[i] = Vector2.Zero;
 						break;
 					}
@@ -238,8 +221,8 @@ namespace ArcaneResonance.Content.Hammers
 			if (--follow != 0)
 				return;
 			bool judgment = mod == Trigger;
-			swing.Project(impact, (judgment ? 64 : 44) * size, judgment ? 0.40f : 0.24f, judgment ? 3 : 2, repeat: true);
-			VigilFx.Impact(impact, facing, judgment, false, owner.whoAmI);
+			swing.Project(impact, (judgment ? 64 : 44) * size, judgment ? 0.40f : 0.24f, repeat: true);
+			VigilFx.Impact(impact, facing, judgment, false, owner.whoAmI, swing.Face, swing.Spread);
 		}
 
 		private void Fall()
@@ -247,17 +230,19 @@ namespace ArcaneResonance.Content.Hammers
 			point = Vector2.Lerp(from, target, VigilMotion.Ease(age / 9f));
 			if (age < 9)
 				return;
-			swing.Project(target, 76 * size, 0.94f, 4);
-			VigilFx.Impact(target, facing, true, false, owner.whoAmI);
+			swing.Project(target, 76 * size, 0.94f);
+			VigilFx.Impact(target, facing, true, false, owner.whoAmI, swing.Face, swing.Spread);
 			done = true;
 		}
 
 		private void Brand()
 		{
-			if (age < (mod == Delay ? 30 : 5))
+			if (age < (mod == Delay ? 30 : 12))
 				return;
-			swing.Project(point, (mod == Delay ? 104 : 84) * size, mod == Delay ? 1.09f : 0.86f, 5);
-			VigilFx.Impact(point, facing, true, true, owner.whoAmI);
+			float radius = (mod == Delay ? 104 : 84) * size;
+			swing.Project(point - Vector2.UnitY * (gravity * 12), radius, mod == Delay ? 1.09f : 0.86f);
+			VigilPulse.Erupt(point, radius, gravity, swing.Face, owner.whoAmI);
+			VigilFx.Impact(point, facing, true, true, owner.whoAmI, swing.Face, swing.Spread);
 			done = true;
 		}
 
@@ -270,11 +255,11 @@ namespace ArcaneResonance.Content.Hammers
 
 		private void Orbiting()
 		{
-			for (int i = 0; i < 3 && hitCount < 7; i++) {
-				for (int j = 1; j <= 3 && hitCount < 7; j++) {
+			for (int i = 0; i < 3; i++) {
+				for (int j = 1; j <= 3; j++) {
 					point = Satellite(i, age + j / 3f);
-					if (Visible(owner.MountedCenter, point) && swing.Project(point, 22 * size, 0.76f, 1) != null)
-						hitCount++;
+					if (Visible(owner.MountedCenter, point))
+						swing.Project(point, 22 * size, 0.76f);
 				}
 			}
 			done = age >= 36;
@@ -282,20 +267,25 @@ namespace ArcaneResonance.Content.Hammers
 
 		private void Wave()
 		{
-			for (int i = 0; i < 3; i++) {
-				// Each sub-step is shorter than a tile. A clear floor sample handles steps and walls;
-				// CanHitLine at ankle height also treats the floor under the wave as an obstacle.
-				if (!FindFloor(point + Vector2.UnitX * facing * 6, 16, out var next)) {
+			// Keep an actual travel budget. Each crest starts at the previous exposed surface,
+			// so a half block, slope or short crack never accumulates a vertical rounding error.
+			float range = 16 * (18 + 3 * swing.Charge + tier);
+			for (int step = 0; step < 2; step++) {
+				if (!VigilGround.Advance(point, facing, gravity, out var next)) {
 					done = true;
-					return;
+					break;
 				}
+				waveDistance += MathF.Abs(next.X - point.X);
 				point = next;
-				if (swing.Project(point - Vector2.UnitY * 10 * gravity, 28, 0.68f, 1) != null && ++hitCount >= 5) {
+				Vector2 crest = point - Vector2.UnitY * (gravity * 22);
+				swing.Project(crest, 34 * size, 0.68f);
+				if (step == 0)
+					VigilPulse.Crest(point, facing, gravity, size, swing.Face, owner.whoAmI);
+				if (waveDistance >= range) {
 					done = true;
-					return;
+					break;
 				}
 			}
-			done = age >= 12;
 		}
 
 		internal void Draw(GlyphId face)
@@ -305,35 +295,36 @@ namespace ArcaneResonance.Content.Hammers
 			if (!done) {
 				switch (form) {
 					case Bolt:
-						VigilFx.FlightTrail(point, trail, returning, owner.whoAmI);
-						Head(point, age * facing * 0.49f, size);
+						VigilFx.FlightTrail(point, trail, returning, owner.whoAmI, face);
+						Head(point, age * facing * 0.49f, 1.25f * size);
 						break;
 					case Strike:
-						Head(point, gravity * MathHelper.PiOver2, size * 1.95f);
-						VigilFx.Ring(target, 76 * size, 0.28f, owner.whoAmI);
+						VigilFx.Sigil(target, 76 * size, age / 9f, face, owner.whoAmI);
+						Head(point, gravity * MathHelper.PiOver2, size * 2.3f);
 						break;
 					case Foot:
-						VigilFx.Ring(point, (mod == Delay ? 104 : 84) * size, 0.27f, owner.whoAmI);
-						Head(point, gravity * MathHelper.PiOver2, 0.8f);
+						float fill = age / (mod == Delay ? 30f : 12f);
+						VigilFx.Sigil(point, (mod == Delay ? 104 : 84) * size, fill, face, owner.whoAmI);
+						Head(point - Vector2.UnitY * gravity * (52 - 42 * MathF.Pow(fill, 4)), gravity * MathHelper.PiOver2, size);
 						break;
 					case Orbit:
-						for (int i = 0; i < 3; i++)
-							Head(Satellite(i, age), age * 0.36f * facing, 0.72f);
-						break;
-					case None:
-						VigilFx.Ring(point, 28, 0.65f, owner.whoAmI);
+						for (int i = 0; i < 3; i++) {
+							Vector2 head = Satellite(i, age);
+							VigilFx.OrbitTrail(owner.MountedCenter, head, facing, owner.whoAmI, face);
+							Head(head, age * 0.36f * facing, 0.85f * size);
+						}
 						break;
 				}
 			}
 			if (follow > 0) {
 				if (mod == Trigger)
 					Head(Vector2.Lerp(from, impact, VigilMotion.Ease(1 - follow / 10f)), gravity * MathHelper.PiOver2, 1.65f);
-				VigilFx.Ring(impact, (mod == Trigger ? 64 : 44) * size, follow / 10f, owner.whoAmI);
+				VigilFx.Sigil(impact, (mod == Trigger ? 64 : 44) * size, 1 - follow / 10f, face, owner.whoAmI);
 			}
 			if (splitLife > 0)
 				for (int i = 0; i < 3; i++)
 					if (speeds[i] != Vector2.Zero)
-						Head(shards[i], age * 0.6f, 0.52f);
+						Head(shards[i], age * 0.6f, 0.6f * size);
 		}
 	}
 }

@@ -95,10 +95,10 @@ internal static partial class FirstStepsRegression
 			&& !sweep.Active(8) && sweep.Active(9) && sweep.Active(15) && !sweep.Active(16));
 		bool Hits(VigilMotion m, Rectangle box, float aim, int facing, float g) =>
 			Enumerable.Range(0, 101).Any(i => VigilMotion.DistanceSquared(m.Offset(m.Start + i / 100f * (m.End - m.Start),
-				aim, facing, g, 45), box) <= VigilMotion.Radius * VigilMotion.Radius);
-		check("横挥覆盖贴身与锤尖，不误伤身后或远敌", Hits(sweep, new(8, -12, 15, 24), 0, 1, 1)
-			&& Hits(sweep, new(54, -8, 4, 16), 0, 1, 1) && !Hits(sweep, new(-42, -20, 16, 40), 0, 1, 1)
-			&& !Hits(sweep, new(58, -12, 40, 24), 0, 1, 1));
+				aim, facing, g, VigilRules.Reach(1, None)), box) <= VigilMotion.Radius * VigilMotion.Radius);
+		check("横挥覆盖贴身与锤尖，不误伤身后或远敌", Hits(sweep, new(10, -30, 18, 40), 0, 1, 1)
+			&& Hits(sweep, new(82, -8, 4, 16), 0, 1, 1) && !Hits(sweep, new(-64, -20, 16, 40), 0, 1, 1)
+			&& !Hits(sweep, new(91, -12, 40, 24), 0, 1, 1));
 		check("重砸能打飞敌，左向和倒重力仍指向准星", Hits(slamMotion, new(-9, -53, 18, 13), -MathHelper.PiOver2, 1, 1)
 			&& Hits(slamMotion, new(-54, -6, 14, 12), MathHelper.Pi, -1, 1)
 			&& Hits(slamMotion, new(-9, 40, 18, 13), MathHelper.PiOver2, 1, -1));
@@ -224,18 +224,19 @@ internal static partial class FirstStepsRegression
 			Enemy(2, 42, 8);
 			Enemy(1, 38, 21);
 			var sweep = Strike(false, 60, 0);
-			check("实际横挥按锤头顺序命中三个身体，多节只算一个，余音只存一记",
-				sweep.Count == 3 && sweep.Contains(7) && !sweep.Contains(4) && !sweep.Contains(1) && state.Echo == 180);
+			check("横挥扫遍四只敌人，同体不同节只算一个，每挥只攒一层余音",
+				sweep.Count == 4 && sweep.Contains(7) != sweep.Contains(4) && sweep.Contains(1) && state.Stacks == 1);
 			Clear();
 			check("实际重砸挥空仍保留余音", Strike(true, 0, -60).Count == 0 && state.Echo == 180);
 			Enemy(8, 0, -49);
 			Enemy(2, 0, -57);
-			check("对空重砸命中最近飞敌并立即护住本人", Strike(true, 0, -60).SequenceEqual(new[] { 8 })
+			check("重砸穿过两只飞敌并立即护住本人", Strike(true, 0, -60).Order().SequenceEqual(new[] { 2, 8 })
 				&& state.Guard == 90 && state.Echo == 0);
 			Clear();
 			state.Strike(hammer, false, None, 1, p.Center, false);
 			Enemy(3, 43, 0);
-			check("自己冷却时重砸仍命中，没人受护就不耗余音", Strike(true, 60, 0).Count == 1 && state.Echo == 180);
+			check("护佑冷却时仍能消耗余音打出重击", Strike(true, 60, 0).Count == 1 && state.Echo == 0);
+			state.Strike(hammer, false, None, 1, p.Center, false);
 			state.Guard = state.Cooldown = 0;
 			Clear();
 			floor.HasTile = true;
@@ -277,10 +278,10 @@ internal static partial class FirstStepsRegression
 			var front = Mate(13, 20);
 			state.Strike(hammer, false, None, 1, p.Center, false);
 			state.Strike(hammer, true, None, 1, p.Center, false);
-			check("本人冷却中，仍能护住身后最近的一人", close.Guard == 90 && far.Guard == 0 && front.Guard == 0 && state.Echo == 0);
+			check("本人冷却中，仍能护住身后范围内的队友", close.Guard == 90 && far.Guard == 90 && front.Guard == 0 && state.Echo == 0);
 			state.Strike(hammer, false, None, 1, p.Center, false);
-			state.Strike(hammer, true, None, 1, p.Center, false);
-			check("已受护者不占后一个名额，前方目标不参与", far.Guard == 90 && front.Guard == 0 && state.Echo == 0);
+			state.Strike(hammer, true, None, 1, p.Center, false, 2);
+			check("蓄力敲钟覆盖前方队友，已有护佑不重复刷新", far.Guard == 90 && front.Guard == 126 && state.Echo == 0);
 			state.Strike(hammer, false, None, 1, p.Center, false);
 			p.selectedItem = 1;
 			state.PostUpdate();

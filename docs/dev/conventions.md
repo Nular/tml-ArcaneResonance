@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | 图录为什么推荐这一步，点下去去哪里 | [路线和优先级](../../Content/Codex/CodexData.Guide.cs) · [步骤与链接](../../Content/Codex/CodexEntry.cs) | [发现与记录](../../Content/Codex/CodexPlayer.cs) · [正文与下一步](../../Content/Codex/CodexPanel.cs) |
 | 扫描、笔记和研究费用 | [研究数据](../../Content/Research/ResearchData.cs) · [缺口提示](../../Content/Research/ResearchAdvice.cs) | [研究桌](../../Content/Research/ResearchTable.cs) · [角色解锁](../../Common/Players/ArcanePlayer.cs) |
+| 战锤蓄力、命中和余音 | [输入与挥击](../../Content/Hammers/VigilSwing.cs) · [层数与倍率](../../Content/Hammers/VigilRules.cs) | [形态](../../Content/Hammers/VigilArt.cs) · [地形](../../Content/Hammers/VigilGround.cs) · [护佑和同步](../../Content/Hammers/VigilPlayer.cs) |
 | 拼装结果和实战不一致 | [拼装界面](../../Content/Glyphs/UI/GlyphAssemblyUI.cs) · [字形书](../../Content/Glyphs/GlyphBook.cs) | [读序](../../Common/Casting/GlyphPage.cs) · [施法](../../Content/Glyphs/SpellCaster.cs) · [数值](../../Common/Casting/SpellBalance.cs) |
 | 试种、晶体和灵气 | [试种](../../Content/Alchemy/CrystalLens.cs) · [生长规则](../../Content/Alchemy/CrystalGrowth.cs) | [晶簇](../../Content/Alchemy/Crystals.cs) · [晶体数据](../../Common/Data/CrystalData.cs) · [灵气](../../Common/Aura/AuraSystem.cs) |
 | 药锅、供品和阵心 | [炼金](../../Content/Alchemy/) · [法阵识别](../../Content/Ritual/RiteDiagram.cs) | [确认与账单](../../Content/Ritual/RitePlan.cs) · [交互](../../Content/Ritual/RitualNet.cs) · [结算](../../Content/Ritual/RiteCore.cs) |
@@ -25,6 +26,8 @@
 - **先想清旧数据怎样读。** [ArcaneSave](../../Common/Save/ArcaneSave.cs) 给模块子标签写入 `ver`。增加可选字段时为缺失值选合理默认。提升版本时写出迁移逻辑，旧版本缺少迁移或迁移返回 `false` 会丢弃该模块数据。遇到更高版本会记录警告并尝试读取。
 - **区分自然上限与存储上限。** `CrystalData.MaxGrowTier` 为 3，`MaxTier` 为 4。星核晶还带第三种基础魔素。书芯从 [BookCore](../../Common/Data/BookCore.cs) 读取。调整晶体时一起检查堆叠、存读和网络往返。
 - **改字形前检查打包格式。** [GlyphId](../../Common/Casting/Glyph.cs) 的 `None` 为 63。[SpellChain.Packed](../../Common/Casting/SpellChain.cs) 把形和三个效果各占 6 位打包到 24 位。新增编号时核对书页存档、弹幕传值、旧书兼容和实际施放。
+
+[战锤存档](../../Content/Hammers/VigilHammer.cs)的 `data` 已从 v1 升至 v2。`marks` 前三字节依次是正面效果、背面效果和握柄，随后是正背形态、正背强化。旧锤缺少的四格填 `GlyphId.None`，填零会误装投射。未知字形按原值保存。修改格位时一起核对物品存读、联机收发、[刻字请求和回执](../../Content/Hammers/VigilNet.cs)及[旧锤迁移回归](../../tools/rite_matrix/VigilFormsRegression.cs)。
 
 ## 联机与结算
 

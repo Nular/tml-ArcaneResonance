@@ -121,6 +121,11 @@ namespace ArcaneResonance.Content.Hammers
 			int Contact(bool slam) => VigilRules.ContactDamage(baseDamage, Tier, slam, grip);
 			tooltips.Add(new TooltipLine(Mod, "Blows", Text("Blows",
 				Contact(false), Ticks(p, false) / 60f, Contact(true), Ticks(p, true) / 60f)));
+			tooltips.Add(new TooltipLine(Mod, "Hold", Text("Hold", VigilRules.MaxCharge(Tier))));
+			GlyphId front = Read(0, p), back = Read(1, p);
+			string echo = front == GlyphId.None || back == GlyphId.None || front == back
+				? Text("EchoPower") : Text("Carry", NameOf(front), NameOf(back));
+			tooltips.Add(new TooltipLine(Mod, "Echo", echo) { OverrideColor = new Color(255, 220, 145) });
 			var keys = GlyphAssemblySystem.Keybind?.GetAssignedKeys();
 			tooltips.Add(new TooltipLine(Mod, "CarveKey", keys?.Count > 0 ? Text("Edit", keys[0]) : Text("Unbound")));
 			tooltips.Add(new TooltipLine(Mod, "History", Text(Tier >= 5 ? "HistoryGold" : Tier >= 3 ? "HistoryIron" : "History")) {

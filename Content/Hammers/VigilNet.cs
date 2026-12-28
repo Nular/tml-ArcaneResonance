@@ -21,7 +21,7 @@ namespace ArcaneResonance.Content.Hammers
 		public override void OnModLoad()
 		{
 			ArcaneNet.Register(VigilMsg.State, NetReceiver.Client, VigilPlayer.Read);
-			ArcaneNet.Register(VigilMsg.Bell, NetReceiver.Client, (r, _) => VigilFx.Bell(r.ReadVector2(), r.ReadByte()));
+			ArcaneNet.Register(VigilMsg.Bell, NetReceiver.Client, (r, _) => VigilFx.Bell(r.ReadVector2(), r.ReadByte(), r.ReadInt16(), r.ReadByte()));
 			ArcaneNet.Register(VigilMsg.Request, NetReceiver.Server, Request);
 			ArcaneNet.Register(VigilMsg.Receipt, NetReceiver.Client, Receipt);
 			ArcaneNet.Register(VigilMsg.Discard, NetReceiver.Server, (_, from) => {
@@ -39,15 +39,17 @@ namespace ArcaneResonance.Content.Hammers
 				ArcaneNet.Start(VigilMsg.Discard).Send();
 		}
 
-		internal static void Bell(Vector2 point, int owner)
+		internal static void Bell(Vector2 point, int owner, int range, int charge)
 		{
 			if (Main.netMode == NetmodeID.SinglePlayer) {
-				VigilFx.Bell(point, owner);
+				VigilFx.Bell(point, owner, range, charge);
 				return;
 			}
 			var packet = ArcaneNet.Start(VigilMsg.Bell);
 			packet.WriteVector2(point);
 			packet.Write((byte)owner);
+			packet.Write((short)range);
+			packet.Write((byte)charge);
 			packet.Send();
 		}
 

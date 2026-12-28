@@ -26,7 +26,7 @@ dotnet msbuild ArcaneResonance.csproj -restore -t:Compile -t:CopyFilesToOutputDi
 | --- | --- | --- |
 | 玩法、存档、结算、界面逻辑 | `dotnet run --project tools/rite_matrix -p:UseSharedCompilation=false` | [程序入口](../../tools/rite_matrix/Program.cs)运行矩阵和各回归组。看失败项、末尾汇总和原命令退出码。 |
 | 矩阵用例或失败判定 | `python -X utf8 tools/rite_matrix/check_exit.py` | [负对照](../../tools/rite_matrix/check_exit.py)在临时副本故意改错三项。子进程应只报这三项失败，退出 1。外层脚本确认后退出 0。 |
-| 战锤动作、升级、攻速和伤害 | 运行上面的矩阵，再执行 `python -X utf8 tools/hammer_balance.py` | [战锤回归](../../tools/rite_matrix/VigilRegression.cs)在离线地形里逐刻调挥击和接触判定，模拟命中回调。[形态回归](../../tools/rite_matrix/VigilFormsRegression.cs)覆盖移动靶、实墙、多节敌人、回响、圣钟和旧锤迁移。独立脚本比较 432 组单目标节奏和不同攻击距离的伤害。[实战清单](../design/vigil-hammer.md)另查引擎伤害、音画手感、服务器同步和真实命中率。 |
+| 战锤动作、升级、攻速和伤害 | 运行上面的矩阵，再执行 `python -X utf8 tools/hammer_balance.py` | [战锤回归](../../tools/rite_matrix/VigilRegression.cs)在离线地形里逐刻调挥击和接触判定，模拟命中回调。[形态回归](../../tools/rite_matrix/VigilFormsRegression.cs)覆盖蓄力松手、台阶旁的矮史莱姆、震波跨缝、密集怪群、锤印落点、移动靶和旧锤迁移。独立脚本比较 432 组单目标节奏和不同攻击距离的伤害。[实战清单](../design/vigil-hammer.md)另查引擎伤害、音画手感、服务器同步和真实命中率。 |
 | 数值、倍率或上限 | `dotnet run --project tools/balance_check` | [数值复算](../../tools/balance_check/Program.cs)区分未解释偏差与[已知差异](m5/d.md)。强弱和手感仍需试玩。 |
 | 图录、路线和双语文案 | `python -X utf8 tools/codex_check.py` | [图录检查](../../tools/codex_check.py)核对条目、提示、步骤和双语键。看警告，另查图录外的 HJSON。加 `--catalog` 可列出条目。 |
 | 界面布局与缩放 | `python -X utf8 tools/ui_layout_audit.py` | [布局估算](../../tools/ui_layout_audit.py)用样本行高和尺寸筛查溢出。再跑矩阵里的 [UiRegression](../../tools/rite_matrix/UiRegression.cs) 检查实际布局计算和点击范围。 |
@@ -37,6 +37,8 @@ dotnet msbuild ArcaneResonance.csproj -restore -t:Compile -t:CopyFilesToOutputDi
 
 | 场景 | 用例入口 |
 | --- | --- |
+| 战锤输入、挥击、护佑、刻字和升阶 | [战锤回归](../../tools/rite_matrix/VigilRegression.cs) |
+| 蓄力松手、不同形态、地形、旧锤和多人收发 | [形态回归](../../tools/rite_matrix/VigilFormsRegression.cs) |
 | 首次试射、组合记账、研究扣点、水面结冰 | [FirstStepsRegression](../../tools/rite_matrix/FirstStepsRegression.cs) |
 | 重装订前后、存读与收发、超限页和插入“顿” | [RebindRegression](../../tools/rite_matrix/RebindRegression.cs) |
 | 战后推荐、共用书斋、残页与选址灵气 | [AfterBossRegression](../../tools/rite_matrix/AfterBossRegression.cs) |
@@ -50,6 +52,7 @@ dotnet msbuild ArcaneResonance.csproj -restore -t:Compile -t:CopyFilesToOutputDi
 
 需要打包时按[工作树与打包](worktree-rules.md)操作。默认在游戏外验证，记录哪些场景仍需客户端观察。
 
+- 战锤先按[开局试玩](first-steps.md#先挥锤)试初锤，再按[战锤试玩清单](../design/vigil-hammer.md#试玩时优先回答的问题)复查地形和联机。对照[半速特效演示](../art/preview/vigil-hammer.mp4)检查动作衔接，实际命中和亮度需在世界里观察。
 - 新角色和双人开局按[试玩步骤](first-steps.md)走。小屏点击、并发仪式、魔力池、旧档和跨世界线索见[实机复查](m6/a.md)。
 - 验证中后期内容时，从[分进度手测清单](m5/handtest.md)选对应首领或事件。它保留了早期预期，涉及开局、界面或结算时用上面两份新记录复核。
 - 收尾运行只读检查 `pwsh -File tools/check_mods_folder.ps1`。分开说明编译、离线检查、打包和实际进入游戏的结果。

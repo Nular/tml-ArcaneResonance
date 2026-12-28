@@ -295,7 +295,7 @@ namespace ArcaneResonance.Content.Hammers
 					return;
 				}
 				ready = draft != hammer.Marks && VigilRules.CanWrite(hammer.Marks, draft, hammer.Tier, p);
-				hint = Text(confirm ? "Overwrite" : ready ? "Unsaved" : draft != hammer.Marks ? "FixMod" : "Hint");
+				hint = Text(confirm ? "Overwrite" : ready ? "Unsaved" : draft != hammer.Marks ? "FixMod" : selected == 1 ? "HeavyHint" : "Hint");
 			}
 
 			Label(At(158, 362, span - 322, 56), VigilNet.Busy ? Text("Waiting") : hint, Ink.Hover);

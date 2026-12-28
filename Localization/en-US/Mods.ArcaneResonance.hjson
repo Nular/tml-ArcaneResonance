@@ -1169,7 +1169,7 @@ Items: {
 
 	VigilHammer: {
 		DisplayName: Vigil Hammer
-		Tooltip: "Left-click to sweep. A hit lights the gold bar for 3 seconds.\nRight-click to slam. While charged, hit a foe or the ground to guard yourself and one ally behind you."
+		Tooltip: "Left-click for a light sweep. Each swing that hits builds one echo, up to 3.\nRight-click for a heavy attack. Hold to charge and release to strike. Spend echoes on a hit or ground slam to guard allies."
 	}
 
 	GlyphBook: {

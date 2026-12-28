@@ -15,8 +15,8 @@ Failed: Check the hammer and materials, then reopen the panel.
 Title: Vigil Hammer · Tier {0}
 Carve: Glyphs
 Upgrade: Upgrade
-Slot0: Left · Front
-Slot1: Right · Back
+Slot0: Left · Light
+Slot1: Right · Heavy
 Slot2: Grip · Both faces
 Gate2: Defeat the Eye, Eater, Brain or Skeletron
 Gate3: Defeat Skeletron
@@ -42,7 +42,7 @@ EffectShatter: Reduce defense, especially on poisoned non-boss enemies.
 EffectTouch: Apply the effect to every enemy in the sweep. Only the first triggers a combo.
 EffectHaste: Swings take 10% less time and deal 10% less damage.
 EffectHeavy: Swings take 25% longer and deal 25% more damage.
-EffectArea: Increase melee reach by 15%. Guard an ally up to 9 tiles behind you.
+EffectArea: Increase melee reach by 15% and extend your ward by 3 tiles.
 EffectPause: A ground slam spends your charge and rings there half a second later. Enemy hits ring at once.
 NeedTier: Requires tier {0}. Some glyphs also require research.
 World: Complete Glyphs of the World to learn Freeze.
@@ -55,7 +55,7 @@ Waiting: Waiting for server
 Confirm: Confirm
 Save: Save glyphs
 First: Complete First Glyphs to learn Touch.
-Blows: At close range, sweep {0} damage / {1:0.00}s    Slam {2} damage / {3:0.00}s
+Blows: Close hits · Light {0} / {1:0.00}s    Uncharged heavy {2} / {3:0.00}s
 Part0: Form  {0}
 Part1: Effect  {0}
 Part2: Boost  {0}
@@ -66,19 +66,19 @@ Slam: Slam
 OnStrike: Call Strike
 FixMod: Change or clear the incompatible boost
 Tier2: Use a basic slam for a shockwave. Grips and Underfoot become available.
-Tier3: Learn Bolt. Equip it on either face to throw your hammer at flying enemies.
+Tier3: Learn Bolt to throw the hammer. Heavy attacks can charge twice.
 Tier4: Equip Touch for a giant hammer. Unlock Widen.
 Tier5: Use Strike to drop a hammer, or call one on a thrown hit.
-Tier6: Thrown hits echo once. You can equip Pause on the grip.
+Tier6: Thrown hits echo. Charge up to 3 levels or use a Pause grip.
 Tier7: Equip Orbit to sweep crowds with three circling hammers.
 Tier8: For 3 seconds after ringing the bell, each swing hits a nearby foe.
-Physical: Keep the normal sweep or slam. At tier 2 a ground slam sends a shockwave forward.
+Physical: Sweep or slam toward the cursor. From tier 2, ground slams send a shockwave forward.
 NoMod: Keep the chosen form without a boost.
 FormBolt: Throw up to {0} tiles. The hammer returns harmlessly after hitting a foe or wall.
-FormTouch: Swing a giant hammer of light. Sweep up to 5 enemies. Close hits deal extra damage.
-FormStrike: Drop a giant hammer at the cursor. Hits up to 4 enemies within {0} tiles of you.
-FormFoot: Mark the ground below the cursor up to 30 tiles away. The blast hits up to 5 foes.
-FormOrbit: Three hammers orbit you for one turn. Hits up to 7 enemies once each.
+FormTouch: Sweep a crowd with a giant hammer of light. The solid head hits harder up close.
+FormStrike: Drop a giant hammer at the cursor. It strikes the surrounding area up to {0} tiles away.
+FormFoot: Leave a seal on the ground near the cursor. It erupts after a short pause. Range 30 tiles.
+FormOrbit: Three hammers circle you once and strike every enemy they touch.
 ModSeek: Your thrown hammer curves toward the nearest enemy ahead.
 ModSplit: On impact or at full range, split into three small hammers that hit other foes.
 ModTrigger: A thrown hit calls a falling hammer. This replaces the tier 6 echo.
@@ -90,3 +90,7 @@ LearnTrigger: Learn Trigger from Deep Glyphs and Strike from Glyph Forms.
 NeedsBolt: Equip Bolt on this face first.
 NeedsFoot: Equip Underfoot on this face first.
 NeedsForm: Choose a form first, or equip Widen on the grip.
+Hold: Up to {0} charge levels. Each adds 38% damage and 15% reach.
+Carry: Each echo adds 12% damage. Heavy hits apply {0}, then {1}.
+EchoPower: Each echo adds 12% heavy damage. Combine different effects on the two faces.
+HeavyHint: Hold right-click to charge

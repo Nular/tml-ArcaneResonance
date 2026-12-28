@@ -92,7 +92,7 @@ internal static partial class FirstStepsRegression
 		var frames = new List<int>();
 		var damage = new List<float>();
 		float lowestHead = 0;
-		List<int> Fire(byte tier, GlyphId form, GlyphId mod = None, bool slam = false, int x = 600, int y = 0, int dealt = 10)
+		List<int> Fire(byte tier, GlyphId form, GlyphId mod = None, bool slam = false, int x = 600, int y = 0, int dealt = 10, int hold = 0)
 		{
 			hammer.Tier = tier;
 			hammer.Marks = slam ? new(None, None, None, None, form, None, mod) : new(None, None, None, form, None, mod);
@@ -109,8 +109,9 @@ internal static partial class FirstStepsRegression
 			damage.Clear();
 			lowestHead = 0;
 			List<int> hits = new();
-			for (int tick = 0; tick < 125; tick++) {
-				if (tick >= (slam ? 53 : 35) && swing.Art?.Active != true)
+			for (int tick = 0; tick < 125 + hold; tick++) {
+				player.controlUseTile = tick < hold;
+				if (tick >= (slam ? 53 + Math.Max(0, hold - 17) : 35) && swing.Art?.Active != true)
 					break;
 				foreach (NPC enemy in Main.ActiveNPCs)
 					enemy.position += enemy.velocity;
@@ -130,10 +131,20 @@ internal static partial class FirstStepsRegression
 						swing.OnHitNPC(n, default, dealt);
 					}
 			}
+			player.controlUseTile = false;
+			player.itemAnimation = player.itemTime = 0;
 			return hits;
 		}
 
 		try {
+			Clear();
+			Enemy(1, 60, 0);
+			Fire(6, None);
+			Fire(6, None);
+			Fire(6, None);
+			check("三层余音配满蓄力，松手后打出重击并延长护佑",
+				state.Stacks == 3 && Fire(6, None, slam: true, hold: 75).Count == 1
+				&& frames[0] >= 75 && damage[0] > 300 && state.Stacks == 0 && state.Guard == 168);
 			Clear();
 			Enemy(1, 448, -108);
 			check("初锤够不到的飞敌，三阶正面飞锤能命中一次并回收、积攒余音",
@@ -195,19 +206,57 @@ internal static partial class FirstStepsRegression
 			for (int i = 1; i <= 12; i++)
 				Enemy(i, -78, 0);
 			var orbit = Fire(7, Orbit);
-			check("环绕在密集怪群中最多击中七个不同身体", orbit.Count == 7 && orbit.Distinct().Count() == 7);
+			check("环绕扫过整群敌人，每只只受一次伤害", orbit.Count == 12 && orbit.Distinct().Count() == 12);
 			for (int col = 126; col < 147; col++) {
 				Tile t = Main.tile[col, 76];
 				t.HasTile = true;
 				t.TileType = TileID.Stone;
 			}
 			Clear();
+			NPC slime = Enemy(1, 64, 12);
+			slime.type = NPCID.BlueSlime;
+			slime.width = 30;
+			slime.height = 18;
+			slime.chaseable = false;
+			Main.tile[124, 76].ClearEverything();
+			Main.tile[125, 76].ClearEverything();
+			for (int col = 124; col <= 125; col++) {
+				Tile step = Main.tile[col, 77];
+				step.HasTile = true;
+				step.TileType = TileID.Stone;
+			}
+			slime.Center = player.MountedCenter + new Vector2(71, 28);
+			check("下一级台阶的矮史莱姆，瞄准它时轻重击都能打中", Fire(1, None, x: 71, y: 28).Contains(1)
+				&& Fire(1, None, slam: true, x: 71, y: 28).Contains(1));
+			for (int col = 124; col <= 125; col++) {
+				Main.tile[col, 77].ClearEverything();
+				Tile step = Main.tile[col, 76];
+				step.HasTile = true;
+				step.TileType = TileID.Stone;
+			}
+			Clear();
 			Enemy(1, 181, 0);
 			check("击败首领后重砸地面发出震荡波", Fire(1, None, slam: true, x: 0, y: 80).Count == 0
 				&& Fire(2, None, slam: true, x: 0, y: 80).SequenceEqual(new[] { 1 }));
-			check("砸地回弹后锤头不再落进地板", lowestHead <= 76 * 16 - VigilMotion.Radius);
+			check("砸地回弹后锤头不再落进地板", lowestHead <= 76 * 16 - VigilMotion.GroundEdge);
 			check("准星点到地砖内部，锤印仍落在砖面", Fire(3, Foot, x: 180, y: 32).Count == 1);
 			check("脚下延时锤印在收招后仍会爆炸", Fire(3, Foot, Delay, x: 180).Count == 1 && frames[0] == 46);
+			Clear();
+			for (int i = 1; i <= 14; i++)
+				Enemy(i, 26 + 24 * i, 0);
+			Tile stair = Main.tile[129, 75];
+			stair.HasTile = true;
+			stair.TileType = TileID.Stone;
+			Main.tile[134, 76].ClearEverything();
+			check("震波穿过前排、台阶和一格缺口仍打到第十四只怪", Fire(2, None, slam: true, x: 0, y: 90).Contains(14));
+			stair.ClearEverything();
+			Tile gap = Main.tile[134, 76];
+			gap.HasTile = true;
+			gap.TileType = TileID.Stone;
+			Clear();
+			Enemy(1, 181, 0);
+			check("脚下瞄在地面深处或空中仍会落印", Fire(3, Foot, x: 181, y: 200).Contains(1)
+				&& Fire(3, Foot, x: 181, y: -340).Contains(1));
 			for (int row = 65; row <= 75; row++) {
 				Tile t = Main.tile[128, row];
 				t.HasTile = true;

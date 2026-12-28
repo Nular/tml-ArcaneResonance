@@ -8,7 +8,8 @@ namespace ArcaneResonance.Content.Hammers
 	// The head is both the drawing anchor and the contact point. The handle never deals damage.
 	internal readonly record struct VigilMotion(bool Slam, int Duration)
 	{
-		internal const int Radius = 11;
+		internal const int Radius = 22;
+		internal const int GroundEdge = 14;
 		internal int Start => VigilRules.Round(Duration * (Slam ? 21f / 54 : 9f / 36));
 		internal int End => Start + Math.Max(2, VigilRules.Round(Duration * (Slam ? 6f / 54 : 7f / 36)));
 		internal bool Active(int age) => age >= Start && age < End;
@@ -21,18 +22,18 @@ namespace ArcaneResonance.Content.Hammers
 
 		internal Vector2 Offset(float tick, float aim, int facing, float gravity, float reach)
 		{
-			float back = Slam ? -81 : -65, follow = Slam ? 29 : 39;
+			float back = Slam ? -103 : -77, follow = Slam ? 42 : 53;
 			float angle, arm;
 			if (tick < Start) {
 				float t = Ease(tick / Start);
 				angle = MathHelper.Lerp(18, back, t);
-				arm = MathHelper.Lerp(0.86f, 0.49f, t);
+				arm = MathHelper.Lerp(0.86f, 0.72f, t);
 			}
 			else if (tick < End) {
 				float t = (tick - Start) / (End - Start);
 				// Pull out of the backswing, then accelerate through the crosshair.
 				angle = MathHelper.Lerp(back, follow, t * (0.54f + 0.46f * t));
-				arm = 0.49f + 0.51f * Ease(t * 1.7f);
+				arm = 0.72f + 0.28f * Ease(t * 1.7f);
 			}
 			else {
 				float t = (tick - End) / (Duration - End);
@@ -40,7 +41,7 @@ namespace ArcaneResonance.Content.Hammers
 				arm = 1 - 0.14f * Ease(t);
 			}
 			float local = MathF.Atan2(MathF.Sin(aim) * gravity, MathF.Cos(aim) * facing);
-			float a = MathHelper.Clamp(local + MathHelper.ToRadians(angle), -1.62f, 1.62f);
+			float a = MathHelper.Clamp(local + MathHelper.ToRadians(angle), -2.08f, 1.63f);
 			return new Vector2(MathF.Cos(a) * facing, MathF.Sin(a) * gravity) * reach * arm;
 		}
 
@@ -75,13 +76,13 @@ namespace ArcaneResonance.Content.Hammers
 		{
 			float g = p.gravDir;
 			// The striking edge, not the player's feet. Check vertical crossing before the side of a wall.
-			float y = to.Y + Radius * g;
+			float y = to.Y + GroundEdge * g;
 			Point pos = new Vector2(to.X, y).ToTileCoordinates();
 			if (!WorldGen.InWorld(pos.X, pos.Y, 1))
 				return Contact.Wall;
 			Tile tile = Main.tile[pos.X, pos.Y];
 			if (tile.HasUnactuatedTile && (Main.tileSolid[tile.TileType] || Main.tileSolidTop[tile.TileType])) {
-				var hit = Surface(from.Y + Radius * g, y, pos.Y * 16, to.X - pos.X * 16, tile.Slope,
+				var hit = Surface(from.Y + GroundEdge * g, y, pos.Y * 16, to.X - pos.X * 16, tile.Slope,
 					tile.IsHalfBlock, Main.tileSolidTop[tile.TileType], p.controlDown, g);
 				if (hit != Contact.Air)
 					return hit;

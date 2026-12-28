@@ -32,6 +32,14 @@ namespace ArcaneResonance.Content.Hammers
 
 	internal static class VigilRules
 	{
+		internal const int EchoLimit = 3, ChargeTicks = 18;
+		internal static int MaxCharge(int tier) => tier >= 6 ? 3 : tier >= 3 ? 2 : 1;
+		internal static float Spread(int charge, int echoes) => 1 + 0.15f * charge + 0.05f * echoes;
+		internal static float Force(int charge, int echoes) => 1 + 0.38f * charge + 0.12f * echoes;
+		internal static int GuardTime(int charge, int echoes) => GuardTicks + charge * 18 + Math.Max(0, echoes - 1) * 12;
+		internal static int GuardRange(GlyphId grip, int charge, int echoes) =>
+			(grip == Area ? 144 : 96) + charge * 32 + Math.Max(0, echoes - 1) * 16;
+
 		internal const int EchoTicks = 180, GuardTicks = 90, Recovery = 300, DelayTicks = 30, FieldTicks = 180;
 
 		// A physical hit beats a delayed brand, or a throw plus its one follow-up.
@@ -117,7 +125,7 @@ namespace ArcaneResonance.Content.Hammers
 		internal static int BossCap(NPC n) => n.lifeMax >= SpellBalance.BossBurstMinLife
 			? Math.Max(1, (int)(n.lifeMax * SpellBalance.BossBurstShare)) : int.MaxValue;
 
-		internal static float Reach(int tier, GlyphId grip) => (45 + (tier - 1) * 4) * (grip == Area ? 1.15f : 1f);
+		internal static float Reach(int tier, GlyphId grip) => (65 + (tier - 1) * 5) * (grip == Area ? 1.15f : 1f);
 		internal static bool Behind(Vector2 origin, int facing, Vector2 other, int radius) =>
 			(other.X - origin.X) * facing <= 0 && Vector2.DistanceSquared(origin, other) <= radius * radius;
 

@@ -1129,20 +1129,21 @@ Entries: {
 
 		hammer: {
 			Title: Vigil Hammer
-			Brief: Sweep to charge, slam to guard. Try a giant hammer on one face and a throw on the other.
+			Brief: Build echoes with light attacks. Hold right-click and release to strike with both glyphs.
 			Lore: The night the gate fell, the paladins took down the clapper. A smith forged it into a two-faced hammer. With no hand free to help the wounded, the gatekeeper struck the ground.
 			What:
 				'''
-				Uses no mana. Left-click to sweep up to three enemies and apply the front effect to the first. A hit lights the gold bar for 3 seconds. Another hit refreshes it.
-				Right-click to slam with the back face for 1.4 times the base damage. While charged, hit an enemy or the ground to ring the bell. A throw can charge or ring the bell too. Land a close hit for more damage.
-				You and the nearest teammate up to 6 tiles behind you resist knockback and gain 8% damage reduction for 1.5 seconds, subject to the current cap. The blue bar shows each player's 5-second cooldown. If nobody can benefit, you keep the charge. PvP players receive no protection.
+				Uses no mana. Each light swing that hits builds one echo, up to 3. Count the sparks above your head. Hits refresh the gold bar for 3 seconds. Charging pauses the timer.
+				Tap right-click to slam or hold to aim and charge. Each lit circle adds 38% damage and 15% reach. You start with one charge level and gain another at tiers 3 and 6. Release to strike. A miss keeps your echoes.
+				Each echo adds 12% heavy damage. Echoes carry your front effect into the next heavy attack. Try Soak on the front and Freeze on the back. Even a new target gets wet before it freezes.
+				With echoes, slam a foe or the ground to ring the bell. You and teammates within 6 tiles behind you resist knockback and gain 8% damage reduction for 1.5 seconds. Charging guards allies in all directions and extends the range and duration. The blue bar shows the 5-second personal cooldown. Echo damage still works during cooldown. PvP players receive no protection.
 				'''
 			How:
 				'''
 				Hold the hammer near a research table, desk or anvil and press Glyph Assembly. Pick a face, choose a form, effect and boost, then save. The grip affects both faces. Your book and hammer share learned glyphs.
 				At an anvil, pick a tier to see the cost. Skip tiers without losing your glyphs or prefix. From tier 2, slam the ground with a basic swing to send a shockwave along it.
 				At tier 3 you learn Bolt. Try throwing with Ignite and Seek. Then swap Seek for Split and take on a crowd. Hover over a locked glyph to see how to learn it.
-				From tier 4, Touch on a face gives you a giant hammer. Put Touch on the grip instead and a sweep applies its effect to every foe. Only the first can trigger an elemental combo.
+				From tier 4, Touch on a face gives you a giant hammer. Put Touch on the grip instead and a sweep applies its effect to every foe. Light attacks trigger combos on the first enemy only.
 				'''
 			Obtain: Craft at an iron or lead anvil with 8 Wood, 6 Iron or Lead Bars and 1 Fallen Star. The hammer teaches Ignite and Push.
 		}
@@ -1169,14 +1170,14 @@ Entries: {
 				'''
 				· Freeze or Soak → Push. Break the chill for 15% extra base damage, even on bosses immune to knockback.
 				· Soak → Freeze or Rime. Consume Wet to freeze regular enemies for 1 second or slow bosses by 15% for 1.5 seconds.
-				· Soak → Ignite. Consume Wet to splash 30% of the hit onto other enemies within 4 tiles. The hammer splashes up to two enemies the swing missed.
+				· Soak → Ignite. Consume Wet to splash 30% of the hit onto other enemies within 4 tiles. The hammer splashes every nearby enemy the swing missed.
 				· Corrode → Shatter. Lower a poisoned non-boss enemy's defense by 12 instead of 8 for 2.5 seconds.
 				· Ignite → Updraft. Set up to four nearby enemies on fire for 3 seconds.
 				· Radiance → Chain. Favor marked enemies. A marked first jump adds a jump.
 				'''
 			How:
 				'''
-				Two hits can come from one book, different hammer faces or two teammates. The status has to be there before the hit lands.
+				Two hits can come from one book, different hammer faces or two teammates. A hammer echo applies the light effect first, even against a new target.
 				Try swapping Soak and Ignite. How many hits does it take to get a splash?
 				'''
 		}
