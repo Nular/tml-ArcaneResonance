@@ -984,6 +984,8 @@ P("### 图录与字形拼装");
 P("| 项 | 结果 |");
 P("|---|---|");
 UiRegression.Run((name, ok) => Check(name, ok));
+GlyphFeedbackRegression.Run((name, ok) => Check(name, ok));
+ResearchUiRegression.Run((name, ok) => Check(name, ok));
 P();
 P("### 开局与第一发");
 P("| 项 | 结果 |");

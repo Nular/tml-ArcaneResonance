@@ -191,6 +191,16 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			return list;
 		}
 
+		internal static float LifePerSecond(List<ReleasePreview> list, bool nameSeal, int pact)
+		{
+			int life = 0, ticks = 0;
+			foreach (ReleasePreview r in list) {
+				life += pact + (nameSeal ? SpellCaster.LifeCostOf(r.Mana) : 0);
+				ticks += r.Wait;
+			}
+			return ticks > 0 ? life * 60f / ticks : 0f;
+		}
+
 		// A cut from an accessory or a tuned pool can change while the editor is open.
 		// Reprice the saved release plans without parsing the page or allocating fresh sentence arrays.
 		internal static float RefreshMana(List<ReleasePreview> list, CrystalData core)

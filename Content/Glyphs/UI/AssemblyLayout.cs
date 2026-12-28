@@ -18,19 +18,17 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		public int PaletteStride { get; private init; }
 		public int PreviewY { get; private init; }
 		public int PreviewLines { get; private init; }
-		public int HelpLines { get; private init; }
 		public int PanelTop { get; private init; }
 		public int Heads { get; private init; }
 		public int Seals { get; private init; }
 
 		public int HeadHeight => Math.Max(40, Line + 14);
-		public int Height => PreviewY + (1 + PreviewLines + HelpLines) * Line;
+		public int Height => PreviewY + (1 + PreviewLines) * Line;
 		public int PanelHeight => Height + 2 * Pad + HeadHeight + 14;
 		public int PanelWidth => Width + 2 * Inset;
 		public bool Compact => RowX > 0;
 		public int CellSize => CellStride - 4;
 		public int RowStart => RowX + LabelWidth + (Seals == 0 ? 0 : Seals * CellStride + HeadGap);
-		public int BodyX => RowStart + (Heads == 0 ? 0 : Heads * CellStride + HeadGap);
 		private int LaneWidth => Compact ? RowX - Gutter : Width / Lanes;
 		private int TabHeight => Line + 4;
 
@@ -78,12 +76,11 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			int previewY = Math.Max(gridBottom, y + rows * rowHeight) + 8;
 			int lines = (available - previewY) / line - 1;
 			int releases = Math.Clamp(lines, 1, 5);
-			int help = Math.Clamp(lines - releases, 0, 4);
-			int space = screenHeight - frame - previewY - (releases + help + 1) * line;
+			int space = screenHeight - frame - previewY - (releases + 1) * line;
 			return new AssemblyLayout {
 				Width = width, Line = line, RowX = x, RowY = y, RowHeight = rowHeight,
 				LabelWidth = labelWidth, CellStride = stride, PaletteStride = pitch,
-				PreviewY = previewY, PreviewLines = releases, HelpLines = help,
+				PreviewY = previewY, PreviewLines = releases,
 				PanelTop = Math.Max(0, Math.Min(space - 10, Math.Max(56, (int)(space * 0.38f)))),
 				Heads = heads, Seals = seals,
 			};
@@ -104,9 +101,12 @@ namespace ArcaneResonance.Content.Glyphs.UI
 
 		public Rectangle Label(int row) => new(RowX, RowY + row * RowHeight, LabelWidth - 2, RowHeight);
 		public Rectangle Seal(int row, int cell) => new(RowX + LabelWidth + cell * CellStride, RowY + row * RowHeight + 4, CellSize, CellSize);
-		public Rectangle Cell(int row, int cell)
+		public Rectangle Cell(int row, int cell) => Cell(row, cell, Heads);
+
+		// Fit reserves space for a header. Separate it from the spell only when the row actually has one.
+		public Rectangle Cell(int row, int cell, int headCount)
 		{
-			int x = cell < Heads ? RowStart + cell * CellStride : BodyX + (cell - Heads) * CellStride;
+			int x = RowStart + cell * CellStride + (headCount > 0 && cell >= headCount ? HeadGap : 0);
 			return new Rectangle(x, RowY + row * RowHeight + 4, CellSize, CellSize);
 		}
 

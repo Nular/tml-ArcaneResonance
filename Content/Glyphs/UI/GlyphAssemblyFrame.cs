@@ -78,6 +78,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		{
 			FrameClock.HoldMouse(root.ContainsPoint(Main.MouseScreen) || board.Dragging); // M3 R4: vanilla clears it every draw frame
 			base.Draw(spriteBatch);
+			UiCard.Flush(spriteBatch, GetDimensions().ToRectangle());
 		}
 	}
 

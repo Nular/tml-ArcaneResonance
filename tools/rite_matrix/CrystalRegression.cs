@@ -265,6 +265,7 @@ internal static class CrystalRegression
 				else
 					table[root + kv.Key] = Text(root + kv.Key, (string)kv.Value);
 		}
+		Add((Hjson.JsonObject)file["Glyphs"]["Assembly"], "Mods.ArcaneResonance.Glyphs.Assembly.");
 		if (sigils) {
 			Add((Hjson.JsonObject)file["Ritual"]["Rite"], "Mods.ArcaneResonance.Ritual.Rite.");
 			var codex = Hjson.HjsonValue.Load(Path.Combine(AppContext.BaseDirectory, "../../../../../Localization", lang + "_Mods.ArcaneResonance.Codex.hjson"));

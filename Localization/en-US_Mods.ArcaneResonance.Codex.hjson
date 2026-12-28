@@ -133,7 +133,7 @@ Entries: {
 			How:
 				'''
 				Hold the prism, aim at a target within 15 tiles and hold left click for 1 second. When the ring of motes closes, the read is done and chat tells you what you got. Release or change target to read again.
-				A placed torch gives 4 Fire and 4 Order on the first scan. Release and scan it again for 2 more of each. Save all 6 Fire and 6 Order to finish Mirror with assistance at a Research Table.
+				A placed torch gives 4 Fire and 4 Order on the first scan. Release and scan it again for 2 more of each. Save all 6 Fire and 6 Order to skip the Mirror board at a Research Table.
 				Margin: Items in your inventory cannot be read. Drop it, then look.
 				'''
 			Obtain: Craft: 5 glass and 2 iron or lead bars at a work bench. The Scholar sells it too.
@@ -400,11 +400,12 @@ Entries: {
 				'''
 			How:
 				'''
-				Right-click the table. Notes on the left (grey ones say what is missing), the board in the middle, text, cost and buttons on the right, the aspect palette at the bottom.
+				Right-click the table. Notes on the left (grey ones say what is missing), the board in the middle, text, cost and buttons on the right, aspects and stock in two rows at the bottom.
 				Pick an aspect, left click an empty cell to place, right click to take back. What links: see Aspect links.
+				Reading a locked or already learned note keeps the board you are solving. Click a new note you can start to change boards.
 				Solve the board to pay only the base cost. With 2 Air you can place two Air pieces, then use those same 2 points to pay for the note.
-				Assisted finish: skip the board and pay 2x the base cost, 1.5x at a Research Desk, rounded up.
-				Hover Complete and Assist to compare their costs. The table shows what you still need. When a common target can help, it shows how much your next scan will yield.
+				Skip: leave the board unsolved and pay 2x the base cost, 1.5x at a Research Desk, rounded up.
+				Hover Complete and Skip to compare their costs. The table shows what you still need. When a common target can help, it shows how much your next scan will yield.
 				Margin: For a torch, the figures are for one placed in the world.
 				'''
 			Obtain: Craft: 15 of any wood and 3 torches at a work bench. No research. You can also use a table someone else placed.
@@ -445,7 +446,7 @@ Entries: {
 			How:
 				'''
 				A Fire·Order crystal needs the seed, the Fire-Order Draught needs the crucible, the first arcanum needs the mirror diagram: all three are here.
-				Margin: The first two scans of a placed torch yield 6 Fire and 6 Order in all, just enough for assistance at a Research Table.
+				Margin: The first two scans of a placed torch yield 6 Fire and 6 Order in all, just enough to skip the board at a Research Table.
 				'''
 		}
 
@@ -479,7 +480,7 @@ Entries: {
 			How:
 				'''
 				Your book already taught you the first three. Replace Bolt on page one with Touch and try it with Ignite. Then try Glyph Forms or Glyphs of the World.
-				Margin: On a clear day, scan the open sky above ground 3 times, then scan sand once. From fresh targets you get 4 Fire and 4 Air, enough for assistance at a Research Table.
+				Margin: On a clear day, scan the open sky above ground 3 times, then scan sand once. From fresh targets you get 4 Fire and 4 Air, enough to skip the board at a Research Table.
 				'''
 		}
 
@@ -529,7 +530,7 @@ Entries: {
 				'''
 			How:
 				'''
-				From fresh scans, scan a tree trunk twice, grass once and water twice for Life 6 and Water 4. This covers assisted research. Already scanned water? Three fresh scans of a rainy sky also give Water 4.
+				From fresh scans, scan a tree trunk twice, grass once and water twice for Life 6 and Water 4. This is enough to skip the board. Already scanned water? Three fresh scans of a rainy sky also give Water 4.
 				Combine 1 Acorn and 1 Bottled Water for 2 Rainlily Seeds. Plant them on grass and harvest at stage 3.
 				Margin: Mirror gives the crucible too, but these herb seeds come only from here.
 				'''
@@ -564,7 +565,7 @@ Entries: {
 				'''
 			How:
 				'''
-				With fresh scans, read water twice, the clear daytime sky 3 times and sand once. Release between scans. Water 4 and Air 4 cover Assist. See Rain Calling for a layout.
+				With fresh scans, read water twice, the clear daytime sky 3 times and sand once. Release between scans. Water 4 and Air 4 are enough to skip the board. See Rain Calling for a layout.
 				Margin: The Mountain Seal needs rain. Learn to call it first.
 				'''
 		}
@@ -713,12 +714,12 @@ Entries: {
 		desk: {
 			Title: Research Desk
 			Hint: Finish the note The Study.
-			Brief: This is the table for tier 2 notes. Assisted finish costs only 1.5 times
-			Lore: The research desk is for tier 2 notes. Assisting costs 1.5 times the base, and the desk cell needs at least 400 aura.
+			Brief: This is the table for tier 2 notes. Skip costs only 1.5 times
+			Lore: The research desk is for tier 2 notes. Skip costs 1.5 times the base, and the desk cell needs at least 400 aura.
 			What:
 				'''
 				The desk is the second-tier research table, 3×2 tiles, sharing the table's panel, lock and rules; glyph pages can be assembled beside it too.
-				Assisted research costs 1.5 times the base fee at a desk. Tier 2 notes need at least 400 aura in the desk’s cell.
+				Skip costs 1.5 times the base fee at a desk. Tier 2 notes need at least 400 aura in the desk’s cell.
 				'''
 			How:
 				'''
@@ -837,7 +838,7 @@ Entries: {
 			How:
 				'''
 				Try Bolt, Freeze, Bolt, Push in a Tin book. Tap once to chill an enemy, then tap again to break the ice. Hit the same enemy both times.
-				Check the damage, mana cost and wait for each cast in Glyph Assembly. A wait of 60 is one second. The last cast on a page takes at least 22.
+				Glyph Assembly lists each cast's spells, damage, cost and wait in seconds. The last cast on a page waits at least 22 ticks, about 0.37 seconds.
 				The damage multiplier caps at 1.61. Above that, damage and mana costs scale down together. Try adding area for crowds or dropping a glyph to save mana.
 				'''
 		}
@@ -1079,9 +1080,10 @@ Entries: {
 				'''
 				· Drag a glyph into a cell to insert it. On a full page it replaces the glyph there.
 				· Drag it out, or right-click the cell, to remove.
-				· Every change is checked at once. A valid page is written to the book; an invalid row turns red (hover for why) and the book keeps the last valid page.
+				· Every change is checked at once. A valid page is written to the book; an invalid row turns red and marks the cell at fault. The book keeps the last valid page.
 				· Click a page number or edit that page to preview it. Blue marks the preview. The gold bar stays beside your equipped page.
-				The preview shows single-target DPS and mana per second for the rotation. Use the arrows to review each release's sentences, delay, wait, damage, mana, projectiles and arrangement. The arrangement glows gold at its cap. Hover over shortened text to read the rest.
+				· Hover a glyph to see what it does when cast. If you have not learned it, the card names the note that teaches it.
+				The preview shows single-target DPS and cost per second for the rotation. Each cast lists its spells and cost. Hover a cast for delay, projectile count and whether arrangement is capped. The question mark at the top right opens the controls.
 				It closes when you press the key again, open your inventory or a chest, die, walk 12 tiles away, or danger comes near.
 				Margin: Preview damage leaves out the four zones. A release at the top will not grow with more glyphs.
 				'''
@@ -1147,7 +1149,7 @@ Entries: {
 				· Quintessence: 6 x 12, 3, 6, 2, 2, x5.1, 162
 				A Lead book becomes 4 x 4 after the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu, or Skeletron, or in hardmode.
 				Total cells go from 9 to 72. Every tier adds at least one more thing to arrange.
-				The mana multiplier applies only to each sentence's form, see Casting order. Hover the book for its binding, base DPS and mana multiplier; the next line names the next tier, or "?" until that tier is open.
+				The mana multiplier applies only to each sentence's form, see Casting order. Hover the book for its binding tier, cells per page and form mana cost. The next tier's name appears only after that tier's requirement is met.
 				'''
 			How:
 				'''

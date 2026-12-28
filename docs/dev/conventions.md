@@ -9,9 +9,9 @@
 | 要查的行为 | 先看 | 再看 |
 | --- | --- | --- |
 | 图录为什么推荐这一步，点下去去哪里 | [路线和优先级](../../Content/Codex/CodexData.Guide.cs) · [步骤与链接](../../Content/Codex/CodexEntry.cs) | [发现与记录](../../Content/Codex/CodexPlayer.cs) · [正文与下一步](../../Content/Codex/CodexPanel.cs) |
-| 扫描、笔记和研究费用 | [研究数据](../../Content/Research/ResearchData.cs) · [缺口提示](../../Content/Research/ResearchAdvice.cs) | [研究桌](../../Content/Research/ResearchTable.cs) · [角色解锁](../../Common/Players/ArcanePlayer.cs) |
+| 扫描、笔记和研究费用 | [研究数据](../../Content/Research/ResearchData.cs) · [缺口提示](../../Content/Research/ResearchAdvice.cs) | [研究桌结算](../../Content/Research/ResearchTable.cs) · [桌面布局](../../Content/Research/ResearchDeskLayout.cs) · [角色解锁](../../Common/Players/ArcanePlayer.cs) |
 | 战锤蓄力、命中和余音 | [输入与挥击](../../Content/Hammers/VigilSwing.cs) · [层数与倍率](../../Content/Hammers/VigilRules.cs) | [形态](../../Content/Hammers/VigilArt.cs) · [地形](../../Content/Hammers/VigilGround.cs) · [护佑和同步](../../Content/Hammers/VigilPlayer.cs) |
-| 拼装结果和实战不一致 | [拼装界面](../../Content/Glyphs/UI/GlyphAssemblyUI.cs) · [字形书](../../Content/Glyphs/GlyphBook.cs) | [读序](../../Common/Casting/GlyphPage.cs) · [施法](../../Content/Glyphs/SpellCaster.cs) · [数值](../../Common/Casting/SpellBalance.cs) |
+| 拼装结果和实战不一致 | [拼装界面](../../Content/Glyphs/UI/GlyphAssemblyUI.cs) · [字形说明](../../Content/Glyphs/UI/GlyphUIText.cs) · [字形书](../../Content/Glyphs/GlyphBook.cs) | [读序](../../Common/Casting/GlyphPage.cs) · [施法](../../Content/Glyphs/SpellCaster.cs) · [数值](../../Common/Casting/SpellBalance.cs) |
 | 试种、晶体和灵气 | [试种](../../Content/Alchemy/CrystalLens.cs) · [生长规则](../../Content/Alchemy/CrystalGrowth.cs) | [晶簇](../../Content/Alchemy/Crystals.cs) · [晶体数据](../../Common/Data/CrystalData.cs) · [灵气](../../Common/Aura/AuraSystem.cs) |
 | 药锅、供品和阵心 | [炼金](../../Content/Alchemy/) · [法阵识别](../../Content/Ritual/RiteDiagram.cs) | [确认与账单](../../Content/Ritual/RitePlan.cs) · [交互](../../Content/Ritual/RitualNet.cs) · [结算](../../Content/Ritual/RiteCore.cs) |
 | 正印能做成，却没触发克制 | [起阵提示](../../Content/Ritual/SigilAdvice.cs) · [签名与匹配](../../Content/Ritual/Signatures.cs) | [实际施放](../../Content/Ritual/SigilSystem.cs) · [目击记录](../../Content/Research/ResearchPlayer.cs) |

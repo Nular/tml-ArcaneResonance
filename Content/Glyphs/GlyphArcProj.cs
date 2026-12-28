@@ -12,11 +12,12 @@ namespace ArcaneResonance.Content.Glyphs
 	/// <summary>
 	/// Enhancement "连锁": a glyph arc from the enemy just hit to the nearest other enemy within 18 tiles. It hits that one
 	/// enemy and, while jumps are left, starts the next arc (at most 3 jumps per primary projectile, no recursion).
-	/// ai[1] = target NPC; localAI[0..1] = where the arc starts (the spawn point, synced).
+	/// ai[1] = target NPC. The first update captures the spawn point before following the target.
 	/// </summary>
 	public sealed class GlyphArcProj : GlyphSpellProj
 	{
 		private const int Life = 14;
+		private Vector2? origin;
 
 		protected override void Defaults()
 		{
@@ -82,9 +83,8 @@ namespace ArcaneResonance.Content.Glyphs
 
 		public override void AI()
 		{
-			if (Projectile.localAI[0] == 0f && Projectile.localAI[1] == 0f) {
-				Projectile.localAI[0] = Projectile.Center.X;
-				Projectile.localAI[1] = Projectile.Center.Y;
+			if (!origin.HasValue) {
+				origin = Projectile.Center;
 				if (!Main.dedServ)
 					SoundEngine.PlaySound(SoundID.Item93 with { Volume = 0.35f, Pitch = 0.4f }, Projectile.Center);
 			}
@@ -95,7 +95,8 @@ namespace ArcaneResonance.Content.Glyphs
 			}
 			Projectile.Center = t.Center;
 			Projectile.velocity = Vector2.Zero;
-			new SpellLook(Code).AddLight(t.Center, 0.6f * Projectile.timeLeft / Life);
+			if (!Main.dedServ)
+				new SpellLook(Code).AddLight(t.Center, 0.6f * Projectile.timeLeft / Life);
 		}
 
 		public override bool? CanHitNPC(NPC target) => target.whoAmI == (int)Projectile.ai[1] ? null : false;
@@ -104,13 +105,21 @@ namespace ArcaneResonance.Content.Glyphs
 
 		protected override float HitMarkSize => 0.7f;
 
+		// A jump can reuse a projectile slot already updated this tick. In that case Draw runs
+		// before AI, and the default coordinates would draw a line all the way to world (0, 0).
+		internal bool TryGetArc(out Vector2 start, out Vector2 end)
+		{
+			start = origin.GetValueOrDefault();
+			end = Projectile.Center;
+			// A target can also teleport during the fade. Never stretch the visual beyond a hop.
+			return origin.HasValue && Vector2.DistanceSquared(start, end) is > 0f and <= SpellBalance.ChainRange * SpellBalance.ChainRange;
+		}
+
 		public override bool PreDraw(ref Color lightColor)
 		{
-			if (!FxPrim.Ready)
+			if (!FxPrim.Ready || !TryGetArc(out Vector2 a, out Vector2 b))
 				return false;
 			var look = new SpellLook(Code);
-			Vector2 a = new(Projectile.localAI[0], Projectile.localAI[1]);
-			Vector2 b = Projectile.Center;
 			float t = Projectile.timeLeft / (float)Life;
 			float k = FxSafety.Intensity(Projectile.owner, b, 20f) * t;
 			int seed = Projectile.identity * 17 + Projectile.timeLeft / 3;

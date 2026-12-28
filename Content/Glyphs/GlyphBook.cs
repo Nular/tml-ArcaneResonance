@@ -317,6 +317,12 @@ namespace ArcaneResonance.Content.Glyphs
 					missing = GlyphTable.Get(pages[slot][index]);
 				return problem;
 			}
+			return CheckSeals(slot, player, out missing);
+		}
+
+		internal PageProblem CheckSeals(int slot, Player player, out GlyphDef missing)
+		{
+			missing = null;
 			for (int i = 0; i < SpellBalance.SealSlotsFor(tier); i++) {
 				GlyphId seal = seals[slot][i];
 				if (seal == GlyphId.None)
@@ -538,20 +544,13 @@ namespace ArcaneResonance.Content.Glyphs
 			Player player = Main.LocalPlayer;
 			int open = SpellBalance.SlotsNow(tier);
 			tooltips.Add(new TooltipLine(Mod, "GlyphBinding", GlyphText.BindingLine.Format(
-				GlyphText.TierNames[tier - 1].Value, tier, SpellBalance.BindingBaseDps(tier), SpellBalance.ManaMultiplierFor(tier)))
+				GlyphText.TierNames[tier - 1].Value, tier, SpellBalance.PageCapacityNow(tier), SpellBalance.ManaMultiplierFor(tier)))
 			{ OverrideColor = new Color(220, 200, 140) });
-			// M3 S3c (design 5.7.4 step 0): "下一阶：？" until that tier's stage gate is met, then its name.
-			if (tier < SpellBalance.BindingDamage.Length) {
-				string next = BindingStage.NextOpen(tier) ? GlyphText.TierNames[tier].Value : GlyphText.NextTierUnknown.Value;
-				tooltips.Add(new TooltipLine(Mod, "GlyphNextTier", GlyphText.NextTierLine.Format(next)) { OverrideColor = new Color(180, 170, 150) });
-			}
+			if (tier < SpellBalance.BindingDamage.Length && BindingStage.NextOpen(tier))
+				tooltips.Add(new TooltipLine(Mod, "GlyphNextTier", GlyphText.NextTierLine.Format(GlyphText.TierNames[tier].Value)) { OverrideColor = new Color(180, 170, 150) });
 			bool canReadActive = false;
-			for (int s = 0; s < SpellBalance.Slots; s++) {
+			for (int s = 0; s < open; s++) {
 				string mark = s == active ? GlyphText.ActiveMark.Value : "";
-				if (s >= open) {
-					tooltips.Add(new TooltipLine(Mod, "GlyphSlot" + s, UI.GlyphUIText.ClosedPage(s)) { OverrideColor = Color.Gray });
-					continue;
-				}
 				GlyphPage.Parsed parsed = ParsedOf(s);
 				PageProblem problem = CheckPage(s, player);
 				bool unlocked = problem == PageProblem.None;
@@ -578,19 +577,19 @@ namespace ArcaneResonance.Content.Glyphs
 				if (sealText.Length > 0)
 					tooltips.Add(new TooltipLine(Mod, "GlyphSeal" + s, M3GText.Get("Tooltip.Seals", "  Seals: {0}").Format(sealText)) { OverrideColor = new Color(190, 170, 230) });
 			}
-			GlyphPage.Release rel = GlyphPage.PlanRelease(ActiveParsed, tier, ActiveCursor(Main.LocalPlayer));
 			if (canReadActive) {
-				int m1 = SpellCaster.ManaCost(rel, tier, 1, Core);
-				int m2 = SpellCaster.ManaCost(rel, tier, 2, Core);
-				int m3 = SpellCaster.ManaCost(rel, tier, 3, Core);
-				int maxProj = 0;
-				foreach (SpellChain c in rel.Sentences)
-					maxProj += SpellBalance.MaxProjectiles(c);
-				foreach (SubClause sub in rel.Subs) {
-					for (SubClause s = sub; s != null; s = s.Sub)
-						maxProj += SpellBalance.MaxProjectiles(s.Chain);
+				GlyphPage.Release rel = GlyphPage.PlanRelease(ActiveParsed, tier, ActiveCursor(player));
+				bool life = ActiveHasSeal(GlyphId.NameSeal);
+				int pact = ActiveHasSeal(GlyphId.Pact) ? SpellCaster.PactCostOf(player.statLifeMax2) : 0;
+				var costs = new int[ActiveHasSeal(GlyphId.Overload) ? 4 : 3];
+				for (int stage = 1; stage <= costs.Length; stage++) {
+					int mana = SpellCaster.ManaCost(rel, tier, stage, Core);
+					costs[stage - 1] = life ? SpellCaster.LifeCostOf(mana) + pact : mana;
 				}
-				tooltips.Add(new TooltipLine(Mod, "GlyphStats", GlyphText.StatsLine.Format(m1, m2, m3, maxProj)));
+				string amounts = string.Join(" / ", costs);
+				string stats = life ? GlyphText.LifeStatsLine.Format(amounts)
+					: pact > 0 ? GlyphText.PactStatsLine.Format(amounts, pact) : GlyphText.StatsLine.Format(amounts);
+				tooltips.Add(new TooltipLine(Mod, "GlyphStats", stats));
 			}
 			// M4 T2-B: the ultimate on the active page and its cooldown (it lets go on the next release held to a full charge).
 			GlyphId ult = ActiveUltimate();
@@ -599,13 +598,13 @@ namespace ArcaneResonance.Content.Glyphs
 				string state = up.Ready ? M4BText.Get("Tooltip.UltimateReady", "ready").Value : M4BText.Get("Tooltip.UltimateWait", "{0} s").Format((up.Cooldown + 59) / 60);
 				tooltips.Add(new TooltipLine(Mod, "GlyphUltimate", M4BText.Get("Tooltip.Ultimate", "Ultimate: {0} ({1})").Format(GlyphTable.Get(ult).DisplayName.Value, state)) { OverrideColor = new Color(255, 190, 120) });
 			}
-			if (Core.IsEmpty)
-				tooltips.Add(new TooltipLine(Mod, "GlyphCore", GlyphText.NoCore.Value) { OverrideColor = Color.Gray });
-			else {
-				SpellChain firstActive = rel.Sentences.Length > 0 ? rel.Sentences[0] : SpellChain.Presets[0];
-				string bonus = $"x{SpellCaster.DamageZone(player, firstActive, Core):0.00}";
-				tooltips.Add(new TooltipLine(Mod, "GlyphCore", GlyphText.CoreLine.Format(Core.AspectText, Core.Quality, bonus)) { OverrideColor = Core.Color });
+			if (!Core.IsEmpty) {
+				string core = GlyphText.CoreLine.Format(Core.AspectText, Core.Quality, BookCore.BodyBonus(Core) * 100f);
+				tooltips.Add(new TooltipLine(Mod, "GlyphCore", core) { OverrideColor = Core.Color });
+				tooltips.Add(new TooltipLine(Mod, "GlyphRemoveCore", GlyphText.RemoveCore.Value) { OverrideColor = Color.LightGray });
 			}
+			else if (BookCore.CanUse(player))
+				tooltips.Add(new TooltipLine(Mod, "GlyphCore", GlyphText.NoCore.Value) { OverrideColor = Color.LightGray });
 			tooltips.Add(new TooltipLine(Mod, "GlyphControls", GlyphText.Controls.Value) { OverrideColor = new Color(180, 180, 200) });
 			List<string> keys = UI.GlyphAssemblySystem.Keybind?.GetAssignedKeys();
 			string hint = keys is { Count: > 0 } && !string.IsNullOrEmpty(keys[0])

@@ -50,25 +50,24 @@ def codex(w, h, lh):
 
 def desk(w, h, lh):
     out = []
-    W = int(min(clamp(w - 40, 640, 716), w - 16))
-    H = int(min(clamp(h - 130, 440, 520), h - 60))
-    pad, gap = 28, 10
-    plaque_h, bh, pal_h = max(30, lh + 6), max(28, lh + 6), 56 + lh
-    left_w, right_w = (150, 206) if W >= 700 else (130, 176)
-    sheet_w = W - 2 * pad - left_w - right_w - 2 * gap
-    main_top = pad + plaque_h + 10
-    bottom = H - pad
-    main_bottom = bottom - pal_h - 8
-    main_h = main_bottom - main_top
-    out.append(("研究桌 六角盘高度(需 231)", main_h - 231, main_h >= 231, f"{main_h}px，余 {main_h - 231}"))
-    out.append(("研究桌 六角盘宽度(需约 254)", sheet_w - 254, sheet_w >= 254, f"{sheet_w}px"))
-    btn_top = bottom - 4 * bh - 18
-    scrap = btn_top - 8 - main_top
-    out.append(("研究桌 右栏文字区(滚动)", scrap, scrap >= 100, f"{scrap}px"))
-    pal_w = left_w + gap + sheet_w - 8
-    slot = min(40, pal_w / 18)
-    out.append(("研究桌 魔素托盘每格宽(计数 3 位约 21)", slot, slot >= 21, f"{slot:.1f}px"))
-    out.append(("研究桌 底部不出屏", H - 0, H <= h - 40, f"桌 {W}x{H}，屏 {int(h)}"))
+    W = min(clamp(int(w) - 40, 640, 774), int(w) - 16)
+    H = min(clamp(int(h) - 130, 440, 548), int(h) - 60)
+    pad, gap = (16 if H < 460 or W < 640 else 24), 8
+    bh, pal_h = max(28, lh + 6), 8 + 2 * max(26, lh + 4)
+    content = W - 2 * pad
+    left_w, right_w = min(152, int(content * 0.22)), min(226, int(content * 0.32))
+    main_h = H - 2 * pad - 2 * gap - bh - pal_h
+    board_h = main_h - max(bh, math.ceil(lh * 0.85) * 2) - gap
+    sheet_w = content - left_w - right_w - 2 * gap
+    radius = min(21, (sheet_w - 12) / (math.sqrt(3) * 7), (board_h - 12) / 11)
+    out.append(("研究桌 六角格半径", radius, radius >= 11, f"{radius:.1f}px，盘面 {sheet_w}×{board_h}"))
+    scrap = main_h - 2 * bh - 5 - gap - 23
+    out.append(("研究桌 右栏文字区(滚动)", scrap, scrap >= 2 * lh, f"{scrap}px"))
+    slot = (content - 8) // 9
+    icon = max(1, min(24, slot // 2 - 4, slot - 32))
+    amount = slot - icon - 8
+    out.append(("研究桌 两排魔素每格的计数宽度", amount, amount >= 24, f"{amount}px，图标另占 {icon}px"))
+    out.append(("研究桌 底部不出屏", H, H <= h - 40, f"桌 {W}x{H}，屏 {int(h)}"))
     return out
 
 

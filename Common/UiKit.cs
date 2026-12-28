@@ -107,7 +107,7 @@ namespace ArcaneResonance.Common
 
 		public static void Rect(SpriteBatch sb, Rectangle r, Color c) => sb.Draw(TextureAssets.MagicPixel.Value, r, new Rectangle(0, 0, 1, 1), c);
 
-		public static bool IsWordChar(char c) => c < 128 && char.IsLetterOrDigit(c);
+		public static bool IsWordChar(char c) => c < 128 && (char.IsLetterOrDigit(c) || c is '%' or '.' or '+' or '-');
 
 		/// <summary>The text cut to <paramref name="maxWidth"/> with an ellipsis, at the same scale (a shrunk scale would blur the glyphs).</summary>
 		public static string Ellipsize(string text, float maxWidth, float scale)
@@ -144,15 +144,23 @@ namespace ArcaneResonance.Common
 					float cw = CharW(ch, scale);
 					if (w + cw > maxWidth && cur.Length > 0) {
 						int cut = cur.Length;
-						if (IsWordChar(ch))
+						// Keep closing punctuation with the preceding word or number (e.g. 30%).
+						bool closing = "，。、：！？）」》".Contains(ch);
+						if (closing)
+							cut--;
+						if (IsWordChar(ch) || (closing && IsWordChar(cur[cut])))
 							while (cut > 0 && IsWordChar(cur[cut - 1]))
 								cut--;
+						if (cut > 0 && "（「《".Contains(cur[cut - 1]))
+							cut--;
 						if (cut == 0)
 							cut = cur.Length;
-						lines.Add(cur[..cut]);
-						cur = cur[cut..];
+						lines.Add(cur[..cut].TrimEnd());
+						cur = cur[cut..].TrimStart();
 						w = Width(cur, scale);
 					}
+					if (cur.Length == 0 && char.IsWhiteSpace(ch))
+						continue;
 					cur += ch;
 					w += cw;
 				}
@@ -333,6 +341,10 @@ namespace ArcaneResonance.Common
 		private void Layout(float width)
 		{
 			pieces.Clear();
+			if (string.IsNullOrEmpty(raw)) {
+				Height.Set(bottom, 0f);
+				return;
+			}
 			var chars = new List<char>();
 			var cols = new List<Color>();
 			Color cur = baseColor;
@@ -531,13 +543,26 @@ namespace ArcaneResonance.Common
 	/// </summary>
 	public static class UiCard
 	{
-		private sealed record Pending(Vector2 Anchor, string Title, string Tag, string Body, Action<SpriteBatch, Rectangle> Icon, bool Crisp);
+		private sealed record Pending(Vector2 Anchor, string Title, string Tag, string Body, Action<SpriteBatch, Rectangle> Icon, bool Crisp, string Footer, int Width);
 
 		private static Pending pending;
 
 		/// <summary>With <paramref name="crisp"/> all card text is drawn at scale 1 (the codex), otherwise at the small scales of the research desk.</summary>
-		public static void Show(Vector2 anchor, string title, string tag, string body, Action<SpriteBatch, Rectangle> icon = null, bool crisp = false) =>
-			pending = new Pending(anchor, title, tag, body, icon, crisp);
+		public static void Show(Vector2 anchor, string title, string tag, string body, Action<SpriteBatch, Rectangle> icon = null,
+			bool crisp = false, string footer = null, int width = 250) =>
+			pending = new Pending(anchor, title, tag, body, icon, crisp, footer, width);
+
+		internal static Rectangle Bounds(Rectangle screen, Point anchor, int width, int height)
+		{
+			const int edge = 8;
+			int x = anchor.X + 18, y = anchor.Y + 22;
+			if (x + width > screen.Right - edge)
+				x = anchor.X - width - 14;
+			if (y + height > screen.Bottom - edge)
+				y = anchor.Y - height - 10;
+			return new Rectangle(Math.Clamp(x, screen.Left + edge, Math.Max(screen.Left + edge, screen.Right - edge - width)),
+				Math.Clamp(y, screen.Top + edge, Math.Max(screen.Top + edge, screen.Bottom - edge - height)), width, height);
+		}
 
 		/// <summary>Draws and clears the pending card. <paramref name="screen"/> is the UI-space screen rectangle.</summary>
 		public static void Flush(SpriteBatch sb, Rectangle screen)
@@ -549,23 +574,35 @@ namespace ArcaneResonance.Common
 			if (screen.Width < 200 || screen.Height < 200)
 				screen = new Rectangle(0, 0, Main.screenWidth, Main.screenHeight);
 			const int margin = 14, iconSize = 40, edge = 8;
-			int width = Math.Min(250, screen.Width - 2 * edge);
+			int width = Math.Min(p.Width, screen.Width - 2 * edge);
 			float bodyScale = p.Crisp ? 1f : 0.78f;
 			float titleScale = p.Crisp ? 1f : 0.95f;
 			float tagScale = p.Crisp ? 1f : 0.7f;
 			int textLeft = margin + (p.Icon != null ? iconSize + 8 : 0);
-			List<string> lines = UiDraw.Wrap(p.Body ?? "", width - 2 * margin, bodyScale);
-			float lh = UiDraw.LineHeight(bodyScale);
-			float head = Math.Max(p.Icon != null ? iconSize : 0f, UiDraw.LineHeight(titleScale) + UiDraw.LineHeight(tagScale) + 2f);
-			int height = (int)(margin + head + 6f + lines.Count * lh + margin - 2f);
-			Vector2 pos = p.Anchor + new Vector2(18f, 22f);
-			if (pos.X + width > screen.Right - edge)
-				pos.X = p.Anchor.X - width - 14f;
-			if (pos.Y + height > screen.Bottom - edge)
-				pos.Y = p.Anchor.Y - height - 10f;
-			pos.X = Math.Clamp(pos.X, edge, Math.Max(edge, screen.Right - edge - width));
-			pos.Y = Math.Clamp(pos.Y, edge, Math.Max(edge, screen.Bottom - edge - height));
-			var rect = new Rectangle((int)pos.X, (int)pos.Y, width, height);
+			float tagH = string.IsNullOrEmpty(p.Tag) ? 0f : UiDraw.LineHeight(tagScale) + 2f;
+			float head = Math.Max(p.Icon != null ? iconSize : 0f, UiDraw.LineHeight(titleScale) + tagH);
+			int inner, height;
+			float lh;
+			List<string> lines, notes;
+			int sideRoom = Math.Max(screen.Right - (int)p.Anchor.X - 18, (int)p.Anchor.X - screen.Left - 14) - edge;
+			// A long list of spells or missing aspects may take more space than a single glyph.
+			// Use the free side of the pointer before reducing the font on very short screens.
+			while (true) {
+				inner = width - 2 * margin;
+				lh = UiDraw.LineHeight(bodyScale);
+				lines = string.IsNullOrEmpty(p.Body) ? new() : UiDraw.Wrap(p.Body, inner, bodyScale);
+				notes = string.IsNullOrEmpty(p.Footer) ? null : UiDraw.Wrap(p.Footer, inner, bodyScale);
+				height = (int)MathF.Ceiling(margin + head + 6f + lines.Count * lh + margin - 2f + (notes == null ? 0 : 10 + notes.Count * lh));
+				if (height <= screen.Height - 2 * edge)
+					break;
+				if (width < sideRoom)
+					width = sideRoom;
+				else if (bodyScale > 0.75f)
+					bodyScale = Math.Max(0.75f, bodyScale - 0.05f);
+				else
+					break;
+			}
+			var rect = Bounds(screen, p.Anchor.ToPoint(), width, height);
 
 			UiDraw.Shadow(sb, rect, 4, 0.45f);
 			UiDraw.Nine(sb, UiTex.Get("Card.png"), rect, 12, Color.White);
@@ -580,11 +617,19 @@ namespace ArcaneResonance.Common
 				ts *= titleW / tw;
 			UiDraw.Text(sb, title, new Vector2(x, rect.Y + margin - 2f), Ink.Text, ts);
 			UiDraw.Text(sb, title, new Vector2(x + 1f, rect.Y + margin - 2f), Ink.Text, ts);
-			UiDraw.Text(sb, p.Tag, new Vector2(x, rect.Y + margin - 2f + UiDraw.LineHeight(titleScale) + 1f), Ink.LinkPage, tagScale);
+			UiDraw.Text(sb, UiDraw.Ellipsize(p.Tag, titleW, tagScale), new Vector2(x, rect.Y + margin - 2f + UiDraw.LineHeight(titleScale) + 1f), Ink.LinkPage, tagScale);
 			float y = rect.Y + margin + head + 4f;
 			foreach (string line in lines) {
 				UiDraw.Text(sb, line, new Vector2(rect.X + margin, y), Ink.Text, bodyScale);
 				y += lh;
+			}
+			if (notes != null) {
+				UiDraw.Rect(sb, new Rectangle(rect.X + margin, (int)y + 3, inner, 1), Ink.Faint * 0.6f);
+				y += 10;
+				foreach (string line in notes) {
+					UiDraw.Text(sb, line, new Vector2(rect.X + margin, y), Ink.Soft, bodyScale);
+					y += lh;
+				}
 			}
 		}
 	}

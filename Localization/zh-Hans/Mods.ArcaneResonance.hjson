@@ -211,51 +211,51 @@ Research: {
 		C_M4r_BasicMirror: 秘仪：通用镜像
 		C_M4r_BasicAnchor: 秘仪：通用锚定
 		C_M4r_BasicSummon: 秘仪：通用唤引
-		// A_M3s_Note_Seal: 印与开掌
-		// A_M3s_Note_Seal2: 重印
-		// A_M3s_Note_Seal3: 债印
-		// A_M3s_Ray: 射线
-		// A_M3s_Orbit: 环绕
-		// A_M3s_Summon: 召唤
-		// A_M3s_Phase: 相位
-		// A_M3s_Frost: 霜凝
-		// A_M3s_Mist: 雾隐
-		// A_M3s_Thorn: 晶刺
-		// A_M3s_Decay: 腐朽
-		// A_M3s_Thunder: 雷殛
-		// A_M3s_Bind: 灵缚
-		// A_M3s_Echo: 回响
-		// A_M3s_Overload: 超载
-		// A_M3s_Convert: 转魔
-		// A_M3s_Pact: 契约
-		// A_M4i_Note_Veil: 禁·一「破幕」
-		// A_M4i_Note_Blind: 禁·二「群盲」
-		// A_M4i_Note_SoulEat: 禁·三「噬灵」
-		// A_M4i_Note_Eclipse: 禁·四「星蚀」
-		// A_M4i_Note_NameSeal: 禁·五「以命代魔」
-		// A_M4u_Note_Swallow: 第二座池
-		// A_M4u_Glyph_Sunfall: 焚日
-		// A_M4u_Glyph_Starshatter: 碎星
-		// A_M4u_Glyph_NebulaFall: 星云坠
-		// A_M4u_Glyph_Starfall: 星陨
-		// A_M4u_Glyph_PoolSwallow: 吞池
-		// A_M4i_Glyph_Rewind: 逆时
-		// A_M4i_Glyph_VoidStep: 虚步
-		// A_M4i_Glyph_Blindcrowd: 群盲
-		// A_M4i_Glyph_SoulEat: 噬灵
-		// A_M4i_Glyph_Eclipse: 星蚀
-		// A_M4i_Glyph_NameSeal: 名之缄
-		// A_M4b_Note_RebindGold: 金阶之礼
-		// A_M4b_Note_RebindQuint: 精粹阶之礼
-		// C_M4s_Note_Sky: 天穹盘
-		// C_M4s_SkyDisc: 天穹盘
-		// C_M4s_RiteMeteor: 仪式：唤陨
-		// C_M4s_RiteShower: 仪式：星雨
-		// C_M4s_RiteFinalMoon: 仪式：终月
-		// C_M4n_Note_Transplant: 移脉
-		// C_M4n_Note_Create: 立枢
-		// C_M4n_LeyPliers: 移脉钳
-		// C_M4n_RiteCreate: 秘仪：立枢
+		A_M3s_Note_Seal: 印与开掌
+		A_M3s_Note_Seal2: 重印
+		A_M3s_Note_Seal3: 债印
+		A_M3s_Ray: 射线
+		A_M3s_Orbit: 环绕
+		A_M3s_Summon: 召唤
+		A_M3s_Phase: 相位
+		A_M3s_Frost: 霜凝
+		A_M3s_Mist: 雾隐
+		A_M3s_Thorn: 晶刺
+		A_M3s_Decay: 腐朽
+		A_M3s_Thunder: 雷殛
+		A_M3s_Bind: 灵缚
+		A_M3s_Echo: 回响
+		A_M3s_Overload: 超载
+		A_M3s_Convert: 转魔
+		A_M3s_Pact: 契约
+		A_M4i_Note_Veil: 禁·一「破幕」
+		A_M4i_Note_Blind: 禁·二「群盲」
+		A_M4i_Note_SoulEat: 禁·三「噬灵」
+		A_M4i_Note_Eclipse: 禁·四「星蚀」
+		A_M4i_Note_NameSeal: 禁·五「以命代魔」
+		A_M4u_Note_Swallow: 第二座池
+		A_M4u_Glyph_Sunfall: 焚日
+		A_M4u_Glyph_Starshatter: 碎星
+		A_M4u_Glyph_NebulaFall: 星云坠
+		A_M4u_Glyph_Starfall: 星陨
+		A_M4u_Glyph_PoolSwallow: 吞池
+		A_M4i_Glyph_Rewind: 逆时
+		A_M4i_Glyph_VoidStep: 虚步
+		A_M4i_Glyph_Blindcrowd: 群盲
+		A_M4i_Glyph_SoulEat: 噬灵
+		A_M4i_Glyph_Eclipse: 星蚀
+		A_M4i_Glyph_NameSeal: 名之缄
+		A_M4b_Note_RebindGold: 金阶之礼
+		A_M4b_Note_RebindQuint: 精粹阶之礼
+		C_M4s_Note_Sky: 天穹盘
+		C_M4s_SkyDisc: 天穹盘
+		C_M4s_RiteMeteor: 仪式：唤陨
+		C_M4s_RiteShower: 仪式：星雨
+		C_M4s_RiteFinalMoon: 仪式：终月
+		C_M4n_Note_Transplant: 移脉
+		C_M4n_Note_Create: 立枢
+		C_M4n_LeyPliers: 移脉钳
+		C_M4n_RiteCreate: 秘仪：立枢
 	}
 
 	Scan: {
@@ -280,15 +280,21 @@ Research: {
 		Title: 研究桌
 		Notes: 笔记
 		Cost: 花费：
+		BoardControls: 左键放置 · 右键收回
+		BoardHelpTag: 怎样连通？
+		OpeningNote: 正在打开笔记……
+		PickAgain: 再点一次这张笔记，打开它的棋盘。
+		AssistShort: 跳过解谜 ×{0}
+		AssistPay: 不用连通棋盘，直接消耗下列魔素学会这张笔记。
 		Complete: 完成研究
-		Assist: 辅助完成（花费 ×2）
+		Assist: 跳过解谜 ×2
 		Clear: 清空
-		Help: 左键放子，右键收回。用相同的魔素或合成树上直接相连的两种魔素接通所有锚点。每格借用 1 点，连通后先收回棋子，再付基础花费。
+		Help: 从下方选一种魔素，连起所有金边格子。相邻两格可以放同一种魔素，也可以放一种魔素和它的合成材料。每格借用 1 点，完成研究前会先归还。
 		Pieces: 盘上借用 {0}，结算前归还。
-		Linked: 锚点全部连通了。
-		NotLinked: 锚点还没连通。
+		Linked: 金边格子已全部连通。
+		NotLinked: 用同种魔素或它的合成材料连起所有金边格子。
 		Done: 已学会。
-		Locked: 要先研究：{0}
+		Locked: 还需要{0}
 		Unlocks: 解锁：{0}
 		Missing: 还缺 {0}
 		TryScan: 用棱镜照一照{0}，可得 {1}
@@ -303,7 +309,7 @@ Research: {
 		SiteLow: 书斋选址  {0}/{1}  ·  还差 {2}，拿粉笔去节点附近看看
 		TierTable: 1 级桌 · 灵气 {0}
 		TierDesk: 2 级书斋 · 灵气 {0}
-		AssistDesk: 辅助（花费 ×1.5）
+		AssistDesk: 跳过解谜 ×1.5
 		Synth: 合成
 		SynthBack: 返回棋盘
 		SynthTitle: 魔素合成
@@ -408,7 +414,7 @@ Research: {
 
 		GlyphsDeep: {
 			Name: 字形深层
-			Body: 第一批字形下面还有更深的字形，比如分裂和追踪。研究这张笔记后就能学会它们。
+			Body: 让飞弹追着敌人飞，或让电弧在敌人之间跳跃。还可以用铭痕持续伤敌，再用另一个法术引爆。
 		}
 
 		Brewing: {
@@ -525,87 +531,87 @@ Research: {
 		}
 
 		Seal: {
-			// Name: 印与开掌
-			// Body: 一页字形旁边可以刻一枚印。血肉之墙教会你第一枚：会自己应答的一页。光、风与秩序。
-			// Gate: 击败血肉之墙
+			Name: 印与开掌
+			Body: 把回响拖进书页左边的紫色印位，每次施法都有机会再放一次。字形书装订到铜阶就有印位。
+			Gate: 击败血肉之墙
 		}
 
 		Seal2: {
-			// Name: 重印
-			// Body: 机械三王教会你另外两枚：蓄到第四口气的一击，和披着书芯本色的一页。
-			// Gate: 击败全部三个机械 Boss
+			Name: 重印
+			Body: 超载让你蓄力到第 4 段。转魔用书芯的魔素给法术附加效果，已经加满 3 个字形的法术不会再加。
+			Gate: 击败全部三个机械 Boss
 		}
 
 		Seal3: {
-			// Name: 债印
-			// Body: 世纪之花教会你最后一枚：用血付账的一页，还有站在施法者身边的几种形。
-			// Gate: 击败世纪之花
+			Name: 债印
+			Body: 装上契约后，每次施法会消耗最大生命的 3% 来增加伤害。生命不足一半时，这一页无法施放。
+			Gate: 击败世纪之花
 		}
 
 		Veil: {
-			// Name: 禁·一「破幕」
-			// Body: 拜月教徒倒下以后，旧书里有几行读法变了：它们从来不是在讲书写。其中两个字形，价钱不只是魔力。
-			// Gate: 击败拜月教邪教徒
+			Name: 禁·一「破幕」
+			Body: 逆时能重放法术，虚步能让你传送到飞弹的落点。施放禁忌字形会增加洞见。
+			Gate: 击败拜月教邪教徒
 		}
 
 		Blind: {
-			// Name: 禁·二「群盲」
-			// Body: 看一眼天界柱上的护盾。造它的人知道怎样让一群东西失去方向。
-			// Gate: 完成「破幕」，并扫描过一根天界柱
+			Name: 禁·二「群盲」
+			Body: 用群盲击中一群普通敌人，能让它们困惑 2 秒。
+			Gate: 用观测棱镜扫描任意一根天界柱
 		}
 
 		SoulEat: {
-			// Name: 禁·三「噬灵」
-			// Body: 月亮领主倒下以后，被你杀死的东西会留下一缕灵，可以收走。它尝起来像它生前的样子。
-			// Gate: 击败月亮领主
+			Name: 禁·三「噬灵」
+			Body: 用噬灵击杀敌人后，靠近留下的魂火就能恢复魔力。
+			Gate: 击败月亮领主
 		}
 
 		Eclipse: {
-			// Name: 禁·四「星蚀」
-			// Body: 以太与虚，立成一根柱。三秒里它站在月亮该站的地方，近旁的一切都不再恢复。
-			// Gate: 完成「噬灵」
+			Name: 禁·四「星蚀」
+			Body: 星蚀会在瞄准处立起光柱，持续攻击附近的敌人。施放后 3 秒内，你的魔力不会自然恢复。
+			Gate: 击败月亮领主
 		}
 
 		NameSeal: {
-			// Name: 禁·五「以命代魔」
-			// Body: 把名字签出去。这一页每耗一点魔力，就用半点生命来付。
-			// Gate: 完成「星蚀」
+			Name: 禁·五「以命代魔」
+			Body: 装上名之缄后，整页改用生命施法。每 2 点魔力改耗 1 点生命，生命低于 30% 时无法施放。
+			Gate: 击败月亮领主
 		}
 
 		Swallow: {
-			// Name: 第二座池
-			// Body: 一页字可以靠在身边的一座池上。池替你付五分之一，省下的魔力记在池的账上。
-			// Gate: 击败拜月教邪教徒
+			Name: 第二座池
+			Body: 装上吞池后，8 格内存有至少 30 点魔力的魔力池能分担 20% 的施法消耗。
+			Gate: 击败拜月教邪教徒
 		}
 
 		M4RebindGold: {
-			// Name: 金阶之礼
-			// Body: 光是守住法度的火。日耀之柱倒了，黄金才肯认下这份热。
-			// Gate: 击败拜月教邪教徒和日耀柱
+			Name: 金阶之礼
+			Body: 正午在地表举行重装订仪式，可以把字形书升到金阶。
+			Gate: 击败拜月教邪教徒和日耀柱
 		}
 
 		M4RebindQuint: {
-			// Name: 精粹阶之礼
-			// Body: 七种金属握在一只手里，手之上还有第五样：不锈，不变。它只在空气的尽头成形。
-			// Gate: 击败月亮领主
+			Name: 精粹阶之礼
+			Body: 在太空层把字形书升到精粹阶。用以太晶作阵核，另备七种金属和夜明锭。
+			Gate: 击败月亮领主
 		}
 
 		M4Sky: {
-			// Name: 天穹盘
-			// Body: 地表线以上，天会回应一块平平的盘子。它能放下一块石头，松开星子，或让一轮饿月提前放手。
-			// Gate: 击败拜月教邪教徒
+			Name: 天穹盘
+			Body: 把天穹盘摆在太空层，可以召来陨石或流星雨，也可以提前结束南瓜月或霜月。
+			Gate: 击败拜月教邪教徒
 		}
 
 		M4Transplant: {
-			// Name: 移脉
-			// Body: 脉不属于脚下的石头。节点能被提起，搬一小段，放在需要它的地方。每搬一次，劲头弱一成。
-			// Gate: 击败拜月教邪教徒
+			Name: 移脉
+			Body: 用移脉钳把节点收进晶球，再放到别处。每搬一次，节点强度降低 10%。
+			Gate: 击败拜月教邪教徒
 		}
 
 		M4Create: {
-			// Name: 立枢
-			// Body: 一颗阶 3 以上的晶体，在对的地方献出去，会醒出一个新节点。比老节点弱，但它是新的。
-			// Gate: 击败月亮领主
+			Name: 立枢
+			Body: 用 3 阶以上、不含熔的晶体举行立枢仪式，可以造出一个较弱的新节点。
+			Gate: 击败月亮领主
 		}
 	}
 
@@ -751,30 +757,33 @@ Alchemy: {
 
 Glyphs: {
 	Book: {
-		SlotLine: "{0}槽 {1}：{2}"
-		SlotLocked: "{0}槽 {1}：{2}（未研究）"
+		SlotLine: "{0}页 {1}：{2}"
+		SlotLocked: "{0}页 {1}：{2}（未学会）"
 		ActiveMark: "▶ "
-		StatsLine: 蓄力 1/2/3 段：{0} / {1} / {2} 魔力，最多 {3} 个弹幕
-		CoreLine: 书芯：{0}（品质 {1}），本体区 {2}
-		NoCore: 没有书芯。鼠标拿着晶体，右键这本书放入
+		StatsLine: 下一发耗魔（按蓄力段数）  {0}
+		LifeStatsLine: 下一发消耗生命（按蓄力段数）  {0}
+		PactStatsLine: 下一发消耗 {0} 魔力，另耗 {1} 生命
+		CoreLine: "{0}书芯（品质 {1}），法术伤害 +{2:0.#}%"
+		NoCore: 拿起 2 阶以上的晶体，右键这本书装入书芯
+		RemoveCore: Shift + 右键取出书芯
 		Controls:
 			'''
 			左键轻点施放，按住蓄力。手持时右键翻页
-			背包里右键会用预设改写当前页，Shift + 右键取出书芯
+			背包里右键会用预设覆盖当前页
 			'''
-		SlotSwitched: 槽 {0}：{1}
-		PresetChanged: 槽 {0} 换成 {1}
+		SlotSwitched: 第 {0} 页：{1}
+		PresetChanged: 第 {0} 页换成了{1}
 		Locked: 这一页还有没学会的字形或印。到研究桌改写，或右键换页。
 		TooMany: 你放出的法术太多了，等一会儿。
 		StarterLearned: 你学会了最初的字形：{0}
 		CoreInserted: 书芯已放入：{0}
 		CoreRemoved: 书芯已取出。
-		CoreNeedsResearch: 你还没研究书芯。
+		CoreNeedsResearch: 在研究桌完成「晶体」后就能装入书芯。
 		StageUp: 蓄力 {0} 段
 		StageLost: 蓄力被打断！
 		TooLong: 这条链对你的书还太长（打倒一个 Boss 后才能写 4 个字形）。
 		NoCircle: '''"阵"形态暂时还不能施放。'''
-		BindingLine: 装订：{0}（{1}/8），基础伤害 {2:0.0}，耗魔倍率 ×{3:0.0}
+		BindingLine: "{0}（{1}/8）  ·  每页 {2} 格  ·  形态耗魔 ×{3:0.0}"
 		Tier1: 铅阶
 		Tier2: 锡阶
 		Tier3: 铁阶
@@ -784,56 +793,177 @@ Glyphs: {
 		Tier7: 金阶
 		Tier8: 精粹阶
 		NextTierLine: 下一阶：{0}
-		NextTierUnknown: ？
 	}
 
 	Assembly: {
 		Title: 字形拼装
-		Palette: 已研究的字形
+		Palette: 拖到书页上，右键移除
 		KindForm: 形态
 		KindEffect: 效果
 		KindEnhance: 强化
 		KindControl: 连放
 		KindTrigger: 触发
+
+		Category: {
+			Form: 决定法术怎么打出去。每放一个形态，就开始一个新法术。
+			Effect: 决定命中时发生什么。有些效果还能改变地形。
+			Enhance: 改变法术的威力、范围或飞行方式。有些强化需要搭配特定效果。
+			Control: 把几个法术合在一发里，或用「顿」把它们分开。
+			Trigger: 让一个法术在命中或延时后放出下一个法术。
+			Seal: 装在页码旁的紫色印位，影响整页，不占法术的格子。
+		}
+
 		Slot: 页 {0}
-		SlotActive: 页 {0}（当前）
+		SlotActive: 正在使用第 {0} 页。手持字形书时右键翻页
 		SlotLocked: 页 {0}　装订至 2 阶，或击败克苏鲁之眼、世界吞噬怪、克苏鲁之脑或骷髅王之一
 		SlotBinding: 页 {0}　装订至 {1} 阶后开放
-		Head: 页首
-		Hover: "{0}（{1}），延迟 {2}，耗魔 +{3}，{4}"
 		HoverLocked: "{0}：未研究"
-		PlaceForm: 开始一个法术
-		PlaceModifier: 接在形态后，或放到页首
-		PlaceModifierBody: 接在形态后
-		Help: 先放形态，比如投射。再接最多 3 个字形，比如点燃。放入下一个形态就开始新的法术。页首影响整页。右键移除字形。金色标记表示装备页，蓝底标记正在查看的页。用箭头查看每次施法。红色或空白的行会保留上次保存的内容。
-		Saved: 页 {0}：{1}
-		Cleared: 页 {0} 是空的：留着上一页
+		PlaceForm: 拖到书页上，开始一个新法术
+		PlaceModifier: 接在形态后，放在页首则影响整页
+		PlaceModifierBody: 接在要强化的形态后
+		Replace: 这一页已满，松开会替换「{0}」
+		MissingSeal: 还没学会「{0}」，右键取下这个印才能施放
+		NoConvertCore: 转魔还没生效。先在背包里给书装上晶体
+		PreviewBasis: 按未蓄力时连续命中同一目标估算。伤害未计入装备加成、敌人防御和额外效果。
+		SlotInspect: 点击预览第 {0} 页，手持字形书时右键翻页
+		Locked: 未学会
+		LearnTable: 在研究桌完成「{0}」
+		LearnDesk: 在研究书斋完成「{0}」
+		LearnUltimate: 举行对应的铸终仪式，再在背包中右键所得的终极字形
+		Mana: 基础消耗 {0} 魔力
+		Delay: 施放间隔 {0:+0.##;-0.##} 秒
+		Insight: 洞见 +{0}，溢出时额外消耗生命
+		Ultimate: 蓄力到第 {0} 段触发，冷却 {1} 秒。每本书只能装一个终极字形
+		PlaceControl: 放在要一起施放的法术前
+		PlacePause: 放在两个法术之间
+		PlaceTrigger: 接在投射、触碰或落雷后，再放一个形态
+		PlaceTimer: 接在投射后，再放一个形态
+		PlaceSeal: 拖到页码旁的紫色印位，整页生效
+		NeedSealSlot: 把字形书装订到铜阶就能装印
+		RemoveGlyph: 拖动可换位置，右键移除
+		RemoveSeal: 此印影响整页，右键取下
+		EmptyFirst: 先拖入一个形态，比如投射
+		EmptyNext: 拖入效果或强化，或用另一个形态开始新法术
+		NotSaved: 第 {0} 页未保存，仍用原来的法术
+		Unsaved: 未保存
+		Cast: 第 {0} 发
+		ReleaseDetails: 基础间隔 {0:0.##} 秒  ·  弹幕上限 {1}/{2}
+		LifeRotation: 未蓄力  ·  预计每秒伤害 {0:0.#}  ·  每秒消耗 {1:0.#} 生命
+		ManaCost: "{0} 魔力"
+		LifeCost: "{0} 生命"
+		MixedCost: "{0} 魔力 + {1} 生命"
+		MixedRotation: 未蓄力  ·  预计每秒伤害 {0:0.#}  ·  每秒消耗 {1:0.#} 魔力和 {2:0.#} 生命
+		EtchSpent: 这个法术只会引爆。把铭痕放到另一个法术里
+		EtchNeedsEffect: 铭痕还没生效。在同一个法术里加上点燃或推开
+		Help:
+			'''
+			先把投射拖到书页，再接上点燃，试试射出火球。
+			每个形态开始一个新法术，后面最多再接 {0} 个字形。
+			点击页码看预览。金边标出正在用的页，手持书时右键翻页。
+			能施放的改动会自动保存。空页或出错时保留原来的内容。
+			'''
+		Saved: 第 {0} 页已保存
 		CircleCount: 已放阵：{0} / {1}
 		NoBook: 请携带字形书，或手持守钟战锤。
 		NeedTable: 站到研究桌或研究书斋旁边才能拼装。
 		Danger: 这里太危险：附近有 Boss 或事件。
 		InsertPause: 第 {0} 格插入「顿」并保存
 
+		Effect: {
+			Bolt: 射出一枚飞弹，蓄力后会散射多枚飞弹
+			Touch: 横扫面前的敌人
+			Self: 放出跟随你的光环，反复攻击靠近的敌人
+			Strike: 在瞄准处落下一道雷，蓄力后两侧也会落雷
+			Ignite: 命中的敌人会着火，也能烧掉蛛网
+			Freeze: 使敌人减速并受到霜冻伤害，还能冻结水面
+			Dig: 挖开命中的方块，遇到矿石会沿着矿脉挖掘
+			Push: 击退敌人，也能清掉草丛和蛛网
+			Foot: 在脚下留下法阵，连续攻击周围的敌人 3 次
+			Heal: 法术落地时为你恢复生命，并治疗落点附近的同队玩家
+			Disrupt: 使普通敌人陷入困惑，也能拨动落点附近的一个开关或拉杆
+			Soak: 打湿敌人并使其短暂减速，还能让熔岩表面结成黑曜石
+			Drain: 命中敌人时恢复魔力，也能抽走落点附近的液体
+			Pull: 把敌人拉向施法处，并让你能从更远处拾取物品
+			Light: 标记敌人，使其受到更多伤害，还能照亮落点并找出矿石
+			Corrode: 让敌人中毒并降低防御，也能清掉荆棘和蛛网
+			Root: 使敌人减速，也能让落点附近裸露的泥土和淤泥长草
+			Gust: 把能被击退的普通敌人抛起，并让你短暂缓降
+			Shatter: 降低命中敌人的防御，也能打碎落点附近的冰块
+			Purify: 清除落点一带的部分不谐，并对不谐生物造成更多伤害
+			Area: 扩大法术范围，还能让投射的飞弹在消失时爆炸
+			Split: 法术结束时散出较弱的碎片
+			Seek: 飞弹会追踪附近的敌人，触碰和落雷会自动瞄准
+			Delay: 推迟攻击，伤害提高 15%。投射的飞弹会停下，等敌人靠近时爆炸
+			Chain: 首次命中后，电弧会跳向 {0} 格内的另一个敌人，优先攻击辉光标记的目标
+			CircleTrap: 在瞄准处布下法阵，敌人踏入时爆发一次
+			CircleAmp: 让穿过光环的友方魔法弹打得更痛，站在环内施法也会增伤
+			CircleZone: 你和队友在阵内恢复生命更快、受到伤害更少，附加效果会反复打击阵内敌人
+			Haste: 飞弹速度提高 50%，法术伤害降低 10%
+			Heavy: 法术伤害提高 25%，飞弹速度降低 20%
+			DoubleCast: 同时施放后面的 2 个法术
+			TripleCast: 同时施放后面的 3 个法术
+			Pause: 在这里结束连放，后面的法术留到下次施放
+			Trigger: 飞弹第一次撞上敌人或墙壁、触碰命中或落雷落地时，会放出紧接的法术
+			Timer: 飞弹飞出约 0.25 秒后施放下一个法术。飞弹提前消失时立即施放
+			Ray: 短暂射出随瞄准方向转动的光束，持续打击光束中的敌人
+			Orbit: 让字形绕着你旋转，打击碰到的敌人
+			Summon: 短暂召来一个随从，向附近的敌人发射带有附加效果的飞弹
+			Phase: 让投射飞弹和射线穿过墙壁
+			Frost: 使敌人减速。趁普通敌人身上还有霜时再次命中，可以短暂冻住它
+			Mist: 降低敌人的接触伤害，也让敌人更不容易盯上你
+			Thorn: 片刻后在命中的敌人脚下长出晶刺，钉住普通敌人或让首领减速
+			Decay: 命中后削弱敌人的防御，效果会逐渐加深
+			Thunder: 使敌人带电。下次字形攻击命中时，部分伤害会传给附近最多 2 个敌人
+			Bind: 把普通敌人限制在命中处附近，并使首领减速
+			Echo: 每次施法有 6% 的几率在 0.6 秒后再放一次，伤害减半
+			Overload: 可以继续蓄到第 4 段，以更多魔力换取更高伤害
+			Convert: 按书芯的魔素给本页的法术附加效果，已加满 3 个字形的法术除外
+			Pact: 每次施法消耗最大生命的 3% 来增加伤害。生命不足一半时无法施放
+			Sunfall: 从瞄准处上方降下日光柱，连续灼烧敌人
+			Starshatter: 从瞄准处向四周射出 16 枚追踪敌人的碎片
+			NebulaFall: 在瞄准处召来一团星云，吸拢普通敌人后爆炸
+			Starfall: 召来 5 颗星，在瞄准处附近依次坠落并炸开
+			PoolSwallow: 8 格内的魔力池存有至少 30 点魔力时，可以分担 20% 的施法消耗
+			Rewind: 3 秒后再放一次法术，伤害减半。重放时你会短暂减速
+			VoidStep: 飞弹消失时，你会传送到落点附近。短时间内再次传送会消耗生命
+			Blindcrowd: 使击中的普通敌人困惑 2 秒
+			SoulEat: 击杀敌人后留下魂火，靠近拾取可恢复魔力
+			Eclipse: 在瞄准处立起光柱，反复攻击附近的敌人。施放后 3 秒内魔力不会自然恢复
+			NameSeal: 每 2 点魔力改用 1 点生命支付，向上取整。生命低于 30% 时无法施放
+			Etch: 命中时留下铭痕，持续伤敌 {0} 秒。需搭配点燃、推开等效果，直接伤害降低 {1:0.#}%。可在另一个法术上装「引爆」
+			Detonate: 命中时引爆你留在敌人身上的铭痕。蓄力越久，引爆伤害越高
+		}
+
 		Problem: {
-			Empty: 空
+			Empty: 空页不会保存。拖入一个形态开始拼装。
 			TooLong: 太长：最多 {0} 格
 			NotResearched: 未研究或未知字形
 			NoForm: 先放一个形态，例如投射或触碰。
-			Rule: 不允许：分裂和连锁不能同句；追踪只配投射 / 触碰 / 落雷；延时只配投射 / 落雷 / 脚下
+			Rule: 这些字形不能一起施放。请检查标红的格子。
+			Duplicate: 同一个法术不能重复添加同一种字形。右键移除多余的一个。
+			SplitChain: 同一个法术只能选分裂或连锁。右键移除其中一个。
+			Seek: 追踪只能用在投射、触碰或落雷上。
+			Delay: 要用延时，请把形态换成投射、落雷或脚下。
+			Phase: 相位只能用在投射或射线上。
+			NoBranches: 这个形态不能分裂或连锁。试试换成投射。
+			TwoTriggers: 同一个法术只能选触发或定时。右键移除其中一个。
+			Trigger: 触发只能用在投射、触碰或落雷上。
+			Timer: 定时只能接在投射后面。
+			Rewind: 逆时后面要有能重放的法术。
+			FirstPause: 不能从「顿」开始。把它放到两个法术之间。
 			HeadBad: 算上页首，每个法术最多加 3 个字形。请移除一个。
-			GroupBad: 一发至多 6 句，自身、脚下、环绕、召唤、星蚀各限一次。请分开发。
-			TooManyProjectiles: 这一发的弹幕超过 12 个。用「顿」分开发，或减少分裂。
+			GroupBad: 用「顿」分成两发。每发最多 6 个法术，自身、脚下、环绕、召唤和星蚀各限一次。
+			TooManyProjectiles: 这一发的弹幕超过 12 个。用「顿」分成两发，或减少分裂。
 			CastEmpty: 双诵后要接 2 个法术，三诵后要接 3 个。请补齐或移到更靠前的位置。
-			TriggerBad: 投射能带触发或定时，触碰和落雷只能带触发。后续法术要用投射、触碰、落雷或脚下。
-			TriggerEmpty: 触发或定时后面紧接一个法术，不能留空或接双诵、三诵、顿。
+			TriggerBad: 后续法术只能用投射、触碰、落雷或脚下开头。
+			TriggerEmpty: 触发或定时需要一个后续法术。接上投射、触碰、落雷或脚下。
 			TooDeep: 想让后续法术再次触发，请先把书升到 4 阶。
 		}
 
-		HeadHint: 页首放效果或强化，整页的法术都生效
-		ReleaseLine: 第 {0} 发｜{1} 个法术｜延迟 {2}｜等待 {3}｜伤害 {4}｜耗魔 {5}｜弹幕 {6}/12
-		ArrangeLine: 伤害倍率 ×{0:0.00}（上限 1.61）
-		ArrangeCapped: ，已到顶
-		RotationLine: 一轮：单体每秒伤害 {0:0.0}｜每秒耗魔 {1:0.0}
+		HeadHint: 页首字形会影响整页，右键移除
+		ReleaseLine: 伤害 {0}  ·  {1}  ·  间隔 {2:0.##} 秒
+		ArrangeCapped: 达到伤害上限，伤害和消耗均降低 {0:0.#}%
+		RotationLine: 未蓄力  ·  预计每秒伤害 {0:0.#}  ·  每秒消耗 {1:0.#} 魔力
 		BookHint: 在研究桌或研究书斋旁按 {0} 拼装字形页
 		BookUnbound: 在控制设置里绑定字形拼装键，站到研究桌或研究书斋旁使用
 	}
@@ -1164,48 +1294,48 @@ Ritual: {
 		}
 
 		Rebind8: {
-			// Name: 重装订·精粹阶
-			// Success: 法阵稳住，书页浮起无色的光：书已装订到精粹阶。
+			// Name: Rebinding - Quintessence
+			// Success: The circle steadies. The book is bound to the quintessence tier.
 		}
 
 		ForgeUltSolar: {
-			// Name: 铸终·焚日
-			// Success: 日耀碎片烧到最后，一枚终极字形落在石上：焚日。
+			// Name: Final Cast - Sunfall
+			// Success: The solar fragments burn down. An ultimate glyph remains: Sunfall.
 		}
 
 		ForgeUltVortex: {
-			// Name: 铸终·碎星
-			// Success: 星旋碎片转到最后，一枚终极字形落在石上：碎星。
+			// Name: Final Cast - Starshatter
+			// Success: The vortex fragments spin down. An ultimate glyph remains: Starshatter.
 		}
 
 		ForgeUltNebula: {
-			// Name: 铸终·星云坠
-			// Success: 星云碎片沉到最后，一枚终极字形落在石上：星云坠。
+			// Name: Final Cast - Nebula Fall
+			// Success: The nebula fragments settle. An ultimate glyph remains: Nebula Fall.
 		}
 
 		ForgeUltStardust: {
-			// Name: 铸终·星陨
-			// Success: 星尘碎片落到最后，一枚终极字形落在石上：星陨。
+			// Name: Final Cast - Starfall
+			// Success: The stardust fragments fall. An ultimate glyph remains: Starfall.
 		}
 
 		CallMeteor: {
-			// Name: 唤陨
-			// Success: 天空松手，落下一块石头。
+			// Name: Call Meteor
+			// Success: A stone falls from the sky.
 		}
 
 		StarShower: {
-			// Name: 星雨
-			// Success: 星从头顶松开。
+			// Name: Star Shower
+			// Success: Stars fall from overhead.
 		}
 
 		FinalMoon: {
-			// Name: 终月
-			// Success: 月亮提前放了手。
+			// Name: Final Moon
+			// Success: The moon lets go early.
 		}
 
 		NodeCreate: {
-			// Name: 立枢
-			// Success: 晶体碎开，阵心上方亮起一个新节点。
+			// Name: Found a Node
+			// Success: The crystal breaks, and a new node lights above the rite core.
 		}
 	}
 
@@ -1569,7 +1699,7 @@ Items: {
 
 	ResearchDeskItem: {
 		DisplayName: 研究书斋
-		Tooltip: 2 级研究桌。能研究高阶笔记，辅助完成只要 1.5 倍花费
+		Tooltip: 2 级研究桌。能研究高阶笔记，跳过解谜只要 1.5 倍花费
 	}
 
 	BrassCrucibleItem: {
@@ -1901,14 +2031,14 @@ NPCs: {
 		DisplayName: 学者
 
 		TownNPCMood: {
-			// Content: 我很满足。
-			// NoHome: 我讨厌没有家。
-			// FarFromHome: 我离家太远了。
-			// LoveSpace: 我非常喜欢有这么大的空间。
-			// DislikeCrowded: 我不喜欢这么拥挤。
-			// HateCrowded: 我讨厌这么拥挤。
-			// LikeNPC_Princess: 我喜欢 {NPCName}。
-			// Princess_LovesNPC: 我喜欢 {NPCName}。
+			// Content: I am content.
+			// NoHome: I hate having no home.
+			// FarFromHome: I am too far from home.
+			// LoveSpace: I love having this much space.
+			// DislikeCrowded: I don't like being this crowded.
+			// HateCrowded: I hate being this crowded.
+			// LikeNPC_Princess: I like {NPCName}.
+			// Princess_LovesNPC: I like {NPCName}.
 		}
 
 		// Census.SpawnCondition: Conditions unknown
@@ -1931,18 +2061,18 @@ NPCs: {
 		DisplayName: 女巫
 
 		TownNPCMood: {
-			// Content: 我很满足。
-			// NoHome: 我讨厌没有家。
-			// FarFromHome: 我离家太远了。
-			// LoveSpace: 我非常喜欢有这么大的空间。
-			// DislikeCrowded: 我不喜欢这么拥挤。
-			// HateCrowded: 我讨厌这么拥挤。
-			// LikeBiome: 我喜欢{BiomeName}。
-			// DislikeBiome: 我不喜欢{BiomeName}。
-			// LikeNPC: 我喜欢{NPCName}。
-			// DislikeNPC: 我不喜欢{NPCName}。
-			// LikeNPC_Princess: 我喜欢 {NPCName}。
-			// Princess_LovesNPC: 我喜欢 {NPCName}。
+			// Content: I am content.
+			// NoHome: I hate having no home.
+			// FarFromHome: I am too far from home.
+			// LoveSpace: I love having this much space.
+			// DislikeCrowded: I don't like being this crowded.
+			// HateCrowded: I hate being this crowded.
+			// LikeBiome: I like the {BiomeName}.
+			// DislikeBiome: I dislike the {BiomeName}.
+			// LikeNPC: I like {NPCName}.
+			// DislikeNPC: I dislike {NPCName}.
+			// LikeNPC_Princess: I like {NPCName}.
+			// Princess_LovesNPC: I like {NPCName}.
 		}
 
 		// Census.SpawnCondition: Conditions unknown
@@ -2085,6 +2215,7 @@ Projectiles: {
 	// UltimateShardProj.DisplayName: Ultimate Shard Proj
 	// UltimateStarProj.DisplayName: Ultimate Star Proj
 	// UltimateSunfallProj.DisplayName: Ultimate Sunfall Proj
+	// EtchBurst.DisplayName: Etch Burst
 }
 
 Configs: {

@@ -216,17 +216,17 @@ Research: {
 		A_M3s_Note_Seal3: Debt Seal
 		A_M3s_Ray: Ray
 		A_M3s_Orbit: Orbit
-		A_M3s_Summon: Summon
+		A_M3s_Summon: Familiar
 		A_M3s_Phase: Phase
-		A_M3s_Frost: Frostbind
-		A_M3s_Mist: Mistveil
+		A_M3s_Frost: Rime
+		A_M3s_Mist: Veil of Mist
 		A_M3s_Thorn: Crystal Thorn
 		A_M3s_Decay: Decay
-		A_M3s_Thunder: Thunder
-		A_M3s_Bind: Bind
+		A_M3s_Thunder: Stormstrike
+		A_M3s_Bind: Spirit Bind
 		A_M3s_Echo: Echo
 		A_M3s_Overload: Overload
-		A_M3s_Convert: Convert
+		A_M3s_Convert: Transmute
 		A_M3s_Pact: Pact
 		A_M4i_Note_Veil: Forbidden I: Break the Veil
 		A_M4i_Note_Blind: Forbidden II: Blind the Crowd
@@ -241,8 +241,8 @@ Research: {
 		A_M4u_Glyph_PoolSwallow: Pool Swallow
 		A_M4i_Glyph_Rewind: Rewind
 		A_M4i_Glyph_VoidStep: Void Step
-		A_M4i_Glyph_Blindcrowd: Blind Crowd
-		A_M4i_Glyph_SoulEat: Soul Eat
+		A_M4i_Glyph_Blindcrowd: Blind the Crowd
+		A_M4i_Glyph_SoulEat: Soul Eater
 		A_M4i_Glyph_Eclipse: Eclipse
 		A_M4i_Glyph_NameSeal: Name Seal
 		A_M4b_Note_RebindGold: Rite of the Gold Tier
@@ -280,15 +280,21 @@ Research: {
 		Title: Research Table
 		Notes: Notes
 		Cost: Cost:
+		BoardControls: Left: place  Right: lift
+		BoardHelpTag: How to link
+		OpeningNote: Opening note…
+		PickAgain: Click the note again to open its board.
+		AssistShort: Skip for ×{0}
+		AssistPay: Pay the amounts below to learn this note without linking the board.
 		Complete: Complete
-		Assist: Assist (x2 cost)
-		Clear: Clear board
-		Help: Left-click to place, right-click to remove. Link all anchors using identical aspects or direct neighbours on the synthesis tree. Each cell borrows 1 point. You get the pieces back before paying the base cost.
+		Assist: Skip for ×2
+		Clear: Clear
+		Help: Choose an aspect below and connect all gold-rimmed cells. Each neighbour must match or be a direct ingredient of the other. Each cell borrows 1 point, returned before you pay.
 		Pieces: On the board now, {0}. These points return before payment.
 		Linked: All anchors linked.
-		NotLinked: Anchors not linked yet.
+		NotLinked: Link gold-rimmed cells with matching aspects or their ingredients.
 		Done: Already researched.
-		Locked: Needs first: {0}
+		Locked: Requires {0}
 		Unlocks: Unlocks: {0}
 		Missing: Short by {0}
 		TryScan: Scan {0} for {1}
@@ -303,7 +309,7 @@ Research: {
 		SiteLow: Desk site  {0}/{1}  ·  Need {2} more. Use chalk to look for a nearby node.
 		TierTable: Table level 1 - aura {0}
 		TierDesk: Desk level 2 - aura {0}
-		AssistDesk: Assist (x1.5 cost)
+		AssistDesk: Skip for ×1.5
 		Synth: Synthesis
 		SynthBack: Back to board
 		SynthTitle: Aspect Synthesis
@@ -408,7 +414,7 @@ Research: {
 
 		GlyphsDeep: {
 			Name: Deep Glyphs
-			Body: There are deeper glyphs under the first set, such as Split and Seek. Research this note to learn them.
+			Body: Make bolts chase enemies or send arcs leaping between them. You can also leave marks that deal damage over time and detonate them with another spell.
 		}
 
 		Brewing: {
@@ -526,85 +532,85 @@ Research: {
 
 		Seal: {
 			Name: Seals and the Open Hand
-			Body: A glyph page can carry a seal beside it. After the Wall of Flesh, you can learn the first seal: a page that answers on its own.
+			Body: Drag Echo into a purple slot on the left of a page for a chance to repeat each cast. Seal slots open at the Copper tier.
 			Gate: defeat the Wall of Flesh
 		}
 
 		Seal2: {
 			Name: Second Seals
-			Body: After the three mechanical bosses, you can learn two more seals: a strike charged to a fourth beat, and a page that takes the book core's own aspects.
+			Body: Overload lets you charge to stage 4. Transmute adds an effect from the book core to each spell with room for another modifier.
 			Gate: defeat all three mechanical bosses
 		}
 
 		Seal3: {
 			Name: Debt Seal
-			Body: After Plantera, you can learn the last seal: a page paid with life, and several forms that stay beside the caster.
+			Body: Pact spends 3% of your maximum life per cast for extra damage. You cannot cast this page below half life.
 			Gate: defeat Plantera
 		}
 
 		Veil: {
 			Name: Forbidden I: Break the Veil
-			Body: After the Lunatic Cultist falls, a few lines in the old book can be read another way. Two of those glyphs cost more than mana.
+			Body: Rewind repeats a cast. Void Step teleports you to where a bolt lands. Casting forbidden glyphs raises Insight.
 			Gate: defeat the Lunatic Cultist
 		}
 
 		Blind: {
 			Name: Forbidden II: Blind the Crowd
-			Body: Look at the shield on a Celestial Pillar. Research this note to learn Blind Crowd.
-			Gate: finish Break the Veil, and scan a Celestial Pillar
+			Body: Blind Crowd confuses ordinary enemies caught in your spell for 2 seconds.
+			Gate: scan any Celestial Pillar with the Observation Prism
 		}
 
 		SoulEat: {
 			Name: Forbidden III: Eat Spirit
-			Body: After the Moon Lord falls, things you kill leave a bit of spirit that you can take. Research this note to learn Soul Eat.
+			Body: Defeat enemies with Soul Eat and collect the wisps they leave behind to recover mana.
 			Gate: defeat the Moon Lord
 		}
 
 		Eclipse: {
 			Name: Forbidden IV: Star Eclipse
-			Body: Aether and Void can stand as a pillar. For 3 seconds it sits where the moon should be, and nearby recovery stops.
-			Gate: finish Eat Spirit
+			Body: Eclipse creates a pillar of light that repeatedly strikes nearby enemies. Your natural mana regeneration stops for 3 seconds.
+			Gate: defeat the Moon Lord
 		}
 
 		NameSeal: {
 			Name: Forbidden V: Life for Mana
-			Body: Sign the name away. For every 1 mana this page spends, it also spends half a point of life.
-			Gate: finish Star Eclipse
+			Body: Name Seal replaces mana costs with 1 life for every 2 mana, rounded up. You cannot cast this page below 30% life.
+			Gate: defeat the Moon Lord
 		}
 
 		Swallow: {
 			Name: The Second Pool
-			Body: A page can draw from a nearby mana pool. The pool pays one fifth of the cost, and the saved mana is taken from the pool.
+			Body: With Pool Swallow, a Mana Pool within 8 tiles can cover 20% of your casting cost if it holds at least 30 mana.
 			Gate: defeat the Lunatic Cultist
 		}
 
 		M4RebindGold: {
 			Name: Rite of the Gold Tier
-			Body: After the Lunatic Cultist and the Solar Pillar, you can rebind a glyph book to the gold tier.
+			Body: Rebind your Glyph Book on the surface at noon to reach the Gold tier.
 			Gate: defeat the Lunatic Cultist and the Solar Pillar
 		}
 
 		M4RebindQuint: {
 			Name: Rite of the Quintessence Tier
-			Body: After the Moon Lord, you can rebind a glyph book to the quintessence tier.
+			Body: Rebind the book in Space to reach the Quintessence tier. Use an Aether crystal at the core and offer the seven metals and Luminite Bars.
 			Gate: defeat the Moon Lord
 		}
 
 		M4Sky: {
 			Name: Sky Disc
-			Body: Above the surface line, a flat disc can call a meteor, loosen a star shower, or end a hungry moon early.
+			Body: Place a Sky Disc in Space to call down a meteor or a star shower, or end a Pumpkin Moon or Frost Moon early.
 			Gate: defeat the Lunatic Cultist
 		}
 
 		M4Transplant: {
 			Name: Transplant Ley
-			Body: A node can be lifted and moved a short way to where you need it. Each move makes it 10% weaker.
+			Body: Use Ley Pliers to move a node in a crystal sphere. It loses 10% of its strength each time you move it.
 			Gate: defeat the Lunatic Cultist
 		}
 
 		M4Create: {
 			Name: Found a Node
-			Body: Offer a crystal of tier 3 or higher in the right place to wake a new node. It is weaker than an old node, but it is new.
+			Body: Use a tier 3 or higher crystal without Melt in the Found a Node rite to create a weaker node.
 			Gate: defeat the Moon Lord
 		}
 	}
@@ -751,30 +757,33 @@ Alchemy: {
 
 Glyphs: {
 	Book: {
-		SlotLine: "{0}Slot {1}: {2}"
-		SlotLocked: "{0}Slot {1}: {2} (not researched)"
+		SlotLine: "{0}Page {1}: {2}"
+		SlotLocked: "{0}Page {1}: {2} (not researched)"
 		ActiveMark: "> "
-		StatsLine: Charge 1/2/3: {0} / {1} / {2} mana, up to {3} projectiles
-		CoreLine: Book core: {0} (quality {1}), body zone {2}
-		NoCore: No book core. Right-click this book with a crystal on the cursor
+		StatsLine: Next cast by charge stage: {0} mana
+		LifeStatsLine: Next cast by charge stage: {0} life
+		PactStatsLine: Next cast by charge stage: {0} mana plus {1} life
+		CoreLine: "{0} core (quality {1}), +{2:0.#}% spell damage"
+		NoCore: Right-click this book with a tier 2 or higher crystal to set a core
+		RemoveCore: Shift + right-click to remove the core
 		Controls:
 			'''
 			Tap to cast or hold to charge. Right-click in hand to turn the page
-			Right-click in inventory to replace this page with a preset. Shift + right-click removes the core
+			Right-click in inventory to overwrite the current page with a preset
 			'''
-		SlotSwitched: Slot {0}: {1}
-		PresetChanged: Slot {0} now holds {1}
+		SlotSwitched: Page {0}: {1}
+		PresetChanged: Page {0} now holds {1}
 		Locked: This page needs research. Rewrite it at a Research Table or switch pages.
 		TooMany: Too many of your spells are in the air.
 		StarterLearned: You learn the first glyphs: {0}
 		CoreInserted: Book core set: {0}
 		CoreRemoved: Book core taken out.
-		CoreNeedsResearch: You have not researched book cores yet.
+		CoreNeedsResearch: Research Crystals at a Research Table to set a book core.
 		StageUp: Charge {0}
 		StageLost: Charge broken!
 		TooLong: This chain is too long for your book yet (defeat a boss to write 4 glyphs).
 		NoCircle: The circle form cannot be cast yet.
-		BindingLine: Binding: {0} ({1}/8), base damage {2:0.0}, mana x{3:0.0}
+		BindingLine: "{0} ({1}/8)  ·  {2} slots per page  ·  Form mana cost ×{3:0.0}"
 		Tier1: Lead
 		Tier2: Tin
 		Tier3: Iron
@@ -784,56 +793,177 @@ Glyphs: {
 		Tier7: Gold
 		Tier8: Quintessence
 		NextTierLine: Next tier: {0}
-		NextTierUnknown: ?
 	}
 
 	Assembly: {
 		Title: Glyph Assembly
-		Palette: Researched glyphs
+		Palette: Drag glyphs onto a page. Right-click to remove
 		KindForm: Form
 		KindEffect: Effect
 		KindEnhance: Enhance
 		KindControl: Multi-cast
 		KindTrigger: Trigger
+
+		Category: {
+			Form: Choose how to cast. Each form starts a new spell.
+			Effect: Choose what happens on impact. Some effects also change terrain.
+			Enhance: Change power, range or flight. Some enhancements need a matching effect.
+			Control: Cast several spells together or separate them with Pause.
+			Trigger: Have a spell cast the next one on impact or after a delay.
+			Seal: A seal affects the whole page from its purple slot beside the page number.
+		}
+
 		Slot: Page {0}
-		SlotActive: Page {0} (active)
+		SlotActive: Page {0} is equipped. Right-click with the book in hand to turn the page
 		SlotLocked: Page {0} opens at binding tier 2 or after the Eye of Cthulhu, Eater of Worlds, Brain of Cthulhu or Skeletron
 		SlotBinding: Page {0} opens at binding tier {1}
-		Head: Head
-		Hover: "{0} ({1}), delay {2}, mana +{3}, {4}"
 		HoverLocked: "{0}: not researched"
-		PlaceForm: Starts a spell
-		PlaceModifier: After a form or in the page header
-		PlaceModifierBody: After a form
-		Help: Start with a form like Bolt. Add up to 3 glyphs such as Ignite. Another form starts a new spell. The header affects the whole page. Right-click to remove glyphs. Gold marks the equipped page, blue the page in view. Use the arrows to inspect each cast. Red or empty rows keep their last save.
-		Saved: Page {0}: {1}
-		Cleared: Page {0} is empty: it keeps its last page
+		PlaceForm: Drag onto a page to start a spell
+		PlaceModifier: After a form for one spell, or at the start for the whole page
+		PlaceModifierBody: Place after the form you want to modify
+		Replace: Page full. Drop to replace {0}
+		MissingSeal: You haven't learned {0}. Right-click to remove this seal before casting
+		NoConvertCore: Transmute is inactive. Fit a crystal to the book in your inventory
+		PreviewBasis: Estimates assume repeated uncharged hits on one target. Damage excludes gear, enemy defense and additional effects.
+		SlotInspect: Click to preview page {0}. Right-click with the book in hand to turn the page
+		Locked: Not learned
+		LearnTable: Complete "{0}" at a Research Table
+		LearnDesk: Complete "{0}" at a Research Desk
+		LearnUltimate: Complete the matching forging rite, then right-click the ultimate glyph in your inventory
+		Mana: Base cost {0} mana
+		Delay: Cast delay {0:+0.##;-0.##} s
+		Insight: Insight +{0}. Costs extra life at overflow
+		Ultimate: Triggers at charge stage {0} or higher. Shared {1} s cooldown. One ultimate per book
+		PlaceControl: Place before the spells to cast together
+		PlacePause: Place between spells
+		PlaceTrigger: Add to Bolt, Touch or Strike, then add a new form
+		PlaceTimer: Add to Bolt, then add a new form
+		PlaceSeal: Drag into a purple slot beside the page number to affect that page
+		NeedSealSlot: Rebind the book to Copper to open a seal slot
+		RemoveGlyph: Drag to move. Right-click to remove
+		RemoveSeal: Affects this page. Right-click to remove
+		EmptyFirst: Start by dragging in a form such as Bolt
+		EmptyNext: Add an effect or enhancement, or start another spell with a form
+		NotSaved: Page {0} unchanged. The previous spell is still saved
+		Unsaved: Unsaved
+		Cast: Cast {0}
+		ReleaseDetails: Base delay {0:0.##} s  ·  Projectile budget {1}/{2}
+		LifeRotation: Uncharged  ·  Est. damage/s {0:0.#}  ·  {1:0.#} life/s
+		ManaCost: "{0} mana"
+		LifeCost: "{0} life"
+		MixedCost: "{0} mana + {1} life"
+		MixedRotation: Uncharged  ·  Est. damage/s {0:0.#}  ·  {1:0.#} mana/s + {2:0.#} life/s
+		EtchSpent: This spell only detonates. Move Etch to another spell
+		EtchNeedsEffect: Etch is inactive. Try Ignite or Push in the same spell
+		Help:
+			'''
+			Drag Bolt onto a page, then add Ignite.
+			Each form starts a spell with up to {0} modifiers.
+			Click a page to preview it. Gold marks the active page. Right-click while holding the book to turn the page.
+			Valid edits save automatically. Empty or invalid pages keep their last save.
+			'''
+		Saved: Page {0} saved
 		CircleCount: Circles placed: {0} / {1}
 		NoBook: Carry a glyph book or hold a Vigil Hammer.
 		NeedTable: Stand next to a research table or a research desk to assemble glyphs.
 		Danger: Too dangerous here: a boss or an event is near.
 		InsertPause: Insert Pause at cell {0} and save
 
+		Effect: {
+			Bolt: Fires a bolt. Charge to fire a fan of bolts
+			Touch: Sweeps through nearby enemies in front of you
+			Self: Surrounds you with an aura that repeatedly hits nearby enemies
+			Strike: Calls down lightning where you aim, with extra strikes to either side when charged
+			Ignite: Sets enemies on fire and burns away cobwebs
+			Freeze: Slows enemies and inflicts Frostburn. Also freezes water
+			Dig: Mines blocks where the spell hits and follows connected veins of ore
+			Push: Knocks enemies away and clears grass and cobwebs
+			Foot: Leaves a circle at your feet that strikes nearby enemies 3 times
+			Heal: Restores your life when the spell lands and heals teammates near the landing spot
+			Disrupt: Confuses regular enemies and can flip a switch or lever near where the spell lands
+			Soak: Soaks and briefly slows enemies. Turns the surface of lava into obsidian
+			Drain: Restores mana on enemy hits and drains liquid near where the spell lands
+			Pull: Pulls enemies toward the spell's source and lets you pick up items from farther away
+			Light: Marks enemies to take more damage, lights up the landing spot and reveals ore
+			Corrode: Poisons enemies and lowers their defense, and clears thorns and cobwebs
+			Root: Slows enemies and grows grass on exposed dirt and mud near where the spell lands
+			Gust: Tosses regular enemies susceptible to knockback into the air and briefly grants Featherfall
+			Shatter: Lowers enemy defense and breaks ice blocks near where the spell lands
+			Purify: Cleanses some Dissonance where the spell lands and deals extra damage to discord creatures
+			Area: Widens the spell's reach and makes bolts explode when they disappear
+			Split: Scatters weaker shards when the spell ends
+			Seek: Bolts home in on enemies. Touch and Strike aim at nearby enemies
+			Delay: Delays the attack for 15% more damage. Bolts stop and explode when enemies approach
+			Chain: The first hit sends an arc to another enemy within {0} tiles. It favors enemies marked by Radiance
+			CircleTrap: Sets a circle where you aim that bursts once when an enemy enters it
+			CircleAmp: Boosts allied magic projectiles passing through the ring and spell damage for allies inside it
+			CircleZone: You and allies inside heal faster and take less damage, while added effects pulse against enemies inside
+			Haste: Increases bolt speed by 50% and reduces spell damage by 10%
+			Heavy: Increases spell damage by 25% and reduces bolt speed by 20%
+			DoubleCast: Casts the next 2 spells together
+			TripleCast: Casts the next 3 spells together
+			Pause: Ends the current group here, saving the remaining spells for later
+			Trigger: Casts the following spell when a bolt first hits a foe or wall, Touch hits, or Strike lands
+			Timer: The bolt casts the next spell after about 0.25 s, or as soon as it disappears if sooner
+			Ray: Fires a brief beam that follows your aim and repeatedly hits enemies in its path
+			Orbit: Sends glyphs spinning around you to strike enemies they touch
+			Summon: Briefly calls a familiar that fires bolts carrying the spell's effects at nearby enemies
+			Phase: Enables bolts and beams to pass through walls
+			Frost: Slows enemies. Hit a frosted enemy with Rime again to briefly freeze it, except bosses
+			Mist: Reduces enemy contact damage and makes enemies less likely to target you
+			Thorn: After a short delay, crystal spikes pin regular enemies in place or slow bosses
+			Decay: Lowers enemy defense by more the longer the effect lasts
+			Thunder: Charges an enemy. The next glyph hit passes part of its damage to up to 2 nearby enemies
+			Bind: Keeps regular enemies near where they were hit and slows bosses
+			Echo: Each cast has a 6% chance to repeat after 0.6 s at half damage
+			Overload: Unlocks a fourth charge stage that spends more mana for higher damage
+			Convert: Adds an effect from the book core to each spell with room for another modifier
+			Pact: Spends 3% of max life per cast for extra damage. You cannot cast this page below half life
+			Sunfall: Calls down a column of sunlight that repeatedly hits enemies where you aim
+			Starshatter: Scatters 16 homing shards from the point you aim at
+			NebulaFall: Creates a nebula where you aim that pulls in regular enemies before exploding
+			Starfall: Calls down 5 stars that fall and burst around where you aim
+			PoolSwallow: A Mana Pool within 8 tiles holding at least 30 mana can cover 20% of the mana cost
+			Rewind: Repeats the cast at half damage after 3 s and briefly slows you when it repeats
+			VoidStep: Teleports you near the spot where the bolt disappears. Teleporting again too soon costs life
+			Blindcrowd: Confuses regular enemies for 2 s
+			SoulEat: Defeated enemies leave wisps that restore mana when collected
+			Eclipse: Creates a pillar that repeatedly strikes nearby enemies. Stops natural mana regeneration for 3 s
+			NameSeal: Spends 1 life per 2 mana instead, rounded up. You cannot cast this page below 30% life
+			Etch: With effects like Ignite, trade {1:0.#}% hit damage for a mark that hurts for {0} s. Use Detonate in another spell
+			Detonate: Detonates your marks on hit. Higher charge stages make the burst stronger
+		}
+
 		Problem: {
-			Empty: Empty
+			Empty: Empty pages do not save. Drag in a form to start a spell.
 			TooLong: Too long: at most {0} cells
 			NotResearched: Not researched or unknown glyph
 			NoForm: Start with a form such as Bolt or Touch.
-			Rule: Not allowed: Split and Chain together; Seek only with Bolt / Touch / Strike; Delay only with Bolt / Strike / Foot
+			Rule: Check the highlighted glyph. These glyphs cannot be cast together.
+			Duplicate: This spell already has that glyph. Right-click to remove the duplicate.
+			SplitChain: Choose Split or Chain for this spell. Right-click to remove one.
+			Seek: Seek only works with Bolt, Touch or Strike.
+			Delay: Delay only works with Bolt, Strike or Underfoot.
+			Phase: Phase only works with Bolt or Ray.
+			NoBranches: This form cannot split or chain. Try Bolt instead.
+			TwoTriggers: Choose Trigger or Timer for this spell. Remove one.
+			Trigger: Trigger only works with Bolt, Touch or Strike.
+			Timer: Timer only works with Bolt.
+			Rewind: Move Rewind before the spell you want to repeat.
+			FirstPause: Move Pause between two spells. It cannot come first.
 			HeadBad: Each spell can have 3 modifiers including the header. Remove one.
-			GroupBad: Split the release. Limit it to 6 sentences and one each of Self, Foot, Orbit, Summon and Eclipse.
+			GroupBad: Split the cast with Pause. Each cast allows 6 spells and one each of Self, Underfoot, Orbit, Familiar and Eclipse.
 			TooManyProjectiles: Over 12 projectiles in one release. Add Pause or remove Split.
 			CastEmpty: Put 2 spells after Double Cast or 3 after Triple Cast. Add a spell or move the cast glyph earlier.
-			TriggerBad: Bolt accepts Trigger or Timer. Touch and Strike accept Trigger. Follow with Bolt, Touch, Strike or Underfoot.
-			TriggerEmpty: Put a spell directly after Trigger or Timer. Leave no gap and skip multi-cast glyphs here.
+			TriggerBad: Start the follow-up with Bolt, Touch, Strike or Underfoot.
+			TriggerEmpty: Add Bolt, Touch, Strike or Underfoot as the follow-up spell.
 			TooDeep: Upgrade the book to tier 4 to trigger another spell from a follow-up.
 		}
 
-		HeadHint: Put an effect or enhancement here to apply it to every spell on the page
-		ReleaseLine: Cast {0} | {1} spells | delay {2} | wait {3} | damage {4} | mana {5} | shots {6}/12
-		ArrangeLine: Damage x{0:0.00} (cap 1.61)
-		ArrangeCapped: " - capped"
-		RotationLine: Rotation: single-target damage/s {0:0.0} | mana/s {1:0.0}
+		HeadHint: Applies to every spell on this page. Right-click to remove
+		ReleaseLine: "{0} damage  ·  {1}  ·  {2:0.##} s interval"
+		ArrangeCapped: At the damage cap. Damage and cost reduced by {0:0.#}%
+		RotationLine: Uncharged  ·  Est. damage/s {0:0.#}  ·  {1:0.#} mana/s
 		BookHint: Press {0} next to a research table or desk to assemble pages
 		BookUnbound: Bind Glyph Assembly in Controls, then use it beside a research table or desk
 	}
@@ -1570,7 +1700,7 @@ Items: {
 
 	ResearchDeskItem: {
 		DisplayName: Research Desk
-		Tooltip: A tier 2 research table. It takes deeper notes, and assisting costs only 1.5 times
+		Tooltip: A tier 2 research table. It takes deeper notes, and Skip costs only 1.5 times
 	}
 
 	BrassCrucibleItem: {
@@ -2086,6 +2216,7 @@ Projectiles: {
 	UltimateShardProj.DisplayName: Ultimate Shard Proj
 	UltimateStarProj.DisplayName: Ultimate Star Proj
 	UltimateSunfallProj.DisplayName: Ultimate Sunfall Proj
+	EtchBurst.DisplayName: Etch Burst
 }
 
 Configs: {

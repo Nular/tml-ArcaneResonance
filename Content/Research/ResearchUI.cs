@@ -114,6 +114,7 @@ namespace ArcaneResonance.Content.Research
 			}
 			TablePos = p;
 			Main.LocalPlayer.GetModPlayer<Codex.CodexPlayer>().RecordTableUse(ResearchTableEntity.Find(p)?.Tier ?? 1);
+			Panel.ResetFocus();
 			ui.SetState(Panel);
 			Main.playerInventory = false;
 			SoundEngine.PlaySound(SoundID.MenuOpen);

@@ -31,48 +31,46 @@ namespace ArcaneResonance.Common.Casting
 			EffectC = effectC;
 		}
 
-		public bool IsValid
+		internal enum Issue { None, NoForm, Rule, Duplicate, SplitChain, Seek, Delay, NoBranches, Phase, TwoTriggers, Trigger, Timer }
+
+		public bool IsValid => Check().Reason == Issue.None;
+
+		// Return the actual modifier cell, including on pages with several multi-cell spells.
+		internal (Issue Reason, int Offset) Check()
 		{
-			get {
-				if (GlyphTable.Get(Form)?.Kind != GlyphKind.Form || !IsModOrNone(EffectA) || !IsModOrNone(EffectB) || !IsModOrNone(EffectC))
-					return false;
-				if (EffectA != GlyphId.None && (EffectA == EffectB || EffectA == EffectC))
-					return false;
-				if (EffectB != GlyphId.None && EffectB == EffectC)
-					return false;
-				if (Has(GlyphId.Split) && Has(GlyphId.Chain))
-					return false;
-				if (Has(GlyphId.Seek) && Form != GlyphId.Bolt && Form != GlyphId.Touch && Form != GlyphId.Strike)
-					return false;
-				if (Has(GlyphId.Delay) && Form != GlyphId.Bolt && Form != GlyphId.Strike && Form != GlyphId.Foot)
-					return false;
-				// M3-g5 / T2-G: 射线, 环绕 and 召唤 never land, so they have no shards or arcs to release. 相位 only
-				// makes sense on something that flies through walls: the bolt and the beam.
-				if ((Form == GlyphId.Ray || Form == GlyphId.Orbit || Form == GlyphId.Summon) && (Has(GlyphId.Split) || Has(GlyphId.Chain)))
-					return false;
-				if (Has(GlyphId.Phase) && Form != GlyphId.Bolt && Form != GlyphId.Ray)
-					return false;
-				// M4 T2-B: 虚步 is a jump and 星蚀 a standing column; neither lands in the way that releases shards or arcs.
-				if ((Form == GlyphId.VoidStep || Form == GlyphId.Eclipse) && (Has(GlyphId.Split) || Has(GlyphId.Chain)))
-					return false;
-				// M3-g3 (m3-glyph-combo 3.9 rule 5): a sentence carries at most one 引 (Trigger/Timer), and only on
-				// a form that can carry it (3.4's "谁能带"). Timer is bolt-only; the ray/orbit forms 触发 also allows
-				// are not implemented yet (m3-systems 5.2), so only bolt/touch/strike are accepted here.
-				int triggers = (IsTriggerKind(EffectA) ? 1 : 0) + (IsTriggerKind(EffectB) ? 1 : 0) + (IsTriggerKind(EffectC) ? 1 : 0);
-				if (triggers > 1)
-					return false;
-				if (Has(GlyphId.Trigger) && Form != GlyphId.Bolt && Form != GlyphId.Touch && Form != GlyphId.Strike)
-					return false;
-				if (Has(GlyphId.Timer) && Form != GlyphId.Bolt)
-					return false;
-				return true;
+			if (!GlyphTable.IsKind(Form, GlyphKind.Form))
+				return (Issue.NoForm, 0);
+			if (!IsModOrNone(EffectA) || !IsModOrNone(EffectB) || !IsModOrNone(EffectC))
+				return (Issue.Rule, 0);
+			if (EffectA != GlyphId.None && EffectA == EffectB)
+				return (Issue.Duplicate, 2);
+			if (EffectC != GlyphId.None && (EffectA == EffectC || EffectB == EffectC))
+				return (Issue.Duplicate, 3);
+			if (Has(GlyphId.Split) && Has(GlyphId.Chain))
+				return (Issue.SplitChain, Math.Max(IndexOf(GlyphId.Split), IndexOf(GlyphId.Chain)));
+			if (Has(GlyphId.Seek) && Form is not (GlyphId.Bolt or GlyphId.Touch or GlyphId.Strike))
+				return (Issue.Seek, IndexOf(GlyphId.Seek));
+			if (Has(GlyphId.Delay) && Form is not (GlyphId.Bolt or GlyphId.Strike or GlyphId.Foot))
+				return (Issue.Delay, IndexOf(GlyphId.Delay));
+			if (Form is GlyphId.Ray or GlyphId.Orbit or GlyphId.Summon or GlyphId.VoidStep or GlyphId.Eclipse) {
+				if (Has(GlyphId.Split) || Has(GlyphId.Chain))
+					return (Issue.NoBranches, IndexOf(Has(GlyphId.Split) ? GlyphId.Split : GlyphId.Chain));
 			}
+			if (Has(GlyphId.Phase) && Form is not (GlyphId.Bolt or GlyphId.Ray))
+				return (Issue.Phase, IndexOf(GlyphId.Phase));
+			if (Has(GlyphId.Trigger) && Has(GlyphId.Timer))
+				return (Issue.TwoTriggers, Math.Max(IndexOf(GlyphId.Trigger), IndexOf(GlyphId.Timer)));
+			if (Has(GlyphId.Trigger) && Form is not (GlyphId.Bolt or GlyphId.Touch or GlyphId.Strike))
+				return (Issue.Trigger, IndexOf(GlyphId.Trigger));
+			if (Has(GlyphId.Timer) && Form != GlyphId.Bolt)
+				return (Issue.Timer, IndexOf(GlyphId.Timer));
+			return (Issue.None, -1);
 		}
+
+		internal int IndexOf(GlyphId id) => Form == id ? 0 : EffectA == id ? 1 : EffectB == id ? 2 : EffectC == id ? 3 : -1;
 
 		private static bool IsModOrNone(GlyphId g) =>
 			g == GlyphId.None || GlyphTable.Get(g)?.Kind is GlyphKind.Effect or GlyphKind.Enhance or GlyphKind.Trigger;
-
-		private static bool IsTriggerKind(GlyphId g) => g != GlyphId.None && GlyphTable.Get(g)?.Kind == GlyphKind.Trigger;
 
 		/// <summary>True when this sentence carries 触发 or 定时 (m3-glyph-combo 3.4): it reads one more item off the
 		/// page as its sub-clause (<see cref="GlyphPage"/>).</summary>

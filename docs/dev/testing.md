@@ -29,7 +29,7 @@ dotnet msbuild ArcaneResonance.csproj -restore -t:Compile -t:CopyFilesToOutputDi
 | 战锤动作、升级、攻速和伤害 | 运行上面的矩阵，再执行 `python -X utf8 tools/hammer_balance.py` | [战锤回归](../../tools/rite_matrix/VigilRegression.cs)在离线地形里逐刻调挥击和接触判定，模拟命中回调。[形态回归](../../tools/rite_matrix/VigilFormsRegression.cs)覆盖蓄力松手、台阶旁的矮史莱姆、震波跨缝、密集怪群、锤印落点、移动靶和旧锤迁移。独立脚本比较 432 组单目标节奏和不同攻击距离的伤害。[实战清单](../design/vigil-hammer.md)另查引擎伤害、音画手感、服务器同步和真实命中率。 |
 | 数值、倍率或上限 | `dotnet run --project tools/balance_check` | [数值复算](../../tools/balance_check/Program.cs)区分未解释偏差与[已知差异](m5/d.md)。强弱和手感仍需试玩。 |
 | 图录、路线和双语文案 | `python -X utf8 tools/codex_check.py` | [图录检查](../../tools/codex_check.py)核对条目、提示、步骤和双语键。看警告，另查图录外的 HJSON。加 `--catalog` 可列出条目。 |
-| 界面布局与缩放 | `python -X utf8 tools/ui_layout_audit.py` | [布局估算](../../tools/ui_layout_audit.py)用样本行高和尺寸筛查溢出。再跑矩阵里的 [UiRegression](../../tools/rite_matrix/UiRegression.cs) 检查实际布局计算和点击范围。 |
+| 界面布局与缩放 | `python -X utf8 tools/ui_layout_audit.py` | [布局估算](../../tools/ui_layout_audit.py)用样本行高和尺寸筛查溢出。矩阵里的 [UiRegression](../../tools/rite_matrix/UiRegression.cs) 和 [ResearchUiRegression](../../tools/rite_matrix/ResearchUiRegression.cs) 检查布局、点击和切换笔记。[GlyphFeedbackRegression](../../tools/rite_matrix/GlyphFeedbackRegression.cs) 检查连锁首帧、字形卡、错误格子及双语解锁提示。 |
 
 若把长输出存到变量，紧接着保存 `$LASTEXITCODE`，再筛选关心的行。判断成功时看原命令的结果，尤其注意负对照的两层退出码。
 
@@ -42,6 +42,8 @@ dotnet msbuild ArcaneResonance.csproj -restore -t:Compile -t:CopyFilesToOutputDi
 | 减防封顶、叠痕、和弦、引爆与首领预算 | [铭痕回归](../../tools/rite_matrix/EtchRegression.cs)，离线世界没有真实服务器，联机血量仍要双端看 |
 | 书锤连招在联机两端增删状态 | [联机连招回归](../../tools/rite_matrix/ComboNetRegression.cs)，截取引擎实际发出的减益包，再模拟服务器回发 |
 | 面板布局、界面缩放、调试菜单的搜索和高亮 | [UiRegression](../../tools/rite_matrix/UiRegression.cs) |
+| 连锁首帧、字形卡、错误格子和双语解锁提示 | [GlyphFeedbackRegression](../../tools/rite_matrix/GlyphFeedbackRegression.cs) |
+| 研究桌布局、两排魔素、点击范围和查看笔记时保留棋盘 | [ResearchUiRegression](../../tools/rite_matrix/ResearchUiRegression.cs) |
 | 首次试射、组合记账、研究扣点、水面结冰 | [FirstStepsRegression](../../tools/rite_matrix/FirstStepsRegression.cs) |
 | 重装订前后、存读与收发、超限页和插入“顿” | [RebindRegression](../../tools/rite_matrix/RebindRegression.cs) |
 | 战后推荐、共用书斋、残页与选址灵气 | [AfterBossRegression](../../tools/rite_matrix/AfterBossRegression.cs) |

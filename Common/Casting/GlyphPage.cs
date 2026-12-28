@@ -126,10 +126,19 @@ namespace ArcaneResonance.Common.Casting
 			}
 
 			public Parsed WithConvert(GlyphId convert) => new(Head, Sentences, Tokens, convert);
+
+			// Tokens and sentences both skip cells. Walk real widths only on an error path.
+			internal int CellIndex(int tokenIndex)
+			{
+				int cell = Head.Length;
+				for (int i = 0; i < tokenIndex; i++)
+					cell += Tokens[i].IsControl ? 1 : Sentences[Tokens[i].SentenceIndex].Length;
+				return cell;
+			}
 		}
 
 		/// <summary>效/增 only, and never 分裂/连锁/引 (m3-glyph-combo 3.3: "页首只放效和增，不放分裂、连锁、引").</summary>
-		private static bool IsHeadEligible(GlyphId g)
+		internal static bool IsHeadEligible(GlyphId g)
 		{
 			GlyphDef def = GlyphTable.Get(g);
 			return def != null && def.Kind is GlyphKind.Effect or GlyphKind.Enhance && g != GlyphId.Split && g != GlyphId.Chain;
@@ -269,21 +278,16 @@ namespace ArcaneResonance.Common.Casting
 
 		/// <summary>
 		/// 取一项 (m3-glyph-combo 3.2). <paramref name="mains"/>/<paramref name="subs"/> are null when only validating
-		/// (<see cref="Check"/>): nothing is collected, only <paramref name="problem"/> matters then. <paramref name="nestLevel"/>
-		/// is 0 for the outermost read (页尾 there just ends the read, no error) and &gt;0 inside a 诵's own read(2)/read(3)
-		/// (页尾 there means that 诵 did not get enough items — <see cref="PageProblem.CastEmpty"/>).
+		/// (<see cref="Check"/>): nothing is collected, only <paramref name="problem"/> matters then.
 		/// </summary>
-		private static Signal TakeOne(in Parsed parsed, ref int cursor, int nestLevel, int depthBudget,
+		private static Signal TakeOne(in Parsed parsed, ref int cursor, int depthBudget,
 			List<SpellChain> mains, List<SubClause> subs, ref int delay, ref int ctl, ref PageProblem problem, ref int badIndex)
 		{
 			if (problem != PageProblem.None)
 				return Signal.PageEnd;
 			int total = parsed.Tokens.Length;
-			if (cursor >= total) {
-				if (nestLevel > 0)
-					Fail(ref problem, ref badIndex, PageProblem.CastEmpty, Math.Max(0, total - 1));
+			if (cursor >= total)
 				return Signal.PageEnd;
-			}
 			int myIndex = cursor;
 			ReadToken tok = parsed.Tokens[cursor++];
 			if (tok.IsControl) {
@@ -293,9 +297,9 @@ namespace ArcaneResonance.Common.Casting
 					case GlyphId.Pause:
 						return Signal.Pause;
 					case GlyphId.DoubleCast:
-						return ReadN(parsed, ref cursor, 2, nestLevel + 1, depthBudget, mains, subs, ref delay, ref ctl, ref problem, ref badIndex);
+						return ReadN(parsed, ref cursor, 2, depthBudget, mains, subs, ref delay, ref ctl, ref problem, ref badIndex, myIndex);
 					case GlyphId.TripleCast:
-						return ReadN(parsed, ref cursor, 3, nestLevel + 1, depthBudget, mains, subs, ref delay, ref ctl, ref problem, ref badIndex);
+						return ReadN(parsed, ref cursor, 3, depthBudget, mains, subs, ref delay, ref ctl, ref problem, ref badIndex, myIndex);
 				}
 				return Signal.Normal;
 			}
@@ -309,13 +313,17 @@ namespace ArcaneResonance.Common.Casting
 			return Signal.Normal;
 		}
 
-		private static Signal ReadN(in Parsed parsed, ref int cursor, int n, int nestLevel, int depthBudget,
-			List<SpellChain> mains, List<SubClause> subs, ref int delay, ref int ctl, ref PageProblem problem, ref int badIndex)
+		private static Signal ReadN(in Parsed parsed, ref int cursor, int n, int depthBudget,
+			List<SpellChain> mains, List<SubClause> subs, ref int delay, ref int ctl, ref PageProblem problem, ref int badIndex, int ownerIndex = -1)
 		{
 			for (int k = 0; k < n; k++) {
-				Signal sig = TakeOne(parsed, ref cursor, nestLevel, depthBudget, mains, subs, ref delay, ref ctl, ref problem, ref badIndex);
-				if (sig == Signal.PageEnd)
+				Signal sig = TakeOne(parsed, ref cursor, depthBudget, mains, subs, ref delay, ref ctl, ref problem, ref badIndex);
+				if (sig == Signal.PageEnd) {
+					// Missing input belongs to the innermost multi-cast, not its last spell.
+					if (ownerIndex >= 0)
+						Fail(ref problem, ref badIndex, PageProblem.CastEmpty, ownerIndex);
 					return Signal.PageEnd;
+				}
 				if (sig == Signal.Pause)
 					return Signal.Normal; // absorbed: only this read(n) ends early, the caller's own loop (if any) goes on
 			}
@@ -377,7 +385,7 @@ namespace ArcaneResonance.Common.Casting
 			// 评审必改 3: a read that came out empty (a 顿 first in the read, a 双诵 cut short by 顿) goes on reading
 			// until at least one sentence is out or the page ends, so a 顿 can never leave the cursor stuck on it.
 			do {
-				ReadN(parsed, ref cursor, s, 0, depthBudget, mains, subsList, ref delay, ref ctl, ref problem, ref badIndex);
+				ReadN(parsed, ref cursor, s, depthBudget, mains, subsList, ref delay, ref ctl, ref problem, ref badIndex);
 			} while (mains.Count == 0 && cursor < total && problem == PageProblem.None);
 			// Nothing but 顿 left after this release: the rotation is over now, not one empty release later.
 			bool onlyPause = cursor < total;
@@ -516,7 +524,7 @@ namespace ArcaneResonance.Common.Casting
 			int dummyDelay = 0;
 			int dummyCtl = 0;
 			for (int guard = 0; cursor < total && problem == PageProblem.None && guard <= total; guard++)
-				TakeOne(parsed, ref cursor, 0, depthBudget, null, null, ref dummyDelay, ref dummyCtl, ref problem, ref badIndex);
+				TakeOne(parsed, ref cursor, depthBudget, null, null, ref dummyDelay, ref dummyCtl, ref problem, ref badIndex);
 			return problem;
 		}
 
@@ -550,7 +558,12 @@ namespace ArcaneResonance.Common.Casting
 		/// <param name="badIndex">A best-effort index into the raw page for the UI to point at (step 2); -1 when there is no single cell to blame.</param>
 		/// <param name="structureOnly">评审必改 1: for loading a saved / received page. Capacity is only checked against <see cref="MaxCells"/> (the tier-1 capacity depends on world flags that are not known yet while a character loads; the real capacity limit is enforced when a page is written by <see cref="Content.Glyphs.GlyphBook.SetPage"/>).</param>
 		public static PageProblem Check(ReadOnlySpan<GlyphId> page, Player player, int tier, out int badIndex, bool structureOnly = false)
+			=> Check(page, player, tier, out badIndex, out _, structureOnly);
+
+		internal static PageProblem Check(ReadOnlySpan<GlyphId> page, Player player, int tier, out int badIndex,
+			out SpellChain.Issue issue, bool structureOnly = false)
 		{
+			issue = SpellChain.Issue.None;
 			badIndex = -1;
 			int n = LengthOf(page);
 			if (n == 0)
@@ -578,32 +591,55 @@ namespace ArcaneResonance.Common.Casting
 			int headSlots = SpellBalance.PageHeadSlotsFor(tier);
 			Parsed parsed = Parse(page, headSlots);
 			// M3-g3 rule 1 (3.9): the page's first read item must not be 顿 (it would never contribute anything).
-			if (parsed.Tokens.Length > 0 && parsed.Tokens[0].IsControl && parsed.Tokens[0].Control == GlyphId.Pause)
+			if (parsed.Tokens.Length > 0 && parsed.Tokens[0].IsControl && parsed.Tokens[0].Control == GlyphId.Pause) {
+				badIndex = parsed.Head.Length;
 				return PageProblem.Empty;
+			}
 			// M4 T2-B 逆时: it replays the sentences read with it, so a 逆时 with nothing after it on the page replays nothing.
 			if (parsed.Tokens.Length > 0 && parsed.Tokens[^1].IsControl && parsed.Tokens[^1].Control == GlyphId.Rewind) {
 				badIndex = n - 1;
 				return PageProblem.CastEmpty;
 			}
 			if (parsed.Sentences.Length == 0) {
-				badIndex = headSlots;
+				badIndex = Math.Min(n, SpellBalance.PageCapacityNow(tier) - 1);
 				return PageProblem.NoForm;
 			}
-			for (int i = 0; i < parsed.Sentences.Length; i++) {
-				if (!parsed.Sentences[i].IsValid) {
-					badIndex = headSlots + i;
+			for (int t = 0; t < parsed.Tokens.Length; t++) {
+				if (parsed.Tokens[t].IsControl)
+					continue;
+				int i = parsed.Tokens[t].SentenceIndex;
+				SpellChain own = parsed.Sentences[i];
+				var failure = own.Check();
+				if (failure.Reason != SpellChain.Issue.None) {
+					issue = failure.Reason;
+					badIndex = parsed.CellIndex(t) + failure.Offset;
 					return PageProblem.Rule;
 				}
-				// M3-g5: a head glyph that makes the merged sentence invalid (a 追踪 head over a 脚下 sentence, a 相位 head
-				// over a 落雷) is refused here too, instead of silently turning into the default chain at cast time.
-				if (!HeadFits(parsed, i) || !Effective(parsed, i).IsValid) {
-					badIndex = headSlots + i;
+				if (parsed.Head.Length == 0)
+					continue;
+				if (!HeadFits(parsed, i)) {
+					badIndex = parsed.CellIndex(t);
+					return PageProblem.HeadBad;
+				}
+				SpellChain merged = Effective(parsed, i);
+				var combined = merged.Check();
+				if (combined.Reason != SpellChain.Issue.None) {
+					issue = combined.Reason;
+					// The original spell was valid. Point at the header that made it invalid.
+					GlyphId bad = combined.Offset == 1 ? merged.EffectA : combined.Offset == 2 ? merged.EffectB : merged.EffectC;
+					badIndex = Array.IndexOf(parsed.Head, bad);
 					return PageProblem.HeadBad;
 				}
 			}
 			PageProblem tokenProblem = ValidateTokens(parsed, tier, out int tokenBad);
 			if (tokenProblem != PageProblem.None) {
-				badIndex = headSlots + tokenBad;
+				badIndex = parsed.CellIndex(tokenBad);
+				ReadToken token = parsed.Tokens[tokenBad];
+				if (!token.IsControl) {
+					SpellChain spell = parsed.Sentences[token.SentenceIndex];
+					if (spell.HasSubClause)
+						badIndex += spell.IndexOf(spell.Has(GlyphId.Trigger) ? GlyphId.Trigger : GlyphId.Timer);
+				}
 				return tokenProblem;
 			}
 			// 建议 2 (已采纳): simulate the whole rotation (cursor 0 to wraparound) so a later release's own

@@ -452,12 +452,14 @@ namespace ArcaneResonance.Content.Glyphs
 		public static bool PactAllows(Player player, GlyphBook glyphBook) =>
 			!glyphBook.ActiveHasSeal(GlyphId.Pact) || player.statLife >= player.statLifeMax2 * SpellBalance.PactMinLife;
 
+		internal static int PactCostOf(int maxLife) => Math.Max(1, (int)(maxLife * SpellBalance.PactLifeCost));
+
 		/// <summary>契约: pays 3% of max life per release, never below 1 (the cast gate above already keeps it at half life or more).</summary>
 		private static void PayPact(Player player, GlyphBook glyphBook)
 		{
 			if (!glyphBook.ActiveHasSeal(GlyphId.Pact))
 				return;
-			int cost = Math.Max(1, (int)(player.statLifeMax2 * SpellBalance.PactLifeCost));
+			int cost = PactCostOf(player.statLifeMax2);
 			player.statLife = Math.Max(1, player.statLife - cost);
 			player.netLife = true; // vanilla syncs the life change to other clients
 			CombatText.NewText(player.Hitbox, new Color(190, 60, 80), -cost);

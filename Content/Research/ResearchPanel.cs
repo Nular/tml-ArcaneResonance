@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using ArcaneResonance.Common;
@@ -9,10 +10,8 @@ using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
 using Terraria;
 using Terraria.Audio;
-using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.GameContent.UI.Elements;
-using Terraria.GameInput;
 using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria.UI;
@@ -21,7 +20,7 @@ namespace ArcaneResonance.Content.Research
 {
 	/// <summary>
 	/// Research table panel, drawn as a wooden desk with parchment (M3-UI): note slips on a tray (left), the hex board on a parchment
-	/// sheet (middle), the note text and the buttons (right), and the aspect tray along the bottom of the left and middle columns.
+	/// sheet (middle), the note text and the buttons (right), and the aspect tray along the bottom.
 	/// Every zone has its own rectangle from <see cref="Relayout"/>, so nothing is drawn over another zone, and the size follows the screen.
 	/// It shows the table entity's synced board; every change goes to the server (<see cref="ResearchTableNet"/>).
 	/// </summary>
@@ -29,19 +28,32 @@ namespace ArcaneResonance.Content.Research
 	{
 		public const float HexSize = 21f;
 
-		private const int Pad = 28, Gap = 10;
-
 		private DeskRoot root;
 		private UIList noteList, infoList;
 		private InkScrollbar noteBar, infoBar;
-		private InkParagraph body, unlocks, cost, status;
+		private InkParagraph noteName, progress, cost, body, rewards;
 		private InkLabel title, tierLine;
 		private readonly List<DeskNoteSlip> slips = new();
 		private BrassButton completeButton, assistButton, clearButton, synthButton;
 		private BoardView board;
+		private BoardControls boardControls;
 		private PaletteView palette;
 		private Vector2 laidFor;
 		private float tierRoom;
+		private int focusedNote = -1, shownNote = -2;
+		private uint selectTick;
+
+		// The detail column can preview any slip. Edits always target the confirmed board for that slip.
+		private int FocusIndex(ResearchTableEntity table) => focusedNote >= 0 ? focusedNote : table?.Note ?? -1;
+		internal ResearchNote ActiveBoard(ResearchTableEntity table) =>
+			table != null && table.Note == FocusIndex(table) ? table.CurrentNote : null;
+
+		internal void ResetFocus()
+		{
+			focusedNote = -1;
+			shownNote = -2;
+			boardControls.ClearFeedback();
+		}
 
 		/// <summary>Selected palette aspect.</summary>
 		public int Selected = AspectRegistry.Fire;
@@ -67,13 +79,15 @@ namespace ArcaneResonance.Content.Research
 			// M2 A1: 16 notes (M3-UI: the list scrolls, so more notes cannot run off the panel)
 			for (int i = 0; i < ResearchData.Notes.Length; i++) {
 				int index = i;
-				var slip = new DeskNoteSlip(ResearchData.Notes[i].Name, () => SelectNote(index));
+				var slip = new DeskNoteSlip(() => SelectNote(index));
 				slips.Add(slip);
 				noteList.Add(slip);
 			}
 
 			board = new BoardView(this);
 			root.Append(board);
+			boardControls = new BoardControls();
+			root.Append(boardControls);
 			palette = new PaletteView(this);
 			root.Append(palette);
 
@@ -83,25 +97,28 @@ namespace ArcaneResonance.Content.Research
 			infoBar = new InkScrollbar(infoList);
 			infoList.SetScrollbar(infoBar);
 			root.Append(infoBar);
-			// M5 B: every desk text is drawn at scale 1 (whole-pixel glyphs, same weight everywhere), as in the codex
-			body = AddInfo(1f);
-			unlocks = AddInfo(1f);
-			cost = AddInfo(1f);
-			status = AddInfo(1f);
+			noteName = AddInfo(Ink.LinkPage);
+			progress = AddInfo(Ink.Text);
+			cost = AddInfo(Ink.Text);
+			body = AddInfo(Ink.Text);
+			rewards = AddInfo(Ink.LinkPage);
 
 			completeButton = AddButton("Table.Complete", () => Complete(false));
 			assistButton = AddButton("Table.Assist", () => Complete(true));
 			clearButton = AddButton("Table.Clear", () => {
-				if (ResearchUISystem.Table?.CurrentNote != null)
+				if (clearButton.Enabled && ActiveBoard(ResearchUISystem.Table) != null) {
 					ResearchTableNet.SendClear(ResearchUISystem.TablePos);
+					boardControls.ClearFeedback();
+					SoundEngine.PlaySound(SoundID.MenuTick);
+				}
 			});
 			// M3 S4 (design 3.3): the "合成" page is a separate panel, reached from here and returned from with its own button.
 			synthButton = AddButton("Table.Synth", ResearchUISystem.OpenSynth);
 		}
 
-		private InkParagraph AddInfo(float scale)
+		private InkParagraph AddInfo(Color color)
 		{
-			var p = new InkParagraph(scale, Ink.Text, 4f);
+			var p = new InkParagraph(1f, color, 0f);
 			infoList.Add(p);
 			return p;
 		}
@@ -122,51 +139,41 @@ namespace ArcaneResonance.Content.Research
 			e.Height.Set(h, 0f);
 		}
 
+		private static void Place(UIElement e, Rectangle r) => Place(e, r.X, r.Y, r.Width, r.Height);
+
 		/// <summary>Sizes the desk from the UI size (it used to be a fixed 660x470) and gives each zone its own rectangle.</summary>
 		private void Relayout()
 		{
 			Vector2 scr = UiDraw.UiScreen(this);
 			laidFor = scr;
-			float w = MathHelper.Clamp(scr.X - 40f, 640f, 716f);
-			w = System.Math.Min(w, scr.X - 16f);
-			float h = MathHelper.Clamp(scr.Y - 130f, 440f, 520f);
-			h = System.Math.Min(h, scr.Y - 60f);
-			root.Width.Set(w, 0f);
-			root.Height.Set(h, 0f);
-			root.Top.Set(System.Math.Max(56f, System.Math.Min((scr.Y - h) * 0.38f, scr.Y - h - 16f)), 0f);
+			int lh = (int)MathF.Ceiling(UiDraw.LineHeight(1f));
+			var layout = new ResearchDeskLayout(scr.ToPoint(), lh);
+			root.Width.Set(layout.Panel.Width, 0f);
+			root.Height.Set(layout.Panel.Height, 0f);
+			root.Top.Set(layout.Panel.Y, 0f);
+			root.Tray = layout.Tray;
+			root.Sheet = layout.Sheet;
+			root.PaletteTray = layout.PaletteTray;
+			root.Scrap = layout.Scrap;
 
-			int W = (int)w, H = (int)h;
-			// M5 B: every height follows the measured line height (scale 1 text), like the codex
-			int lh = (int)System.MathF.Ceiling(UiDraw.LineHeight(1f));
-			int plaqueH = System.Math.Max(30, lh + 6), bh = System.Math.Max(28, lh + 6);
-			int paletteH = 56 + lh; // gem (rows 2..46 of the tray) and the point count under it
-			int plaqueW = (int)System.Math.Max(112f, UiDraw.Width(title.Text, 1f) + 30f);
-			int leftW = W >= 700 ? 150 : 130, rightW = W >= 700 ? 206 : 176;
-			int sheetW = W - 2 * Pad - leftW - rightW - 2 * Gap;
-			int mainTop = Pad + plaqueH + 10, bottom = H - Pad;
-			int mainBottom = bottom - paletteH - 8;
-			root.Tray = new Rectangle(Pad, mainTop, leftW, mainBottom - mainTop);
-			root.Sheet = new Rectangle(Pad + leftW + Gap, mainTop, sheetW, mainBottom - mainTop);
-			root.PaletteTray = new Rectangle(Pad, mainBottom + 8, leftW + Gap + sheetW, paletteH);
-			int rx = Pad + leftW + Gap + sheetW + Gap;
-			int btnTop = bottom - 4 * bh - 3 * 6; // M3 S4: a 4th button ("合成") was added below Clear
-			root.Scrap = new Rectangle(rx, mainTop, rightW, btnTop - 8 - mainTop);
-			root.Plaque = new Rectangle(Pad, Pad, plaqueW, plaqueH);
-
+			int pad = layout.Pad, bh = layout.ButtonHeight;
 			float titleW = UiDraw.Width(title.Text, 1f);
-			Place(title, Pad + (plaqueW - titleW) / 2f, Pad + (plaqueH - lh) / 2f + 1f, titleW, lh);
-			tierRoom = W - 2 * Pad - plaqueW - 14;
-			Place(tierLine, Pad + plaqueW + 14, Pad + (plaqueH - lh) / 2f + 1f, tierRoom, lh); // the text is cut to fit in Update, never shrunk
-			Place(noteList, root.Tray.X + 6, root.Tray.Y + 6, leftW - 12 - 14, root.Tray.Height - 12);
+			int plaqueW = (int)Math.Max(112f, titleW + 26f);
+			root.Plaque = new Rectangle(pad, pad, plaqueW, bh);
+			Place(title, pad + (plaqueW - titleW) / 2f, pad + (bh - lh) / 2f + 1f, titleW, lh);
+			tierRoom = layout.Synthesis.X - root.Plaque.Right - 22;
+			Place(tierLine, root.Plaque.Right + 12, pad + (bh - lh) / 2f + 1f, tierRoom, lh);
+			Place(noteList, root.Tray.X + 6, root.Tray.Y + 6, root.Tray.Width - 26, root.Tray.Height - 12);
 			Place(noteBar, root.Tray.Right - 6 - 12, root.Tray.Y + 6, 12f, root.Tray.Height - 12);
-			Place(board, root.Sheet.X, root.Sheet.Y, sheetW, root.Sheet.Height);
-			Place(palette, root.PaletteTray.X + 4, root.PaletteTray.Y + 4, root.PaletteTray.Width - 8, paletteH - 8);
-			Place(infoList, root.Scrap.X + 10, root.Scrap.Y + 10, rightW - 20 - 14, root.Scrap.Height - 20);
+			Place(board, layout.Board);
+			Place(boardControls, layout.Controls);
+			Place(palette, root.PaletteTray.X + 4, root.PaletteTray.Y + 4, root.PaletteTray.Width - 8, root.PaletteTray.Height - 8);
+			Place(infoList, root.Scrap.X + 10, root.Scrap.Y + 14, root.Scrap.Width - 32, root.Scrap.Height - 23);
 			Place(infoBar, root.Scrap.Right - 8 - 12, root.Scrap.Y + 10, 12f, root.Scrap.Height - 20);
-			Place(completeButton, rx, btnTop, rightW, bh);
-			Place(assistButton, rx, btnTop + (bh + 6), rightW, bh);
-			Place(clearButton, rx, btnTop + 2 * (bh + 6), rightW, bh);
-			Place(synthButton, rx, btnTop + 3 * (bh + 6), rightW, bh);
+			Place(completeButton, layout.Complete);
+			Place(assistButton, layout.Assist);
+			Place(clearButton, layout.Clear);
+			Place(synthButton, layout.Synthesis);
 			foreach (DeskNoteSlip slip in slips)
 				slip.Height.Set(bh, 0f);
 			noteList.Recalculate();
@@ -175,59 +182,49 @@ namespace ArcaneResonance.Content.Research
 
 		private static string Hex(Color c) => $"{c.R:X2}{c.G:X2}{c.B:X2}";
 
-		private static bool RequirementsMet(ArcanePlayer ap, ResearchNote note) => note.RequirementsMet(ap);
+		private static string LockProblem(ResearchTableEntity table, ArcanePlayer player, ResearchNote note) =>
+			note.RequirementsMet(player) ? table?.TierProblem(note) : ResearchText.Format("Table.Locked", note.MissingText(player));
+
+		// ServerSelect starts a new puzzle and clears the previous board. Reading a slip must be safe.
+		internal bool Inspect(ResearchTableEntity table, int index, ArcanePlayer player)
+		{
+			focusedNote = index;
+			ResearchNote note = ResearchData.Notes[index];
+			return table.Note != index && !player.IsUnlocked(note.Id) && note.RequirementsMet(player) && table.TierProblem(note) == null;
+		}
 
 		private void SelectNote(int index)
 		{
 			ResearchTableEntity te = ResearchUISystem.Table;
-			ArcanePlayer ap = Main.LocalPlayer.Arcane();
-			ResearchNote note = ResearchData.Notes[index];
-			if (te == null || te.Note == index)
+			if (te == null)
 				return;
-			if (!RequirementsMet(ap, note)) {
-				Main.NewText(ResearchText.Format("Table.Locked", note.MissingText(ap)), Color.IndianRed);
-				return;
+			if (FocusIndex(te) != index)
+				boardControls.ClearFeedback();
+			infoBar.ViewPosition = 0f;
+			if (Inspect(te, index, Main.LocalPlayer.Arcane())) {
+				selectTick = Main.GameUpdateCount;
+				ResearchTableNet.SendSelect(ResearchUISystem.TablePos, index);
 			}
-			string tierProblem = te.TierProblem(note);
-			if (tierProblem != null) {
-				Main.NewText(tierProblem, Color.IndianRed);
-				return;
-			}
-			ResearchTableNet.SendSelect(ResearchUISystem.TablePos, index);
+			SoundEngine.PlaySound(SoundID.MenuTick);
 		}
 
 		/// <summary>Client checks before asking the server; the server checks the board and the lock again.</summary>
-		private static void Complete(bool assisted)
+		private void Complete(bool assisted)
 		{
 			ResearchTableEntity te = ResearchUISystem.Table;
-			ResearchNote note = te?.CurrentNote;
+			ResearchNote note = ActiveBoard(te);
 			if (note == null)
 				return;
 			ArcanePlayer ap = Main.LocalPlayer.Arcane();
-			if (ap.IsUnlocked(note.Id)) {
-				Main.NewText(ResearchText.Get("Table.Done").Value, Color.Gray);
+			if (ap.IsUnlocked(note.Id) || LockProblem(te, ap, note) != null || (!assisted && !HexBoard.Solved(note, te.Board)))
 				return;
-			}
-			if (!note.RequirementsMet(ap)) {
-				Main.NewText(ResearchText.Format("Table.Locked", note.MissingText(ap)), Color.IndianRed);
-				return;
-			}
-			if (te.TierProblem(note) is string problem) {
-				Main.NewText(problem, Color.IndianRed);
-				return;
-			}
-			if (!assisted && !HexBoard.Solved(note, te.Board)) {
-				Main.NewText(ResearchText.Get("Table.NotLinked").Value, Color.IndianRed);
-				SoundEngine.PlaySound(SoundID.MenuClose);
-				return;
-			}
 			AspectList c = HexBoard.Cost(note, assisted, te.Tier);
 			AspectList missing = ResearchAdvice.Missing(c, ap.AspectPoints, assisted ? null : HexBoard.Pieces(note, te.Board));
-			if (missing.Count != 0) {
-				Main.NewText(ResearchAdvice.Hint(Main.LocalPlayer.Research(), missing), Color.IndianRed);
-				SoundEngine.PlaySound(SoundID.MenuClose);
+			if (missing.Count != 0)
 				return;
-			}
+			// Keep the just-learned slip in view when the server clears the board.
+			focusedNote = te.Note;
+			infoBar.ViewPosition = 0f;
 			ResearchTableNet.SendComplete(ResearchUISystem.TablePos, assisted);
 		}
 
@@ -235,12 +232,13 @@ namespace ArcaneResonance.Content.Research
 		internal void ClickCell(int cell, bool clear)
 		{
 			ResearchTableEntity te = ResearchUISystem.Table;
-			ResearchNote note = te?.CurrentNote;
+			ResearchNote note = ActiveBoard(te);
 			if (note == null || !HexBoard.IsOpen(note, cell))
 				return;
 			if (clear) {
 				if (te.Board[cell] != HexBoard.Empty) {
 					ResearchTableNet.SendPlace(ResearchUISystem.TablePos, cell, HexBoard.Empty);
+					boardControls.ClearFeedback();
 					SoundEngine.PlaySound(SoundID.MenuTick);
 				}
 				return;
@@ -251,10 +249,13 @@ namespace ArcaneResonance.Content.Research
 			int need = HexBoard.Pieces(note, te.Board)[Selected] + 1;
 			if (ap.AspectPoints[Selected] < need) {
 				var missing = new AspectList().Add(Selected, need - ap.AspectPoints[Selected]);
+				boardControls.ShowFeedback(ResearchText.Format("Table.Missing", ResearchAdvice.Amounts(missing)));
 				Main.NewText(ResearchAdvice.Hint(Main.LocalPlayer.Research(), missing), Color.IndianRed);
+				SoundEngine.PlaySound(SoundID.MenuClose);
 				return;
 			}
 			ResearchTableNet.SendPlace(ResearchUISystem.TablePos, cell, Selected);
+			boardControls.ClearFeedback();
 			SoundEngine.PlaySound(SoundID.Item4 with { Volume = 0.4f, Pitch = 0.4f });
 		}
 
@@ -271,36 +272,70 @@ namespace ArcaneResonance.Content.Research
 				Relayout();
 			ResearchTableEntity te = ResearchUISystem.Table;
 			ArcanePlayer ap = Main.LocalPlayer.Arcane();
+			int focus = FocusIndex(te);
 			for (int i = 0; i < slips.Count; i++) {
 				ResearchNote n = ResearchData.Notes[i];
-				bool done = ap.IsUnlocked(n.Id), open = RequirementsMet(ap, n) && te?.TierProblem(n) == null;
-				slips[i].Set(n.ShownName(ap) + (n.Tier >= 2 ? " II" : ""), done, open, n.Tier >= 2, te != null && te.Note == i);
+				bool done = ap.IsUnlocked(n.Id), open = n.RequirementsMet(ap) && te?.TierProblem(n) == null;
+				slips[i].Set(n.ShownName(ap), done, open, n.Tier >= 2, focus == i);
 			}
 			if (te != null) {
 				string tierText = ResearchText.Format(te.Tier >= 2 ? "Table.TierDesk" : "Table.TierTable", te.Aura);
 				tierLine.SetText(UiDraw.Ellipsize(tierText, tierRoom, 1f));
-				string assist = ResearchText.Get(te.Tier >= 2 ? "Table.AssistDesk" : "Table.Assist").Value;
-				assistButton.Text = assist;
+				assistButton.Text = ResearchText.Format("Table.AssistShort", te.Tier >= 2 ? "1.5" : "2");
 			}
-			ResearchNote note = te?.CurrentNote;
-			if (note == null) {
-				SetInfo(body, ResearchText.Get("Table.Pick").Value);
-				SetInfo(unlocks, ResearchText.Get("Table.Help").Value);
-				SetInfo(cost, "");
-				SetInfo(status, "");
-			}
-			else {
-				SetInfo(body, note.Body);
-				SetInfo(unlocks, ResearchText.Format("Table.Unlocks", string.Join(", ", note.Unlocks.Select(ResearchText.IdName))));
-				bool solved = HexBoard.Solved(note, te.Board);
-				AspectList c = HexBoard.Cost(note, false);
-				SetInfo(cost, ResearchText.Get("Table.Cost").Value + " " + string.Join(" ", c.Entries.Select(e =>
-					$"[c/{Hex(ap.AspectPoints[e.Key] >= e.Value ? Color.LightGreen : Color.IndianRed)}:{AspectRegistry.Get(e.Key).DisplayName.Value}{ap.AspectPoints[e.Key]}/{e.Value}]")));
-				SetInfo(status, ap.IsUnlocked(note.Id) ? ResearchText.Get("Table.Done").Value
-					: solved ? $"[c/{Hex(Color.Gold)}:{ResearchText.Get("Table.Linked").Value}]" : ResearchText.Get("Table.NotLinked").Value);
+			RefreshDetails(te, ap, focus);
+			if (shownNote != focus) {
+				shownNote = focus;
+				infoBar.ViewPosition = 0f;
 			}
 			// clicks on the panel do not use the held item
 			FrameClock.HoldMouse(root.GetDimensions().ToRectangle().Contains(Main.MouseScreen.ToPoint()), "ArcaneResonance/Research");
+		}
+
+		private void RefreshDetails(ResearchTableEntity te, ArcanePlayer ap, int focus)
+		{
+			ResearchNote active = ActiveBoard(te);
+			ResearchNote note = active ?? (focus >= 0 && focus < ResearchData.Notes.Length ? ResearchData.Notes[focus] : null);
+			completeButton.Enabled = assistButton.Enabled = clearButton.Enabled = false;
+			boardControls.Editing = active != null;
+			if (note == null) {
+				SetInfo(noteName, ResearchText.Get("Table.Notes").Value);
+				SetInfo(progress, ResearchText.Get("Table.Pick").Value);
+				SetInfo(rewards, "");
+				SetInfo(cost, "");
+				SetInfo(body, "");
+				return;
+			}
+
+			bool discovered = note.IsDiscovered(ap), done = ap.IsUnlocked(note.Id);
+			string lockProblem = LockProblem(te, ap, note);
+			string unlocks = discovered && note.Unlocks.Length > 0
+				? ResearchText.Format("Table.Unlocks", string.Join(" · ", note.Unlocks.Select(ResearchText.IdName))) : "";
+			string status = done ? ResearchText.Get("Table.Done").Value : lockProblem;
+			AspectList price = HexBoard.Cost(note, false);
+			if (active != null) {
+				AspectList pieces = HexBoard.Pieces(note, te.Board);
+				clearButton.Enabled = pieces.Count != 0;
+				if (status == null) {
+					bool linked = HexBoard.Solved(note, te.Board);
+					AspectList missing = ResearchAdvice.Missing(price, ap.AspectPoints, pieces);
+					completeButton.Enabled = linked && missing.Count == 0;
+					assistButton.Enabled = ResearchAdvice.Missing(HexBoard.Cost(note, true, te.Tier), ap.AspectPoints, null).Count == 0;
+					status = !linked ? ResearchText.Get("Table.NotLinked").Value
+						: missing.Count > 0 ? ResearchText.Format("Table.Missing", ResearchAdvice.Amounts(missing))
+						: $"[c/{Hex(Color.Gold)}:{ResearchText.Get("Table.Linked").Value}]";
+				}
+			}
+			else if (status == null) {
+				status = ResearchText.Get(Main.GameUpdateCount - selectTick < 120 ? "Table.OpeningNote" : "Table.PickAgain").Value;
+			}
+
+			SetInfo(noteName, note.ShownName(ap));
+			SetInfo(progress, status);
+			SetInfo(cost, !discovered || done ? "" : ResearchText.Get("Table.Cost").Value + " " + string.Join(" · ", price.Entries.Select(e =>
+				$"[c/{Hex(ap.AspectPoints[e.Key] >= e.Value ? Color.LightGreen : Color.IndianRed)}:{AspectRegistry.Get(e.Key).DisplayName.Value} ×{e.Value}]")));
+			SetInfo(body, discovered ? note.Body : "");
+			SetInfo(rewards, unlocks);
 		}
 
 		/// <summary>Cards last, outside every list, so nothing clips them and they stay on the screen.</summary>
@@ -310,6 +345,10 @@ namespace ArcaneResonance.Content.Research
 			base.Draw(spriteBatch);
 			if (completeButton.IsMouseHovering || assistButton.IsMouseHovering)
 				ShowPrice(assistButton.IsMouseHovering);
+			// A slip can be much narrower than its name, especially in English.
+			foreach (DeskNoteSlip slip in slips)
+				if (slip.IsMouseHovering && noteList.GetDimensions().ToRectangle().Contains(Main.MouseScreen.ToPoint()))
+					slip.ShowCard();
 			UiCard.Flush(spriteBatch, GetDimensions().ToRectangle());
 		}
 
@@ -317,24 +356,37 @@ namespace ArcaneResonance.Content.Research
 		private void ShowPrice(bool assisted)
 		{
 			ResearchTableEntity te = ResearchUISystem.Table;
-			ResearchNote note = te?.CurrentNote;
-			if (note == null)
-				return;
 			Player player = Main.LocalPlayer;
 			ArcanePlayer ap = player.Arcane();
-			if (ap.IsUnlocked(note.Id))
+			ResearchNote note = ActiveBoard(te);
+			string action = (assisted ? assistButton : completeButton).Text;
+			if (note == null) {
+				int focus = FocusIndex(te);
+				string title = focus >= 0 && focus < ResearchData.Notes.Length ? ResearchData.Notes[focus].ShownName(ap) : ResearchText.Get("Table.Notes").Value;
+				UiCard.Show(Main.MouseScreen, title, action, progress.Text);
 				return;
+			}
+			if (ap.IsUnlocked(note.Id)) {
+				UiCard.Show(Main.MouseScreen, note.ShownName(ap), action, ResearchText.Get("Table.Done").Value);
+				return;
+			}
+			if (LockProblem(te, ap, note) is string locked) {
+				UiCard.Show(Main.MouseScreen, note.ShownName(ap), action, locked);
+				return;
+			}
 			AspectList price = HexBoard.Cost(note, assisted, te.Tier);
 			AspectList pieces = assisted ? null : HexBoard.Pieces(note, te.Board);
 			AspectList missing = ResearchAdvice.Missing(price, ap.AspectPoints, pieces);
 			string body = ResearchText.Get("Table.Cost").Value + " " + ResearchAdvice.Amounts(price);
+			if (assisted)
+				body = ResearchText.Get("Table.AssistPay").Value + "\n" + body;
 			if (pieces?.Count > 0)
 				body += "\n" + ResearchText.Format("Table.Pieces", ResearchAdvice.Amounts(pieces));
 			if (!assisted && !HexBoard.Solved(note, te.Board))
 				body += "\n" + ResearchText.Get("Table.NotLinked").Value;
 			if (missing.Count != 0)
 				body += "\n" + ResearchAdvice.Hint(player.Research(), missing);
-			UiCard.Show(Main.MouseScreen, note.Name, (assisted ? assistButton : completeButton).Text, body);
+			UiCard.Show(Main.MouseScreen, note.ShownName(ap), action, body, width: 330);
 		}
 
 		// ---------- drawing helpers ----------
@@ -432,17 +484,18 @@ namespace ArcaneResonance.Content.Research
 	/// <summary>One note on the tray: a paper slip. Set from <see cref="ResearchPanel.Update"/>.</summary>
 	internal sealed class DeskNoteSlip : UIElement
 	{
-		private string text;
+		private string text = "";
 		private bool done, open, deep, selected;
 		private readonly System.Action click;
 
-		public DeskNoteSlip(string text, System.Action click)
+		public DeskNoteSlip(Action click)
 		{
-			this.text = text;
 			this.click = click;
 			Width.Set(0f, 1f);
 			Height.Set(System.MathF.Ceiling(UiDraw.LineHeight(1f)) + 6f, 0f); // follows the measured line height; Relayout sets the final one
 		}
+
+		public DeskNoteSlip(string text, Action click) : this(click) => this.text = text;
 
 		public void Set(string text, bool done, bool open, bool deep, bool selected)
 		{
@@ -465,6 +518,14 @@ namespace ArcaneResonance.Content.Research
 			SoundEngine.PlaySound(SoundID.MenuTick);
 		}
 
+		public void ShowCard()
+		{
+			float shift = selected ? 6f : IsMouseHovering ? 3f : 0f;
+			float room = GetDimensions().Width - shift - (deep ? 32f : 20f);
+			if (UiDraw.Width(text, 1f) > room)
+				UiCard.Show(Main.MouseScreen, text, "", "", crisp: true, width: 330);
+		}
+
 		protected override void DrawSelf(SpriteBatch sb)
 		{
 			Rectangle r = GetDimensions().ToRectangle();
@@ -478,7 +539,7 @@ namespace ArcaneResonance.Content.Research
 			UiDraw.Nine(sb, UiTex.Get("Slip.png"), r, 8, tint);
 			if (selected)
 				UiDraw.Rect(sb, new Rectangle(r.X, r.Y, 4, r.Height), new Color(176, 112, 44));
-			Color ink = done ? Ink.Good : !open ? Ink.Faint : deep ? new Color(58, 28, 90) : Ink.Text;
+			Color ink = done ? Ink.Good : !open ? Ink.Soft : deep ? new Color(58, 28, 90) : Ink.Text;
 			// M5 B: scale 1, a name that does not fit is cut with "..." (a shrunk glyph blurs)
 			string shown = UiDraw.Ellipsize(text, r.Width - (deep ? 32f : 20f), 1f);
 			UiDraw.Text(sb, shown, new Vector2(r.X + 9f, r.Y + (r.Height - UiDraw.LineHeight(1f)) / 2f + 1f), ink, 1f);
@@ -497,7 +558,7 @@ namespace ArcaneResonance.Content.Research
 		private int HoverCell()
 		{
 			CalculatedStyle d = GetDimensions();
-			return HexBoard.FromPixel(Main.MouseScreen - d.Center(), ResearchPanel.HexSize);
+			return HexBoard.FromPixel(Main.MouseScreen - d.Center(), ResearchDeskLayout.HexSize(d.Width, d.Height));
 		}
 
 		public override void LeftMouseDown(UIMouseEvent evt)
@@ -519,9 +580,10 @@ namespace ArcaneResonance.Content.Research
 		protected override void DrawSelf(SpriteBatch sb)
 		{
 			ResearchTableEntity te = ResearchUISystem.Table;
-			ResearchNote note = te?.CurrentNote;
-			Vector2 center = GetDimensions().Center();
-			float s = ResearchPanel.HexSize;
+			ResearchNote note = panel.ActiveBoard(te);
+			CalculatedStyle dimensions = GetDimensions();
+			Vector2 center = dimensions.Center();
+			float s = ResearchDeskLayout.HexSize(dimensions.Width, dimensions.Height);
 			int hover = IsMouseHovering ? HoverCell() : -1;
 			var paper = new Color(226, 208, 164);
 			if (note == null) {
@@ -542,7 +604,8 @@ namespace ArcaneResonance.Content.Research
 				if (anchor)
 					ResearchPanel.DrawHex(sb, p, s, gold);
 				if (a >= 0) {
-					ResearchPanel.DrawHex(sb, p, anchor ? s * 0.88f : s * 0.95f, ink * 0.55f);
+					Color cellInk = i == hover && !anchor ? Color.Lerp(ink, Color.White, 0.22f) : ink;
+					ResearchPanel.DrawHex(sb, p, anchor ? s * 0.88f : s * 0.95f, cellInk * 0.55f);
 					continue;
 				}
 				Color c = blocked ? new Color(96, 74, 54) : paper;
@@ -563,7 +626,7 @@ namespace ArcaneResonance.Content.Research
 					if (b < 0 || !HexBoard.Related(a, b))
 						continue;
 					Vector2 pa = center + HexBoard.ToPixel(i, s), pb = center + HexBoard.ToPixel(n, s);
-					ResearchPanel.DrawLine(sb, pa, pb, 4f, linked[i] && linked[n] ? gold : ink * 0.7f);
+					ResearchPanel.DrawLine(sb, pa, pb, Math.Max(2f, s / 6f), linked[i] && linked[n] ? gold : ink * 0.7f);
 				}
 			}
 
@@ -573,7 +636,8 @@ namespace ArcaneResonance.Content.Research
 				if (a < 0)
 					continue;
 				Vector2 p = center + HexBoard.ToPixel(i, s);
-				ResearchPanel.DrawGem(sb, p, a, linked[i] ? Color.White : new Color(175, 175, 175), i == hover ? 1.08f : 1f);
+				float scale = s / ResearchPanel.HexSize * (i == hover ? 0.87f : 0.8f);
+				ResearchPanel.DrawGem(sb, p, a, linked[i] || !HexBoard.IsOpen(note, i) ? Color.White : new Color(175, 175, 175), scale);
 			}
 
 			if (hover >= 0) {
@@ -584,6 +648,44 @@ namespace ArcaneResonance.Content.Research
 		}
 	}
 
+	internal sealed class BoardControls : UIElement
+	{
+		public bool Editing { get; set; }
+		private string feedback;
+		private uint shownAt;
+
+		public void ShowFeedback(string text)
+		{
+			feedback = text;
+			shownAt = Main.GameUpdateCount;
+		}
+
+		public void ClearFeedback() => feedback = null;
+
+		protected override void DrawSelf(SpriteBatch sb)
+		{
+			CalculatedStyle d = GetDimensions();
+			if (d.Width <= 0f || d.Height <= 0f)
+				return;
+			const float scale = 0.85f;
+			float line = UiDraw.LineHeight(scale);
+			bool failed = Editing && feedback != null && Main.GameUpdateCount - shownAt < 180;
+			string title = ResearchText.Get("Table.BoardHelpTag").Value;
+			string controls = Editing ? ResearchText.Get("Table.BoardControls").Value : title;
+			List<string> lines = UiDraw.Wrap(failed ? feedback : controls, d.Width, scale);
+			int visible = Math.Min(lines.Count, Math.Max(1, (int)(d.Height / line)));
+			float y = d.Y + (d.Height - visible * line) / 2f;
+			for (int i = 0; i < visible; i++) {
+				string text = i == visible - 1 && visible < lines.Count
+					? UiDraw.Ellipsize(lines[i] + lines[i + 1], d.Width, scale)
+					: lines[i];
+				UiDraw.Text(sb, text.Trim(), new Vector2(d.X, y + i * line), failed ? Ink.Red : Ink.Text, scale);
+			}
+			if (IsMouseHovering)
+				UiCard.Show(Main.MouseScreen, title, Editing ? controls : "", failed ? feedback : ResearchText.Get("Table.Help").Value, width: 310);
+		}
+	}
+
 	/// <summary>Aspect tray: every aspect as a gem with the player's points; click to choose what to place.</summary>
 	internal sealed class PaletteView : UIElement
 	{
@@ -591,22 +693,11 @@ namespace ArcaneResonance.Content.Research
 
 		public PaletteView(ResearchPanel panel) => this.panel = panel;
 
-		private float Slot => System.Math.Min(40f, GetDimensions().Width / System.Math.Max(1, AspectRegistry.Count));
-
-		private int HoverSlot()
-		{
-			CalculatedStyle d = GetDimensions();
-			Vector2 m = Main.MouseScreen - d.Position();
-			if (m.Y < 0 || m.Y > d.Height)
-				return -1;
-			int k = (int)(m.X / Slot);
-			return k >= 0 && k < AspectRegistry.Count ? k : -1;
-		}
-
 		public override void LeftMouseDown(UIMouseEvent evt)
 		{
 			base.LeftMouseDown(evt);
-			int k = HoverSlot();
+			var layout = new ResearchPaletteLayout(GetDimensions().ToRectangle(), AspectRegistry.Count);
+			int k = layout.Hit(evt.MousePosition.ToPoint());
 			if (k >= 0) {
 				panel.Selected = k;
 				SoundEngine.PlaySound(SoundID.MenuTick);
@@ -615,22 +706,28 @@ namespace ArcaneResonance.Content.Research
 
 		protected override void DrawSelf(SpriteBatch sb)
 		{
-			CalculatedStyle d = GetDimensions();
+			var layout = new ResearchPaletteLayout(GetDimensions().ToRectangle(), AspectRegistry.Count);
 			ArcanePlayer ap = Main.LocalPlayer.Arcane();
-			int hover = IsMouseHovering ? HoverSlot() : -1;
-			float slot = Slot;
-			float x0 = d.X + (d.Width - slot * AspectRegistry.Count) / 2f;
+			int hover = IsMouseHovering ? layout.Hit(Main.MouseScreen.ToPoint()) : -1;
 			for (int k = 0; k < AspectRegistry.Count; k++) {
-				Vector2 p = new(x0 + k * slot + slot / 2f, d.Y + 24f);
+				Rectangle cell = layout.Cell(k);
+				Rectangle icon = layout.Icon(cell);
+				Rectangle amount = layout.Amount(cell);
 				if (k == panel.Selected) {
-					UiDraw.Rect(sb, new Rectangle((int)(p.X - slot / 2f + 2f), (int)(p.Y - 24f), (int)slot - 4, (int)d.Height), new Color(224, 170, 72) * 0.3f);
-					UiDraw.Rect(sb, new Rectangle((int)(p.X - slot / 2f + 4f), (int)(p.Y + 21f + UiDraw.LineHeight(1f)), (int)slot - 8, 2), new Color(255, 224, 138)); // under the count (scale 1 text)
+					UiDraw.Rect(sb, new Rectangle(cell.X + 1, cell.Y + 1, cell.Width - 2, cell.Height - 2), Ink.Hover * 0.25f);
+					UiDraw.Rect(sb, new Rectangle(cell.X + 1, cell.Bottom - 3, cell.Width - 2, 2), Ink.Hover);
+				}
+				else if (k == hover) {
+					UiDraw.Rect(sb, new Rectangle(cell.X + 1, cell.Y + 1, cell.Width - 2, cell.Height - 2), Color.White * 0.15f);
 				}
 				int points = ap.AspectPoints[k];
-				Color tint = points > 0 ? (k == hover ? Color.White : new Color(235, 235, 235)) : new Color(110, 100, 100);
-				ResearchPanel.DrawGem(sb, p, k, tint, k == panel.Selected ? 1.1f : 1f);
+				Color tint = points > 0 || k == panel.Selected ? Color.White : new Color(145, 135, 135);
+				float gemScale = Math.Min(icon.Width / 40f, (icon.Height - 6f) / 44f);
+				ResearchPanel.DrawGem(sb, icon.Center.ToVector2(), k, tint, gemScale);
 				string n = points.ToString();
-				UiDraw.Text(sb, n, new Vector2(p.X - UiDraw.Width(n, 1f) / 2f, p.Y + 24f), new Color(242, 230, 196), 1f, new Color(24, 14, 10));
+				float scale = Math.Min(1f, (amount.Width - 1f) / UiDraw.Width(n, 1f));
+				Vector2 at = amount.Center.ToVector2() - new Vector2(UiDraw.Width(n, scale), UiDraw.LineHeight(scale)) / 2f;
+				UiDraw.Text(sb, n, at, points > 0 ? Ink.Cream : new Color(201, 180, 153), scale, new Color(24, 14, 10));
 			}
 			if (hover >= 0)
 				ResearchPanel.ShowAspectCard(hover);
