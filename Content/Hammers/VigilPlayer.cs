@@ -12,10 +12,10 @@ namespace ArcaneResonance.Content.Hammers
 {
 	public sealed class VigilPlayer : ModPlayer
 	{
-		internal int Echo, Guard, Cooldown, Recovery, Delay;
+		internal int Echo, Guard, Cooldown, Recovery, Delay, Field;
 		internal Vector2 Mark;
 		private int markFacing;
-		private VigilHammer source;
+		private VigilHammer source, fieldSource, delayedSource;
 		private VigilHammer buffered;
 		private bool bufferedSlam;
 
@@ -57,14 +57,14 @@ namespace ArcaneResonance.Content.Hammers
 
 		public override void OnEnterWorld()
 		{
-			Echo = Guard = Cooldown = Recovery = Delay = 0;
-			source = buffered = null;
+			Echo = Guard = Cooldown = Recovery = Delay = Field = 0;
+			source = fieldSource = delayedSource = buffered = null;
 		}
 
 		public override void UpdateDead()
 		{
-			Echo = Guard = Recovery = Delay = 0;
-			source = buffered = null;
+			Echo = Guard = Recovery = Delay = Field = 0;
+			source = fieldSource = delayedSource = buffered = null;
 			if (Cooldown > 0)
 				Cooldown--;
 		}
@@ -74,6 +74,10 @@ namespace ArcaneResonance.Content.Hammers
 			if (Guard > 0) Guard--;
 			if (Cooldown > 0) Cooldown--;
 			if (Recovery > 0) Recovery--;
+			if (Field > 0 && (--Field == 0 || Player.HeldItem.ModItem != fieldSource)) {
+				Field = 0;
+				fieldSource = null;
+			}
 			if (Echo > 0 && (--Echo == 0 || Player.HeldItem.ModItem != source))
 				ClearEcho();
 			if (Delay > 0 && --Delay == 0 && ArcaneNet.IsAuthority)
@@ -104,6 +108,7 @@ namespace ArcaneResonance.Content.Hammers
 				if (Delay > 0)
 					return;
 				Mark = location;
+				delayedSource = hammer;
 				markFacing = direction;
 				Delay = VigilRules.DelayTicks;
 				ClearEcho();
@@ -139,6 +144,11 @@ namespace ArcaneResonance.Content.Hammers
 			if (ally != null) ally.GetModPlayer<VigilPlayer>().Protect();
 			if (!self && ally == null)
 				return false;
+			if (Player.HeldItem.ModItem is VigilHammer { Tier: 8 } h && (!delayed || delayedSource == h) && Field == 0) {
+				fieldSource = h;
+				Field = VigilRules.FieldTicks;
+				Sync();
+			}
 			VigilNet.Bell(center, Player.whoAmI);
 			return true;
 		}
@@ -162,6 +172,7 @@ namespace ArcaneResonance.Content.Hammers
 			packet.Write((byte)Guard);
 			packet.Write((short)Cooldown);
 			packet.Write((byte)Delay);
+			packet.Write((byte)Field);
 			packet.WriteVector2(Mark);
 			packet.Send(toWho);
 		}
@@ -177,6 +188,8 @@ namespace ArcaneResonance.Content.Hammers
 			v.Guard = reader.ReadByte();
 			v.Cooldown = reader.ReadInt16();
 			v.Delay = reader.ReadByte();
+			v.Field = reader.ReadByte();
+			v.fieldSource = v.Field > 0 ? v.Player.HeldItem.ModItem as VigilHammer : null;
 			v.Mark = reader.ReadVector2();
 		}
 	}

@@ -89,6 +89,8 @@ namespace ArcaneResonance.Content.Hammers
 		{
 			if (player.whoAmI != Main.myPlayer)
 				return;
+			if (Tier >= 3 && player.Arcane().Unlock(GlyphTable.Get(GlyphId.Bolt).ResearchId))
+				Main.NewText(Text("LearnedThrow"), Color.Gold);
 			bool fire = player.Arcane().Unlock(GlyphTable.Get(GlyphId.Ignite).ResearchId);
 			bool push = player.Arcane().Unlock(GlyphTable.Get(GlyphId.Push).ResearchId);
 			if (fire || push)
@@ -99,14 +101,26 @@ namespace ArcaneResonance.Content.Hammers
 		{
 			Player p = Main.LocalPlayer;
 			string Slot(int slot) => Read(slot, p) != Marks.At(slot) ? Text("Inactive", NameOf(Marks.At(slot))) : NameOf(Marks.At(slot));
-			tooltips.Add(new TooltipLine(Mod, "Carving", Text("Loadout", Tier, Slot(0), Slot(1), Slot(2))) {
+			string Pattern(int side)
+			{
+				int form = Carving.Form(side), mod = Carving.Mod(side);
+				string value = Marks.At(form) == GlyphId.None ? Text(side == 0 ? "Sweep" : "Slam") : Slot(form);
+				if (Marks.At(side) != GlyphId.None)
+					value += " + " + Slot(side);
+				if (Marks.At(mod) != GlyphId.None)
+					value += " + " + (Marks.At(mod) == GlyphId.Trigger && Read(mod, p) == GlyphId.Trigger ? Text("OnStrike") : Slot(mod));
+				return value;
+			}
+			tooltips.Add(new TooltipLine(Mod, "Carving", Text("Loadout", Tier, Pattern(0), Pattern(1), Slot(2))) {
 				OverrideColor = new Color(255, 217, 148)
 			});
+			if (Tier >= 2)
+				tooltips.Add(new TooltipLine(Mod, "Forms", Text("Tier" + Tier)));
 			int baseDamage = p.GetWeaponDamage(Item);
 			GlyphId grip = Read(2, p);
+			int Contact(bool slam) => VigilRules.ContactDamage(baseDamage, Tier, slam, grip);
 			tooltips.Add(new TooltipLine(Mod, "Blows", Text("Blows",
-				VigilRules.Power(baseDamage, false, grip), Ticks(p, false) / 60f,
-				VigilRules.Power(baseDamage, true, grip), Ticks(p, true) / 60f)));
+				Contact(false), Ticks(p, false) / 60f, Contact(true), Ticks(p, true) / 60f)));
 			var keys = GlyphAssemblySystem.Keybind?.GetAssignedKeys();
 			tooltips.Add(new TooltipLine(Mod, "CarveKey", keys?.Count > 0 ? Text("Edit", keys[0]) : Text("Unbound")));
 			tooltips.Add(new TooltipLine(Mod, "History", Text(Tier >= 5 ? "HistoryGold" : Tier >= 3 ? "HistoryIron" : "History")) {
@@ -119,29 +133,40 @@ namespace ArcaneResonance.Content.Hammers
 
 		internal static void Write(BinaryWriter w, Carving marks)
 		{
-			w.Write((byte)marks.Front);
-			w.Write((byte)marks.Back);
-			w.Write((byte)marks.Grip);
+			for (int i = 0; i < Carving.Slots; i++)
+				w.Write((byte)marks.At(i));
 		}
 
-		internal static Carving ReadMarks(BinaryReader r) => new((GlyphId)r.ReadByte(), (GlyphId)r.ReadByte(), (GlyphId)r.ReadByte());
+		internal static Carving ReadMarks(BinaryReader r)
+		{
+			var marks = Carving.Starter;
+			for (int i = 0; i < Carving.Slots; i++)
+				marks = marks.Replace(i, (GlyphId)r.ReadByte());
+			return marks;
+		}
+
 		internal static byte ValidTier(byte tier) => (byte)Math.Clamp((int)tier, 1, VigilRules.Damage.Length);
 
-		public override void SaveData(TagCompound tag) => ArcaneSave.Write(tag, "data", 1, t => {
-			t["marks"] = new byte[] { (byte)Marks.Front, (byte)Marks.Back, (byte)Marks.Grip };
+		public override void SaveData(TagCompound tag) => ArcaneSave.Write(tag, "data", 2, t => {
+			var bytes = new byte[Carving.Slots];
+			for (int i = 0; i < bytes.Length; i++)
+				bytes[i] = (byte)Marks.At(i);
+			t["marks"] = bytes;
 			t["tier"] = Tier;
 			t["rev"] = Revision;
 			t["serial"] = Serial;
 		});
 
-		public override void LoadData(TagCompound tag) => ArcaneSave.Read(tag, "data", 1, t => {
-			if (t.GetByteArray("marks") is { Length: 3 } b)
-				Marks = new((GlyphId)b[0], (GlyphId)b[1], (GlyphId)b[2]);
+		public override void LoadData(TagCompound tag) => ArcaneSave.Read(tag, "data", 2, t => {
+			byte[] bytes = t.GetByteArray("marks");
+			Marks = Carving.Starter;
+			for (int i = 0; i < Math.Min(bytes.Length, Carving.Slots); i++)
+				Marks = Marks.Replace(i, (GlyphId)bytes[i]);
 			Tier = ValidTier(t.GetByte("tier"));
 			Revision = t.GetInt("rev");
 			if (t.ContainsKey("serial"))
 				Serial = t.GetLong("serial");
-		});
+		}, migrate: (_, from) => from == 1);
 
 		public override void NetSend(BinaryWriter writer)
 		{

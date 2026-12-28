@@ -2,7 +2,7 @@ BreakIce: Shatter ice +15%
 Empty: Empty
 Unknown: Unknown glyph
 Inactive: "{0} (inactive)"
-Loadout: Tier {0}    Front {1}    Back {2}    Grip {3}
+Loadout: "Tier {0} · Grip {3}\nLeft  {1}\nRight  {2}"
 Edit: Hold at a research table or anvil and press {0} to change glyphs. Upgrade at an anvil
 Unbound: Bind Glyph Assembly in Controls to carve or upgrade at an anvil
 History: “The night the gate fell, the paladins took down the bell’s clapper.”
@@ -15,23 +15,23 @@ Failed: Check the hammer and materials, then reopen the panel.
 Title: Vigil Hammer · Tier {0}
 Carve: Glyphs
 Upgrade: Upgrade
-Slot0: Left · Sweep
-Slot1: Right · Slam
-Slot2: Grip · Style
-Gate2: Defeat the Eye, Eater, Brain or Skeletron to unlock grips
+Slot0: Left · Front
+Slot1: Right · Back
+Slot2: Grip · Both faces
+Gate2: Defeat the Eye, Eater, Brain or Skeletron
 Gate3: Defeat Skeletron
-Gate4: Enter Hardmode to unlock the Wide grip
+Gate4: Enter Hardmode
 Gate5: Defeat any mechanical boss
-Gate6: Defeat Plantera to unlock the Pause grip
+Gate6: Defeat Plantera
 Gate7: Defeat Golem
 Gate8: Defeat the Moon Lord
-Power: Base damage {0} → {1}    Slam {2} with an empty grip
+Power: Base damage {0} → {1}    Close slam {2} with an empty grip
 Cost: "{0}    Have {1} / Need {2}"
 Max: Max tier reached
 Anvil: Move closer to an anvil
 Spend: Spend listed materials and keep glyphs
 Skip: Skip tiers and pay only the tier shown
-EffectNone: An empty face deals melee damage. An empty grip keeps the usual speed.
+EffectNone: Hits apply no extra effect. An empty grip keeps the usual speed.
 EffectIgnite: Set your target on fire for damage over time.
 EffectPush: Knock enemies away. Break ice on chilled enemies.
 EffectFreeze: Chill and slow your target and inflict Frostburn.
@@ -39,20 +39,54 @@ EffectSoak: Soak your target and briefly slow it.
 EffectCorrode: Poison your target and lower its defense.
 EffectPull: Pull enemies toward you if they can be knocked back.
 EffectShatter: Reduce defense, especially on poisoned non-boss enemies.
-EffectTouch: Apply the front glyph to all three sweep targets. Only the first can trigger a combo.
+EffectTouch: Apply the effect to every enemy in the sweep. Only the first triggers a combo.
 EffectHaste: Swings take 10% less time and deal 10% less damage.
 EffectHeavy: Swings take 25% longer and deal 25% more damage.
-EffectArea: Extend your reach by 15% and guard an ally up to 9 tiles behind you.
+EffectArea: Increase melee reach by 15%. Guard an ally up to 9 tiles behind you.
 EffectPause: A ground slam spends your charge and rings there half a second later. Enemy hits ring at once.
-NeedTier: Requires hammer tier {0} and knowledge of the glyph.
+NeedTier: Requires tier {0}. Some glyphs also require research.
 World: Complete Glyphs of the World to learn Freeze.
 Research: Complete Deep Glyphs to learn this glyph.
 Swap: Swap faces
 Overwrite: Replace an inactive glyph?
 Unsaved: Save glyphs before upgrading
-Hint: Pick a slot, then a glyph
+Hint: Pick a form, effect and boost
 Waiting: Waiting for server
 Confirm: Confirm
 Save: Save glyphs
 First: Complete First Glyphs to learn Touch.
-Blows: Sweep {0} damage / {1:0.00}s    Slam {2} damage / {3:0.00}s
+Blows: At close range, sweep {0} damage / {1:0.00}s    Slam {2} damage / {3:0.00}s
+Part0: Form  {0}
+Part1: Effect  {0}
+Part2: Boost  {0}
+LearnedThrow: Learned Bolt. Open Glyph Assembly at an anvil and put Bolt on either face to throw the hammer.
+Plain: Basic swing
+Sweep: Sweep
+Slam: Slam
+OnStrike: Call Strike
+FixMod: Change or clear the incompatible boost
+Tier2: Use a basic slam for a shockwave. Grips and Underfoot become available.
+Tier3: Learn Bolt. Equip it on either face to throw your hammer at flying enemies.
+Tier4: Equip Touch for a giant hammer. Unlock Widen.
+Tier5: Use Strike to drop a hammer, or call one on a thrown hit.
+Tier6: Thrown hits echo once. You can equip Pause on the grip.
+Tier7: Equip Orbit to sweep crowds with three circling hammers.
+Tier8: For 3 seconds after ringing the bell, each swing hits a nearby foe.
+Physical: Keep the normal sweep or slam. At tier 2 a ground slam sends a shockwave forward.
+NoMod: Keep the chosen form without a boost.
+FormBolt: Throw up to {0} tiles. The hammer returns harmlessly after hitting a foe or wall.
+FormTouch: Swing a giant hammer of light. Sweep up to 5 enemies. Close hits deal extra damage.
+FormStrike: Drop a giant hammer at the cursor. Hits up to 4 enemies within {0} tiles of you.
+FormFoot: Mark the ground below the cursor up to 30 tiles away. The blast hits up to 5 foes.
+FormOrbit: Three hammers orbit you for one turn. Hits up to 7 enemies once each.
+ModSeek: Your thrown hammer curves toward the nearest enemy ahead.
+ModSplit: On impact or at full range, split into three small hammers that hit other foes.
+ModTrigger: A thrown hit calls a falling hammer. This replaces the tier 6 echo.
+ModArea: Widen the attack on this face. Thrown hammers gain a larger hit area.
+ModDelay: Wait half a second before a wider, more powerful ground blast.
+LearnStrike: Complete Glyph Forms to learn Strike.
+LearnOrbit: Complete Seals and the Open Hand to learn Orbit.
+LearnTrigger: Learn Trigger from Deep Glyphs and Strike from Glyph Forms.
+NeedsBolt: Equip Bolt on this face first.
+NeedsFoot: Equip Underfoot on this face first.
+NeedsForm: Choose a form first, or equip Widen on the grip.

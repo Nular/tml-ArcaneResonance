@@ -39,10 +39,19 @@ def comparisons(old_floor):
 
 def main():
     print("素柄，100% 攻速，单体全中，忽略防御、暴击、字形与其他触发")
-    print("横挥/下砸单击 | 横挥、下砸、交替每秒直伤")
+    print("挥法基础值，未计贴身加成。横挥/下砸单击 | 横挥、下砸、交替每秒直伤")
     for base in BASES:
         (a, _), (b, _) = attacks(base, 100, 100)
         print(f"{a:3d} / {b:3d}    |", " ".join(f"{x:6.1f}" for x in rates(base, 100, 100)))
+    print("素柄横挥，每秒直伤估算。贴身 | 投射含回响 | 投射触发落雷")
+    for tier, base in enumerate(BASES, 1):
+        contact = 125 if tier >= 3 else 112 if tier == 2 else 100
+        throw = (112 if tier >= 6 else 88) if tier >= 3 else 0
+        strike = 118 if tier >= 5 else 0
+        if max(throw, strike) >= contact:
+            raise SystemExit(f"第 {tier} 阶贴身命中失去优势")
+        estimates = [f"{base * mult / 60:6.1f}" if mult else "     —" for mult in (contact, throw, strike)]
+        print(f"{tier} 阶", " | ".join(estimates))
     for title, old in [("成品周期保底", True), ("先限攻速", False)]:
         data = list(comparisons(old))
         low, high = min(data), max(data)

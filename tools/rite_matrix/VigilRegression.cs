@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using ArcaneResonance.Common.Casting;
 using ArcaneResonance.Common.Players;
+using ArcaneResonance.Common.Save;
 using ArcaneResonance.Content.Codex;
 using ArcaneResonance.Content.Glyphs;
 using ArcaneResonance.Content.Hammers;
@@ -40,7 +41,7 @@ internal static partial class FirstStepsRegression
 		p.Arcane().Unlock(GlyphTable.Get(Heavy).ResearchId);
 		check("学会后原字生效，握柄同时要求武器阶数", VigilRules.Read(borrowed, 0, 1, p) == Freeze
 			&& VigilRules.Read(borrowed, 2, 1, p) == None && VigilRules.Read(borrowed, 2, 2, p) == Heavy);
-		check("不能把增强刻到锤面，不能把效果塞进握柄", !VigilRules.Fits(Heavy, 1, 8)
+		check("重只能放握柄，效果只能刻在锤面，范围和顿按阶开放", !VigilRules.Fits(Heavy, 1, 8)
 			&& !VigilRules.Fits(Soak, 2, 8) && !VigilRules.Fits(Area, 2, 3) && VigilRules.Fits(Area, 2, 4)
 			&& !VigilRules.Fits(Pause, 2, 5) && VigilRules.Fits(Pause, 2, 6));
 		var edit = new VigilNet.Edit(0, h.Serial, h.Revision, 1, h.Marks.Replace(1, Freeze));
@@ -143,6 +144,12 @@ internal static partial class FirstStepsRegression
 			string root = Path.Combine(AppContext.BaseDirectory, "../../../../../Localization", lang);
 			var texts = Hjson.HjsonValue.Load(Path.Combine(root, "Mods.ArcaneResonance.Vigil.hjson"));
 			var mod = Hjson.HjsonValue.Load(Path.Combine(root, "Mods.ArcaneResonance.hjson"));
+			check(lang + " 战锤等级、形态、强化说明齐全，提示可分行显示左右键",
+				Enumerable.Range(2, 7).All(i => !string.IsNullOrWhiteSpace((string)texts["Tier" + i]))
+				&& VigilRules.Forms.Where(id => id != None).All(id => !string.IsNullOrWhiteSpace((string)texts["Form" + id]))
+				&& VigilRules.Mods.Where(id => id != None).All(id => !string.IsNullOrWhiteSpace((string)texts["Mod" + id]))
+				&& string.Format((string)texts["Loadout"], 7, "Bolt", "Touch", "Heavy").Split('\n') is [_, var left, var right]
+				&& left.Contains("Bolt") && right.Contains("Touch"));
 			check(lang + " 全部刻字有说明、键位动态显示、武器名与弹幕同名",
 				VigilRules.Grips.Concat(VigilRules.Faces).All(id => !string.IsNullOrEmpty((string)texts["Effect" + id]))
 				&& string.Format((string)texts["Edit"], "F10").Contains("F10") && !string.IsNullOrEmpty((string)texts["Unbound"])
@@ -291,9 +298,25 @@ internal static partial class FirstStepsRegression
 			p.altFunctionUse = 0;
 			p.itemAnimation = 0;
 
+			VigilForms(p, hammer, check);
+			Clear();
 			Main.hardMode = true;
 			bench.HasTile = true;
 			bench.TileType = TileID.Anvils;
+			var v1 = new TagCompound();
+			ArcaneSave.Write(v1, "data", 1, t => {
+				t["marks"] = new byte[] { (byte)Freeze, (byte)Push, (byte)Heavy };
+				t["tier"] = (byte)3;
+				t["rev"] = 3;
+				t["serial"] = 117L;
+			});
+			hammer.LoadData(v1);
+			Carving pattern = new(Freeze, Push, Heavy, Bolt, Foot, Seek, Delay);
+			var carve = new VigilNet.Edit(0, hammer.Serial, hammer.Revision, 3, pattern);
+			check("旧锤读档后补刻两面，服务器拒绝不兼容的强化，允许保留原有效果与握柄",
+				!VigilNet.Apply(p, carve with { Marks = pattern with { BackMod = Split } }, new())
+				&& hammer.Marks == new Carving(Freeze, Push, Heavy) && hammer.Revision == 3
+				&& VigilNet.Apply(p, carve, new()) && hammer.Marks == pattern && hammer.Revision == 4);
 			p.inventory[1] = new Item { type = ItemID.CobaltBar, stack = 6 };
 			p.inventory[2] = new Item { type = ItemID.PalladiumBar, stack = 4 };
 			var buy = new VigilNet.Edit(0, hammer.Serial, hammer.Revision, 4, hammer.Marks);
@@ -304,11 +327,12 @@ internal static partial class FirstStepsRegression
 			check("铁砧前原位升阶，保留词缀和刻字，重发不重复扣料", VigilNet.Apply(p, buy, changed)
 				&& !VigilNet.Apply(p, buy, changed) && p.inventory[1].IsAir && p.inventory[2].stack == 2
 				&& hammer.Tier == 4 && hammer.Item.prefix == 25 && hammer.Marks == buy.Marks && hammer.Revision == buy.Revision + 1);
-			hammer.Tier = 1;
+			hammer.Tier = 3;
 			hammer.Revision = buy.Revision;
 			p.inventory[1] = new Item { type = ItemID.CobaltBar, stack = 12 };
 			check("客户端回执保留等候时捡到的材料，迟到的重复包不再扣", VigilNet.Mirror(p, buy)
-				&& !VigilNet.Mirror(p, buy) && p.inventory[1].stack == 4 && p.inventory[2].stack == 2 && hammer.Tier == 4);
+				&& !VigilNet.Mirror(p, buy) && p.inventory[1].stack == 4 && p.inventory[2].stack == 2 && hammer.Tier == 4
+				&& hammer.Marks == pattern && hammer.Serial == 117L);
 		}
 		finally {
 			p.inventory = before;

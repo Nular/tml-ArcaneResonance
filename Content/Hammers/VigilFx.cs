@@ -57,6 +57,51 @@ namespace ArcaneResonance.Content.Hammers
 				color, delta.ToRotation(), new Vector2(0, 0.5f), new Vector2(delta.Length() + 0.6f, width), SpriteEffects.None);
 		}
 
+		internal static void Ring(Vector2 at, float radius, float squash, int owner)
+		{
+			float tint = FxSafety.TeammateScale(owner);
+			int segments = Math.Clamp(FxQuality.Segments(radius), 12, 42);
+			Vector2 previous = at + Vector2.UnitX * radius;
+			for (int i = 1; i <= segments; i++) {
+				float a = MathHelper.TwoPi * i / segments;
+				Vector2 next = at + new Vector2(MathF.Cos(a), MathF.Sin(a) * squash) * radius;
+				Line(previous, next, Gold * (0.68f * tint), 2);
+				if (i % 4 == 0)
+					Line(next, next - Vector2.UnitY * 7, Blue * (0.8f * tint), 2);
+				previous = next;
+			}
+		}
+
+		internal static void FlightTrail(Vector2 head, Vector2[] trail, bool returning, int owner)
+		{
+			Color tint = (returning ? Blue : Gold) * FxSafety.TeammateScale(owner);
+			foreach (var pt in trail) {
+				Line(head, pt, tint * 0.28f, 10);
+				Line(head, pt, tint * 0.85f, 2);
+				head = pt;
+				tint *= 0.68f;
+			}
+		}
+
+		internal static void Projection(Projectile proj, Vector2 at, float rotation, float size, GlyphId face)
+		{
+			float brightness = FxSafety.TeammateScale(proj.owner);
+			Texture2D tex = TextureAssets.Projectile[proj.type].Value;
+			Vector2 center = at - Main.screenPosition;
+			Vector2 pivot = new(59, 19);
+			Color rim = face switch {
+				GlyphId.Ignite => new Color(255, 148, 69), GlyphId.Freeze or GlyphId.Soak => Blue,
+				GlyphId.Corrode => new Color(166, 240, 102), _ => Gold
+			};
+			if (FxTextures.Glow != null)
+				Main.EntitySpriteDraw(FxTextures.Glow, center, null, FxColor.Glow(rim, 0.35f * brightness),
+					rotation, FxTextures.Glow.Size() / 2, 0.85f * size, SpriteEffects.None);
+			Main.EntitySpriteDraw(tex, center, null, rim * (0.48f * brightness), rotation, pivot, 1.12f * size, SpriteEffects.None);
+			Main.EntitySpriteDraw(tex, center, null, Color.White * (0.82f * brightness), rotation, pivot, size, SpriteEffects.None);
+			if (face != GlyphId.None)
+				GlyphRunes.Draw(Main.spriteBatch, face, center, rim * brightness, rotation, size * 0.95f);
+		}
+
 		internal static void Draw(Projectile proj, Player player, GlyphId face, bool slam, int facing, Vector2[] trail,
 			int count, int tailAge, Color light)
 		{
@@ -96,6 +141,16 @@ namespace ArcaneResonance.Content.Hammers
 		{
 			float scale = FxSafety.TeammateScale(p.whoAmI);
 			Vector2 center = p.MountedCenter;
+			if (state.Field > 0 && !p.hostile) {
+				Ring(center + new Vector2(0, 15), 76 + 4 * MathF.Sin(state.Field * 0.12f), 0.3f, p.whoAmI);
+				Vector2 apex = center - Vector2.UnitY * 58;
+				for (int j = -1; j <= 1; j += 2) {
+					Vector2 shoulder = apex + new Vector2(24 * j, 8), rim = apex + new Vector2(30 * j, 35);
+					Line(apex, shoulder, Gold * (0.65f * scale), 2);
+					Line(shoulder, rim, Gold * (0.65f * scale), 2);
+					Line(rim, rim + new Vector2(7 * j, 5), Gold * scale, 2);
+				}
+			}
 			if (state.Guard > 0 && !p.hostile) {
 				Color c = Gold * (Math.Min(1, state.Guard / 15f) * scale);
 				for (int j = -1; j <= 1; j += 2) {

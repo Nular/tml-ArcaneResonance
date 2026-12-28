@@ -1169,7 +1169,7 @@ Items: {
 
 	VigilHammer: {
 		DisplayName: Vigil Hammer
-		Tooltip: "Left-click to sweep up to three enemies. A hit lights the gold bar for 3 seconds.\nRight-click to slam toward your cursor. While charged, hit an enemy or the ground to guard yourself and one ally behind you."
+		Tooltip: "Left-click to sweep. A hit lights the gold bar for 3 seconds.\nRight-click to slam. While charged, hit a foe or the ground to guard yourself and one ally behind you."
 	}
 
 	GlyphBook: {

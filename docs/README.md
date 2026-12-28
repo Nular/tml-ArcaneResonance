@@ -8,7 +8,7 @@
 | --- | --- |
 | 用新角色试一遍，找出不知道下一步该做什么的地方 | [开局试玩](dev/first-steps.md) · [游戏愿景](design/vision.md) |
 | 看首杀到月后的衔接、资源总账与风险 | [全流程评审](design/review/whole-game.md) |
-| 了解双面近战、刻字和升级 | [守钟战锤](design/vigil-hammer.md) · [节拍试算](../tools/hammer_balance.py) |
+| 了解双面战锤、掷锤、刻字和升级 | [守钟战锤](design/vigil-hammer.md) · [节拍试算](../tools/hammer_balance.py) |
 | 接着上次的工作，区分已完成和待实测 | [当前工作](dev/current.md) · [设计决定](design/decisions.md) |
 | 找源码、改存档、加消息或配方 | [开发约定](dev/conventions.md) · [仪式结算和旧档兼容](dev/m6/a.md) |
 | 编译、跑离线回归、准备多人试玩 | [验证指南](dev/testing.md) · [工作树与打包](dev/worktree-rules.md) |

@@ -1129,19 +1129,20 @@ Entries: {
 
 		hammer: {
 			Title: Vigil Hammer
-			Brief: Sweep a crowd, slam a boss or ring the bell to guard an ally.
+			Brief: Sweep to charge, slam to guard. Try a giant hammer on one face and a throw on the other.
 			Lore: The night the gate fell, the paladins took down the clapper. A smith forged it into a two-faced hammer. With no hand free to help the wounded, the gatekeeper struck the ground.
 			What:
 				'''
-				Uses no mana. Left-click to sweep up to three enemies. The front glyph affects the first. A hit lights the gold bar for 3 seconds. Another hit refreshes it.
-				Right-click to slam with the back face for 1.4 times damage. Aim high to catch flying bosses. While charged, slam an enemy or the ground to ring the bell. A miss keeps the charge.
+				Uses no mana. Left-click to sweep up to three enemies and apply the front effect to the first. A hit lights the gold bar for 3 seconds. Another hit refreshes it.
+				Right-click to slam with the back face for 1.4 times the base damage. While charged, hit an enemy or the ground to ring the bell. A throw can charge or ring the bell too. Land a close hit for more damage.
 				You and the nearest teammate up to 6 tiles behind you resist knockback and gain 8% damage reduction for 1.5 seconds, subject to the current cap. The blue bar shows each player's 5-second cooldown. If nobody can benefit, you keep the charge. PvP players receive no protection.
 				'''
 			How:
 				'''
-				Hold the hammer near a research table, desk or anvil and press Glyph Assembly. Pick a face or grip, choose a glyph and save. Your book and hammer share learned glyphs. Switching weapons clears the charge.
-				Try a Touch grip to spread an effect across a crowd. Try Freeze on the front and Push on the back against a boss.
-				At an anvil, pick a tier to see the cost. You can skip tiers and keep the glyphs and prefix.
+				Hold the hammer near a research table, desk or anvil and press Glyph Assembly. Pick a face, choose a form, effect and boost, then save. The grip affects both faces. Your book and hammer share learned glyphs.
+				At an anvil, pick a tier to see the cost. Skip tiers without losing your glyphs or prefix. From tier 2, slam the ground with a basic swing to send a shockwave along it.
+				At tier 3 you learn Bolt. Try throwing with Ignite and Seek. Then swap Seek for Split and take on a crowd. Hover over a locked glyph to see how to learn it.
+				From tier 4, Touch on a face gives you a giant hammer. Put Touch on the grip instead and a sweep applies its effect to every foe. Only the first can trigger an elemental combo.
 				'''
 			Obtain: Craft at an iron or lead anvil with 8 Wood, 6 Iron or Lead Bars and 1 Fallen Star. The hammer teaches Ignite and Push.
 		}

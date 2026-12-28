@@ -16,20 +16,30 @@ namespace ArcaneResonance.Content.Hammers
 		private Player Owner => Main.player[Projectile.owner];
 		private VigilHammer hammer;
 		private VigilMotion motion;
-		private GlyphId grip, face;
+		private GlyphId grip = GlyphId.None, face = GlyphId.None, form = GlyphId.None, modifier = GlyphId.None;
+		private float distance = 240f;
+		private bool field, released;
+		private Vector2? floor;
+		internal VigilArt Art { get; private set; }
+		private readonly Dictionary<int, int> damageByBody = new();
+		private readonly record struct ContactHit(int Body, float Damage, bool Combo, bool Inscribe, Vector2 At);
 		private int age, facing, first = -1, impact = -100;
 		private float aim, reach;
-		private bool stopped;
+		private bool stopped, hitTerrain;
+		private int revision;
 		private long? receivedSerial;
 		private int receivedRevision;
 		private Vector2 offset, rebound;
 		private readonly List<int> bodies = new(3);
-		private readonly List<int> contacts = new(3);
+		private readonly Dictionary<int, ContactHit> contacts = new(3);
 		private readonly List<(float distance, int index)> near = new();
 		private readonly Vector2[] trail = new Vector2[6];
 		private int trails, paused;
 		private List<(float distance, NPC npc, int body, int type, int dir)> splash;
 		private int splashDamage;
+
+		// The projectile stays by its wielder even if the visible hammer has crossed the screen.
+		public override void SetStaticDefaults() => ProjectileID.Sets.DrawScreenCheckFluff[Type] = 1400;
 
 		public override void SetDefaults()
 		{
@@ -49,7 +59,7 @@ namespace ArcaneResonance.Content.Hammers
 		public override bool ShouldUpdatePosition() => false;
 		public override bool? CanCutTiles() => false;
 		public override bool? CanDamage() => contacts.Count != 0 && Projectile.owner == Main.myPlayer;
-		public override bool? CanHitNPC(NPC target) => contacts.Contains(target.whoAmI) ? null : false;
+		public override bool? CanHitNPC(NPC target) => contacts.ContainsKey(target.whoAmI) ? null : false;
 		public override bool CanHitPvp(Player target) => false;
 		// CanHitNPC already narrowed the set to the swept head, including the path between frames.
 		public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) => contacts.Count != 0;
@@ -60,12 +70,32 @@ namespace ArcaneResonance.Content.Hammers
 			var item = hammer ?? Owner.HeldItem.ModItem as VigilHammer;
 			writer.Write(item?.Serial ?? 0L);
 			writer.Write(item?.Revision ?? 0);
+			writer.Write(distance);
+			// Observers do not have the attacker's private research list.
+			int side = Projectile.ai[1] < 0 ? 1 : 0;
+			writer.Write((byte)(item?.Read(Carving.Form(side), Owner) ?? GlyphId.None));
+			writer.Write((byte)(item?.Read(Carving.Mod(side), Owner) ?? GlyphId.None));
+			writer.Write((byte)(item?.Read(side, Owner) ?? GlyphId.None));
+			writer.Write((byte)(item?.Read(2, Owner) ?? GlyphId.None));
 		}
 
 		public override void ReceiveExtraAI(BinaryReader reader)
 		{
 			receivedSerial = reader.ReadInt64();
 			receivedRevision = reader.ReadInt32();
+			float d = reader.ReadSingle();
+			if (float.IsFinite(d) && !released)
+				distance = Math.Clamp(d, 1, 1024);
+			var style = (GlyphId)reader.ReadByte();
+			var enhancement = (GlyphId)reader.ReadByte();
+			var effect = (GlyphId)reader.ReadByte();
+			var handle = (GlyphId)reader.ReadByte();
+			if (Main.netMode == NetmodeID.MultiplayerClient && Projectile.owner != Main.myPlayer && !released) {
+				form = style;
+				modifier = enhancement;
+				face = effect;
+				grip = handle;
+			}
 		}
 
 		private bool Begin(Player p)
@@ -82,9 +112,16 @@ namespace ArcaneResonance.Content.Hammers
 				ticks = Math.Max(ticks, hammer.Ticks(p, slam) - 1);
 				state.Recovery = ticks;
 			}
+			revision = hammer.Revision;
 			motion = new(slam, ticks);
-			grip = hammer.Read(2, p);
-			face = hammer.Read(slam ? 1 : 0, p);
+			int side = slam ? 1 : 0;
+			if (Main.netMode != NetmodeID.MultiplayerClient || Projectile.owner == Main.myPlayer) {
+				grip = hammer.Read(2, p);
+				face = hammer.Read(side, p);
+				form = hammer.Read(Carving.Form(side), p);
+				modifier = hammer.Read(Carving.Mod(side), p);
+			}
+			field = hammer.Tier == 8 && p.GetModPlayer<VigilPlayer>().Field > 0;
 			reach = VigilRules.Reach(hammer.Tier, grip);
 			facing = Projectile.ai[2] < 0 ? -1 : 1;
 			return true;
@@ -93,16 +130,30 @@ namespace ArcaneResonance.Content.Hammers
 		public override void AI()
 		{
 			contacts.Clear();
+			if (released && splash != null)
+				FinishSplash();
 			if (Projectile.owner >= Main.maxPlayers || !Owner.active || Owner.dead || Owner.noItems || Owner.CCed
-				|| (age == 0 && !Begin(Owner)) || Owner.HeldItem.ModItem != hammer || age >= motion.Duration) {
+				|| (age == 0 && !Begin(Owner)) || Owner.HeldItem.ModItem != hammer || hammer.Revision != revision
+				|| (receivedSerial.HasValue && (receivedSerial != hammer.Serial || receivedRevision != hammer.Revision))) {
 				Projectile.Kill();
 				return;
 			}
 			Player p = Owner;
+			if (age >= motion.Duration) {
+				// A long throw can finish after the arms are free. Never overwrite a later swing's pose.
+				if (Art?.Active != true) {
+					Projectile.Kill();
+					return;
+				}
+				Projectile.Center = p.MountedCenter;
+				Art.Tick();
+				return;
+			}
 			if (age <= motion.Start - 4 && Projectile.owner == Main.myPlayer) {
 				Vector2 mouse = Main.MouseWorld;
 				if (p.gravDir < 0)
 					mouse.Y = Main.screenPosition.Y + Main.screenHeight - Main.mouseY;
+				distance = Vector2.Distance(mouse, p.MountedCenter);
 				Projectile.ai[0] = (mouse - p.MountedCenter).SafeNormalize(Vector2.UnitX * facing).ToRotation();
 				if (MathF.Abs(mouse.X - p.Center.X) > 3)
 					Projectile.ai[2] = mouse.X >= p.Center.X ? 1 : -1;
@@ -121,8 +172,16 @@ namespace ArcaneResonance.Content.Hammers
 			bool freeze = !stopped && age - impact is 1 or 2;
 			if (freeze)
 				paused++;
-			else if (tick == motion.End)
+			else if (tick == motion.End) {
+				released = true;
 				FinishSplash();
+				if (form is not (GlyphId.None or GlyphId.Touch) || floor.HasValue || field) {
+					Projectile.ownerHitCheck = false;
+					Art = new VigilArt(this, p, form, modifier, hammer.Tier, facing, aim.ToRotationVector2(), distance, floor, field);
+				}
+			}
+			if (Art?.Active == true)
+				Art.Tick();
 
 			offset = motion.Offset(tick + 1, aim, facing, p.gravDir, reach);
 			if (motion.Active(tick) && !stopped && !freeze)
@@ -134,7 +193,9 @@ namespace ArcaneResonance.Content.Hammers
 				// Two ticks of hit stop are part of the existing animation. No frozen player or extra hit.
 				float kick = MathF.Sin(MathF.PI * Ease((since - 1) / 6f));
 				Vector2 bounce = rebound.RotatedBy(-0.28f * kick * facing * p.gravDir) * (1 - 0.1f * kick);
-				offset = Vector2.Lerp(bounce, offset, Ease((since - 2) / 11f));
+				// Recover from the actual point of contact instead of finishing the arc through the floor.
+				Vector2 rest = hitTerrain ? rebound.RotatedBy(-0.48f * facing * p.gravDir) * 0.85f : offset;
+				offset = Vector2.Lerp(bounce, rest, Ease((since - 2) / 11f));
 			}
 			Projectile.Center = p.MountedCenter + offset;
 			Projectile.rotation = offset.ToRotation();
@@ -147,7 +208,7 @@ namespace ArcaneResonance.Content.Hammers
 				trail[0] = Projectile.Center;
 				trails = Math.Min(trails + 1, trail.Length);
 			}
-			if (++age >= motion.Duration)
+			if (++age >= motion.Duration && Art?.Active != true && contacts.Count == 0)
 				Projectile.Kill();
 		}
 
@@ -155,25 +216,31 @@ namespace ArcaneResonance.Content.Hammers
 		{
 			Vector2 at = p.MountedCenter;
 			Vector2 prev = at + motion.Offset(tick, aim, facing, p.gravDir, reach);
-			int limit = motion.Slam ? 1 : 3;
+			float scale = VigilRules.ShapeScale(form, modifier);
+			bool giant = form == GlyphId.Touch;
+			int limit = motion.Slam ? 1 : giant ? 5 : 3;
 			// Sample in time order. Resolve ties by distance, then NPC index, before the engine visits NPCs.
-			int steps = Math.Max(2, (int)MathF.Ceiling(reach * 3.6f / ((motion.End - motion.Start) * 4)));
+			int steps = Math.Max(2, (int)MathF.Ceiling(reach * (giant ? scale : 1) * 3.6f / ((motion.End - motion.Start) * 4)));
 			for (int j = 1; j <= steps && bodies.Count < limit; j++) {
 				Vector2 pt = at + motion.Offset(tick + j / (float)steps, aim, facing, p.gravDir, reach);
 				if (motion.Slam) {
 					Contact terrain = Terrain(prev, pt, p);
 					if (terrain != Contact.Air) {
-						StopAt(pt - at);
+						hitTerrain = true;
+						StopAt(prev - at);
 						VigilFx.Impact(pt, facing, true, true, Projectile.owner);
-						if (terrain == Contact.Floor && Collision.CanHitLine(at, 1, 1, prev, 1, 1))
+						if (terrain == Contact.Floor && Collision.CanHitLine(at, 1, 1, prev, 1, 1)) {
+							if (form == GlyphId.None && hammer.Tier >= 2)
+								floor = prev;
 							p.GetModPlayer<VigilPlayer>().Strike(hammer, true, grip, facing, prev, true);
+						}
 						break;
 					}
 				}
 				prev = pt;
 				near.Clear();
 				foreach (NPC n in Main.ActiveNPCs) {
-					if (DistanceSquared(pt, n.Hitbox) > Radius * Radius || bodies.Contains(VigilRules.Body(n)) ||
+					if (!Touches(pt, at, n, giant ? scale : 1) || bodies.Contains(VigilRules.Body(n)) ||
 						(!n.CanBeChasedBy(Projectile) && n.type != NPCID.TargetDummy) ||
 						!Collision.CanHitLine(at, 1, 1, pt, 1, 1) || !Collision.CanHitLine(at, 1, 1, n.position, n.width, n.height))
 						continue;
@@ -186,7 +253,9 @@ namespace ArcaneResonance.Content.Hammers
 					if (bodies.Contains(body))
 						continue;
 					bodies.Add(body);
-					contacts.Add(n.whoAmI);
+					float power = giant && DistanceSquared(pt, n.Hitbox) > Radius * Radius
+						? 1.03f : VigilRules.ContactPower(hammer.Tier);
+					contacts.Add(n.whoAmI, new(body, power, first < 0, first < 0 || grip == GlyphId.Touch, pt));
 					if (first < 0) {
 						first = n.whoAmI;
 						StopAt(pt - at);
@@ -202,6 +271,76 @@ namespace ArcaneResonance.Content.Hammers
 			}
 		}
 
+		// Sample the glowing head from the physical face to the outer rim. The haft stays harmless.
+		private static bool Touches(Vector2 head, Vector2 at, NPC n, float scale)
+		{
+			if (DistanceSquared(head, n.Hitbox) <= Radius * Radius)
+				return true;
+			if (scale <= 1)
+				return false;
+			Vector2 extension = (head - at) * (scale - 1);
+			for (int i = 1; i <= 6; i++) {
+				Vector2 pt = head + extension * (i / 6f);
+				if (DistanceSquared(pt, n.Hitbox) <= 21 * 21 && Collision.CanHitLine(at, 1, 1, pt, 1, 1))
+					return true;
+			}
+			return false;
+		}
+
+		// The outgoing head and fragments share the swing's visited bodies. Only explicit
+		// follow-ups get their own hit, never their own reaction, charge, or boss budget.
+		internal NPC Project(Vector2 at, float radius, float damage, int limit, bool repeat = false)
+		{
+			near.Clear();
+			foreach (NPC n in Main.ActiveNPCs) {
+				if (DistanceSquared(at, n.Hitbox) > radius * radius ||
+					(!n.CanBeChasedBy(Projectile) && n.type != NPCID.TargetDummy) ||
+					!Collision.CanHitLine(at, 1, 1, n.position, n.width, n.height))
+					continue;
+				int root = VigilRules.Body(n);
+				if (!repeat && bodies.Contains(root))
+					continue;
+				near.Add((Vector2.DistanceSquared(at, n.Center), n.whoAmI));
+			}
+			near.Sort();
+			NPC hit = null;
+			foreach (var pair in near) {
+				NPC n = Main.npc[pair.index];
+				int root = VigilRules.Body(n);
+				if ((!repeat && bodies.Contains(root)) || AlreadyHere(root) || Remaining(root) <= 0)
+					continue;
+				if (!repeat)
+					bodies.Add(root);
+				bool primary = first < 0 && !repeat;
+				contacts.Add(n.whoAmI, new(root, damage, primary, true, at));
+				if (repeat && Projectile.localNPCImmunity != null)
+					Projectile.localNPCImmunity[n.whoAmI] = 0;
+				if (primary) {
+					first = n.whoAmI;
+					if (Main.netMode == NetmodeID.Server && n.type != NPCID.TargetDummy)
+						Owner.GetModPlayer<VigilPlayer>().Strike(hammer, motion.Slam, grip, facing, at, false);
+				}
+				hit ??= n;
+				if (--limit == 0)
+					break;
+			}
+			if (hit != null && Projectile.owner != Main.myPlayer && !repeat && form is not (GlyphId.Strike or GlyphId.Foot))
+				VigilFx.Impact(at, facing, motion.Slam, false, Projectile.owner);
+			return hit;
+		}
+
+		internal bool HasHit(NPC n) => bodies.Contains(VigilRules.Body(n));
+
+		private bool AlreadyHere(int body)
+		{
+			foreach (var hit in contacts.Values)
+				if (hit.Body == body)
+					return true;
+			return false;
+		}
+
+		private int Remaining(int root) => VigilRules.BossCap(Main.npc[root]) - damageByBody.GetValueOrDefault(root);
+
 		private void StopAt(Vector2 point)
 		{
 			stopped = motion.Slam;
@@ -213,10 +352,12 @@ namespace ArcaneResonance.Content.Hammers
 
 		public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
 		{
-			bool primary = target.whoAmI == first;
-			if (primary || grip == GlyphId.Touch)
-				GlyphImpact.Modify(target, Chain, 1, Owner.Center, ref modifiers, primary);
-			int cap = VigilRules.BossCap(Main.npc[VigilRules.Body(target)]);
+			if (!contacts.TryGetValue(target.whoAmI, out var hit))
+				return;
+			modifiers.SourceDamage *= hit.Damage;
+			if (hit.Inscribe)
+				GlyphImpact.Modify(target, Chain, 1, Owner.Center, ref modifiers, hit.Combo);
+			int cap = Remaining(hit.Body);
 			if (cap != int.MaxValue)
 				modifiers.SetMaxDamage(cap);
 		}
@@ -225,15 +366,19 @@ namespace ArcaneResonance.Content.Hammers
 		{
 			if (damageDone <= 0 || Projectile.owner != Main.myPlayer)
 				return;
-			bool primary = target.whoAmI == first;
-			if (primary) {
-				VigilFx.Impact(Owner.MountedCenter + rebound, facing, motion.Slam, false, Projectile.owner);
+			if (!contacts.TryGetValue(target.whoAmI, out var contact))
+				return;
+			damageByBody[contact.Body] = damageByBody.GetValueOrDefault(contact.Body) + damageDone;
+			if (contact.Combo) {
+				// Brands and falling hammers already play a landing impact, even on a miss.
+				if (!released || form is not (GlyphId.Strike or GlyphId.Foot))
+					VigilFx.Impact(contact.At, facing, motion.Slam, false, Projectile.owner);
 				if (target.type != NPCID.TargetDummy)
-					Owner.GetModPlayer<VigilPlayer>().Strike(hammer, motion.Slam, grip, facing, target.Center, false);
+					Owner.GetModPlayer<VigilPlayer>().Strike(hammer, motion.Slam, grip, facing, contact.At, false);
 				if (GlyphImpact.React(target, Chain))
 					QueueSplash(target, damageDone);
 			}
-			if (primary || grip == GlyphId.Touch)
+			if (contact.Inscribe)
 				GlyphImpact.Apply(target, Chain, 1);
 		}
 
@@ -261,8 +406,11 @@ namespace ArcaneResonance.Content.Hammers
 				if (s.type != s.npc.type || !s.npc.CanBeChasedBy(Projectile) || VigilRules.Body(s.npc) != s.body || bodies.Contains(s.body))
 					continue;
 				bodies.Add(s.body);
-				int amount = Math.Min(splashDamage, VigilRules.BossCap(Main.npc[s.body]));
-				s.npc.SimpleStrikeNPC(amount, s.dir, false, 0, DamageClass.Melee);
+				int amount = Math.Min(splashDamage, Remaining(s.body));
+				if (amount <= 0)
+					continue;
+				int dealt = s.npc.SimpleStrikeNPC(amount, s.dir, false, 0, DamageClass.Melee);
+				damageByBody[s.body] = damageByBody.GetValueOrDefault(s.body) + dealt;
 				if (--left == 0)
 					break;
 			}
@@ -271,8 +419,15 @@ namespace ArcaneResonance.Content.Hammers
 
 		public override bool PreDraw(ref Color lightColor)
 		{
-			if (age > 0 && hammer != null)
-				VigilFx.Draw(Projectile, Owner, face, motion.Slam, facing, trail, trails, age - paused - motion.End, lightColor);
+			if (age > 0 && hammer != null && age < motion.Duration) {
+				if (form == GlyphId.Touch && !hitTerrain && age >= motion.Start && age - paused <= motion.End + 4)
+					VigilFx.Projection(Projectile, Owner.MountedCenter + offset * VigilRules.ShapeScale(form, modifier),
+						Projectile.rotation, 1.85f, face);
+				if (Art?.InFlight != true)
+					VigilFx.Draw(Projectile, Owner, face, motion.Slam, facing, trail, trails, age - paused - motion.End, lightColor);
+			}
+			if (Art?.Active == true)
+				Art.Draw(face);
 			return false;
 		}
 	}

@@ -22,7 +22,7 @@ namespace ArcaneResonance.Content.Hammers
 	{
 		private static VigilHammer hammer;
 		private static Carving draft;
-		private static int selected, tier;
+		private static int selected, column, tier;
 		private static bool forging, confirm, anvil, mouseDown;
 		internal static bool IsOpen => hammer != null;
 
@@ -57,6 +57,7 @@ namespace ArcaneResonance.Content.Hammers
 			hammer = h;
 			draft = h.Marks;
 			selected = 0;
+			column = h.Tier >= 2 ? 0 : 1;
 			tier = Math.Min(8, h.Tier + 1);
 			forging = confirm = false;
 			mouseDown = Main.mouseLeft;
@@ -131,6 +132,29 @@ namespace ArcaneResonance.Content.Hammers
 			new(box.X + x + 30, box.Y + y * box.Height / 440, width, height * box.Height / 440);
 
 		// One layout for input and drawing. Only UpdateUI can change a draft or submit a transaction.
+		internal static int Slot(int side, int part) => side == 2 ? 2 :
+			part == 0 ? Carving.Form(side) : part == 1 ? side : Carving.Mod(side);
+
+		private static string Explain(Player p, GlyphId id, int slot, GlyphId shape)
+		{
+			if (!VigilRules.Fits(id, slot, 8))
+				return Text("Unknown");
+			if (id == GlyphId.None)
+				return Text(slot is 3 or 4 ? "Physical" : slot is 5 or 6 ? "NoMod" : "EffectNone");
+			if (hammer.Tier < VigilRules.Grade(id, slot))
+				return Text("NeedTier", VigilRules.Grade(id, slot));
+			if (!VigilRules.Knows(p, id))
+				return Text(id switch {
+					GlyphId.Freeze => "World", GlyphId.Touch => "First", GlyphId.Strike => "LearnStrike",
+					GlyphId.Orbit => "LearnOrbit", GlyphId.Trigger => "LearnTrigger", _ => "Research"
+				});
+			if (slot is 5 or 6 && !VigilRules.Matches(shape, id))
+				return Text(id == GlyphId.Delay ? "NeedsFoot" : id == GlyphId.Area ? "NeedsForm" : "NeedsBolt");
+			if (slot is 3 or 4)
+				return Text("Form" + id, (int)(VigilRules.ThrowRange(hammer.Tier) / 16));
+			return Text((slot is 5 or 6 ? "Mod" : "Effect") + id);
+		}
+
 		private static void Panel(SpriteBatch sb)
 		{
 			bool draw = sb != null;
@@ -198,8 +222,8 @@ namespace ArcaneResonance.Content.Hammers
 						return;
 					}
 				Label(At(0, 138, span), Text("Power", VigilRules.Damage[hammer.Tier - 1], VigilRules.Damage[tier - 1],
-					VigilRules.Power(VigilRules.Damage[tier - 1], true, GlyphId.None)), Ink.Hover);
-				int y = 180;
+					VigilRules.ContactDamage(VigilRules.Damage[tier - 1], tier, true, GlyphId.None)), Ink.Hover);
+				int y = 175;
 				ready = anvil && tier > hammer.Tier && tier <= VigilRules.OpenTier();
 				foreach (var cost in VigilRules.Prices[tier - 1]) {
 					int have = VigilRules.Held(p.inventory, cost);
@@ -210,29 +234,48 @@ namespace ArcaneResonance.Content.Hammers
 					ready &= have >= cost.Count;
 					y += 40;
 				}
-				Label(At(0, 277, span), Text("Gate" + tier), tier <= VigilRules.OpenTier() ? Ink.Cream : Color.Salmon);
+				Label(At(0, 256, span, 34), Text("Gate" + tier), tier <= VigilRules.OpenTier() ? Ink.Cream : Color.Salmon);
+				Label(At(0, 292, span, 37), Text("Tier" + tier), Ink.Hover);
 				hint = Text(hammer.Tier == 8 ? "Max" : !anvil ? "Anvil" : confirm ? "Spend" : "Skip");
 			}
 			else {
 				int cell = span / 3;
 				for (int i = 0; i < 3; i++) {
-					GlyphId id = draft.At(i);
-					bool usable = VigilRules.Read(draft, i, hammer.Tier, p) == id;
-					Label(At(cell * i, 81, cell, 30), Text("Slot" + i), Ink.Hover);
-					if (Button(At(cell * i, 113, cell - 5, 44), usable ? NameOf(id) : Text("Inactive", NameOf(id)), i == selected, true, id)) {
+					if (Button(At(cell * i, 82, cell - 5, 35), Text("Slot" + i), i == selected)) {
 						selected = i;
 						confirm = false;
 						return;
 					}
 				}
-				var choices = selected == 2 ? VigilRules.Grips : VigilRules.Faces;
-				GlyphId hover = draft.At(selected);
+				for (int i = 0; i < (selected == 2 ? 1 : 3); i++) {
+					int index = Slot(selected, i);
+					GlyphId saved = draft.At(index);
+					bool usable = VigilRules.Read(draft, index, hammer.Tier, p) == saved;
+					string name = !usable ? Text("Inactive", NameOf(saved)) :
+						saved == GlyphId.None && index is 3 or 4 ? Text("Plain") :
+						saved == GlyphId.Trigger ? Text("OnStrike") : NameOf(saved);
+					string caption = selected == 2 ? name : Text("Part" + i, name);
+					if (Button(At(cell * i, 122, selected == 2 ? span - 5 : cell - 5, 43),
+						caption, selected == 2 || column == i, true, saved)) {
+						column = i;
+						confirm = false;
+						return;
+					}
+				}
+
+				int slot = Slot(selected, column);
+				GlyphId shape = selected == 2 ? GlyphId.None : draft.At(Carving.Form(selected));
+				var choices = VigilRules.Choices(slot);
+				GlyphId hover = draft.At(slot);
 				for (int i = 0; i < choices.Length; i++) {
 					GlyphId id = choices[i];
 					Rectangle rect = At((i % 4) * (span / 4), 175 + i / 4 * 50, span / 4 - 5, 43);
-					bool unlocked = VigilRules.Fits(id, selected, hammer.Tier) && VigilRules.Knows(p, id);
-					if (Button(rect, NameOf(id), draft.At(selected) == id, unlocked, id)) {
-						draft = draft.Replace(selected, id);
+					bool unlocked = VigilRules.Fits(id, slot, hammer.Tier) && VigilRules.Knows(p, id) &&
+						(slot < 5 || VigilRules.Matches(shape, id));
+					string title = id == GlyphId.None && slot is 3 or 4 ? Text("Plain") :
+						id == GlyphId.Trigger ? Text("OnStrike") : NameOf(id);
+					if (Button(rect, title, draft.At(slot) == id, unlocked, id)) {
+						draft = draft.Replace(slot, id);
 						confirm = false;
 						SoundEngine.PlaySound(SoundID.MenuTick);
 						return;
@@ -240,25 +283,25 @@ namespace ArcaneResonance.Content.Hammers
 					if (rect.Contains(mouse))
 						hover = id;
 				}
-				string effect = !VigilRules.Fits(hover, selected, 8) ? Text("Unknown") :
-					hammer.Tier < VigilRules.Grade(hover) ? Text("NeedTier", VigilRules.Grade(hover)) :
-					!VigilRules.Knows(p, hover) ? Text(hover == GlyphId.Freeze ? "World" : hover == GlyphId.Touch ? "First" : "Research") :
-					Text("Effect" + hover);
-				Label(At(0, 279, span), effect, Ink.Cream);
-				Carving swap = new(draft.Back, draft.Front, draft.Grip);
+				if (draw) {
+					var help = UiDraw.Wrap(Explain(p, hover, slot, shape), span - 14, 1);
+					for (int i = 0; i < Math.Min(2, help.Count); i++)
+						Label(At(0, (help.Count == 1 ? 289 : 273) + 30 * i, span, 30), help[i], Ink.Cream);
+				}
+				Carving swap = draft.Swap();
 				if (Button(At(0, 369, 152), Text("Swap"), false, VigilRules.CanWrite(hammer.Marks, swap, hammer.Tier, p))) {
 					draft = swap;
 					confirm = false;
 					return;
 				}
 				ready = draft != hammer.Marks && VigilRules.CanWrite(hammer.Marks, draft, hammer.Tier, p);
-				hint = Text(confirm ? "Overwrite" : ready ? "Unsaved" : "Hint");
+				hint = Text(confirm ? "Overwrite" : ready ? "Unsaved" : draft != hammer.Marks ? "FixMod" : "Hint");
 			}
 
 			Label(At(158, 362, span - 322, 56), VigilNet.Busy ? Text("Waiting") : hint, Ink.Hover);
 			if (Button(At(span - 158, 369, 158), Text(confirm ? "Confirm" : forging ? "Upgrade" : "Save"), ready, ready)) {
 				bool risky = forging;
-				for (int i = 0; i < 3; i++)
+				for (int i = 0; i < Carving.Slots; i++)
 					risky |= draft.At(i) != hammer.Marks.At(i) && hammer.Read(i, p) != hammer.Marks.At(i);
 				if (risky && !confirm) {
 					confirm = true;
