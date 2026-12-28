@@ -37,7 +37,8 @@ namespace ArcaneResonance.Content.Hammers
 		private long? receivedSerial;
 		private int receivedRevision;
 		private Vector2 offset, rebound;
-		private readonly HashSet<int> bodies = new();
+		// The head, the form attack and the splash each keep their own list, so a close fight earns both hits.
+		private readonly HashSet<int> bodies = new(), artHits = new(), splashed = new();
 		private readonly Dictionary<int, ContactHit> contacts = new(3);
 		private readonly List<(float distance, int index)> near = new();
 		private readonly Vector2[] trail = new Vector2[11];
@@ -299,7 +300,7 @@ namespace ArcaneResonance.Content.Hammers
 				Vector2 rim = at + (head - at) * scale;
 				near.Clear();
 				foreach (NPC n in Main.ActiveNPCs) {
-					if (!Target(n) || HasHit(n) || !Crosses(at, rim, radius * (scale > 1 ? 1.26f : 1f), n)
+					if (!Target(n) || bodies.Contains(VigilRules.Body(n)) || !Crosses(at, rim, radius * (scale > 1 ? 1.26f : 1f), n)
 						|| !VigilGround.Exposed(at, n) && !VigilGround.Exposed(at - Vector2.UnitY * (p.gravDir * 15), n))
 						continue;
 					near.Add((Vector2.DistanceSquared(head, n.Center), n.whoAmI));
@@ -374,8 +375,8 @@ namespace ArcaneResonance.Content.Hammers
 			Owner.GetModPlayer<VigilPlayer>().Strike(hammer, motion.Slam, grip, facing, point, ground, charge);
 		}
 
-		// The outgoing head and fragments share the swing's visited bodies. Only explicit
-		// follow-ups get their own hit, never their own reaction, charge, or boss budget.
+		// The form attack lands once per body, on top of the hammer head. A body the head already struck takes a
+		// reduced hit and never stops a throw or a shard. Follow-ups repeat. All of them share one boss budget.
 		internal NPC Project(Vector2 at, float radius, float damage, bool repeat = false)
 		{
 			near.Clear();
@@ -384,7 +385,7 @@ namespace ArcaneResonance.Content.Hammers
 					!Target(n) || !VigilGround.Exposed(at, n))
 					continue;
 				int root = VigilRules.Body(n);
-				if (!repeat && bodies.Contains(root))
+				if (!repeat && artHits.Contains(root))
 					continue;
 				near.Add((Vector2.DistanceSquared(at, n.Center), n.whoAmI));
 			}
@@ -393,24 +394,26 @@ namespace ArcaneResonance.Content.Hammers
 			foreach (var pair in near) {
 				NPC n = Main.npc[pair.index];
 				int root = VigilRules.Body(n);
-				if ((!repeat && bodies.Contains(root)) || AlreadyHere(root) || Remaining(root) <= 0)
+				if ((!repeat && artHits.Contains(root)) || AlreadyHere(root) || Remaining(root) <= 0)
 					continue;
+				bool overlap = !repeat && bodies.Contains(root);
 				if (!repeat)
-					bodies.Add(root);
+					artHits.Add(root);
 				bool primary = first < 0 && !repeat;
-				contacts.Add(n.whoAmI, new(root, damage, primary, true, at));
-				if (repeat && Projectile.localNPCImmunity != null)
+				contacts.Add(n.whoAmI, new(root, overlap ? damage * VigilRules.Overlap : damage, primary, true, at));
+				if ((repeat || overlap) && Projectile.localNPCImmunity != null)
 					Projectile.localNPCImmunity[n.whoAmI] = 0;
 				if (primary)
 					FirstHit(n, at);
-				hit ??= n;
+				if (!overlap)
+					hit ??= n;
 			}
 			if (hit != null && Projectile.owner != Main.myPlayer && !repeat && form is not (GlyphId.Strike or GlyphId.Foot))
 				VigilFx.Impact(at, facing, motion.Slam, false, Projectile.owner, face, Spread);
 			return hit;
 		}
 
-		internal bool HasHit(NPC n) => bodies.Contains(VigilRules.Body(n));
+		internal bool HasHit(NPC n) => bodies.Contains(VigilRules.Body(n)) || artHits.Contains(VigilRules.Body(n));
 
 		private bool AlreadyHere(int body)
 		{
@@ -442,6 +445,8 @@ namespace ArcaneResonance.Content.Hammers
 				GlyphImpact.Modify(target, new(GlyphId.Touch, imprint), 1, Owner.Center, ref modifiers, false);
 			if (hit.Inscribe)
 				GlyphImpact.Modify(target, Chain, 1, Owner.Center, ref modifiers, react);
+			if (Etches)
+				modifiers.FinalDamage *= EtchRules.DirectShare;
 			int cap = Remaining(hit.Body);
 			if (cap != int.MaxValue)
 				modifiers.SetMaxDamage(cap);
@@ -469,7 +474,18 @@ namespace ArcaneResonance.Content.Hammers
 				QueueSplash(target, damageDone);
 			if (contact.Inscribe)
 				GlyphImpact.Apply(target, Chain, 1);
+			// Every enemy a light blow reaches is marked. Any heavy hit spends them, its own face joining the chord.
+			if (Etches)
+				EtchSystem.Add(target, EtchRules.Stored(damageDone), EtchRules.Of(face), Projectile.DamageType);
+			else if (grip == GlyphId.Etch && motion.Slam)
+				EtchSystem.Detonate(target, EtchRules.Of(face), EtchRules.Charge(charge), Projectile.DamageType, Projectile.owner,
+					n => Remaining(VigilRules.Body(n)), (n, dealt) => {
+						int body = VigilRules.Body(n);
+						damageByBody[body] = damageByBody.GetValueOrDefault(body) + dealt;
+					});
 		}
+
+		private bool Etches => grip == GlyphId.Etch && !motion.Slam && EtchRules.Of(face) != EtchTone.None;
 
 		private void QueueSplash(NPC target, int damage)
 		{
@@ -491,9 +507,8 @@ namespace ArcaneResonance.Content.Hammers
 				return;
 			splash.Sort((a, b) => a.distance != b.distance ? a.distance.CompareTo(b.distance) : a.npc.whoAmI.CompareTo(b.npc.whoAmI));
 			foreach (var s in splash) {
-				if (s.type != s.npc.type || !s.npc.CanBeChasedBy(Projectile) || VigilRules.Body(s.npc) != s.body || bodies.Contains(s.body))
+				if (s.type != s.npc.type || !s.npc.CanBeChasedBy(Projectile) || VigilRules.Body(s.npc) != s.body || HasHit(s.npc) || !splashed.Add(s.body))
 					continue;
-				bodies.Add(s.body);
 				int amount = Math.Min(s.damage, Remaining(s.body));
 				if (amount <= 0)
 					continue;

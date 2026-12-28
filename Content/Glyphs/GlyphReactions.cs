@@ -135,11 +135,8 @@ namespace ArcaneResonance.Content.Glyphs
 	/// <summary>冻结反应 (Boss): a deeper, reaction-only slow — shares the hex buffs' no-save placeholder icon convention.</summary>
 	public sealed class GlyphReactionSlow : GlyphHexBuff { }
 
-	/// <summary>溃甲反应: the extra -4 defense on top of Shatter's own -8 (8 -&gt; 12 total), normal enemies only.</summary>
-	public sealed class GlyphReactionCorrode : GlyphHexBuff
-	{
-		public override void Update(NPC npc, ref int buffIndex) => npc.defense -= SpellBalance.CorrodeShatterExtraDefense;
-	}
+	/// <summary>溃甲反应: the extra -4 defense on top of Shatter's own -8 (8 -&gt; 12 total), normal enemies only. Read by <see cref="GlyphHexNPC"/>.</summary>
+	public sealed class GlyphReactionCorrode : GlyphHexBuff { }
 
 	public sealed class GlyphReactionNPC : GlobalNPC
 	{

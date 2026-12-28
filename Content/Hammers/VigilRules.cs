@@ -43,13 +43,15 @@ namespace ArcaneResonance.Content.Hammers
 		internal const int EchoTicks = 180, GuardTicks = 90, Recovery = 300, DelayTicks = 30, FieldTicks = 180;
 
 		// A physical hit beats a delayed brand, or a throw plus its one follow-up.
+		// Share of the form attack a body still takes after the head has struck it: the reward for standing close.
+		internal const float Overlap = 0.6f;
 		internal static float ContactPower(int tier) => tier >= 3 ? 1.25f : tier == 2 ? 1.12f : 1f;
 		internal static float ThrowRange(int tier) => 16 * (32 + 5 * (tier - 3));
 		internal static float ThrowSpeed(int tier) => 24 + 3 * (tier - 3);
 		internal static float ShapeScale(GlyphId form, GlyphId mod) => (form == Touch ? 2.05f : 1f) * (mod == Area ? 1.25f : 1f);
 		internal const float GuardReduction = 0.08f;
 		internal static readonly GlyphId[] Faces = { Ignite, Push, Freeze, Soak, Pull, Corrode, Shatter, None };
-		internal static readonly GlyphId[] Grips = { Touch, Haste, Heavy, Area, Pause, None };
+		internal static readonly GlyphId[] Grips = { Touch, Haste, Heavy, Etch, Area, Pause, None };
 		internal static readonly GlyphId[] Forms = { Bolt, Touch, Strike, Foot, Orbit, None };
 		internal static readonly GlyphId[] Mods = { Seek, Split, Area, Delay, Trigger, None };
 		internal static readonly int[] Damage = { 20, 32, 52, 76, 112, 160, 220, 300 };
@@ -61,7 +63,7 @@ namespace ArcaneResonance.Content.Hammers
 		internal static int Grade(GlyphId id, int slot = 2) => id switch {
 			Touch when slot is 3 or 4 => 4,
 			Bolt or Seek or Split => 3, Strike or Trigger => 5, Orbit => 7,
-			Pause => 6, Area => 4, Touch or Haste or Heavy or Foot or Delay => 2, _ => 1
+			Pause => 6, Area => 4, Touch or Haste or Heavy or Etch or Foot or Delay => 2, _ => 1
 		};
 
 		internal static bool Fits(GlyphId id, int slot, int tier) =>

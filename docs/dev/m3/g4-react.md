@@ -54,7 +54,7 @@
 
 ## 联机：谁判定、怎么同步
 
-反应的判定和效果都只在弹幕主人的客户端跑——调用点在 `GlyphSpellProj.OnHitNPC` 里，已经有 `Projectile.owner == Main.myPlayer` 守着（这次新加的调用复用了同一处判断，没有再重复判断一次）。效果落地之后靠 NPC 自己原版就会同步的几个字段带给其他客户端：`AddBuff`/`DelBuff`（冻结、蒸腾消耗浸湿、燎原点燃、溃甲）、`defense`（溃甲，`Update` 里直接减，和原有的 `GlyphShattered` 一个套路，不需要同步，因为防御是每帧从 `defDefense` 重算的）、`NPC.life`（蒸腾的溅射伤害，`SimpleStrikeNPC` 自带同步）。连锁引雷改的只是"该生成哪个 `GlyphArcProj`"这个决定本身，弹幕一旦生成就是原版同步的普通弹幕，不需要额外消息。没有新增的网络包。
+反应的判定和效果都只在弹幕主人的客户端跑——调用点在 `GlyphSpellProj.OnHitNPC` 里，已经有 `Projectile.owner == Main.myPlayer` 守着（这次新加的调用复用了同一处判断，没有再重复判断一次）。效果落地之后靠 NPC 自己原版就会同步的几个字段带给其他客户端：`AddBuff`/`DelBuff`（冻结、蒸腾消耗浸湿、燎原点燃、溃甲）、`defense`（溃甲，`Update` 里直接减，和原有的 `GlyphShattered` 一个套路，不需要同步，因为防御是每帧从 `defDefense` 重算的。**2026-12-28 更正**：防御不会每帧重算，这种写法会一直扣下去，已改为[命中时结算并封顶](../../design/decisions.md#减防按次结算合计封顶)）、`NPC.life`（蒸腾的溅射伤害，`SimpleStrikeNPC` 自带同步）。连锁引雷改的只是"该生成哪个 `GlyphArcProj`"这个决定本身，弹幕一旦生成就是原版同步的普通弹幕，不需要额外消息。没有新增的网络包。
 
 ## 自查：3 个反应的推算结果
 

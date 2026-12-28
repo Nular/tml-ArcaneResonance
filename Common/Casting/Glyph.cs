@@ -99,7 +99,7 @@ namespace ArcaneResonance.Common.Casting
 		Convert = 47,
 		/// <summary>契约 (<see cref="GlyphKind.Seal"/>, H3): casting costs 3% of max life, damage +3%.</summary>
 		Pact = 48,
-		// ---- M4 T0 (plan 2.2 0-6): ids only, no GlyphDef row yet; T2-B adds the rows. Get(id) is null until then. 60-62 stay free. ----
+		// ---- M4 T0 (plan 2.2 0-6): ids only, no GlyphDef row yet; T2-B adds the rows. Get(id) is null until then. Only 62 is still free. ----
 		/// <summary>焚日 (Seal, ultimate, solar): M4 T2-B.</summary>
 		Sunfall = 49,
 		/// <summary>碎星 (Seal, ultimate, vortex): M4 T2-B.</summary>
@@ -122,6 +122,10 @@ namespace ArcaneResonance.Common.Casting
 		Eclipse = 58,
 		/// <summary>名之缄 (forbidden): M4 T2-B.</summary>
 		NameSeal = 59,
+		/// <summary>铭痕 (<see cref="GlyphKind.Enhance"/>): part of the hit is stored on the enemy as marks that burn (Content/Glyphs/EtchRules).</summary>
+		Etch = 60,
+		/// <summary>引爆 (<see cref="GlyphKind.Effect"/>): the hit spends every mark of this player on the enemy at once.</summary>
+		Detonate = 61,
 		None = 63,
 	}
 
@@ -259,6 +263,9 @@ namespace ArcaneResonance.Common.Casting
 			new(GlyphId.SoulEat, GlyphKind.Effect, M4Ids.GlyphSoulEat, M3GIds.AspectSpirit, 3, "Soul Eater") { Forbidden = true },
 			new(GlyphId.Eclipse, GlyphKind.Form, M4Ids.GlyphEclipse, M4BIds.AspectAether, 10, "Eclipse", delay: 12) { Forbidden = true },
 			new(GlyphId.NameSeal, GlyphKind.Seal, M4Ids.GlyphNameSeal, AspectRegistry.Void, 0, "Name Seal") { Forbidden = true },
+			// ---- marks: learned with the other deep glyphs ----
+			new(GlyphId.Etch, GlyphKind.Enhance, GlyphResearchIds.Etch, AspectRegistry.Order, 3, "Etch", delay: 2),
+			new(GlyphId.Detonate, GlyphKind.Effect, GlyphResearchIds.Detonate, AspectRegistry.Fire, 3, "Detonate", delay: 2),
 		};
 
 		/// <summary>Glyphs implemented by A1/A2: ids 0..24 (25 glyphs, counted by the body zone). The circles 25-27 come after.</summary>

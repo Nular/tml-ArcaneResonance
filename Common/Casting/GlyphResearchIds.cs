@@ -46,10 +46,15 @@ namespace ArcaneResonance.Common.Casting
 		public const string Trigger = "A.M2g.Trigger";
 		public const string Timer = "A.M2g.Timer";
 
+		/// <summary>Marks and their release. ArcanePlayer.LoadData grants both to players who took the deep note before they existed.</summary>
+		public const string Etch = "A.M2g.Etch";
+		public const string Detonate = "A.M2g.Detonate";
+
 		public static readonly string[] All = {
 			Foot, Heal, Disrupt, Soak, Drain, Pull, Light, Corrode, Root, Gust, Shatter, Purify,
 			Area, Split, Seek, Delay, Chain,
 			Haste, Heavy, DoubleCast, TripleCast, Pause, Trigger, Timer,
+			Etch, Detonate,
 		};
 	}
 

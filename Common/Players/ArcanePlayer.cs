@@ -88,6 +88,11 @@ namespace ArcaneResonance.Common.Players
 				// Touch moved from Forms to the first note. Already learned notes cannot be taken again.
 				if (IsUnlocked(ResearchIds.NoteGlyphsFirst))
 					Unlock(ResearchIds.GlyphTouch);
+				// Etch and Detonate joined the deep note later, for the same reason.
+				if (IsUnlocked(Content.Research.A1ResearchIds.NoteGlyphsDeep)) {
+					Unlock(Casting.GlyphResearchIds.Etch);
+					Unlock(Casting.GlyphResearchIds.Detonate);
+				}
 				Scanned.UnionWith(t.GetList<string>("scanned"));
 				DiscoveredAspects.UnionWith(t.GetList<string>("discovered"));
 			}, legacyRoot: true);

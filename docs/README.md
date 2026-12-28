@@ -23,6 +23,7 @@
 | 主题 | 设计背景 | 现在从这里读代码 |
 | --- | --- | --- |
 | 观察、研究和仪式怎样串起来 | [最初定稿](design/chosen-design.md) | [研究笔记](../Content/Research/ResearchData.cs) · [图录路线](../Content/Codex/CodexData.Guide.cs) |
+| 叠痕、和弦与引爆，字形系统评估 | [铭痕与引爆](design/etch.md) | [规则](../Content/Glyphs/EtchRules.cs) · [结算](../Content/Glyphs/EtchSystem.cs) |
 | 一本书怎样读出多发法术 | [字形组合与读序](design/m3-glyph-combo.md) | [书页解析](../Common/Casting/GlyphPage.cs) · [实际施放](../Content/Glyphs/SpellCaster.cs) |
 | 灵气、培育、魔力池与镶嵌 | [系统联动与装订](design/m3-systems.md) | [灵气网格](../Common/Aura/AuraSystem.cs) · [晶体生长](../Content/Alchemy/CrystalGrowth.cs) · [魔力](../Content/Mana/) |
 | 秘印如何干预首领 | [最初定稿第 4 节](design/chosen-design.md) | [仪式配方](../Content/Ritual/RiteRecipes.cs) · [签名匹配](../Content/Ritual/Signatures.cs) · [克制生效](../Content/Ritual/SigilSystem.cs) |

@@ -164,6 +164,8 @@ Research: {
 		A_M2g_Pause: Pause
 		A_M2g_Trigger: Trigger
 		A_M2g_Timer: Timer
+		A_M2g_Etch: Etch
+		A_M2g_Detonate: Detonate
 		A_M2u_CircleTrap: Trap Circle
 		A_M2u_CircleAmp: Amplifying Ring
 		A_M2u_CircleZone: Blessing Zone

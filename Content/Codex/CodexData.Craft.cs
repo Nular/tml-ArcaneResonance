@@ -32,7 +32,8 @@ namespace ArcaneResonance.Content.Codex
 			E("glyph.effects", "glyph").Locked(GlyphOpen).See("glyph.effects2", "glyph.enhance", "glyph.forms");
 			E("glyph.foot", "glyph").Locked(R(GlyphResearchIds.Foot)).See("glyph.forms", "research.n_deep");
 			E("glyph.effects2", "glyph").Locked(R(GlyphResearchIds.Heal)).See("glyph.effects", "glyph.enhance", "research.n_deep");
-			E("glyph.enhance", "glyph").Locked(R(GlyphResearchIds.Area)).See("glyph.limits", "glyph.assembly");
+			E("glyph.enhance", "glyph").Locked(R(GlyphResearchIds.Area)).See("glyph.etch", "glyph.limits", "glyph.assembly");
+			E("glyph.etch", "glyph").Locked(R(GlyphResearchIds.Etch)).See("glyph.reactions", "glyph.hammer", "glyph.limits", "glyph.head");
 			// M3 图录改写 (m3-glyph-combo 2.3, 3.2, 3.4): 诵 and 引 open with their own glyphs (both come from 字形深层).
 			E("glyph.chant", "glyph").Locked(Any(R(GlyphResearchIds.DoubleCast), R(GlyphResearchIds.TripleCast), R(GlyphResearchIds.Pause)))
 				.See("glyph.order", "glyph.trigger", "glyph.limits");

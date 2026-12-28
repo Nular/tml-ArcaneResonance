@@ -25,7 +25,7 @@
 - **按数据的主人存。** 个人解锁、研究线索和图录阅读进度分开保存。世界状态放对应的 `ModSystem`，物品或方块实体的数据跟随实例。随机线索还要区分世界，详见[兼容性记录](m6/a.md)。
 - **先想清旧数据怎样读。** [ArcaneSave](../../Common/Save/ArcaneSave.cs) 给模块子标签写入 `ver`。增加可选字段时为缺失值选合理默认。提升版本时写出迁移逻辑，旧版本缺少迁移或迁移返回 `false` 会丢弃该模块数据。遇到更高版本会记录警告并尝试读取。
 - **区分自然上限与存储上限。** `CrystalData.MaxGrowTier` 为 3，`MaxTier` 为 4。星核晶还带第三种基础魔素。书芯从 [BookCore](../../Common/Data/BookCore.cs) 读取。调整晶体时一起检查堆叠、存读和网络往返。
-- **改字形前检查打包格式。** [GlyphId](../../Common/Casting/Glyph.cs) 的 `None` 为 63。[SpellChain.Packed](../../Common/Casting/SpellChain.cs) 把形和三个效果各占 6 位打包到 24 位。新增编号时核对书页存档、弹幕传值、旧书兼容和实际施放。
+- **改字形前检查打包格式。** [GlyphId](../../Common/Casting/Glyph.cs) 的 `None` 为 63。[SpellChain.Packed](../../Common/Casting/SpellChain.cs) 把形和三个效果各占 6 位打包到 24 位。编号已用到 61，只剩 62，再往后要先扩打包格式。新增编号时核对书页存档、弹幕传值、旧书兼容和实际施放。
 
 [战锤存档](../../Content/Hammers/VigilHammer.cs)的 `data` 已从 v1 升至 v2。`marks` 前三字节依次是正面效果、背面效果和握柄，随后是正背形态、正背强化。旧锤缺少的四格填 `GlyphId.None`，填零会误装投射。未知字形按原值保存。修改格位时一起核对物品存读、联机收发、[刻字请求和回执](../../Content/Hammers/VigilNet.cs)及[旧锤迁移回归](../../tools/rite_matrix/VigilFormsRegression.cs)。
 

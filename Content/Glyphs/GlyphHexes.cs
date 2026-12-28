@@ -1,3 +1,4 @@
+using ArcaneResonance.Common;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Casting;
 using ArcaneResonance.Common.Fx;
@@ -31,11 +32,8 @@ namespace ArcaneResonance.Content.Glyphs
 	/// <summary>辉光 Radiance: the enemy takes +8% damage from everything and glows.</summary>
 	public sealed class GlyphMarked : GlyphHexBuff { }
 
-	/// <summary>碎甲 Shatter (also Corrode): defense -8.</summary>
-	public sealed class GlyphShattered : GlyphHexBuff
-	{
-		public override void Update(NPC npc, ref int buffIndex) => npc.defense -= SpellBalance.ShatterDefense;
-	}
+	/// <summary>碎甲 Shatter (also Corrode): defense -8, applied per hit in <see cref="GlyphHexNPC.ModifyIncomingHit"/>.</summary>
+	public sealed class GlyphShattered : GlyphHexBuff { }
 
 	/// <summary>浮空 Updraft: thrown upward once (not bosses, follows knockback resistance).</summary>
 	public sealed class GlyphLofted : GlyphHexBuff { }
@@ -114,6 +112,20 @@ namespace ArcaneResonance.Content.Glyphs
 		{
 			if (npc.HasBuff<GlyphMarked>())
 				modifiers.FinalDamage *= 1f + SpellBalance.MarkDamageTaken;
+			ArmorBreak.Cut(ref modifiers, DefenseLoss(npc));
+		}
+
+		/// <summary>Armour the glyph debuffs take off this hit, before the shared limit. Never written to npc.defense.</summary>
+		internal static float DefenseLoss(NPC npc)
+		{
+			float loss = 0f;
+			if (npc.HasBuff<GlyphShattered>())
+				loss += SpellBalance.ShatterDefense;
+			if (npc.HasBuff<GlyphReactionCorrode>())
+				loss += SpellBalance.CorrodeShatterExtraDefense;
+			if (npc.HasBuff<GlyphDecayed>())
+				loss += GlyphDecayed.Loss(npc.GetGlobalNPC<GlyphM3NPC>().DecayAge);
+			return loss;
 		}
 
 		public override void DrawEffects(NPC npc, ref Color drawColor)

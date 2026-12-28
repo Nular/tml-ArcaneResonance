@@ -41,11 +41,8 @@ namespace ArcaneResonance.Content.Glyphs
 	/// <summary>腐朽: defense -2 at once, -1 more every 0.75 s, at most -10.</summary>
 	public sealed class GlyphDecayed : GlyphM3Buff
 	{
-		public override void Update(NPC npc, ref int buffIndex)
-		{
-			int age = npc.GetGlobalNPC<GlyphM3NPC>().DecayAge;
-			npc.defense -= System.Math.Min(SpellBalance.DecayMaxDefense, SpellBalance.DecayStartDefense + age / SpellBalance.DecayStepTicks);
-		}
+		internal static int Loss(int age) =>
+			System.Math.Min(SpellBalance.DecayMaxDefense, SpellBalance.DecayStartDefense + age / SpellBalance.DecayStepTicks);
 	}
 
 	/// <summary>雷殛: charged; the next hit it takes from a glyph spell arcs to up to 2 other enemies (<see cref="GlyphReactions"/>).</summary>

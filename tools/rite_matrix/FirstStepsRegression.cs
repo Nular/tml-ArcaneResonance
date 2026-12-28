@@ -129,6 +129,7 @@ internal static partial class FirstStepsRegression
 				Register(status);
 			}
 			ComboNet(player, check);
+			Etching(player, check);
 			Texts(check);
 		}
 		finally {

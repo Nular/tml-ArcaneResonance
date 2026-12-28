@@ -62,6 +62,8 @@ namespace ArcaneResonance.Content.Glyphs
 			GlyphImpact.Modify(target, code.Chain, code.Stage, PushOrigin, ref modifiers);
 			if (code.Chain.Has(GlyphId.Purify) && IsDiscord(target))
 				modifiers.SourceDamage *= 1f + SpellBalance.PurifyBonus;
+			if (EtchRules.Stores(code.Chain))
+				modifiers.FinalDamage *= EtchRules.DirectShare;
 			// M3-g3 (m3-glyph-combo 6.1, 已定问题 4): one release may deal at most 10% of a Boss's max life. Projectile.damage
 			// (its base, pre-modifier value) is the estimate the clamp is sized against — exact enough for a burst budget,
 			// not a promise that the ledger matches the final post-defense number dealt (that is only known after OnHitNPC).
@@ -140,10 +142,32 @@ namespace ArcaneResonance.Content.Glyphs
 			if (Projectile.owner == Main.myPlayer) {
 				if (GlyphPayloads.TryGetReleaseTag(Projectile.whoAmI, out uint releaseTag))
 					GlyphPayloads.AddBossDamage(releaseTag, target, damageDone);
+				Etch(target, c, s, damageDone);
 				if (c.Has(GlyphId.Trigger) && !code.Child)
 					GlyphPayloads.FireTrigger(Owner, Projectile.whoAmI, target.Center, Projectile.velocity);
 			}
 			GlyphFx.HitMark(target.Center, code, Projectile.owner, HitMarkSize);
+		}
+
+		// Owner side, after the hit itself is on the release's boss ledger: a detonation may only use what is left of it.
+		private void Etch(NPC target, SpellChain c, int stage, int damageDone)
+		{
+			if (EtchRules.Stores(c)) {
+				EtchSystem.Add(target, EtchRules.Stored(damageDone), EtchRules.Of(c), Projectile.DamageType);
+				return;
+			}
+			if (!c.Has(GlyphId.Detonate))
+				return;
+			bool tagged = GlyphPayloads.TryGetReleaseTag(Projectile.whoAmI, out uint tag);
+			EtchSystem.Detonate(target, EtchRules.Of(c), EtchRules.Charge(stage - 1), Projectile.DamageType, Projectile.owner,
+				n => {
+					float left = tagged ? GlyphPayloads.BossAllowance(tag, n) : float.MaxValue;
+					return left >= int.MaxValue ? Hammers.VigilRules.BossCap(n) : (int)left;
+				},
+				(n, dealt) => {
+					if (tagged)
+						GlyphPayloads.AddBossDamage(tag, n, dealt);
+				});
 		}
 
 		protected virtual float HitMarkSize => 1f;

@@ -39,6 +39,7 @@ dotnet msbuild ArcaneResonance.csproj -restore -t:Compile -t:CopyFilesToOutputDi
 | --- | --- |
 | 战锤输入、挥击、护佑、刻字和升阶 | [战锤回归](../../tools/rite_matrix/VigilRegression.cs) |
 | 蓄力松手、不同形态、地形、旧锤和多人收发 | [形态回归](../../tools/rite_matrix/VigilFormsRegression.cs) |
+| 减防封顶、叠痕、和弦、引爆与首领预算 | [铭痕回归](../../tools/rite_matrix/EtchRegression.cs)，离线世界没有真实服务器，联机血量仍要双端看 |
 | 书锤连招在联机两端增删状态 | [联机连招回归](../../tools/rite_matrix/ComboNetRegression.cs)，截取引擎实际发出的减益包，再模拟服务器回发 |
 | 面板布局、界面缩放、调试菜单的搜索和高亮 | [UiRegression](../../tools/rite_matrix/UiRegression.cs) |
 | 首次试射、组合记账、研究扣点、水面结冰 | [FirstStepsRegression](../../tools/rite_matrix/FirstStepsRegression.cs) |
@@ -55,6 +56,7 @@ dotnet msbuild ArcaneResonance.csproj -restore -t:Compile -t:CopyFilesToOutputDi
 需要打包时按[工作树与打包](worktree-rules.md)操作。默认在游戏外验证，记录哪些场景仍需客户端观察。
 
 - 战锤先按[开局试玩](first-steps.md#先挥锤)试初锤，再按[战锤试玩清单](../design/vigil-hammer.md#试玩时优先回答的问题)复查地形和联机。对照[半速特效演示](../art/preview/vigil-hammer.mp4)检查动作衔接，实际命中和亮度需在世界里观察。
+- 叠痕与引爆用奥术调试器的“铭痕全套”取装备，按[试玩表](../design/etch.md#试玩时看什么)复查。
 - 新角色和双人开局按[试玩步骤](first-steps.md)走。小屏点击、并发仪式、魔力池、旧档和跨世界线索见[实机复查](m6/a.md)。
 - 验证中后期内容时，从[分进度手测清单](m5/handtest.md)选对应首领或事件。它保留了早期预期，涉及开局、界面或结算时用上面两份新记录复核。
 - 收尾运行只读检查 `pwsh -File tools/check_mods_folder.ps1`。分开说明编译、离线检查、打包和实际进入游戏的结果。

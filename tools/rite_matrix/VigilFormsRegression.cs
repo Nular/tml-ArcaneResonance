@@ -160,7 +160,8 @@ internal static partial class FirstStepsRegression
 			Clear();
 			Enemy(1, 50, -10);
 			Enemy(2, 390, -100);
-			check("追踪不会回头追已经被锤头打中的近敌", Fire(3, Bolt, Seek).SequenceEqual(new[] { 1, 2 }));
+			check("飞锤穿过锤头刚打中的近敌，补一次六成伤害，再去追远处的敌人", Fire(3, Bolt, Seek).SequenceEqual(new[] { 1, 1, 2 })
+				&& MathF.Abs(damage[1] - 88 * VigilRules.Overlap) < 0.1f && MathF.Abs(damage[2] - 88) < 0.1f);
 			Clear();
 			var flying = Enemy(1, 360, -10);
 			flying.velocity = new Vector2(1, -5);
@@ -183,9 +184,15 @@ internal static partial class FirstStepsRegression
 			float ranged = damage.Sum();
 			Clear();
 			Enemy(1, 47, 0);
-			check("贴身锤头只命中一次，伤害高于远投加落雷，原挥法也享受贴身加成",
-				Fire(6, Bolt, Trigger).Count == 1 && damage[0] > ranged && ranged > 117
-				&& Fire(6, None).Count == 1 && damage[0] == 125);
+			check("贴身时锤头和飞锤各中一次，锤头一击就高于远投加落雷，原挥法也享受贴身加成",
+				Fire(6, Bolt, Trigger).SequenceEqual(new[] { 1, 1 }) && damage[0] > ranged && ranged > 117
+				&& MathF.Abs(damage[1] - 78 * VigilRules.Overlap) < 0.1f && Fire(6, None).Count == 1 && damage[0] == 125);
+			check("蓄力砸出脚下锤印，贴身的敌人先吃锤头再吃法阵", Fire(6, Foot, slam: true, x: 47, y: 20, hold: 75).SequenceEqual(new[] { 1, 1 })
+				&& frames[1] > frames[0] && MathF.Abs(damage[1] / damage[0] - 0.86f * VigilRules.Overlap / 1.25f) < 0.01f
+				&& Fire(3, Foot, Delay, slam: true, x: 47, y: 20).Count == 2);
+			Main.npc[1].lifeMax = 2000;
+			check("锤头打满首领预算，法阵不再追加", Fire(6, Foot, slam: true, x: 47, y: 20, dealt: 200).Count == 1);
+			Main.npc[1].lifeMax = 600;
 			Clear();
 			Enemy(1, 240, 0);
 			Main.npc[1].lifeMax = 2000;

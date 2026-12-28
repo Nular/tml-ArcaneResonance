@@ -92,7 +92,7 @@ namespace ArcaneResonance.Content.Ritual.Counters
 			if (more > 0f)
 				modifiers.FinalDamage *= 1f + more;
 			if (defense > 0)
-				modifiers.Defense.Flat -= defense;
+				Common.ArmorBreak.Cut(ref modifiers, defense);
 		}
 
 		/// <summary>Reveal: a thin gold outline drawn with the boss, under its body, so nothing else is covered.</summary>

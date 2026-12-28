@@ -624,21 +624,21 @@ Entries: {
 		n_deep: {
 			Title: "Tier 2: Deep Glyphs"
 			Hint: Finish the note The Study.
-			Brief: 24 glyphs at once, chants and triggers included
+			Brief: 26 glyphs at once, chants and triggers included
 			Lore: Under the first glyphs lie others: wind that splits, chaos that hunts.
 			What:
 				'''
 				Tier 2 note. Theme aspects: Air, Chaos. Cost: 5 of each theme aspect plus Order 2. Done at a Research Desk in a cell of aura 400 or more, after reading Fragment: Deep Glyphs.
-				Unlocks 24 glyphs:
+				Unlocks 26 glyphs:
 				· Form: Underfoot.
-				· Effects: Mend, Disrupt, Soak, Drain, Pull, Radiance, Corrode, Root, Updraft, Shatter, Purify.
-				· Enhancements: Widen, Split, Seek, Delay, Chain, Haste, Weight.
+				· Effects: Mend, Disrupt, Soak, Drain, Pull, Radiance, Corrode, Root, Updraft, Shatter, Purify, Detonate.
+				· Enhancements: Widen, Split, Seek, Delay, Chain, Haste, Weight, Etch.
 				· Multi-cast and Pause.
 				· Triggers: Trigger, Timer.
 				'''
 			How:
 				'''
-				All at once. What each does: Form glyph: Underfoot, Effect glyphs (2), Enhancement glyphs, Chants, Triggers and timers.
+				All at once. What each does: Form glyph: Underfoot, Effect glyphs (2), Enhancement glyphs, Etch and Detonate, Chants, Triggers and timers.
 				Margin: Having the glyphs is not fitting them. Page size comes from the binding.
 				'''
 		}
@@ -930,7 +930,7 @@ Entries: {
 		effects2: {
 			Title: Effect glyphs (2)
 			Hint: Finish the tier 2 note Deep Glyphs.
-			Brief: Eleven more effects; aspect and mana in brackets
+			Brief: Twelve more effects; aspect and mana in brackets
 			Lore: The second batch of undertones: messier, and more useful.
 			What:
 				'''
@@ -945,6 +945,7 @@ Entries: {
 				· Updraft (Air, 1): lifts a non-boss once; gives you featherfall.
 				· Shatter (Earth, 2): defense -8; breaks pots and ice.
 				· Purify (Order, 2): +25% against discord creatures; removes 15 / 30 / 45 dissonance from the landing cell, at most 45 per release.
+				· Detonate (Fire, 3): sets off the marks you left on the enemy, all at once. See Etch and Detonate.
 				'''
 			How:
 				'''
@@ -956,11 +957,11 @@ Entries: {
 		enhance: {
 			Title: Enhancement glyphs
 			Hint: Finish the tier 2 note Deep Glyphs.
-			Brief: Seven enhancements; Haste -4 delay, Weight +6
+			Brief: Eight enhancements; Haste -4 delay, Weight +6
 			Lore: Enhancements add nothing. They change the temper.
 			What:
 				'''
-				Seven enhancements (aspect, mana):
+				Eight enhancements (aspect, mana):
 				· Widen (Order, 3): radius and reach of every form x1.35; a Bolt ends in a small blast.
 				· Split (Chaos, 5): shards on landing, 40% damage each, with effects, no further split.
 				· Seek (Air, 3): Bolts and shards home in; Touch aims at the nearest enemy within 10 tiles; Strike snaps to the nearest enemy within 8 tiles of the cursor.
@@ -968,12 +969,40 @@ Entries: {
 				· Chain (Air, 5): after the first hit, jumps to the nearest other enemy within 18 tiles, 60% damage per jump, up to 3 jumps.
 				· Haste (Air, 2): Bolts fly 1.5x faster, damage x0.9, delay -4.
 				· Weight (Earth, 4): damage x1.25, Bolts fly at 0.8x, delay +6.
+				· Etch (Order, 3): leaves part of the damage on the enemy to burn, delay +2. See Etch and Detonate.
 				'''
 			How:
 				'''
 				Rules: Split and Chain never share a sentence; Seek only on Bolt, Touch, Strike; Delay only on Bolt, Strike, Underfoot.
 				Delay, Haste and Weight count toward the arrangement value, so the 1.61 top applies to them too.
 				Margin: Haste turns a page faster, Weight hits harder. Together: about x1.125, delay +2.
+				'''
+		}
+
+		etch: {
+			Title: Etch and Detonate
+			Hint: Finish the tier 2 note Deep Glyphs.
+			Brief: Stack marks, then collect at once; up to 10 layers
+			Lore: The first blows go on the account. The last one collects.
+			What:
+				'''
+				· Etch (Order, 3): the sentence deals 70% direct damage and stores 50% of the full hit as marks. It needs one of the four voices below.
+				· Detonate (Fire, 3): the hit detonates the marks on its target. With Etch in the same sentence, it only detonates.
+				· Left alone, marks burn out in 12 payments over 8 s. New marks restart the count.
+				· Each voice adds at most 1 layer per 0.25 s, up to 10. Each layer adds 2% burst damage; each extra charge stage of the book or ring of the hammer adds 12%.
+				Four voices, each with its own aftermath:
+				· Flame (Ignite, Radiance): burns up to 8 enemies within 6 tiles.
+				· Frost (Freeze, Rime, Soak, Veil of Mist): freezes a regular enemy for 0.75 s, slows a boss by 15%.
+				· Blight (Corrode, Decay, Shatter, Drain, Soul Eater): shares marks with up to 4 enemies within 10 tiles.
+				· Storm (Push, Pull, Updraft, Stormstrike): lightning strikes the 3 nearest enemies within 15 tiles.
+				Voices on the target and in the detonating sentence count together. With 2, 3 or 4 voices the burst deals x1.1, x1.2 or x1.3.
+				'''
+			How:
+				'''
+				Try Bolt, Ignite, Etch, then Strike, Detonate, Push. The ring under an enemy lights one segment per layer. From binding tier 3, Etch fits the page head and covers the whole page.
+				From hammer tier 2, put Etch on the grip. The front face needs an effect with a voice. A right-click hit detonates, and the back face adds its own voice.
+				Marks belong to whoever left them. Teammates cannot detonate yours.
+				Margin: Switching voices stacks faster than repeating one.
 				'''
 		}
 
@@ -1089,6 +1118,8 @@ Entries: {
 				· At most 6 triggers per release and 20 per person per second.
 				· One release deals at most 10% of a boss's max life to it; a segmented boss counts as one. Enemies under 2000 max life are exempt. Splash damage counts toward the same limit.
 				· The arrangement value tops at 1.61, see Casting order.
+				· A detonation uses the same 10%. Marks that do not fit stay on the enemy and keep burning.
+				· Debuffs together take at most 20 defense off one hit, ichor and the like included.
 				· World use per release: Dig 40 tiles, Freeze 24 water tiles, Purify 45 dissonance.
 				· Pages and cells come from the binding, see The Order of Binding.
 				'''
@@ -1144,6 +1175,8 @@ Entries: {
 				At an anvil, pick a tier to see the cost. Skip tiers without losing your glyphs or prefix. From tier 2, slam the ground with a basic swing to send a shockwave along it.
 				At tier 3 you learn Bolt. Try throwing with Ignite and Seek. Then swap Seek for Split and take on a crowd. Hover over a locked glyph to see how to learn it.
 				From tier 4, Touch on a face gives you a giant hammer. Put Touch on the grip instead and a sweep applies its effect to every foe. Light attacks trigger combos on the first enemy only.
+				Up close, the head and the thrown hammer, seal or shockwave each deal their own hit. An enemy the head has struck takes 60% from the form attack.
+				From tier 2 the grip can hold Etch. Left-click marks, right-click detonates. See Etch and Detonate.
 				'''
 			Obtain: Craft at an iron or lead anvil with 8 Wood, 6 Iron or Lead Bars and 1 Fallen Star. The hammer teaches Ignite and Push.
 		}

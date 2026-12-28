@@ -284,7 +284,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.RustRain
 			// M3 T7 (T6 M2): the counter (CounterKit.Mark, 15 armour off every segment) and this field both cut armour. Together they must not
 			// pass the counter's own cap of 15, so a segment that already carries the counter does not take the field's 15 on top.
 			if (RustRainField.Covers(npc.Center) && !npc.HasBuff(ModContent.BuffType<RustRainDebuff>()))
-				modifiers.Defense.Flat -= ArmorLoss;
+				Common.ArmorBreak.Cut(ref modifiers, ArmorLoss);
 		}
 	}
 }

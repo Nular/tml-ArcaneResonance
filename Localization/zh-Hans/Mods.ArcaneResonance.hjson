@@ -164,6 +164,8 @@ Research: {
 		A_M2g_Pause: 顿
 		A_M2g_Trigger: 触发
 		A_M2g_Timer: 定时
+		A_M2g_Etch: 铭痕
+		A_M2g_Detonate: 引爆
 		A_M2u_CircleTrap: 陷阱阵
 		A_M2u_CircleAmp: 增幅环
 		A_M2u_CircleZone: 增益区

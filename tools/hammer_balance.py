@@ -37,6 +37,46 @@ def comparisons(old_floor):
             yield 100 * (value / ref - 1), (base, name, speed, pattern)
 
 
+def etch(charge, voices, detonate=True, etched=True, lights=3, cycles=60):
+    """三轻一重循环的每秒伤害（以锤的基础伤害为 1）。逐刻推进，与 EtchRules 对照：直伤七成、存五成、每 40 刻付一次。"""
+    contact, force = 1.25, 1 + 0.38 * charge + 0.12 * min(lights, 3)
+    total = stored = 0.0
+    layers = steps = tick = 0
+    timer = 40
+
+    def wait(ticks):
+        nonlocal total, stored, layers, steps, timer, tick
+        tick += ticks
+        for _ in range(ticks):
+            if stored <= 0:
+                continue
+            timer -= 1
+            if timer == 0:
+                timer = 40
+                pay = stored / steps
+                total += pay
+                stored -= pay
+                steps -= 1
+                if steps == 0:
+                    stored, layers = 0.0, 0
+
+    for _ in range(cycles):
+        for _ in range(lights):
+            total += contact * (0.7 if etched else 1)
+            if etched:
+                if stored <= 0:
+                    timer = 40
+                stored += contact * 0.5
+                layers, steps = min(10, layers + 1), 12
+            wait(36)
+        total += 1.4 * contact * force
+        if etched and detonate:
+            total += stored * (1 + 0.02 * layers) * (1 + 0.1 * (voices - 1)) * (1 + 0.12 * charge)
+            stored, layers = 0.0, 0
+        wait(54 + 18 * charge)
+    return total * 60 / tick
+
+
 def main():
     print("素柄，100% 攻速，单体全中，忽略防御、暴击、字形与其他触发")
     print("挥法基础值，未计贴身加成。横挥/下砸单击 | 横挥、下砸、交替每秒直伤")
@@ -57,6 +97,17 @@ def main():
         low, high = min(data), max(data)
         print(f"{title}，与同档同攻速素柄比，共 {len(data)} 组")
         print(f"最低 {low[0]:+.3f}% {low[1]}，最高 {high[0]:+.3f}% {high[1]}")
+    print("铭痕握柄与素柄之比，三轻一重，单体，两种音")
+    ratios = []
+    for charge in range(4):
+        plain = etch(charge, 2, etched=False)
+        ratios.append(etch(charge, 2) / plain)
+        print(f"蓄 {charge} 环  引爆 {ratios[-1]:.3f}  只叠不引爆 {etch(charge, 2, detonate=False) / plain:.3f}")
+    long = etch(3, 4, lights=10) / etch(3, 4, etched=False, lights=10)
+    print(f"十轻一重满蓄，四种音（书先铺垫）{long:.3f}")
+    print(f"脚下贴身合计 {(1.25 + 0.86 * 0.6) / 1.25:.3f} 倍，延时 {(1.25 + 1.09 * 0.6) / 1.25:.3f} 倍")
+    if not 1.05 < min(ratios) <= max(ratios) < 1.35:
+        raise SystemExit("铭痕握柄偏离预期收益，复查 EtchRules")
     # 假设每个有效帧的第一刻都能命中，双方站定，正反交替。
     strikes = [36 + 21 + 90 * i for i in range(5)]
     protected = []

@@ -211,7 +211,7 @@ namespace ArcaneResonance.Content.Inlay
 			// R3 锈蚀: -3 defense per stack on the target, 4 stacks, 5 s (this client's own hits only; see the report).
 			s = ClassAStrength(lo, InlayEffect.Rust);
 			if (s > 0f && now < rustUntil[w] && rustStacks[w] > 0)
-				modifiers.Defense.Flat -= RustPerStack * s * rustStacks[w];
+				Common.ArmorBreak.Cut(ref modifiers, RustPerStack * s * rustStacks[w]);
 			// R1 晶泪: gel and crystal enemies take more.
 			s = ClassAStrength(lo, InlayEffect.CrystalTear);
 			if (s > 0f) {

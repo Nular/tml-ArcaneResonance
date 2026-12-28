@@ -42,6 +42,7 @@ EffectShatter: Reduce defense, especially on poisoned non-boss enemies.
 EffectTouch: Apply the effect to every enemy in the sweep. Only the first triggers a combo.
 EffectHaste: Swings take 10% less time and deal 10% less damage.
 EffectHeavy: Swings take 25% longer and deal 25% more damage.
+EffectEtch: Elemental light hits deal 30% less but store 50% as marks that burn for 8 s. Heavy hits detonate them.
 EffectArea: Increase melee reach by 15% and extend your ward by 3 tiles.
 EffectPause: A ground slam spends your charge and rings there half a second later. Enemy hits ring at once.
 NeedTier: Requires tier {0}. Some glyphs also require research.
@@ -78,7 +79,7 @@ FormBolt: Throw up to {0} tiles. The hammer returns harmlessly after hitting a f
 FormTouch: Sweep a crowd with a giant hammer of light. The solid head hits harder up close.
 FormStrike: Drop a giant hammer at the cursor. It strikes the surrounding area up to {0} tiles away.
 FormFoot: Leave a seal on the ground near the cursor. It erupts after a short pause. Range 30 tiles.
-FormOrbit: Three hammers circle you once and strike every enemy they touch.
+FormOrbit: Three hammers circle you once and strike each enemy they touch one time.
 ModSeek: Your thrown hammer curves toward the nearest enemy ahead.
 ModSplit: On impact or at full range, split into three small hammers that hit other foes.
 ModTrigger: A thrown hit calls a falling hammer. This replaces the tier 6 echo.
