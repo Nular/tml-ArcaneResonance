@@ -30,11 +30,22 @@ namespace ArcaneResonance.Content.Glyphs
 				modifiers.SourceDamage *= IceBonus;
 		}
 
+		// Statuses a combo uses up. The engine ignores a client's removal request for any other buff.
+		internal static void AllowSpending()
+		{
+			foreach (int buff in new[] { BuffID.Wet, ModContent.BuffType<GlyphChill>(), ModContent.BuffType<GlyphCharged>() })
+				BuffID.Sets.CanBeRemovedByNetMessage[buff] = true;
+		}
+
+		// Hits resolve on the attacker's client. DelBuff there stays local, and the server's next
+		// status packet would hand the spent setup straight back.
+		internal static void Spend(NPC target, int buff) => target.RequestBuffRemoval(buff);
+
 		// Resolve before applying this strike's own statuses, even on a page with several effects.
 		internal static bool React(NPC target, SpellChain c)
 		{
 			if (BreakIce(target.HasBuff<GlyphChill>(), c)) {
-				target.DelBuff(target.FindBuffIndex(ModContent.BuffType<GlyphChill>()));
+				Spend(target, ModContent.BuffType<GlyphChill>());
 				if (!Main.dedServ)
 					CombatText.NewText(target.Hitbox, new Color(130, 228, 255),
 						Terraria.Localization.Language.GetTextValue("Mods.ArcaneResonance.Vigil.BreakIce"));
@@ -42,10 +53,9 @@ namespace ArcaneResonance.Content.Glyphs
 			if (c.Has(GlyphId.Shatter) && !target.boss && target.HasBuff(BuffID.Poisoned))
 				target.AddBuff(ModContent.BuffType<GlyphReactionCorrode>(), SpellBalance.CorrodeShatterTicks);
 
-			int wet = target.FindBuffIndex(BuffID.Wet);
-			WetCombo combo = Wet(wet >= 0, c);
+			WetCombo combo = Wet(target.HasBuff(BuffID.Wet), c);
 			if (combo != WetCombo.None)
-				target.DelBuff(wet);
+				Spend(target, BuffID.Wet);
 			if (combo == WetCombo.Freeze) {
 				if (target.boss)
 					target.AddBuff(ModContent.BuffType<GlyphReactionSlow>(), SpellBalance.ReactionSlowTicks);
@@ -74,5 +84,10 @@ namespace ArcaneResonance.Content.Glyphs
 			if (c.Has(GlyphId.Shatter))
 				target.AddBuff(ModContent.BuffType<GlyphShattered>(), SpellBalance.ShatterTicks(s));
 		}
+	}
+
+	public sealed class GlyphImpactSetup : ModSystem
+	{
+		public override void SetStaticDefaults() => GlyphImpact.AllowSpending();
 	}
 }

@@ -16,9 +16,8 @@ namespace ArcaneResonance.Content.Glyphs
 			SpellChain c = code.Chain;
 
 			// 雷殛: an enemy charged by an earlier 雷殛 hit passes this hit's strike on to others (the charge is spent).
-			int charged = target.FindBuffIndex(ModContent.BuffType<GlyphCharged>());
-			if (charged >= 0) {
-				target.DelBuff(charged);
+			if (target.HasBuff<GlyphCharged>()) {
+				GlyphImpact.Spend(target, ModContent.BuffType<GlyphCharged>());
 				Conduct(source, target, damageDone);
 			}
 

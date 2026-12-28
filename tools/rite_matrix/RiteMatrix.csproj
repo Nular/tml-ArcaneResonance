@@ -18,5 +18,7 @@
 		<Reference Include="Hjson"><HintPath>$(TmlDir)\Libraries\hjson\3.0.0\lib\netstandard1.3\Hjson.dll</HintPath></Reference>
 		<Reference Include="Newtonsoft.Json"><HintPath>$(TmlDir)\Libraries\Newtonsoft.Json\13.0.3\lib\net6.0\Newtonsoft.Json.dll</HintPath></Reference>
 		<Reference Include="log4net"><HintPath>$(TmlDir)\Libraries\log4net\2.0.8.0\log4net.dll</HintPath></Reference>
+		<!-- log4net loads this when a multiplayer check lets the engine send a real packet. -->
+		<Reference Include="System.Configuration.ConfigurationManager"><HintPath>$(TmlDir)\Libraries\system.configuration.configurationmanager\8.0.0\lib\net8.0\System.Configuration.ConfigurationManager.dll</HintPath></Reference>
 	</ItemGroup>
 </Project>

@@ -121,6 +121,14 @@ internal static partial class FirstStepsRegression
 			AfterBoss(player, check);
 			DeskSite(check);
 			Vigil(player, check);
+			// Only this group needs real status ids. The loader hands them out above the vanilla range.
+			int buff = BuffID.Count;
+			foreach (ModBuff status in new ModBuff[] { new GlyphChill(), new GlyphReactionSlow(), new GlyphReactionCorrode(),
+				new GlyphShattered(), new GlyphCharged() }) {
+				typeof(ModBuff).GetProperty("Type").SetValue(status, --buff);
+				Register(status);
+			}
+			ComboNet(player, check);
 			Texts(check);
 		}
 		finally {
