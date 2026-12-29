@@ -15,9 +15,9 @@ Ember: {
 }
 
 Spread: {
-	Count: "Embers  {0} / 4"
-	Sigil: "Ready to use: {0}."
-	Residual: "Your {0} is a residual sigil. It can still earn an ember."
+	Count: Embers  {0} / 4
+	Sigil: Ready to use: {0}.
+	Residual: Your {0} is a residual sigil. It can still earn an ember.
 }
 
 Items: {

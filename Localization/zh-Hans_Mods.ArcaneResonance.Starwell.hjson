@@ -23,7 +23,7 @@ Items: {
 	}
 }
 
-Charge: "露珠  {0}/{1}"
+Charge: 露珠  {0}/{1}
 Empty: 露珠用完了
 
 Projectiles: {

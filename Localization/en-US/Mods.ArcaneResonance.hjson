@@ -983,26 +983,27 @@ Ritual: {
 	}
 
 	Recipes: {
-			CallMoth: {
-				Name: Call the Twinbloom Moth
-				Success: The Twinbloom Moth follows the scent. Break the buds on both sides to expose its lantern.
-				Hint: Offer one between two Calling Lamps to call the Twinbloom Moth
-				Warning: Right-click again to summon the Twinbloom Moth in {0} seconds. Leave room for buds on either side.
-			}
+		CallMoth: {
+			Name: Call the Twinbloom Moth
+			Success: The Twinbloom Moth follows the scent. Break the buds on both sides to expose its lantern.
+			Hint: Offer one between two Calling Lamps to call the Twinbloom Moth
+			Warning: Right-click again to summon the Twinbloom Moth in {0} seconds. Leave room for buds on either side.
+		}
 
-			CallRay: {
-				Name: Call the Starwell Ray
-				Success: The Starwell Ray breaches. Catch its blue drops to recover mana and strike back!
-				Hint: Offer one at Calling Lamps near a mana pool to call the Starwell Ray
-				Warning: Right-click again to summon the Starwell Ray in {0} seconds. Catch blue drops and dodge orange spines.
-			}
+		CallRay: {
+			Name: Call the Starwell Ray
+			Success: The Starwell Ray breaches. Catch its blue drops to recover mana and strike back!
+			Hint: Offer one at Calling Lamps near a mana pool to call the Starwell Ray
+			Warning: Right-click again to summon the Starwell Ray in {0} seconds. Catch blue drops and dodge orange spines.
+		}
 
-			CallCurator: {
-				Name: Call the Misbound Curator
-				Success: The Misbound Curator opens its book. It will read your steps backwards.
-				Hint: After any mechanical boss, offer one at Calling Lamps to call the Misbound Curator
-				Warning: Right-click again to summon the Misbound Curator in {0} seconds. Remember where you leave your three marks.
-			}
+		CallCurator: {
+			Name: Call the Misbound Curator
+			Success: The Misbound Curator opens its book. It will read your steps backwards.
+			Hint: After any mechanical boss, offer one at Calling Lamps to call the Misbound Curator
+			Warning: Right-click again to summon the Misbound Curator in {0} seconds. Remember where you leave your three marks.
+		}
+
 		MirrorVeil.Name: Mirror Veil
 
 		MountainSeal: {
@@ -1371,12 +1372,13 @@ Ritual: {
 		RainRest: A full game day must pass between rain calls.
 		Standalone: Makes 4 sigils without draining aura or adding discord. A crystal lends its color and stays in the core.
 		ResidualSpell: A residual sigil still casts the spell, without the crystal wave.
-		Wave: "On use, hit enemies within {0} tiles once with {1}"
+		Wave: On use, hit enemies within {0} tiles once with {1}
 		MirrorWindow: on the surface at night
 		MountainWindow: on the surface while it rains
-		BagSigil: "Matching sigil  {0} ({1})"
+		BagSigil: Matching sigil  {0} ({1})
 		BagCrystal: "{0} crystal matches. Try a full {1} sigil"
-		KnownMatches: "Matches known signatures  {0}"
+		KnownMatches: Matches known signatures  {0}
+
 		Forms: {
 			Burst: Burst
 			Domain: Domain
@@ -1385,6 +1387,7 @@ Ritual: {
 			Anchor: Anchor
 			Summon: Summon
 		}
+
 		Confirm: Right-click again within {0} seconds to pay and begin.
 		Cycle: "{0} recipes have enough offerings. Ctrl + right-click to switch."
 		Returned: The offerings have been returned.
@@ -1401,9 +1404,9 @@ Ritual: {
 		}
 
 		Block: {
-				PoolForRay: Place a mana pool within {0} tiles of the core. Even an empty pool reflects starlight.
-				MachineForCurator: Defeat any mechanical boss before the Curator will turn this page.
-				VisitorPresent: This visitor has already arrived.
+			PoolForRay: Place a mana pool within {0} tiles of the core. Even an empty pool reflects starlight.
+			MachineForCurator: Defeat any mechanical boss before the Curator will turn this page.
+			VisitorPresent: This visitor has already arrived.
 			NotResearched: You have not researched this rite.
 			NoCore: Place a crystal in the core first (right-click while holding it).
 			NeedPedestals: Place matching pedestals on both sides of the Rite Core. Their type determines the rite.
@@ -1465,14 +1468,15 @@ Ritual: {
 }
 
 Items: {
-		CallingLampItem: {
-			DisplayName: Calling Lamp
-			Tooltip:
-				'''
-				Place one on each side, leaving 6 tiles between them for chalk marks and the core
-				Right-click the core with Smokedew, Mana Bloom Seeds or an Off-key Shard to preview a boss
-				'''
-		}
+	CallingLampItem: {
+		DisplayName: Calling Lamp
+		Tooltip:
+			'''
+			Place one on each side, leaving 6 tiles between them for chalk marks and the core
+			Right-click the core with Smokedew, Mana Bloom Seeds or an Off-key Shard to preview a boss
+			'''
+	}
+
 	FxSampleWand: {
 		DisplayName: FX Sample Wand
 		Tooltip:
@@ -2012,7 +2016,7 @@ Items: {
 }
 
 Tiles: {
-		CallingLampTile.MapEntry: Calling Lamp
+	CallingLampTile.MapEntry: Calling Lamp
 	ResearchTableTile.MapEntry: Research Table
 	EmberbloomTile.MapEntry: Emberbloom
 	MossbellTile.MapEntry: Mossbell

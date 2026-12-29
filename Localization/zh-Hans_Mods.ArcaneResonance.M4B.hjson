@@ -43,12 +43,10 @@ Tooltip: {
 	UltimateWait: 还要 {0} 秒
 }
 
-
 Codex: {
 	UltimateReady: 冷却：好了。下一次蓄满松手时放出。
 	UltimateWait: 冷却：还要 {0} 秒。
 }
-
 
 Research: {
 	Notes: {

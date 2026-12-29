@@ -15,9 +15,9 @@ Ember: {
 }
 
 Spread: {
-	Count: "共振余烬  {0} / 4"
-	Sigil: "可用背包里的{0}。"
-	Residual: "背包里的{0}是残印，也能换余烬。"
+	Count: 共振余烬  {0} / 4
+	Sigil: 可用背包里的{0}。
+	Residual: 背包里的{0}是残印，也能换余烬。
 }
 
 Items: {

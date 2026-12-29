@@ -43,12 +43,10 @@ Tooltip: {
 	UltimateWait: "{0} s"
 }
 
-
 Codex: {
 	UltimateReady: Cooldown: ready. The next release held to a full charge lets it go.
 	UltimateWait: Cooldown: {0} s left.
 }
-
 
 Research: {
 	Notes: {

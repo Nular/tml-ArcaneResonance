@@ -983,26 +983,27 @@ Ritual: {
 	}
 
 	Recipes: {
-			CallMoth: {
-				Name: 召来双萼灯蛾
-				Success: 双萼灯蛾闻香而来。两侧花苞都打破，灯囊就会露出来。
-				Hint: 在两盏唤灵灯之间献 1 株，可召来双萼灯蛾
-				Warning: 再右键一次，{0} 秒后双萼灯蛾就会来。给两侧花苞留出地方。
-			}
+		CallMoth: {
+			Name: 召来双萼灯蛾
+			Success: 双萼灯蛾闻香而来。两侧花苞都打破，灯囊就会露出来。
+			Hint: 在两盏唤灵灯之间献 1 株，可召来双萼灯蛾
+			Warning: 再右键一次，{0} 秒后双萼灯蛾就会来。给两侧花苞留出地方。
+		}
 
-			CallRay: {
-				Name: 召来汲星鳐
-				Success: 汲星鳐跃出池面。接住青露，回魔的同时也能反击！
-				Hint: 在魔力池旁的唤灵灯阵献 1 颗，可召来汲星鳐
-				Warning: 再右键一次，{0} 秒后汲星鳐就会来。接青露，躲橙刺。
-			}
+		CallRay: {
+			Name: 召来汲星鳐
+			Success: 汲星鳐跃出池面。接住青露，回魔的同时也能反击！
+			Hint: 在魔力池旁的唤灵灯阵献 1 颗，可召来汲星鳐
+			Warning: 再右键一次，{0} 秒后汲星鳐就会来。接青露，躲橙刺。
+		}
 
-			CallCurator: {
-				Name: 召来错页馆长
-				Success: 错页馆长翻开了书。它会倒着读你走过的路。
-				Hint: 击败任一机械首领后，在唤灵灯阵献 1 枚，可召来错页馆长
-				Warning: 再右键一次，{0} 秒后错页馆长就会来。记住自己踩过的三个墨印。
-			}
+		CallCurator: {
+			Name: 召来错页馆长
+			Success: 错页馆长翻开了书。它会倒着读你走过的路。
+			Hint: 击败任一机械首领后，在唤灵灯阵献 1 枚，可召来错页馆长
+			Warning: 再右键一次，{0} 秒后错页馆长就会来。记住自己踩过的三个墨印。
+		}
+
 		MirrorVeil.Name: 镜光帷幕
 
 		MountainSeal: {
@@ -1371,12 +1372,13 @@ Ritual: {
 		RainRest: 距上次祈雨还不足一个游戏日。
 		Standalone: 一次制 4 枚，灵气和不谐不变。晶体只染色，留在阵心。
 		ResidualSpell: 残印仍能施放原法术，但没有阵核的冲击波。
-		Wave: "施放时，周围 {0} 格内的敌人会受到一次冲击，附带{1}"
+		Wave: 施放时，周围 {0} 格内的敌人会受到一次冲击，附带{1}
 		MirrorWindow: 夜晚的地表
 		MountainWindow: 下雨时的地表
-		BagSigil: "可用正印  {0}（{1}）"
+		BagSigil: 可用正印  {0}（{1}）
 		BagCrystal: "{0}晶体与签名相合，可试{1}正印"
-		KnownMatches: "与已知签名相合  {0}"
+		KnownMatches: 与已知签名相合  {0}
+
 		Forms: {
 			Burst: 爆发
 			Domain: 领域
@@ -1385,6 +1387,7 @@ Ritual: {
 			Anchor: 锚定
 			Summon: 唤引
 		}
+
 		Confirm: "{0} 秒内再次右键，支付祭品并开始仪式。"
 		Cycle: 已备齐 {0} 套配方的祭品。按住 Ctrl 右键切换。
 		Returned: 祭品已退回。
@@ -1401,9 +1404,9 @@ Ritual: {
 		}
 
 		Block: {
-				PoolForRay: 在阵心 {0} 格内放一座魔力池。空池也能映出星光。
-				MachineForCurator: 击败任意一位机械首领，馆长才肯翻开这页。
-				VisitorPresent: 这位来客已经到了，无法再召一位。
+			PoolForRay: 在阵心 {0} 格内放一座魔力池。空池也能映出星光。
+			MachineForCurator: 击败任意一位机械首领，馆长才肯翻开这页。
+			VisitorPresent: 这位来客已经到了，无法再召一位。
 			NotResearched: 你还没研究这个秘仪。
 			NoCore: 先放入阵核晶体（手持晶体右键阵心）。
 			NeedPedestals: 在阵心左右成对摆放基座。基座的种类决定做哪一类仪式。
@@ -1465,14 +1468,15 @@ Ritual: {
 }
 
 Items: {
-		CallingLampItem: {
-			DisplayName: 唤灵灯
-			Tooltip:
-				'''
-				左右各放一盏，中间留 6 格给粉笔印和阵心
-				手持烟露草、产能花种子或走调碎片右键阵心，预览要召来的首领
-				'''
-		}
+	CallingLampItem: {
+		DisplayName: 唤灵灯
+		Tooltip:
+			'''
+			左右各放一盏，中间留 6 格给粉笔印和阵心
+			手持烟露草、产能花种子或走调碎片右键阵心，预览要召来的首领
+			'''
+	}
+
 	FxSampleWand: {
 		DisplayName: 特效样本法杖
 		Tooltip:
@@ -2011,7 +2015,7 @@ Items: {
 }
 
 Tiles: {
-		CallingLampTile.MapEntry: 唤灵灯
+	CallingLampTile.MapEntry: 唤灵灯
 	ResearchTableTile.MapEntry: 研究桌
 	EmberbloomTile.MapEntry: 夜焰花
 	MossbellTile.MapEntry: 苔铃

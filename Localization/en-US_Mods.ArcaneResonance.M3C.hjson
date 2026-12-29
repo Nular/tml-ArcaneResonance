@@ -37,6 +37,6 @@ Tide: {
 	Defeat: The tide receded. Right-click a linked Tuning Tower with a Soul of Night when you're ready to try again.
 	BarTitle: Discord Tide
 	BarBoss: The Off-Key One
-	Closed: "Closed {0}/{1}"
+	Closed: Closed {0}/{1}
 	Distance: "{0} tiles"
 }

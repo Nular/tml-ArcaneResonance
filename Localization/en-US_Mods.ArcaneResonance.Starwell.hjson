@@ -23,7 +23,7 @@ Items: {
 	}
 }
 
-Charge: "Drops  {0}/{1}"
+Charge: Drops  {0}/{1}
 Empty: Out of drops
 
 Projectiles: {

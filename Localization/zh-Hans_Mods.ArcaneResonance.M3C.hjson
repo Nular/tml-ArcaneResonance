@@ -37,6 +37,6 @@ Tide: {
 	Defeat: 不谐潮退去了。准备好后，手持暗影之魂右键相连的调律塔就能再战。
 	BarTitle: 不谐潮
 	BarBoss: 走调者
-	Closed: "已关 {0}/{1} 道"
+	Closed: 已关 {0}/{1} 道
 	Distance: "{0} 格"
 }

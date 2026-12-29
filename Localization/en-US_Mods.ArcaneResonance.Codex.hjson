@@ -28,6 +28,7 @@ UI: {
 	BoltCombined: Two effects on one bolt! The Codex has recorded your cast.
 	FirstSigil: Your first cast of {0} is in Arcana Records.
 	SigilLog: Sigils you have cast
+
 	ByUse: {
 		Bag: Ready in your pack
 		Travel: Explore and build
@@ -36,6 +37,7 @@ UI: {
 		Hold: Hold back a pursuit
 		Break: Break a crowd or pierce armor
 		Ward: Prepare a defense
+
 		arcana: {
 			anchor: Keep your footing on a bridge
 			gather: Draw enemies and loot together
@@ -73,6 +75,7 @@ UI: {
 			martian: Disrupt machines during a Martian invasion
 		}
 	}
+
 	Intro: Press {0} to open the Arcane Codex. Save 2 Fallen Stars tonight for a Glyph Book.
 	IntroUnbound: Make the Arcane Codex at a work bench with 5 wood and 1 torch, or bind the codex key in Controls.
 	NewPages: Codex: {0} new page(s): {1}
@@ -95,7 +98,7 @@ UI: {
 	}
 
 	RebindTier: {
-		Next: "Next for this book · {0}"
+		Next: Next for this book · {0}
 		Locked: "{0}  ·  First, {1}."
 		NeedNote: "{0}  ·  Study {1} at the Research Table."
 		Recipe: "{0}  ·  Core with {1}. Start {3}. Use {4} altars per side and {5} chalk marks in total. Takes {6} s. Bring {2}."
@@ -407,10 +410,7 @@ Entries: {
 				The strongest potion applies. Aura, dissonance and amplifying rings affect the power of your spells where you stand.
 				Multiply the base, gear, potion and environment bonuses together. Non-magic weapons use the gear and potion bonuses.
 				'''
-			How:
-				'''
-				A spell that deals 100 damage reaches 120 after you learn 20 glyphs. Add 10% from gear and it deals 132 before enemy defense.
-				'''
+			How: A spell that deals 100 damage reaches 120 after you learn 20 glyphs. Add 10% from gear and it deals 132 before enemy defense.
 		}
 	}
 
@@ -1121,10 +1121,7 @@ Entries: {
 				Split adds 3 shards per primary shot. Strike at stage 3 gives 5 strikes and 15 shards. At stage 4 you get 7 strikes and 21 shards.
 				Chain needs nearby enemies, and follow-ups depend on what you hit. Hover over a cast in assembly to see its starting shot count.
 				'''
-			How:
-				'''
-				Start with Strike and Split. Add Chain against a crowd. Move Split into the header to share it with the next spell.
-				'''
+			How: Start with Strike and Split. Add Chain against a crowd. Move Split into the header to share it with the next spell.
 		}
 
 		binding: {
@@ -1911,11 +1908,11 @@ Entries: {
 			Brief: Prepare sigils at home. Each one casts a spell wherever you need it.
 			Lore: Scout a dark passage with the Eye of True Sight, or give your companions a place to recover with Slumber Cloud.
 			What:
-			'''
-				Every sigil holds a spell. Hold it and use it to cast once. You can cast even with no enemies nearby.
-				Everyday sigils come in batches of 4 and need no crystal. A crystal in the core tints the spell and stays there.
-				Some sigils consume a crystal. A full sigil also sends out a pulse from your position, shaped by the crystal’s aspects. A residual sigil casts the original spell alone.
-			'''
+				'''
+					Every sigil holds a spell. Hold it and use it to cast once. You can cast even with no enemies nearby.
+					Everyday sigils come in batches of 4 and need no crystal. A crystal in the core tints the spell and stays there.
+					Some sigils consume a crystal. A full sigil also sends out a pulse from your position, shaped by the crystal’s aspects. A residual sigil casts the original spell alone.
+				'''
 			How: Pick a spell in Sigils by Use and follow the diagram on its page. Right-click the core with chalk to check the result and offerings. Right-click again to start.
 		}
 
