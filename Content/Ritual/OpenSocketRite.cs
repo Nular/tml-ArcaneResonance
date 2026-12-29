@@ -58,7 +58,7 @@ namespace ArcaneResonance.Content.Ritual
 			Output = RiteOutput.Craft,
 			ReturnCore = true, // same reading as Rebind2 (design 5.6.7 "保留"): the core crystal goes back to the starter
 			// shortcut: "任一魔法草药" simplified to one fixed herb (Offerings has no "any of" concept).
-			Offerings = () => new (int, int)[] { (ItemID.IronBar, 5), (ItemID.Gel, 10), (ModContent.ItemType<EmberbloomHerb>(), 3) },
+			Offerings = () => new (int, int)[] { (RebindRiteTiers.IronBar, 5), (ItemID.Gel, 10), (ModContent.ItemType<EmberbloomHerb>(), 3) },
 			Time = () => true, // design 4.7: 无
 			Site = te => te.Position.Y >= Main.rockLayer, // 地下（洞穴层及以下）
 			DurationTicks = 30 * 60,
@@ -66,6 +66,9 @@ namespace ArcaneResonance.Content.Ritual
 			ExtraBlock = _ => SpellBalance.PreHardmodeTier ? RiteBlock.None : RiteBlock.StageLocked,
 			Produce = OpenNextSocket,
 		};
+
+		// SavedOreTiers holds tile IDs. The first smashed altar can change this after mod load.
+		private static int CobaltBar => WorldGen.SavedOreTiers.Cobalt == TileID.Palladium ? ItemID.PalladiumBar : ItemID.CobaltBar;
 
 		private static RiteRecipe BuildOpen2() => new() {
 			Kind = RiteKind.Open2,
@@ -83,8 +86,7 @@ namespace ArcaneResonance.Content.Ritual
 			ResidualAllowed = false,
 			Output = RiteOutput.Craft,
 			ReturnCore = true,
-			// shortcut: "钴或钯锭" simplified to cobalt only (Offerings has no world-ore-alternation check).
-			Offerings = () => new (int, int)[] { (ItemID.CobaltBar, 8), (ItemID.SoulofLight, 4), (ItemID.SoulofNight, 4) },
+			Offerings = () => new (int, int)[] { (CobaltBar, 8), (ItemID.SoulofLight, 4), (ItemID.SoulofNight, 4) },
 			Time = () => !Main.dayTime, // 夜晚
 			Site = te => { // 地下，且本格灵气 >= 300
 				if (te.Position.Y < Main.worldSurface)

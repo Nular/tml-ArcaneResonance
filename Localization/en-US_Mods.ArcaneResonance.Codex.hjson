@@ -1629,7 +1629,7 @@ Entries: {
 			Hint: Research any diagram or Rain Calling, or craft chalk.
 			Brief: Chalk draws the diagram outline. The count matters, not the shape
 			Lore: Chalk draws the outline of a rite diagram. Craft it at a work bench from stone and gel. Enough pieces is enough.
-			What: Chalk is a small mark on the ground that outlines a diagram. Each rite wants a different count, from 3 to 18. Placing chalk needs no research; it has 3 looks by position. Holding chalk shows your cell's aura, dissonance, tendency and the nearest node.
+			What: Chalk is a small mark on the ground that outlines a diagram. Each rite wants a different count, from 3 to 20. Placing chalk needs no research; it has 3 looks by position. Holding chalk shows your cell's aura, dissonance, tendency and the nearest node.
 			How:
 				'''
 				Place it within 12 tiles left and right of the core and 3 rows up or down. The count matters, not the shape. Misplaced? Mine it and place again.
@@ -1890,8 +1890,8 @@ Entries: {
 			What:
 				'''
 				Opening also uses the Qiyao Altar, shared with rebinding, told apart by the work item: a weapon with 0 sockets takes the first gate, 1 the second, 2 the third. It must be an inlayable magic weapon; the glyph book is not.
-				· First Gate: at least 1 altar per side, at least 6 chalk; core tier 2+, any aspect; offerings 5 iron bars, 10 gel, 3 Emberbloom; cavern layer or deeper, any time; 30 seconds. Needs the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu, or Skeletron down, or hardmode.
-				· Second Gate: at least 2 per side, at least 10 chalk; core tier 3 with Void; offerings 8 cobalt bars, 4 Souls of Light, 4 Souls of Night; below the surface with cell aura 300 or more; night; 60 seconds. Needs hardmode.
+				· First Gate: at least 1 altar per side, at least 6 chalk; core tier 2+, any aspect; offerings 5 Iron or Lead Bars to match your world, 10 Gel, 3 Emberbloom; cavern layer or deeper, any time; 30 seconds. Needs the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu, or Skeletron down, or hardmode.
+				· Second Gate: at least 2 per side, at least 10 chalk; core tier 3 with Void; offerings 8 Cobalt or Palladium Bars to match your world, 4 Souls of Light, 4 Souls of Night; below the surface with cell aura 300 or more; night; 60 seconds. Needs hardmode.
 				· Third Gate: not written here. Once the Lunatic Cultist has fallen, its method is on the "Third Gate" page; a scholar's gossip and the tooltip of a two-socket staff each carry a riddle.
 				Wrong conditions: it will not start, and there is no flawed socket; the core crystal is not used up and comes back.
 				'''

@@ -24,11 +24,11 @@ namespace ArcaneResonance.Content.Codex
 			E("rite.rebind_gold", "rite").TextPrefix("M4F")
 				.Locked(Any(R(M3cResearchIds.NoteRebindGold), CodexCond.World(() => NPC.downedAncientCultist && NPC.downedTowerSolar)))
 				.Item<QiyaoAltarItem>().Tile<QiyaoAltarTile>()
-				.See("rite.rebind", "glyph.binding", "glyph.seal2", "rite.rebind_quint");
+				.Diagram(RiteKind.Rebind7).See("rite.rebind", "glyph.binding", "glyph.seal2", "rite.rebind_quint");
 			E("rite.rebind_quint", "rite").TextPrefix("M4F")
 				.Locked(Any(R(M3cResearchIds.NoteRebindQuint), CodexCond.World(() => NPC.downedMoonlord)))
 				.Item<QiyaoAltarItem>().Tile<QiyaoAltarTile>()
-				.See("rite.rebind", "rite.rebind_gold", "alchemy.aethercrystal", "aspects.aether");
+				.Diagram(RiteKind.Rebind8).See("rite.rebind", "rite.rebind_gold", "alchemy.aethercrystal", "aspects.aether");
 			E("aspects.aether", "aspects").TextPrefix("M4F")
 				.Locked(CodexCond.World(() => AspectTree.IsLayerOpen(4)))
 				.See("aspects.tree", "alchemy.aethercrystal", "rite.rebind_quint", "aspects.aspect");

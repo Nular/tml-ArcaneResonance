@@ -14,6 +14,7 @@ using ArcaneResonance.Content.Glyphs;
 using ArcaneResonance.Content.Hammers;
 using ArcaneResonance.Content.Research;
 using ArcaneResonance.Content.Ritual;
+using ArcaneResonance.Content.Ritual.Anchor;
 using ArcaneResonance.Content.Ritual.Arcana.PillarResonance;
 using ArcaneResonance.Content.Ritual.Arcana.SkySeal;
 using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
@@ -87,6 +88,9 @@ internal static partial class FirstStepsRegression
 			ItemType(new ArcaneResonance.Content.Ritual.Arcana.Burst.BurstSigil(), ItemID.Bomb);
 			ItemType(new ArcaneResonance.Content.Ritual.Arcana.SleepCloud.SleepCloudSigil(), ItemID.BeeGun);
 			ItemType(new QiyaoAltarItem(), ItemID.Furnace);
+			ItemType(new AnchorPileItem(), ItemID.Obsidian);
+			TileType(new AnchorPileTile(), TileID.Banners);
+			ItemType(new EnchantedMercury(), ItemID.ShinePotion);
 			ItemType(new SoulSealUndead(), ItemID.BoneGlove);
 			ItemType(new SoulSealCommon(), ItemID.Bone);
 			ItemType(new ChainStakeItem(), ItemID.Chain);
@@ -186,6 +190,7 @@ internal static partial class FirstStepsRegression
 			TimedWards(check);
 			RequiemDiagram(player, check);
 			Calling(player, check);
+			OreRoute(player, check);
 			Texts(check);
 		}
 		finally {
