@@ -82,13 +82,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Frost
 		public static readonly Color Ember = new(255, 150, 70);
 		public static readonly Color Gold = new(255, 225, 150);
 
-		private sealed class HearthState
-		{
-			public int Warm = WarmTicks;
-			public bool Asked;
-		}
-
-		private static readonly Dictionary<Point, HearthState> states = new();
+		// Only the one-off resonance belongs to the server. The opening effect follows the ward itself.
+		private static readonly HashSet<Point> answered = new();
 
 		public static int Buff => ModContent.BuffType<HearthDebuff>();
 
@@ -100,8 +95,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Frost
 		public static bool InRange(WardData w, Vector2 world, int tiles = RangeTiles) =>
 			Vector2.DistanceSquared(CoreWorld(w), world) <= tiles * 16f * tiles * 16f;
 
-		/// <summary>Ticks of warmth this ward still has (each side counts its own, from the moment it first sees the ward awake).</summary>
-		public static int WarmLeft(WardData w) => states.TryGetValue(w.Core, out HearthState st) ? st.Warm : WarmTicks;
+		public static int WarmLeft(WardData w) => w.OpeningLeft(WarmTicks);
 
 		public override void OnModLoad()
 		{
@@ -158,32 +152,12 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Frost
 			ScholarRumors.RegisterBoss(() => SignatureNpc, () => NPC.downedChristmasIceQueen);
 		}
 
-		public override void ClearWorld() => states.Clear();
+		public override void ClearWorld() => answered.Clear();
 
-		public override void Unload() => states.Clear();
-
-		/// <summary>
-		/// M5 T6 (t5a M1): every side drops the clock of a ward that is no longer awake (removed, expired, or the event ended), once a second. OnTrigger runs on the server and in
-		/// single player only, so a client kept the old clock (Warm already 0) and a ward rebuilt on the same cell gave it no warmth at all.
-		/// </summary>
-		public override void PostUpdateEverything()
+		public override void PostUpdateWorld()
 		{
-			if (states.Count == 0 || Main.GameUpdateCount % 60 != 0)
-				return;
-			List<Point> stale = null;
-			foreach (Point key in states.Keys) {
-				bool awake = false;
-				foreach (WardData w in WardSystem.All)
-					if (w.Kind == RiteKind.FrostHearth && w.Core == key && w.ActiveTicks > 0) {
-						awake = true;
-						break;
-					}
-				if (!awake)
-					(stale ??= new List<Point>()).Add(key);
-			}
-			if (stale != null)
-				foreach (Point key in stale)
-					states.Remove(key);
+			if (answered.Count > 0 && !Main.snowMoon)
+				answered.Clear();
 		}
 
 		/// <summary>The offerings: hellstone, a bowl of soup, a soul seal. Called again by the debugger.</summary>
@@ -217,7 +191,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Frost
 
 		private static void OnTrigger(WardData w, NPC npc)
 		{
-			states[w.Core] = new HearthState();
+			answered.Remove(w.Core);
 			var text = NetworkText.FromKey("Mods.ArcaneResonance.M4ArcanaFrost.Ritual.Triggered");
 			if (Main.netMode == NetmodeID.Server)
 				Terraria.Chat.ChatHelper.BroadcastChatMessage(text, Ember);
@@ -225,25 +199,15 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Frost
 				Main.NewText(text.ToString(), Ember);
 		}
 
-		/// <summary>
-		/// Every side, each tick while active: this side's warmth clock runs down. Server / single player: every 10 ticks, until it lands once, ask for the counter when the
-		/// Ice Queen stands in the range. The counter's window (180 s) starts there; <see cref="SigilSystem.TryApplyArea"/> keeps marking her every 10 ticks until it ends.
-		/// </summary>
 		private static void WhileActive(WardData w)
 		{
-			if (!states.TryGetValue(w.Core, out HearthState st)) {
-				st = new HearthState(); // loaded mid-effect, or a client that joined while the ward was awake: warmth starts when this side first sees it
-				states[w.Core] = st;
-			}
-			if (st.Warm > 0)
-				st.Warm--;
-			if (Main.netMode == NetmodeID.MultiplayerClient || st.Asked || Main.GameUpdateCount % 10 != 0)
+			if (Main.netMode == NetmodeID.MultiplayerClient || w.Residual || Main.GameUpdateCount % 10 != 0 || answered.Contains(w.Core))
 				return;
 			foreach (NPC npc in Main.ActiveNPCs) {
 				if (npc.type != SignatureNpc || !InRange(w, npc.Center))
 					continue;
 				if (SigilSystem.TryApplyArea(SignatureNpc, CoreWorld(w), AreaTiles * 16f, new[] { SignatureNpc }, w.AsSigil, w.Owner, CounterSource.Ward))
-					st.Asked = true;
+					answered.Add(w.Core);
 				break;
 			}
 		}

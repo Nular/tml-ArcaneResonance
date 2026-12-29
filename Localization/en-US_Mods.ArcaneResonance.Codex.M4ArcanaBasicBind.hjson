@@ -15,7 +15,7 @@ Entries: {
 			Hint: Study Sigil Making or Second Circles, or get a Snare Chain sigil.
 			Brief: Cast a chain toward the cursor to hold up to 3 regular enemies in place.
 			Lore: Lure enemies into a tunnel. Once they line up, send a chain through them.
-			What: The chain travels up to 45 tiles and hits up to 3 enemies before stopping at a solid block. Regular enemies cannot move for 1.5 seconds, but can still attack. Bosses instead slow by 10% for 8 seconds.
+			What: The chain travels up to 45 tiles and hits up to 3 enemies before stopping at a solid block. Susceptible foes are held for 1.5 seconds. They can still attack and fall to the ground. Bosses instead slow by 10% for 8 seconds.
 			How: Switch weapons as soon as the lock closes. Triple Flare takes a moment to erupt, so pinning enemies at the impact point can help all three blasts connect.
 			Obtain: Study Sigil Making or Second Circles. Place 2 chain stakes on each side of the rite core and draw 6 chalk marks. Bring 3 chains and 5 cobwebs. Start anywhere at any time. The rite makes 4 sigils in 6 seconds without a crystal.
 		}

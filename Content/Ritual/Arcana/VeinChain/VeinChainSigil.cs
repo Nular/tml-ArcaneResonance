@@ -50,8 +50,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.VeinChain
 
 	/// <summary>
 	/// 脉锁链 base effect (chosen-design 5.3): a chain head flies toward the cursor; the first enemy it touches is linked, then
-	/// the chain jumps to the nearest enemy every 3 ticks: up to 6 enemies, and any number of Eater of Worlds segments
-	/// (shortcut: 80, more than a full worm). The chain holds 8 s:
+	/// the chain jumps to the nearest enemy within 22 tiles every 3 ticks, up to 6 targets. The chain holds 8 s:
 	///   every 0.5 s each linked enemy takes the sigil's damage;
 	///   15% of any hit the owner lands on a linked enemy passes to its neighbours on the chain (<see cref="VeinChainPlayer"/>).
 	/// Owner's client decides links and hits (hits are client-authoritative); links are synced with the projectile.
@@ -65,9 +64,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.VeinChain
 		public const int LinkEvery = 3;
 		public const int PulseEvery = 30;
 		public const int MaxLinks = 6;
-		public const int MaxEowLinks = 80;
 		public const float LinkRange = 22 * 16f;
-		public const float EowLinkRange = 10 * 16f;
 		public const float SharePart = 0.15f;
 		private const int CastCircleTicks = 50;
 
@@ -142,7 +139,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.VeinChain
 			heldFor++;
 			Projectile.velocity = Vector2.Zero;
 			Projectile.Center = Main.npc[links[0]].Center;
-			Lighting.AddLight(Projectile.Center, VoidC.ToVector3() * 0.3f);
+			if (!Main.dedServ)
+				Lighting.AddLight(Projectile.Center, VoidC.ToVector3() * 0.3f);
 			if (!Mine)
 				return;
 			if (heldFor >= HoldTicks) {
@@ -177,39 +175,24 @@ namespace ArcaneResonance.Content.Ritual.Arcana.VeinChain
 
 		private bool TryLinkNext()
 		{
-			int eow = 0;
-			foreach (int i in links)
-				if (EowChainSync.IsSegment(Main.npc[i].type))
-					eow++;
-			int other = links.Count - eow;
+			if (links.Count >= MaxLinks)
+				return false;
 			Vector2 from = Main.npc[links[^1]].Center;
-			bool lastIsEow = EowChainSync.IsSegment(Main.npc[links[^1]].type);
 			NPC best = null;
-			float bestD = float.MaxValue;
-			// Thread along the worm first: the nearest unlinked segment close to the last one.
-			if (lastIsEow && eow < MaxEowLinks)
-				best = Nearest(from, EowLinkRange, n => EowChainSync.IsSegment(n.type), ref bestD);
-			best ??= Nearest(from, LinkRange, n => EowChainSync.IsSegment(n.type) ? eow < MaxEowLinks : other < MaxLinks, ref bestD);
+			float bestDistance = LinkRange * LinkRange;
+			foreach (NPC n in Main.ActiveNPCs) {
+				if (!ArcanaHit.Target(n) || links.Contains(n.whoAmI))
+					continue;
+				float d = Vector2.DistanceSquared(from, n.Center);
+				if (d <= bestDistance) {
+					bestDistance = d;
+					best = n;
+				}
+			}
 			if (best == null)
 				return false;
 			AddLink(best);
 			return true;
-		}
-
-		private NPC Nearest(Vector2 from, float range, Func<NPC, bool> ok, ref float bestD)
-		{
-			NPC best = null;
-			float r2 = range * range;
-			foreach (NPC n in Main.ActiveNPCs) {
-				if (!ArcanaHit.Target(n) || links.Contains(n.whoAmI) || !ok(n))
-					continue;
-				float d = Vector2.DistanceSquared(from, n.Center);
-				if (d < r2 && d < bestD) {
-					bestD = d;
-					best = n;
-				}
-			}
-			return best;
 		}
 
 		private void Pulse(Player owner)

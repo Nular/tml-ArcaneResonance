@@ -34,6 +34,10 @@ namespace ArcaneResonance.Content.Ritual
 		/// <summary>0 = waiting; > 0 = triggered, ticks of effect left; the ward is removed when it reaches 0 again.</summary>
 		public int ActiveTicks;
 
+		/// <summary>Time left in a short opening effect, including on a late join or another ward at this spot.</summary>
+		internal readonly int OpeningLeft(int duration) =>
+			ActiveTicks == 0 ? 0 : Math.Max(0, duration - (EffectTicks - ActiveTicks));
+
 		public SigilData AsSigil => new(CoreCrystal, Form, Residual);
 
 		public Rectangle BandWorld => new(Band.X * 16, Band.Y * 16, Band.Width * 16, Band.Height * 16);
@@ -141,10 +145,19 @@ namespace ArcaneResonance.Content.Ritual
 
 		public override void PostUpdateEverything()
 		{
-			// Every side: band effects of active wards.
-			foreach (WardData w in wards)
-				if (w.ActiveTicks > 0 && kinds.TryGetValue(w.Kind, out KindDef def))
+			// Clients count down between WorldData snapshots. Only the server removes an active ward
+			// (zero would turn it back into a waiting ward).
+			for (int i = 0; i < wards.Count; i++) {
+				WardData w = wards[i];
+				if (w.ActiveTicks == 0)
+					continue;
+				if (kinds.TryGetValue(w.Kind, out KindDef def))
 					def.WhileActive?.Invoke(w);
+				if (Main.netMode == NetmodeID.MultiplayerClient && w.ActiveTicks > 1) {
+					w.ActiveTicks--;
+					wards[i] = w;
+				}
+			}
 		}
 
 		private static void Sync()
@@ -191,7 +204,7 @@ namespace ArcaneResonance.Content.Ritual
 						CoreCrystal = CrystalData.Load(e.GetCompound("crystal")),
 						Form = (RiteForm)Math.Min(e.GetByte("form"), (byte)RiteForm.Summon),
 						Residual = e.GetBool("residual"),
-						EffectTicks = Math.Clamp(e.GetInt("effect"), 0, 60 * 60 * 5),
+						EffectTicks = Math.Max(1, e.GetInt("effect")),
 						Owner = e.GetInt("owner"),
 					});
 				}

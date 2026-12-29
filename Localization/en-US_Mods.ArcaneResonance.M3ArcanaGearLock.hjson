@@ -8,7 +8,7 @@ Items: {
 		DisplayName: Gear Lock Sigil
 		Tooltip:
 			'''
-			Fire a gear that pins the first enemy hit for 2 seconds
+			Fire a gear that stops the first foe hit for 2 seconds unless immune
 			Slows bosses and their parts by 15% for 3 seconds
 			'''
 		CoreLine: Core: {0}

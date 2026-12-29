@@ -40,6 +40,14 @@ namespace ArcaneResonance.Content.Ritual
 	/// <summary>Player-facing mirrors intercept an incoming shot at the front of the visible arc, regardless of who fired it.</summary>
 	public sealed class MirrorInterception : GlobalProjectile
 	{
+		private bool intercepted;
+		public override bool InstancePerEntity => true;
+		public override bool AppliesToEntity(Projectile p, bool lateInstantiation) => lateInstantiation && p.hostile;
+
+		// Damage runs locally after PostAI, sometimes before the server's removal arrives.
+		// This flag belongs only to the intercepted projectile and is never sent back.
+		public override bool CanHitPlayer(Projectile shot, Player target) => !intercepted;
+
 		internal const float Radius = 64f, HalfArc = 1.05f;
 		private static readonly float Edge = MathF.Cos(HalfArc);
 
@@ -87,7 +95,7 @@ namespace ArcaneResonance.Content.Ritual
 
 		public override void PostAI(Projectile shot)
 		{
-			if (RiteFields.Mirrors.Count == 0 || !IsShot(shot))
+			if (intercepted || RiteFields.Mirrors.Count == 0 || !IsShot(shot))
 				return;
 			Projectile first = null;
 			float time = float.PositiveInfinity;
@@ -110,8 +118,10 @@ namespace ArcaneResonance.Content.Ritual
 				Color flash = reflect ? AspectRegistry.Get(AspectRegistry.Order).Color : GenericTint.A(first);
 				FxParticles.Burst(impact, 14, 3f, flash, 0.25f, 18, layer: FxLayer.BehindProjectiles);
 			}
-			if (Main.netMode == NetmodeID.MultiplayerClient)
-				return; // The server removes the shot and sends the return to precisely one caster.
+			if (Main.netMode == NetmodeID.MultiplayerClient) {
+				intercepted = true;
+				return; // The server alone removes the shot and sends the return to one caster.
+			}
 			if (reflect)
 				PrismLaserGlobal.Refract(shot, first.owner, impact, -shot.velocity);
 			else

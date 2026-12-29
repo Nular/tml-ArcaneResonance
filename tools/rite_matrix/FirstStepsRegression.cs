@@ -162,6 +162,7 @@ internal static partial class FirstStepsRegression
 			FirstSky(player, check);
 			PillarRun(player, check);
 			DailySigils(player, check);
+			TimedWards(check);
 			RequiemDiagram(player, check);
 			Texts(check);
 		}

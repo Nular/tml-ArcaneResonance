@@ -2,11 +2,11 @@ Entries: {
 	arcana: {
 		golem: {
 			Title: Ancient Brick Edict
-			Hint: Scan a Lihzahrd Brick or Altar and study Second Circles.
+			Hint: Scan a Lihzahrd Brick or Altar and study Sigil Making or Second Circles.
 			Brief: Silence a corridor of traps as you pass.
 			Lore: Send the bearer of the edict ahead of the party.
 			What: For 15 seconds temple traps cannot hurt you with projectiles. Darts, spiky balls, flames and spears fired by traps within 20 tiles are stopped at the source.
-			How: Scan a Lihzahrd Brick or Altar and study Second Circles. Start by day against a temple wall with a core containing Earth. Takes 60 seconds.
+			How: Scan a Lihzahrd Brick or Altar and study Sigil Making or Second Circles. Start by day against a temple wall with a core containing Earth. Takes 60 seconds.
 			Obtain: Bring sandstone from the desert, Sunplate Blocks from a floating island and wire from the Mechanic.
 			Witness: The edict intercepted 44% of the fireballs and lasers from Golem’s head.
 		}

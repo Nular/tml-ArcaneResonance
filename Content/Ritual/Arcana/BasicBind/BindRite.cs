@@ -1,7 +1,7 @@
-using ArcaneResonance.Common;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Fx;
 using ArcaneResonance.Content.Ritual.Arcana.GenericArcana;
+using ArcaneResonance.Content.Ritual.Arcana.GearLock;
 using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
 using Microsoft.Xna.Framework;
 using Terraria;
@@ -27,12 +27,11 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BasicBind
 			Main.buffNoSave[Type] = true;
 		}
 
-		public static bool IsBoss(NPC npc) => npc.boss || BossFight.Counts(npc);
+		public static bool IsBoss(NPC npc) => GearLockHoldGlobalNPC.BossLike(npc);
 
 		public override void Update(NPC npc, ref int buffIndex)
 		{
-			// M5-C: every side takes the move back, like every other slow here. Clients also move NPCs and the server syncs velocity, not the pulled-back one, so a server-only pull lets a client's NPC run on and get dragged back (M4 S5 undone).
-			npc.position -= npc.velocity * (IsBoss(npc) ? PullBoss : PullEnemy);
+			// Movement is resolved together with Gear Lock in PostAI.
 			if (Main.dedServ || npc.buffTime[buffIndex] % 5 != 0)
 				return;
 			// A ring of small sparks turns round the held enemy: the chain the mark closed.

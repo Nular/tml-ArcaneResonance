@@ -6,7 +6,7 @@ Items: {
 		Tooltip:
 			'''
 			Throw a chain through up to 3 enemies
-			Holds regular enemies for 1.5 seconds and slows bosses by 10% for 8 seconds
+			Holds susceptible enemies for 1.5 seconds and slows bosses by 10% for 8 seconds
 			'''
 	}
 }

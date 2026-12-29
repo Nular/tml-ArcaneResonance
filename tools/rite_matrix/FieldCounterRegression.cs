@@ -41,6 +41,8 @@ internal static class FieldCounterRegression
 	internal static void Run(Action<string, bool> check)
 	{
 		CounterImmunity(new ArcaneResonance.Content.Ritual.Arcana.PillarResonance.PillarResonanceDebuff(), SigilSystem.PillarTypes, check);
+		CounterImmunity(new ArcaneResonance.Content.Ritual.Arcana.Martian.MagnetDebuff(),
+			new int[] { NPCID.MartianOfficer, NPCID.MartianSaucerCore }, check);
 		CounterImmunity(new ArcaneResonance.Content.Ritual.Arcana.RustRain.RustRainDebuff(), ArcaneResonance.Content.Ritual.Arcana.RustRain.RustRainRite.Segments, check);
 		var old = (Main.player, Main.npc, Main.projectile, Main.netMode, Main.dedServ, Main.gameMenu, Main.myPlayer, PrismLaserGlobal.Turned);
 		var originals = new Dictionary<PropertyInfo, object>();

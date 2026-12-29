@@ -33,6 +33,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Martian
 		{
 			Main.debuff[Type] = true;
 			Main.buffNoSave[Type] = true;
+			BuffID.Sets.IsATagBuff[Type] = true; // The saucer core rejects ordinary debuffs.
 		}
 	}
 
@@ -82,13 +83,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Martian
 		public static readonly Color Spark = new(120, 230, 255);
 		public static readonly Color Violet = new(190, 120, 255);
 
-		private sealed class WardState
-		{
-			public int General = GeneralTicks;
-			public bool Asked;
-		}
-
-		private static readonly Dictionary<Point, WardState> states = new();
+		// Only the one-off resonance belongs to the server. The opening effect follows the ward itself.
+		private static readonly HashSet<Point> answered = new();
 
 		public static int Buff => ModContent.BuffType<MagnetDebuff>();
 
@@ -99,8 +95,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Martian
 		public static bool InRange(WardData w, Vector2 world, int tiles = RangeTiles) =>
 			Vector2.DistanceSquared(CoreWorld(w), world) <= tiles * 16f * tiles * 16f;
 
-		/// <summary>Ticks of the general effect this ward still has (each side counts its own, from the moment it first sees the ward awake).</summary>
-		public static int GeneralLeft(WardData w) => states.TryGetValue(w.Core, out WardState st) ? st.General : GeneralTicks;
+		public static int GeneralLeft(WardData w) => w.OpeningLeft(GeneralTicks);
 
 		public override void OnModLoad()
 		{
@@ -158,29 +153,12 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Martian
 			ScholarRumors.RegisterBoss(() => SignatureNpc, () => NPC.downedMartians);
 		}
 
-		public override void ClearWorld() => states.Clear();
+		public override void ClearWorld() => answered.Clear();
 
-		public override void Unload() => states.Clear();
-
-		/// <summary>M5 T6 (t5a M1): same as the hearth core: every side drops the clock of a ward that is no longer awake, so a ward rebuilt on the same cell starts fresh on a client too.</summary>
-		public override void PostUpdateEverything()
+		public override void PostUpdateWorld()
 		{
-			if (states.Count == 0 || Main.GameUpdateCount % 60 != 0)
-				return;
-			List<Point> stale = null;
-			foreach (Point key in states.Keys) {
-				bool awake = false;
-				foreach (WardData w in WardSystem.All)
-					if (w.Kind == RiteKind.MagnetChaosWard && w.Core == key && w.ActiveTicks > 0) {
-						awake = true;
-						break;
-					}
-				if (!awake)
-					(stale ??= new List<Point>()).Add(key);
-			}
-			if (stale != null)
-				foreach (Point key in stale)
-					states.Remove(key);
+			if (answered.Count > 0 && Main.invasionType != InvasionID.MartianMadness)
+				answered.Clear();
 		}
 
 		/// <summary>The offerings: wire, meteorite bars, one order draught. Called again by the debugger.</summary>
@@ -214,7 +192,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Martian
 
 		private static void OnTrigger(WardData w, NPC npc)
 		{
-			states[w.Core] = new WardState();
+			answered.Remove(w.Core);
 			var text = NetworkText.FromKey("Mods.ArcaneResonance.M4ArcanaMartian.Ritual.Triggered");
 			if (Main.netMode == NetmodeID.Server)
 				Terraria.Chat.ChatHelper.BroadcastChatMessage(text, Spark);
@@ -222,26 +200,15 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Martian
 				Main.NewText(text.ToString(), Spark);
 		}
 
-		/// <summary>
-		/// Every side, each tick while active: this side's clock of the general effect runs down. Server / single player: every 10 ticks, until it lands once, ask for the counter
-		/// when an officer or the saucer's core stands in the range. The window (150 s) starts there; <see cref="SigilSystem.TryApplyArea"/> keeps marking the ones that come after
-		/// every 10 ticks until it ends.
-		/// </summary>
 		private static void WhileActive(WardData w)
 		{
-			if (!states.TryGetValue(w.Core, out WardState st)) {
-				st = new WardState(); // loaded mid-effect, or a client that joined while the ward was awake: the clock starts when this side first sees it
-				states[w.Core] = st;
-			}
-			if (st.General > 0)
-				st.General--;
-			if (Main.netMode == NetmodeID.MultiplayerClient || st.Asked || Main.GameUpdateCount % 10 != 0)
+			if (Main.netMode == NetmodeID.MultiplayerClient || w.Residual || Main.GameUpdateCount % 10 != 0 || answered.Contains(w.Core))
 				return;
 			foreach (NPC npc in Main.ActiveNPCs) {
 				if ((npc.type != SignatureNpc && npc.type != SaucerCore) || !InRange(w, npc.Center))
 					continue;
 				if (SigilSystem.TryApplyArea(SignatureNpc, CoreWorld(w), AreaTiles * 16f, new[] { SignatureNpc, SaucerCore }, w.AsSigil, w.Owner, CounterSource.Ward))
-					st.Asked = true;
+					answered.Add(w.Core);
 				break;
 			}
 		}

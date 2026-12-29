@@ -74,8 +74,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BasicBind
 
 		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
 		{
-			target.AddBuff(ModContent.BuffType<BindDebuff>(), BindDebuff.IsBoss(target) ? BindDebuff.BossTicks : BindDebuff.EnemyTicks);
-			if (Main.dedServ)
+			int buff = ModContent.BuffType<BindDebuff>();
+			target.AddBuff(buff, BindDebuff.IsBoss(target) ? BindDebuff.BossTicks : BindDebuff.EnemyTicks);
+			if (Main.dedServ || !target.HasBuff(buff))
 				return;
 			// The lock closes: a ring of sparks flies out of the enemy and a short burst of the two colours.
 			float k = FxSafety.Intensity(Projectile.owner, target.Center, 60f);

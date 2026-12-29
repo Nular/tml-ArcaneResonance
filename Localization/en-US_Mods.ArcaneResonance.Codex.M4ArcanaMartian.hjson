@@ -2,11 +2,11 @@ Entries: {
 	arcana: {
 		martian: {
 			Title: Magnetic Disruption
-			Hint: Wire a meteorite block, scan it and study Second Circles.
+			Hint: Wire a meteorite block, scan it and study Sigil Making or Second Circles.
 			Brief: Throw off the advance of a Martian invasion.
 			Lore: Buy time for your defenders high above the ground.
 			What: An enemy within 120 tiles during Martian Madness wakes the ward. For 150 seconds, ordinary Martian troops within 80 tiles move 15% slower.
-			How: Wire a meteorite block, scan it and study Second Circles. Start high in the sky with a core containing Chaos. Takes 60 seconds.
+			How: Wire a meteorite block, scan it and study Sigil Making or Second Circles. Start high in the sky with a core containing Chaos. Takes 60 seconds.
 			Obtain: Smelt Meteorite Bars at a furnace. The Mechanic sells wire.
 			Witness: Half of the officers’ shield rebuilds failed and the saucer slowed by 20%.
 		}

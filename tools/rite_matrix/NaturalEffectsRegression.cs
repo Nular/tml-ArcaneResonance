@@ -3,6 +3,10 @@ using System.Linq;
 using System.Reflection;
 using ArcaneResonance.Content.Ritual;
 using ArcaneResonance.Content.Ritual.Arcana.BasicMirror;
+using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
+using ArcaneResonance.Content.Ritual.Arcana.BasicBind;
+using ArcaneResonance.Content.Ritual.Arcana.GearLock;
+using ArcaneResonance.Common.Fx;
 using ArcaneResonance.Content.Ritual.Arcana.TwinPrism;
 using ArcaneResonance.Content.World.DiscordTide;
 using Microsoft.Xna.Framework;
@@ -38,6 +42,8 @@ internal static class NaturalEffectsRegression
 			Mirrors(fields, check);
 			FirstStepsRegression.MirrorPacket(check);
 			Mountains(fields, check);
+			Chains(check);
+			Holds(check);
 		}
 		finally {
 			fields.ClearWorld();
@@ -120,9 +126,157 @@ internal static class NaturalEffectsRegression
 		Main.netMode = NetmodeID.MultiplayerClient;
 		int before = Main.projectile.Count(p => p.active);
 		check("客户端不独自销毁敌弹或重复制造光弹", !Caught(Shot(ProjectileID.EyeLaser)) && Main.projectile.Count(p => p.active) == before);
+		var prediction = new MirrorInterception();
+		var through = Shot(ProjectileID.WoodenArrowHostile, 110, -110);
+		prediction.PostAI(through);
+		through.position += through.velocity;
+		check("高速穿过镜面的箭与本地玩家重叠时不能先扣血，仍由服务器收弹", through.Hitbox.Intersects(Main.LocalPlayer.Hitbox)
+			&& !prediction.CanHitPlayer(through, Main.LocalPlayer) && through.active && through.damage == 60 &&
+			through.hostile && !through.netUpdate && Main.projectile.Count(p => p.active) == before);
+		ClientDamage(through, prediction, check);
+		var other = new MirrorInterception();
+		var back = Shot(ProjectileID.WoodenArrowHostile, -110, 110);
+		other.PostAI(back);
+		check("镜面飞弹预测只影响命中的这一枚，背后的箭仍能命中", prediction.InstancePerEntity && other.CanHitPlayer(back, Main.LocalPlayer));
 		Main.netMode = NetmodeID.SinglePlayer;
 		veil.active = false;
 		check("法术结束后不残留隐形反射面", !Caught(Shot(ProjectileID.EyeLaser)));
+	}
+
+	// Exercise the same hook as the local player's hit test in Projectile.Damage.
+	private static void ClientDamage(Projectile shot, MirrorInterception prediction, Action<string, bool> check)
+	{
+		const BindingFlags members = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+		object hook = typeof(ProjectileLoader).GetField("HookCanHitPlayer", Static).GetValue(null);
+		var all = hook.GetType().GetField("hookGlobals", members);
+		var types = hook.GetType().GetField("hookGlobalsByType", members);
+		var prior = (all.GetValue(hook), types.GetValue(hook), Main.LocalPlayer.statLife);
+		try {
+			var one = new GlobalProjectile[] { prediction };
+			typeof(Projectile).GetField("_globals", members).SetValue(shot, one);
+			var byType = new GlobalProjectile[ProjectileID.Count][];
+			byType[shot.type] = one;
+			all.SetValue(hook, one);
+			types.SetValue(hook, byType);
+			Main.LocalPlayer.statLife = 100;
+			shot.Damage();
+			check("本机真实 Damage 判定挡住高速箭，血量保持不变", Main.LocalPlayer.statLife == 100 &&
+				!ProjectileLoader.CanHitPlayer(shot, Main.LocalPlayer) && shot.active && shot.hostile);
+		}
+		finally {
+			all.SetValue(hook, prior.Item1);
+			types.SetValue(hook, prior.Item2);
+			Main.LocalPlayer.statLife = prior.statLife;
+		}
+	}
+
+	private static void Chains(Action<string, bool> check)
+	{
+		var old = Main.npc;
+		try {
+			Main.npc = Enumerable.Range(0, Main.maxNPCs + 1).Select(i => new NPC { whoAmI = i }).ToArray();
+			void Enemy(int slot, int type, float distance)
+			{
+				var n = Main.npc[slot];
+				n.SetDefaults(type);
+				n.active = true;
+				n.Center = Main.LocalPlayer.Center + Vector2.UnitX * distance;
+			}
+			Enemy(0, NPCID.EaterofWorldsHead, 0);
+			Enemy(1, NPCID.EaterofWorldsBody, 100);
+			Enemy(2, NPCID.Zombie, 56);
+			for (int i = 3; i <= 8; i++)
+				Enemy(i, NPCID.EaterofWorldsBody, 100 + (i - 2) * 50);
+			var chain = new VeinChainProj();
+			Place(chain, 5);
+			for (int i = 0; i < 25; i++) chain.AI();
+			check("脉锁链共享六个位置，分节目标旁边的近敌优先", chain.Links.SequenceEqual(new[] { 0, 2, 1, 3, 4, 5 }));
+			Array.ForEach(Main.npc, n => n.active = false);
+			Enemy(0, NPCID.Zombie, 0);
+			Enemy(1, NPCID.EaterofWorldsBody, 22 * 16);
+			Enemy(2, NPCID.Zombie, 44 * 16 + 1);
+			chain = new VeinChainProj();
+			Place(chain, 6);
+			for (int i = 0; i < 10; i++) chain.AI();
+			check("脉锁链每跳可达 22 格，再远一像素不传递", chain.Links.SequenceEqual(new[] { 0, 1 }));
+		}
+		finally {
+			Main.npc = old;
+		}
+	}
+
+	private static void Holds(Action<string, bool> check)
+	{
+		var original = new System.Collections.Generic.Dictionary<PropertyInfo, object>();
+		void Register(ModBuff buff, int id)
+		{
+			var slot = typeof(ModContent).Assembly.GetType("Terraria.ModLoader.ContentInstance" + (char)96 + "1")
+				.MakeGenericType(buff.GetType()).GetProperty("Instance", Static);
+			original.Add(slot, slot.GetValue(null));
+			typeof(ModBuff).GetProperty("Type").SetValue(buff, id);
+			slot.SetValue(null, buff);
+		}
+		var state = Main.dedServ;
+		try {
+			int bind = BuffID.Count - 1, gear = BuffID.Count - 2;
+			var snare = new BindDebuff();
+			Register(snare, bind);
+			Register(new GearLockHoldDebuff(), gear);
+			var hold = new GearLockHoldGlobalNPC();
+			var enemy = new NPC { active = true, type = NPCID.Zombie, width = 16, height = 28, realLife = -1,
+				position = new Vector2(192, 336), velocity = new Vector2(6, 3) };
+			Vector2 origin = enemy.position;
+			enemy.AddBuff(bind, BindDebuff.EnemyTicks);
+			hold.ResetEffects(enemy);
+			int index = 0;
+			snare.Update(enemy, ref index);
+			bool noSlip = enemy.position == origin && hold.PreAI(enemy);
+			enemy.velocity.X = 8f; // AI steers, then another slow takes a share of the step
+			enemy.position -= enemy.velocity * 0.35f;
+			hold.PostAI(enemy);
+			check("缚足链不阻断出招，叠加减速也不会后滑或被抬离地面", noSlip && enemy.position == origin
+				&& enemy.velocity == Vector2.UnitY * 3);
+			enemy.noGravity = true;
+			hold.ResetEffects(enemy);
+			enemy.velocity = Vector2.One * 9;
+			hold.PostAI(enemy);
+			check("缚足链定住飞行敌人的两个方向", enemy.velocity == Vector2.Zero);
+			enemy.AddBuff(gear, GearLockHoldDebuff.RootTicks);
+			enemy.noGravity = false;
+			hold.ResetEffects(enemy);
+			enemy.velocity = new Vector2(3, -6);
+			bool paused = !hold.PreAI(enemy);
+			hold.PostAI(enemy);
+			check("齿轮卡锁暂停普通敌人的动作，向上跳起的速度会被截住", paused && enemy.velocity == Vector2.Zero);
+			enemy.boss = true;
+			enemy.noGravity = true;
+			enemy.velocity = new Vector2(10, -20);
+			bool stable = true;
+			for (int t = 0; t < 4; t++) {
+				hold.ResetEffects(enemy);
+				stable &= hold.PreAI(enemy);
+				Vector2 from = enemy.position;
+				hold.PostAI(enemy);
+				stable &= enemy.position == from && Vector2.DistanceSquared(enemy.velocity, new Vector2(8.5f, -17f)) < 0.001f;
+				enemy.position += enemy.velocity;
+			}
+			check("两种锁同时作用首领速度只取较强减速，连续滑翔不逐刻衰减", stable);
+			enemy.velocity.X = 0f; // the wall consumed this step
+			Array.Clear(enemy.buffType);
+			hold.ResetEffects(enemy);
+			check("锁定结束后恢复自由的速度，不把撞墙清零的速度加回来", enemy.velocity == new Vector2(0f, -20f));
+			enemy.buffImmune[bind] = enemy.buffImmune[gear] = true;
+			Main.dedServ = false;
+			int count = FxParticles.Count;
+			Place(new BindProj(), 8).ModProjectile.OnHitNPC(enemy, default, 12);
+			Place(new GearLockRuneProj(), 9).ModProjectile.OnHitNPC(enemy, default, 12);
+			check("免疫缚足链和齿轮的敌人不出现锁定光效", !enemy.HasBuff(bind) && !enemy.HasBuff(gear) && FxParticles.Count == count);
+		}
+		finally {
+			Main.dedServ = state;
+			foreach (var entry in original)
+				entry.Key.SetValue(null, entry.Value);
+		}
 	}
 
 	private static void Mountains(RiteFields fields, Action<string, bool> check)

@@ -2,6 +2,7 @@ using System;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Fx;
 using ArcaneResonance.Content.Ritual.Counters;
+using ArcaneResonance.Content.Ritual.Arcana.BasicBind;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -32,31 +33,49 @@ namespace ArcaneResonance.Content.Ritual.Arcana.GearLock
 		}
 	}
 
-	/// <summary>Acts on <see cref="GearLockHoldDebuff"/>: root a normal enemy (its AI waits, it only falls), slow a boss or part of a boss by 15%. Writes no ai[].</summary>
+	/// <summary>Both restraints share one movement step. Only Gear Lock interrupts a normal enemy's actions.</summary>
 	public sealed class GearLockHoldGlobalNPC : GlobalNPC
 	{
+		public override bool InstancePerEntity => true;
 		public override bool AppliesToEntity(NPC npc, bool lateInstantiation) => lateInstantiation && !npc.friendly && !npc.townNPC;
 
-		/// <summary>A boss, a multi-part boss's body (realLife) or a part K1 knows.</summary>
 		public static bool BossLike(NPC npc) =>
 			npc.boss || npc.realLife >= 0 || NPCID.Sets.ShouldBeCountedAsBoss[npc.type] || CounterLinks.IsPartType(npc.type) || CounterLinks.IsLinkedBoss(npc.type);
 
-		private static bool Held(NPC npc) => npc.HasBuff(ModContent.BuffType<GearLockHoldDebuff>());
+		private Vector2 start, step, withheld;
 
-		public override bool PreAI(NPC npc)
+		public override void ResetEffects(NPC npc)
 		{
-			if (!Held(npc) || BossLike(npc))
-				return true;
-			npc.velocity.X = 0f;
-			if (npc.noGravity)
-				npc.velocity.Y = 0f;
-			return false;
+			// Return the AI its full velocity next tick, unless a collision, hit or sync changed it.
+			// Otherwise a 10% slow would compound into a full stop during a long dash.
+			if (npc.velocity.X == step.X)
+				npc.velocity.X += withheld.X;
+			if (npc.velocity.Y == step.Y)
+				npc.velocity.Y += withheld.Y;
+			withheld = Vector2.Zero;
+			start = npc.position;
 		}
+
+		public override bool PreAI(NPC npc) => !npc.HasBuff<GearLockHoldDebuff>() || BossLike(npc);
 
 		public override void PostAI(NPC npc)
 		{
-			if (Held(npc) && BossLike(npc))
-				npc.position -= npc.velocity * GearLockHoldDebuff.BossSlow;
+			bool gear = npc.HasBuff<GearLockHoldDebuff>();
+			if (!gear && !npc.HasBuff<BindDebuff>())
+				return;
+
+			if (!BossLike(npc)) {
+				// A separate slow may have moved the enemy backwards in anticipation of a step that
+				// won't happen. Start on its original tile and let vanilla apply gravity and collision.
+				npc.position = start;
+				npc.velocity.X = 0f;
+				npc.velocity.Y = npc.noGravity ? 0f : Math.Max(0f, npc.velocity.Y);
+				return;
+			}
+
+			float slow = gear ? GearLockHoldDebuff.BossSlow : BindDebuff.PullBoss;
+			withheld = new Vector2(npc.velocity.X, npc.noGravity ? npc.velocity.Y : 0f) * slow;
+			step = npc.velocity -= withheld;
 		}
 	}
 
@@ -157,8 +176,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.GearLock
 		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
 		{
 			// NPC.AddBuff from the owner's client is sent to the server by vanilla.
-			target.AddBuff(ModContent.BuffType<GearLockHoldDebuff>(), GearLockHoldGlobalNPC.BossLike(target) ? GearLockHoldDebuff.BossTicks : GearLockHoldDebuff.RootTicks);
-			if (Main.dedServ)
+			int buff = ModContent.BuffType<GearLockHoldDebuff>();
+			target.AddBuff(buff, GearLockHoldGlobalNPC.BossLike(target) ? GearLockHoldDebuff.BossTicks : GearLockHoldDebuff.RootTicks);
+			if (Main.dedServ || !target.HasBuff(buff))
 				return;
 			float k = FxSafety.Intensity(Projectile.owner, target.Center, 120f);
 			FxParticles.Burst(target.Center, 24, 4f, Brass, 0.3f, 24, glow: true, FxLayer.BehindProjectiles, k);
