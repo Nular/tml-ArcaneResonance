@@ -81,7 +81,7 @@ internal static class CuratorRegression
 	{
 		var loot = new NPCLoot(body.type, new ItemDropDatabase());
 		actor.ModifyNPCLoot(loot);
-		var rule = (DropPerPlayerOnThePlayer)loot.Get(false).Single();
+		var rule = BossRewardRegression.ClassicMaterial(loot);
 		var info = new DropAttemptInfo { npc = body, player = Main.LocalPlayer, rng = Main.rand };
 		body.playerInteraction[0] = true;
 		rule.TryDroppingItem(info);

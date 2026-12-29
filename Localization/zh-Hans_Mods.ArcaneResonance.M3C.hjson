@@ -1,11 +1,7 @@
 Items: {
 	OffKeyShard: {
 		DisplayName: 走调碎片
-		Tooltip:
-			'''
-			在调律塔旁用 4 枚走调碎片和 1 颗晶种合成阶 3 的混·虚晶体
-			留 10 枚还可以做调律长鸣
-			'''
+		Tooltip: 贴近耳边，它就会慢半拍。
 	}
 }
 

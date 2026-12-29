@@ -9,21 +9,12 @@ Items: {
 	CarbonLeaf: {
 		Observation: Dodge the third mark first. Space your steps, clear the lines and strike the exposed spine.
 		DisplayName: Carbon Leaf
-		Tooltip:
-			'''
-			The Curator's paper remembers the order of every stroke
-			Craft a Backleaf Bookmark or copy 3 Note Fragments at a Research Desk
-			'''
+		Tooltip: The seventh copy to be filed as the original.
 	}
 
 	BackleafBookmark: {
 		DisplayName: Backleaf Bookmark
-		Tooltip:
-			'''
-			Records 3 hit locations and stamps them in reverse order
-			Each stamp strikes within 4 tiles for 45% of that hit's damage, with a minimum of 24 base damage
-			Records once every 0.25 s. Repeated hits on the same enemy count
-			'''
+		Tooltip: “Now, where was I?”
 	}
 }
 

@@ -1,11 +1,7 @@
 Items: {
 	OffKeyShard: {
 		DisplayName: Off-Key Shard
-		Tooltip:
-			'''
-			Combine 4 shards with 1 Crystal Seed at a Tuning Tower for a tier 3 Chaos-Void crystal
-			Save 10 shards for Tune Toll
-			'''
+		Tooltip: It falls half a beat behind when you listen closely.
 	}
 }
 

@@ -1,11 +1,12 @@
 using System;
 using ArcaneResonance.Common.Aura;
 using ArcaneResonance.Common.Fx;
+using ArcaneResonance.Content.BossRewards;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.DataStructures;
-using Terraria.GameContent.ItemDropRules;
+using Terraria.GameContent.Bestiary;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -65,13 +66,19 @@ namespace ArcaneResonance.Content.World.DiscordTide
 		/// <summary>The boss never despawns by distance; <see cref="DiscordTideSystem"/> ends the tide when it is gone.</summary>
 		public override bool CheckActive() => false;
 
+		public override void SetBestiary(BestiaryDatabase database, BestiaryEntry entry) =>
+			entry.Info.Add(new FlavorTextBestiaryInfoElement("Mods.ArcaneResonance.BossRewards.OffKeyBestiary"));
+
 		public override void ModifyNPCLoot(NPCLoot npcLoot) =>
-			npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<OffKeyShard>(), 1, 14, 20));
+			BossDrops.Register<OffKeyBag, OffKeyRelic>(npcLoot, BossDrops.Shards());
+
+		public override void BossLoot(ref int potionType) => potionType = ItemID.GreaterHealingPotion;
 
 		public override void OnKill()
 		{
 			if (Main.netMode == NetmodeID.MultiplayerClient)
 				return;
+			NPC.SetEventFlagCleared(ref BossVictories.DownedOffKeyOne, -1);
 			DiscordTideSystem.OnBossKilled();
 		}
 

@@ -1,5 +1,6 @@
 using ArcaneResonance.Content.World.DiscordTide;
 using Terraria;
+using ArcaneResonance.Content.BossRewards;
 using Terraria.ID;
 
 namespace ArcaneResonance.Content.Codex
@@ -16,7 +17,8 @@ namespace ArcaneResonance.Content.Codex
 		/// </summary>
 		private static void M3C()
 		{
-			System.Func<Player, bool> tideSeen = Any(CodexCond.World(() => DiscordTideSystem.EverStarted), Owned<OffKeyShard>());
+			System.Func<Player, bool> tideSeen = Any(CodexCond.World(() => DiscordTideSystem.EverStarted), Owned<OffKeyShard>(),
+				Owned<OffKeyBag>(), Owned<OffKeyRelic>(), CodexCond.World(() => BossVictories.DownedOffKeyOne));
 			E("world.discord_spread", "world").TextPrefix("M3C")
 				.Locked(CodexCond.World(() => Main.hardMode))
 				.See("world.discord_land", "rite.purify", "world.dissonance", "world.tuning_tower", "world.grove", "settings.server");
@@ -28,6 +30,7 @@ namespace ArcaneResonance.Content.Codex
 			CodexIndex.RegisterAlias("world.discord_tide", "走调碎片", "裂隙");
 			E("world.tide_creatures", "world").TextPrefix("M3C")
 				.Locked(tideSeen)
+				.Item<OffKeyBag>().Item<OffKeyRelic>().Live(_ => BossNotes(BossVictories.DownedOffKeyOne))
 				.Npc<DiscordGhost>().Npc<DiscordGolem>().Npc<DiscordBat>().Npc<DiscordShard>().Npc<OffKeyOne>()
 				.See("world.discord_tide", "world.dissonance");
 

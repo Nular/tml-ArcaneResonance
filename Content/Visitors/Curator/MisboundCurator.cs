@@ -1,6 +1,7 @@
 using ArcaneResonance.Common;
 using System;
 using ArcaneResonance.Common.Fx;
+using ArcaneResonance.Content.BossRewards;
 using ArcaneResonance.Content.Research;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -8,7 +9,6 @@ using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.GameContent.Bestiary;
-using Terraria.GameContent.ItemDropRules;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -65,7 +65,11 @@ namespace ArcaneResonance.Content.Visitors.Curator
 			NPC.lifeMax = (int)(NPC.lifeMax * balance * bossAdjustment);
 
 		public override void ModifyNPCLoot(NPCLoot npcLoot) =>
-			npcLoot.Add(new ParticipantMaterial(ModContent.ItemType<CarbonLeaf>()));
+			BossDrops.Register<CuratorBag, CuratorRelic>(npcLoot, new ParticipantMaterial(ModContent.ItemType<CarbonLeaf>()));
+
+		public override void BossLoot(ref int potionType) => potionType = ItemID.GreaterHealingPotion;
+
+		public override void OnKill() => NPC.SetEventFlagCleared(ref BossVictories.DownedMisboundCurator, -1);
 
 		public override bool CheckActive() => false;
 

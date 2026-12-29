@@ -2,6 +2,7 @@ using ArcaneResonance.Common;
 using System;
 using System.IO;
 using ArcaneResonance.Common.Fx;
+using ArcaneResonance.Content.BossRewards;
 using ArcaneResonance.Content.Research;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -9,7 +10,6 @@ using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.GameContent.Bestiary;
-using Terraria.GameContent.ItemDropRules;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -74,7 +74,9 @@ namespace ArcaneResonance.Content.Visitors.Ray
 			entry.Info.Add(new FlavorTextBestiaryInfoElement("Mods.ArcaneResonance.Starwell.Bestiary"));
 
 		public override void ModifyNPCLoot(NPCLoot npcLoot) =>
-			npcLoot.Add(new ParticipantMaterial(ModContent.ItemType<TideBladder>()));
+			BossDrops.Register<StarwellBag, StarwellRelic>(npcLoot, new ParticipantMaterial(ModContent.ItemType<TideBladder>()));
+
+		public override void BossLoot(ref int potionType) => potionType = ItemID.HealingPotion;
 
 		public override void SendExtraAI(BinaryWriter writer)
 		{
@@ -262,7 +264,11 @@ namespace ArcaneResonance.Content.Visitors.Ray
 					ModContent.ProjectileType<StarwellNeedle>(), damage, 0f, Main.myPlayer, NPC.whoAmI);
 		}
 
-		public override void OnKill() => ClearHazards();
+		public override void OnKill()
+		{
+			ClearHazards();
+			NPC.SetEventFlagCleared(ref BossVictories.DownedStarwellRay, -1);
+		}
 
 		private void ClearHazards()
 		{

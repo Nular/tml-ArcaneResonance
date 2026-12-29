@@ -17,7 +17,11 @@ Entries: {
 			Lore: You carried pollen from one flower to the next. Now watch the moth do it.
 			What: Pollen flies from one bud to the other. Break one to make room. Break both and the moth dips low for 2 seconds, taking 30% more damage. Watch the blue bud after half health.
 			How: Grow Emberbloom and Rainlily together. Use Updraft to carry pollen and harvest the receiving plant for seed. Grow Smokedew. Hold the harvested herb and right-click the core between the lamps twice. The moth arrives 6 seconds later.
-			Obtain: Drops a Twin Bud. In multiplayer, one lands at each participant’s feet. Carry one to learn Chain. Add a Chain and Bottled Water at a work bench to make a Pollen Pendant. Consecutive hits release pollen, growing and pollinating herbs nearby. Brew extra buds in a filled clay pot for Rain Draughts.
+			Obtain:
+				'''
+				Classic drops a Twin Bud and seeds from both parent flowers. In multiplayer a bud drops at each participant’s feet. Expert and Master bags also contain a Chain and Bottled Water. Combine them with the bud at a work bench for a Pollen Pendant. Carry the bud to learn Chain or brew spares into Rain Draughts in a filled clay pot.
+				With the pendant equipped, land two hits within 3 seconds. Both can hit the same target. Pollen bursts within 4 tiles of the second hit for 20% of both hits combined, helps herbs grow and pollinates nearby flowers.
+				'''
 		}
 
 		ray: {
@@ -27,7 +31,11 @@ Entries: {
 			Lore: The ray knows every drop of mana. The drops you catch know the way back.
 			What: Catch a blue drop to gain 8 mana. It flies back for 72 base damage. Each missed drop adds an orange spine to the next fan. At half health the ray dives twice. Hit back during its low glide.
 			How: Place a mana pool within 12 tiles of the core. Even an empty pool works. Hold Mana Bloom Seeds and right-click the core twice. The ray arrives 6 seconds later. Plants and stored mana stay intact.
-			Obtain: Drops a Tide Bladder. In multiplayer, one lands at each participant’s feet. Carry one to learn Drain. Add a Bottle and Fallen Star at a work bench for a Tide Flask. Equip it and hold Down within 6 tiles of a pool to store up to 24 drops. Hits spend drops on homing shots. Fuse spare bladders into Mist in a Mithril Crucible.
+			Obtain:
+				'''
+				Classic drops a Tide Bladder, one at each participant’s feet in multiplayer. Expert and Master bags add a Bottle and a Fallen Star. Combine these with the bladder at a work bench for a Tide Flask. Carry a bladder to learn Drain. In a Mithril Crucible each extra bladder gives 2 Water and 2 Air, enough for 3 Mist.
+				Equip the flask and hold Down within 6 tiles of a mana pool. Every half second, draw up to 4 mana for as many drops. The character keeps up to 24. A hit spends 1 drop on a homing shot with 38 base damage, once per 0.75 seconds.
+				'''
 		}
 
 		curator: {
@@ -37,7 +45,11 @@ Entries: {
 			Lore: The Curator knows your route but always binds the last page first.
 			What: Keep moving as marks form underfoot. After the third, the Curator strikes them in reverse. Below half health, ink lines also connect nearby marks. The last strike exposes the golden spine, which takes 30% more damage.
 			How: Defeat any mechanical boss. Right-click a connected tuning tower with a Soul of Night. Break a Discord Tide rift for an Off-Key Shard. Hold one and right-click the core between the lamps twice. The Curator arrives in 6 seconds.
-			Obtain: Drops a Carbon Leaf. In multiplayer, one lands at each participant’s feet. Carry one to learn Trigger. Add 3 Silk and 1 Chain at a work bench for a Backleaf Bookmark that repeats three hits in reverse. A Carbon Leaf can also be copied into 3 note fragments at a research desk.
+			Obtain:
+				'''
+				Classic drops a Carbon Leaf, one at each participant’s feet in multiplayer. Expert and Master bags add 3 Silk and a Chain. Combine these with the leaf at a work bench for a Backleaf Bookmark. Carry a leaf to learn Trigger. Copy a spare into 3 note fragments at a research desk.
+				The bookmark records one hit every 0.25 seconds, even on the same enemy. After 3 hits it stamps their locations in reverse. Each stamp strikes within 4 tiles for 45% of that hit’s damage, with a minimum of 24.
+				'''
 		}
 	}
 }

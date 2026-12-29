@@ -2,13 +2,13 @@ using ArcaneResonance.Common;
 using System;
 using ArcaneResonance.Common.Fx;
 using ArcaneResonance.Content.Alchemy;
+using ArcaneResonance.Content.BossRewards;
 using ArcaneResonance.Content.Research;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.GameContent.Bestiary;
-using Terraria.GameContent.ItemDropRules;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -72,12 +72,11 @@ namespace ArcaneResonance.Content.Visitors.Moth
 		public override void ApplyDifficultyAndPlayerScaling(int numPlayers, float balance, float bossAdjustment) =>
 			NPC.lifeMax = (int)(NPC.lifeMax * balance * bossAdjustment);
 
-		public override void ModifyNPCLoot(NPCLoot npcLoot)
-		{
-			npcLoot.Add(new ParticipantMaterial(ModContent.ItemType<TwinBud>()));
-			npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<EmberbloomSeeds>(), 1, 2, 4));
-			npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<RainlilySeeds>(), 1, 2, 4));
-		}
+		public override void ModifyNPCLoot(NPCLoot npcLoot) =>
+			BossDrops.Register<TwinbloomBag, TwinbloomRelic>(npcLoot, new ParticipantMaterial(ModContent.ItemType<TwinBud>()),
+				BossDrops.Seeds<EmberbloomSeeds>(), BossDrops.Seeds<RainlilySeeds>());
+
+		public override void BossLoot(ref int potionType) => potionType = ItemID.LesserHealingPotion;
 
 		public override bool CheckActive() => false;
 
@@ -234,7 +233,11 @@ namespace ArcaneResonance.Content.Visitors.Moth
 					p.Kill();
 		}
 
-		public override void OnKill() => Dismiss();
+		public override void OnKill()
+		{
+			Dismiss();
+			NPC.SetEventFlagCleared(ref BossVictories.DownedTwinbloomMoth, -1);
+		}
 
 		public override void FindFrame(int frameHeight)
 		{

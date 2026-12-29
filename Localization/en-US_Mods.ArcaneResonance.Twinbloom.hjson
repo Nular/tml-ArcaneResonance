@@ -11,21 +11,12 @@ Items: {
 	TwinBud: {
 		Observation: The blue buds can send pollen too. Break one on each side and strike when the moth dips.
 		DisplayName: Twin Bud
-		Tooltip:
-			'''
-			Combine with 1 Chain and 1 Bottled Water at a Work Bench for a Pollen Pendant
-			Or put in a water-filled Clay Crucible and collect 1 Rain Draught with an empty bottle
-			'''
+		Tooltip: Two flowers on one stem, each waiting for the other.
 	}
 
 	PollenPendant: {
 		DisplayName: Pollen Pendant
-		Tooltip:
-			'''
-			Hitting an enemy leaves a bud. Hit again within 3 s to send pollen to the next impact
-			Both hits can strike the same enemy. The burst deals 20% of their combined damage within 4 tiles
-			The pollen also advances nearby herbs one stage and pollinates neighboring flowers
-			'''
+		Tooltip: “Who says sword practice is bad for the garden?”
 	}
 }
 

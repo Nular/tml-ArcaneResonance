@@ -1,0 +1,33 @@
+Items: {
+	TwinbloomBag: {
+		DisplayName: Treasure Bag (Twinbloom Moth)
+		Tooltip: Pollen clings to the seam.
+	}
+
+	StarwellBag: {
+		DisplayName: Treasure Bag (Starwell Ray)
+		Tooltip: You just dried this off.
+	}
+
+	CuratorBag: {
+		DisplayName: Treasure Bag (The Misbound Curator)
+		Tooltip: Both sides say “See reverse.”
+	}
+
+	OffKeyBag: {
+		DisplayName: Treasure Bag (The Off-Key One)
+		Tooltip: One coin keeps coming in a beat early.
+	}
+
+	TwinbloomRelic.DisplayName: Twinbloom Moth Relic
+	StarwellRelic.DisplayName: Starwell Ray Relic
+	CuratorRelic.DisplayName: Misbound Curator Relic
+	OffKeyRelic.DisplayName: Off-Key One Relic
+}
+
+OffKeyBestiary: As the rifts close, their scattered noises gather inside one robe. Watch for sparks just before it vanishes, and keep moving until it returns.
+
+Victory: Defeated in this world.
+Classic: In Classic, loot drops directly.
+Expert: In Expert, every participant gets a treasure bag. Right-click it for materials and coins.
+Master: In Master, each participant gets a treasure bag. Right-click it for materials and coins. A golden relic also drops for display.

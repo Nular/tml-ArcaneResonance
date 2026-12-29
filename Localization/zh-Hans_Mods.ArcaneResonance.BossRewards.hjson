@@ -1,0 +1,33 @@
+Items: {
+	TwinbloomBag: {
+		DisplayName: 宝藏袋（双萼灯蛾）
+		Tooltip: 缝口上还沾着花粉。
+	}
+
+	StarwellBag: {
+		DisplayName: 宝藏袋（汲星鳐）
+		Tooltip: 刚才明明擦干了。
+	}
+
+	CuratorBag: {
+		DisplayName: 宝藏袋（错页馆长）
+		Tooltip: 封条上写着「见背面」。两面都是。
+	}
+
+	OffKeyBag: {
+		DisplayName: 宝藏袋（走调者）
+		Tooltip: 里面有一枚硬币一直抢拍。
+	}
+
+	TwinbloomRelic.DisplayName: 双萼灯蛾遗物
+	StarwellRelic.DisplayName: 汲星鳐遗物
+	CuratorRelic.DisplayName: 错页馆长遗物
+	OffKeyRelic.DisplayName: 走调者遗物
+}
+
+OffKeyBestiary: 裂隙逐一合上，散乱的噪声却在长袍里凑齐了。看它消失前留下的光点，别站在原地等它回来。
+
+Victory: 这个世界已留下它的败绩。
+Classic: 经典难度下，战利品直接掉落。
+Expert: 专家难度下，参战者各有一个宝藏袋。右键开袋，领取材料与钱币。
+Master: 大师难度下，参战者各有一个宝藏袋。右键开袋领取材料与钱币。另掉一座可摆放的金色遗物。
