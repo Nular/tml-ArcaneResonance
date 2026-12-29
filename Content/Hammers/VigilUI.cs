@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using ArcaneResonance.Common;
 using ArcaneResonance.Common.Casting;
+using ArcaneResonance.Common.Players;
 using ArcaneResonance.Content.Glyphs;
 using ArcaneResonance.Content.Glyphs.UI;
 using Microsoft.Xna.Framework;
@@ -135,6 +136,19 @@ namespace ArcaneResonance.Content.Hammers
 		internal static int Slot(int side, int part) => side == 2 ? 2 :
 			part == 0 ? Carving.Form(side) : part == 1 ? side : Carving.Mod(side);
 
+		// A thrown hammer needs both Trigger and Strike. The Curator may already have taught the first.
+		internal static string Lesson(Player p, GlyphId id)
+		{
+			if (id == GlyphId.Trigger && !VigilRules.Knows(p, GlyphId.Strike))
+				return Text(p.Arcane().IsUnlocked(GlyphTable.Get(id).ResearchId) ? "LearnStrike" : "LearnTrigger");
+			if (id is GlyphId.Soak or GlyphId.Seek or GlyphId.Trigger)
+				return GlyphUIText.Learn(GlyphTable.Get(id), p.Arcane());
+			return Text(id switch {
+				GlyphId.Freeze => "World", GlyphId.Touch => "First", GlyphId.Strike => "LearnStrike",
+				GlyphId.Orbit => "LearnOrbit", _ => "Research"
+			});
+		}
+
 		private static string Explain(Player p, GlyphId id, int slot, GlyphId shape)
 		{
 			if (!VigilRules.Fits(id, slot, 8))
@@ -144,10 +158,7 @@ namespace ArcaneResonance.Content.Hammers
 			if (hammer.Tier < VigilRules.Grade(id, slot))
 				return Text("NeedTier", VigilRules.Grade(id, slot));
 			if (!VigilRules.Knows(p, id))
-				return Text(id switch {
-					GlyphId.Freeze => "World", GlyphId.Touch => "First", GlyphId.Strike => "LearnStrike",
-					GlyphId.Orbit => "LearnOrbit", GlyphId.Trigger => "LearnTrigger", _ => "Research"
-				});
+				return Lesson(p, id);
 			if (slot is 5 or 6 && !VigilRules.Matches(shape, id))
 				return Text(id == GlyphId.Delay ? "NeedsFoot" : id == GlyphId.Area ? "NeedsForm" : "NeedsBolt");
 			if (slot is 3 or 4)

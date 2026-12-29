@@ -1,14 +1,14 @@
 using ArcaneResonance.Common.Casting;
 using ArcaneResonance.Common.Players;
 using ArcaneResonance.Content.Research;
-using Microsoft.Xna.Framework;
-using Terraria;
-using Terraria.Audio;
 using ArcaneResonance.Content.Visitors.Curator;
 using ArcaneResonance.Content.Visitors.Moth;
 using ArcaneResonance.Content.Visitors.Ray;
+using Microsoft.Xna.Framework;
+using Terraria.Audio;
 using Terraria.ID;
 using Terraria.ModLoader;
+using Terraria;
 
 namespace ArcaneResonance.Content.Visitors
 {
@@ -30,6 +30,7 @@ namespace ArcaneResonance.Content.Visitors
 		}
 
 		internal GlyphDef Glyph => GlyphTable.Get(Lesson);
+		internal string Observation => this.GetLocalization("Observation").Value;
 		internal FieldStudy Study(ArcanePlayer player) => new FieldStudy(Glyph).Learn(player);
 
 		public override void UpdateInventory(Player player)

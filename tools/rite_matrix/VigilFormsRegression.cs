@@ -53,10 +53,12 @@ internal static partial class FirstStepsRegression
 		check("借来的未学强化不生效但不影响投锤，仍可改另一面",
 			VigilRules.Read(build, 4, 6, player) == Bolt && VigilRules.Read(build, 6, 6, player) == None
 			&& VigilRules.CanWrite(build, build with { Front = Push }, 6, player));
+		check("五阶飞锤缺触发和落雷时，提示两项来源", VigilUI.Lesson(player, Trigger) == VigilHammer.Text("LearnTrigger"));
 		foreach (var id in new[] { Trigger, Touch, Foot, Area, Delay, Split, Seek, Orbit, Corrode })
 			player.Arcane().Unlock(GlyphTable.Get(id).ResearchId);
 		var triggered = edit with { FrontMod = Trigger };
-		check("投射触发落雷需要同时学会落雷", !VigilRules.CanWrite(edit, triggered, 5, player));
+		check("从馆长学会触发后，五阶飞锤只提示缺少落雷", !VigilRules.CanWrite(edit, triggered, 5, player) &&
+			VigilUI.Lesson(player, Trigger) == VigilHammer.Text("LearnStrike"));
 		player.Arcane().Unlock(GlyphTable.Get(Strike).ResearchId);
 		check("投射触发落雷五阶开放，不能给环绕装分裂或给落雷装追踪",
 			VigilRules.CanWrite(edit, triggered, 5, player) && !VigilRules.CanWrite(edit, triggered, 4, player)

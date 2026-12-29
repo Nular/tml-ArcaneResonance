@@ -86,8 +86,11 @@ namespace ArcaneResonance.Content.Research
 		{
 			Signature sig = Signatures.Get(npcType);
 			if (sig == null || sig.Aspects.Length == 0) {
-				if (VisitorMaterial.For(npcType)?.Teach(player) == true)
+				if (VisitorMaterial.For(npcType) is { } gift) {
+					if (!gift.Teach(player))
+						Main.NewText(gift.Observation, RuneColor(npcType));
 					return;
+				}
 				Main.NewText(ResearchText.Format("TrueName.HalfNoSig", Lang.GetNPCNameValue(npcType)), Color.LightGray);
 				return;
 			}

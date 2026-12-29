@@ -10,6 +10,7 @@ Open: Lantern exposed!
 
 Items: {
 	TwinBud: {
+		Observation: The blue buds can send pollen too. Break one on each side and strike when the moth dips.
 		DisplayName: Twin Bud
 		Tooltip:
 			'''

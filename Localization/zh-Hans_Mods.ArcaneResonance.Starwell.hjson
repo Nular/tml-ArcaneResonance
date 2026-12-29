@@ -3,6 +3,7 @@ Bestiary: 汲星鳐把魔力池当成一片夜空。接住它洒下的青色露�
 
 Items: {
 	TideBladder: {
+		Observation: 每漏一滴青露，下一轮就多一根橙刺。半血后还有第二次俯冲。
 		DisplayName: 潮囊
 		Tooltip:
 			'''

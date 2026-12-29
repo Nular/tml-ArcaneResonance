@@ -307,7 +307,7 @@ Entries: {
 			How:
 				'''
 				What the Observation Prism reads are aspects.
-				Aspect points are spent at the research table. Crystals and cores are matched by aspect. Each boss hides 2-3 aspects, called its signature. Glyphs and potions also carry aspects.
+				Aspect points are spent at the research table. Crystals and cores are matched by aspect. Some enemies have a signature made of a shape and two or three aspects. Glyphs and potions also carry aspects.
 				Margin: A torch has both Fire and Order. When you read something, do not look only at the most obvious aspect.
 				'''
 			Obtain: Aspect points come from scanning, see Aspect points and scanning.
@@ -390,7 +390,7 @@ Entries: {
 			How:
 				'''
 				Holding chalk, a rite core, a pedestal, a candle, a ley stake or the debugger adds a line on screen: aura, dissonance and tendency of your cell, and the nearest node within 40 tiles.
-				To thicken a cell, go near a node or plant a ley stake. Each rite drains 100 aura from the core's cell.
+				To thicken a cell, go near a node or plant a ley stake. Everyday sigils and Calling Lamps leave aura alone. Other rites cost 100 aura at the start by default.
 				Margin: Before a tier 2 note, raise the chalk and look. 399 is not 400.
 				'''
 		}
@@ -613,11 +613,11 @@ Entries: {
 			What:
 				'''
 				Boss-gated note. Base cost: Order 3, Void 3. Random board per world. Needs King Slime or the Eye of Cthulhu down.
-				Unlocks: Book of True Names, arcanum True-Sight Eye.
+				Learn to make the Book of True Names and True Sight, and discover True Name Chant and Twin Prism.
 				'''
 			How:
 				'''
-				The Book of True Names reads a boss's signature bit by bit, the best clue before an arcanum. See Book of True Names.
+				Carry the book and watch enemies fight. At half a page, some enemies reveal a second aspect. The three visitors teach glyphs.
 				Margin: One fight with the book reads more than three scans of the boss.
 				'''
 		}
@@ -1167,7 +1167,7 @@ Entries: {
 				'''
 			How:
 				'''
-				Hold the hammer near a research table, desk or anvil and press Glyph Assembly. Pick a face, choose a form, effect and boost, then save. The grip affects both faces. Your book and hammer share learned glyphs.
+				Hold the hammer near a research table, desk or anvil and press Glyph Assembly. Pick a face, choose a form, effect and boost, then save. The grip affects both faces. Only the listed glyphs fit the hammer. Both hammer and book can use Soak and Seek. Write Chain and Drain in the book. A tier 5 thrown hammer can use Trigger with Strike.
 				At an anvil, pick a tier to see the cost. Skip tiers without losing your glyphs or prefix. From tier 2, slam the ground with a basic swing to send a shockwave along it.
 				At tier 3 you learn Bolt. Try throwing with Ignite and Seek. Then swap Seek for Split and take on a crowd. Hover over a locked glyph to see how to learn it.
 				From tier 4, Touch on a face gives you a giant hammer. Put Touch on the grip instead and a sweep applies its effect to every foe. Light attacks trigger combos on the first enemy only.
@@ -1270,12 +1270,12 @@ Entries: {
 			What:
 				'''
 				· Book core: a tier 2+ crystal in the glyph book cuts mana, adds body zone and sets the spell colour.
-				· Rite core: in the rite core. Arcana need 2+ aspects matching the boss signature, composites split into parents (Magma = Fire + Earth). Rebinding and opening need cores too, each with its own aspect and tier.
+				· Set a crystal into a rite core. Pick one to suit the spell. A full sigil releases its aspects in a wave. Rebinding and socketing have their own aspect and tier requirements.
 				· Inlay: a tier 2+ crystal set into a vanilla or other-mod magic weapon, +0.5% to 2% gear zone per socket.
 				'''
 			How:
 				'''
-				A finished arcanum uses up its core; rebinding and opening give it back. Book cores and inlays come back out. See Book core, Rite core, Inlay.
+				Sigils that require crystals bind them into the spell. Everyday sigils, Calling Lamps, rebinding and socketing let you keep the crystal. Book cores and inlays come back out. See Book core, Rite core, Inlay.
 				Margin: Best crystal to the book core. A socket gives 2%, the core up to 8%.
 				'''
 		}

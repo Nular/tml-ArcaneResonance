@@ -436,6 +436,14 @@ namespace ArcaneResonance.Content.Research
 					string status = ResearchText.Format(learned ? "TrueName.Studied" : "TrueName.Study", gift.Glyph.DisplayName.Value);
 					UiDraw.Border(sb, UiDraw.Ellipsize(status, room, 1f), new Vector2(x, y), col);
 					y += lineH;
+					if (lit >= (n + 1) / 2) {
+						foreach (string advice in UiDraw.Wrap(gift.Observation, room, 1f)) {
+							if (y + 2 * lineH > d.Y + d.Height)
+								break;
+							UiDraw.Border(sb, advice, new Vector2(x, y), Color.White);
+							y += lineH;
+						}
+					}
 				}
 				string verse = ResearchText.Format("TrueName.NoSig", player.GetModPlayer<TrueNamePlayer>().LitInWorld(4));
 				UiDraw.Border(sb, UiDraw.Ellipsize(verse, room, 1f), new Vector2(x, y), Color.LightGray);

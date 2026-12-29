@@ -186,11 +186,14 @@ internal static partial class FirstStepsRegression
 		}
 		Add(text, "Mods.ArcaneResonance.FieldStudy.");
 		ap.Initialize();
-		var glyphs = new[] { Heal, Gust, Soak, Light, Seek };
+		var glyphs = new[] { Heal, Gust, Soak, Light, Seek, Chain, Drain, Trigger };
 		string Origin(GlyphId g) => (string)text["Source"][g.ToString()];
 		string Card(GlyphId g) => GlyphUIText.Learn(GlyphTable.Get(g), ap);
 		check(lang + " 字形卡在拿残页前保留野外线索，不暴露笔记名", glyphs.All(g => !string.IsNullOrEmpty(Origin(g))
 			&& Card(g) == string.Format((string)text["Study"], Origin(g)) && !Card(g).Contains(note.Name)));
+		ap.Unlock(GlyphTable.Get(Strike).ResearchId);
+		check(lang + " 战锤字形与字形书共享野外和来客线索", new[] { Trigger, Seek, Soak }.All(id =>
+			ArcaneResonance.Content.Hammers.VigilUI.Lesson(Main.LocalPlayer, id) == Card(id)));
 		ap.Unlock(note.Fragment);
 		check(lang + " 读过残页后同时显示笔记和野外线索，其余字形仍走原路", glyphs.All(g =>
 			Card(g) == string.Format((string)text["Desk"], Origin(g), note.Name) && Card(g).Contains(note.Name))

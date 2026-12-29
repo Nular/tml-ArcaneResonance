@@ -92,7 +92,7 @@ ModArea: 扩大这一面的攻击范围。飞锤的锤头会变大，更容易�
 ModDelay: 锤印延迟半秒爆炸，范围更大，伤害更高。
 LearnStrike: 完成研究「字形之形」学会落雷。
 LearnOrbit: 完成研究「印与开掌」学会环绕。
-LearnTrigger: 需要「字形深层」的触发和「字形之形」的落雷。
+LearnTrigger: 先读「字形之形」学落雷。触发可以向错页馆长学，或读「字形深层」。
 NeedsBolt: 先在这面装上「投射」。
 NeedsFoot: 先在这面装上「脚下」。
 NeedsForm: 先选一个形态，或把「范围」放进握柄。

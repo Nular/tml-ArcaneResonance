@@ -10,6 +10,7 @@ Open: 灯囊露出来了！
 
 Items: {
 	TwinBud: {
+		Observation: 蓝花也会送粉。两边各断一朵，趁它低飞再出手。
 		DisplayName: 孪芽
 		Tooltip:
 			'''

@@ -7,6 +7,7 @@ NPCs: {
 
 Items: {
 	CarbonLeaf: {
+		Observation: 墨印从第三枚倒着读。拉开脚步，避开墨线，等金色书芯露出来。
 		DisplayName: 复写纸
 		Tooltip:
 			'''

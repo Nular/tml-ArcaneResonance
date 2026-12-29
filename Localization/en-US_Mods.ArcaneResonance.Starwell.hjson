@@ -3,6 +3,7 @@ Bestiary: The Starwell Ray mistakes the surface of a mana pool for the night sky
 
 Items: {
 	TideBladder: {
+		Observation: Each missed drop adds a spine. Below half health, watch for a second dive.
 		DisplayName: Tide Bladder
 		Tooltip:
 			'''
