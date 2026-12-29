@@ -1,3 +1,4 @@
+using ArcaneResonance.Content.Ritual;
 using ArcaneResonance.Content.Ritual.Arcana.FalseSun;
 using Terraria.ID;
 
@@ -15,7 +16,7 @@ namespace ArcaneResonance.Content.Codex
 			E("arcana.eclipse", "arcana").TextPrefix("M3ArcanaFalseSun")
 				.Locked(Any(R(FalseSunRite.ArcanumId), Owned<FalseSunSigil>()))
 				.Item<FalseSunSigil>().Npc(NPCID.Mothron).Npc(NPCID.MothronEgg).Npc(NPCID.MothronSpawn)
-				.See("arcana.signature", "arcana.twins");
+				.Diagram(RiteKind.FalseSun).See("arcana.signature", "arcana.twins");
 
 			// Lead-in from the older pages (the three-state codex shows a locked page only when an open page mentions it).
 			CodexRegistry.Get("arcana.overview")?.See("arcana.eclipse");

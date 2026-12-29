@@ -1,3 +1,4 @@
+using ArcaneResonance.Content.Ritual;
 using ArcaneResonance.Content.Ritual.Arcana.Golem;
 using Terraria.ID;
 
@@ -16,7 +17,7 @@ namespace ArcaneResonance.Content.Codex
 				.Locked(Any(R(GolemEdictRite.ArcanumId), Owned<LihzahrdEdictSigil>()))
 				.Item<LihzahrdEdictSigil>()
 				.Npc(NPCID.Golem).Npc(NPCID.GolemHead).Npc(NPCID.GolemFistLeft).Npc(NPCID.GolemFistRight).Npc(NPCID.GolemHeadFree)
-				.See("arcana.plantera", "arcana.prime", "arcana.signature", "alchemy.crystal_aspects", "rite.pedestal");
+				.Diagram(RiteKind.GolemBrickWrit).See("arcana.plantera", "arcana.prime", "arcana.signature", "alchemy.crystal_aspects", "rite.pedestal");
 
 			// Names the text may use as links: the page opens from a click on these words.
 			CodexIndex.RegisterAlias("arcana.golem", "古砖密令", "古砖密令秘印", "石巨人");

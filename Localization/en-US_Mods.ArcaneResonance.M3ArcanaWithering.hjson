@@ -5,12 +5,11 @@ Items: {
 		DisplayName: Wheel of Wither and Bloom Sigil
 		Tooltip:
 			'''
-			Raises a 20 s field of wither and bloom: people inside regain life every second, enemies take damage, plants take double.
-			Against Plantera: the hooks slow down, and the tentacles of the phase change are halved.
-			"Inside the field you regain life, enemies take damage, and plants take double."
+			Grow a ring of flowers for 20 seconds
+			Heals allies and poisons foes inside, dealing double damage to plants
 			'''
 		CoreLine: Core: {0}
-		ResidualLine: Residual sigil: no counter effect
+		ResidualLine: Residual sigil casts the spell without the crystal wave
 	}
 
 	Gloommoss: {

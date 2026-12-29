@@ -52,6 +52,13 @@ namespace ArcaneResonance.Content.Codex
 			ResearchPlayer rp = player.Research();
 			ArcanePlayer ap = player.Arcane();
 
+			var cast = player.GetModPlayer<CodexPlayer>().CastSigils;
+			yield return (CodexText.Get("UI.SigilLog"), Gold);
+			if (cast.Count == 0)
+				yield return (ResearchText.Get("Codex.None").Value, Color.Gray);
+			foreach (string item in cast)
+				yield return ("  " + ScanTargets.DisplayName("Item/" + item), new Color(166, 235, 185));
+
 			yield return (ResearchText.Get("Codex.KnownArcana").Value, Gold);
 			// The arcanum id is the last research id of a sigil or ward recipe (the diagram comes first).
 			var known = RiteRecipes.All
@@ -88,6 +95,10 @@ namespace ArcaneResonance.Content.Codex
 				if (rp.OwnCounters.TryGetValue((boss, counter), out int own))
 					line += ResearchText.Format("Codex.OwnCounter", own);
 				yield return ("  " + line, new Color(255, 220, 140));
+				// Keep the effect of a lucky match out of the spell page until someone has seen it.
+				if (CodexRegistry.ForNpc(ScanTargets.NpcType(boss)) is { } page &&
+					CodexText.Opt($"Entries.{page.Id}.Witness") is string witness)
+					yield return ("    " + witness, new Color(186, 212, 230));
 			}
 
 			if (rp.Attempts.Count > 0) {

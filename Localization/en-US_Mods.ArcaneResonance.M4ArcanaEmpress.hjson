@@ -1,5 +1,5 @@
 Ritual.CounterLine: The veil comes down.
-Rumor.Night: The Empress of Light enrages by day. Twilight Veil works in the middle of the night, and does nothing by day.
+Rumor.Night: Take a Dawnstar to the Hallow at midnight. Even an arrow slows down as the petals close.
 
 Notice: {
 	Works: The rainbow slows.
@@ -8,15 +8,14 @@ Notice: {
 
 Items: {
 	CoreLine: Core: {0}
-	ResidualLine: Residual sigil: no counter effect
+	ResidualLine: Residual sigil casts the spell without the crystal wave
 
 	DuskVeilSigil: {
 		DisplayName: Twilight Veil Sigil
 		Tooltip:
 			'''
-			Lays dusk at your feet; for 15 s enemy shots inside slow 10%
-			Empress of Light: at night her rainbows slow 20%; useless by day
-			"Use it on the Empress of Light at night, and her rainbows slow down. Useless by day."
+			Spread dusk within 30 tiles for 15 seconds
+			Dims the light and slows shots from enemies inside by 10%
 			'''
 	}
 }

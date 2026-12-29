@@ -48,7 +48,7 @@ namespace ArcaneResonance.Content.Ritual
 
 	/// <summary>
 	/// 阵心 tile entity. Build progress, instability and imbalance events run only on the server / single player (chosen-design 4.4 / 4.8).
-	///   start:     drains 100 aura from the cell and adds 20 + 20 x instability dissonance (it heals over time, AuraFlow);
+	///   start:     standalone batches leave the cell untouched. Other rites drain 100 aura from the cell and adds 20 + 20 x instability dissonance (it heals over time, AuraFlow);
 	///   every 15 s with no event running: chance = min(90%, instability x 20%) to start an imbalance event;
 	///   an event not handled in time = +1 imbalance level; 3 levels = failure
 	///     (half the offerings back, core kept, +150 dissonance in the cell; nothing is destroyed);
@@ -172,10 +172,13 @@ namespace ArcaneResonance.Content.Ritual
 			Residual = check.Residual;
 			Starter = starter;
 			ClearEvent();
-			Point cell = AuraGrid.CellOfTile(Position.X, Position.Y);
-			if (AuraSystem.DrainEnabled)
-				AuraSystem.AddAura(cell.X, cell.Y, -StartDrain);
-			AuraSystem.AddDissonance(cell.X, cell.Y, 20 + 20 * Instability);
+			// A batch of household sigils is paid for by the offerings. It belongs next to the garden.
+			if (!RecipeDef.Standalone) {
+				Point cell = AuraGrid.CellOfTile(Position.X, Position.Y);
+				if (AuraSystem.DrainEnabled)
+					AuraSystem.AddAura(cell.X, cell.Y, -StartDrain);
+				AuraSystem.AddDissonance(cell.X, cell.Y, 20 + 20 * Instability);
+			}
 			Sync();
 		}
 
@@ -360,8 +363,8 @@ namespace ArcaneResonance.Content.Ritual
 			Running = false;
 			RiteBill bill = TakeBill();
 			if (result is RiteResult.Success or RiteResult.Residual) {
-				bool purifying = recipe.Kind is RiteKind.Purify or RiteKind.GroveAltar;
-				return new Settlement(result, null, 0f, purifying ? 0 : CompleteDissonance);
+				bool quiet = recipe.Standalone || recipe.Kind is RiteKind.Purify or RiteKind.GroveAltar;
+				return new Settlement(result, null, 0f, quiet ? 0 : CompleteDissonance);
 			}
 			bool failed = result == RiteResult.Failed;
 			return new Settlement(result, bill, failed ? Craft.CoreTraits.FailRefundFraction(Core) : 1f, failed ? FailDissonance : 0);

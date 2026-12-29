@@ -3,7 +3,7 @@ Refusal.Core: 天穹封印只收同时含虚、律、混的星核晶。阵核现
 
 Items: {
 	CoreLine: 阵核：{0}
-	ResidualLine: 残印：没有克制效果
+	ResidualLine: 残印只放出法术，没有晶体冲击
 
 	SkySealSigil: {
 		DisplayName: 天穹封印秘印

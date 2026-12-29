@@ -8,6 +8,7 @@ using ArcaneResonance.Content.Alchemy;
 using ArcaneResonance.Content.Research;
 using ArcaneResonance.Content.Research.Dualism;
 using ArcaneResonance.Content.Ritual.Counters;
+using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -119,9 +120,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Withering
 
 		private static int WitherbloomType => BiomeHerbs.Get("Witherbloom")?.Herb?.Type ?? ItemID.Daybloom;
 
-		/// <summary>The crystal matches Plantera's signature in 2 or more aspects as a domain core (runs on every side; signatures are synced).</summary>
-		public static bool CoreOk(CrystalData core) =>
-			Signatures.Get(NPCID.Plantera) is Signature sig && Signatures.Match(sig, new SigilData(core, RiteForm.Domain, false)) >= 2;
+		public static bool CoreOk(CrystalData core) => ArcanaAspects.HasBase(core, AspectRegistry.Life);
 
 		private static bool IsJungleTile(int type) =>
 			type == TileID.JungleGrass || type == TileID.Mud || type == TileID.JungleVines || type == TileID.JunglePlants || type == TileID.JunglePlants2;

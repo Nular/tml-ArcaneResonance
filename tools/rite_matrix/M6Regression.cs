@@ -226,6 +226,9 @@ internal static class M6Regression
 		var success = new RiteRecipe { Kind = RiteKind.CallMeteor, Complete = (_, _, _) => { } };
 		check("成功不退款，追加完成污染", Run(success, RiteResult.Success) is { Pollution: 40, Refund: null });
 		check("正常残印不退款", Run(success, RiteResult.Residual) is { Result: RiteResult.Residual, Pollution: 40, Refund: null });
+		success.Standalone = true;
+		check("日常制印不给花园添不谐", Run(success, RiteResult.Success).Pollution == 0);
+		success.Standalone = false;
 		success.Kind = RiteKind.Purify;
 		check("净化不追加完成污染", Run(success, RiteResult.Success).Pollution == 0);
 		check("失败半退并追加失败污染，离线取消全退", Run(success, RiteResult.Failed) is { Fraction: 0.5f, Pollution: 150 } &&

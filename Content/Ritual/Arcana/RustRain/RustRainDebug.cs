@@ -40,7 +40,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.RustRain
 			player.QuickSpawnItem(src, ModContent.ItemType<ChalkItem>(), 10);
 			player.QuickSpawnItem(src, RustRainRite.Bar, 20);
 			player.QuickSpawnItem(src, ModContent.ItemType<Potions2.RustTonic>());
-			player.QuickSpawnItem(src, ItemID.SoulofMight, 5);
+			player.QuickSpawnItem(src, ItemID.SoulofNight, 3);
 
 			var sigil = new Item(ModContent.ItemType<RustRainSigil>());
 			((RustRainSigil)sigil.ModItem).SetData(RustRainSigil.Perfect);

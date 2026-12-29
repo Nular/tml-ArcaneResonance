@@ -1,3 +1,4 @@
+using ArcaneResonance.Content.Ritual;
 using ArcaneResonance.Content.Research;
 using ArcaneResonance.Content.Research.Dualism;
 using ArcaneResonance.Content.Ritual.Arcana.Withering;
@@ -20,7 +21,7 @@ namespace ArcaneResonance.Content.Codex
 			E("arcana.plantera", "arcana").TextPrefix("M3ArcanaWithering")
 				.Locked(Any(R(DualismResearch.ArcanumWithering), Owned<WitheringSigil>()))
 				.Item<WitheringSigil>().Npc(NPCID.Plantera).Npc(NPCID.PlanterasHook).Npc(NPCID.PlanterasTentacle)
-				.See("research.n_dawndusk", "herbs.withering", "arcana.signature", "alchemy.crystal_aspects");
+				.Diagram(RiteKind.Withering).See("research.n_dawndusk", "herbs.withering", "arcana.signature", "alchemy.crystal_aspects");
 			E("herbs.withering", "herbs").TextPrefix("M3ArcanaWithering")
 				.Locked(Any(R(DualismResearch.HerbWitherbloom), FoundCrop("Witherbloom")))
 				.Item(ItemNamed("Witherbloom")).Item(ItemNamed("WitherbloomSeeds")).Item(ItemNamed("Gloommoss")).Item(ItemNamed("GloommossSeeds"))

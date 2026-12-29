@@ -144,21 +144,22 @@ internal static partial class FirstStepsRegression
 			check("山加安眠香云即可开阵，无需固定顺序的笔记残页", bee.Research.All(ap.IsUnlocked));
 			cp.Refresh();
 			CodexStep Step(string id) => CodexRegistry.Get("guide.route_rite").Steps.Single(s => s.Id == id);
-			check("已学山和安眠香云，做第一枚秘印可以直接看蜂王", Step("s4").Target(p) == "arcana.bee");
+			check("已学山和安眠香云，做第一枚秘印可直接查香云", Step("s4").Target(p) == "arcana.bee");
 			ap.Initialize();
 			cp.Initialize();
-			p.inventory[7] = new Item(ModContent.ItemType<SleepCloudSigil>());
+			p.inventory[7] = TestSigil<SleepCloudSigil>();
 			cp.Refresh();
 			check("借安眠香云也算拿到第一枚秘印，能看用法，未学阵图", Step("s4").Done(p) && Step("s5").Target(p) == "arcana.bee"
 				&& !ap.IsUnlocked(ResearchIds.DiagramDomain));
-			p.inventory[8] = new Item(ModContent.ItemType<MirrorVeilSigil>());
+			p.inventory[8] = TestSigil<MirrorVeilSigil>();
 			cp.Refresh();
 			int originalSlot = p.selectedItem;
 			p.selectedItem = 7;
 			cp.LastPage = "guide.route_arcana";
-			check("手持安眠香云比随身镜光帷幕优先，秘仪路线接蜂王", Step("s5").Target(p) == "arcana.bee" && Next(p, "guide.route_arcana", "s5"));
+			check("手持安眠香云比随身镜光帷幕优先，按用途选术时仍排最前", Step("s5").Target(p) == "arcana.bee"
+				&& CodexData.SigilChoices(p, cp).First(b => b.Link != null).Link == "arcana.bee");
 			p.selectedItem = 8;
-			check("换手持镜光帷幕后改为眼球", Step("s5").Target(p) == "arcana.eye");
+			check("换手持镜光帷幕后改查帷幕", Step("s5").Target(p) == "arcana.eye");
 			p.selectedItem = originalSlot;
 			foreach (string id in bee.Research) ap.Unlock(id);
 			var diagram = LayOut("arcana.bee", 12, check);

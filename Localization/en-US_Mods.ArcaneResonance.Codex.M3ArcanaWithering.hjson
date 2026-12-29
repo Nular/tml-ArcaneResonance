@@ -1,28 +1,14 @@
 Entries: {
 	arcana: {
 		plantera: {
-			Title: Plantera - Wheel of Wither and Bloom
-			Hint: Finish the note "Dawn and Dusk", then gather the witherbloom and a Life-Void crystal.
-			Brief: Life-Void, domain; hooks 20% slower, tentacles halved
-			Lore: Cast Wheel of Wither and Bloom on Plantera, and its hooks slow down. About half of the tentacles at the phase change never appear.
-			What:
-				'''
-				Signature: Life fixed, the second aspect is Void or Chaos depending on the world, domain form. Counter "Bloom and rot, turning" lasts 15 s (expert 12 s, master 9.75 s):
-				· Plantera's 3 hooks move 20% slower.
-				· About half of the tentacles Plantera releases the moment its life drops below half are never born; in expert mode every later top-up of tentacles is halved the same way. That batch comes only at the phase change, so cast the sigil before it enters its second phase.
-				When the counter ends it has adapted: it will not work a second time in the same fight.
-				Sigil effect: a withering field at the caster's feet, radius 25 tiles, 20 s. People inside regain 3 life per second; enemies inside take 24 base damage per second and are poisoned; plants (Plantera, its hooks and tentacles, the man-eating plants of the jungle) take double.
-				'''
-			How:
-				'''
-				Preparation:
-				· Research: the note "Dawn and Dusk" (see its page), plus the domain diagram.
-				· Diagram: at least 2 stone pedestals per side, at least 6 chalk marks; the core is a Life-Void crystal, grown from a seed underground, on jungle grass or mud, with a corrupt or crimson block within 6 tiles. If this world's second aspect is Chaos, the core is a Life-Chaos crystal, grown the same way.
-				· Offerings: 3 witherbloom, 5 chlorophyte bars, 1 Bone Draught.
-				· Time: any. Site: underground jungle, at least 200 jungle grass, mud and jungle plant tiles within 81 x 61 tiles of the core. The rite takes 60 s. A wrong site makes a residual sigil.
-				Margin: it releases the tentacles only at the second phase, but the hooks are there from the start. Keep the sigil until its life is nearly at half, and both are held.
-				'''
-			Obtain: The sigil is made by the rite, not crafted. Witherbloom comes only from crossing vineheart with gloommoss, see "Gloommoss and Witherbloom".
+			Title: Wheel of Wither and Bloom
+			Hint: Study Dawn and Dusk and Mountain.
+			Brief: Recover life in a ring that poisons approaching enemies.
+			Lore: Keep a foothold in the jungle while you gather supplies.
+			What: The field lasts 20 seconds in a radius of 25 tiles. Each second, players recover 3 life while enemies take 24 base damage and suffer poison. Plants take double damage.
+			How: Study Dawn and Dusk and Mountain. Use a core containing Life in the Underground Jungle with at least 200 jungle blocks in the surrounding 81×61 area. Takes 60 seconds.
+			Obtain: Cross Vineheart with Gloommoss or Redvein to grow Witherbloom.
+			Witness: Plantera's hooks slowed and fewer tentacles grew when it changed phase.
 		}
 	}
 

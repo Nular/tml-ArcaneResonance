@@ -3,19 +3,18 @@ Ritual: {
 	Unlocked: You have read the burning tree: the arcanum "Wet Wood Curse" is noted down.
 }
 
-Rumor.Rain: In the Pumpkin Moon, use Wet Wood Curse on Mourning Wood. Fewer of its flames come out, and the rest are weaker.
+Rumor.Rain: Scan a pumpkin in the rain. Both growing pumpkins and placed blocks hold the water.
 
 Items: {
 	CoreLine: Core: {0}
-	ResidualLine: Residual sigil: no counter effect
+	ResidualLine: Residual sigil casts the spell without the crystal wave
 
 	WetWoodSigil: {
 		DisplayName: Wet Wood Curse Sigil
 		Tooltip:
 			'''
-			Rains for 4 s where you point: enemies inside are hurt and soaked for 10 s
-			Against Mourning Wood in the Pumpkin Moon: about 3 in 10 of its flames never leave it, the rest are 30% weaker
-			"In the Pumpkin Moon, use it on Mourning Wood. About 3 in 10 of its flames never leave it."
+			Call 4 seconds of rain at your cursor
+			Damages enemies every half second and soaks them for 10 seconds
 			'''
 	}
 }

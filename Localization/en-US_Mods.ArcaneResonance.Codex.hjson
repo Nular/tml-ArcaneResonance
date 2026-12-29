@@ -16,16 +16,63 @@ UI: {
 	Steps: Route
 	RiteExample: Layout (click)
 	RiteBag: Offerings
-	SigilCheck: Preparing a counter
-	SigilNeed: No crystal with {0} in your bag
-	SigilHave: Your {0} crystal fits
-	SigilNow: The time and place are right. You can start the rite at {0}.
-	SigilWait: The time and place are not right yet. To make a full sigil, start the rite at {0}.
+	SigilCheck: Choosing a crystal
+	SigilNeed: Bring a suitable crystal to see what it adds
+	SigilHave: "{0} crystal"
+	SigilNow: The timing is right. Start {0} to add a crystal wave.
+	SigilWait: A residual sigil still works. For the crystal wave, start {0}.
 	Records: Your records
 	RecordsEmpty: (nothing recorded yet)
 	Items: Related things
 	Related: See also
-	BoltCombined: Ignite and Push rode the same bolt. The Codex has recorded your cast.
+	BoltCombined: Two effects on one bolt! The Codex has recorded your cast.
+	FirstSigil: Your first cast of {0} is in Arcana Records.
+	SigilLog: Sigils you have cast
+	ByUse: {
+		Bag: Ready in your pack
+		Travel: Explore and build
+		Camp: Tend a garden or hold a camp
+		Shelter: Push through enemy fire
+		Hold: Hold back a pursuit
+		Break: Break a crowd or pierce armor
+		Ward: Prepare a defense
+		arcana: {
+			anchor: Keep your footing on a bridge
+			gather: Draw enemies and loot together
+			brain: Spot enemies and traps underground
+			cultist: Mark hidden enemies
+			golem: Stop shots from traps
+			domain: Grow herbs and defend the garden
+			bee: Recover in the scented cloud
+			deerclops: Warm allies and burn nearby foes
+			plantera: Heal friends and poison intruders
+			eclipse: Burn foes in a pool of sunlight
+			curtain: Turn the curtain toward incoming shots
+			eye: Send incoming shots back
+			twins: Keep firing while you move
+			duke: Slow shots fired inside the circle
+			empress: Dim glare and slow shots
+			skyseal: Drop a column of light and slow nearby shots
+			snare: Stop a line of enemies
+			slime: Bring leaping enemies down hard
+			prime: Pin the first foe in line
+			skeletron: Carry a ringing bell through a crowd
+			burst: Set three blasts ahead of a crowd
+			eow: Pass damage to linked neighbors
+			queenslime: Drive attackers back with a shock wave
+			destroyer: Wear down metal armor with rust
+			pumpkin: Soak a crowd before your next attack
+			pillar: Detonate a circle and gather embers
+			wall: Hold back a threat in the Underworld
+			bloodmoon: Draw a larger crowd on a Blood Moon
+			goblin: Interrupt teleportation
+			tide: Take the pressure off during a Discord Tide
+			pirate: Deflect pirate gunfire
+			oldones: Shield the crystal from damage
+			frost: Keep a warm refuge on a Frost Moon
+			martian: Disrupt machines during a Martian invasion
+		}
+	}
 	Intro: Press {0} to open the Arcane Codex. Save 2 Fallen Stars tonight for a Glyph Book.
 	IntroUnbound: Make the Arcane Codex at a work bench with 5 wood and 1 torch, or bind the codex key in Controls.
 	NewPages: Codex: {0} new page(s): {1}
@@ -70,7 +117,7 @@ Categories: {
 	alchemy.Name: Alchemy and crystals
 	herbs.Name: Herb growing
 	rite.Name: Rites and diagrams
-	arcana.Name: Arcana and counters
+	arcana.Name: Sigils and wards
 	world.Name: World and discord
 	npc.Name: People
 	settings.Name: Settings and debug
@@ -99,8 +146,8 @@ Entries: {
 
 		route_glyph: {
 			Title: First Bolt
-			Brief: Put Ignite and Push on the same bolt
-			Lore: The first page of the glyph book fires a bolt. Put Ignite and Push on the same shot, and the bolt carries both effects.
+			Brief: Put two different effects on one bolt
+			Lore: A bolt can carry several effects. Try Ignite with Push, or bring Mend and Updraft to the garden.
 			What: At a work bench, bind 2 Fallen Stars, 8 of any wood and 3 torches into a Glyph Book. Hold it, tap left click, then right-click to turn the page and try again.
 			How:
 				'''
@@ -113,7 +160,7 @@ Entries: {
 			Step: {
 				s1: Get a Glyph Book
 				s2: Fire a bolt
-				s3: Cast one bolt with Ignite and Push
+				s3: Fire a single bolt with two different effects
 				s4: Optional — study First Glyphs
 				s5: Pick Glyph Forms or Glyphs of the World
 			}
@@ -150,7 +197,7 @@ Entries: {
 				· Dissonance: the dregs of used magic. Used often enough, they pile up on the ground.
 				· Note: a hex puzzle on the research table. After you finish it, it unlocks something new.
 				· Glyph: a part of a spell. A form starts a sentence, effects and enhancements follow; a page holds several sentences, read left to right.
-				The jargon further on gets its own page when you first meet it.
+				· Sigil: a spell prepared in a circle. Carry it with you and use one per cast.
 				'''
 			How:
 				'''
@@ -189,10 +236,10 @@ Entries: {
 			Hint: Finish any research note.
 			Brief: Grow herbs, brew potions and grow crystals. Most rite offerings come from here
 			Lore: Alchemy is about growing herbs, brewing potions and growing crystals. Rite offerings and cores come from here.
-			What: This route makes things: herbs, potions, crystals. Potions are rite offerings and crystals are rite cores, so it runs ahead of the rite route.
+			What: Grow herbs for your potions and plant crystals to add aspects to a spell. Some sigils take only common supplies.
 			How:
 				'''
-				After Mirror or Crystals, craft crystal seeds at a furnace. After Herbalism, grow Mossbell and Rainlily. Try a Rain Draught first. Fill the clay crucible with a water bucket, add 2 Rainlilies and 2 Gel, then right-click with an empty bottle. Keep the Rain Draught for healing. Save a Mossbell Tonic and a Water·Earth crystal for Mountain Seal, or a Fire-Order Draught and a Fire·Order crystal for Mirror Veil. The brass crucible, mana pool and inlay are in the tier 2 note Second Brewing.
+				After Mirror or Crystals, craft crystal seeds at a furnace. After Herbalism, grow Mossbell and Rainlily. Try a Rain Draught first. Fill the clay crucible with a water bucket, add 2 Rainlilies and 2 Gel, then right-click with an empty bottle. Keep the Rain Draught for healing. Save a Mossbell Tonic for Mountain Seal or a Fire-Order Draught for Mirror Veil. Each takes a crystal. The brass crucible, mana pool and inlay are in the tier 2 note Second Brewing.
 				Margin: Crystals grow slowly. Plant the seed first, then go brew.
 				'''
 
@@ -211,24 +258,24 @@ Entries: {
 
 		route_rite: {
 			Title: Route 3: Rites and aura
-			Hint: Start with Mirror, Mountain or Rain Calling. You can also start with a potion, a sigil or flowering Smokedew.
-			Brief: Lay chalk, a core and pedestals. Call rain first to practise
-			Lore: The first rain rite is the first time you change the weather with a rite.
-			What: This route lays chalk, pedestals, a rite core and offerings into a diagram to make sigils, then thickens the aura of a place with ley lines and ley stakes.
+			Hint: Study Mirror, Mountain or Rain Calling. Your first sigil or brew also opens this page.
+			Brief: Lay out a small circle and take its sigils on the road
+			Lore: Leave your circle in place. Bring fresh offerings before the next expedition to make more sigils.
+			What: Draw chalk marks and place pedestals on both sides of the rite core. Rites can produce portable spells or bring rain to your garden.
 			How:
 				'''
-				Rain Calling unlocks the Rite Core and Rain Basins. For a sigil, study Mountain if you have a Mossbell Tonic or Mirror if you have a Fire-Order Draught. Save the bottle for the rite. You can also scan flowering Smokedew to learn Slumber Cloud and study Mountain for the Domain diagram.
-				Margin: Right-click the core with chalk to check whether your crystal fits the boss.
+				Study Mirror to try Glass Curtain, or Mountain for Moss Garden. Right-click the core with chalk to see the result and cost. Right-click again to begin.
+				Hold a sigil and click the casting step below to look it up. To choose a spell for the day, open Sigils by Use.
 				'''
 
 			Step: {
 				s1: Craft chalk
 				s2: Craft a rite core
-				s3: Craft a first pedestal (mirror, heavy rock or rain basin)
+				s3: Make a set of pedestals
 				rain: Optional, set out the basins and witness Rain Calling
-				seal: Study Mirror or Mountain to choose a sigil
-				s4: Get a first sigil (Mirror Veil, Mountain Seal or Slumber Cloud)
-				s5: Optional, counter a boss with a sigil yourself
+				seal: Study a note that teaches you to make sigils
+				s4: Get any sigil
+				s5: Optional — cast a sigil, even a borrowed one
 				s6: Craft a divining rod and find a node
 				s7: Craft a ley stake and raise a node
 				s8: Craft a wind or twilight pedestal and do a weather rite
@@ -237,28 +284,12 @@ Entries: {
 		}
 
 		route_arcana: {
-			Title: Route 4: Arcana and bosses
-			Hint: Study Mirror or Mountain, scan flowering Smokedew or get a Mirror Veil, Mountain Seal or Slumber Cloud.
-			Brief: Each pre-hardmode boss has one arcanum, listed in fight order
-			Lore: Every boss has a signature. If the signature matches, you can throw off one of its moves.
-			What: Every boss has its arcanum. The list follows the pre-hardmode bosses in order; a tick means a counter has worked on that boss once.
-			How:
-				'''
-				Each step opens the boss page: what to research, which diagram, which offerings, what the counter does. Before releasing a sigil, learn the signature through scans, the Book of True Names and the Scholar's rumours, then grow the core to match.
-				Margin: A counter works once per fight. Do not rush the second sigil.
-				'''
-
-			Step: {
-				s1: King Slime: Mountain Seal
-				s2: Eye of Cthulhu: Mirror Veil
-				s3: Eater of Worlds: Vein-Lock Chain
-				s4: Brain of Cthulhu: True-Sight Eye
-				s5: Queen Bee: Slumber Cloud
-				s6: Skeletron: Requiem Bell
-				s7: Deerclops: Hearth Campfire
-				s8: Wall of Flesh: Abyss Nail
-				s9: Blood Moon or Goblin Army: wards
-			}
+			Title: Sigils by Use
+			Hint: Study Mirror or Mountain, or borrow a sigil.
+			Brief: Held sigils come first. Pick a use to see how to make a spell and where to cast it.
+			Lore: What are you setting out to do? Click a line for instructions. The sigil in your hand comes first. Grey text opens a hint.
+			What: Set a Steadfast Anchor while building a bridge. Once across, ring a Gathering Bell to collect scattered loot.
+			How: Try Glass Curtain against incoming fire or Moss Garden to protect your crops while they grow. Arcana Records lists the sigils you have tried.
 		}
 	}
 
@@ -432,34 +463,30 @@ Entries: {
 			Title: Note: Mirror
 			Hint: Get a Research Table or use one already placed.
 			Brief: Costs Fire 3 and Order 3. This opens alchemy and rites
-			Lore: This note unlocks Emberbloom, crystal seeds, the clay crucible and Mirror Veil.
+			Lore: Turn glass into cover. Try a Glass Curtain, then find a way to send the arrows back.
 			What:
 				'''
-				Basic note. Base cost: Fire 3, Order 3. Anchors: Fire, Order, Void. No prerequisite.
-				Unlocks: Emberbloom (and its seed recipe), crystal seed, clay crucible, mirror diagram, arcanum Mirror Veil.
+				Costs 3 Fire and 3 Order. Anchors are Fire, Order and Void. No prior study required.
+				Learn Emberbloom, crystal seeds, the Clay Pot, the mirror diagram, Glass Curtain and Mirror Veil.
 				'''
 			How:
 				'''
-				A Fire·Order crystal needs the seed, the Fire-Order Draught needs the crucible, the first arcanum needs the mirror diagram: all three are here.
-				Margin: The first two scans of a placed torch yield 6 Fire and 6 Order in all, just enough to skip the board at a Research Table.
+				Scan a placed torch, release and scan again. The 6 Fire and 6 Order cover the cost of skipping the puzzle.
+				Try a batch of Glass Curtains with glass and a Lens. For Mirror Veil, grow a crystal and brew a draught.
 				'''
 		}
 
 		n_mountain: {
 			Title: Note: Mountain
 			Hint: Get a Research Table or use one already placed.
-			Brief: Costs Earth 3 and Water 3. Unlocks the teaching arcanum for King Slime
-			Lore: This note unlocks the domain diagram and Mountain Seal. Mountain Seal is used against King Slime.
+			Brief: Spend 3 Earth and 3 Water to grow a garden or bring leaping enemies down hard.
+			Lore: One patch of ground can shelter seedlings or catch a falling foe.
 			What:
 				'''
-				Basic note. Base cost: Earth 3, Water 3. Anchors: Earth, Water, Air. No prerequisite.
-				Unlocks: domain diagram, arcanum Mountain Seal.
+				Costs 3 Earth and 3 Water. Anchors are Earth, Water and Air. No prior study required.
+				Learn the domain diagram, Moss Garden and Mountain Seal.
 				'''
-			How:
-				'''
-				The Mountain Seal against King Slime is the arcanum that walks you through a rite: the domain diagram gives heavy rock pedestals, laid on the surface in the rain.
-				Margin: Mountain unlocks the Rite Core. Mirror gives both Crystal Seeds and a Clay Crucible.
-				'''
+			How: Craft heavy rock pedestals at a work bench. Stone and a Mossbell make Moss Garden. Study Mirror to grow crystals and brew a tonic for Mountain Seal when it rains.
 		}
 
 		n_glyph1: {
@@ -568,18 +595,14 @@ Entries: {
 		n_anchor: {
 			Title: Note: Anchor
 			Hint: Defeat the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu, and get or use a Research Table.
-			Brief: Costs Fire, Earth and Order 4 each. Unlocks the ward that nails the Wall
-			Lore: The Wall of Flesh keeps moving forward. On a full moon night, you can nail it down in the underworld.
+			Brief: Spend 4 each of Fire, Earth and Order. Build high without falling damage and run faster in the Underworld.
+			Lore: Drive the stakes in firmly before building up.
 			What:
 				'''
-				Boss-gated note. Base cost: Fire 4, Earth 4, Order 4. Anchors: Fire, Order, Earth. Needs the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu down.
-				Unlocks: anchor diagram, arcanum Abyss Nail (a ward against the Wall of Flesh).
+				Defeat the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu. Costs 4 each of Fire, Earth and Order. Anchors are Fire, Order and Earth.
+				Learn the anchor diagram, Steadfast Anchor and Abyss Nail.
 				'''
-			How:
-				'''
-				After it you can make abyss piles. See Wall of Flesh: Abyss Nail.
-				Margin: The Abyss Nail core is a Magma·Order crystal grown in hell. Plant it now, not at the Wall.
-				'''
+			How: Craft abyss piles at an anvil. Use Steadfast Anchor while building the platforms, then lay an Abyss Nail on the finished runway.
 		}
 
 		n_truename: {
@@ -659,17 +682,13 @@ Entries: {
 			Title: Tier 2: Second Circles
 			Hint: Finish the note The Study.
 			Brief: Costs Order 7 and Earth 5. Unlocks circle glyphs and the seal diagram
-			Lore: This note unlocks three circle glyphs, the seal diagram and Universal Burst.
+			Lore: Set glyphs into the ground and wait for an enemy to step on them.
 			What:
 				'''
-				Tier 2 note. Theme aspects: Order, Earth. Cost: Order 5, Earth 5, plus Order 2 (Order 7 in all). At a desk with aura 400 or more, fragment first.
-				Unlocks: three circle glyphs (Trap Circle, Amplifying Ring, Blessing Zone), seal diagram, burst diagram, arcana Universal Burst and Broken Path.
+				Read a scrap and spend 7 Order and 5 Earth in a study with at least 400 aura.
+				Learn traps, amplifying rings, buff zones, seal and burst diagrams and rites including Snare Chain, Triple Flare and Broken Path.
 				'''
-			How:
-				'''
-				The seal diagram makes chain stakes, which the Eater of Worlds and Skeletron arcana need. Circles: see Circle glyphs.
-				Margin: Universal Burst fits any boss. It is the quickest payoff of this note.
-				'''
+			How: Put a trap on a busy path. Sigil Making is enough to try a Snare Chain or Triple Flare early.
 		}
 
 		n_purity: {
@@ -771,11 +790,7 @@ Entries: {
 				· The Scholar's rumours (one chat in three): the fixed one only.
 				Turn on Share signature clues with teammates to share discoveries. Each player unlocks research separately.
 				'''
-			How:
-				'''
-				The crystal needs at least two aspects in common with the signature. Your attempts show whether the match was none, faint, or the aspects lined up. Look under Counters seen to check whether the effect landed.
-				Margin: Faint resonance means one matched. One crystal more and you are there.
-				'''
+			How: Pick the spell you want to cast, then choose aspects for the wave it releases. If an enemy’s moves changed, check your arcana records for the matching aspects and what you saw.
 		}
 	}
 
@@ -1604,16 +1619,14 @@ Entries: {
 			Lore: A rite needs chalk, a core, pedestals and offerings in the right places. Start it, then wait.
 			What:
 				'''
-				Three kinds of rite:
-				· Small rites: Rain Calling, weather rites, purification. They change the world, not items. Wrong time or place: they will not start.
-				· Arcana target a boss or event. They make a sigil (single use) or a ward (stays in the world). Check the preview for a full or residual sigil before you start the rite.
-				· Craft rites: Rebinding and Opening. A work item (a glyph book or a weapon) goes into the core and comes out one step higher. Unmet conditions: they will not start, and there is no flawed result.
-				All are built from the same parts: chalk draws, the core leads, pedestals stand left and right, candles steady it, offerings pay; most also need a core crystal.
+				Draw with chalk, set pedestals to either side of the core and bring your offerings. Each diagram shows the numbers.
+				Small rites can change the weather or purify the land. Take a few sigils on the road, or leave a ward at home to wake when enemies arrive.
+				To rebind a glyph book or open a socket on a weapon, put it into the core first.
 				'''
 			How:
 				'''
-				First time: chalk → rite core → a few pedestals from your notes → How to lay a diagram → Doing a rite. Rain Calling needs a Rite Core but no crystal.
-				Margin: Each rite drains 100 aura from the core's cell. Not beside the desk.
+				Make chalk and a rite core. Pick a sigil and follow its diagram. Right-click the core with chalk to preview.
+				Study Sigil Making and try Triple Flare at any time. A batch of four everyday sigils leaves the garden’s aura untouched.
 				'''
 		}
 
@@ -1644,7 +1657,7 @@ Entries: {
 				· Right-click otherwise: preview the rite and offerings. Ctrl + right-click cycles recipes with enough offerings. Right-click again within 15 seconds to pay. Changed conditions refresh the preview.
 				· Shift + right-click to retrieve the crystal. If a workpiece is inside, take it out first, then repeat to get the crystal.
 				A core crystal or work item inside floats and turns above the core.
-				A finished arcanum uses up the core crystal; a failed one keeps it. Craft rites give it back. Rain Calling, weather rites, purification and Universal Burst need none.
+				Everyday sigils leave crystals in place. A sigil requiring a crystal binds it on success and leaves it in the core on failure. Rain, weather and purification need none.
 				'''
 			How:
 				'''
@@ -1661,18 +1674,13 @@ Entries: {
 			Lore: Pedestals stand left and right of the core, and the two sides must match.
 			What:
 				'''
-				Pedestals stand left and right of the core. The core picks the rite by the most numerous pedestal kind:
-				· Mirror pedestal: Mirror Veil, True-Sight Eye (mirror form).
-				· Heavy rock pedestal: Mountain Seal, Hearth Campfire, Slumber Cloud, Vermilion Moon Tide (domain form).
-				· Rain basin: Rain Calling.
-				· Chain stake: Vein-Lock Chain, Requiem Bell (seal form).
-				· Broken path stone: Broken Path (seal form; counts as a chain stake, mixing is fine).
-				· Triangle pedestal: Universal Burst.
-				· Abyss pile: Abyss Nail (anchor form).
-				· Purification pedestal: purification rite.
-				· Wind and twilight pedestals: weather rites.
-				· Qiyao Altar: Rebinding and Opening (Qiyao form), see their pages.
-				During a rite a pedestal may flash red: an instability event. Right-click it and pay mana to steady it.
+				Place matching pedestals on both sides. The most numerous kind determines the available rites.
+				· Mirror pedestals make Glass Curtain, Mirror Veil and True Sight.
+				· Heavy rock pedestals make Moss Garden, Mountain Seal, Hearthfire and Sleep Cloud.
+				· Chain stakes make Snare Chain, Vein Chain and Requiem. Broken Path Stones also count as stakes.
+				· Use triangle pedestals for Triple Flare, abyss piles for Steadfast Anchor and summoning bells for Gathering Bell.
+				· Rain, wind and twilight pedestals control weather and time. Purification pedestals cleanse land. Use Seven Luminaries Altars for rebinding and sockets.
+				If a pedestal flashes red, right-click to steady it with mana.
 				'''
 			How:
 				'''
@@ -1684,13 +1692,13 @@ Entries: {
 				· Chain stake: 3 chains, 10 stone, 2 iron or lead bars at an anvil (seal diagram).
 				· Broken path stone: 15 stone, 1 iron bar (Broken Path).
 				· Triangle pedestal: 10 stone, 1 fallen star (burst diagram).
-				· Abyss pile: 2 hellstone bars, 5 iron bars at an anvil (anchor diagram).
+				· Abyss pile: 2 hellstone bars, 5 iron or lead bars at an anvil (anchor diagram).
 				· Purification pedestal: 5 stone, 5 glass, 5 purification powder (Purity).
 				· Wind pedestal: 5 stone, 5 cobwebs (wind rite).
 				· Twilight pedestal: 5 stone, 3 torches, 1 fallen star (twilight rite).
 				· Craft a Seven Luminaries Altar with 10 stone blocks and 2 gold or platinum bars once the Tin tier opens.
 				Unless noted, at a work bench.
-				Margin: When rites share a pedestal, the core crystal, work item and hour tell them apart.
+				When several rites share a pedestal, bring the offerings and Ctrl + right-click the core to switch recipes.
 				'''
 		}
 
@@ -1730,18 +1738,16 @@ Entries: {
 		flow: {
 			Title: Doing a rite
 			Hint: Research any diagram or Rain Calling.
-			Brief: Starting a rite drains 100 aura and raises dissonance. A rite lasts 20 to 120 seconds
+			Brief: Everyday sigils take 6 seconds. Other rites draw on local aura.
 			Lore: Lay the diagram and bring the offerings, then start the rite and wait nearby.
 			What:
 				'''
-				1. Place pedestals, chalk, candles.
-				2. For rites with a core, right-click the core holding a crystal; for craft rites, put the work item in too.
-				3. Carry all offerings in your inventory (the preview lists what is missing).
-				4. Right-click for the preview; check the rite, time and place.
-				5. Right-click again to start. Offerings leave your inventory.
-				6. Wait 20-120 seconds. Aura -100; cell dissonance +20 + 20 x instability. More than 30 tiles from the core and progress and event timers pause.
-				7. Success: a sigil, ward, world change, or a work item one step higher; an arcanum with unmet conditions gives a residual sigil. Dissonance +40 more (not for purification).
-				8. Failure (3 levels of instability): half the offerings back, the core crystal stays, the work item returns unchanged, dissonance +150, no blocks destroyed.
+				1. Set the pedestals and chalk marks. Add candles if required.
+				2. Right-click with a crystal or work item if needed.
+				3. Carry the offerings and right-click to preview. Ctrl + right-click cycles through other ready recipes.
+				4. Right-click again within 15 seconds to pay. Stay within 30 tiles until the rite finishes.
+				5. A batch of 4 everyday sigils takes 6 seconds and leaves aura and discord unchanged. Other rites drain 100 aura and add 20 discord plus 20 per point of instability at the start. Most add another 40 when complete.
+				6. Three levels of imbalance mean failure. Half the offerings return and discord rises by 150. The crystal stays in place and the work item comes back unchanged.
 				'''
 			How:
 				'''
@@ -1906,305 +1912,161 @@ Entries: {
 
 	arcana: {
 		overview: {
-			Title: Sigils, arcana and counters
-			Hint: Study Mirror or Mountain, or get a Mirror Veil or Mountain Seal.
-			Brief: If a sigil matches the boss signature, it can throw off one of the boss's moves
-			Lore: Every boss has a signature. If the core matches it, the sigil can throw off one of its moves.
+			Title: Spells to Take Along
+			Hint: Study Mirror or Mountain, or obtain any sigil.
+			Brief: Prepare sigils at home. Each one casts a spell wherever you need it.
+			Lore: Scout a dark passage with the Eye of True Sight, or give your companions a place to recover with Slumber Cloud.
 			What:
-				'''
-				An arcanum is a rite aimed at one boss; it makes a sigil. A sigil is used up on release and does not stack. Releasing it does two things:
-				· Its own spell. Fields, mirrors and incense work even without the corresponding boss nearby.
-				· The counter: if the core's aspects match the boss's signature in 2 or more, one of its moves is thrown off for a while.
-				Rules:
-				· The boss must be within 150 tiles for a counter.
-				· Sigils can be released back to back while you have them; the team's counters per fight are at most 1 for one player, 2 for two or three, 3 for four or more.
-				· One counter on a boss at a time.
-				· After a counter the boss adapts: the same counter fails, others last half as long.
-				· Expert mode x0.8 counter time, Master x0.65; all 3 signature aspects matched, x1.3.
-				· Carry as many sigils as you like.
-				'''
-			How:
-				'''
-				The order: learn the signature with scans, the Book of True Names and rumours → grow a matching crystal → research the arcanum → lay the diagram, bring offerings, do the rite for the sigil → fight, release once the boss is within 150 tiles.
-				Each boss page lists signature, diagram, offerings, counter and method. Arcana records keeps your best match. Even matching aspects can fail to counter a boss if the team is at its limit or the boss has adapted.
-				Margin: A counter happens once. Wait for the move it stops, not the opening.
-				'''
+			'''
+				Every sigil holds a spell. Hold it and use it to cast once. You can cast even with no enemies nearby.
+				Everyday sigils come in batches of 4 and need no crystal. A crystal in the core tints the spell and stays there.
+				Some sigils consume a crystal. A full sigil also sends out a pulse from your position, shaped by the crystal’s aspects. A residual sigil casts the original spell alone.
+			'''
+			How: Pick a spell in Sigils by Use and follow the diagram on its page. Right-click the core with chalk to check the result and offerings. Right-click again to start.
 		}
 
 		signature: {
-			Title: Signature and core matching
-			Hint: Study Mirror or Mountain, or get a Mirror Veil or Mountain Seal.
-			Brief: A signature has 2-3 aspects and a form. At least 2 aspects must match for a counter
-			Lore: Each boss signature has 2-3 aspects and a matching diagram form.
+			Title: When a Sigil Interrupts an Attack
+			Hint: Get a sigil or study Mirror or Mountain.
+			Brief: A full sigil matching the form and at least two aspects may also interrupt an attack.
+			Lore: The mirror you packed for protection may happen to disrupt an attack. Your Codex will remember it.
 			What:
 				'''
-				A boss signature is 2-3 aspects (the 1st fixed) and a diagram form: mirror, domain, seal, anchor or burst.
-				Matching: the sigil's form must equal the signature's, and the core crystal must share 2 or more aspects with it. Composites split into their parents, so a Magma·Order crystal matches 3 against Fire·Earth·Order.
-				With the server setting Random boss signatures on (default), some bosses' aspects past the fixed 1st differ per world, the same for everyone in it.
-				A residual sigil casts its spell but cannot counter. Starting Mirror Veil or Mountain Seal at the wrong time or place makes a residual sigil.
-				Both rites accept any crystal for a full sigil. To counter a boss, the crystal must also match its signature.
+				Some enemies carry a shape and two or three aspects. A full sigil of the same shape that matches two aspects can interrupt a move within 150 tiles. Compound aspects count as their base components.
+				Once an enemy adapts, that counter cannot trigger again in the same fight. The sigil still casts its spell.
+				Counters last 80% as long in Expert and 65% in Master. Three matching aspects extend the duration by 30%. Pillar shields work separately.
 				'''
-			How:
-				'''
-				Read the aspects as in Signatures and clues, then grow crystals (see Crystal aspects). In My records, Arcana records, each "?" on a clue line is an aspect still unread.
-				Margin: The 1st aspect is never random. Put it in the core first, then guess the second.
-				'''
+			How: Curious? Scan an enemy with the Observation Prism, or carry the Book of True Names and watch its moves. Check Arcana Records to see which sigils in your pack match.
 		}
 
 		ward: {
 			Title: Wards
-			Hint: Research any ward arcanum (Abyss Nail, Vermilion Moon Tide, Broken Path).
-			Brief: A ward gives no item. The diagram stays and counters enemies that enter
-			Lore: You release a sigil yourself. A ward is released by the diagram.
-			What:
-				'''
-				A ward is a diagram that stays in the world and makes no item. When a boss or event enemy enters its range, it counters on its own. Three ward arcana: Abyss Nail (Wall of Flesh), Vermilion Moon Tide (blood moon), Broken Path (Goblin Army).
-				Wards work in events too (blood moon, invasions, eclipse, pumpkin moon, frost moon, Old One's Army). Each event counts as one fight, so the team limit starts over.
-				'''
-			How:
-				'''
-				The diagram stays where it was made; do not break the core. The Abyss Nail fires once and fades; the blood moon and goblin wards last 180 seconds once triggered.
-				Margin: Lay a ward before the event. Once it comes, it is too late.
-				'''
+			Hint: Build the circle where you want to make a stand.
+			Brief: Wards stay behind to protect a place when trouble arrives.
+			Lore: Leave your hands free to fight or build.
+			What: A ward remains near the rite core and takes no inventory space. Tune Toll waits for a rift in a Discord Tide. Hearth Core waits for a Frost Moon enemy to approach.
+			How: Build the circle where you want to make a stand. Even a residual ward keeps its basic effect. Friends can prepare different positions.
+			Obtain: Choose a ward to see what wakes it.
 		}
 
 		slime: {
-			Title: King Slime: Mountain Seal
-			Hint: Finish Mountain or get a Mountain Seal.
-			Brief: Signature Earth and Water, domain form. After the counter it jumps lower and shrinks 1 s longer
-			Lore: Mountain Seal is used against King Slime. After the counter it jumps lower and pauses longer before teleporting.
-			What:
-				'''
-				Signature: Earth·Water, domain form. Counter Crushing Mountain, 20 s: King Slime jumps 40% lower, and its shrink before teleporting lasts 1 s longer.
-				Its own spell: a 25-tile domain at the caster's feet for 10 s; non-boss, non-flying enemies inside get double gravity; a slam on release, and another hit on enemies that land hard. Damage 36.
-				'''
-			How:
-				'''
-				Already have a Mountain Seal? Read its tooltip. When King Slime is within 150 tiles, aim and left-click. Each sigil works once.
-				· To make one, study Mountain. Study Crystals or Mirror for seeds and Herbalism or Mirror for a clay crucible.
-				· Try stone by water at 50–399 aura. Hold a seed over the space above the stone and check for Water·Earth before planting. At 400 aura, Order replaces Earth.
-				· Place 2 heavy rock pedestals on each side and 6 chalk marks as shown. Start on the surface while it rains or you will get a residual sigil.
-				· Right-click the core with a crystal, then with chalk to check the offerings and counter. Right-click again within 15 seconds to pay. Stay within 30 tiles for 30 seconds.
-				Margin: Its jumping is the trouble. Keep it low and the fight is only a chase.
-				'''
-			Obtain: Sigils come from rites, not crafting. Mossbell Tonic: Earth 4, Life 4 in a clay crucible.
+			Title: Mountain Seal
+			Hint: Study Mountain.
+			Brief: Double gravity on grounded foes and punish hard landings.
+			Lore: Draw a crowd onto the same patch of ground and let them jump.
+			What: Slam once and leave a field with a 25-tile radius for 10 seconds. Creatures affected by gravity and solid terrain fall under double gravity. A hard landing deals another hit. Turning in midair does not count.
+			How: Study Mountain. Start on the surface in rain with any crystal. Right-click the core with chalk to preview and again within 15 seconds to confirm. Stay nearby for 30 seconds.
+			Obtain: Brew a Mossbell Tonic in a Clay Crucible with 4 Earth and 4 Life.
+			Witness: King Slime jumped lower and spent an extra second shrinking before teleporting.
 		}
 
 		eye: {
-			Title: Eye of Cthulhu: Mirror Veil
-			Hint: Finish Mirror or get a Mirror Veil.
-			Brief: Mirror Veil slows the Eye of Cthulhu's dashes by 30% and adds 0.4 s between dashes
-			Lore: The Eye of Cthulhu is always looking elsewhere. Use Mirror Veil on it, and its dashes slow down.
-			What:
-				'''
-				Signature: Order, Fire; mirror form.
-				Counter Mirror Glare: in its second phase the Eye of Cthulhu dashes 30% slower and waits 0.4 s longer between dashes. 15 s, 12 s in Expert, 9.75 s in Master. When it ends the Eye adapts; it will not take it twice in one fight.
-				Matched or not, the veil opens: a curved mirror before the caster, facing the mouse, radius 4 tiles, about 120°, for 12 s. It swallows non-boss projectiles it touches; enemies it touches are hurt and set on fire for 3 s.
-				'''
-			How:
-				'''
-				Already have a Mirror Veil? Read its tooltip. Wait for phase two, then aim at the Eye of Cthulhu and left-click within 150 tiles. Each sigil works once.
-				· To make one, study Mirror. Try glass beside lava, or a lava pool with at least 400 aura. Check for Fire·Order before planting.
-				· Place 2 mirror pedestals on each side and 4 chalk marks as shown. Start on the surface at night or you will get a residual sigil.
-				· Right-click the core with a crystal, then with chalk to check the offerings and counter. Right-click again within 15 seconds to pay. Stay within 30 tiles for 30 seconds.
-				Margin: Wait for the teeth. Cast too soon and the counter can wear off in phase one.
-				'''
-			Obtain: Sigils come from rites, not crafting. The Fire-Order Draught brews from Fire 6 and Order 4 in a clay crucible. Emberbloom carries Fire 2, Order 1 and a torch Fire 1, Order 1: 3 Emberbloom and 1 torch give exactly Fire 7, Order 4.
+			Title: Mirror Veil
+			Hint: Study Mirror.
+			Brief: Turn the mirror to send arrows and stingers back along their path.
+			Lore: Face the incoming shots so a friend behind you can advance.
+			What: Aim the mirror for 12 seconds. Incoming arrows, stingers and similar shots hitting its front return for half damage. Contact sets enemies on fire for 3 seconds. Dodge continuous beams and traps.
+			How: Study Mirror. Use any crystal on the surface at night. Right-click the core with chalk to preview, then again within 15 seconds. Stay near it for 30 seconds.
+			Obtain: Brew a Fire-Order Draught with 6 Fire and 4 Order in a Clay Crucible. Glass Curtain is a cheap way to block shots.
+			Witness: The Eye of Cthulhu dashed more slowly in its second phase and paused an extra 0.4 seconds between dashes.
 		}
 
 		eow: {
-			Title: Eater of Worlds: Vein-Lock Chain
-			Hint: Finish the tier 2 note Ley Lines.
-			Brief: Void is fixed, seal form. After the counter every segment is 20% slower and takes 8% more damage
-			Lore: Vein-Lock Chain is used against the Eater of Worlds. After the counter, every segment slows and takes more damage.
-			What:
-				'''
-				Signature: Void plus one that differs per world (Earth, Chaos or Water), seal form. Counter Vein Lock, 15 s (Expert 12 s, Master 9.75 s): every segment of the Eater of Worlds moves 20% slower and takes 8% more damage. The counter spreads to every segment, heads split off during it too; afterwards no head takes the same counter again.
-				Its own spell: a chain head flies toward the mouse, links the first enemy it touches, then jumps every 0.05 s to the nearest enemy within 22 tiles, up to 6 (up to 80 segments within 10 tiles on the Eater). Linked enemies take 24 damage every 0.5 s for 8 s; your hits on a linked enemy pass 15% to its two neighbours.
-				'''
-			How:
-				'''
-				Preparation:
-				· Research: tier 2 notes Second Circles (seal diagram) and Ley Lines (arcanum).
-				· Diagram: at least 2 chain stakes per side, at least 6 chalk, a core with Void.
-				· Offerings: 10 rotten chunks, 15 demonite ore, 1 Soul Seal: Shatter (a soul jar filled with 20 souls in the corruption).
-				· Time: new moon night; at least 80 corruption blocks within 25 tiles of the core. The rite takes 40 s.
-				Margin: Wait until it splits underground. Then the chain has more to thread.
-				'''
-			Obtain: Sigils come from rites. Waiting for a new moon? Lock the Moon on a twilight pedestal.
+			Title: Vein Chain
+			Hint: Study Ley Lines and Sigil Making.
+			Brief: Link enemies so a hit travels to their neighbors.
+			Lore: Use Gathering Bell to pull scattered enemies together first.
+			What: Throw the head into a crowd. The chain seeks another foe within 22 tiles every 0.05 seconds and links up to 6 for 8 seconds. It deals 24 base damage every half second. Your hits pass 15% damage to adjacent targets.
+			How: Study Ley Lines and Sigil Making. Use a crystal containing Void on a new moon night, with at least 80 Corruption blocks within 25 tiles. Takes 40 seconds.
+			Obtain: Fill a soul jar with 20 corrupted souls in the Corruption.
+			Witness: The Eater of Worlds slowed and took more damage as the chain threaded its segments.
 		}
 
 		brain: {
-			Title: Brain of Cthulhu: True-Sight Eye
-			Hint: Finish the note True Names.
-			Brief: Void is fixed, mirror form. After the counter the true body gets a gold edge and illusions fade
-			Lore: True-Sight Eye is used against the Brain of Cthulhu. After the counter, the real body is outlined in gold and the illusions fade.
-			What:
-				'''
-				Signature: Void plus one that differs per world (Chaos, Air or Water), mirror form. Counter Seen Through, 20 s: the Brain's true body gets a gold outline, you are immune to confusion, and Expert illusions turn see-through (opacity x0.35).
-				Its own spell: the caster gets 20 s of True Sight: Hunter, Danger Sense, confusion immunity, +10% crit; plus a sight wave reaching 30 tiles in 0.75 s, one hit per enemy, 40 damage.
-				'''
-			How:
-				'''
-				Preparation:
-				· Research: note True Names (True-Sight Eye) and the mirror diagram.
-				· Diagram: at least 2 mirror pedestals per side, at least 4 chalk, a core with Void.
-				· Offerings: 10 vertebrae, 15 crimtane ore, 1 Bright Eye Draught, 3 Deathweed.
-				· Time: night; at least 200 crimson blocks in the 81×61 around the core. The rite takes 40 s.
-				Margin: Best in phase two. The true body glows and the illusions fade at a glance.
-				'''
-			Obtain: Sigils come from rites. The Bright Eye Draught is crafted at a placed bottle, or bought from the Witch (50 silver).
+			Title: True Sight Eye
+			Hint: Study True Names and Mirror.
+			Brief: Spot enemies and traps and resist confusion.
+			Lore: Sweep a dark chamber before stepping inside.
+			What: Gain Hunter, Dangersense, confusion immunity and 10 percentage points of critical chance for 20 seconds. A wave reaches 30 tiles in 0.75 seconds, dealing 40 base damage once per foe.
+			How: Study True Names and Mirror. At night, use a crystal containing Void with 200 or more Crimson tiles in the 81×61 area around the core. Takes 40 seconds.
+			Obtain: Craft the Bright Eye Draught at a placed bottle.
+			Witness: The real Brain of Cthulhu gained a gold outline while its phantoms faded.
 		}
 
 		bee: {
-			Title: Queen Bee: Slumber Cloud
-			Hint: Scan flowering Smokedew with an Observation Prism or complete the tier 2 note Purity.
-			Brief: Life is fixed, domain form. After the counter 60% fewer bees appear, and wind-up takes 0.3 s longer
-			Lore: Slumber Cloud is used against Queen Bee. After the counter she calls far fewer bees.
-			What:
-				'''
-				Queen Bee has Life plus Air, Earth or Water, depending on the world. A full Domain sigil matching both counters her for 20 s in Classic. Each new bee has a 60% chance to vanish. When pollen scatters, she needs an extra 0.3 s to charge.
-				Its own spell: a 20-second incense cloud, radius 20 tiles; people inside regain 3 life per second, non-boss enemies inside move 25% slower.
-				'''
-			How:
-				'''
-				Preparation:
-				· Study Mountain for the Domain diagram. Scan a flowering Smokedew to learn Slumber Cloud, or complete the tier 2 note Purity.
-				· Diagram: at least 2 heavy rock pedestals per side, at least 6 chalk, a core with Life.
-				· Offerings: 10 jungle spores, 20 hive blocks, 3 bottled honey, 2 Smokedew (bred from Emberbloom and Rainlily).
-				· Time: day; at least 200 jungle blocks in the 81×61 around the core. The rite takes 40 s.
-				Carry the Book of True Names to watch Queen Bee attack. Once you know her signature, check if a Mountain Seal from an earlier fight matches.
-				'''
-			Obtain: Harvest a Rainlily pollinated by Emberbloom and plant the hybrid seed. Slumber Cloud and Copper rebinding each take 2 Smokedew.
+			Title: Slumber Cloud
+			Hint: Scan flowering Smokedew or study Purity.
+			Brief: Leave a healing cloud that slows approaching enemies.
+			Lore: Put the cloud on a platform the whole party keeps crossing.
+			What: The cloud lasts 20 seconds in a radius of 20 tiles. Players inside recover 3 life per second. Ordinary foes move 25% slower.
+			How: Scan flowering Smokedew or study Purity. Study Mountain for the Domain diagram. Use a crystal containing Life by day with at least 200 jungle tiles in the 81×61 area around the core. Takes 40 seconds.
+			Obtain: Cross Emberbloom and Rainlily, harvest the plant that received pollen and plant the Smokedew seed.
+			Witness: Each bee summoned by Queen Bee had a 60% chance to vanish. Scattering pollen signaled an extra 0.3 seconds before the charge.
 		}
 
 		skeletron: {
-			Title: Skeletron: Requiem Bell
-			Hint: Finish the tier 2 note Purity.
-			Brief: Life is fixed, seal form. After the counter Skeletron's hands swing 40% slower
-			Lore: Requiem Bell is used against Skeletron. After the counter its hands swing more slowly.
-			What:
-				'''
-				Signature: Life plus one that differs per world (Order, Void or Air), seal form. Counter Requiem, 15 s: Skeletron's hands swing 40% less often and take 10% more damage.
-				Its own spell: a bell hangs 6 tiles above the caster and follows for 12 s, radius 30 tiles; it rings at 0, 4 and 8 s, 40 damage to each enemy in range (undead x1.5); while ringing, undead take +15% damage and other enemies move 30% slower (not bosses or boss parts).
-				'''
-			How:
-				'''
-				Preparation:
-				· Research: tier 2 notes Purity (arcanum) and Second Circles (seal diagram).
-				· Diagram: at least 2 chain stakes per side, at least 6 chalk, a core with Life; 4 stable candles in 2 mirrored pairs.
-				· Offerings: 50 bones, 3 healing potions.
-				· Time: dusk (18:00-21:00); within 80 tiles sideways and 50 up or down of the dungeon entrance. The rite takes 40 s.
-				Margin: Once the hands slow, take the hands first. The head is easier after.
-				'''
-			Obtain: Sigils come from rites.
+			Title: Requiem Bell
+			Hint: Study Purity and Sigil Making.
+			Brief: Carry three tolls of a bell into a crowd of undead.
+			Lore: Take the bell with you through winding passages.
+			What: The bell follows you for 12 seconds, tolling 3 times at 4-second intervals. Each toll deals 40 base damage within 30 tiles, 50% more to undead. Undead take 15% more damage and other ordinary enemies slow by 30%.
+			How: Study Purity and Sigil Making. Use a Life crystal and add 2 mirrored pairs of rite candles. Start between 6 and 9 PM within 80 tiles horizontally and 50 vertically of the dungeon entrance. Takes 40 seconds.
+			Obtain: Gather bones in the Dungeon.
+			Witness: Skeletron's hands took 40% longer between swings and received 10% more damage.
 		}
 
 		deerclops: {
-			Title: Deerclops: Hearth Campfire
-			Hint: Finish the tier 2 note Second Brewing.
-			Brief: Fire is fixed, domain form. In the firelight, no shadow hands appear
-			Lore: Hearth Campfire is used against Deerclops. Standing in the firelight can stop shadow hands.
-			What:
-				'''
-				Signature: Fire plus one that differs per world (Life, Air or Order; Fire·Life with random signatures off), domain form. Counter Hearth Campfire, 20 s (Expert 16 s, Master 13 s): while Deerclops or its target stands in any Hearth Campfire's light (radius 25 tiles), no shadow hands appear; outside, shadow hands deal half damage; ice spikes -25%.
-				Its own spell: a campfire for 20 s, radius 25 tiles; people in its light get Cozy Fire, warmth and +3 life regen per second; enemies in it burn once a second (24 magic damage) and catch fire for 3 s.
-				'''
-			How:
-				'''
-				Preparation:
-				· Research: tier 2 note Second Brewing (arcanum) and the domain diagram.
-				· Diagram: at least 2 heavy rock pedestals per side, at least 6 chalk; a core with Fire and the signature's 2nd aspect (Fire·Life by default). Magma in the core does not count as Fire.
-				· Offerings: 100 wood, 3 Fireblossom, 1 Hearty Broth (brass crucible).
-				· Time: rain (snow in the snow biome); at least 40 snow or ice blocks in the 41×31 around the core. The rite takes 40 s.
-				Margin: Once the fight starts, stay in the light. Do not chase.
-				'''
-			Obtain: Sigils come from rites. Hearty Broth: Fire 4, Water 4, Life 4 in a brass crucible.
+			Title: Hearthfire
+			Hint: Study Second Brewing and Mountain.
+			Brief: Light a campfire that heals allies and burns enemies.
+			Lore: Keep watch at the tunnel entrance while a friend digs ahead.
+			What: The fire lasts 20 seconds and reaches 25 tiles. Allies gain Warmth, Cozy Fire and 3 life per second. Enemies take 24 base damage each second and burn for 3 seconds.
+			How: Study Second Brewing and Mountain. Use a crystal containing Fire in rain or snow with at least 40 snow or ice blocks in the surrounding 41×31 area. Takes 40 seconds.
+			Obtain: Brew Hearty Broth in the Brass Crucible with 4 Fire, 4 Water and 4 Life.
+			Witness: The fire kept Deerclops' shadow hands at bay and weakened the ice spikes.
 		}
 
 		wall: {
-			Title: Wall of Flesh: Abyss Nail
-			Hint: Finish the note Anchor.
-			Brief: Signature Fire, Earth and Order, anchor form. After the counter the Wall no longer speeds up
-			Lore: Abyss Nail is used against the Wall of Flesh. After the counter, the wall no longer speeds up as its health drops.
-			What:
-				'''
-				A ward arcanum. Signature: Fire·Earth·Order, anchor form, fixed. Counter Abyss Nail, 25 s (Expert x0.8, Master x0.65): the Wall of Flesh no longer speeds up as it loses life; its speed when the counter starts becomes its limit. A Magma·Order core matches 3 aspects, x1.3 time.
-				On success an abyss belt forms 150 tiles left and right of the core and 25 up and down. Any boss whose centre enters (not the Wall's eyes) triggers one counter for 25 s; enemies in the belt move 15% slower, people 10% faster; then the ward is gone.
-				'''
-			How:
-				'''
-				Preparation:
-				· Research: note Anchor (anchor diagram). Needs the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu down.
-				· Diagram: at least 1 abyss pile per side, at least 4 chalk, a core with Magma, or a residual sigil. Magma·Order crystals grow in the underworld: on hellstone or ash, a node within 8 tiles, aura 600 or more.
-				· Offerings: 10 hellstone bars, 30 bones, 1 Fire-Order Draught.
-				· Time: full moon night (phase 0), the underworld. The rite takes 45 s.
-				Then summon the Wall; entering the belt triggers the counter.
-				Margin: The belt is 300 tiles wide. Summon at one end and let it walk through.
-				'''
-			Obtain: The ward comes from the rite; there is no item. Abyss pile: 2 hellstone bars, 5 iron bars at an anvil.
+			Title: Abyss Nail
+			Hint: Study Anchor.
+			Brief: Turn a long stretch of the Underworld into a faster running lane.
+			Lore: Build near the middle of a long runway.
+			What: The ward reaches 150 tiles to either side and 25 above and below. Once a boss enters, players in the band move 10% faster and enemies move 15% slower.
+			How: Study Anchor. Use a core with Magma in the Underworld on a full moon night. Takes 45 seconds.
+			Obtain: Craft an Abyss Pile at an anvil using 2 Hellstone Bars and 5 iron or lead bars.
+			Witness: The Wall of Flesh stopped gaining speed as its health fell.
 		}
 
 		bloodmoon: {
-			Title: Blood Moon: Vermilion Moon Tide
-			Hint: Finish the tier 2 note Purity.
-			Brief: Default signature Life and Chaos, domain form. Blood moon enemies gather at the ring
-			Lore: Vermilion Moon Tide is used against the blood moon. After the counter, blood moon enemies are drawn to the diagram edge instead of knocking on doors.
-			What:
-				'''
-				A ward arcanum against the blood moon. Signature: Life plus one that differs per world (Chaos, Void, Water or Fire), domain form, kept on the Blood Zombie. Counter Vermilion Moon Tide, 25 s: blood moon enemies within 80 tiles are drawn to the edge of a 12-tile ring around the core instead of your doors; the ring becomes a place to reap them.
-				Its own spell (residual too): people within 20 tiles of the core see +50% blood moon spawns. Any blood moon enemy within 80 tiles of the core wakes the ward for 180 s; in that time the first Blood Zombie within 80 tiles is checked once for the counter, for the whole ward.
-				'''
-			How:
-				'''
-				Preparation:
-				· Research: tier 2 note Purity (arcanum) and the domain diagram.
-				· Diagram: at least 2 heavy rock pedestals per side, at least 6 chalk; a core matching this world's blood moon signature in 2+ aspects (Life·Chaos by default).
-				· Offerings: 2 Blood Water, 1 zombie arm, 1 Soul Seal (common).
-				· Time: night, surface. The rite takes 40 s.
-				Lay it before the blood moon; it triggers by itself.
-				Margin: Keep the core away from home. The +50% is for the ring, not your doorstep.
-				'''
+			Title: Vermilion Moon Tide
+			Hint: Study Purity and Mountain.
+			Brief: Draw a Blood Moon crowd to a prepared killing ground.
+			Lore: Choose a spot away from town houses.
+			What: During a Blood Moon, an enemy within 80 tiles wakes the ward for 180 seconds. Stand within 20 tiles of the core to increase the spawn rate of Blood Moon enemies by 50%.
+			How: Study Purity and Mountain. Use a core containing Life at night on the surface. Takes 40 seconds.
+			Obtain: Bring Blood Water and a common Soul Seal.
+			Witness: Blood Moon enemies gathered about 12 tiles from the center instead of heading for doors.
 		}
 
 		goblin: {
-			Title: Goblin Army: Broken Path
-			Hint: Finish the tier 2 note Second Circles.
-			Brief: Default signature Order and Earth, seal form. After the counter goblin sorcerers cannot teleport
-			Lore: Broken Path is used against the goblin army. After the counter, goblin sorcerers cannot teleport.
-			What:
-				'''
-				A ward arcanum against the Goblin Army. Signature: Order plus one that differs per world (Earth, Air, Water or Fire), seal form, kept on the Goblin Sorcerer. Counter Broken Path, 20 s: no Goblin Sorcerer within 80 tiles can teleport; Goblin Army kills inside the circle count 30% more toward the invasion.
-				Its own spell (residual too): casters within 25 tiles of the circle cannot teleport. Any goblin army enemy within 80 tiles during an invasion wakes the ward for 180 s; in that time the first Goblin Sorcerer within 80 tiles is checked once for the counter, for the whole ward.
-				'''
-			How:
-				'''
-				Preparation:
-				· Research: tier 2 note Second Circles, arcanum Broken Path.
-				· Diagram: at least 2 broken path stones (or chain stakes) per side, at least 8 chalk; a core matching this world's goblin signature in 2+ aspects (Order·Earth by default).
-				· Offerings: 100 stone blocks, 5 silk, 1 Order Draught.
-				· Time: day, surface. The rite takes 40 s.
-				Lay it before the invasion; it triggers by itself.
-				Margin: Fight inside the circle for 30% more progress. Lure them in.
-				'''
+			Title: Broken Path
+			Hint: Study Second Circles.
+			Brief: Hold a patch of ground where enemies cannot teleport.
+			Lore: Keep your back line inside the stones to prevent surprise arrivals.
+			What: During a Goblin Invasion, a goblin within 80 tiles wakes the ward for 180 seconds. Enemy casters inside its 25-tile circle cannot teleport.
+			How: Study Second Circles. Use a core containing Order on the surface by day. Takes 40 seconds.
+			Obtain: Hunt Goblin Scouts near the coast for Tattered Cloth.
+			Witness: The lockdown reached 80 tiles. Defeating goblins in the circle helped end the invasion sooner.
 		}
 
 		burst: {
-			Title: Universal Burst
-			Hint: Finish the tier 2 note Second Circles.
-			Brief: Universal Burst is not aimed at any boss. It bursts 3 times in a 16-tile radius
-			Lore: Universal Burst does not counter any boss. It is a blast sigil for clearing a group of enemies.
-			What: Universal Burst has no signature and counters no boss; it is a handy explosive. Its spell: a triangle diagram at the cursor (within 30 tiles), 0.75 s wind-up, then a blast every 0.33 s, 3 in all, radius 16 tiles; 60 damage, knockback 7.
-			How:
-				'''
-				Preparation:
-				· Research: tier 2 note Second Circles (burst diagram and arcanum).
-				· Diagram: at least 1 triangle pedestal per side, at least 3 chalk, no core (a crystal in the core is not used).
-				· Offerings: 3 fallen stars, 5 bombs, 20 torches.
-				· Time: any. The rite takes 30 s.
-				Margin: Faster than glyphs against a crowd. Keep one for invasions.
-				'''
-			Obtain: Sigils come from rites. Triangle pedestal: 10 stone blocks, 1 fallen star.
+			Title: Triple Flare
+			Hint: Study Sigil Making or Second Circles.
+			Brief: Detonate three times at one spot without breaking terrain.
+			Lore: Let them crowd the doorway, then light the fuse.
+			What: Place a triangle within 30 tiles. After 0.75 seconds it detonates 3 times, about 0.33 seconds apart. Each blast has a 16-tile radius, 60 base damage and 7 knockback.
+			How: Study Sigil Making or Second Circles. Start anywhere, at any time. A crystal is optional and only changes the color.
+			Obtain: Craft one triangle pedestal at a work bench with 10 stone blocks and 1 Fallen Star.
 		}
 	}
 
@@ -2465,19 +2327,11 @@ Entries: {
 		}
 
 		arcana: {
-			Title: Arcana records
-			Brief: This page records signature clues, counters seen, and each sigil result
-			Lore: This page records what you know about boss signatures, and whether a sigil landed a counter.
-			What:
-				'''
-				A question mark means the aspect is unknown here. Fixed clues travel with you. Random clues belong to each world. Old clues of unknown origin remain in your notes. Counters seen includes teammates. Your own successful sigils are marked separately. Attempts show only the best match.
-				Counters record themselves: every 0.25 s, enemies within 150 tiles are checked; a counter of their signature on them is recorded (a teammate's counts too) and the signature written into clues. Event enemies (Blood Zombie, Goblin Sorcerer) count once per kind.
-				'''
-			How:
-				'''
-				Look before and after a boss fight and compare. Missing clues? Read the Book of True Names again, or scan.
-				Margin: A faint resonance means the crystal matched one aspect.
-				'''
+			Title: Arcana Records
+			Brief: Review the sigils you have tried, the rites you know and the counters you have seen.
+			Lore: The first time you cast each kind of sigil, it gets a line here. Borrowed and residual sigils count too.
+			What: Spells you have tried and recipes you know are recorded separately. A question mark means an unknown aspect. Fixed clues travel with you. Random clues belong to each world.
+			How: Once you know enough of a signature, look here for a matching full sigil or crystal in your pack. Counters you saw include your teammates’ results. Your own successes are counted separately.
 		}
 	}
 }

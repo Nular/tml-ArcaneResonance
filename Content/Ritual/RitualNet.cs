@@ -222,20 +222,17 @@ namespace ArcaneResonance.Content.Ritual
 					c.Chalk, r.MinChalk, c.Candles, c.Instability, c.TimeOk ? ok : no, c.SiteOk ? ok : no);
 			Main.NewText(line, new Color(200, 220, 255));
 			string costs = string.Join(", ", bill.Items.Select(o => $"{Lang.GetItemNameValue(o.type)} ×{o.stack}"));
-			var advice = SigilAdvice.For(c.EffectiveKind);
 			string core = !r.NeedsCore ? Text("Rite.Unneeded").Value
-				: crystal.IsEmpty || !c.CoreOk ? no : advice.HasValue ? crystal.AspectText : ok;
+				: crystal.IsEmpty ? no : c.CoreOk ? crystal.AspectText : crystal.AspectText + " · " + no;
 			Main.NewText(Text("Rite.Quote").Format(costs, core), new Color(200, 220, 255));
 			if (r.RebindTier > 0 && c.WorkOk && te.Work.ModItem is GlyphBook book)
 				ShowRebind(book, r.RebindTier);
-			if (c.Block == RiteBlock.None && advice is SigilAdvice guide) {
-				var quote = guide.Quote(crystal, c.Residual);
-				Main.NewText(quote.Text, quote.Matched ? Color.Gold : Color.Orange);
-			}
+			if (r.Standalone)
+				Main.NewText(Text("Rite.Standalone").Value, Color.LightGreen);
 			else if (c.Residual && r.ResidualAllowed)
-				Main.NewText(Text("Rite.ResidualWarning").Value, Color.Gray);
-			else if (r.Output == RiteOutput.Sigil && !c.Residual && r.Kind != RiteKind.BurstBasic && c.Block == RiteBlock.None)
-				Main.NewText(Text("Rite.FullSigil").Value, Color.Gold);
+				Main.NewText(Text(r.Output == RiteOutput.Sigil ? "Rite.ResidualSpell" : "Rite.ResidualWarning").Value, Color.Orange);
+			else if (r.Output == RiteOutput.Sigil && c.Block == RiteBlock.None && !crystal.IsEmpty)
+				Main.NewText(SigilWave.Describe(crystal), Color.LightBlue);
 			if (c.Instability > 0)
 				Main.NewText(Text("Rite.UnstableParts").Format(c.Instability), Color.Orange);
 			if (c.Choices > 1)

@@ -442,6 +442,8 @@ namespace ArcaneResonance.Content.Codex
 				return list;
 			}
 			AddText(list, e, "Lore", Kind.Lore);
+			if (e.Id == "guide.route_arcana")
+				list.AddRange(CodexData.SigilChoices(player, cp));
 			if (e.IsSynthesisTree) {
 				AddSection(list, e, "What", "UI.What");
 				AddSection(list, e, "How", "UI.How");
@@ -474,15 +476,27 @@ namespace ArcaneResonance.Content.Codex
 					}
 					list.Add(new Block(link == null ? Kind.Para : Kind.Link, label, have >= count ? Ink.Good : Ink.Red, link));
 				}
-				if (SigilAdvice.For(kind) is SigilAdvice guide) {
+				if (recipe.Standalone)
+					list.Add(new Block(Kind.Para, RitualNet.Text("Rite.Standalone").Value, Ink.Good));
+				else if (recipe.Output == RiteOutput.Sigil && recipe.NeedsCore) {
 					AddHead(list, "UI.SigilCheck");
-					var crystal = guide.InBag(player);
 					string link = PrepPage("alchemy.crystal_aspects", "research.n_crystals");
-					string label = crystal.IsEmpty ? CodexText.Format("UI.SigilNeed", guide.Required)
-						: CodexText.Format("UI.SigilHave", crystal.AspectText);
-					list.Add(new Block(Kind.Link, label + "  ·  " + CodexText.Title(link), crystal.IsEmpty ? Ink.LinkPage : Ink.Good, link));
-					bool now = recipe.Time();
-					list.Add(new Block(Kind.Para, CodexText.Format(now ? "UI.SigilNow" : "UI.SigilWait", guide.Window), now ? Ink.Good : Ink.Red));
+					string label = CodexText.Get("UI.SigilNeed");
+					bool found = false;
+					for (int i = 0; i < Main.InventorySlotsTotal; i++) {
+						if (player.inventory[i] is not { IsAir: false, ModItem: Alchemy.ArcaneCrystal gem } ||
+							gem.Data.IsEmpty || recipe.CoreOk?.Invoke(gem.Data) == false)
+							continue;
+						label = CodexText.Format("UI.SigilHave", gem.Data.AspectText) + " · " + SigilWave.Describe(gem.Data);
+						found = true;
+						break;
+					}
+					list.Add(new Block(Kind.Link, label + "  ·  " + CodexText.Title(link), found ? Ink.Good : Ink.LinkPage, link));
+					if (kind is RiteKind.MirrorVeil or RiteKind.MountainSeal) {
+						var window = RitualNet.Text(kind == RiteKind.MirrorVeil ? "Rite.MirrorWindow" : "Rite.MountainWindow").Value;
+						bool now = recipe.Time();
+						list.Add(new Block(Kind.Para, CodexText.Format(now ? "UI.SigilNow" : "UI.SigilWait", window), now ? Ink.Good : Ink.Red));
+					}
 				}
 				if (kind == RiteKind.Rain) {
 					string warning = !RainRiteSystem.Enabled ? "Rite.Block.Disabled"

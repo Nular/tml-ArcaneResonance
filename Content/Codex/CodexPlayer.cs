@@ -54,13 +54,36 @@ namespace ArcaneResonance.Content.Codex
 				WitnessedRain = true;
 		}
 
+		// Record distinct casts, in the order the player tried them. A loan or a scan can
+		// open instructions, but only casting the base spell counts as using a sigil.
+		private readonly List<string> castSigils = new();
+		internal IReadOnlyList<string> CastSigils => castSigils;
+		internal bool HasSigil { get; private set; }
+		internal bool UsedSigil => castSigils.Count != 0;
+
+		internal void RecordSigil(Item item)
+		{
+			NoteOwned(item); // A single use can consume the last item between two inventory checks.
+			string key = ItemKey(item.type);
+			if (castSigils.Contains(key))
+				return;
+			castSigils.Add(key);
+			if (castSigils.Count == 1 && !Main.gameMenu) {
+				Main.NewText(CodexText.Format("UI.FirstSigil", item.Name), new Color(166, 235, 185));
+				SoundEngine.PlaySound(SoundID.MenuTick);
+			}
+		}
+
 		internal BoltTrial Trial { get; private set; }
 
 		internal static BoltTrial ObserveBolt(BoltTrial best, SpellChain chain, int projectile)
 		{
 			if (best == BoltTrial.Combined || chain.Form != GlyphId.Bolt || projectile < 0 || projectile >= Main.maxProjectiles)
 				return best;
-			return chain.Has(GlyphId.Ignite) && chain.Has(GlyphId.Push) ? BoltTrial.Combined : BoltTrial.Fired;
+			static bool Pair(GlyphId a, GlyphId b) => a != b &&
+				GlyphTable.IsKind(a, GlyphKind.Effect) && GlyphTable.IsKind(b, GlyphKind.Effect);
+			return Pair(chain.EffectA, chain.EffectB) || Pair(chain.EffectA, chain.EffectC) || Pair(chain.EffectB, chain.EffectC)
+				? BoltTrial.Combined : BoltTrial.Fired;
 		}
 
 		internal void RecordTrial(BoltTrial result)
@@ -119,6 +142,8 @@ namespace ArcaneResonance.Content.Codex
 			open.Clear();
 			read.Clear();
 			owned.Clear();
+			castSigils.Clear();
+			HasSigil = false;
 			seen.Clear();
 			scanned.Clear();
 			LastPage = null;
@@ -132,6 +157,7 @@ namespace ArcaneResonance.Content.Codex
 				t["open"] = open.ToList();
 				t["read"] = read.ToList();
 				t["owned"] = owned.ToList();
+				t["casts"] = castSigils.ToList();
 				t["seen"] = seen.ToList();
 				t["last"] = LastPage ?? "";
 				t["introduced"] = introduced;
@@ -149,6 +175,10 @@ namespace ArcaneResonance.Content.Codex
 				open.UnionWith(t.GetList<string>("open"));
 				read.UnionWith(t.GetList<string>("read"));
 				owned.UnionWith(t.GetList<string>("owned"));
+				castSigils.Clear();
+				castSigils.AddRange(t.GetList<string>("casts"));
+				// Pre-cast-log saves already remember owned item names. Never infer a cast from possession.
+				HasSigil = UsedSigil || owned.Any(k => k.Contains('/') && ModContent.TryFind(k, out ModItem m) && m is SigilItemBase);
 				seen.UnionWith(t.GetList<string>("seen")); // an old save has none: Reveal rebuilds them from the open pages
 				string last = t.GetString("last");
 				LastPage = string.IsNullOrEmpty(last) ? null : last;
@@ -286,8 +316,10 @@ namespace ArcaneResonance.Content.Codex
 
 		private void NoteOwned(Item item)
 		{
-			if (item != null && !item.IsAir)
+			if (item != null && !item.IsAir) {
 				owned.Add(ItemKey(item.type));
+				HasSigil |= item.ModItem is SigilItemBase;
+			}
 		}
 	}
 }

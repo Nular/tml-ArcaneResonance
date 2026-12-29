@@ -6,6 +6,7 @@ using ArcaneResonance.Content.Npcs;
 using ArcaneResonance.Content.Research;
 using ArcaneResonance.Content.Research.Dualism;
 using ArcaneResonance.Content.Ritual.Arcana.CrystalFork;
+using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
 using Terraria;
 using Terraria.ID;
 using Terraria.Localization;
@@ -127,12 +128,10 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Empress
 		public override void PostSetupContent() => ResearchData.RegisterUnlock(DualismResearch.NoteLightLaw, ArcanumId);
 
 		public static (int type, int stack)[] Offerings() => new (int, int)[] {
-			(ItemID.EmpressButterfly, 1), (ItemID.SoulofLight, 10), (ItemID.Moonglow, 3),
+			(Content.Alchemy.BiomeHerbs.Get("Dawnstar").Herb.Type, 1), (ItemID.SoulofLight, 5), (ItemID.Moonglow, 3),
 		};
 
-		/// <summary>Matches the Empress's signature in 2 aspects or more (a star core, or 光 + 风 as a composite and a base, gives 3).</summary>
-		public static bool CoreOk(CrystalData core) =>
-			!core.IsEmpty && Signatures.Get(NPCID.HallowBoss) is Signature sig && Signatures.Match(sig, new SigilData(core, RiteForm.Domain, false)) >= 2;
+		public static bool CoreOk(CrystalData core) => ArcanaAspects.HasBase(core, AspectRegistry.Order);
 
 		private static void Complete(RiteCoreTE te, Player starter, bool residual)
 		{

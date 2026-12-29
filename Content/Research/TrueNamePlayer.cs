@@ -47,6 +47,20 @@ namespace ArcaneResonance.Content.Research
 			return player.GetModPlayer<TrueNamePlayer>().seen.Where(kv => kv.Key.world == w && kv.Value.Count > 0).Select(kv => kv.Key.boss);
 		}
 
+		// A chant can be learned by watching several creatures. Each move belongs to a page in this world.
+		internal int LitInWorld(int needed)
+		{
+			string here = WorldKey;
+			int lit = 0;
+			foreach (var entry in seen) {
+				if (entry.Key.world == here)
+					lit += entry.Value.Count;
+				if (lit >= needed)
+					return needed;
+			}
+			return lit;
+		}
+
 		public override void Initialize() => seen.Clear();
 
 		public override void SaveData(TagCompound tag)

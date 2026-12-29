@@ -114,7 +114,7 @@ namespace ArcaneResonance.Content.Ritual
 
 	/// <summary>
 	/// 重山印 base effect (chosen-design 5.3): a 25-tile domain that stays where it was cast for 10 s.
-	///   enemies inside (not bosses, not flying) fall with double gravity (<see cref="DomainGlobalNPC"/>, every side the same);
+	///   enemies subject to gravity and terrain fall with double gravity (<see cref="DomainGlobalNPC"/>, every side the same);
 	///   the cast slams everything inside once; then an enemy that lands hard inside takes the hit again (30-tick local immunity).
 	/// Drawn behind NPCs and every projectile; lines only, no filled area, so enemies and shots stay readable (chosen-design 6.3).
 	/// </summary>
@@ -209,9 +209,11 @@ namespace ArcaneResonance.Content.Ritual
 
 		public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
 		{
-			Vector2 nearest = Vector2.Clamp(Projectile.Center, targetHitbox.TopLeft(), targetHitbox.BottomRight());
-			return Inside(Projectile, nearest);
+			return Touches(Projectile, targetHitbox);
 		}
+
+		internal static bool Touches(Projectile field, Rectangle box) =>
+			Inside(field, Vector2.Clamp(field.Center, box.TopLeft(), box.BottomRight()));
 
 		public override bool? CanHitNPC(NPC target)
 		{
@@ -282,63 +284,42 @@ namespace ArcaneResonance.Content.Ritual
 	/// <summary>
 	/// Domain physics for <see cref="MountainSealProj"/>. Runs on every side (the projectile is synced by vanilla, so every
 	/// side sees the same domains and applies the same extra gravity; the server's NPC sync stays the truth).
-	/// Affects grounded-type enemies only: not bosses (so it never stacks with a counter), not noGravity flyers, not town NPCs or critters.
-	/// Records hard landings inside a domain for the projectile's landing hit.
+	/// Gravity and actual floor contact decide who lands hard. Hovering, diving or just turning in midair are not landings.
 	/// </summary>
 	public sealed class DomainGlobalNPC : GlobalNPC
 	{
-		public const float ExtraGravity = 0.3f; // vanilla NPC gravity is 0.3 per tick: this doubles it
-		public const float MaxFall = 16f;
 		private const float HardLanding = 4f;
 
 		public override bool InstancePerEntity => true;
 
 		public uint LandedTick = uint.MaxValue / 2;
-		private float lastVelY;
 
-		private static readonly List<Projectile> domains = new();
-		private static uint domainsTick = uint.MaxValue;
-
-		private static List<Projectile> Domains()
+		private static bool Affected(NPC npc)
 		{
-			if (domainsTick != Main.GameUpdateCount) {
-				domainsTick = Main.GameUpdateCount;
-				domains.Clear();
-				int type = ModContent.ProjectileType<MountainSealProj>();
-				foreach (Projectile p in Main.ActiveProjectiles)
-					if (p.type == type)
-						domains.Add(p);
-			}
-			return domains;
-		}
-
-		private static bool Affected(NPC npc) =>
-			!npc.boss && !npc.friendly && !npc.townNPC && !npc.noGravity && npc.lifeMax > 5 && !npc.CountsAsACritter;
-
-		private static bool InAny(NPC npc)
-		{
-			foreach (Projectile p in Domains())
-				if (MountainSealProj.Inside(p, npc.Center))
+			if (npc.friendly || npc.townNPC || npc.noGravity || npc.noTileCollide || npc.CountsAsACritter)
+				return false;
+			foreach (Projectile field in RiteFields.Mountains)
+				if (field.active && MountainSealProj.Touches(field, npc.Hitbox))
 					return true;
 			return false;
 		}
 
 		public override bool PreAI(NPC npc)
 		{
-			if (Domains().Count > 0 && !npc.friendly && lastVelY >= HardLanding && npc.velocity.Y == 0f && InAny(npc)) {
+			// UpdateCollision saved the incoming velocity and resolved floor contact on the previous tick.
+			if (npc.collideY && npc.oldVelocity.Y >= HardLanding && Affected(npc)) {
 				LandedTick = Main.GameUpdateCount;
 				if (!Main.dedServ)
 					FxParticles.Burst(npc.Bottom, 10, 2.5f, Color.Lerp(AspectRegistry.Get(AspectRegistry.Earth).Color, Color.Gray, 0.3f), 0.25f, 20, glow: false, FxLayer.BehindNPCs);
 			}
-			lastVelY = npc.velocity.Y;
 			return true;
 		}
 
 		public override void PostAI(NPC npc)
 		{
-			if (Domains().Count == 0 || npc.velocity.Y == 0f || !Affected(npc) || !InAny(npc))
-				return;
-			npc.velocity.Y = MathF.Min(npc.velocity.Y + ExtraGravity, MaxFall);
+			// tML resets this before AI, then applies it after AI. Keep the enemy's own terminal speed.
+			if (RiteFields.Mountains.Count != 0 && Affected(npc))
+				npc.GravityMultiplier *= 2f;
 		}
 	}
 }

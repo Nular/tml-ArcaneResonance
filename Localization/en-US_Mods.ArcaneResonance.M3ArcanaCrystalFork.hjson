@@ -5,12 +5,11 @@ Items: {
 		DisplayName: Shard Chime Sigil
 		Tooltip:
 			'''
-			One chime at your feet: enemies within 30 tiles take damage, crystal-type ones double
-			Against the Queen Slime: her crystal slimes break as soon as they spawn, and about half her shards never fly
-			"This sigil counters the Queen Slime's crystals."
+			Charge for half a second and blast enemies within 30 tiles away
+			Deals double damage to crystalline enemies
 			'''
 		CoreLine: Core: {0}
-		ResidualLine: Residual sigil: no counter effect
+		ResidualLine: Residual sigil casts the spell without the crystal wave
 	}
 }
 

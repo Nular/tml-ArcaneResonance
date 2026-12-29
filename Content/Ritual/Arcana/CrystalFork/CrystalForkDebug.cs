@@ -37,7 +37,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.CrystalFork
 			player.QuickSpawnItem(src, ModContent.ItemType<BurstPedestalItem>(), 6);
 			player.QuickSpawnItem(src, ModContent.ItemType<RiteCoreItem>());
 			player.QuickSpawnItem(src, ModContent.ItemType<ChalkItem>(), 10);
-			player.QuickSpawnItem(src, ItemID.PinkGel, 20);
+			player.QuickSpawnItem(src, ItemID.Gel, 20);
 			player.QuickSpawnItem(src, ItemID.CrystalShard, 10);
 			player.QuickSpawnItem(src, ItemID.QueenSlimeCrystal);
 			for (int i = 0; i < 2; i++) {

@@ -91,7 +91,7 @@ namespace ArcaneResonance.Content.Research
 				if (pts == null)
 					return false;
 				string key = TileKey(tile.TileType);
-				target = new ScanTarget(key, key, pts, tileCenter, anchor, -1, -1) { Study = FieldStudy.PlantOrBlock(tile, mod) };
+				target = new ScanTarget(key, key, pts, tileCenter, anchor, -1, -1) { Study = FieldStudy.PlantOrBlock(player, tile, mod) };
 				return true;
 			}
 			if (tile.LiquidAmount > 0 && tile.LiquidType < ResearchData.Liquids.Length) {

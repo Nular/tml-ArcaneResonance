@@ -1,24 +1,19 @@
 Ritual.CounterLine: The name is spoken. Only one of you is real.
-Rumor.Names: The devotees and archers at the dungeon door chant one name. Scan them, or watch the Lunatic Cultist fight with the Book of True Names, and more of the page lights up.
-Refusal.Lit: The chant needs the Lunatic Cultist's page of your true-name book at least half lit ({0} of {1} now). Scan the devotees and archers at the dungeon door, or watch him fight.
+Rumor.Names: The last sound on one page blends into the first on the next. Four lit runes are enough to sing.
+Refusal.Lit: Light more runes for True Name Chant. This world has {0} of {1}. Take your book into battle. Every page counts.
 
 Notice: {
-	Lit: A rune of the Lunatic Cultist's name lights ({0} of {1} needed).
+	Lit: A rune lights in the book. True Name Chant now has {0} of {1}.
 	Debug: The Lunatic Cultist's page is lit to {0}.
 }
 
 Items: {
 	CoreLine: Core: {0}
-	ResidualLine: Residual sigil: no counter effect
+	ResidualLine: Residual sigil casts the spell without the crystal wave
 
 	TrueNameCarolSigil: {
 		DisplayName: True Name Chant Sigil
-		Tooltip:
-			'''
-			For 15 s, hiding and clone enemies within a screen are marked
-			Lunatic Cultist: the real one gets a gold outline for two clone phases
-			"Use it on the Lunatic Cultist, and the real one gets a gold outline."
-			'''
+		Tooltip: Sing the names you’ve learned to mark nearby hidden enemies and doubles for 15 seconds
 	}
 }
 

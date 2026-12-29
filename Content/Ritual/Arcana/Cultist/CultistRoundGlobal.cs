@@ -93,7 +93,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Cultist
 		{
 			if (Player.whoAmI != Main.myPlayer || Main.netMode != NetmodeID.MultiplayerClient || Main.GameUpdateCount % 20 != 0)
 				return;
-			int lit = TrueNames.Lit(Player, NPCID.CultistBoss);
+			int lit = TrueNameSongRite.LitOf(Player);
 			if (lit == lastSent)
 				return;
 			lastSent = lit;

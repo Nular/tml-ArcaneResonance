@@ -5,12 +5,11 @@ Items: {
 		DisplayName: Twin Prism Sigil
 		Tooltip:
 			'''
-			Two prisms float before you for 16 s and throw light bolts at the nearest enemies
-			Counter Retinazer to form an arc facing it
-			The arc and both prisms reflect lasers back at Retinazer
+			Steer two prisms with your cursor for 16 seconds
+			They take turns firing at the nearest enemy within 36 tiles
 			'''
 		CoreLine: Core: {0}
-		ResidualLine: Residual sigil: no counter effect
+		ResidualLine: Residual sigil casts the spell without the crystal wave
 	}
 }
 

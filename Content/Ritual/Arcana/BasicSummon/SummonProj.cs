@@ -12,7 +12,7 @@ using Terraria.ModLoader;
 namespace ArcaneResonance.Content.Ritual.Arcana.BasicSummon
 {
 	/// <summary>
-	/// 通用唤引 base effect: a summoning bell stands at the cursor (30 tiles from the caster at most). For 2 s every non-boss enemy within 40 tiles is drawn toward it, then it
+	/// 拾遗铃 base effect: a summoning bell stands at the cursor (30 tiles from the caster at most). For 2 s every non-boss enemy within 40 tiles is drawn toward it, then it
 	/// bursts once, radius 8 tiles, hitting every enemy inside once.
 	/// The two colours are the core's two aspects (ai[1], ai[2] = aspect + 1, see <see cref="GenericTint"/>).
 	/// Who counts: the pull runs on the server / in single player (NPC positions are the server's, <see cref="Pull"/> sets netUpdate a few times a second); the burst's hit is the owner's client
@@ -70,13 +70,15 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BasicSummon
 		{
 			Projectile.velocity = Vector2.Zero;
 			int age = Age;
-			float progress = Math.Clamp(age / (float)PullTicks, 0f, 1f);
-			Color a = GenericTint.A(Projectile), b = GenericTint.B(Projectile);
-			Lighting.AddLight(Projectile.Center, Color.Lerp(a, b, 0.5f).ToVector3() * (0.35f + 0.9f * progress));
+			if (Projectile.owner == Main.myPlayer && age == PullTicks)
+				Main.player[Projectile.owner].GetModPlayer<BellPlayer>().Ring();
 			if (Main.netMode != NetmodeID.MultiplayerClient && Pulling)
 				Pull(age);
 			if (Main.dedServ)
 				return;
+			float progress = Math.Clamp(age / (float)PullTicks, 0f, 1f);
+			Color a = GenericTint.A(Projectile), b = GenericTint.B(Projectile);
+			Lighting.AddLight(Projectile.Center, Color.Lerp(a, b, 0.5f).ToVector3() * (0.35f + 0.9f * progress));
 			if (age == 1)
 				Terraria.Audio.SoundEngine.PlaySound(SoundID.Item117 with { Pitch = -0.3f, Volume = 0.8f }, Projectile.Center);
 			if (Pulling)
@@ -203,6 +205,31 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BasicSummon
 
 			Bell.DrawRunes(Main.spriteBatch, c, spinTime, 1f, Math.Clamp(age / 20f, 0f, 1f), FxColor.Glow(Color.Lerp(a, b, 0.5f), k * 0.1f), Vector2.One);
 			return false;
+		}
+	}
+
+	/// <summary>Reach the loot from the final burst even when the bell was placed at full range.
+	/// Let vanilla handle ownership, item reservations, free inventory slots and the pickup itself.</summary>
+	public sealed class BellPlayer : ModPlayer
+	{
+		internal const int Reach = 40 * 16;
+		private int remaining;
+		internal void Ring() => remaining = 4 * 60;
+		internal bool Gathering => remaining > 0;
+		public override void PostUpdate()
+		{
+			if (remaining > 0)
+				remaining--;
+		}
+		public override void UpdateDead() => remaining = 0;
+	}
+
+	public sealed class BellPickup : GlobalItem
+	{
+		public override void GrabRange(Item item, Player player, ref int grabRange)
+		{
+			if (player.GetModPlayer<BellPlayer>().Gathering && player.WithinRange(item.Center, BellPlayer.Reach))
+				grabRange = Math.Max(grabRange, BellPlayer.Reach);
 		}
 	}
 }

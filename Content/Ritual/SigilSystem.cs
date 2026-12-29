@@ -17,8 +17,7 @@ namespace ArcaneResonance.Content.Ritual
 	/// <summary>
 	/// Server-side sigil rules (chosen-design 4.7 / 4.8, plan-review 6.10):
 	///   a boss fight = any boss NPC alive; it ends when none is;
-	///   F1: no limit on how many sigils one player releases (a sigil is a single-use item; the team counter cap is the limit);
-	///   counters per fight for the whole team &lt;= 1 + players / 2, at most 3;
+	///   sigils are consumable. Adaptation belongs to the individual target, not a shared team budget.
 	///   one counter at a time per boss; after a counter ends the boss adapts: same counter no longer applies,
 	///   others last half as long;
 	///   duration x0.8 in expert, x0.65 in master, x1.3 when 3 aspects match.
@@ -55,9 +54,7 @@ namespace ArcaneResonance.Content.Ritual
 		private static readonly HashSet<int> areaAdapted = new();
 		private static readonly List<Func<Player, SigilData, bool>> eventCasts = new();
 
-		// M4 T0 0-10 (plan-review M1): the four celestial pillars are four independent counter targets of one moon event. They do not use the team cap
-		// (a single player has a cap of 1, so only the first pillar could be countered). pillarDone = towers (by pillar type) that already got their counter
-		// in this event; cleared when the event ends. pillarCasts = the pillar arcana's handlers (T1 registers the first one).
+		// A pillar loses shield once per lunar event. Embers are awarded independently.
 		private static readonly HashSet<int> pillarDone = new();
 		private static readonly List<Func<Player, SigilData, bool>> pillarCasts = new();
 
@@ -68,16 +65,6 @@ namespace ArcaneResonance.Content.Ritual
 		public const int MoonEventBit = 128;
 
 		public static LocalizedText CounterLine { get; private set; }
-
-		public static int TeamCounterCap
-		{
-			get {
-				int players = 0;
-				foreach (Player p in Main.ActivePlayers)
-					players++;
-				return Math.Min(3, 1 + Math.Max(1, players) / 2);
-			}
-		}
 
 		public override void OnModLoad()
 		{
@@ -211,7 +198,7 @@ namespace ArcaneResonance.Content.Ritual
 
 		/// <summary>
 		/// M4 T0 0-10: a pillar arcanum registers here (from OnModLoad). During the moon event a sigil cast calls each handler first (server / single player),
-		/// before the team cap is read, and a handler that counters a pillar through <see cref="TryApplyPillar"/> returns true. Costs no team slot.
+		/// before the ordinary boss path, and a handler that counters a pillar through <see cref="TryApplyPillar"/> returns true.
 		/// </summary>
 		public static void RegisterPillarCast(Func<Player, SigilData, bool> handler) => pillarCasts.Add(handler ?? throw new ArgumentNullException(nameof(handler)));
 
@@ -234,7 +221,7 @@ namespace ArcaneResonance.Content.Ritual
 
 		/// <summary>
 		/// M4 T0 0-10. Server / single player. The counter of a celestial pillar: the same rules as <see cref="TryApplyCounter"/> (2+ matching aspects and the form,
-		/// no stacking, adaptation, difficulty, 3 matches x1.3) except the team cap, which it neither reads nor raises. Each pillar takes it once per moon event,
+		/// no stacking, adaptation, difficulty, 3 matches x1.3) except that each pillar takes it once per moon event,
 		/// whoever casts and however many are in the world. The caller (the pillar arcanum) does what the counter means (the shield count), after this returns true.
 		/// </summary>
 		public static bool TryApplyPillar(NPC tower, SigilData sigil, int owner)
@@ -252,7 +239,7 @@ namespace ArcaneResonance.Content.Ritual
 			return true;
 		}
 
-		/// <summary>Team counters used in this fight (the debugger reads it to show that pillar counters do not touch it).</summary>
+		/// <summary>Number of reactions in this fight, for the debugger only.</summary>
 		public static int TeamCountersUsed => teamCounters;
 
 		/// <summary>Debugger only: runs the server side of a sigil cast for a player slot (the real path, pillar handlers first).</summary>
@@ -291,13 +278,11 @@ namespace ArcaneResonance.Content.Ritual
 				PillarCastSeen?.Invoke(caster, sigil); // M5 S4: the ember, independent of whether a handler counters anything
 				foreach (Func<Player, SigilData, bool> handler in pillarCasts)
 					if (handler(caster, sigil))
-						return; // a pillar was countered: no team slot, no other counter for this sigil
+						return; // a pillar was countered: no other counter for this sigil
 			}
 			// Outside boss fights a sigil is just its base effect, unless an arcanum registered an event cast (K4) and an event runs.
 			bool inEvent = eventCasts.Count > 0 && EventMask() != 0;
 			if (!bossActive && !inEvent)
-				return;
-			if (teamCounters >= TeamCounterCap)
 				return;
 
 			Player player = Main.player[from];
@@ -358,7 +343,7 @@ namespace ArcaneResonance.Content.Ritual
 
 		/// <summary>
 		/// Server / single player. The one entry that puts a counter on a boss, for sigils and wards alike (plan.md 2.2 #15):
-		/// needs 2+ matching aspects and the form; team cap (counts for wards too); no stacking; adaptation; expert x0.8,
+		/// needs 2+ matching aspects and the form; no stacking; adaptation; expert x0.8,
 		/// master x0.65, 3 matches x1.3. Returns true when the counter landed.
 		/// </summary>
 		public static bool TryApplyCounter(NPC npc, SigilData sigil, int owner, CounterSource src)
@@ -366,8 +351,6 @@ namespace ArcaneResonance.Content.Ritual
 			if (Main.netMode == NetmodeID.MultiplayerClient || npc == null || !npc.active)
 				return false;
 			if (src == CounterSource.Ward && !fightActive)
-				return false;
-			if (teamCounters >= TeamCounterCap)
 				return false;
 			// K1: a part resolves to its boss (signature, adaptation and "one at a time" are the boss's); the debuff goes on the boss,
 			// and the sync spreads it to the parts, or on the part itself when its link is singlePart (K2).
@@ -426,7 +409,7 @@ namespace ArcaneResonance.Content.Ritual
 		}
 
 		/// <summary>
-		/// K4. Server / single player. Counters event monsters in an area with one team-cap slot for the whole run: every NPC of
+		/// K4. Server / single player. Counters event monsters in an area once per effect in a fight: every NPC of
 		/// <paramref name="npcTypes"/> within <paramref name="radius"/> of <paramref name="center"/> gets the signature's counter debuff
 		/// now, and every <paramref name="rescanEvery"/> ticks the ones that appeared since get it too (with the time left), until the
 		/// window ends. The signature is the one registered on <paramref name="repType"/>, the event's representative (eclipse Mothron
@@ -441,8 +424,6 @@ namespace ArcaneResonance.Content.Ritual
 			if (Main.netMode == NetmodeID.MultiplayerClient || npcTypes == null || npcTypes.Length == 0)
 				return false;
 			if (src == CounterSource.Ward && !fightActive)
-				return false;
-			if (teamCounters >= TeamCounterCap)
 				return false;
 			Signature sig = Signatures.Get(repType);
 			int matches = Signatures.Match(sig, sigil);

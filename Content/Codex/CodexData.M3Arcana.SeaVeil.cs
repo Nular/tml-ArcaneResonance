@@ -1,3 +1,4 @@
+using ArcaneResonance.Content.Ritual;
 using ArcaneResonance.Content.Ritual.Arcana.SeaVeil;
 using Terraria.ID;
 
@@ -17,7 +18,7 @@ namespace ArcaneResonance.Content.Codex
 				.Locked(R(SeaVeilRite.ArcanumId))
 				.Item(ItemID.PirateMap).Item<Content.Potions2.MistDraught>()
 				.Npc(NPCID.PirateShip).Npc(NPCID.PirateShipCannon)
-				.See("arcana.ward", "arcana.signature", "alchemy.crystal_aspects", "rite.pedestal");
+				.Diagram(RiteKind.SeaVeil).See("arcana.ward", "arcana.signature", "alchemy.crystal_aspects", "rite.pedestal");
 
 			// Leads in from the older pages (the three-state codex shows a locked page only when an open page mentions it).
 			CodexRegistry.Get("arcana.overview")?.See("arcana.pirate");

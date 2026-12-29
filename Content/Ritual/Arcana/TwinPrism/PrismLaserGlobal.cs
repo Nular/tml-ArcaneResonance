@@ -31,7 +31,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TwinPrism
 	{
 		public const byte EventRefract = 1;
 		private const float MaxSpeed = 32f;
-		private const int MaxDamage = 500;
 
 		/// <summary>Debugger switch (server / single player): turn every laser eye laser that touches a prism, with or without the counter.</summary>
 		internal static bool DebugAlways;
@@ -81,15 +80,28 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TwinPrism
 
 		private static void Turn(Projectile laser, NPC eye, int owner)
 		{
-			Vector2 at = laser.Center;
-			Vector2 back = (eye.Center - at).SafeNormalize(-laser.velocity.SafeNormalize(Vector2.UnitX));
-			Vector2 vel = back * Math.Max(laser.velocity.Length(), 8f);
-			int damage = Math.Max(1, laser.damage / 2);
-			int identity = laser.identity, laserOwner = laser.owner;
-			laser.Kill();
 			Turned++;
+			Refract(laser, owner, laser.Center, eye.Center - laser.Center);
+		}
+
+		// Kill sends message 29 for the local owner's projectile (including the server's own,
+		// owner 255). Only send it ourselves when the shot belonged to someone else.
+		internal static void Stop(Projectile shot)
+		{
+			int identity = shot.identity, owner = shot.owner;
+			shot.Kill();
+			if (Main.netMode == NetmodeID.Server && owner != Main.myPlayer)
+				NetMessage.SendData(MessageID.KillProjectile, -1, -1, null, identity, owner);
+		}
+
+		// A manual mirror returns a bolt along the incoming line. The automatic prism aims at the eye.
+		internal static void Refract(Projectile shot, int owner, Vector2 at, Vector2 direction)
+		{
+			Vector2 back = direction.SafeNormalize(-shot.velocity.SafeNormalize(Vector2.UnitX));
+			Vector2 vel = back * Math.Max(shot.velocity.Length(), 8f);
+			int damage = Math.Max(1, shot.damage / 2);
+			Stop(shot);
 			if (Main.netMode == NetmodeID.Server) {
-				NetMessage.SendData(MessageID.KillProjectile, -1, -1, null, identity, laserOwner);
 				if (owner < 0 || owner >= Main.maxPlayers || !Main.player[owner].active)
 					return;
 				ModPacket p = ArcanaNet.StartEvent(RiteKind.TwinPrism, EventRefract);
@@ -124,7 +136,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TwinPrism
 			if (vel.Length() > MaxSpeed)
 				vel = vel.SafeNormalize(Vector2.UnitX) * MaxSpeed;
 			Projectile.NewProjectile(Main.player[owner].GetSource_Misc("PrismRefract"), at, vel, ModContent.ProjectileType<PrismBoltProj>(),
-				Math.Clamp(damage, 1, MaxDamage), 0f, owner, PrismBoltProj.ModeRefract);
+				damage, 0f, owner, PrismBoltProj.ModeRefract);
 			if (Main.dedServ)
 				return;
 			float k = FxSafety.Intensity(owner, at, 160f);

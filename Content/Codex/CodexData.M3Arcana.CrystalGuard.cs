@@ -1,3 +1,4 @@
+using ArcaneResonance.Content.Ritual;
 using ArcaneResonance.Content.Ritual.Arcana.CrystalGuard;
 using Terraria.ID;
 
@@ -17,7 +18,7 @@ namespace ArcaneResonance.Content.Codex
 				.Locked(R(CrystalGuardRite.ArcanumId))
 				.Item(ItemID.DD2ElderCrystal).Item(ItemID.DD2ElderCrystalStand).Item<Content.Potions2.GuardDraught>()
 				.Tile(TileID.ElderCrystalStand).Npc(NPCID.DD2EterniaCrystal)
-				.See("arcana.ward", "arcana.signature", "alchemy.crystal_aspects", "rite.pedestal");
+				.Diagram(RiteKind.CrystalGuard).See("arcana.ward", "arcana.signature", "alchemy.crystal_aspects", "rite.pedestal");
 
 			// Leads in from the older pages (the three-state codex shows a locked page only when an open page mentions it).
 			CodexRegistry.Get("arcana.overview")?.See("arcana.oldones");

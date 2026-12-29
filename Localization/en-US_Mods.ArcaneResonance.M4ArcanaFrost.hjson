@@ -4,7 +4,7 @@ Ritual: {
 	Triggered: The hearth core lights: a warm place in the frost!
 }
 
-Rumor.Coals: On a Frost Moon night you can set a hearth on the surface. Players in range cannot be frozen, and the Ice Queen's ice flies slower.
+Rumor.Coals: Look into a campfire in the snow. Prepare a hearth for the watch before the Frost Moon rises.
 
 Buffs: {
 	HearthDebuff: {

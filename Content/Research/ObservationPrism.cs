@@ -117,8 +117,8 @@ namespace ArcaneResonance.Content.Research
 				CombatText.NewText(player.Hitbox, ink, learned.Name);
 				if (learned.Glyph != null)
 					Main.NewText(FieldStudy.Learned(learned.Glyph.Id.ToString()), ink);
-				if (learned.Slumber)
-					Main.NewText(FieldStudy.Learned("Slumber"), gold);
+				if (learned.Rite != null)
+					Main.NewText(learned.Lesson, gold);
 				sound = SoundID.Item4 with { Pitch = 0.45f };
 				strength = 1f;
 			}

@@ -88,6 +88,25 @@ internal static class FieldCounterRegression
 			NPC eye = Main.npc[5] = Boss(NPCID.Retinazer, 5);
 			typeof(NPC).GetField("_globals", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(eye, globals);
 			ObserveAndDodge(eye, names, check);
+			names.Initialize();
+			foreach (int type in new[] { NPCID.KingSlime, NPCID.QueenBee }) {
+				TrueNamePlayer.AddMove(Main.LocalPlayer, type, 1);
+				TrueNamePlayer.AddMove(Main.LocalPlayer, type, 2);
+				TrueNamePlayer.AddMove(Main.LocalPlayer, type, 2);
+			}
+			check("真名点唱跨页累积，重复招式只点亮一次",
+				names.LitInWorld(8) == 4 && ArcaneResonance.Content.Ritual.Arcana.Cultist.TrueNameSongRite.LitOf(Main.LocalPlayer) == 4);
+			int oldInvasion = Main.invasionType;
+			try {
+				Main.invasionType = InvasionID.PirateInvasion;
+				var ward = new WardData { Core = new Point(50, 50) };
+				var gunner = new NPC { active = true, type = NPCID.PirateDeadeye, Center = new Vector2(800, 800) };
+				bool Wakes() => ArcaneResonance.Content.Ritual.Arcana.SeaVeil.SeaVeilRite.Triggers(ward, gunner);
+				bool firstWave = Wakes();
+				gunner.type = NPCID.Zombie;
+				check("海雾帷首批海盗就起雾，普通路人不触发", firstWave && !Wakes());
+			}
+			finally { Main.invasionType = oldInvasion; }
 			Main.dedServ = true;
 			Mirrors(eye, globals, check);
 		}

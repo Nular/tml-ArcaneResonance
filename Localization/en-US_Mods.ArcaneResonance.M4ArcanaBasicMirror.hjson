@@ -1,16 +1,12 @@
 Items: {
-	CoreLine: Core: {0}
-	ResidualLine: Residual sigil: no counter effect
-
 	GenericMirrorSigil: {
-		DisplayName: Universal Mirror Sigil
+		DisplayName: Glass Curtain Sigil
 		Tooltip:
 			'''
-			Stands a mirror curtain in front of you toward the cursor for 8 s: it absorbs shots fired by non-boss enemies, and enemies touching it take damage
-			No counter effect
-			"The curtain absorbs shots from non-boss enemies, and enemies that touch it take damage."
+			Raise a mirror that follows your aim for 8 seconds
+			Blocks incoming arrows, stingers and similar shots and hurts enemies on contact
 			'''
 	}
 }
 
-Projectiles.MirrorCurtainProj.DisplayName: Mirror Curtain
+Projectiles.MirrorCurtainProj.DisplayName: Glass Curtain

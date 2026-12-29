@@ -141,7 +141,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SkySeal
 
 		/// <summary>A star core that matches all three aspects of the Moon Lord's signature (m4-systems 10.3: "only 2 does not count").</summary>
 		public static bool CoreOk(CrystalData core) =>
-			core.IsStarCore && Signatures.Get(NPCID.MoonLordCore) is Signature sig && Signatures.Match(sig, new SigilData(core, RiteForm.Seal, false)) == sig.Aspects.Length;
+			core.IsStarCore && core.CountMatches(SignatureAspects) == 3;
 
 		/// <summary>Part test of the K1 link: the part's ai[3] is the core's NPC index (vanilla writes it for the head, the hands and, by copying, the free eyes).</summary>
 		internal static bool OwnedByCore(NPC core, NPC part) => core.type == NPCID.MoonLordCore && part.ai[3] == core.whoAmI;

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using ArcaneResonance.Common.Aura;
 using ArcaneResonance.Common.Data;
 using ArcaneResonance.Common.Players;
@@ -264,31 +265,38 @@ namespace ArcaneResonance.Content.Ritual
 			// The work item (if any is placed) is the real disambiguator, so it narrows first.
 			if (workOk != null)
 				Narrow(tied, workOk);
-			if (offeringsOk != null)
-				Narrow(tied, offeringsOk);
+			bool packed = offeringsOk != null && Narrow(tied, offeringsOk);
 			// An incomplete set should lead to a useful shopping list, not a locked late-game recipe
 			// that accepts the same crystal. A uniquely prepared recipe still gets its own lock message.
 			if (unlocked != null)
 				Narrow(tied, r => r.KnownBy(unlocked));
 			bool hasCore = !core.IsEmpty;
-			Narrow(tied, r => hasCore && r.CoreOk != null && r.CoreOk(core));
-			Narrow(tied, r => !hasCore || r.CoreOk == null || r.CoreOk(core));
+			// With both sets packed, an empty circle suggests the batch. Inserting a crystal
+			// suggests the infused spell. Ctrl can still pick either, including a tinted batch.
+			if (!hasCore)
+				Narrow(tied, r => r.Standalone);
+			else if (!Narrow(tied, r => r.CoreOk != null && r.CoreOk(core))) {
+				Narrow(tied, r => r.CoreOk == null);
+				if (!packed)
+					Narrow(tied, r => r.Standalone);
+			}
 			Narrow(tied, r => r.Time == null || r.Time());
 			if (siteOk != null)
 				Narrow(tied, siteOk);
-			return tied.Find(r => r.Preferred && !r.Fallback) ?? tied.Find(r => !r.Fallback) ?? tied[0]; // a Fallback recipe only wins when nothing else is left
+			// With two equally suitable recipes, use a stable id, independent of mod load order.
+			return tied.MinBy(r => (r.Fallback, !r.Preferred, r.Kind));
 		}
 
-		/// <summary>Keeps only the recipes that pass, unless none would be left.</summary>
-		private static void Narrow(List<RiteRecipe> list, Func<RiteRecipe, bool> keep)
+		private static bool Narrow(List<RiteRecipe> list, Func<RiteRecipe, bool> keep)
 		{
 			if (list.Count <= 1)
-				return;
-			List<RiteRecipe> pass = list.FindAll(r => keep(r));
+				return false;
+			var pass = list.FindAll(r => keep(r));
 			if (pass.Count == 0)
-				return;
+				return false;
 			list.Clear();
 			list.AddRange(pass);
+			return true;
 		}
 
 		/// <summary>Checks everything except the offerings (the server cannot see inventories).</summary>

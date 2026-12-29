@@ -1,16 +1,19 @@
+using ArcaneResonance.Content.Ritual;
 using ArcaneResonance.Content.Ritual.Arcana.BasicMirror;
 
 namespace ArcaneResonance.Content.Codex
 {
 	public static partial class CodexData
 	{
-		/// <summary>
-		/// M4 generic arcanum, mirror (T5-c) (M4 plan 2.2 0-12): the page "arcana.basics" is written in CodexData.M4Arcana.BasicBind.cs (one page for the four plain arcana, its text in
-		/// Localization/*_Mods.ArcaneResonance.Codex.M4ArcanaBasicBind.hjson). This file only hangs the sigil on it, so P on the sigil opens the page.
-		/// </summary>
 		private static void M4ArcanaBasicMirror()
 		{
-			CodexRegistry.Get("arcana.basics")?.Item<GenericMirrorSigil>();
+			E("arcana.curtain", "arcana").TextPrefix("M4ArcanaBasicMirror")
+				.Locked(Any(R(MirrorRite.ArcanumId), Owned<GenericMirrorSigil>()))
+				.Item<GenericMirrorSigil>().Diagram(RiteKind.MirrorBasic)
+				.See("arcana.basics", "research.n_mirror", "arcana.eye", "rite.pedestal");
+			CodexIndex.RegisterAlias("arcana.curtain", "折光镜幕", "折光镜幕秘印");
+			CodexRegistry.Get("research.n_mirror")?.See("arcana.curtain");
+			CodexRegistry.Get("arcana.eye")?.See("arcana.curtain");
 		}
 	}
 }

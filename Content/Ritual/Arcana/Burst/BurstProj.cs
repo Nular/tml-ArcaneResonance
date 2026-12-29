@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Fx;
+using ArcaneResonance.Content.Ritual.Arcana.GenericArcana;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -12,7 +13,7 @@ using Terraria.ModLoader;
 namespace ArcaneResonance.Content.Ritual.Arcana.Burst
 {
 	/// <summary>
-	/// 通用爆发 base effect: a triangle circle stands up where it was cast, charges for 0.75 s, then detonates three times
+	/// 三鸣焰 base effect: a triangle circle stands up where it was cast, charges for 0.75 s, then detonates three times
 	/// (0.33 s apart), radius 16 tiles. Each detonation hits every enemy inside once. It does not move, so its world particles stay where they are born.
 	/// Drawn behind NPCs and every projectile: lines, sprites and particles only, no filled area (chosen-design 6.3).
 	/// </summary>
@@ -55,9 +56,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Burst
 
 		private int Age => ChargeTicks + WaveGap * (Waves - 1) + AfterTicks - Projectile.timeLeft;
 
-		private static Color Fire => AspectRegistry.Get(AspectRegistry.Fire).Color;
+		private Color Fire => Projectile.ai[1] == 0 ? AspectRegistry.Get(AspectRegistry.Fire).Color : GenericTint.A(Projectile);
 
-		private static Color Order => AspectRegistry.Get(AspectRegistry.Order).Color;
+		private Color Order => Projectile.ai[1] == 0 ? AspectRegistry.Get(AspectRegistry.Order).Color : GenericTint.B(Projectile);
 
 		/// <summary>Index of the wave that goes off at this age, or -1.</summary>
 		private static int WaveAt(int age)

@@ -1,30 +1,14 @@
 Entries: {
 	arcana: {
 		prime: {
-			Title: Skeletron Prime - Gear Lock
-			Hint: Learn the seal diagram, then gather an Order-Earth crystal, cogs and wire.
-			Brief: Order-Earth, seal; the arm nearest your cursor is locked
-			Lore: When you cast Gear Lock on Skeletron Prime, the arm nearest your cursor is the one that locks.
-			What:
-				'''
-				Signature: Order fixed, the second aspect is Earth or Air depending on the world, seal form. Counter "Gear lock" lasts 20 s (expert 16 s, master 13 s):
-				· It lands only on the one arm nearest your cursor, one of the cannon, saw, vice and laser; the other three carry on.
-				· That arm stops for 1.5 s in every 3 s, moves 25% slower, and attacks about half as often.
-				· If all four arms are gone, the counter lands on the body and does nothing.
-				When the counter ends it has adapted: it will not work a second time in the same fight.
-				Sigil effect: a cog rune fired toward the cursor. The first enemy it hits takes 24 base damage and is held: a normal enemy is rooted for 2 s; a boss or a part of one is slowed 15% for 3 s.
-				'''
-			How:
-				'''
-				Preparation:
-				· Research: the second-tier circles note, which also opens the seal diagram.
-				· Diagram: at least 2 chain stakes per side, at least 8 chalk marks; the core is an Order-Earth crystal. If this world's second aspect is Air, the core is an Order-Air crystal.
-				· Wire: a wire of one colour must run from a stake on the left to a stake on the right. Wire on a stake's tiles, or right next to them, counts as joined. Lay it with a wrench, any colour.
-				· Offerings: 10 cogs, 5 souls of fright, 30 wire.
-				· Time: night. The rite takes 50 s. Without the wire it makes a residual sigil.
-				Margin: while the rite runs, the wire is checked once a second. If it is cut, the rite fails: half of the offerings come back and the crystal stays in the core. Leave the wire alone once you begin.
-				'''
-			Obtain: The sigil is made by the rite, not crafted. Cogs and wire can be crafted, or found in underground chests.
+			Title: Gear Lock
+			Hint: Study Second Circles.
+			Brief: Stop the first enemy in the line of fire.
+			Lore: Pin the lead enemy, then choose a side to slip past.
+			What: The first target takes 24 base damage. Ordinary foes stop for 2 seconds. Bosses and their parts slow by 15% for 3 seconds.
+			How: Study Second Circles. Connect the two sides with a single wire color. Start at night with a core containing Order. Keep the wire intact for 50 seconds. Cutting it fails the rite and returns half the offerings.
+			Obtain: Buy Cogs from the Steampunker and Wire from the Mechanic.
+			Witness: One arm of Skeletron Prime jammed while the other arms kept moving.
 		}
 	}
 }

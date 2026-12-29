@@ -1,0 +1,13 @@
+Entries: {
+	arcana: {
+		gather: {
+			Title: Gathering Bell
+			Hint: Study Sigil Making or Three Stars as One. Bell stands require Hardmode.
+			Brief: Pull a crowd toward the cursor, then collect nearby drops after the blast.
+			Lore: Put a bell in the middle of a scattered group and save yourself the trip to collect the loot.
+			What: Place the bell up to 30 tiles away. For 2 seconds it draws movable regular enemies within 40 tiles toward itself. It then bursts, hitting enemies within 8 tiles.
+			How: Aim an area spell at the bell while enemies gather. For 4 seconds after the blast, pick up drops within 40 tiles of you. Leave room in your inventory.
+			Obtain: Study Sigil Making or Three Stars as One. Place 2 summon bells on each side and draw 6 chalk marks. Bring 1 Soul of Night and 5 silk. Start anywhere at any time. The rite makes 4 sigils in 6 seconds without a crystal. Craft a stand with 10 stone blocks, 2 Souls of Night and 3 silk at a Mythril or Orichalcum Anvil.
+		}
+	}
+}

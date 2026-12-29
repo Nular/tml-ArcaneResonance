@@ -87,6 +87,21 @@ internal static partial class FirstStepsRegression
 			check("未读字形深层就能在第三页拼投射、治疗、浮空", !ap.IsUnlocked(A1ResearchIds.NoteGlyphsDeep)
 				&& book.SetPage(2, new[] { Bolt, Heal, Gust }, p)
 				&& book.ParsedOf(2).Sentences.Single().Equals(new SpellChain(Bolt, Heal, Gust)));
+			Main.raining = false;
+			bool dry = !Block(TileID.Pumpkins).Study.Any;
+			Main.raining = true;
+			check("晴天读过的南瓜，淋雨后可再观察学湿木咒", dry && Read(Block(TileID.Pumpkins)).Rite == ArcaneResonance.Content.Ritual.Arcana.Pumpkin.WetWoodRite.ArcanumId);
+			Main.raining = false;
+			bool bare = !Block(TileID.Meteorite).Study.Any;
+			tile.YellowWire = true;
+			check("给陨石接上电线再观察，学磁乱结界", bare && Read(Target()).Rite == ArcaneResonance.Content.Ritual.Arcana.Martian.MagnetChaosRite.ArcanumId);
+			tile.YellowWire = false;
+			bool snow = p.ZoneSnow;
+			p.ZoneSnow = false;
+			bool warm = !Block(TileID.Campfire).Study.Any;
+			p.ZoneSnow = true;
+			check("雪原营火教炉心，平地营火仍只给魔素", warm && Read(Target()).Rite == ArcaneResonance.Content.Ritual.Arcana.Frost.FrostHearthRite.ArcanumId);
+			p.ZoneSnow = snow;
 			check("发光蘑菇草地教辉光", Read(Block(TileID.MushroomGrass)).Glyph?.Id == Light);
 			var npc = Main.npc[0] = new NPC { active = true, width = 24, height = 16, Center = p.Center };
 			ScanTarget Creature(int id)
@@ -118,7 +133,7 @@ internal static partial class FirstStepsRegression
 			typeof(ModType<Item>).GetProperty("Entity").SetValue(def.Herb, new Item { type = ItemID.SmokeBomb });
 			ushort dew = Register(new BiomeHerbTile(def));
 			check("烟露草未成熟时没有秘仪，成熟才学会安眠香云，仍要自己学领域法阵图",
-				!Read(Block(dew, HerbTileBase.StageWidth)).Any && Read(Block(dew, flower)) is { Slumber: true, Glyph: null }
+				!Read(Block(dew, HerbTileBase.StageWidth)).Any && Read(Block(dew, flower)) is { Rite: SleepCloudRite.ArcanumId, Glyph: null }
 				&& ap.IsUnlocked(SleepCloudRite.ArcanumId) && !ap.IsUnlocked(ResearchIds.DiagramDomain));
 			var save = new TagCompound();
 			ap.SaveData(save);
@@ -127,7 +142,7 @@ internal static partial class FirstStepsRegression
 			check("重进保留学到的五个字和秘仪，重扫不会重复获得",
 				new[] { Heal, Gust, Soak, Light, Seek }.All(g => ap.IsUnlocked(GlyphTable.Get(g).ResearchId)) && !Read(Target()).Any);
 			ap.Initialize();
-			check("先看到成熟烟露草也能同时学会治疗和秘仪", Read(Target()) is { Slumber: true, Glyph.Id: Heal });
+			check("先看到成熟烟露草也能同时学会治疗和秘仪", Read(Target()) is { Rite: SleepCloudRite.ArcanumId, Glyph.Id: Heal });
 			var note = ResearchData.Notes[ResearchData.NoteIndex(A1ResearchIds.NoteGlyphsDeep)];
 			var cost = HexBoard.Cost(note, HexBoard.NewBoard(), true);
 			foreach (var pair in cost.Entries)

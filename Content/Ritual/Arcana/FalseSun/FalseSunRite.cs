@@ -4,6 +4,7 @@ using ArcaneResonance.Common.Research;
 using ArcaneResonance.Content.Alchemy;
 using ArcaneResonance.Content.Research;
 using ArcaneResonance.Content.Ritual.Counters;
+using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
 using Terraria;
 using Terraria.ID;
 using Terraria.Localization;
@@ -110,9 +111,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.FalseSun
 			Mod.GetLocalization("Research.Names." + ArcanumId.Replace('.', '_'), () => "Arcanum: False Sun");
 		}
 
-		/// <summary>Matches Mothron's signature in 2 aspects.</summary>
-		public static bool CoreOk(CrystalData core) =>
-			!core.IsEmpty && Signatures.Get(NPCID.Mothron) is Signature sig && Signatures.Match(sig, new SigilData(core, RiteForm.Mirror, false)) >= 2;
+		public static bool CoreOk(CrystalData core) => ArcanaAspects.HasBase(core, AspectRegistry.Fire);
 
 		/// <summary>
 		/// Server / single player, a sigil cast while an event runs and no boss counter landed (SigilSystem.ServerCast). The sun this caster just made is the centre of

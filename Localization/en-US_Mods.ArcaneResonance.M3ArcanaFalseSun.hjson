@@ -5,12 +5,11 @@ Items: {
 		DisplayName: False Sun Sigil
 		Tooltip:
 			'''
-			A false sun rises at the cursor for 16 s and scorches enemies within 22 tiles
-			In an eclipse: a Mothron in its light lays half as many eggs
-			"In an eclipse, aim it at a Mothron and it lays half as many eggs."
+			Hang a small sun at your cursor for 16 seconds
+			Illuminates the area and scorches enemies within 22 tiles
 			'''
 		CoreLine: Core: {0}
-		ResidualLine: Residual sigil: no counter effect
+		ResidualLine: Residual sigil casts the spell without the crystal wave
 	}
 }
 

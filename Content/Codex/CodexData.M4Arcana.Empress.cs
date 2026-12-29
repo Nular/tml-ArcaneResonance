@@ -1,3 +1,4 @@
+using ArcaneResonance.Content.Ritual;
 using ArcaneResonance.Content.Ritual.Arcana.Empress;
 using Terraria.ID;
 
@@ -15,7 +16,7 @@ namespace ArcaneResonance.Content.Codex
 			E("arcana.empress", "arcana").TextPrefix("M4ArcanaEmpress")
 				.Locked(Any(R(EmpressRite.ArcanumId), Owned<DuskVeilSigil>()))
 				.Item<DuskVeilSigil>().Npc(NPCID.HallowBoss).Npc(NPCID.EmpressButterfly)
-				.See("arcana.domain", "arcana.signature", "rite.pedestal", "research.n_lightlaw");
+				.Diagram(RiteKind.TwilightVeil).See("arcana.domain", "arcana.signature", "rite.pedestal", "research.n_lightlaw");
 
 			// Names the text may use as links: the page opens from a click on these words.
 			CodexIndex.RegisterAlias("arcana.empress", "暮帘", "暮帘秘印");

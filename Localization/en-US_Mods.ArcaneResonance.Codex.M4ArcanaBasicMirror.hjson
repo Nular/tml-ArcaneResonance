@@ -1,0 +1,13 @@
+Entries: {
+	arcana: {
+		curtain: {
+			Title: Glass Curtain
+			Hint: Study Mirror or get a Glass Curtain sigil.
+			Brief: Aim toward incoming shots to raise a mirror in front of you for 8 seconds.
+			Lore: Archers blocking your path? Raise a mirror and turn it as you walk.
+			What: The mirror follows your aim. It blocks incoming arrows, stingers and similar shots and hurts enemies who touch it. Dodge sustained beams and hazards on the ground.
+			How: Aim into the incoming fire. Teammates can shelter behind you. The mirror only covers your front, so watch your back as you turn.
+			Obtain: Study Mirror. Place 2 mirror pedestals on each side of the rite core and draw 4 chalk marks. Bring 8 glass and 1 lens. Start anywhere at any time. The rite makes 4 sigils in 6 seconds without a crystal.
+		}
+	}
+}

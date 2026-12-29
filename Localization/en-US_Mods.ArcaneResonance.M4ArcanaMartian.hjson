@@ -4,7 +4,7 @@ Ritual: {
 	Triggered: The magnetic ward unfolds: their machines stumble in the wandering field!
 }
 
-Rumor.Field: During the Martian Madness you can set a magnetic ward. The saucer slows down, and shields often fail to come back.
+Rumor.Field: Look through a prism at a piece of meteorite after you wire it up. See how the pattern changes.
 
 Buffs: {
 	MagnetDebuff: {

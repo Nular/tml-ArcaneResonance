@@ -1,3 +1,4 @@
+using ArcaneResonance.Content.Ritual;
 using ArcaneResonance.Content.Ritual.Arcana.Duke;
 using Terraria.ID;
 
@@ -17,7 +18,7 @@ namespace ArcaneResonance.Content.Codex
 				.Locked(Any(R(StillWindRite.ArcanumId), Owned<StillWindSigil>()))
 				.Item<StillWindSigil>()
 				.Npc(NPCID.DukeFishron).Npc(NPCID.Sharkron).Npc(NPCID.Sharkron2)
-				.See("rite.weather_wind", "arcana.pirate", "arcana.signature", "alchemy.crystal_aspects", "rite.pedestal");
+				.Diagram(RiteKind.StillWind).See("rite.weather_wind", "arcana.pirate", "arcana.signature", "alchemy.crystal_aspects", "rite.pedestal");
 
 			// Names the text may use as links: the page opens from a click on these words.
 			CodexIndex.RegisterAlias("arcana.duke", "静风咒", "静风咒秘印", "猪龙鱼公爵");

@@ -10,19 +10,15 @@ using Terraria.ModLoader.IO;
 
 namespace ArcaneResonance.Content.Ritual
 {
-	/// <summary>
-	/// Shared sigil item (chosen-design 4.5 / 4.7): single use, never stacks (F1: no per-fight limit for a player).
-	/// Use = spawn the base effect locally (<see cref="SpawnBase"/>), then ask the server for the counter (<see cref="SigilSystem"/>)
-	/// and record the try in the codex. Subclasses only set the look and the base effect.
-	/// Tooltip lines: Items.{Name}.CoreLine and Items.{Name}.ResidualLine.
-	/// </summary>
+	/// <summary>The spell is always cast. Only crystal-powered sigils have a second effect.</summary>
 	public abstract class SigilItemBase : ModItem
 	{
 		public SigilData Data { get; private set; }
+		public virtual bool CanResonate => true;
 
 		public void SetData(SigilData data) => Data = data;
 
-		/// <summary>Research id of the arcanum, for the codex "tries" page.</summary>
+		/// <summary>Research id of the arcanum.</summary>
 		protected abstract string ArcanumId { get; }
 
 		/// <summary>Owner's client: spawn the base effect projectile(s).</summary>
@@ -46,14 +42,17 @@ namespace ArcaneResonance.Content.Ritual
 
 		public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
 		{
+			if (player.whoAmI != Main.myPlayer || Main.dedServ)
+				return false;
 			SpawnBase(player, source, type, damage, knockback);
-			SigilSystem.RequestCast(Data, Main.MouseWorld); // the cursor picks the target among several (K2)
-			// Codex "tries" page (A1 report 3.3): how well this sigil matched each boss in range.
-			foreach (NPC npc in Main.ActiveNPCs) {
-				if (!Common.BossFight.Counts(npc) || npc.Distance(player.Center) > SigilSystem.CounterRange || Signatures.Get(npc.type) is not Signature sig)
-					continue;
-				Research.CodexSystem.RecordAttempt(npc.type, ArcanumId, Signatures.Match(sig, Data));
-			}
+			player.GetModPlayer<global::ArcaneResonance.Content.Codex.CodexPlayer>().RecordSigil(Item);
+			if (!CanResonate || Data.Core.IsEmpty)
+				return false;
+			if (!Data.Residual)
+				SigilWave.Release(player, source, Data.Core);
+			// A matching Summon core can still collect an ember from a pillar with a residual sigil.
+			if (!Data.Residual || Data.Form == RiteForm.Summon)
+				SigilSystem.RequestCast(Data, Main.MouseWorld);
 			return false;
 		}
 
@@ -64,17 +63,7 @@ namespace ArcaneResonance.Content.Ritual
 			tooltips.Add(new TooltipLine(Mod, "SigilCore", Mod.GetLocalization($"Items.{Name}.CoreLine").Format(Data.Core.AspectText)) { OverrideColor = Data.Core.Color });
 			if (Data.Residual) {
 				tooltips.Add(new TooltipLine(Mod, "SigilResidual", Mod.GetLocalization($"Items.{Name}.ResidualLine").Value) { OverrideColor = Color.Gray });
-				return;
 			}
-			var advice = this switch {
-				MirrorVeilSigil => SigilAdvice.For(RiteKind.MirrorVeil),
-				MountainSealSigil => SigilAdvice.For(RiteKind.MountainSeal),
-				_ => null
-			};
-			if (advice?.UseHint(Data) is { Text: not null } hint)
-				tooltips.Add(new TooltipLine(Mod, "SigilTarget", hint.Text) {
-					OverrideColor = hint.Matched ? new Color(150, 235, 175) : Color.Orange
-				});
 		}
 
 		public override void SaveData(TagCompound tag) => tag["data"] = Data.Save();

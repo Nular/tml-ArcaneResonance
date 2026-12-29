@@ -218,6 +218,9 @@ namespace ArcaneResonance.Content.Ritual
 		/// </summary>
 		public bool Fallback;
 
+		/// <summary>Made in batches. The crystal may tint the spell, but it stays on the altar.</summary>
+		internal bool Standalone;
+
 		/// <summary>
 		/// M4 T3: the recipe that wins the last tie (every narrowing step passed by several recipes) whatever the registration order. Used where two rites on one
 		/// pedestal can both be fully prepared (star core vs fusing: both offering sets carried, night, space, aura 500): the one with the narrower conditions wins.

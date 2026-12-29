@@ -148,8 +148,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.CrystalGuard
 
 		public override void Unload() => states.Clear();
 
-		public static bool CoreOk(CrystalData core) =>
-			Signatures.Get(SignatureNpc) is Signature sig && Signatures.Match(sig, new SigilData(core, RiteForm.Seal, false)) >= 2;
+		public static bool CoreOk(CrystalData core) => ArcanaAspects.HasBase(core, AspectRegistry.Order);
 
 		/// <summary>
 		/// True when a tile of the Eternia Crystal stand (vanilla ElderCrystalStand, 466) lies within range tiles of the core's tile (a circle).

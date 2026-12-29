@@ -85,7 +85,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.GearLock
 				CoreOk = CoreOk,
 				ResidualAllowed = true,
 				Output = RiteOutput.Sigil,
-				Offerings = () => new (int, int)[] { (ItemID.Cog, 10), (ItemID.SoulofFright, 5), (ItemID.Wire, 30) },
+				Offerings = () => new (int, int)[] { (ItemID.Cog, 6), (ItemID.Chain, 3), (ItemID.Wire, 12) },
 				Time = () => !Main.dayTime,
 				Site = te => WiredAcross(te.Position.X, te.Position.Y),
 				DurationTicks = BuildTicks,
@@ -119,8 +119,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.GearLock
 			Mod.GetLocalization("M3ArcanaGearLock.Ritual.WireCut", () => "The wire is cut - the gears spin free, and the lock comes undone!");
 		}
 
-		public static bool CoreOk(CrystalData core) =>
-			Signatures.Get(NPCID.SkeletronPrime) is Signature sig && Signatures.Match(sig, new SigilData(core, RiteForm.Seal, false)) >= 2;
+		public static bool CoreOk(CrystalData core) => ArcanaAspects.HasBase(core, AspectRegistry.Order);
 
 		// ---------- the wire ----------
 

@@ -1,3 +1,4 @@
+using ArcaneResonance.Content.Ritual;
 using ArcaneResonance.Content.Ritual.Arcana.Cultist;
 using Terraria.ID;
 
@@ -15,7 +16,7 @@ namespace ArcaneResonance.Content.Codex
 			E("arcana.cultist", "arcana").TextPrefix("M4ArcanaCultist")
 				.Locked(Any(R(TrueNameSongRite.ArcanumId), Owned<TrueNameCarolSigil>()))
 				.Item<TrueNameCarolSigil>().Npc(NPCID.CultistBoss).Npc(NPCID.CultistBossClone).Npc(NPCID.CultistDevote).Npc(NPCID.CultistArcherBlue).Npc(NPCID.CultistArcherWhite)
-				.See("research.truename", "arcana.signature", "arcana.pillar", "npc.scholar");
+				.Diagram(RiteKind.TrueNameSong).See("research.truename", "arcana.signature", "arcana.pillar", "npc.scholar");
 
 			// Names the text may use as links: the page opens from a click on these words.
 			CodexIndex.RegisterAlias("arcana.cultist", "真名点唱", "真名点唱秘印");

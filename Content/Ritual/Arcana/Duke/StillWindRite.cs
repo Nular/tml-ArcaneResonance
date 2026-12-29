@@ -139,10 +139,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Duke
 		public static bool Calm() => Math.Abs(Main.windSpeedTarget) < CalmBelow;
 
 		/// <summary>The offerings: a truffle worm, two buckets of water, five souls of flight. Called again by the debugger.</summary>
-		public static (int type, int stack)[] Offerings() => new (int, int)[] { (ItemID.TruffleWorm, 1), (ItemID.WaterBucket, 2), (ItemID.SoulofFlight, 5) };
+		public static (int type, int stack)[] Offerings() => new (int, int)[] { (ItemID.Coral, 3), (ItemID.WaterBucket, 2), (ItemID.SoulofFlight, 5) };
 
-		public static bool CoreOk(CrystalData core) =>
-			Signatures.Get(NPCID.DukeFishron) is Signature sig && Signatures.Match(sig, new SigilData(core, RiteForm.Domain, false)) >= 2;
+		public static bool CoreOk(CrystalData core) => ArcanaAspects.HasBase(core, AspectRegistry.Water);
 
 		private static void Complete(RiteCoreTE te, Player starter, bool residual)
 		{

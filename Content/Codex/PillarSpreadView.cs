@@ -136,7 +136,7 @@ namespace ArcaneResonance.Content.Codex
 			Item spare = null;
 			for (int slot = 0; slot < 50; slot++) {
 				Item item = player.inventory[slot];
-				if (item.IsAir || item.ModItem is not SigilItemBase sigil || sigil.Data.Form != RiteForm.Summon ||
+				if (item.IsAir || item.ModItem is not SigilItemBase { CanResonate: true } sigil || sigil.Data.Form != RiteForm.Summon ||
 					!PillarResonanceRite.CoreOk(row, sigil.Data.Core))
 					continue;
 				if (!sigil.Data.Residual)

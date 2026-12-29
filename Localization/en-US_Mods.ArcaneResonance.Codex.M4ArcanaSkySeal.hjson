@@ -1,28 +1,14 @@
 Entries: {
 	arcana: {
 		skyseal: {
-			Title: Moon Lord - Sky Seal
-			Hint: Study Three Stars as One after the Lunatic Cultist. Holding the sigil or having collected all four embers also opens this page.
-			Brief: Gather all four Resonance Embers and perform the rite in space to stop one entire deathray.
-			Lore: Leave one pillar standing. Claim its ember first, then take all four embers into space to prepare for your first Moon Lord fight.
-			What:
-				'''
-				The Moon Lord has a Seal signature of Void, Order and Chaos. Sky Seal requires a star core with all three. Once countered, the next deathray from the head or a free eye shatters at its source.
-				Other full Seal sigils can help too. Match only two aspects and the ray still hurts, but turns at 70% of its normal speed.
-				The counter waits up to 3 minutes for a ray before its timer starts. Base duration is 60 s in Classic, 48 s in Expert and 39 s in Master. Matching all three adds 30%.
-				The first ray consumes the seal and the Moon Lord adapts. Dodge the next ray yourself.
-				Sigil effect: a column of sealing light falls at the cursor (within 40 tiles), radius 14 tiles, 90 base damage. For the next 10 s, shots fired by enemies within 40 tiles of it are 15% slower (death rays excluded).
-				'''
-			How:
-				'''
-				Set up in space first. As long as one pillar stands, you have time to prepare.
-				· After defeating the Lunatic Cultist, study Three Stars as One for Sky Seal. Second Circles gives you the Seal diagram. The Great Work teaches the Philosopher's Cauldron and Celestial Draught.
-				· Place 2 chain stakes per side and 8 chalk marks in a mirrored layout. Insert a Void-Order-Chaos star core.
-				· Bring one of each Resonance Ember and 1 Celestial Draught. Start at any time in space. The rite takes 30 s. Starting below space makes a residual sigil with no counter.
-				· Cast a matching Summon sigil at each pillar for its ember. You can collect all four while the pillars stand. Fallen pillars still grant embers during the same event.
-				Finish the full sigil before destroying the last pillar. When the Moon Lord arrives, aim at its head, a hand or a free eye and cast.
-				'''
-			Obtain: Check the four-pillar spread for missing embers. You can brew a Celestial Draught from three hybrid flowers.
+			Title: Sky Seal
+			Hint: Study Triple Conjunction, Second Circles and the Great Work.
+			Brief: Strike from above and slow enemy shots around the column.
+			Lore: You can gather a piece of the sky while all four pillars still stand.
+			What: Call a column within 40 tiles for 90 base damage in a 14-tile radius. For 10 seconds, enemies within 40 tiles of it launch ordinary shots 15% slower. Aim at the Moon Lord to break one entire deathray per fight with the star core.
+			How: Study Triple Conjunction, Second Circles and the Great Work. Keep a pillar standing and use a Void, Order and Chaos star core in Space. Takes 30 seconds.
+			Obtain: Cast matching summoning sigils at the pillars for all four embers. During the event you can still claim embers from fallen pillars. Check the pillar page for progress.
+			Witness: The star core shattered a deathray at its source. Dodge the next one.
 		}
 	}
 

@@ -5,7 +5,6 @@ using ArcaneResonance.Common.Fx;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
-using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -13,19 +12,16 @@ namespace ArcaneResonance.Content.Ritual
 {
 	/// <summary>
 	/// 镜光帷幕 base effect: a 12 s curved mirror veil in front of the owner, facing the mouse.
-	///   absorbs non-boss enemy projectiles that touch it (server / single player kills them; clients only show the flash);
+	///   turns incoming shots back along their path (see <see cref="MirrorInterception"/>);
 	///   enemies touching it take fire damage.
-	/// shortcut: design says "reflect"; flipping a hostile projectile's owner and team is not synced by vanilla,
-	/// so this veil absorbs instead. The reflection exists for the Twins' lasers only (M3 T5-a): the sigil owner's client makes a friendly copy,
-	/// see Arcana/TwinPrism/PrismLaserGlobal.cs. Upgrade this veil the same way if it should reflect more.
 	/// Drawn behind NPCs, so enemies and every projectile stay on top of it (chosen-design 6.3).
 	/// </summary>
 	public sealed class MirrorVeilProj : ModProjectile
 	{
 		public const int Duration = 12 * 60;
 		private const int FadeTicks = 30;
-		private const float Radius = 64f;
-		private const float HalfArc = 1.05f; // radians, about 120 degrees of arc
+		private const float Radius = MirrorInterception.Radius;
+		private const float HalfArc = MirrorInterception.HalfArc; // radians, about 120 degrees of arc
 		private const int ArcPoints = 13;
 
 		private readonly Vector2[] arc = new Vector2[ArcPoints];
@@ -82,7 +78,6 @@ namespace ArcaneResonance.Content.Ritual
 			for (int k = 0; k < ArcPoints; k += 4)
 				Lighting.AddLight(arc[k], Color.Lerp(gold, fire, 0.3f).ToVector3() * 0.55f * Fade);
 
-			AbsorbProjectiles();
 			if (!Main.dedServ)
 				AmbientFx(gold, fire);
 		}
@@ -103,20 +98,6 @@ namespace ArcaneResonance.Content.Ritual
 				if (Collision.CheckAABBvLineCollision(box.TopLeft(), box.Size(), arc[k], arc[k + 1], 14f, ref unused))
 					return true;
 			return false;
-		}
-
-		private void AbsorbProjectiles()
-		{
-			foreach (Projectile p in Main.ActiveProjectiles) {
-				if (!p.hostile || p.friendly || p.damage <= 0 || !TouchesArc(p.Hitbox))
-					continue;
-				if (p.TryGetGlobalProjectile(out VeilSourceGlobalProjectile src) && src.FromBoss)
-					continue;
-				if (!Main.dedServ)
-					FxParticles.Burst(p.Center, 14, 3f, AspectRegistry.Get(AspectRegistry.Order).Color, 0.25f, 18, layer: FxLayer.BehindProjectiles);
-				if (Main.netMode != NetmodeID.MultiplayerClient)
-					p.Kill(); // the server's Kill is synced to clients
-			}
 		}
 
 		private void AmbientFx(Color gold, Color fire)
@@ -187,20 +168,6 @@ namespace ArcaneResonance.Content.Ritual
 			for (int s = 0; s < ArcPoints; s += 3)
 				sb.Draw(FxTextures.Runes, arcInner[s] - Main.screenPosition, FxTextures.RuneFrame(s), inner, Facing + MathHelper.PiOver2, new Vector2(FxTextures.RuneSize / 2f), 0.6f, SpriteEffects.None, 0f);
 			return false;
-		}
-	}
-
-	/// <summary>Remembers whether a projectile was fired by a boss (server side, where the spawn source is known).</summary>
-	public sealed class VeilSourceGlobalProjectile : GlobalProjectile
-	{
-		public override bool InstancePerEntity => true;
-
-		public bool FromBoss;
-
-		public override void OnSpawn(Projectile projectile, IEntitySource source)
-		{
-			if (source is EntitySource_Parent { Entity: NPC npc } && npc.boss)
-				FromBoss = true;
 		}
 	}
 }

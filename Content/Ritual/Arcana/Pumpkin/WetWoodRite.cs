@@ -132,8 +132,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Pumpkin
 		/// <summary>The offerings: pumpkins, the evil wood, bottled water. Called again by the debugger.</summary>
 		public static (int type, int stack)[] Offerings() => new (int, int)[] { (ItemID.Pumpkin, PumpkinCount), (Wood, WoodCount), (ItemID.BottledWater, BottleCount) };
 
-		public static bool CoreOk(CrystalData core) =>
-			!core.IsEmpty && Signatures.Get(NPCID.MourningWood) is Signature sig && Signatures.Match(sig, new SigilData(core, RiteForm.Burst, false)) >= 2;
+		public static bool CoreOk(CrystalData core) => ArcanaAspects.HasBase(core, AspectRegistry.Water);
 
 		/// <summary>K3 tweak: the flames that do leave a marked tree hit for <see cref="DamageKeep"/> of their damage.</summary>
 		private static void Weaken(Projectile p) => p.damage = Math.Max(1, (int)(p.damage * DamageKeep));

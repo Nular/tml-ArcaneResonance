@@ -7,6 +7,7 @@ using ArcaneResonance.Common.Research;
 using ArcaneResonance.Common.World;
 using ArcaneResonance.Content.Research;
 using ArcaneResonance.Content.World.DiscordTide;
+using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -144,8 +145,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TuneToll
 
 		public override void Unload() => windows.Clear();
 
-		public static bool CoreOk(CrystalData core) =>
-			Signatures.Get(SignatureNpc) is Signature sig && Signatures.Match(sig, new SigilData(core, RiteForm.Domain, false)) >= 2;
+		public static bool CoreOk(CrystalData core) => ArcanaAspects.HasBase(core, AspectRegistry.Chaos);
 
 		private static RiteResult Complete(RiteCoreTE te, Player starter, bool residual)
 		{

@@ -3,19 +3,18 @@ Ritual: {
 	Unlocked: You can read the writing on the temple bricks: the arcanum "Ancient Brick Writ" is noted down.
 }
 
-Rumor.Bricks: The writing on the temple bricks can make Ancient Brick Writ. After that, fireballs and eye beams from the Golem's head sometimes fail on the spot.
+Rumor.Bricks: Read the writing on a temple brick. Its edict can get you past a corridor of darts.
 
 Items: {
 	CoreLine: Core: {0}
-	ResidualLine: Residual sigil: no counter effect
+	ResidualLine: Residual sigil casts the spell without the crystal wave
 
 	LihzahrdEdictSigil: {
 		DisplayName: Ancient Brick Writ Sigil
 		Tooltip:
 			'''
-			For 15 s you are safe from trap projectiles, and trap projectiles within 20 tiles are stopped
-			On the Golem: every fireball and eye beam from its head has a 44% chance to be scrapped on the spot
-			"For 15 s you take no damage from temple trap shots, and nearby trap shots are stopped."
+			Protects you from temple trap projectiles for 15 seconds
+			Stops traps within 20 tiles from firing projectiles
 			'''
 	}
 }

@@ -85,6 +85,7 @@ namespace ArcaneResonance.Common.Players
 			ArcaneSave.Read(tag, SaveKey, SaveVersion, t => {
 				AspectPoints.Load(t.GetList<TagCompound>("points"));
 				unlocked.UnionWith(t.GetList<string>("research"));
+				Content.Ritual.Arcana.GenericArcana.BasicsNote.RestoreKnown(this);
 				// Touch moved from Forms to the first note. Already learned notes cannot be taken again.
 				if (IsUnlocked(ResearchIds.NoteGlyphsFirst))
 					Unlock(ResearchIds.GlyphTouch);

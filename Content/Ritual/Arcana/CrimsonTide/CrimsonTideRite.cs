@@ -1,8 +1,10 @@
+using ArcaneResonance.Common.Data;
 using System;
 using System.Collections.Generic;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Research;
 using ArcaneResonance.Content.Alchemy;
+using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -67,6 +69,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.CrimsonTide
 		/// <summary>Floor line under the 2x2 core: where the circle is drawn and the ring is measured from.</summary>
 		public static Vector2 Floor(WardData w) => new(w.Core.X * 16 + 16f, w.Core.Y * 16 + 32f);
 
+		public static bool CoreOk(CrystalData core) => ArcanaAspects.HasBase(core, AspectRegistry.Life);
+
 		public override void OnModLoad()
 		{
 			ResearchIds.RegisterM2(ArcanumId);
@@ -81,7 +85,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.CrimsonTide
 				MinPerSide = 2,
 				MinChalk = 6,
 				NeedsCore = true,
-				CoreOk = core => Signatures.Match(Signatures.Get(SignatureNpc), new SigilData(core, RiteForm.Domain, false)) >= 2,
+				CoreOk = CoreOk,
 				ResidualAllowed = true,
 				Output = RiteOutput.Ward,
 				Offerings = () => new (int, int)[] { (ModContent.ItemType<BloodWater>(), 2), (ItemID.ZombieArm, 1), (ModContent.ItemType<SoulSealCommon>(), 1) },

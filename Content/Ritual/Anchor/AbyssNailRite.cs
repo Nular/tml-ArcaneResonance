@@ -50,7 +50,7 @@ namespace ArcaneResonance.Content.Ritual.Anchor
 		{
 			CreateRecipe()
 				.AddIngredient(ItemID.HellstoneBar, 2)
-				.AddIngredient(ItemID.IronBar, 5)
+				.AddRecipeGroup(RecipeGroupID.IronBar, 5)
 				.AddTile(TileID.Anvils)
 				.AddCondition(ResearchConditions.Unlocked(ResearchIds.DiagramAnchor))
 				.Register();

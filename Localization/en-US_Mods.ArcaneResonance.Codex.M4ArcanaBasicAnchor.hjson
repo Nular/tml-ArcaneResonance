@@ -1,0 +1,13 @@
+Entries: {
+	arcana: {
+		anchor: {
+			Title: Steadfast Anchor
+			Hint: Study Anchor or get a Steadfast Anchor sigil.
+			Brief: Players in the circle resist knockback and take no fall damage.
+			Lore: Drop an anchor under the bridge before repairing those high platforms.
+			What: An anchor stays where you cast it for 20 seconds. Within 20 tiles, players are immune to knockback and fall damage. Regular enemies move 20% slower.
+			How: Cast where you plan to land. You can climb out of the circle, but make sure you are inside when you land.
+			Obtain: Study Anchor. Place 1 abyss pile on each side of the rite core and draw 4 chalk marks. Bring 20 stone blocks and 3 iron bars, or lead bars in a lead world. Start anywhere at any time. The rite makes 4 sigils in 6 seconds without a crystal.
+		}
+	}
+}

@@ -5,6 +5,7 @@ using ArcaneResonance.Common.Fx;
 using ArcaneResonance.Common.Research;
 using ArcaneResonance.Content.Alchemy;
 using ArcaneResonance.Content.Ritual.Counters;
+using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -103,15 +104,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Hearth
 			Mod.GetLocalization("Ritual.Recipes.Hearth.Success", () => "The hearth catches. A warm sigil settles in your hands.");
 		}
 
-		/// <summary>Fire plus the signature's other aspect in this world (Fire·Life by default). Runs on every side (signatures are synced).</summary>
-		public static bool CoreOk(CrystalData core)
-		{
-			if (!core.Has(AspectRegistry.Fire))
-				return false;
-			Signature sig = Signatures.Get(NPCID.Deerclops);
-			int second = sig != null && sig.Aspects.Length > 1 ? sig.Aspects[1] : AspectRegistry.Life;
-			return core.Has(second);
-		}
+		public static bool CoreOk(CrystalData core) => ArcanaAspects.HasBase(core, AspectRegistry.Fire);
 
 		private static bool IsSnow(ushort type) =>
 			type == TileID.SnowBlock || type == TileID.IceBlock || type == TileID.CorruptIce || type == TileID.FleshIce

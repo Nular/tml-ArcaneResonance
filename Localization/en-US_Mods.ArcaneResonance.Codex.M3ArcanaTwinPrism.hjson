@@ -1,30 +1,14 @@
 Entries: {
 	arcana: {
 		twins: {
-			Title: The Twins - Twin Prism
-			Hint: Learn the mirror diagram, scan a Mechanical Eye and carry the Book of True Names to watch Retinazer fire.
-			Brief: Counter Retinazer with a matching Mirror sigil to reflect lasers from the arc in front of you.
-			Lore: A Mirror Veil may work against Retinazer too. Check whether the crystal in an old sigil matches this signature.
-			What:
-				'''
-				Signature: Fire fixed, the second aspect is Order or Air depending on the world, mirror form, registered on the laser eye. Counter "Twin prism" lasts 15 s (expert 12 s, master 9.75 s):
-				· It lands only on the laser eye. The fire eye has no signature, so its cursed flames are not touched; if your cursor is on the fire eye when you cast, the laser eye is tried instead.
-				· Counter with a matching full Mirror sigil to form an arc facing Retinazer. Lasers from either phase reflect off the arc or either of the two prisms from Twin Prism.
-				· Where it touched, a beam of your own appears and flies at the laser eye, with half of that laser's damage.
-				· If the laser eye falls first, the counter has nowhere to land.
-				When the counter ends it has adapted: it will not work a second time in the same fight.
-				Sigil effect: for 16 s two prisms float in front of you, toward the cursor. Each prism throws a bolt at the nearest enemy within 36 tiles every 2/3 s, the two half a beat apart, 30 base damage each.
-				'''
-			How:
-				'''
-				Preparation:
-				· Research Mirror and True Names at the research table.
-				· Use at least 2 mirror pedestals per side, 6 chalk marks and a tier 3 crystal matching Fire and the other aspect of Retinazer.
-				· Offerings: 5 souls of light, 5 crystal shards, 20 glass.
-				· Time: night, place: the surface. The rite takes 45 s. Miss one and it makes a residual sigil.
-				Margin: the mirror pedestal is shared with the Mirror Veil. With both sets of offerings in the bag and a fitting core, this page is the one chosen.
-				'''
-			Obtain: The sigil is made by the rite, not crafted. Souls of light drop from enemies of the Hallow, crystal shards grow in the underground Hallow, and glass is sand smelted in a furnace.
+			Title: Twin Prism
+			Hint: Study True Names and Mirror.
+			Brief: Turn two prisms with your cursor while they fire in turns.
+			Lore: Keep firing while you concentrate on dodging.
+			What: The prisms follow you for 16 seconds. Each fires every two thirds of a second at the nearest foe within 36 tiles for 30 base damage. The two alternate.
+			How: Study True Names and Mirror. Start at night on the surface with a tier 3 or higher core containing Fire. Takes 45 seconds.
+			Obtain: Collect Crystal Shards and Souls of Light in the Underground Hallow.
+			Witness: A mirror arc followed Retinazer. Lasers striking it or a prism turned back.
 		}
 	}
 }

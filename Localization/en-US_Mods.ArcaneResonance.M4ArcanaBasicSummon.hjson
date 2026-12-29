@@ -1,16 +1,12 @@
 Items: {
-	CoreLine: Core: {0}
-	ResidualLine: Residual sigil: no counter effect
-
 	GenericSummonSigil: {
-		DisplayName: Universal Summon Sigil
+		DisplayName: Gathering Bell Sigil
 		Tooltip:
 			'''
-			Stands a bell at the cursor and for 2 s draws non-boss enemies within 40 tiles toward it, then bursts once (radius 8 tiles, 60 base damage)
-			No counter effect
-			"The bell pulls nearby non-boss enemies in, then bursts once."
+			Draws regular enemies within 40 tiles toward the bell for 2 seconds, then bursts in an 8-tile radius
+			Pick up drops within 40 tiles of you for 4 seconds after the blast
 			'''
 	}
 }
 
-Projectiles.SummonProj.DisplayName: Summoning Bell
+Projectiles.SummonProj.DisplayName: Gathering Bell

@@ -134,7 +134,7 @@ Research: {
 		C_M3r_RustRain: 秘仪：锈蚀雨
 		C_M3r_GearLock: 秘仪：齿轮卡锁
 		C_M3r_ArcanumCrystalFork: 秘仪：碎晶音叉
-		C_M3r_ArcanumDomain: 秘仪：通用领域
+		C_M3r_ArcanumDomain: 秘仪：苔庭
 		C_M3r_TwinPrism: 秘仪：双镜棱光
 		C_M3r_FalseSun: 秘仪：伪日轮
 		C_M3r_SeaVeil: 秘仪：海雾帷
@@ -185,7 +185,7 @@ Research: {
 		C_M2r_Requiem: 秘仪：安魂钟
 		C_M2r_ArcanumHearth: 秘仪：炉心篝火
 		C_M2r_DiagramBurst: 阵图：爆发
-		C_M2r_ArcanumBurst: 秘仪：通用爆发
+		C_M2r_ArcanumBurst: 秘仪：三鸣焰
 		C_M2r_TrueSight: 秘仪：真视之眼
 		C_M2r_SleepCloud: 秘仪：安眠香云
 		C_M2r_CrimsonTide: 秘仪：朱月潮汐
@@ -206,11 +206,11 @@ Research: {
 		C_M4r_WetWood: 秘仪：湿木咒
 		C_M4r_FrostHearth: 秘仪：炉心
 		C_M4r_MagnetChaos: 秘仪：磁乱结界
-		C_M4r_Basics: 笔记：五形之余
-		C_M4r_BasicBind: 秘仪：通用封锁
-		C_M4r_BasicMirror: 秘仪：通用镜像
-		C_M4r_BasicAnchor: 秘仪：通用锚定
-		C_M4r_BasicSummon: 秘仪：通用唤引
+		C_M4r_Basics: 笔记：制印入门
+		C_M4r_BasicBind: 秘仪：缚足链
+		C_M4r_BasicMirror: 秘仪：折光镜幕
+		C_M4r_BasicAnchor: 秘仪：稳足锚
+		C_M4r_BasicSummon: 秘仪：拾遗铃
 		A_M3s_Note_Seal: 印与开掌
 		A_M3s_Note_Seal2: 重印
 		A_M3s_Note_Seal3: 债印
@@ -360,12 +360,12 @@ Research: {
 	Notes: {
 		Mirror: {
 			Name: 镜
-			Body: 研究这张笔记后，可以做镜光帷幕。夜里在地表起阵，用火·律药剂作祭品。克苏鲁之眼冲锋时放出这枚秘印，能让它看不清。
+			Body: 学会做镜面基座、夜焰花种子、陶锅和晶种。折光镜幕可以挡住迎面飞来的箭。想把箭送回去，就在夜里做镜光帷幕。
 		}
 
 		Mountain: {
 			Name: 山
-			Body: 研究这张笔记后，可以做重山印。下雨时在地表起阵。领域里的敌人跳不高，也溜不走。
+			Body: 把重岩基座成对摆好。制一批苔庭守住花圃，或趁下雨做重山印，让跃起的敌人摔回地上。
 		}
 
 		GlyphsFirst: {
@@ -403,7 +403,7 @@ Research: {
 
 		TrueName: {
 			Name: 真名
-			Body: 每只 Boss 都有一个真名。带着真名之书去打，它每出一招，书上就会亮起一个符文。研究后还能做真视之眼。
+			Body: 带上真名之书观察不同生物出招。还能学会真视之眼、真名点唱、双镜棱光和伪日轮。
 			Gate: 打败史莱姆王或克苏鲁之眼
 		}
 
@@ -424,7 +424,7 @@ Research: {
 
 		Circles: {
 			Name: 阵学二层
-			Body: 研究后可以做阵形字形，以及封锁、爆发、齿轮卡锁、碎晶音叉、守晶叠阵和通用领域这些秘仪。
+			Body: 把字形布成阵。还会学到封锁阵图、爆发阵图和用它们制作的秘印。
 		}
 
 		Purity: {
@@ -439,7 +439,7 @@ Research: {
 
 		Anchor: {
 			Name: 锚
-			Body: 血肉墙会一直往前走，而且越走越快。研究后可以做镇渊钉。满月夜里，在地狱、两根镇渊铁桩之间起阵，可以把它钉住。
+			Body: 学会用镇渊铁桩摆阵。稳足锚能在高处护你和同伴免受击退和摔伤。满月夜还能在地狱布下镇渊钉。
 			Gate: 打败克苏鲁之眼、世界吞噬怪或克苏鲁之脑
 		}
 
@@ -525,9 +525,8 @@ Research: {
 		}
 
 		Basics: {
-			Name: 五形之余
-			Body: 封锁、镜像、锚定、唤引都有一个不针对特定 Boss 的通用秘仪。摆好对应的阵，放一颗普通阵核就能做。
-			Gate: 拜月教邪教徒已击败
+			Name: 制印入门
+			Body: 用三角基座制三鸣焰，用锁链桩制缚足链。困难模式后还能做唤引铃座，制拾遗铃。每次 4 枚，不消耗晶体。
 		}
 
 		Seal: {
@@ -1055,8 +1054,8 @@ Ritual: {
 		}
 
 		BurstBasic: {
-			Name: 通用爆发
-			Success: 三角合拢，一枚爆发秘印落入你手中。
+			Name: 三鸣焰
+			Success: 制成 4 枚「三鸣焰」。
 		}
 
 		TrueSight: {
@@ -1175,8 +1174,8 @@ Ritual: {
 		}
 
 		DomainBasic: {
-			Name: 通用领域
-			Success: 圈合上了，一枚压地的秘印落入你手中。
+			Name: 苔庭
+			Success: 制成 4 枚「苔庭」。
 		}
 
 		TwinPrism: {
@@ -1270,23 +1269,23 @@ Ritual: {
 		}
 
 		BindBasic: {
-			Name: 通用封锁
-			Success: 锁链绷紧了，一枚封锁秘印落入你手中。
+			Name: 缚足链
+			Success: 制成 4 枚「缚足链」。
 		}
 
 		MirrorBasic: {
-			Name: 通用镜像
-			Success: 镜面静住了，一枚镜像秘印落入你手中。
+			Name: 折光镜幕
+			Success: 制成 4 枚「折光镜幕」。
 		}
 
 		AnchorBasic: {
-			Name: 通用锚定
-			Success: 桩咬进了地里，一枚锚定秘印落入你手中。
+			Name: 稳足锚
+			Success: 制成 4 枚「稳足锚」。
 		}
 
 		SummonBasic: {
-			Name: 通用唤引
-			Success: 铃一齐应了，一枚唤引秘印落入你手中。
+			Name: 拾遗铃
+			Success: 制成 4 枚「拾遗铃」。
 		}
 
 		Rebind8: {
@@ -1348,13 +1347,11 @@ Ritual: {
 		Unneeded: 无须放入
 		RainLayout: 祈雨可这样摆。阵心左右各画 2 枚粉笔印，再在两端各放 1 座雨盆。
 		RainRest: 距上次祈雨还不足一个游戏日。
-		FullSigil: 预计铸成正印。
+		Standalone: 一次制 4 枚，灵气和不谐不变。晶体只染色，留在阵心。
+		ResidualSpell: 残印仍能施放原法术，但没有阵核的冲击波。
+		Wave: "施放时，周围 {0} 格内的敌人会受到一次冲击，附带{1}"
 		MirrorWindow: 夜晚的地表
 		MountainWindow: 下雨时的地表
-		SigilResidual: 这次只能做出残印，能施法，无法克制。想做正印，请在{0}起阵。
-		SigilMatch: 预计铸成正印。阵核与{0}的签名对上了。
-		SigilMismatch: 预计铸成正印，但它无法克制{0}。按住 Shift 右键取回阵核，换一颗含{1}的晶体。
-		SigilUnmatched: 无法克制{0}，需要含{1}的阵核
 		BagSigil: "可用正印  {0}（{1}）"
 		BagCrystal: "{0}晶体与签名相合，可试{1}正印"
 		KnownMatches: "与已知签名相合  {0}"
@@ -1366,8 +1363,6 @@ Ritual: {
 			Anchor: 锚定
 			Summon: 唤引
 		}
-		UseMirror: 等{0}进入二阶段，在 {1} 格内瞄准它施放
-		UseMountain: 等{0}靠近到 {1} 格内，瞄准它施放
 		Confirm: "{0} 秒内再次右键，支付祭品并开始仪式。"
 		Cycle: 已备齐 {0} 套配方的祭品。按住 Ctrl 右键切换。
 		Returned: 祭品已退回。
@@ -1600,12 +1595,11 @@ Items: {
 		DisplayName: 重山印
 		Tooltip:
 			'''
-			在脚下压下一片半径 25 格的重山领域，持续 10 秒
-			领域里的敌人下落加倍，重重落地时受伤
-			左键施放，消耗这枚秘印
+			在脚下重砸，留下半径 25 格的领域，持续 10 秒
+			受重力影响的地面敌人加倍下坠，重重落地时再挨一下
 			'''
 		CoreLine: 阵核：{0}
-		ResidualLine: 残印：没有克制效果
+		ResidualLine: 残印保留原法术，不会放出阵核的冲击波
 	}
 
 	RainBasinItem: {
@@ -1631,12 +1625,12 @@ Items: {
 		DisplayName: 镜光帷幕
 		Tooltip:
 			'''
-			在身前展开一面旋转的镜幕，持续 12 秒
-			吞掉碰到它的敌方弹幕，灼烧碰到它的敌人
-			左键施放，消耗这枚秘印
+			镜幕跟着准星转动，持续 12 秒
+			把迎面飞来的箭、刺等飞弹沿原路反弹，造成原伤害的一半
+			碰到镜面的敌人会着火。无法挡住持续光束和机关
 			'''
 		CoreLine: 阵核：{0}
-		ResidualLine: 残印：没有克制效果
+		ResidualLine: 残印保留原法术，不会放出阵核的冲击波
 	}
 
 	ArcaneDebugger: {
@@ -1858,7 +1852,7 @@ Items: {
 
 	AnchorPileItem: {
 		DisplayName: 镇渊铁桩
-		Tooltip: 锚定形秘仪（镇渊钉）的基座，左右成对镜像摆放
+		Tooltip: 左右成对摆放，制作稳足锚或布下镇渊钉
 	}
 
 	ManaPoolItem: {
@@ -1906,7 +1900,7 @@ Items: {
 
 	VeinChainSigil: {
 		CoreLine: 阵核：{0}
-		ResidualLine: 残印：没有克制效果
+		ResidualLine: 残印保留原法术，不会放出阵核的冲击波
 		DisplayName: 脉锁链
 		Tooltip:
 			'''
@@ -1918,13 +1912,12 @@ Items: {
 
 	RequiemSigil: {
 		CoreLine: 阵核：{0}
-		ResidualLine: 残印：没有克制效果
+		ResidualLine: 残印保留原法术，不会放出阵核的冲击波
 		DisplayName: 安魂钟
 		Tooltip:
 			'''
-			在头顶挂起一口安魂钟，持续 12 秒，在 30 格内敲响三次
-			范围内的亡灵受伤 +15%，其他敌人移动变慢
-			有的 Boss 怕这口钟
+			头顶的钟跟你走 12 秒，在 30 格内敲响三次
+			让亡灵多受 15% 伤害，拖慢其他普通敌人
 			'''
 	}
 
@@ -1935,24 +1928,20 @@ Items: {
 
 	HearthSigil: {
 		DisplayName: 炉心篝火秘印
-		Tooltip:
-			'''
-			立起一座 20 秒的篝火：队友保暖回血，敌人着火。
-			对鹿角怪：火光里不出暗影之手。
-			'''
+		Tooltip: 生一堆持续 20 秒的篝火。火光里的人保暖回血，敌人着火
 		CoreLine: 阵核：{0}
-		ResidualLine: 残印：没有克制效果
+		ResidualLine: 残印保留原法术，不会放出阵核的冲击波
 	}
 
 	BurstSigil: {
-		DisplayName: 爆发秘印
+		DisplayName: 三鸣焰
 		Tooltip:
 			'''
-			在光标处立三角法阵，连爆三次。
-			对任何 Boss 都没有克制效果。
+			在准星附近连爆 3 次，半径 16 格
+			不破坏地形
 			'''
 		CoreLine: 阵核：{0}
-		ResidualLine: 残印：没有克制效果
+		ResidualLine: 残印保留原法术，不会放出阵核的冲击波
 	}
 
 	BurstPedestalItem: {
@@ -1962,14 +1951,14 @@ Items: {
 
 	TrueSightSigil: {
 		CoreLine: 阵核：{0}
-		ResidualLine: 残印：没有克制效果
+		ResidualLine: 残印保留原法术，不会放出阵核的冲击波
 		DisplayName: 真视之眼
 		Tooltip: 20 秒内看见隐藏的敌人和陷阱，免疫混乱，暴击提高。同时放出一圈视界波，打击周围敌人
 	}
 
 	SleepCloudSigil: {
 		CoreLine: 阵核：{0}
-		ResidualLine: 残印：没有克制效果
+		ResidualLine: 残印保留原法术，不会放出阵核的冲击波
 		DisplayName: 安眠香云
 		Tooltip: 留下一团 20 秒的安眠烟：云里的队友回血，云里的敌人变慢
 	}
@@ -2198,6 +2187,7 @@ Buffs: {
 }
 
 Projectiles: {
+	SigilWave.DisplayName: 阵核冲击波
 	FxSampleCircleProj.DisplayName: 样本法阵
 	MirrorVeilProj.DisplayName: 镜光帷幕
 	RiteFlareProj.DisplayName: 跳火

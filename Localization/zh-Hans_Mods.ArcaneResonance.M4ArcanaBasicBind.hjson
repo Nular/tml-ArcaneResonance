@@ -1,23 +1,21 @@
 Items: {
-	CoreLine: 阵核：{0}
-	ResidualLine: 残印：没有克制效果
+	CoreLine: 晶体染色  {0}
 
 	GenericBlockSigil: {
-		DisplayName: 通用封锁秘印
+		DisplayName: 缚足链秘印
 		Tooltip:
 			'''
-			朝鼠标射出封锁符：命中的敌人定身 1.5 秒（Boss 只慢一成，8 秒）
-			没有克制效果
-			“命中的敌人会被定身。Boss 只会变慢。”
+			向前掷出一串锁链，最多命中 3 个敌人
+			普通敌人定身 1.5 秒，首领减速 10%，持续 8 秒
 			'''
 	}
 }
 
 Buffs: {
 	BindDebuff: {
-		DisplayName: 封锁
-		Description: 被封锁符压住，动不了（Boss 只是慢一成）
+		DisplayName: 缚足
+		Description: 无法移动，但仍能攻击。首领只会减速
 	}
 }
 
-Projectiles.BindProj.DisplayName: 封锁符
+Projectiles.BindProj.DisplayName: 缚足链

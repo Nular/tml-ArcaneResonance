@@ -4,6 +4,11 @@ using ArcaneResonance.Content.Mana;
 using ArcaneResonance.Content.Research;
 using ArcaneResonance.Content.Ritual;
 using ArcaneResonance.Content.Ritual.Purify;
+using ArcaneResonance.Content.Ritual.Anchor;
+using ArcaneResonance.Content.Ritual.Arcana.Burst;
+using ArcaneResonance.Content.Ritual.Arcana.GenericArcana;
+using ArcaneResonance.Content.Ritual.Arcana.Shared;
+using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
 using ArcaneResonance.Content.Ritual.Arcana.SleepCloud;
 using ArcaneResonance.Content.Ritual.Weather;
 using ArcaneResonance.Content.World;
@@ -59,18 +64,16 @@ namespace ArcaneResonance.Content.Codex
 			_ => null
 		};
 
+		// The same item map backs the hover key and the guide. Giving a sigil a new page
+		// automatically routes a borrowed one there, even before its recipe has been learned.
 		private static string CarriedSigil(Player p)
 		{
-			int mirror = ModContent.ItemType<MirrorVeilSigil>(), mountain = ModContent.ItemType<MountainSealSigil>(), cloud = ModContent.ItemType<SleepCloudSigil>();
-			if (p.HeldItem.type == cloud)
-				return "arcana.bee";
-			if (p.HeldItem.type == mountain)
-				return "arcana.slime";
-			if (p.HasItem(mirror))
-				return "arcana.eye";
-			if (p.HasItem(mountain))
-				return "arcana.slime";
-			return p.HasItem(cloud) ? "arcana.bee" : null;
+			if (p.HeldItem.ModItem is SigilItemBase)
+				return CodexRegistry.ForItem(p.HeldItem.type)?.Id;
+			for (int i = 0; i < Main.InventorySlotsTotal; i++)
+				if (p.inventory[i].ModItem is SigilItemBase)
+					return CodexRegistry.ForItem(p.inventory[i].type)?.Id;
+			return null;
 		}
 
 		private static string SigilPage(Player p)
@@ -80,10 +83,7 @@ namespace ArcaneResonance.Content.Codex
 			var cp = p.GetModPlayer<CodexPlayer>();
 			if (PlannedSigil(p) is string plan && cp.IsOpen(plan))
 				return plan;
-			if (cp.IsOpen("arcana.slime") && (!cp.IsOpen("arcana.eye") ||
-				cp.HasOwned(ModContent.ItemType<MountainSealSigil>()) && !cp.HasOwned(ModContent.ItemType<MirrorVeilSigil>())))
-				return "arcana.slime";
-			return cp.IsOpen("arcana.eye") ? "arcana.eye" : cp.IsOpen("arcana.bee") ? "arcana.bee" : null;
+			return "guide.route_arcana";
 		}
 
 		private static bool StudiedTier2(Player p)
@@ -122,7 +122,7 @@ namespace ArcaneResonance.Content.Codex
 			// These suggestions never unlock the item or bypass the recipe and world conditions.
 			var early = CodexCond.World(() => !SpellBalance.PreHardmodeTier);
 			E("guide.home", "guide").Item<ArcaneCodex>()
-				.See("guide.route_glyph", "guide.route_research", "guide.glossary");
+				.See("guide.route_glyph", "guide.route_research", "guide.route_arcana", "guide.glossary");
 
 			E("guide.route_glyph", "guide")
 				.Step("s1", Any(Owned<GlyphBook>(), p => p.GetModPlayer<CodexPlayer>().Trial != BoltTrial.None), "glyph.book", SuggestTrial, optional: true)
@@ -156,8 +156,8 @@ namespace ArcaneResonance.Content.Codex
 
 			var herb = Any(Owned<EmberbloomHerb>(), Owned<MossbellHerb>(), Owned<RainlilyHerb>());
 			var firstBottle = Any(Owned<FireOrderDraught>(), Owned<MossTonic>(), Owned<RainDraught>());
-			var hasSigil = Any(Owned<MirrorVeilSigil>(), Owned<MountainSealSigil>(), Owned<SleepCloudSigil>());
-			var brew = All(early, p => !firstBottle(p) && !hasSigil(p));
+			bool HasSigil(Player p) => p.GetModPlayer<CodexPlayer>().HasSigil;
+			var brew = All(early, p => !firstBottle(p) && !HasSigil(p));
 			// After calling rain, a fresh sky scan can replace the water scans just spent on that rite.
 			var rainGarden = All(brew, R(ResearchIds.NoteRain), p => p.GetModPlayer<CodexPlayer>().WitnessedRain
 				&& !p.Arcane().IsUnlocked(ResearchIds.CrucibleClay) && !FoundCrucible(p) && ScanTargets.SkyState() == "Rain");
@@ -167,7 +167,7 @@ namespace ArcaneResonance.Content.Codex
 				.Step("s3", FoundCrucible, "alchemy.crucible", All(brew, R(ResearchIds.CrucibleClay), herb))
 				.Step("s4", firstBottle, "alchemy.recipes", All(brew, FoundCrucible))
 				.Step("s5", Owned<CrystalSeed>(), "alchemy.crystal", All(early, R(ResearchIds.CrystalSeed),
-					p => !hasSigil(p) && !p.GetModPlayer<CodexPlayer>().HasOwned(ModContent.ItemType<ArcaneCrystal>())))
+					p => !HasSigil(p) && !p.GetModPlayer<CodexPlayer>().HasOwned(ModContent.ItemType<ArcaneCrystal>())))
 				.Step("s6", Owned<ArcaneCrystal>(), "alchemy.crystal_aspects")
 				.Step("s7", R(B1ResearchIds.BrassCrucible), "research.n_brewing")
 				.Step("s8", Owned<BrassCrucibleItem>(), "alchemy.brass")
@@ -175,50 +175,42 @@ namespace ArcaneResonance.Content.Codex
 				.See("alchemy.crucible", "alchemy.crystal", "herbs.basics", "guide.route_rite");
 
 			var rain = All(R(ResearchIds.RiteRain), CodexCond.World(() => RainRiteSystem.Enabled));
-			var knowsSigil = Any(R(ResearchIds.NoteMountain), R(ResearchIds.NoteMirror));
+			var knowsSigil = Any(R(ResearchIds.NoteMountain), R(ResearchIds.NoteMirror), R(ResearchIds.NoteAnchor),
+				R(BasicsNote.NoteId), R(A1ResearchIds.NoteCircles));
 			// After a boss, let a potion or seal in the current inventory carry the experiment forward.
 			// Remembering an old bottle is enough for the checklist, but should not take priority forever.
 			var hasReagent = Any(early, p => SigilNote(p) != null);
-			var carryingSigil = Any(early, p => CarriedSigil(p) != null);
-			var firstCircle = All(early, Any(R(ResearchIds.NoteMountain), rain),
-				p => !hasSigil(p) && !p.GetModPlayer<CodexPlayer>().WitnessedRain);
-			E("guide.route_rite", "guide").Locked(Any(knowsSigil, R(ResearchIds.NoteRain), firstBottle, hasSigil, R(SleepCloudRite.ArcanumId)))
+			bool CarryingSigil(Player p) => CarriedSigil(p) != null;
+			var firstCircle = All(early, Any(R(ResearchIds.NoteMountain), R(BasicsNote.NoteId), rain),
+				p => !HasSigil(p) && !p.GetModPlayer<CodexPlayer>().WitnessedRain);
+			E("guide.route_rite", "guide").Locked(Any(knowsSigil, R(ResearchIds.NoteRain), firstBottle, HasSigil, R(SleepCloudRite.ArcanumId)))
 				.Step("s1", Owned<ChalkItem>(), "rite.chalk", firstCircle)
 				.Step("s2", Owned<RiteCoreItem>(), "rite.core", firstCircle)
-				.Step("s3", Any(Owned<MirrorPedestalItem>(), Owned<StonePedestalItem>(), Owned<RainBasinItem>()), "rite.pedestal",
+				.Step("s3", Any(Owned<MirrorPedestalItem>(), Owned<StonePedestalItem>(), Owned<RainBasinItem>(),
+					Owned<ChainStakeItem>(), Owned<AnchorPileItem>(), Owned<BurstPedestalItem>(), Owned<SummonBellItem>()), "rite.pedestal",
 					All(firstCircle, p => !rain(p)))
 				.Step("rain", p => p.GetModPlayer<CodexPlayer>().WitnessedRain, "rite.rain", All(rain,
 					Any(early, p => p.GetModPlayer<CodexPlayer>().LastPage == "guide.route_rite"),
-					Owned<ChalkItem>(), Owned<RiteCoreItem>(), p => !hasSigil(p) && !(knowsSigil(p) && firstBottle(p))), optional: true)
-				.Step("seal", knowsSigil, "research.notes", All(hasReagent, p => !hasSigil(p),
+					Owned<ChalkItem>(), Owned<RiteCoreItem>(), p => !HasSigil(p) && !(knowsSigil(p) && firstBottle(p))), optional: true)
+				.Step("seal", knowsSigil, "research.notes", All(hasReagent, p => !HasSigil(p),
 					Any(firstBottle, R(SleepCloudRite.ArcanumId), p => p.GetModPlayer<CodexPlayer>().WitnessedRain)),
 					detail: p => TableKnown(p) ? SigilNote(p) : "research.table")
-				.Step("s4", hasSigil, "rite.flow", All(hasReagent, knowsSigil),
+				.Step("s4", HasSigil, "rite.flow", All(hasReagent, knowsSigil),
 					detail: p => SigilNote(p) switch {
 						"research.n_mountain" when !p.Arcane().IsUnlocked(ResearchIds.NoteMountain) => "research.n_mountain",
 						"research.n_mirror" when !p.Arcane().IsUnlocked(ResearchIds.NoteMirror) => "research.n_mirror",
 						_ => SigilPage(p)
 					})
-				.Step("s5", OwnCounter, "arcana.overview", All(carryingSigil, hasSigil), optional: true, detail: SigilPage)
+				.Step("s5", p => p.GetModPlayer<CodexPlayer>().UsedSigil, "guide.route_arcana", CarryingSigil, optional: true, detail: SigilPage)
 				.Step("s6", Owned<DiviningRod>(), "world.rod")
 				.Step("s7", Owned<LeyStakeItem>(), "world.stake")
 				.Step("s8", Any(Owned<WindPedestalItem>(), Owned<DuskPedestalItem>()), "rite.weather_wind")
 				.Step("s9", Owned<PurifyPedestalItem>(), "rite.purify")
-				.See("rite.overview", "rite.rain", "arcana.slime", "arcana.eye", "arcana.bee", "rite.flow", "world.node");
+				.See("guide.route_arcana", "rite.overview", "rite.rain", "rite.flow", "world.node");
 
+			// The field manual lists what the player can use. It has no required sequence.
 			E("guide.route_arcana", "guide").Locked(ArcanumOpen)
-				.Step("s1", CounterOn(NPCID.KingSlime), "arcana.slime")
-				.Step("s2", CounterOn(NPCID.EyeofCthulhu), "arcana.eye",
-					p => p.GetModPlayer<CodexPlayer>().LastPage == "guide.route_arcana" && SigilPage(p) == "arcana.eye")
-				.Step("s3", CounterOn(NPCID.EaterofWorldsHead), "arcana.eow")
-				.Step("s4", CounterOn(NPCID.BrainofCthulhu), "arcana.brain")
-				.Step("s5", CounterOn(NPCID.QueenBee), "arcana.bee",
-					p => p.GetModPlayer<CodexPlayer>().LastPage == "guide.route_arcana" && SigilPage(p) == "arcana.bee")
-				.Step("s6", CounterOn(NPCID.SkeletronHead), "arcana.skeletron")
-				.Step("s7", CounterOn(NPCID.Deerclops), "arcana.deerclops")
-				.Step("s8", CounterOn(NPCID.WallofFlesh), "arcana.wall")
-				.Step("s9", Any(CounterOn(NPCID.BloodZombie), CounterOn(NPCID.GoblinSorcerer)), "arcana.ward")
-				.See("arcana.overview", "arcana.signature", "guide.route_rite");
+				.See("arcana.basics", "guide.route_rite", "arcana.overview", "records.arcana");
 		}
 	}
 }

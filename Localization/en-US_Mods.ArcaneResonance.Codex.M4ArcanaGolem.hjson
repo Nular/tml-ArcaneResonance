@@ -1,31 +1,14 @@
 Entries: {
 	arcana: {
 		golem: {
-			Title: Golem - Ancient Brick Writ
-			Hint: Scan a Lihzahrd altar or a temple brick once, and learn the seal diagram.
-			Brief: Earth-Fire-Order seal: the head's fireballs and lasers, nearly half gone
-			Lore: Ancient Brick Writ scraps some of the fireballs and lasers that the Golem's head fires.
-			What:
-				'''
-				Signature: Earth-Fire-Order, fixed, seal form. A core with two of them is enough to start the rite; with all three the counter lasts 30% longer.
-				Counter "ancient brick writ", 15 s (expert 12 s, master 9.75 s, 30% longer when all three aspects match):
-				· Every fireball and eye beam that the Golem's head fires has a 44% chance to be scrapped on the spot; the same while the head is on the body and after it has been knocked off and flies free.
-				· The counter sits on the body and passes to the head and both fists, so aiming at any of them works.
-				· The body and the fists fire nothing, so they were never affected.
-				When the counter ends it has adapted: it will not work a second time in the same fight.
-				Sigil effect: for 15 s you cannot be hurt by trap projectiles, wherever you stand; trap projectiles within 20 tiles of you (the darts, spiky balls, flames and spears that vanilla traps fire) are stopped the moment they appear. It does no damage.
-				'''
-			How:
-				'''
-				Preparation:
-				· Research: scan a Lihzahrd altar or a temple brick once (you must be inside the temple) and the arcanum is noted down; the seal diagram is needed too.
-				· Diagram: at least 2 chain stakes per side, at least 8 chalk marks (double ring), mirrored left and right; the core holds two or more of Earth, Fire and Order. A magma-order crystal (magma is fire and earth) matches all three; an order-earth or fire-order crystal matches two.
-				· Offerings: 30 Lihzahrd bricks, 10 sunplate blocks, 1 Lihzahrd power cell.
-				· Time and place: daytime; the core must stand in the temple, with a temple wall behind its tiles. The rite takes 60 s. A wrong time or place makes a residual sigil.
-				Use: once the Golem has come, point the cursor at its head, a fist or its body and use the sigil.
-				Margin: the power cell also summons the Golem, and the rite eats one too. Bring two.
-				'''
-			Obtain: The sigil is made by the rite, not crafted. Lihzahrd bricks are mined in the temple; sunplate blocks on sky islands; power cells drop, not often, from the Lihzahrds and flying snakes of the temple.
+			Title: Ancient Brick Edict
+			Hint: Scan a Lihzahrd Brick or Altar and study Second Circles.
+			Brief: Silence a corridor of traps as you pass.
+			Lore: Send the bearer of the edict ahead of the party.
+			What: For 15 seconds temple traps cannot hurt you with projectiles. Darts, spiky balls, flames and spears fired by traps within 20 tiles are stopped at the source.
+			How: Scan a Lihzahrd Brick or Altar and study Second Circles. Start by day against a temple wall with a core containing Earth. Takes 60 seconds.
+			Obtain: Bring sandstone from the desert, Sunplate Blocks from a floating island and wire from the Mechanic.
+			Witness: The edict intercepted 44% of the fireballs and lasers from Golem’s head.
 		}
 	}
 }

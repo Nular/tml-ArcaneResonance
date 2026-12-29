@@ -1,3 +1,4 @@
+using ArcaneResonance.Content.Ritual;
 using ArcaneResonance.Content.Ritual.Arcana.Frost;
 using Terraria.ID;
 
@@ -15,7 +16,7 @@ namespace ArcaneResonance.Content.Codex
 			E("arcana.frost", "arcana").TextPrefix("M4ArcanaFrost")
 				.Locked(R(FrostHearthRite.ArcanumId))
 				.Npc(NPCID.IceQueen)
-				.See("arcana.deerclops", "arcana.ward", "arcana.signature", "alchemy.crystal_aspects", "rite.pedestal");
+				.Diagram(RiteKind.FrostHearth).See("arcana.deerclops", "arcana.ward", "arcana.signature", "alchemy.crystal_aspects", "rite.pedestal");
 
 			// Names the text may use as links: the page opens from a click on these words.
 			CodexIndex.RegisterAlias("arcana.frost", "炉心", "炉心镇印", "冰雪女王", "霜月");

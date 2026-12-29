@@ -11,9 +11,9 @@ using Terraria.ModLoader;
 namespace ArcaneResonance.Content.Ritual.Arcana.BasicAnchor
 {
 	/// <summary>
-	/// 通用锚定 base effect: an anchor drops out of the air onto the ground at the caster's feet and holds there for 20 s, a ring of 20 tiles round it.
+	/// 稳足锚 base effect: an anchor drops out of the air onto the ground at the caster's feet and holds there for 20 s, a ring of 20 tiles round it.
 	///   enemies inside that are not bosses are slowed by a fifth (<see cref="AnchorDebuff"/>, put on once every 20 ticks on the server / in single player; vanilla syncs it);
-	///   players inside are not knocked back (<see cref="AnchorPlayer"/>, read on each client for its own player).
+	///   players inside are immune to knockback and fall damage (<see cref="AnchorPlayer"/>, read on each client for its own player).
 	/// It slows ordinary enemies (chosen-design 4.7). The two colours are the core's two aspects
 	/// (ai[1], ai[2] = aspect + 1, see <see cref="GenericTint"/>); ai[0] carries the age for a client that joins in the middle (the owner writes it once a second).
 	/// Drawn behind NPCs and every projectile: lines, sprites and particles only, no filled area (chosen-design 6.3). Timers run in AI; PreDraw only reads, so the speed is the same
@@ -100,7 +100,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BasicAnchor
 				if (npc.friendly || npc.townNPC || npc.lifeMax <= 5 || npc.boss || BossFight.Counts(npc))
 					continue;
 				if (Vector2.DistanceSquared(npc.Center, Projectile.Center) <= Radius * Radius)
-					npc.AddBuff(buff, SlowEvery * 2);
+					SigilSystem.MarkCounter(npc, buff, SlowEvery * 2);
 			}
 		}
 
@@ -228,7 +228,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BasicAnchor
 		}
 	}
 
-	/// <summary>Players inside an anchor's ring are not knocked back. Read on each client for its own player (and on the server for all), every tick, after the equipment.</summary>
+	/// <summary>Players inside the ring resist knockback and can land without injury. Read on each client for its own player (and on the server for all), every tick, after the equipment.</summary>
 	public sealed class AnchorPlayer : ModPlayer
 	{
 		public override void PostUpdateEquips()
@@ -237,6 +237,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BasicAnchor
 			foreach (Projectile p in Main.ActiveProjectiles) {
 				if (p.type == type && Vector2.DistanceSquared(p.Center, Player.Center) <= AnchorProj.Radius * AnchorProj.Radius) {
 					Player.noKnockback = true;
+					Player.noFallDmg = true;
 					return;
 				}
 			}

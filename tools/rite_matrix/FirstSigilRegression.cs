@@ -2,6 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using ArcaneResonance.Common.Data;
+using Arcana = ArcaneResonance.Content.Ritual.Arcana;
+using ArcaneResonance.Common.Casting;
+using Microsoft.Xna.Framework;
 using ArcaneResonance.Common.Players;
 using ArcaneResonance.Common.Research;
 using ArcaneResonance.Content.Alchemy;
@@ -39,7 +42,7 @@ internal static partial class FirstStepsRegression
 		bool Done(string id) => Step(id).Done(p);
 		void Take(int type)
 		{
-			p.inventory[1] = new Item(type);
+			p.inventory[1] = type == mirror ? TestSigil<MirrorVeilSigil>() : new Item(type);
 			cp.Refresh();
 		}
 		Reset();
@@ -52,7 +55,7 @@ internal static partial class FirstStepsRegression
 		Study(ResearchIds.NoteMountain);
 		foreach (int type in new[] { ModContent.ItemType<ChalkItem>(), ModContent.ItemType<RiteCoreItem>(), ModContent.ItemType<StonePedestalItem>() })
 			Take(type);
-		check("山线做完基座还有下一步", Next(p, "guide.route_rite", "s4") && Step("s4").Target(p) == "arcana.slime");
+		check("只读山并摆好基座后可以按用途选秘印", Next(p, "guide.route_rite", "s4") && Step("s4").Target(p) == "guide.route_arcana");
 		Study(ResearchIds.NoteRain);
 		Take(ModContent.ItemType<MossTonic>());
 		check("苔铃和重山法阵都已备好，不被选做的祈雨抢走下一步", Next(p, "guide.route_rite", "s4"));
@@ -72,27 +75,29 @@ internal static partial class FirstStepsRegression
 		Take(ModContent.ItemType<CrystalSeed>());
 		Take(ModContent.ItemType<FireOrderDraught>());
 		check("有晶种和火律药剂，首页指向第一枚秘印", Next(p, "guide.route_rite", "s4") && Step("s4").Target(p) == "arcana.eye");
-		check("对着两枚秘印按图录键都到对应首领专页", CodexRegistry.ForItem(mirror)?.Id == "arcana.eye"
+		check("对着两枚秘印按图录键都到对应法术专页", CodexRegistry.ForItem(mirror)?.Id == "arcana.eye"
 			&& CodexRegistry.ForItem(mountain)?.Id == "arcana.slime");
 		CrystalRegression.LoadLanguage("zh-Hans", sigils: true);
 		var eyePage = CodexPanel.BuildBlocks(CodexRegistry.Get("arcana.eye"), p, cp);
 		check("读过镜直接链接到陶锅配方与晶体魔素", eyePage.Any(b => b.Link == "alchemy.recipes" && b.Text.Contains("1/1"))
 			&& eyePage.Any(b => b.Link == "alchemy.crystal_aspects"));
 		Take(mirror);
-		check("拿到镜光帷幕后可查第一次克制", Done("s4") && !Done("s5") && Next(p, "guide.route_rite", "s5"));
+		check("拿到镜光帷幕后可查第一次施放", Done("s4") && !Done("s5") && Next(p, "guide.route_rite", "s5"));
 		cp.LastPage = "guide.route_arcana";
-		check("只有镜光帷幕时，秘仪路线不会先指向没研究的重山印", Next(p, "guide.route_arcana", "s2"));
+		check("按用途选秘印先列身上的镜光帷幕，不列首领清单", CodexRegistry.Get("guide.route_arcana").Steps.Count == 0
+			&& CodexData.SigilChoices(p, cp).First(b => b.Link != null).Link == "arcana.eye");
 		var key = (ScanTargets.NpcKey(NPCID.EyeofCthulhu), "MirrorGlare");
 		rp.Observe(key, false, true);
-		check("见到队友的克制只记目击，不代替亲手施放", !Done("s5")
-			&& CodexRegistry.Get("guide.route_arcana").Steps.Single(s => s.Id == "s2").Done(p));
+		check("见到队友的克制只记目击，不代替亲手施放", !Done("s5") && rp.Counters[key] == 1);
+		cp.RecordSigil(p.inventory[1]);
+		check("手动施放已经算成功，不要求遇到相合的敌人", Done("s5") && rp.OwnCounters.Count == 0);
 		rp.Observe(key, true, false);
-		check("本人克制回执可补记成功，不重复记目击", Done("s5") && rp.Counters[key] == 1);
+		check("本人克制回执可补记成功，不重复记目击", rp.OwnCounters[key] == 1 && rp.Counters[key] == 1);
 		Reset();
 		Take(mirror);
 		check("借到镜光帷幕可读使用说明，不赠送法阵图或首领克制", cp.IsOpen("arcana.eye")
 			&& !ap.IsUnlocked(ResearchIds.DiagramMirror) && !Done("s5") && Step("s5").Target(p) == "arcana.eye");
-		p.inventory[2] = new Item(mountain);
+		p.inventory[2] = TestSigil<MountainSealSigil>();
 		cp.Refresh();
 		int selected = p.selectedItem;
 		p.selectedItem = 2;
@@ -109,15 +114,14 @@ internal static partial class FirstStepsRegression
 	// Start with a real diagram, then change just the crystal, the weather or the site.
 	private static void CheckSigilPlan(Player p, RiteCoreTE te, RiteKind kind, RiteCheck good, Action<string, bool> check)
 	{
-		var advice = SigilAdvice.For(kind).Value;
 		var bill = new RiteBill(good.Recipe.Offerings());
 		var confirm = new RiteConfirmation();
 		CrystalData original = te.Core;
 		bool preview = !confirm.Confirm(new RitePlan(te, good, bill), 0, false);
 		te.Core = kind == RiteKind.MountainSeal ? MirrorVeilSigil.Perfect.Core : MountainSealSigil.Perfect.Core;
 		var wrong = Inspect(te, p, kind);
-		check(kind + " 换核后仍是正印，克制不符，须重新确认", preview && wrong.Block == RiteBlock.None
-			&& !wrong.Residual && advice.Fits(original) && !advice.Fits(te.Core)
+		check(kind + " 换核后仍是正印，印波改变，须重新确认", preview && wrong.Block == RiteBlock.None
+			&& !wrong.Residual && !SigilWave.Imprint(original).Equals(SigilWave.Imprint(te.Core))
 			&& !confirm.Confirm(new RitePlan(te, wrong, bill), 1, false));
 		te.Core = original;
 		confirm.Confirm(new RitePlan(te, good, bill), 2, false);
@@ -157,48 +161,72 @@ internal static partial class FirstStepsRegression
 
 	private static void SigilChecks(Player p, Action<string, bool> check)
 	{
-		var mountain = SigilAdvice.For(RiteKind.MountainSeal).Value;
-		var eye = SigilAdvice.For(RiteKind.MirrorVeil).Value;
-		check("起阵提示只覆盖公开签名，不探测别的配方", !SigilAdvice.For(RiteKind.FalseSun).HasValue
-			&& !SigilAdvice.For(RiteKind.Rain).HasValue && mountain.Boss == NPCID.KingSlime && eye.Boss == NPCID.EyeofCthulhu);
-		CrystalData Stone(int aura) => CrystalGrowth.PairWithSoil(CrystalSource.Water, A.Water, aura, CrystalTE.SoilAspect(TileID.Stone)).Preview(true);
-		var glass = CrystalGrowth.PairWithSoil(CrystalSource.Lava, A.Fire, 50, CrystalTE.SoilAspect(TileID.Glass)).Preview(true);
-		check("水边石块灵气 399 合重山，400 变律后不合；岩浆旁垫玻璃合镜", mountain.Fits(Stone(399))
-			&& !mountain.Fits(Stone(400)) && eye.Fits(glass) && !eye.Fits(Stone(400)));
-		check("熔律晶展开为基础魔素也能克制眼", A.TryGet("Magma", out var magma)
-			&& eye.Fits(new CrystalData(magma.Id, A.Order, 30, 2)));
-		var residual = new SigilData(glass, RiteForm.Mirror, true);
-		check("空核、残印和错形均不给出克制提示", !eye.Fits(default(CrystalData)) && !eye.Fits(residual)
-			&& !eye.Fits(new SigilData(glass, RiteForm.Domain, false)) && eye.UseHint(residual).Text == null);
-		p.inventory[1] = Gem(Stone(400));
-		p.inventory[58] = Gem(Stone(399));
-		check("检查背包不算鼠标上的临时物品", mountain.InBag(p).IsEmpty);
-		p.inventory[58] = new Item();
-		p.inventory[49] = Gem(Stone(399));
-		check("跳过不合的晶体，找到最后一格且不消耗", mountain.InBag(p) == Stone(399)
-			&& p.inventory[49].stack == 1 && eye.InBag(p).IsEmpty);
+		// Every recipe here is defined by a material, even in a world with no registered signatures.
+		foreach (var (aspect, tier, accepts) in new (int, int, Func<CrystalData, bool>)[] {
+			(A.Order, 1, Arcana.BrokenPath.BrokenPathRite.CoreOk),
+			(A.Life, 1, Arcana.CrimsonTide.CrimsonTideRite.CoreOk),
+			(A.Chaos, 3, Arcana.CrystalFork.CrystalForkRite.CoreOk),
+			(A.Order, 1, Arcana.CrystalGuard.CrystalGuardRite.CoreOk),
+			(A.Void, 1, Arcana.Cultist.TrueNameSongRite.CoreOk),
+			(A.Water, 1, Arcana.Duke.StillWindRite.CoreOk),
+			(A.Order, 1, Arcana.Empress.EmpressRite.CoreOk),
+			(A.Fire, 1, Arcana.FalseSun.FalseSunRite.CoreOk),
+			(A.Fire, 1, Arcana.Frost.FrostHearthRite.CoreOk),
+			(A.Order, 1, Arcana.GearLock.GearLockRite.CoreOk),
+			(A.Earth, 1, Arcana.Golem.GolemEdictRite.CoreOk),
+			(A.Fire, 1, Arcana.Hearth.HearthRite.CoreOk),
+			(A.Chaos, 1, Arcana.Martian.MagnetChaosRite.CoreOk),
+			(A.Water, 1, Arcana.Pumpkin.WetWoodRite.CoreOk),
+			(A.Earth, 1, Arcana.RustRain.RustRainRite.CoreOk),
+			(A.Water, 1, Arcana.SeaVeil.SeaVeilRite.CoreOk),
+			(A.Chaos, 1, Arcana.TuneToll.TuneTollRite.CoreOk),
+			(A.Fire, 3, Arcana.TwinPrism.TwinPrismRite.CoreOk),
+			(A.Life, 1, Arcana.Withering.WitheringRite.CoreOk),
+		}) {
+			bool Fits(int a, int t) => accepts(new CrystalData(a, A.None, 80, (byte)t));
+			check(accepts.Method.DeclaringType.Name + " 单种指定魔素可成正印，保留阶数要求",
+				Fits(aspect, tier) && !Fits(A.Air, 3) && !accepts(default) && (tier == 1 || !Fits(aspect, tier - 1)));
+		}
+		var fire = MirrorVeilSigil.Perfect.Core;
+		var water = MountainSealSigil.Perfect.Core;
+		var flame = SigilWave.Imprint(fire);
+		var frost = SigilWave.Imprint(water);
+		check("火律与水土各有独立用途，不需要敌人签名",
+			flame.Has(GlyphId.Ignite) && flame.Has(GlyphId.Light) && frost.Has(GlyphId.Freeze) && frost.Has(GlyphId.Shatter));
+		check("每种本模组魔素都能施加效果，组合装入实际弹幕后保持一致", A.All.All(a => {
+			var core = new CrystalData(a.Id, A.Fire, 80, 3);
+			var chain = SigilWave.Imprint(core);
+			var code = new SpellCode(chain, core.Tier, core.AspectA, false);
+			return SigilWave.Imprint(new CrystalData(a.Id, A.None, 80, 2)).Length >= 2 && chain.IsValid &&
+				SpellCode.Unpack(code.PackChain(), code.PackMeta()).Chain.Equals(chain);
+		}));
+		var star = new CrystalData(A.Fire, A.Earth, 80, 3, CrystalTrait.None, A.Order);
+		check("星核的三种效果都能打出去", SigilWave.Imprint(star).Length == 4 && SigilWave.Reach(star) == 12);
+		var wave = new SigilWave();
+		var proj = new Projectile();
+		typeof(ModType<Projectile>).GetProperty("Entity").SetValue(wave, proj);
+		wave.SetDefaults();
+		proj.Center = Vector2.Zero;
+		proj.ai[1] = 12f;
+		bool inside = wave.Colliding(default, new Rectangle(-3, -3, 6, 6)) == true;
+		bool ahead = wave.Colliding(default, new Rectangle(165, 0, 10, 10)) == false;
+		proj.timeLeft = 10;
+		check("印波从中心扩到边缘，每名敌人只挨一次，波后的空地没有伤害", inside && ahead &&
+			wave.Colliding(default, new Rectangle(165, 0, 10, 10)) == true &&
+			wave.Colliding(default, new Rectangle(201, 0, 10, 10)) == false &&
+			wave.Colliding(default, new Rectangle(12, 0, 10, 10)) == false &&
+			proj.usesLocalNPCImmunity && proj.localNPCHitCooldown == -1);
+		proj.timeLeft = 5;
+		check("波纹淡去时判伤已经结束", wave.CanDamage() == false);
+		p.inventory[58] = Gem(water);
+		p.inventory[49] = Gem(fire);
 		foreach (string lang in new[] { "zh-Hans", "en-US" }) {
 			CrystalRegression.LoadLanguage(lang, sigils: true);
-			foreach (var (guide, good, wrong) in new[] {
-				(mountain, MountainSealSigil.Perfect, glass), (eye, MirrorVeilSigil.Perfect, Stone(400))
-			}) {
-				var match = guide.Quote(good.Core, false);
-				var miss = guide.Quote(wrong, false);
-				var late = guide.Quote(good.Core, true);
-				var both = guide.Quote(wrong, true);
-				var use = guide.UseHint(good);
-				var warn = guide.UseHint(new SigilData(wrong, good.Form, false));
-				check(lang + " " + guide.Kind + " 正印、签名不合和残印各有解释", match.Matched && !miss.Matched && !late.Matched
-					&& match.Text.Contains(guide.BossName) && miss.Text.Contains(guide.Required) && miss.Text.Contains("Shift")
-					&& late.Text.Contains(guide.Window) && both.Text.Contains(guide.Window) && both.Text.Contains(guide.Required)
-					&& use.Matched && use.Text.Contains("150") && !warn.Matched && warn.Text.Contains(guide.Required));
-			}
 			var valid = SigilTip(new MirrorVeilSigil(), MirrorVeilSigil.Perfect);
-			var mismatch = SigilTip(new MountainSealSigil(), new SigilData(Stone(400), RiteForm.Domain, false));
-			var broken = SigilTip(new MirrorVeilSigil(), residual);
-			check(lang + " 物品悬停只给匹配的正印施放时机，不误导残印", valid.Any(t => t.Name == "SigilTarget" && t.Text.Contains("150"))
-				&& mismatch.Any(t => t.Name == "SigilTarget" && t.Text.Contains(mountain.Required))
-				&& broken.Any(t => t.Name == "SigilResidual") && broken.All(t => t.Name != "SigilTarget"));
+			var off = SigilTip(new MountainSealSigil(), new SigilData(fire, RiteForm.Domain, false));
+			var broken = SigilTip(new MirrorVeilSigil(), new SigilData(water, RiteForm.Mirror, true));
+			check(lang + " 秘印没有预设目标，换核不再警告打错首领", valid.Concat(off).All(t => t.Name is not ("SigilTarget" or "SigilResidual"))
+				&& broken.Any(t => t.Name == "SigilResidual"));
 			var cp = p.GetModPlayer<CodexPlayer>();
 			var entry = CodexRegistry.Get("arcana.slime");
 			bool rain = Main.raining;
@@ -210,15 +238,14 @@ internal static partial class FirstStepsRegression
 			var shortOf = CodexPanel.BuildBlocks(entry, p, cp);
 			Main.raining = rain;
 			p.inventory[49] = gem;
-			bool Shows(CodexPanel.Block b, string key, string arg) => b.Text?.Contains(CodexText.Format("UI." + key, arg)) == true && b.Text.Contains(arg);
-			check(lang + " 只学山时专页可查草木、晶体笔记，响应天气和背包变化",
+			string window = RitualNet.Text("Rite.MountainWindow").Value;
+			check(lang + " 重山印接受背包里的火律晶，说明附带效果与天气，不偷看鼠标上的晶体",
 				ready.Any(b => b.Link == "research.n_herbs" && b.Text.Contains("0/1"))
-				&& ready.Any(b => b.Link == "research.n_crystals" && Shows(b, "SigilHave", Stone(399).AspectText))
-				&& ready.Any(b => Shows(b, "SigilNow", mountain.Window))
-				&& shortOf.Any(b => Shows(b, "SigilWait", mountain.Window))
-				&& shortOf.Any(b => Shows(b, "SigilNeed", mountain.Required)));
+				&& ready.Any(b => b.Link == "research.n_crystals" && b.Text.Contains(fire.AspectText) && b.Text.Contains(SigilWave.Describe(fire)))
+				&& ready.Any(b => b.Text == CodexText.Format("UI.SigilNow", window))
+				&& shortOf.Any(b => b.Text == CodexText.Format("UI.SigilWait", window))
+				&& shortOf.Any(b => b.Text?.Contains(CodexText.Get("UI.SigilNeed")) == true));
 		}
-		p.inventory[1] = new Item();
-		p.inventory[49] = new Item();
+		p.inventory[58] = p.inventory[49] = new Item();
 	}
 }

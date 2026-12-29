@@ -1,22 +1,20 @@
 Items: {
 	DomainSigil: {
-		DisplayName: Universal Domain Sigil
+		DisplayName: Moss Garden Sigil
 		Tooltip:
 			'''
-			A 20 s domain at your feet, radius 22 tiles: enemies take damage every 0.75 s, non-boss enemies move 25% slower
-			No counter effect, works on any boss
-			"No counter effect. It works on any boss."
+			Guard an area within 22 tiles for 20 seconds
+			Damages enemies every 0.75 seconds and slows regular enemies by 25%
+			Helps herbs and saplings within 8 tiles grow on casting and again 10 seconds later
 			'''
-		CoreLine: Core: {0}
-		ResidualLine: Residual sigil: no counter effect
 	}
 }
 
 Buffs: {
 	DomainDebuff: {
-		DisplayName: Pressed
-		Description: Inside the domain, moves 25% slower
+		DisplayName: Mossbound
+		Description: Movement slowed by 25%
 	}
 }
 
-Projectiles.DomainFieldProj.DisplayName: Universal Domain
+Projectiles.DomainFieldProj.DisplayName: Moss Garden

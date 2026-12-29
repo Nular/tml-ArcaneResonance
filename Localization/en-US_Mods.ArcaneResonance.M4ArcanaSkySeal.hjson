@@ -3,7 +3,7 @@ Refusal.Core: The sky seal takes a star core that holds Void, Order, and Chaos. 
 
 Items: {
 	CoreLine: Core: {0}
-	ResidualLine: Residual sigil: no counter effect
+	ResidualLine: Residual sigil casts the spell without the crystal wave
 
 	SkySealSigil: {
 		DisplayName: Sky Seal Sigil

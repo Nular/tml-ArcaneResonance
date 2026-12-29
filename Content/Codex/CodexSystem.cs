@@ -240,7 +240,10 @@ namespace ArcaneResonance.Content.Codex
 		{
 			if (!CodexRegistry.Built || Main.dedServ)
 				return;
-			if (item.ModItem is SigilItemBase seal && !Main.gameMenu) {
+			if (item.ModItem is SigilItemBase { CanResonate: true } seal && !seal.Data.Core.IsEmpty && !seal.Data.Residual) {
+				tooltips.Add(new TooltipLine(Mod, "SigilWave", SigilWave.Describe(seal.Data.Core)) { OverrideColor = new Color(158, 220, 245) });
+				if (Main.gameMenu)
+					return;
 				string targets = string.Join(" · ", SigilAdvice.OtherTargets(Main.LocalPlayer, seal));
 				if (targets.Length > 0)
 					tooltips.Add(new TooltipLine(Mod, "KnownMatches", RitualNet.Text("Rite.KnownMatches").Format(targets)) {

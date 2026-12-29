@@ -1,8 +1,10 @@
+using ArcaneResonance.Common.Data;
 using System;
 using System.Collections.Generic;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Research;
 using ArcaneResonance.Content.Potions2;
+using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -92,6 +94,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BrokenPath
 
 		public static Vector2 Floor(WardData w) => new(w.Core.X * 16 + 16f, w.Core.Y * 16 + 32f);
 
+		public static bool CoreOk(CrystalData core) => ArcanaAspects.HasBase(core, AspectRegistry.Order);
+
 		public override void OnModLoad()
 		{
 			ResearchIds.RegisterM2(ArcanumId);
@@ -107,7 +111,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BrokenPath
 				MinPerSide = 2,
 				MinChalk = 8,
 				NeedsCore = true,
-				CoreOk = core => Signatures.Match(Signatures.Get(SignatureNpc), new SigilData(core, RiteForm.Seal, false)) >= 2,
+				CoreOk = CoreOk,
 				ResidualAllowed = true,
 				Output = RiteOutput.Ward,
 				Offerings = () => new (int, int)[] { (ItemID.StoneBlock, 100), (ItemID.TatteredCloth, 5), (ModContent.ItemType<OrderDraught>(), 1) },

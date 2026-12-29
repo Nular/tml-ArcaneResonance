@@ -135,7 +135,7 @@ def main():
                 if f"{base}.Step.{s}" not in t:
                     errors.append(f"{lang}: {eid} step {s} has no text")
         for key in t:
-            m = re.match(r"Entries\.(.+)\.(Title|Brief|Lore|What|How|Obtain|Hint|Step\.\w+)$", key)
+            m = re.match(r"Entries\.(.+)\.(Title|Brief|Lore|What|How|Obtain|Hint|Witness|Step\.\w+)$", key)
             if key.startswith("Entries.") and (not m or m.group(1) not in entries):
                 errors.append(f"{lang}: key {key} belongs to no entry in the table")
 

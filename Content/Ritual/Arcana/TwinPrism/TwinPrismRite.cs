@@ -4,6 +4,7 @@ using ArcaneResonance.Common.Fx;
 using ArcaneResonance.Common.Research;
 using ArcaneResonance.Content.Alchemy;
 using ArcaneResonance.Content.Research;
+using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
 using Terraria;
 using Terraria.ID;
 using Terraria.Localization;
@@ -113,10 +114,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TwinPrism
 			Mod.GetLocalization("Research.Names." + ArcanumId.Replace('.', '_'), () => "Arcanum: Twin Prism");
 		}
 
-		/// <summary>A tier 3 crystal that matches the laser eye's signature in 2 aspects.</summary>
-		public static bool CoreOk(CrystalData core) =>
-			!core.IsEmpty && core.Tier >= 3
-			&& Signatures.Get(NPCID.Retinazer) is Signature sig && Signatures.Match(sig, new SigilData(core, RiteForm.Mirror, false)) >= 2;
+		public static bool CoreOk(CrystalData core) => core.Tier >= 3 && ArcanaAspects.HasBase(core, AspectRegistry.Fire);
 
 		private static void Complete(RiteCoreTE te, Player starter, bool residual)
 		{

@@ -64,7 +64,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Golem
 		/// <summary>The sigil's own spell: how long the caster is safe from trap projectiles, and how far around the caster they are stopped.</summary>
 		public const int EffectTicks = 15 * 60;
 		public const int FieldRadiusTiles = 20;
-		public const int BrickCount = 30, SunplateCount = 10, PowerCellCount = 1;
+		public const int BrickCount = 20, SunplateCount = 5, WireCount = 10;
 
 		/// <summary>Head (attached), the two fists, the free head: what the counter reaches (K1). The Golem body is the mother.</summary>
 		public static readonly int[] Parts = { NPCID.GolemHead, NPCID.GolemFistLeft, NPCID.GolemFistRight, NPCID.GolemHeadFree };
@@ -131,13 +131,12 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Golem
 			ScholarRumors.RegisterBoss(() => NPCID.Golem, () => NPC.downedGolemBoss);
 		}
 
-		/// <summary>The offerings: bricks, sunplate, one power cell. Called again by the debugger.</summary>
+		/// <summary>The offerings: sandstone, sunplate and wire. Called again by the debugger.</summary>
 		public static (int type, int stack)[] Offerings() => new (int, int)[] {
-			(ItemID.LihzahrdBrick, BrickCount), (ItemID.SunplateBlock, SunplateCount), (ItemID.LihzahrdPowerCell, PowerCellCount),
+			(ItemID.Sandstone, BrickCount), (ItemID.SunplateBlock, SunplateCount), (ItemID.Wire, WireCount),
 		};
 
-		public static bool CoreOk(CrystalData core) =>
-			Signatures.Get(NPCID.Golem) is Signature sig && Signatures.Match(sig, new SigilData(core, RiteForm.Seal, false)) >= 2;
+		public static bool CoreOk(CrystalData core) => ArcanaAspects.HasBase(core, AspectRegistry.Earth);
 
 		/// <summary>
 		/// Site: the temple's back wall (<see cref="WallID.LihzahrdBrickUnsafe"/>, the one vanilla's own ZoneLihzhardTemple tests) stands behind the core.

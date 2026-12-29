@@ -1,29 +1,14 @@
 Entries: {
 	arcana: {
 		tide: {
-			Title: Discord Tide - Tune Toll
-			Hint: Complete the tier 2 Purity note and the Mountain note. Bring 10 Off-Key Shards and 20 Purification Powder to a Tuning Tower.
-			Brief: Rifts wait about 1.67 times longer between monsters
-			Lore: When the discord tide starts and the first rift opens within 80 tiles, Tune Toll wakes. After it wakes, nearby rifts wait longer between monsters.
-			What:
-				'''
-				Signature: Chaos fixed, the other aspect depends on the world (Void or Order), domain form.
-				This is a ward: it stays where it was laid and never enters your bag. It wakes when the discord tide runs and its first rift opens within 80 tiles, and stays awake for 180 s.
-				· General "long toll": at the moment it wakes, every aura cell within 60 tiles loses 20% of its dissonance. It only clears dissonance and gives no aura back.
-				· Counter "true note", for 180 s from waking (144 s in Expert, 117 s in Master): rifts within 120 tiles are marked, and a rift that opens later is marked every 1/6 s. A marked rift waits about 1.67 times as long between two monsters.
-				When the counter ends the tide has adapted: it cannot be hit by the same counter again in the same run.
-				'''
-			How:
-				'''
-				Preparation:
-				· Research: the tier 2 note "Purity", plus the domain diagram.
-				· Set up at least 2 stone pedestals per side and 6 chalk marks.
-				· Match this world's rift signature with a Chaos-Void or Chaos-Order crystal. Grow a Chaos-Void crystal on discord blocks or craft it at a Tuning Tower with 4 Off-Key Shards and 1 Crystal Seed.
-				· Set aside a further 10 Off-Key Shards and 20 Purification Powder for the offerings.
-				· Hour: any. Site: a tuning tower within 20 tiles of the core. With no tower, or a wrong core, the ward is residual: it stays, with the toll only and no counter. The rite takes 45 s.
-				Once the ward is in place, right-click a linked Tuning Tower with a Soul of Night to call the Discord Tide nearby. Use the extra time between spawns to break rifts.
-				'''
-			Obtain: Rifts drop 1 to 2 Off-Key Shards, the Off-Key One drops 14 to 20, and tide monsters occasionally drop one. The Dryad sells Purification Powder.
+			Title: Tuning Toll
+			Hint: Study Purity and Mountain.
+			Brief: Quiet the land as soon as a rift opens.
+			Lore: The tide itself brings supplies for repairing a ley line.
+			What: A Discord Tide rift within 80 tiles wakes the ward. Each aura cell within 60 tiles loses 20% of its discord. Aura still recovers at its usual pace.
+			How: Study Purity and Mountain. Start within 20 tiles of a tuning tower with a core containing Chaos. Takes 45 seconds. Right-click a connected tower with a Soul of Night to draw the tide.
+			Obtain: Combine 4 Off-key Shards and a crystal seed at a tuning tower for a Chaos and Void crystal. The Dryad sells Purification Powder.
+			Witness: Rifts within 120 tiles took about 67% longer between spawns.
 		}
 	}
 }

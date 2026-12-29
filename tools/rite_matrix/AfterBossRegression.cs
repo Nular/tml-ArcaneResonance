@@ -120,8 +120,8 @@ internal static partial class FirstStepsRegression
 			check("镜已学会就直接查镜光帷幕", PointsTo("arcana.eye"));
 			p.inventory[1] = new Item(ModContent.ItemType<MossTonic>());
 			check("已学镜但手里有苔铃滋补剂，仍能查山", PointsTo("research.n_mountain"));
-			p.inventory[1] = new Item(ModContent.ItemType<MirrorVeilSigil>());
-			check("拿着首印可以查亲手克制", PointsTo("arcana.eye") && Next(p, "guide.route_rite", "s5"));
+			p.inventory[1] = TestSigil<MirrorVeilSigil>();
+			check("拿着首印可以查首次施放", PointsTo("arcana.eye") && Next(p, "guide.route_rite", "s5"));
 			p.inventory[1] = new Item();
 			check("秘印用完回到书斋", PointsTo("research.n_desk"));
 

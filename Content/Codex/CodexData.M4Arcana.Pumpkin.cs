@@ -1,3 +1,4 @@
+using ArcaneResonance.Content.Ritual;
 using ArcaneResonance.Content.Ritual.Arcana.Pumpkin;
 using Terraria.ID;
 
@@ -16,7 +17,7 @@ namespace ArcaneResonance.Content.Codex
 				.Locked(Any(R(WetWoodRite.ArcanumId), Owned<WetWoodSigil>()))
 				.Item<WetWoodSigil>()
 				.Npc(NPCID.MourningWood)
-				.See("arcana.burst", "arcana.signature", "alchemy.crystal_aspects", "rite.pedestal");
+				.Diagram(RiteKind.WetWoodCurse).See("arcana.burst", "arcana.signature", "alchemy.crystal_aspects", "rite.pedestal");
 
 			// Names the text may use as links: the page opens from a click on these words.
 			CodexIndex.RegisterAlias("arcana.pumpkin", "湿木咒", "湿木咒秘印", "哀木", "南瓜月");

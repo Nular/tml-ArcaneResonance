@@ -8,12 +8,11 @@ Items: {
 		DisplayName: Gear Lock Sigil
 		Tooltip:
 			'''
-			Fires a cog rune: the first enemy it hits is held. A normal enemy is rooted for 2 s; a boss or a part of one is slowed 15% for 3 s.
-			Against Skeletron Prime: the arm nearest to your cursor is locked, the other three carry on.
-			"Aim at one of Skeletron Prime's arms to lock that hand."
+			Fire a gear that pins the first enemy hit for 2 seconds
+			Slows bosses and their parts by 15% for 3 seconds
 			'''
 		CoreLine: Core: {0}
-		ResidualLine: Residual sigil: no counter effect
+		ResidualLine: Residual sigil casts the spell without the crystal wave
 	}
 }
 

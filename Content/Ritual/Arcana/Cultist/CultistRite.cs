@@ -6,6 +6,7 @@ using ArcaneResonance.Content.Npcs;
 using ArcaneResonance.Content.Research;
 using ArcaneResonance.Content.Ritual.Arcana.Shared;
 using ArcaneResonance.Content.Ritual.Counters;
+using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -42,7 +43,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Cultist
 	public static class CultistRules
 	{
 		/// <summary>Runes lit that open the chant: half of the name, rounded up (m4-systems 10.4; the same threshold as <see cref="TrueNames.SetOnHalfLit"/>).</summary>
-		public static int Need => (TrueNames.RuneCount(NPCID.CultistBoss) + 1) / 2;
+		public const int Need = 4;
 
 		public static bool Enough(int lit) => lit >= Need;
 
@@ -73,7 +74,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Cultist
 		public const int CounterTicks = 60 * 60;
 		public const int BuildTicks = 60 * 60;
 		public const int BricksNeeded = 60;
-		public const int BrickOffer = 30;
+		public const int BoneOffer = 15;
 
 		/// <summary>Request subtype (client to server): the starter's lit count of the Cultist's page, one byte. See <see cref="TrueNameCarolPlayer"/>.</summary>
 		public const byte SubLit = 1;
@@ -132,7 +133,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Cultist
 			// The starter's lit count goes to the server (the book is on the player's own client, the server has no copy, m4-systems 10.4).
 			ArcanaNet.RegisterRequest(RiteKind.TrueNameSong, SubLit, (r, from) => {
 				if (from >= 0 && from < Main.maxPlayers && Main.player[from].active)
-					Main.player[from].GetModPlayer<TrueNameCarolPlayer>().SyncedLit = Math.Clamp((int)r.ReadByte(), 0, TrueNames.RuneCount(NPCID.CultistBoss));
+					Main.player[from].GetModPlayer<TrueNameCarolPlayer>().SyncedLit = Math.Clamp((int)r.ReadByte(), 0, CultistRules.Need);
 			});
 			ArcanaNet.RegisterEvent(RiteKind.TrueNameSong, SubDebugLight, (r, from) => LightAll());
 
@@ -144,7 +145,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Cultist
 		public override void SetStaticDefaults()
 		{
 			CultistText.Get("Rumor.Names", "The people at the dungeon door say one name over and over. Hear it out, and the book gains a line.");
-			CultistText.Get("Refusal.Lit", "The chant needs the Lunatic Cultist's page of your true-name book at least half lit ({0} of {1} now). Scan the devotees and archers at the dungeon door, or watch him fight.");
+			CultistText.Get("Refusal.Lit", "Light {1} runes across the Book of True Names in this world. You have {0}.");
 			CultistText.Get("Notice.Lit", "A rune of the Lunatic Cultist's name lights ({0} of {1} needed).");
 			CultistText.Get("Notice.Debug", "The Lunatic Cultist's page is lit to {0}.");
 		}
@@ -156,19 +157,17 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Cultist
 		public override void PostSetupContent() => ResearchData.RegisterUnlock(A1ResearchIds.NoteTrueName, ArcanumId, SummonBellResearch.DiagramSummon);
 
 		public static (int type, int stack)[] Offerings() => new (int, int)[] {
-			(ItemID.BlueBrick, BrickOffer), (ItemID.SoulofFright, 1), (ItemID.SoulofMight, 1), (ItemID.SoulofSight, 1),
+			(ItemID.Bone, BoneOffer), (ItemID.SoulofFright, 1), (ItemID.SoulofMight, 1), (ItemID.SoulofSight, 1),
 		};
 
-		/// <summary>The core matches the signature in both aspects (虚 and 律).</summary>
-		public static bool CoreOk(CrystalData core) =>
-			!core.IsEmpty && Signatures.Get(NPCID.CultistBoss) is Signature sig && Signatures.Match(sig, new SigilData(core, RiteForm.Summon, false)) >= 2;
+		public static bool CoreOk(CrystalData core) => ArcanaAspects.HasBase(core, AspectRegistry.Void);
 
 		/// <summary>
-		/// Runes of the Cultist's page the player has lit. On the player's own machine (single player or a client) it is read from the book data; on the server from the
+		/// Runes observed across the book in this world. On the player's own machine (single player or a client) it is read from the book data; on the server from the
 		/// count that player's client sent (<see cref="TrueNameCarolPlayer"/>), since the server has no copy.
 		/// </summary>
 		public static int LitOf(Player p) =>
-			p == null ? 0 : Main.netMode == NetmodeID.Server ? p.GetModPlayer<TrueNameCarolPlayer>().SyncedLit : TrueNames.Lit(p, NPCID.CultistBoss);
+			p == null ? 0 : Main.netMode == NetmodeID.Server ? p.GetModPlayer<TrueNameCarolPlayer>().SyncedLit : p.GetModPlayer<TrueNamePlayer>().LitInWorld(CultistRules.Need);
 
 		/// <summary>The preview's red line (client; the server cannot read the book and returns null, its own gate is <see cref="ExtraBlock"/>).</summary>
 		private static string Refusal(RiteCoreTE te)
@@ -177,7 +176,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Cultist
 				return null;
 			int lit = LitOf(Main.LocalPlayer);
 			return CultistRules.Enough(lit) ? null
-				: CultistText.Get("Refusal.Lit", "The chant needs the Lunatic Cultist's page of your true-name book at least half lit ({0} of {1} now).").Format(lit, CultistRules.Need);
+				: CultistText.Get("Refusal.Lit", "Light {1} runes across the Book of True Names in this world. You have {0}.").Format(lit, CultistRules.Need);
 		}
 
 		/// <summary>Start check on both sides (server: the count the starter's client sent). Invalid is the same block the preview's red line goes with.</summary>
@@ -240,9 +239,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Cultist
 		{
 			if (Main.dedServ || Main.gameMenu)
 				return;
-			int before = TrueNames.Lit(Main.LocalPlayer, NPCID.CultistBoss);
+			int before = LitOf(Main.LocalPlayer);
 			TrueNames.Observe(NPCID.CultistBoss, moveId);
-			int after = TrueNames.Lit(Main.LocalPlayer, NPCID.CultistBoss);
+			int after = LitOf(Main.LocalPlayer);
 			if (after > before)
 				Main.NewText(CultistText.Get("Notice.Lit", "A rune lights ({0} of {1} needed).").Format(after, CultistRules.Need), new Color(200, 170, 255));
 		}

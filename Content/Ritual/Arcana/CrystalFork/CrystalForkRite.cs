@@ -6,6 +6,7 @@ using ArcaneResonance.Common.Research;
 using ArcaneResonance.Content.Research;
 using ArcaneResonance.Content.Ritual.Arcana.Burst;
 using ArcaneResonance.Content.Ritual.Counters;
+using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
@@ -82,7 +83,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.CrystalFork
 				CoreOk = CoreOk,
 				ResidualAllowed = true,
 				Output = RiteOutput.Sigil,
-				Offerings = () => new (int, int)[] { (ItemID.PinkGel, 20), (ItemID.CrystalShard, 10) },
+				Offerings = () => new (int, int)[] { (ItemID.Gel, 20), (ItemID.CrystalShard, 10) },
 				Time = () => Main.dayTime,
 				Site = te => OnHallow(te.Position.X, te.Position.Y),
 				DurationTicks = BuildTicks,
@@ -113,9 +114,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.CrystalFork
 			ResearchData.RegisterUnlock(A1ResearchIds.NoteCircles, ArcanumId);
 		}
 
-		/// <summary>Tier 3 or more and both aspects of the signature (乱 and 律), as a burst core. Runs on every side; signatures are synced.</summary>
-		public static bool CoreOk(CrystalData core) =>
-			core.Tier >= 3 && Signatures.Get(NPCID.QueenSlimeBoss) is Signature sig && Signatures.Match(sig, new SigilData(core, RiteForm.Burst, false)) >= 2;
+		public static bool CoreOk(CrystalData core) => core.Tier >= 3 && ArcanaAspects.HasBase(core, AspectRegistry.Chaos);
 
 		private static bool IsHallowTile(int type) =>
 			type == TileID.HallowedGrass || type == TileID.Pearlstone || type == TileID.Pearlsand || type == TileID.HallowHardenedSand

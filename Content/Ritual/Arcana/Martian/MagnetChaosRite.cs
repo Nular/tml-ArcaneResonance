@@ -188,8 +188,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Martian
 			(ItemID.Wire, WireCount), (ItemID.MeteoriteBar, BarCount), (ModContent.ItemType<Potions2.OrderDraught>(), DraughtCount),
 		};
 
-		public static bool CoreOk(CrystalData core) =>
-			!core.IsEmpty && Signatures.Get(SignatureNpc) is Signature sig && Signatures.Match(sig, new SigilData(core, RiteForm.Seal, false)) >= 2;
+		public static bool CoreOk(CrystalData core) => ArcanaAspects.HasBase(core, AspectRegistry.Chaos);
 
 		/// <summary>Site: the core's tile is above half of the surface depth (the plan's "阵心高于 worldSurface x 0.5"): a sky island or a very tall tower.</summary>
 		public static bool HighEnough(RiteCoreTE te) => te.Position.Y < Main.worldSurface * 0.5;

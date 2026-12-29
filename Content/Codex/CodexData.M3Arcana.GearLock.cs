@@ -1,3 +1,4 @@
+using ArcaneResonance.Content.Ritual;
 using ArcaneResonance.Content.Ritual.Arcana.GearLock;
 using Terraria.ID;
 
@@ -15,7 +16,7 @@ namespace ArcaneResonance.Content.Codex
 			E("arcana.prime", "arcana").TextPrefix("M3ArcanaGearLock")
 				.Locked(Any(R(GearLockRite.ArcanumId), Owned<GearLockSigil>()))
 				.Item<GearLockSigil>().Npc(NPCID.SkeletronPrime).Npc(NPCID.PrimeCannon).Npc(NPCID.PrimeSaw).Npc(NPCID.PrimeVice).Npc(NPCID.PrimeLaser)
-				.See("arcana.signature", "alchemy.crystal_aspects");
+				.Diagram(RiteKind.GearLock).See("arcana.signature", "alchemy.crystal_aspects");
 
 			// Lead-in from the older page (the three-state codex shows a locked page only when an open page mentions it).
 			CodexRegistry.Get("arcana.overview")?.See("arcana.prime");

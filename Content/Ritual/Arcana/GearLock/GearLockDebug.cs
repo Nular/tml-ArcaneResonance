@@ -36,9 +36,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.GearLock
 			player.QuickSpawnItem(src, ModContent.ItemType<ChainStakeItem>(), 6);
 			player.QuickSpawnItem(src, ModContent.ItemType<RiteCoreItem>());
 			player.QuickSpawnItem(src, ModContent.ItemType<ChalkItem>(), 12);
-			player.QuickSpawnItem(src, ItemID.Cog, 10);
-			player.QuickSpawnItem(src, ItemID.SoulofFright, 5);
-			player.QuickSpawnItem(src, ItemID.Wire, 100); // 30 are the offering, the rest runs between the stakes
+			player.QuickSpawnItem(src, ItemID.Cog, 6);
+			player.QuickSpawnItem(src, ItemID.Chain, 3);
+			player.QuickSpawnItem(src, ItemID.Wire, 100); // 12 are the offering, the rest runs between the stakes
 			player.QuickSpawnItem(src, ItemID.Wrench);
 			player.QuickSpawnItem(src, ItemID.WireCutter);
 

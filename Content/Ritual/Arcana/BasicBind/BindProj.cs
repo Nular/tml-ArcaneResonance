@@ -9,7 +9,7 @@ using Terraria.ModLoader;
 namespace ArcaneResonance.Content.Ritual.Arcana.BasicBind
 {
 	/// <summary>
-	/// 通用封锁 base effect: a seal mark (two turning hexagons and four runes, a few chain links behind it) flung at the cursor, 45 tiles at most, through up to 3 enemies.
+	/// 缚足链 base effect: a seal mark (two turning hexagons and four runes, a few chain links behind it) flung at the cursor, 45 tiles at most, through up to 3 enemies.
 	/// Each enemy it hits takes the sigil's damage once and gets <see cref="BindDebuff"/>: held still for 1.5 s, or, for a boss, slowed by a tenth for 8 s.
 	/// The two colours are the core's two aspects (ai[1], ai[2] = aspect + 1, see <see cref="GenericTint"/>).
 	/// Who counts: the owner's client (hits are client-authoritative; the buff is synced by vanilla). Timers run on the tick (AI); PreDraw only reads, so 60 and 240 Hz look the same.

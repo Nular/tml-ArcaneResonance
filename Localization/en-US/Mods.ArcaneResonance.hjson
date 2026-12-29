@@ -134,7 +134,7 @@ Research: {
 		C_M3r_RustRain: Arcanum: Rust Rain
 		C_M3r_GearLock: Arcanum: Gear Lock
 		C_M3r_ArcanumCrystalFork: Arcanum: Shard Chime
-		C_M3r_ArcanumDomain: Arcanum: Universal Domain
+		C_M3r_ArcanumDomain: Arcanum: Moss Garden
 		C_M3r_TwinPrism: Arcanum: Twin Prism
 		C_M3r_FalseSun: Arcanum: False Sun
 		C_M3r_SeaVeil: Arcanum: Sea Veil
@@ -185,7 +185,7 @@ Research: {
 		C_M2r_Requiem: Arcanum: Requiem Bell
 		C_M2r_ArcanumHearth: Arcanum: Hearthfire
 		C_M2r_DiagramBurst: Burst Diagram
-		C_M2r_ArcanumBurst: Arcanum: Basic Burst
+		C_M2r_ArcanumBurst: Arcanum: Triple Flare
 		C_M2r_TrueSight: Arcanum: True Sight Eye
 		C_M2r_SleepCloud: Arcanum: Slumber Cloud
 		C_M2r_CrimsonTide: Arcanum: Crimson Tide
@@ -206,11 +206,11 @@ Research: {
 		C_M4r_WetWood: Arcanum: Wet Wood Curse
 		C_M4r_FrostHearth: Arcanum: Hearth Core
 		C_M4r_MagnetChaos: Arcanum: Magnetic Chaos Ward
-		C_M4r_Basics: Note: What the Five Forms Leave
-		C_M4r_BasicBind: Arcanum: Universal Block
-		C_M4r_BasicMirror: Arcanum: Universal Mirror
-		C_M4r_BasicAnchor: Arcanum: Universal Anchor
-		C_M4r_BasicSummon: Arcanum: Universal Summon
+		C_M4r_Basics: Note: Sigil Making
+		C_M4r_BasicBind: Arcanum: Snare Chain
+		C_M4r_BasicMirror: Arcanum: Glass Curtain
+		C_M4r_BasicAnchor: Arcanum: Steadfast Anchor
+		C_M4r_BasicSummon: Arcanum: Gathering Bell
 		A_M3s_Note_Seal: Seals and the Open Hand
 		A_M3s_Note_Seal2: Second Seals
 		A_M3s_Note_Seal3: Debt Seal
@@ -360,12 +360,12 @@ Research: {
 	Notes: {
 		Mirror: {
 			Name: Mirror
-			Body: Research this note to make Mirror Veil. Start the rite on the surface at night, with a Fire-Order Draught as an offering. Release the sigil when the Eye of Cthulhu charges, and it will have trouble seeing.
+			Body: Make mirror pedestals, Emberbloom seeds, the Clay Crucible and Crystal Seeds. Glass Curtain stops incoming arrows. Make Mirror Veil at night to send them back.
 		}
 
 		Mountain: {
 			Name: Mountain
-			Body: Research this note to make Mountain Seal. Start the rite on the surface while it rains. Enemies in the domain cannot jump high or slip away.
+			Body: Arrange stone pedestals in pairs. Make Moss Garden to tend a flower bed, or wait for rain to make Mountain Seal and slam leaping enemies back down.
 		}
 
 		GlyphsFirst: {
@@ -403,7 +403,7 @@ Research: {
 
 		TrueName: {
 			Name: True Names
-			Body: Every boss has a true name. Carry the Book of True Names into the fight. Each attack it uses lights one rune in the book. Research this note to also make True Sight Eye.
+			Body: Carry the Book of True Names to observe different attacks. Also teaches True Sight Eye, True Name Chant, Twin Prism and False Sun.
 			Gate: defeat King Slime or the Eye of Cthulhu
 		}
 
@@ -424,7 +424,7 @@ Research: {
 
 		Circles: {
 			Name: Second Circles
-			Body: Research this note to learn circle glyphs, and to make seal, burst, Gear Lock, Shard Chime, Crystal Guard and Universal Domain rites.
+			Body: Place glyphs as circles. Also teaches the Seal and Burst diagrams and their sigils.
 		}
 
 		Purity: {
@@ -439,7 +439,7 @@ Research: {
 
 		Anchor: {
 			Name: Anchor
-			Body: The Wall of Flesh keeps moving, and it gets faster. Research this note to make Abyss Nail. On a full-moon night in the underworld, start the rite between two abyss piles to pin it down.
+			Body: Learn to place Abyss Piles. Steadfast Anchor protects you and nearby allies from knockback and fall damage. You can also set Abyss Nail in the Underworld on a full moon night.
 			Gate: defeat the Eye of Cthulhu, the Eater of Worlds or the Brain of Cthulhu
 		}
 
@@ -525,9 +525,8 @@ Research: {
 		}
 
 		Basics: {
-			Name: What the Five Forms Leave
-			Body: Block, Mirror, Anchor and Summon each have a plain rite that is not aimed at one boss. Set the matching diagram and use an ordinary core.
-			Gate: the Lunatic Cultist is defeated
+			Name: Sigil Making
+			Body: Make Triple Flare on triangle pedestals or Snare Chain on chain stakes. In Hardmode, make Gathering Bell on bell stands. Each batch gives 4 sigils and keeps your crystal.
 		}
 
 		Seal: {
@@ -1055,8 +1054,8 @@ Ritual: {
 		}
 
 		BurstBasic: {
-			Name: Basic Burst
-			Success: The triangle closes. A burst sigil drops into your hands.
+			Name: Triple Flare
+			Success: You made 4 Triple Flare sigils.
 		}
 
 		TrueSight: {
@@ -1175,8 +1174,8 @@ Ritual: {
 		}
 
 		DomainBasic: {
-			Name: Universal Domain
-			Success: The ring closes. A domain sigil settles in your hands.
+			Name: Moss Garden
+			Success: You made 4 Moss Garden sigils.
 		}
 
 		TwinPrism: {
@@ -1270,23 +1269,23 @@ Ritual: {
 		}
 
 		BindBasic: {
-			Name: Universal Block
-			Success: The chain hangs taut. A block sigil drops into your hands.
+			Name: Snare Chain
+			Success: You made 4 Snare Chain sigils.
 		}
 
 		MirrorBasic: {
-			Name: Universal Mirror
-			Success: The glass holds still. A mirror sigil drops into your hands.
+			Name: Glass Curtain
+			Success: You made 4 Glass Curtain sigils.
 		}
 
 		AnchorBasic: {
-			Name: Universal Anchor
-			Success: The pile bites into the ground. An anchor sigil drops into your hands.
+			Name: Steadfast Anchor
+			Success: You made 4 Steadfast Anchor sigils.
 		}
 
 		SummonBasic: {
-			Name: Universal Summon
-			Success: The bells answer at once. A summon sigil drops into your hands.
+			Name: Gathering Bell
+			Success: You made 4 Gathering Bell sigils.
 		}
 
 		Rebind8: {
@@ -1348,13 +1347,11 @@ Ritual: {
 		Unneeded: not needed
 		RainLayout: For Rain Calling, draw 2 chalk marks on each side of the Rite Core and put a Rain Basin at each end.
 		RainRest: A full game day must pass between rain calls.
-		FullSigil: This will produce a full sigil.
+		Standalone: Makes 4 sigils without draining aura or adding discord. A crystal lends its color and stays in the core.
+		ResidualSpell: A residual sigil still casts the spell, without the crystal wave.
+		Wave: "On use, hit enemies within {0} tiles once with {1}"
 		MirrorWindow: on the surface at night
 		MountainWindow: on the surface while it rains
-		SigilResidual: This will make a residual sigil. It casts its spell but cannot counter. For a full sigil, start {0}.
-		SigilMatch: This will make a full sigil. The crystal matches the signature of {0}.
-		SigilMismatch: This will make a full sigil, but it cannot counter {0}. Shift + right-click to take the crystal back. Use one with {1}.
-		SigilUnmatched: Cannot counter {0}. The core needs {1}
 		BagSigil: "Matching sigil  {0} ({1})"
 		BagCrystal: "{0} crystal matches. Try a full {1} sigil"
 		KnownMatches: "Matches known signatures  {0}"
@@ -1366,8 +1363,6 @@ Ritual: {
 			Anchor: Anchor
 			Summon: Summon
 		}
-		UseMirror: Aim at {0} in phase two and cast within {1} tiles
-		UseMountain: Aim at {0} and cast within {1} tiles
 		Confirm: Right-click again within {0} seconds to pay and begin.
 		Cycle: "{0} recipes have enough offerings. Ctrl + right-click to switch."
 		Returned: The offerings have been returned.
@@ -1601,12 +1596,11 @@ Items: {
 		DisplayName: Mountain Seal
 		Tooltip:
 			'''
-			Presses a heavy mountain domain of 25 tiles around your feet for 10 seconds
-			Enemies inside fall twice as hard and are hurt when they land
-			Left-click to cast. Consumes the sigil
+			Strike the ground and leave a field with a 25-tile radius for 10 s
+			Ground enemies fall twice as fast and take another hit on a hard landing
 			'''
 		CoreLine: Core: {0}
-		ResidualLine: Residual sigil: no counter effect
+		ResidualLine: Residual sigil. Casts the spell without the crystal wave
 	}
 
 	RainBasinItem: {
@@ -1632,12 +1626,12 @@ Items: {
 		DisplayName: Mirror Veil
 		Tooltip:
 			'''
-			Raises a turning mirror veil in front of you for 12 seconds
-			It swallows enemy shots and burns enemies that touch it
-			Left-click to cast. Consumes the sigil
+			Aim a mirror with the cursor for 12 s
+			Reflects incoming arrows, stingers and similar shots for half damage
+			Burns enemies on contact. Does not stop continuous beams or traps
 			'''
 		CoreLine: Core: {0}
-		ResidualLine: Residual sigil: no counter effect
+		ResidualLine: Residual sigil. Casts the spell without the crystal wave
 	}
 
 	ArcaneDebugger: {
@@ -1859,7 +1853,7 @@ Items: {
 
 	AnchorPileItem: {
 		DisplayName: Abyss Pile
-		Tooltip: Pedestal of anchor-form arcana (Abyss Nail); place them in mirrored pairs
+		Tooltip: Place in pairs for Steadfast Anchor or Abyss Nail
 	}
 
 	ManaPoolItem: {
@@ -1907,7 +1901,7 @@ Items: {
 
 	VeinChainSigil: {
 		CoreLine: Core: {0}
-		ResidualLine: Residual sigil: no counter effect
+		ResidualLine: Residual sigil. Casts the spell without the crystal wave
 		DisplayName: Vein Chain
 		Tooltip:
 			'''
@@ -1919,13 +1913,12 @@ Items: {
 
 	RequiemSigil: {
 		CoreLine: Core: {0}
-		ResidualLine: Residual sigil: no counter effect
+		ResidualLine: Residual sigil. Casts the spell without the crystal wave
 		DisplayName: Requiem Bell
 		Tooltip:
 			'''
-			Hangs a requiem bell over you for 12 seconds; it tolls three times within 30 tiles
-			Undead within take 15% more damage, other enemies move slower
-			Some bosses fear this bell
+			Carry a bell for 12 s. It rings three times within 30 tiles
+			Undead take 15% more damage. Other ordinary enemies slow down
 			'''
 	}
 
@@ -1936,24 +1929,20 @@ Items: {
 
 	HearthSigil: {
 		DisplayName: Hearthfire Sigil
-		Tooltip:
-			'''
-			Raises a hearth for 20 seconds: warmth and healing for allies, fire for foes.
-			Against Deerclops: its shadow hands cannot reach the firelight.
-			'''
+		Tooltip: Build a campfire for 20 s to warm and heal allies and set enemies alight
 		CoreLine: Core: {0}
-		ResidualLine: Residual sigil: no counter effect
+		ResidualLine: Residual sigil. Casts the spell without the crystal wave
 	}
 
 	BurstSigil: {
-		DisplayName: Burst Sigil
+		DisplayName: Triple Flare
 		Tooltip:
 			'''
-			A triangle circle at the cursor detonates three times.
-			No counter effect on any boss.
+			Detonates 3 times near the cursor in a 16-tile radius
+			Leaves terrain intact
 			'''
 		CoreLine: Core: {0}
-		ResidualLine: Residual sigil: no counter effect
+		ResidualLine: Residual sigil. Casts the spell without the crystal wave
 	}
 
 	BurstPedestalItem: {
@@ -1963,14 +1952,14 @@ Items: {
 
 	TrueSightSigil: {
 		CoreLine: Core: {0}
-		ResidualLine: Residual sigil: no counter effect
+		ResidualLine: Residual sigil. Casts the spell without the crystal wave
 		DisplayName: True Sight Eye
 		Tooltip: For 20 s you see hidden foes and traps, cannot be confused, and crit more. A sight wave also hits nearby enemies
 	}
 
 	SleepCloudSigil: {
 		CoreLine: Core: {0}
-		ResidualLine: Residual sigil: no counter effect
+		ResidualLine: Residual sigil. Casts the spell without the crystal wave
 		DisplayName: Slumber Cloud
 		Tooltip: Leaves a cloud of sleep smoke for 20 s: allies inside heal, enemies inside slow down
 	}
@@ -2199,6 +2188,7 @@ Buffs: {
 }
 
 Projectiles: {
+	SigilWave.DisplayName: Crystal Wave
 	FxSampleCircleProj.DisplayName: Sample Magic Circle
 	MirrorVeilProj.DisplayName: Mirror Veil
 	RiteFlareProj.DisplayName: Rite Flare

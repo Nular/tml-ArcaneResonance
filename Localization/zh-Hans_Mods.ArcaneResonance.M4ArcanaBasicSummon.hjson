@@ -1,16 +1,12 @@
 Items: {
-	CoreLine: 阵核：{0}
-	ResidualLine: 残印：没有克制效果
-
 	GenericSummonSigil: {
-		DisplayName: 通用唤引秘印
+		DisplayName: 拾遗铃秘印
 		Tooltip:
 			'''
-			在鼠标处立一座铃，2 秒内把 40 格内的非 Boss 敌人拉向它，收尾炸一次（半径 8 格，基础伤害 60）
-			没有克制效果
-			“铃会把附近的非 Boss 敌人拉过来，然后炸一次。”
+			立铃吸引 40 格内的普通敌人，2 秒后炸开，波及 8 格
+			爆炸后的 4 秒内，你可以拾取身边 40 格内的掉落物
 			'''
 	}
 }
 
-Projectiles.SummonProj.DisplayName: 唤引之铃
+Projectiles.SummonProj.DisplayName: 拾遗铃

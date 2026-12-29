@@ -8,6 +8,7 @@ using ArcaneResonance.Content.Npcs;
 using ArcaneResonance.Content.Research;
 using ArcaneResonance.Content.Ritual.Arcana.Pumpkin;
 using ArcaneResonance.Content.Ritual.Counters;
+using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -190,8 +191,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Frost
 			(ItemID.Hellstone, HellstoneCount), (ItemID.BowlofSoup, SoupCount), (ModContent.ItemType<SoulSealCommon>(), SealCount),
 		};
 
-		public static bool CoreOk(CrystalData core) =>
-			!core.IsEmpty && Signatures.Get(SignatureNpc) is Signature sig && Signatures.Match(sig, new SigilData(core, RiteForm.Domain, false)) >= 2;
+		public static bool CoreOk(CrystalData core) => ArcanaAspects.HasBase(core, AspectRegistry.Fire);
 
 		private static RiteResult Complete(RiteCoreTE te, Player starter, bool residual)
 		{

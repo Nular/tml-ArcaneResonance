@@ -12,20 +12,17 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BasicMirror
 {
 	/// <summary>
 	/// 通用镜像 base effect: an 8 s curved mirror curtain in front of the owner, facing the cursor (4 s shorter than the Mirror Veil it is modelled on, m4-systems 10.2).
-	///   absorbs the projectiles that non-boss enemies fire when they touch it (the server / single player kills them; clients only show the flash). A shot a boss fired is let through
-	///   (<see cref="VeilSourceGlobalProjectile"/>, the same marker the Mirror Veil reads);
+	///   catches incoming shots (see <see cref="MirrorInterception"/>);
 	///   enemies touching it take the sigil's damage.
 	/// ai[0] = the facing (radians, synced when it moves), ai[1] and ai[2] = the core's two aspects + 1 (<see cref="GenericTint"/>).
-	/// shortcut: design says "reflect"; flipping a hostile projectile to friendly is not synced by vanilla, so this curtain absorbs, like the Mirror Veil (MirrorVeilProj.cs). Upgrade
-	/// both together (a friendly copy made on the owner's client, as Arcana/TwinPrism/PrismLaserGlobal.cs does for the Twins' lasers) when reflecting is wanted.
 	/// Drawn behind NPCs, so enemies and every projectile stay on top of it (chosen-design 6.3). Timers run in AI; PreDraw only reads.
 	/// </summary>
 	public sealed class MirrorCurtainProj : ModProjectile
 	{
 		public const int Duration = 8 * 60;
 		private const int FadeTicks = 30;
-		private const float Radius = 64f;
-		private const float HalfArc = 1.05f; // radians, about 120 degrees of arc
+		private const float Radius = MirrorInterception.Radius;
+		private const float HalfArc = MirrorInterception.HalfArc; // radians, about 120 degrees of arc
 		private const int ArcPoints = 13;
 
 		private readonly Vector2[] arc = new Vector2[ArcPoints];
@@ -83,7 +80,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BasicMirror
 			for (int k = 0; k < ArcPoints; k += 4)
 				Lighting.AddLight(arc[k], Color.Lerp(a, b, 0.3f).ToVector3() * 0.55f * Fade);
 
-			AbsorbProjectiles(a);
 			if (!Main.dedServ)
 				AmbientFx(a, b);
 		}
@@ -104,20 +100,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BasicMirror
 				if (Collision.CheckAABBvLineCollision(box.TopLeft(), box.Size(), arc[k], arc[k + 1], 14f, ref unused))
 					return true;
 			return false;
-		}
-
-		private void AbsorbProjectiles(Color flash)
-		{
-			foreach (Projectile p in Main.ActiveProjectiles) {
-				if (!p.hostile || p.friendly || p.damage <= 0 || !TouchesArc(p.Hitbox))
-					continue;
-				if (p.TryGetGlobalProjectile(out VeilSourceGlobalProjectile src) && src.FromBoss)
-					continue;
-				if (!Main.dedServ)
-					FxParticles.Burst(p.Center, 14, 3f, flash, 0.25f, 18, layer: FxLayer.BehindProjectiles);
-				if (Main.netMode != NetmodeID.MultiplayerClient)
-					p.Kill(); // the server's Kill is synced to clients
-			}
 		}
 
 		private void AmbientFx(Color a, Color b)

@@ -1,22 +1,20 @@
 Items: {
 	DomainSigil: {
-		DisplayName: 通用领域秘印
+		DisplayName: 苔庭秘印
 		Tooltip:
 			'''
-			脚下一片 20 秒的领域，半径 22 格：敌人每 0.75 秒受一次伤，非 Boss 敌人移动慢 25%
-			没有克制效果，什么 Boss 都能用
-			“没有克制效果，打任何 Boss 都能用。”
+			守住脚下 22 格内的花圃，持续 20 秒
+			每 0.75 秒伤害敌人，普通敌人减速 25%
+			施放时和 10 秒后，分别催长附近 8 格内的药草和树苗
 			'''
-		CoreLine: 阵核：{0}
-		ResidualLine: 残印：没有克制效果
 	}
 }
 
 Buffs: {
 	DomainDebuff: {
-		DisplayName: 压域
-		Description: 在领域里，移动慢 25%
+		DisplayName: 苔缚
+		Description: 移动速度降低 25%
 	}
 }
 
-Projectiles.DomainFieldProj.DisplayName: 通用领域
+Projectiles.DomainFieldProj.DisplayName: 苔庭

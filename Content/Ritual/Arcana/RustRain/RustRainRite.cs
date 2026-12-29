@@ -86,7 +86,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.RustRain
 				CoreOk = CoreOk,
 				ResidualAllowed = true,
 				Output = RiteOutput.Sigil,
-				Offerings = () => new (int, int)[] { (Bar, 20), (ModContent.ItemType<Potions2.RustTonic>(), 1), (ItemID.SoulofMight, 5) },
+				Offerings = () => new (int, int)[] { (Bar, 20), (ModContent.ItemType<Potions2.RustTonic>(), 1), (ItemID.SoulofNight, 3) },
 				Time = () => Main.raining && !Main.dayTime,
 				Site = te => te.Position.Y > (int)Main.worldSurface,
 				DurationTicks = BuildTicks,
@@ -124,8 +124,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.RustRain
 		/// <summary>The iron bar of this world (iron or lead). shortcut: a world has one of them, the other is not accepted as an offering; M5 can make Offerings take either.</summary>
 		public static int Bar => WorldGen.SavedOreTiers.Iron == TileID.Lead ? ItemID.LeadBar : ItemID.IronBar;
 
-		public static bool CoreOk(CrystalData core) =>
-			Signatures.Get(NPCID.TheDestroyer) is Signature sig && Signatures.Match(sig, new SigilData(core, RiteForm.Domain, false)) >= 2;
+		public static bool CoreOk(CrystalData core) => ArcanaAspects.HasBase(core, AspectRegistry.Earth);
 
 		private static void Complete(RiteCoreTE te, Player starter, bool residual)
 		{

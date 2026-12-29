@@ -1,3 +1,4 @@
+using ArcaneResonance.Content.Ritual;
 using ArcaneResonance.Content.Ritual.Arcana.TuneToll;
 using ArcaneResonance.Content.World.DiscordTide;
 
@@ -16,7 +17,7 @@ namespace ArcaneResonance.Content.Codex
 			E("arcana.tide", "arcana").TextPrefix("M3ArcanaTuneToll")
 				.Locked(R(TuneTollRite.ArcanumId))
 				.Item<OffKeyShard>().Npc<DiscordRift>()
-				.See("arcana.ward", "world.discord_tide", "arcana.signature", "rite.purify", "rite.pedestal");
+				.Diagram(RiteKind.TuneToll).See("arcana.ward", "world.discord_tide", "arcana.signature", "rite.purify", "rite.pedestal");
 
 			// Leads in from the older pages (the three-state codex shows a locked page only when an open page mentions it).
 			CodexRegistry.Get("arcana.overview")?.See("arcana.tide");

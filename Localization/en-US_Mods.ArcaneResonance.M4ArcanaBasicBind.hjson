@@ -1,23 +1,21 @@
 Items: {
-	CoreLine: Core: {0}
-	ResidualLine: Residual sigil: no counter effect
+	CoreLine: Crystal tint  {0}
 
 	GenericBlockSigil: {
-		DisplayName: Universal Block Sigil
+		DisplayName: Snare Chain Sigil
 		Tooltip:
 			'''
-			Flings a seal mark at the cursor: an enemy it hits is held still for 1.5 s (a boss is only slowed by a tenth, for 8 s)
-			No counter effect
-			"An enemy it hits is held still. A boss is only slowed."
+			Throw a chain through up to 3 enemies
+			Holds regular enemies for 1.5 seconds and slows bosses by 10% for 8 seconds
 			'''
 	}
 }
 
 Buffs: {
 	BindDebuff: {
-		DisplayName: Bound
-		Description: Held by a seal mark and unable to move (a boss is only slowed by a tenth)
+		DisplayName: Snared
+		Description: Cannot move but can still attack. Bosses only slow down
 	}
 }
 
-Projectiles.BindProj.DisplayName: Seal Mark
+Projectiles.BindProj.DisplayName: Snare Chain

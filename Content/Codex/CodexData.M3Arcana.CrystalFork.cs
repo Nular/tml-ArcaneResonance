@@ -1,3 +1,4 @@
+using ArcaneResonance.Content.Ritual;
 using ArcaneResonance.Content.Ritual.Arcana.CrystalFork;
 using Terraria.ID;
 
@@ -17,7 +18,7 @@ namespace ArcaneResonance.Content.Codex
 				.Locked(Any(R(CrystalForkRite.ArcanumId), Owned<QueenSlimeSigil>()))
 				.Item<QueenSlimeSigil>().Item(ItemID.QueenSlimeCrystal)
 				.Npc(NPCID.QueenSlimeBoss).Npc(NPCID.QueenSlimeMinionBlue).Npc(NPCID.QueenSlimeMinionPink).Npc(NPCID.QueenSlimeMinionPurple)
-				.See("arcana.burst", "arcana.signature", "alchemy.crystal_aspects", "rite.pedestal");
+				.Diagram(RiteKind.CrystalFork).See("arcana.burst", "arcana.signature", "alchemy.crystal_aspects", "rite.pedestal");
 
 			// Leads in from the older pages (the three-state codex shows a locked page only when an open page mentions it).
 			CodexRegistry.Get("arcana.overview")?.See("arcana.queenslime");

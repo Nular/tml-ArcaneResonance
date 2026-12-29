@@ -1,3 +1,4 @@
+using ArcaneResonance.Content.Ritual;
 using ArcaneResonance.Content.Ritual.Arcana.Martian;
 using Terraria.ID;
 
@@ -15,7 +16,7 @@ namespace ArcaneResonance.Content.Codex
 			E("arcana.martian", "arcana").TextPrefix("M4ArcanaMartian")
 				.Locked(R(MagnetChaosRite.ArcanumId))
 				.Npc(NPCID.MartianOfficer).Npc(NPCID.ForceBubble).Npc(NPCID.MartianSaucerCore).Npc(NPCID.MartianProbe)
-				.See("arcana.ward", "arcana.oldones", "arcana.signature", "alchemy.crystal_aspects", "rite.pedestal");
+				.Diagram(RiteKind.MagnetChaosWard).See("arcana.ward", "arcana.oldones", "arcana.signature", "alchemy.crystal_aspects", "rite.pedestal");
 
 			// Names the text may use as links: the page opens from a click on these words.
 			CodexIndex.RegisterAlias("arcana.martian", "磁乱结界", "火星暴乱", "火星军官", "火星探测器");

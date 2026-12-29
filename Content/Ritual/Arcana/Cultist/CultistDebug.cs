@@ -74,7 +74,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Cultist
 		private static void Report(Player player)
 		{
 			string who = Main.netMode == NetmodeID.Server ? "服务器" : "本机";
-			string text = $"点唱：{who}上，你的真名书拜月教徒页亮了 {TrueNameSongRite.LitOf(player)} 枚（开阵要 {CultistRules.Need} 枚）。";
+			string text = $"点唱：{who}上，你的真名之书累计点亮了 {TrueNameSongRite.LitOf(player)} 枚（开阵要 {CultistRules.Need} 枚）。";
 			foreach (NPC npc in Main.ActiveNPCs) {
 				if (npc.type != NPCID.CultistBoss || !npc.TryGetGlobalNPC(out CultistRoundGlobal g))
 					continue;

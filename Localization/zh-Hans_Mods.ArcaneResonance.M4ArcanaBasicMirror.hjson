@@ -1,16 +1,12 @@
 Items: {
-	CoreLine: 阵核：{0}
-	ResidualLine: 残印：没有克制效果
-
 	GenericMirrorSigil: {
-		DisplayName: 通用镜像秘印
+		DisplayName: 折光镜幕秘印
 		Tooltip:
 			'''
-			朝鼠标方向在身前立起一面镜幕，持续 8 秒：吸收非 Boss 射出的敌弹，碰到镜幕的敌人受伤
-			没有克制效果
-			“镜幕会挡住非 Boss 射出的敌弹，碰到的敌人也会受伤。”
+			在身前立起镜幕，跟着准星转动，持续 8 秒
+			挡住迎面飞来的箭和蜂刺等飞弹，碰到镜面的敌人也会受伤
 			'''
 	}
 }
 
-Projectiles.MirrorCurtainProj.DisplayName: 镜幕
+Projectiles.MirrorCurtainProj.DisplayName: 折光镜幕

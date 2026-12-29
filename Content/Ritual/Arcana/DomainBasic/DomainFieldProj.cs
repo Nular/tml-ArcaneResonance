@@ -1,7 +1,8 @@
 using System;
 using System.Collections.Generic;
 using ArcaneResonance.Common;
-using ArcaneResonance.Common.Aspects;
+using ArcaneResonance.Content.Glyphs;
+using ArcaneResonance.Content.Ritual.Arcana.GenericArcana;
 using ArcaneResonance.Common.Fx;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -12,7 +13,7 @@ using Terraria.ModLoader;
 namespace ArcaneResonance.Content.Ritual.Arcana.DomainBasic
 {
 	/// <summary>
-	/// 通用领域 base effect: a circle that presses down on the ground where it was cast, 20 s, radius 22 tiles. Every enemy inside takes the sigil's damage
+	/// 苔庭 base effect: a circle that presses down on the ground where it was cast, 20 s, radius 22 tiles. Every enemy inside takes the sigil's damage
 	/// once per <see cref="HitEvery"/> ticks and, if it is not a boss, is slowed by <see cref="DomainDebuff"/> while it stays. It does not move, so its world particles stay where they are born.
 	/// The two colours are the core's two aspects (ai[1], ai[2] = aspect + 1, 0 = none: gold and white-grey without a core).
 	/// Drawn behind NPCs and every projectile: lines, sprites and particles only, no filled area (chosen-design 6.3). Timers run on the tick
@@ -67,24 +68,28 @@ namespace ArcaneResonance.Content.Ritual.Arcana.DomainBasic
 
 		private float Fade => Math.Clamp(MathF.Min(Age / FadeTicks, Projectile.timeLeft / (float)FadeTicks), 0f, 1f);
 
-		private static Color OfAspect(float stored, Color fallback)
-		{
-			int id = (int)stored - 1;
-			return id >= 0 && id < AspectRegistry.Count ? AspectRegistry.Get(id).Color : fallback;
-		}
+		private Color TintA => GenericTint.A(Projectile);
 
-		private Color TintA => OfAspect(Projectile.ai[1], AspectRegistry.Get(AspectRegistry.Order).Color);
+		private Color TintB => GenericTint.B(Projectile);
 
-		private Color TintB => OfAspect(Projectile.ai[2], Color.Lerp(TintA, Color.White, 0.5f));
+		internal const int GrowRadius = 8;
+		internal static bool GrowthPulse(int age) => age == 1 || age == Duration / 2 + 1;
 
 		public override void AI()
 		{
 			Projectile.velocity = Vector2.Zero;
 			SyncAge();
-			float breath = 0.85f + 0.15f * MathF.Sin(Age * 0.08f);
-			Lighting.AddLight(Projectile.Center - new Vector2(0f, 16f), TintA.ToVector3() * 0.45f * Fade * breath);
+			if (GrowthPulse((int)Age)) {
+				if (Projectile.owner == Main.myPlayer)
+					GlyphWorldNet.Request(Main.player[Projectile.owner], GlyphWorldUse.Grow, Projectile.Center, GrowRadius, 1);
+				if (!Main.dedServ)
+					FxParticles.Burst(Projectile.Center, 20, 3.5f, new Color(153, 241, 130), 0.3f, 35, glow: true, FxLayer.BehindNPCs,
+						FxSafety.Intensity(Projectile.owner, Projectile.Center, GrowRadius * 16));
+			}
 			if (Main.dedServ)
 				return;
+			float breath = 0.85f + 0.15f * MathF.Sin(Age * 0.08f);
+			Lighting.AddLight(Projectile.Center - new Vector2(0f, 16f), TintA.ToVector3() * 0.45f * Fade * breath);
 			if (Age == 1)
 				CastFx();
 			AmbientFx();

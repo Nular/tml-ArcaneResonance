@@ -104,8 +104,9 @@ namespace ArcaneResonance.Content.Codex
 			}
 		}
 
-		private static readonly Func<Player, bool> ArcanumOpen = Any(R(ResearchIds.ArcanumMirrorVeil), R(ResearchIds.ArcanumMountainSeal),
-			R(SleepCloudRite.ArcanumId), Owned<SleepCloudSigil>(), Owned<MirrorVeilSigil>(), Owned<MountainSealSigil>());
+		private static readonly Func<Player, bool> ArcanumOpen = Any(p => p.GetModPlayer<CodexPlayer>().HasSigil,
+			R(ResearchIds.ArcanumMirrorVeil), R(ResearchIds.ArcanumMountainSeal), R(ResearchIds.DiagramAnchor),
+			R(Ritual.Arcana.GenericArcana.BasicsNote.NoteId), R(SleepCloudRite.ArcanumId), Owned<SleepCloudSigil>(), Owned<MirrorVeilSigil>(), Owned<MountainSealSigil>());
 
 		private static void Arcana()
 		{
@@ -114,28 +115,28 @@ namespace ArcaneResonance.Content.Codex
 			E("arcana.ward", "arcana").Locked(Any(R(ResearchIds.ArcanumAbyssNail), R(CrimsonTideRite.ArcanumId), R(BrokenPathRite.ArcanumId)))
 				.Item<AnchorPileItem>().See("arcana.wall", "arcana.bloodmoon", "arcana.goblin");
 
-			// ---- one page per boss or event ----
+			// Keep the old page ids and NPC search links. Learning the spell or holding it opens its use and recipe.
 			E("arcana.slime", "arcana").Locked(Any(R(ResearchIds.ArcanumMountainSeal), Owned<MountainSealSigil>())).Item<MountainSealSigil>().Npc(NPCID.KingSlime)
 				.Diagram(RiteKind.MountainSeal).See("research.n_mountain", "arcana.signature", "alchemy.crystal_aspects", "alchemy.recipes", "rite.rain", "rite.flow");
 			E("arcana.eye", "arcana").Locked(Any(R(ResearchIds.ArcanumMirrorVeil), Owned<MirrorVeilSigil>())).Item<MirrorVeilSigil>().Npc(NPCID.EyeofCthulhu)
 				.Diagram(RiteKind.MirrorVeil).See("research.n_mirror", "arcana.signature", "alchemy.crystal_aspects", "alchemy.recipes", "rite.flow");
-			E("arcana.eow", "arcana").Locked(R(R4aResearchIds.ArcanumVeinChain)).Item<VeinChainSigil>().Npc(NPCID.EaterofWorldsHead).Npc(NPCID.EaterofWorldsBody).Npc(NPCID.EaterofWorldsTail)
+			E("arcana.eow", "arcana").Locked(Any(R(R4aResearchIds.ArcanumVeinChain), Owned<VeinChainSigil>())).Diagram(RiteKind.VeinChain).Item<VeinChainSigil>().Npc(NPCID.EaterofWorldsHead).Npc(NPCID.EaterofWorldsBody).Npc(NPCID.EaterofWorldsTail)
 				.See("research.n_ley", "alchemy.soul_jar", "arcana.signature");
-			E("arcana.brain", "arcana").Locked(R(TrueSightRite.ArcanumId)).Item<TrueSightSigil>().Npc(NPCID.BrainofCthulhu)
+			E("arcana.brain", "arcana").Locked(Any(R(TrueSightRite.ArcanumId), Owned<TrueSightSigil>())).Diagram(RiteKind.TrueSight).Item<TrueSightSigil>().Npc(NPCID.BrainofCthulhu)
 				.See("research.n_truename", "alchemy.potions", "arcana.signature");
 			E("arcana.bee", "arcana").Locked(Any(R(SleepCloudRite.ArcanumId), Owned<SleepCloudSigil>())).Item<SleepCloudSigil>().Npc(NPCID.QueenBee)
 				.Diagram(RiteKind.SleepCloud).See("research.n_mountain", "herbs.hybrid", "herbs.biome", "records.arcana", "research.n_truename", "arcana.signature", "research.n_purity");
-			E("arcana.skeletron", "arcana").Locked(R(R4aResearchIds.ArcanumRequiem)).Item<RequiemSigil>().Npc(NPCID.SkeletronHead).Npc(NPCID.SkeletronHand)
+			E("arcana.skeletron", "arcana").Locked(Any(R(R4aResearchIds.ArcanumRequiem), Owned<RequiemSigil>())).Diagram(RiteKind.Requiem).Item<RequiemSigil>().Npc(NPCID.SkeletronHead).Npc(NPCID.SkeletronHand)
 				.See("research.n_purity", "rite.candle", "arcana.signature");
-			E("arcana.deerclops", "arcana").Locked(R(HearthResearchIds.ArcanumHearth)).Item<HearthSigil>().Npc(NPCID.Deerclops)
+			E("arcana.deerclops", "arcana").Locked(Any(R(HearthResearchIds.ArcanumHearth), Owned<HearthSigil>())).Diagram(RiteKind.Hearth).Item<HearthSigil>().Npc(NPCID.Deerclops)
 				.See("research.n_brewing", "alchemy.brass", "arcana.signature");
 			E("arcana.wall", "arcana").Locked(R(ResearchIds.ArcanumAbyssNail)).Item<AnchorPileItem>().Npc(NPCID.WallofFlesh)
-				.See("research.n_anchor", "arcana.ward", "world.node");
+				.Diagram(RiteKind.AbyssNail).See("research.n_anchor", "arcana.ward", "world.node");
 			E("arcana.bloodmoon", "arcana").Locked(R(CrimsonTideRite.ArcanumId)).Npc(NPCID.BloodZombie)
-				.See("arcana.ward", "alchemy.soul_jar", "rite.weather_time");
+				.Diagram(RiteKind.CrimsonTide).See("arcana.ward", "alchemy.soul_jar", "rite.weather_time");
 			E("arcana.goblin", "arcana").Locked(R(BrokenPathRite.ArcanumId)).Item<BrokenPathStoneItem>().Npc(NPCID.GoblinSorcerer)
-				.See("arcana.ward", "alchemy.potions", "research.n_circles");
-			E("arcana.burst", "arcana").Locked(R(BurstResearchIds.ArcanumBurst)).Item<BurstSigil>().Item<BurstPedestalItem>()
+				.Diagram(RiteKind.BrokenPath).See("arcana.ward", "alchemy.potions", "research.n_circles");
+			E("arcana.burst", "arcana").Locked(Any(R(BurstResearchIds.ArcanumBurst), Owned<BurstSigil>())).Diagram(RiteKind.BurstBasic).Item<BurstSigil>().Item<BurstPedestalItem>()
 				.See("research.n_circles", "arcana.overview");
 		}
 	}

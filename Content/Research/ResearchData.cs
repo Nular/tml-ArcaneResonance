@@ -442,6 +442,7 @@ namespace ArcaneResonance.Content.Research
 			[TileID.GreenDungeonBrick] = new[] { (Order, 3), (Void, 1) },
 			[TileID.PinkDungeonBrick] = new[] { (Order, 3), (Void, 1) },
 			[TileID.LihzahrdBrick] = new[] { (Order, 3), (Earth, 2) },
+			[TileID.Pumpkins] = new[] { (Life, 2), (Water, 1) },
 			[TileID.Campfire] = new[] { (Fire, 3), (Life, 1) },
 			[TileID.Furnaces] = new[] { (Fire, 3), (Earth, 1) },
 			[TileID.Anvils] = new[] { (Order, 2), (Earth, 2) },
