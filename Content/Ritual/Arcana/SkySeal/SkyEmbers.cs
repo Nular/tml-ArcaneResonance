@@ -77,7 +77,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SkySeal
 			if (left <= 0 || wait > 0 || Player.whoAmI != Main.myPlayer || dealt <= 0 || target.friendly || target.immortal)
 				return;
 			GlyphId glyph = Order[next];
-			if (!UltimateCaster.CastAt(Player, Player.GetSource_Misc("ArcaneResonance:SkyEmber"), target.Center, glyph, damage))
+			if (!UltimateCaster.CastAt(Player, Player.GetSource_Misc("ArcaneResonance:SkyEmber"), target.Center, glyph, damage, groundStars: false))
 				return;
 			next++;
 			wait = Interval;

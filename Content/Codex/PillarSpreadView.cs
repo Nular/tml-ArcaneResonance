@@ -206,7 +206,7 @@ namespace ArcaneResonance.Content.Codex
 		private static readonly bool[] preview = new bool[4];
 
 		public static bool Granted(int row) => (uint)row < preview.Length &&
-			(Forced ? preview[row] : Main.LocalPlayer.CountItem(PillarResonanceRite.Rows[row].Ember(), 1) > 0);
+			(Forced ? preview[row] : RiteBill.Count(Main.LocalPlayer, PillarResonanceRite.Rows[row].Ember(), 1) > 0);
 
 		public static void Mark(int row)
 		{

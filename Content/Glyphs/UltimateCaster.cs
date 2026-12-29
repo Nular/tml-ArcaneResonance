@@ -61,9 +61,9 @@ namespace ArcaneResonance.Content.Glyphs
 
 		/// <summary>Spawns the shape and returns whether it created a projectile.</summary>
 		public static bool Cast(Player player, Item book, GlyphId id, float total) =>
-			CastAt(player, player.GetSource_ItemUse(book), Cursor(player), id, total);
+			CastAt(player, player.GetSource_ItemUse(book), Cursor(player), id, total, groundStars: true);
 
-		internal static bool CastAt(Player player, IEntitySource src, Vector2 at, GlyphId id, float total)
+		internal static bool CastAt(Player player, IEntitySource src, Vector2 at, GlyphId id, float total, bool groundStars)
 		{
 			if (SpellCaster.ProjectileRoom(player) < ProjectilesOf(id))
 				return false;
@@ -71,7 +71,9 @@ namespace ArcaneResonance.Content.Glyphs
 			bool spawned = false;
 			switch (id) {
 				case GlyphId.Sunfall: {
-					Vector2 center = new(at.X, at.Y - SpellBalance.SunfallSkyGap + SpellBalance.SunfallHeight * 0.5f);
+					// The engine retires a projectile when its hitbox crosses the world ceiling.
+					float top = Math.Max(Main.topWorld + 1f, at.Y - SpellBalance.SunfallSkyGap);
+					Vector2 center = new(at.X, top + SpellBalance.SunfallHeight * 0.5f);
 					int damage = Math.Max(1, (int)(total / SpellBalance.SunfallHits));
 					return Spawn<UltimateSunfallProj>(src, center, Vector2.Zero, damage, kb, player.whoAmI);
 				}
@@ -96,7 +98,11 @@ namespace ArcaneResonance.Content.Glyphs
 						// Five points spread along the width of the burst (12 tiles either side of the cursor), a little off line so they do not form a comb.
 						float fx = (i - (stars - 1) / 2f) / ((stars - 1) / 2f);
 						Vector2 point = new(at.X + fx * SpellBalance.StarfallSpread * 0.9f + Main.rand.NextFloat(-24f, 24f), at.Y + Main.rand.NextFloat(-24f, 24f));
-						point = SpellCaster.Ground(point);
+						// The book targets terrain. An ember instead bursts around a hit, even high above a platform.
+						if (groundStars)
+							point = SpellCaster.Ground(point);
+						else if (i == stars / 2)
+							point = at;
 						Vector2 from = point + new Vector2(-16f * 14f, -16f * 44f);
 						from.Y = Math.Max(from.Y, 160f);
 						spawned |= Spawn<UltimateStarProj>(src, from, Vector2.Zero, damage, kb, player.whoAmI, point.X, point.Y, i * 7f);

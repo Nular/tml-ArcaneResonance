@@ -54,7 +54,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 			for (int i = 0; i < PillarResonanceRite.Rows.Length; i++) {
 				PillarRow row = PillarResonanceRite.Rows[i];
 				string state = LiveMask == 0 ? "不在场" : Standing(i) ? "仍在场" : "已倒下";
-				parts.Add($"{Lang.GetNPCNameValue(row.Tower)}{state}，余烬 ×{player.CountItem(row.Ember(), int.MaxValue)}");
+				parts.Add($"{Lang.GetNPCNameValue(row.Tower)}{state}，余烬 ×{RiteBill.Count(player, row.Ember())}");
 			}
 			return string.Join("；", parts);
 		}
@@ -96,7 +96,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 				PillarRow row = PillarResonanceRite.Rows[i];
 				if (!fallenTowers.Contains(row.Tower) || !coreOk(row, core))
 					continue;
-				if (caster == null || caster.CountItem(row.Ember(), 1) == 0)
+				if (caster == null || RiteBill.Count(caster, row.Ember(), 1) == 0)
 					return i;
 				if (spare < 0)
 					spare = i;

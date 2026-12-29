@@ -6,7 +6,7 @@ Items: {
 			Plant a garden at your feet for 20 seconds. Cast again in place to add 20 seconds
 			Helps herbs and saplings within 8 tiles grow on casting and every 10 seconds after
 			Pricks enemies within 22 tiles every 2.5 seconds and slows regular enemies by 25%
-			Thorn damage does not stack where gardens overlap
+			Thorn damage does not stack where your own gardens overlap
 			'''
 	}
 }

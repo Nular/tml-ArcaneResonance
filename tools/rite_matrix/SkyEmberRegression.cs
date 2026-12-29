@@ -87,7 +87,27 @@ internal static class SkyEmberRegression
 			var nebula = Shots(ProjectileID.WaterBolt).Single();
 			check("第三击的星云坠落在这一击的位置", stars.Remaining == 1 && nebula.Center == target.Center && nebula.damage == 720);
 			Advance(SkyEmbers.Interval);
-			ProjectileHit(new GlyphBoltProj(), 0);
+			// A sky target is not the ground under it. A shelf 12 tiles lower is well within
+			// the normal book's snap range but far outside the 4-tile blast radius.
+			Point center = target.Center.ToTileCoordinates();
+			bool solid = Main.tileSolidTop[TileID.Platforms];
+			int floor = center.Y + 12;
+			Main.tileSolidTop[TileID.Platforms] = true;
+			for (int x = center.X - 14; x <= center.X + 14; x++)
+				Main.tile[x, floor].ResetToType(TileID.Platforms);
+			try {
+				ProjectileHit(new GlyphBoltProj(), 0);
+				var aim = Shots(ProjectileID.WoodenArrowFriendly);
+				check("余烬星陨仍在空中目标处炸开，下方平台只吸附手动施法的落点",
+					SpellCaster.Ground(target.Center).Y == floor * 16 - 2 && aim.Length == 5 &&
+					aim.All(z => Math.Abs(z.ai[1] - target.Center.Y) <= 24) &&
+					aim.Any(z => z.ai[0] == target.Center.X && z.ai[1] == target.Center.Y));
+			}
+			finally {
+				Main.tileSolidTop[TileID.Platforms] = solid;
+				for (int x = center.X - 14; x <= center.X + 14; x++)
+					Main.tile[x, floor].ClearEverything();
+			}
 			Advance(SkyEmbers.Interval);
 			Hit();
 			var shower = Shots(ProjectileID.WoodenArrowFriendly);
@@ -103,6 +123,13 @@ internal static class SkyEmberRegression
 			stars.Kindle(90);
 			stars.OnEnterWorld();
 			check("死亡和重进不会把余烬带到下一场", reset && stars.Remaining == 0);
+			target.Center = new Vector2(p.Center.X, Main.topWorld + 25 * 16);
+			stars.Kindle(90);
+			Hit();
+			var high = Shots(ProjectileID.MagicMissile).Single(s => s != sun);
+			check("在世界顶端下 25 格追击时，焚日光柱顶端仍在世界内并覆盖目标",
+				high.Center.Y - SpellBalance.SunfallHeight / 2f > Main.topWorld &&
+				Math.Abs(high.Center.Y - target.Center.Y) < SpellBalance.SunfallHeight / 2f);
 		}
 		finally {
 			foreach (var pair in restore)

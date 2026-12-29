@@ -160,8 +160,18 @@ internal static partial class FirstStepsRegression
 			view.OnWorldUnload();
 			check("重进后只亮背包实际带着的日耀和星云，两枚同种只算一条线",
 				Enumerable.Range(0, 4).Where(PillarSpreadState.Granted).SequenceEqual(new[] { 0, 2 }));
-			p.inventory[49] = new Item();
-			check("把余烬交给队友后，自己的合页立即少一条线", !PillarSpreadState.Granted(0));
+			var cursorState = (p.selectedItem, Main.mouseItem, p.inventory[58]);
+			try {
+				Main.mouseItem = p.inventory[49];
+				p.selectedItem = 58;
+				p.inventory[58] = Main.mouseItem.Clone();
+				p.inventory[49] = new Item();
+				check("余烬拿在真实光标上时，合页与祭品计数一致", PillarSpreadState.Granted(0) &&
+					RiteBill.Count(p, rows[0].Ember()) == Main.mouseItem.stack);
+				Main.mouseItem = new Item();
+				check("把余烬交给队友后，自己的合页立即少一条线", !PillarSpreadState.Granted(0));
+			}
+			finally { (p.selectedItem, Main.mouseItem, p.inventory[58]) = cursorState; }
 			Item OldSeal(int slot, bool residual)
 			{
 				var item = p.inventory[slot] = new Item(ItemID.Book);
