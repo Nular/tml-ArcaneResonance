@@ -15,22 +15,22 @@ Glyph: {
 Items: {
 	SunfallGlyphItem: {
 		DisplayName: Ultimate Glyph: Sunfall
-		Tooltip: Right-click to learn this glyph. It goes into a seal slot; a book carries one ultimate glyph.
+		Tooltip: Right-click to learn. Place in a seal slot and release at stage 3 to cast it with the other ultimate on this page.
 	}
 
 	StarshatterGlyphItem: {
 		DisplayName: Ultimate Glyph: Starshatter
-		Tooltip: Right-click to learn this glyph. It goes into a seal slot; a book carries one ultimate glyph.
+		Tooltip: Right-click to learn. Place in a seal slot and release at stage 3 to cast it with the other ultimate on this page.
 	}
 
 	NebulaFallGlyphItem: {
 		DisplayName: Ultimate Glyph: Nebula Fall
-		Tooltip: Right-click to learn this glyph. It goes into a seal slot; a book carries one ultimate glyph.
+		Tooltip: Right-click to learn. Place in a seal slot and release at stage 3 to cast it with the other ultimate on this page.
 	}
 
 	StarfallGlyphItem: {
 		DisplayName: Ultimate Glyph: Starfall
-		Tooltip: Right-click to learn this glyph. It goes into a seal slot; a book carries one ultimate glyph.
+		Tooltip: Right-click to learn. Place in a seal slot and release at stage 3 to cast it with the other ultimate on this page.
 	}
 
 	Learned: You learn the ultimate glyph: {0}
@@ -43,14 +43,12 @@ Tooltip: {
 	UltimateWait: "{0} s"
 }
 
-UI.UltimateRefused: This book already carries an ultimate glyph. A book holds only one.
 
 Codex: {
 	UltimateReady: Cooldown: ready. The next release held to a full charge lets it go.
 	UltimateWait: Cooldown: {0} s left.
 }
 
-Cast.OverflowTooWeak: Insight has overflowed, and your life is too low. This book will not cast.
 
 Research: {
 	Notes: {

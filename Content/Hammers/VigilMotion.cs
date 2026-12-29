@@ -10,8 +10,11 @@ namespace ArcaneResonance.Content.Hammers
 	{
 		internal const int Radius = 22;
 		internal const int GroundEdge = 14;
+		// Even the shortest swing needs wind-up, two contact ticks and room for hit stop and recovery.
+		internal const int MinDuration = 12;
 		internal int Start => VigilRules.Round(Duration * (Slam ? 21f / 54 : 9f / 36));
 		internal int End => Start + Math.Max(2, VigilRules.Round(Duration * (Slam ? 6f / 54 : 7f / 36)));
+		internal int AimLockTick => Math.Max(0, Start - 4);
 		internal bool Active(int age) => age >= Start && age < End;
 
 		internal static float Ease(float t)

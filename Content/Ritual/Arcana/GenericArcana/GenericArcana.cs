@@ -48,7 +48,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.GenericArcana
 	/// <summary>
 	/// Shared parts of the four generic arcana (chosen-design 5.5, m4-systems 10.2; M4 T5-b / T5-c): block, mirror, anchor, summon. Each has no signature (so no counter on any boss),
 	/// is the catch-all of its pedestal (<see cref="RiteRecipe.Fallback"/>, registered in PostSetupContent so it is last whatever the load order, and its core must pass
-	/// <see cref="GenericCore.GenericCoreOk"/>) and makes a sigil that is always residual: the core is only the colour of the effect, and the base effect hits a boss for at most 6%.
+	/// <see cref="GenericCore.GenericCoreOk"/>) and makes a sigil that is always residual: the core is only the colour of the effect.
 	/// </summary>
 	public static class GenericRite
 	{

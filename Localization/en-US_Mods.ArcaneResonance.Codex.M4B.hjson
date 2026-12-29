@@ -7,13 +7,13 @@ Entries: {
 			Lore: These six glyphs raise insight every time you cast them. In the Overflow tier they also cost life.
 			What:
 				'''
-				Six glyphs that add insight with every cast: each forbidden glyph in one release counts once, and a minute adds at most 6. In the Overflow insight tier a release with a forbidden glyph also costs 3% of max life, and below 30% of max life it does not leave the book. Their damage goes through the arrangement and is held by its ceiling of 1.61, so they are no stronger than other glyphs.
-				· Rewind (chant, after the Cultist): 4 mana, delay 4. 3 seconds after the release is read, it is cast again from where it stood and the way it faced, at 0.5 damage. The replay carries no sub-clause and triggers neither Echo nor Rewind. At the moment of the replay your move speed is -20% for 1 second. Insight +2. It takes one read item, so a sentence must follow it.
-				· Void Step (form, after the Cultist): 8 mana, delay 10, form factor 0.6. Shoots a point of void; when it has flown 30 tiles, hit a wall or hit an enemy, you step to it. If the spot is inside a block you stay. A second step within the 3 seconds of chaos state costs 10% of max life, never lethal. It takes no Split, Chain, Phase, Trigger or Timer and cannot be a sub-clause. Insight +3.
+				All six forbidden glyphs raise insight. Each counts separately, up to 6 insight a minute. At Overflow, a cast with any forbidden glyph costs an extra 3% of maximum life.
+				· Rewind (chant, after the Cultist). Costs 4 mana, adds 4 delay and 2 insight. Place before a spell. After 3 seconds the cast and its follow-ups repeat from the original position and direction at half damage. You move 20% slower for 1 second when it repeats.
+				· Void Step (form, after the Cultist). Costs 8 mana and adds 3 insight. Warp to the point when it hits, strikes a wall or travels 30 tiles. A blocked destination leaves you in place. Using it again during the 3 seconds of Chaos State costs 10% of maximum life.
 				· Blind the Crowd (effect, after the Cultist): 3 mana. A non-Boss enemy it hits is confused for 2 seconds. Bosses and their parts are unaffected. Insight +1.
-				· Soul Eater (effect, after the Moon Lord): 3 mana. An enemy killed by the sentence leaves a wisp, visible only to you, for 8 seconds. Touching it gives 5 mana, at most 2 wisps a second, within the mana regeneration ceiling. Insight +1.
-				· Eclipse (form, after the Moon Lord): 10 mana, delay 12, form factor 3.6. A column of eclipse light stands on the ground at the cursor for 3 seconds and hits everything within 4 tiles every 20 ticks, 9 times, the sentence's damage divided between them. No natural mana regeneration for 3 seconds after. One per release; no Split or Chain. Insight +3.
-				· Name Seal (seal, after the Moon Lord): every sentence on the page costs life instead of mana, 0.5 life per point of mana, damage unchanged. Below 30% of max life it will not cast, and it never kills. Insight +1 per release.
+				· Soul Eater (effect, after the Moon Lord). Costs 3 mana and adds 1 insight. Kills leave wisps for 8 seconds. Each restores 5 mana on contact. At full mana the wisps wait for your next cast.
+				· Eclipse (form, after the Moon Lord). Costs 10 mana and adds 3 insight. A column hits enemies within 4 tiles of your aim 9 times over 3 seconds. Natural mana regeneration stops for 3 seconds.
+				· Name Seal (seal, after the Moon Lord). Adds 1 insight per cast. Pay 1 life per 2 mana, rounded up. You need 1 life left after all costs, including Pact and Overflow.
 				'''
 			How: In the assembly screen their cells have a dull red frame. Rewind goes between sentences (the chant lane), Name Seal into a seal slot, the rest as usual.
 			Obtain: Research notes: Forbidden I opens Rewind and Void Step (after the Cultist); Forbidden II opens Blind the Crowd (after Forbidden I and scanning a celestial pillar); Forbidden III opens Soul Eater (after the Moon Lord); Forbidden IV opens Eclipse; Forbidden V opens Name Seal.
@@ -26,9 +26,9 @@ Entries: {
 			Lore: An ultimate glyph goes in a seal slot. When you release a full charge, it fires once more besides that shot.
 			What:
 				'''
-				The four ultimate glyphs are seals: they go into a seal slot, act on the whole page, and a book carries only one.
-				Cooldown 30 seconds. On the page that carries it, the next release held to a full charge (the third stage, or the fourth with Overload) also lets the ultimate go, for no mana. No full charge, no ultimate. It goes off as soon as it is ready; to keep it, take it out of the seal slot first.
-				Damage is 3 seconds of this book's output (at the arrangement ceiling of 1.61), divided between the hits of its shape. Against a Boss, one release (the cast and the ultimate together) deals at most 10% of its max life, and the ultimate itself at most 6%; the smaller applies. The ultimate cannot crit.
+				Place an ultimate in a purple seal slot on any page. With two slots you can combine two different ultimates.
+				Release at stage 3 or higher to cast both ultimates alongside your spells at no extra mana cost. All ultimates share a 30-second cooldown.
+				Each ultimate spreads about 3 seconds of the book’s damage over its hits. Each hit can critically strike.
 				· Sunfall (Solar Pillar): a small sun rises 30 tiles above the cursor, and 0.4 seconds later a column of light 6 tiles wide and 44 long falls, hitting every 10 ticks, 6 times.
 				· Starshatter (Vortex Pillar): 16 star-dust shards burst from the cursor in every direction, then each turns toward the nearest enemy, and can hit twice.
 				· Nebula Fall (Nebula Pillar): a nebula at the cursor draws every non-Boss enemy within 20 tiles that can be pushed toward its centre for 2 seconds, then bursts, 8 tiles in radius, all at once.
@@ -46,9 +46,9 @@ Entries: {
 			What:
 				'''
 				Pool Swallow is a seal. When a page that carries it is cast with a mana pool within 8 tiles that holds at least 30 mana, your cost is 20% lower and the pool pays that 20%.
-				Settlement: each cast adds what the pool owes to a ledger, sent to the server once a second. The server checks you are within 12 tiles of the pool and takes it from the pool, no more than the pool holds. The rest is not asked for; the pool is marked empty and does not pay for 5 seconds. Single player takes it from the pool at once.
-				Ceiling: its cut is multiplied with the book core's and the pool tuning's, and the total is capped at 35%. For example a 15% core and Pool Swallow's 20% give 32%.
-				It does nothing on a page that also carries Name Seal. In multiplayer the pool's stock updates about once a second; on a bad connection you may take about a second of mana from a pool that was already empty.
+				If the pool runs dry, give it 5 seconds before trying again.
+				The core and tuning lower the price first. Pool Swallow then covers its share. With a 15% core and 20% pool share, you pay 68 mana for a 100 mana cast.
+				With Name Seal and Pool Swallow together, you pay in life. The pool keeps its mana.
 				'''
 			How: Drag it into a seal slot in the assembly screen.
 			Obtain: Research note The Second Pool (after the Cultist).
@@ -61,8 +61,8 @@ Entries: {
 			Lore: From gold tier on, each page has two seal slots, so you can fit two different seals.
 			What:
 				'''
-				From gold (binding 7) each page has two seal slots, one before. The same seal goes in once; an ultimate glyph once in the whole book.
-				With Echo and Pact together the body zone totals 33%: research 15%, tier 4 core 12%, Pact 3%, and Echo's expected 3%, right at the ceiling.
+				From gold binding (tier 7), fit two different seals on each page. Try two ultimates together and watch for two runes above your hand at stage 3.
+				Try Echo and Pact together. Pact increases base damage and Echo can repeat the whole sequence without charging life a second time.
 				'''
 			How: As for the first seal slot: drag the seal into it in the assembly screen.
 			Obtain: Rebind the book to gold.

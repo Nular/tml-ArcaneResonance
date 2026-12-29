@@ -1,7 +1,6 @@
 using System;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Fx;
-using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
 using ArcaneResonance.Content.Ritual.Counters;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -96,15 +95,13 @@ namespace ArcaneResonance.Content.Ritual.Arcana.GearLock
 	/// <summary>
 	/// 齿轮卡锁 base effect (chosen-design 5.3): a cog-shaped rune flies toward the cursor and sticks to the first enemy it hits
 	/// (<see cref="GearLockHoldDebuff"/>: a normal enemy is held still for 2 s, a boss is slowed 15% for 3 s). The hit deals the sigil's
-	/// damage, within 6% of a boss's max life (<see cref="ArcanaBossCap"/>).
+	/// damage.
 	/// Who counts: the owner's client (hits are client-authoritative); the debuff is a normal NPC buff. Timers run on the tick.
 	/// </summary>
 	public sealed class GearLockRuneProj : ModProjectile
 	{
 		public const float Speed = 16f;
 		public const int Life = 100;
-
-		private readonly ArcanaBossCap bossCap = new();
 
 		private static readonly MagicCircle Cog = new MagicCircle()
 			.Ring(12f, 2f)
@@ -157,18 +154,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.GearLock
 			}
 		}
 
-		public override bool? CanHitNPC(NPC target) => bossCap.Spent(target) ? false : null;
-
-		public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
-		{
-			int allow = bossCap.Allow(target, int.MaxValue);
-			if (allow < int.MaxValue)
-				modifiers.SetMaxDamage(Math.Max(1, allow));
-		}
-
 		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
 		{
-			bossCap.Add(target, damageDone);
 			// NPC.AddBuff from the owner's client is sent to the server by vanilla.
 			target.AddBuff(ModContent.BuffType<GearLockHoldDebuff>(), GearLockHoldGlobalNPC.BossLike(target) ? GearLockHoldDebuff.BossTicks : GearLockHoldDebuff.RootTicks);
 			if (Main.dedServ)

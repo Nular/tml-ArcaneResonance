@@ -20,7 +20,7 @@ namespace ArcaneResonance.Content.Glyphs
 	///   Zone: ground circle. Allies inside regenerate and take less damage (<see cref="CirclePlayer"/>); with effects in
 	///         the chain, enemies inside take a small pulse every second.
 	/// Everything is drawn behind NPCs, lines only (no filled areas), brightness through FxSafety.Intensity.
-	/// ai[0] / ai[2] = SpellCode (GlyphSpellProj). ai[1] = spawn tick while waiting (oldest is replaced first); a trap that
+	/// ai[0] / ai[2] = SpellCode (GlyphSpellProj). ai[1] = zero while waiting; a trap that
 	/// </summary>
 	public sealed class CircleProj : GlyphSpellProj
 	{

@@ -11,7 +11,7 @@ Entries: {
 				· Plantera's 3 hooks move 20% slower.
 				· About half of the tentacles Plantera releases the moment its life drops below half are never born; in expert mode every later top-up of tentacles is halved the same way. That batch comes only at the phase change, so cast the sigil before it enters its second phase.
 				When the counter ends it has adapted: it will not work a second time in the same fight.
-				Sigil effect: a withering field at the caster's feet, radius 25 tiles, 20 s. People inside regain 3 life per second; enemies inside take 24 base damage per second and are poisoned; plants (Plantera, its hooks and tentacles, the man-eating plants of the jungle) take double. Damage to a boss totals at most 6% of its max life.
+				Sigil effect: a withering field at the caster's feet, radius 25 tiles, 20 s. People inside regain 3 life per second; enemies inside take 24 base damage per second and are poisoned; plants (Plantera, its hooks and tentacles, the man-eating plants of the jungle) take double.
 				'''
 			How:
 				'''

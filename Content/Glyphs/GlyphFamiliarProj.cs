@@ -1,6 +1,5 @@
 using System;
 using ArcaneResonance.Common.Casting;
-using ArcaneResonance.Common.Configs;
 using ArcaneResonance.Common.Fx;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -12,13 +11,13 @@ namespace ArcaneResonance.Content.Glyphs
 {
 	/// <summary>
 	/// Form "召唤" (M3-g5 / T2-G, m3-glyph-combo 2.3, m3-systems 5.2 H3, 使灵): a small spirit that floats beside the caster for
-	/// <see cref="SpellBalance.FamiliarLife"/> ticks and, every <see cref="SpellBalance.FamiliarInterval"/> ticks, throws a plain
+	/// <see cref="SpellBalance.FamiliarLife"/> ticks and, every <see cref="SpellBalance.FamiliarInterval"/> ticks, throws a
 	/// 投射 carrying the sentence's own effects at the nearest enemy. The projectile's own damage is already one shot's share
 	/// (the sentence's total / <see cref="SpellBalance.FamiliarShots"/>), so the whole lifetime adds up to the sentence's damage,
 	/// the same budget rule as the self aura. It does not hit anything itself.
 	/// Only the owner's client spawns the shots (ordinary bolts, synced by vanilla); the spirit's own position is a pure function of
-	/// the owner's and its age, so other clients draw it from the synced projectile alone. One per player. The bolts register with
-	/// the release's ledger tag, so they count toward the 10% Boss cap and the world-use totals.
+	/// the owner's and its age, so other clients draw it from the synced projectile alone. The bolts register with
+	/// the release's tag so they share its world-use totals.
 	/// ai[0], ai[2] = spell code; localAI[0] = ticks lived. Sprite: 4 frames of 28x32 with a 2 px gap (stride 34).
 	/// </summary>
 	public sealed class GlyphFamiliarProj : GlyphSpellProj
@@ -47,8 +46,19 @@ namespace ArcaneResonance.Content.Glyphs
 
 		private float Fade => Math.Clamp(MathF.Min(Age / 12f, Projectile.timeLeft / 20f), 0f, 1f);
 
-		/// <summary>Where the spirit hovers: behind the caster's shoulder, bobbing.</summary>
-		private Vector2 HoverSpot => Owner.Center + new Vector2(-Owner.direction * 34f, -46f + 5f * MathF.Sin(Age * 0.08f));
+		// 使灵按召出次序在两肩交替排开。前一只消失后，后面的会自然补位。
+		private Vector2 HoverSpot
+		{
+			get {
+				int index = 0;
+				foreach (Projectile p in Main.ActiveProjectiles)
+					if (p.owner == Projectile.owner && p.type == Projectile.type && p.identity < Projectile.identity)
+						index++;
+				int row = index / 2;
+				float x = (index % 2 == 0 ? -1f : 1f) * Owner.direction * (34f + row % 4 * 25f);
+				return Owner.Center + new Vector2(x, -46f - row / 4 * 30f + 5f * MathF.Sin(Age * 0.08f + index));
+			}
+		}
 
 		public override void AI()
 		{
@@ -93,14 +103,10 @@ namespace ArcaneResonance.Content.Glyphs
 					target = n;
 				}
 			}
-			if (target == null)
-				return;
-			// Same cap the sub-clauses obey: not past the live limit of the design or the server's setting.
-			int liveCap = Math.Min(SpellBalance.MaxLiveProjectilesPerPlayer, Math.Max(1, ArcaneServerConfig.Instance.MaxProjectilesPerPlayer));
-			if (Owner.Casting().LiveModProjectiles() >= liveCap)
+			if (target == null || SpellCaster.ProjectileRoom(Owner) <= 0)
 				return;
 			SpellChain chain = ShotChain(code.Chain);
-			var shotCode = new SpellCode(chain, code.Stage, code.ColorAspect, lead: false, children: 0, child: true);
+			var shotCode = new SpellCode(chain, code.Stage, code.ColorAspect, lead: false, children: SpellBalance.ChildrenPerPrimary(chain));
 			Vector2 dir = (target.Center - Projectile.Center).SafeNormalize(Vector2.UnitX);
 			int who = SpawnFrom<GlyphBoltProj>(Projectile, Projectile.Center, dir * GlyphBoltProj.Speed * SpellBalance.SpeedFactor(chain), Projectile.damage, shotCode);
 			if (who >= 0 && who < Main.maxProjectiles && GlyphPayloads.TryGetReleaseTag(Projectile.whoAmI, out uint tag))

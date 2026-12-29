@@ -185,11 +185,9 @@ namespace ArcaneResonance.Content.Glyphs
 
 		/// <summary>
 		/// Spends the marks on <paramref name="target"/>. <paramref name="voice"/> joins the chord without needing marks of its own.
-		/// <paramref name="room"/> and <paramref name="spend"/> are the strike's own boss budget: what does not fit stays and burns.
 		/// A target the blow has just killed still bursts over its neighbours. Returns the burst damage, 0 without marks.
 		/// </summary>
-		internal static int Detonate(NPC target, EtchTone voice, float charge, DamageClass type, int owner,
-			Func<NPC, int> room, Action<NPC, int> spend)
+		internal static int Detonate(NPC target, EtchTone voice, float charge, DamageClass type, int owner)
 		{
 			Marks m = On(target);
 			if (m == null || m.Stored < 1)
@@ -197,10 +195,7 @@ namespace ArcaneResonance.Content.Glyphs
 			int root = VigilRules.Body(target), layers = m.Layers;
 			float stored = m.Stored;
 			EtchTone tones = m.Tones | voice;
-			int want = Math.Max(1, (int)(stored * EtchRules.Power(layers, tones, charge)));
-			int burst = Math.Min(want, room(target));
-			if (burst <= 0)
-				return 0;
+			int burst = Math.Max(1, (int)(stored * EtchRules.Power(layers, tones, charge)));
 
 			Span<float> weight = stackalloc float[EtchRules.Tones];
 			float total = 0;
@@ -209,26 +204,18 @@ namespace ArcaneResonance.Content.Glyphs
 			for (int i = 0; i < weight.Length; i++)
 				weight[i] /= total;
 
-			float fuel = stored * burst / want;
-			if (burst == want)
-				marks[root] = null;
-			else {
-				m.Take(fuel);
-				m.Layers = 1;
-			}
+			marks[root] = null;
 			// Mark the body first: a neighbour's burst must not hit it with side damage in the same moment.
 			guarded[root] = clock + EtchRules.SideGuard;
-			if (Alive(target)) {
+			if (Alive(target))
 				Strike(target, burst, type);
-				spend(target, burst);
-			}
-			Spread(target, root, tones, weight, burst, fuel, type, room, spend);
+			Spread(target, root, tones, weight, burst, stored, type);
 			EtchBurst.Spawn(target, tones, layers, burst, owner);
 			return burst;
 		}
 
 		private static void Spread(NPC target, int root, EtchTone tones, ReadOnlySpan<float> weight, int burst, float fuel,
-			DamageClass type, Func<NPC, int> room, Action<NPC, int> spend)
+			DamageClass type)
 		{
 			bool frost = (tones & EtchTone.Frost) != 0;
 			if (frost && Alive(target)) {
@@ -250,11 +237,10 @@ namespace ArcaneResonance.Content.Glyphs
 					+ (i < EtchRules.StormTargets ? EtchRules.StormShare * weight[3] : 0);
 				int body = VigilRules.Body(n);
 				if (side > 0 && clock >= guarded[body]) {
-					int amount = Math.Min((int)(burst * side), room(n));
+					int amount = (int)(burst * side);
 					if (amount > 0) {
 						guarded[body] = clock + EtchRules.SideGuard;
 						Strike(n, amount, type);
-						spend(n, amount);
 						if (!Main.dedServ)
 							CombatText.NewText(n.Hitbox, flame ? Hues[0] : Hues[3], amount);
 					}

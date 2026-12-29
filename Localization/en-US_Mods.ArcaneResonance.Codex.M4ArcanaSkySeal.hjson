@@ -13,7 +13,7 @@ Entries: {
 				· The counter ends the moment that one ray is fired; the ray after it is as before.
 				· The counter sits on the core and passes to the head, hands and free eyes, so aiming at any of them works.
 				When the counter ends it has adapted: it will not work a second time in the same fight.
-				Sigil effect: a column of sealing light falls at the cursor (within 40 tiles), radius 14 tiles, 90 base damage, at most 6% of a boss's max life. For the next 10 s, shots fired by enemies within 40 tiles of it are 15% slower (death rays excluded).
+				Sigil effect: a column of sealing light falls at the cursor (within 40 tiles), radius 14 tiles, 90 base damage. For the next 10 s, shots fired by enemies within 40 tiles of it are 15% slower (death rays excluded).
 				'''
 			How:
 				'''

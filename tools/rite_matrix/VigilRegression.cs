@@ -81,14 +81,21 @@ internal static partial class FirstStepsRegression
 		bool correct = true;
 		foreach (int damage in VigilRules.Damage)
 			foreach (var (grip, weight) in new[] { (None, 100), (Heavy, 125), (Haste, 90) })
-				foreach (int speed in new[] { 75, 100, 115, 125, 150, 200 })
+				foreach (int speed in new[] { 75, 100, 115, 125, 150, 200, 300, 600 })
 					foreach (bool slam in new[] { false, true }) {
-						int divisor = Math.Min(150, speed);
-						int ticks = ((slam ? 54 : 36) * weight * 2 + divisor) / (2 * divisor);
+						int ticks = Math.Max(VigilMotion.MinDuration, ((slam ? 54 : 36) * weight * 2 + speed) / (2 * speed));
 						int power = (damage * weight * (slam ? 140 : 100) + 5000) / 10000;
 						correct &= VigilRules.Duration(slam, grip, speed / 100f) == ticks && VigilRules.Power(damage, slam, grip) == power;
 					}
-		check("八阶三种握柄六档攻速双动作，与整数试算逐项一致", correct);
+		check("八阶三种握柄八档攻速双动作，与整数试算逐项一致", correct);
+		check("素柄 200% 攻速横挥 18 刻、重砸 27 刻，继续提速仍有收益",
+			VigilRules.Duration(false, None, 2f) == 18 && VigilRules.Duration(true, None, 2f) == 27
+			&& VigilRules.Duration(false, None, 2.5f) == 14 && VigilRules.Duration(true, None, 2.5f) == 22);
+		check("最短周期仍含瞄准、接触和顿击后收招", new[] { false, true }.All(slam => {
+			var fastest = new VigilMotion(slam, VigilRules.Duration(slam, None, 6f));
+			return fastest.Duration == VigilMotion.MinDuration && fastest.AimLockTick >= 0 && fastest.AimLockTick < fastest.Start
+				&& fastest.End - fastest.Start >= 2 && fastest.End + 2 < fastest.Duration;
+		}));
 		var sweep = new VigilMotion(false, 36);
 		var slamMotion = new VigilMotion(true, 54);
 		check("挥锤仅在接触段判伤", sweep.Start == 9 && sweep.End == 16 && slamMotion.Start == 21 && slamMotion.End == 27
@@ -110,8 +117,6 @@ internal static partial class FirstStepsRegression
 			&& Surface(49, 47, g: -1) == VigilMotion.Contact.Floor);
 		check("平台上方能叩地，从下穿过或按下不会敲钟", Surface(31, 33, platform: true) == VigilMotion.Contact.Floor
 			&& Surface(34, 33, platform: true) == VigilMotion.Contact.Air && Surface(31, 33, platform: true, drop: true) == VigilMotion.Contact.Air);
-		check("分体首领按本体限伤，低生命敌人不截断", VigilRules.BossCap(new NPC { lifeMax = 2000 }) == 200
-			&& VigilRules.BossCap(new NPC { lifeMax = 1999 }) == int.MaxValue);
 		check("背后六格含边界，前方和过远目标排除", VigilRules.Behind(Vector2.Zero, 1, new(-96, 0), 96)
 			&& !VigilRules.Behind(Vector2.Zero, 1, new(-96, 1), 96) && !VigilRules.Behind(Vector2.Zero, -1, new(-1, 0), 96));
 		var ward = p.GetModPlayer<VigilPlayer>();
@@ -323,10 +328,10 @@ internal static partial class FirstStepsRegression
 			var buy = new VigilNet.Edit(0, hammer.Serial, hammer.Revision, 4, hammer.Marks);
 			var changed = new List<int>();
 			Main.bloodMoon = true;
-			check("事件中升级复核失败，材料不动", !VigilNet.Apply(p, buy, changed) && p.inventory[1].stack == 6);
+			check("血月期间也能在铁砧前原位升阶", VigilNet.Apply(p, buy, changed) && hammer.Tier == 4);
 			Main.bloodMoon = false;
-			check("铁砧前原位升阶，保留词缀和刻字，重发不重复扣料", VigilNet.Apply(p, buy, changed)
-				&& !VigilNet.Apply(p, buy, changed) && p.inventory[1].IsAir && p.inventory[2].stack == 2
+			check("升阶保留词缀和刻字，重发不重复扣料",
+				!VigilNet.Apply(p, buy, changed) && p.inventory[1].IsAir && p.inventory[2].stack == 2
 				&& hammer.Tier == 4 && hammer.Item.prefix == 25 && hammer.Marks == buy.Marks && hammer.Revision == buy.Revision + 1);
 			hammer.Tier = 3;
 			hammer.Revision = buy.Revision;

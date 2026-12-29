@@ -31,9 +31,6 @@ namespace ArcaneResonance.Content.Glyphs
 		public const string ResearchAmp = GlyphResearchIds.CircleAmp;
 		public const string ResearchZone = GlyphResearchIds.CircleZone;
 
-		/// <summary>Live circles per player, any kind (chosen-design 9: "最多 3 个"). The 4th replaces the oldest.</summary>
-		public const int MaxPerPlayer = 3;
-
 		/// <summary>Farthest a circle can be placed from the caster, in pixels (20 tiles).</summary>
 		public const float PlaceRange = 16f * 20f;
 
@@ -87,7 +84,7 @@ namespace ArcaneResonance.Content.Glyphs
 		public const int ZonePulseTicks = 60;
 
 		/// <summary>Amp ring: environment-zone bonus (fraction) for allies inside and for projectiles flying through.</summary>
-		public static float AmpBonus(int stage) => 0.04f + 0.02f * stage; // 6 / 8 / 10 %, capped by ArcaneZones.EnvCap
+		public static float AmpBonus(int stage) => 0.04f + 0.02f * stage; // 6 / 8 / 10 %
 
 		/// <summary>Zone: life regen in HP per second, capped by ArcaneLimits.ClampLifeRegen.</summary>
 		public static float ZoneRegen(int stage) => 1f + stage;               // 2 / 3 / 4

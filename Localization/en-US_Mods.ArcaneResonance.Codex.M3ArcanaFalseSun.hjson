@@ -12,7 +12,7 @@ Entries: {
 				· A Mothron under the counter lays half as many eggs: half of the eggs never appear. Eggs already laid hatch as usual; the counter cannot stop that.
 				· Mothron only comes in an eclipse. Without an eclipse the sigil is only its effect, with no counter.
 				When the counter ends it will not work a second time in the same eclipse.
-				Sigil effect: the false sun rises where your cursor points, at most 28 tiles from you, and stays 16 s. Enemies within 22 tiles take 18 base damage every 0.5 s and burn with hellfire for 2 s (a boss does not burn). Damage to a boss totals at most 6% of its max life.
+				Sigil effect: the false sun rises at the cursor, up to 28 tiles away, and lasts 16 s. Every half second it deals 18 base damage to enemies within 22 tiles and inflicts Hellfire for 2 s.
 				'''
 			How:
 				'''

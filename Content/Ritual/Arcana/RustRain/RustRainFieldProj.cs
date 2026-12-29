@@ -28,7 +28,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.RustRain
 	/// <summary>
 	/// 锈蚀雨 base effect (chosen-design 5.3): a field that stays where it was cast for 20 s, radius 25 tiles. Metal and machine enemies
 	/// (<see cref="RustMetal"/>) inside lose 15 armour (<see cref="RustMetalGlobalNPC"/>, in the hit modifiers of whoever computes the hit).
-	/// It deals no damage, so there is nothing for the 6% boss cap (chosen-design 4.7) to cap.
 	/// Drawn behind NPCs and projectiles; lines, sprites and particles only (chosen-design 6.3). Timers run on the tick (<see cref="Age"/> from
 	/// timeLeft), so the speed is the same at 60 and 240 Hz; the field does not move, so its particles stay where they are born.
 	/// Who counts: the projectile is netImportant, so every client and the server see it and read <see cref="RustRainField.Covers"/> alike;

@@ -12,7 +12,7 @@ namespace ArcaneResonance.Content.Glyphs
 {
 	/// <summary>
 	/// Form "星蚀" (forbidden, M4 T2-B, m4-systems 2.2): a column of eclipse light stands on the ground under the cursor for 3 s and hits everything within 4 tiles of it
-	/// every 20 ticks (9 hits, the sentence's total divided by 9). It rises for 0.4 s first. One per player at a time (a new one replaces the old).
+	/// every 20 ticks (9 hits, the sentence's total divided by 9). It rises for 0.4 s first.
 	/// localAI[0] = age (every client).
 	/// </summary>
 	public sealed class GlyphEclipseProj : GlyphSpellProj

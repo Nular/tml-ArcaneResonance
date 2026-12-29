@@ -6,16 +6,12 @@ namespace ArcaneResonance.Common.Casting
 	/// <summary>
 	/// Every glyph-book number in one table (chosen-design 7.5). Caps follow chosen-design 7.2-7.4 and 9.
 	/// Damage at stage s is per cast; charging is DPS-neutral by design (it trades time for area, effect strength
-	/// and mana), so it does not eat into the body-zone cap.
+	/// and mana).
 	/// M3 S1 (design 5.4): base damage and mana now also scale with the book's binding tier (<see cref="BindingDamage"/>,
 	/// <see cref="ManaMultiplier"/>); slots and chain length read the tier instead of only world flags (<see cref="SlotsNow"/>).
 	/// </summary>
 	public static class SpellBalance
 	{
-		// ---- projectile caps (chosen-design 9) ----
-		public const int MaxProjectilesPerCast = 12;
-		public const int MaxLiveProjectilesPerPlayer = 60;
-
 		// ---- book ----
 		public const int BaseDamage = 12; // tap ~31 DPS, between Amethyst and Diamond Staff [estimate]
 		public const int UseTime = 22;
@@ -55,9 +51,6 @@ namespace ArcaneResonance.Common.Casting
 		/// <summary>页首位: head modifiers that apply to every sentence on the page (m3-glyph-combo 3.3). 0 before tier 3.</summary>
 		public static readonly int[] PageHeadSlots = { 0, 0, 1, 1, 1, 2, 2, 2 };
 
-		/// <summary>引深度: how many levels of trigger/timer sub-clause a page may nest (m3-glyph-combo 3.4). Reserved for step 3.</summary>
-		public static readonly int[] PageTriggerDepth = { 1, 1, 1, 2, 2, 2, 2, 2 };
-
 		/// <summary>M3-g1 5.2: page capacity now (tier 1 keeps the M2 world-flag rule, same as <see cref="SlotsNow"/>).</summary>
 		public static int PageCapacityNow(int tier) => tier <= 1 ? (PreHardmodeTier ? 4 : 3) : PageCapacity[Math.Clamp(tier, 2, 8) - 1];
 
@@ -67,10 +60,10 @@ namespace ArcaneResonance.Common.Casting
 
 		public static int PageHeadSlotsFor(int tier) => PageHeadSlots[Math.Clamp(tier, 1, 8) - 1];
 
-		public static int PageTriggerDepthFor(int tier) => PageTriggerDepth[Math.Clamp(tier, 1, 8) - 1];
-
-		/// <summary>T (m3-glyph-combo 3.7): the single-target arrangement multiplier's ceiling, same at every tier (已定问题 1).</summary>
-		public const float ArrangeCap = 1.61f;
+		/// <summary>密集连放的耗魔折扣起点。伤害按每个法术独立结算。</summary>
+		public const float EfficientCastRate = 1.61f;
+		/// <summary>终极字形的基础倍率，独立于连放耗魔。</summary>
+		public const float UltimateDamageScale = 1.61f;
 
 		/// <summary>M3 5.4 binding table (装订 1-8): base <see cref="Terraria.Item.damage"/> at full quality, 铅阶..精粹阶.</summary>
 		public static readonly int[] BindingDamage = { 12, 18, 37, 68, 76, 100, 123, 162 };
@@ -123,17 +116,8 @@ namespace ArcaneResonance.Common.Casting
 		/// later (m3-systems 5.2: ray, orbit, summon) sets its own value via <see cref="GlyphDef.Delay"/>.</summary>
 		public const int FormDelayTicks = 10;
 
-		// ---- M3-g3 (m3-glyph-combo 2.3, 6.1): control / trigger glyphs and their runtime caps ----
 		/// <summary>定时 (m3-glyph-combo 2.3): ticks after cast before a bolt carrying it releases its sub-clause.</summary>
 		public const int TimerTicks = 30;
-		/// <summary>每发触发上限 (m3-glyph-combo 6.1): at most this many sub-clauses may fire from one release.</summary>
-		public const int TriggerPerRelease = 6;
-		/// <summary>每人每秒触发上限 (m3-glyph-combo 6.1): at most this many sub-clauses may fire per player per second.</summary>
-		public const int TriggerPerSecond = 20;
-		/// <summary>一发打一个 Boss 的上限 (m3-glyph-combo 6.1, 已定问题 4): a fraction of the target's max life.</summary>
-		public const float BossBurstShare = 0.10f;
-		/// <summary>Below this max life a target is not "a Boss" for <see cref="BossBurstShare"/>'s purposes (m3-glyph-combo 6.1).</summary>
-		public const int BossBurstMinLife = 2000;
 
 		// ---- M3-g5 / T2-G: seal slot, 4 seals, 4 forms / enhancements, 6 effects (m3-glyph-combo 2.3, m3-systems 5.2). All [estimate]. ----
 
@@ -155,9 +139,8 @@ namespace ArcaneResonance.Common.Casting
 		public const float OverloadDamage = 6f;
 		public const float OverloadMana = 5f;
 
-		/// <summary>契约: casting costs this share of max life, is refused below <see cref="PactMinLife"/> of max life, never kills; damage bonus fed into the body zone (m3-systems 5.3.2).</summary>
+		/// <summary>契约: casting costs this share of max life, never kills; damage bonus fed into the body zone (m3-systems 5.3.2).</summary>
 		public const float PactLifeCost = 0.03f;
-		public const float PactMinLife = 0.5f;
 		public const float PactBodyBonus = 0.03f;
 
 		// ---- M4 T2-B: ultimates, pool swallow, forbidden glyphs (m4-systems 2, 3). All [estimate], tuned in M5. ----
@@ -167,8 +150,6 @@ namespace ArcaneResonance.Common.Casting
 		public const int UltimateMinStage = 3;
 		/// <summary>Damage of one ultimate = 3 s of the book's output at the arrangement ceiling: W x (3 x 60 / UseTime) x T x zones (m4-systems 3.2). Spread over the hits of its shape.</summary>
 		public const float UltimateSeconds = 3f;
-		/// <summary>Each ultimate deals at most this share of a Boss's max life ("6%" of chosen-design 4.7), on top of the same release's 10% ledger (the smaller of the two wins, review M10).</summary>
-		public const float UltimateBossShare = 0.06f;
 
 		/// <summary>The four shapes (m4-systems 3.2). Hits one target can take from one cast: the damage is divided by it.</summary>
 		public const int SunfallHits = 6, SunfallLife = 110, SunfallArm = 24, SunfallHitTicks = 10;
@@ -197,8 +178,8 @@ namespace ArcaneResonance.Common.Casting
 			_ => 0f,
 		};
 		public const float InsightPerMinuteCap = 6f;
-		/// <summary>溢档 (insight tier 3): a cast with a forbidden glyph costs this share of max life, and is refused below <see cref="OverflowMinLife"/> of it (m4-systems 1.3).</summary>
-		public const float OverflowLifeCost = 0.03f, OverflowMinLife = 0.30f;
+		/// <summary>溢档 (insight tier 3): a cast with a forbidden glyph costs this share of max life (m4-systems 1.3).</summary>
+		public const float OverflowLifeCost = 0.03f;
 
 		/// <summary>逆时: replay delay, damage share, and the caster's slow after the replay (m4-systems 2.2).</summary>
 		public const int RewindDelayTicks = 180, RewindSlowTicks = 60;
@@ -209,14 +190,14 @@ namespace ArcaneResonance.Common.Casting
 		public const float VoidStepChaosCost = 0.10f;
 		/// <summary>群盲: confusion on a non-Boss, ticks (2 s).</summary>
 		public const int BlindTicks = 120;
-		/// <summary>噬灵: a wisp lives 8 s, gives this much mana (through the 7.4 mana-regen budget) and at most this many are taken per second.</summary>
-		public const int SoulWispTicks = 480, SoulWispMana = 5, SoulWispPerSecond = 2, SoulWispMax = 24;
+		/// <summary>噬灵: each wisp restores 5 mana on pickup and lasts 8 seconds.</summary>
+		public const int SoulWispTicks = 480, SoulWispMana = 5;
 		/// <summary>星蚀: ticks to rise, ticks of the column, ticks between hits, radius, and the quiet after it (no natural mana regen).</summary>
 		public const int EclipseArm = 24, EclipseLife = 180, EclipseHitTicks = 20, EclipseRegenDelay = 180;
 		public const int EclipseHits = EclipseLife / EclipseHitTicks;
 		public const float EclipseRadius = 16f * 4f, EclipseHeight = 16f * 14f;
-		/// <summary>名之缄: each point of mana becomes this much life; never below <see cref="NameSealMinLife"/> of max life, never lethal.</summary>
-		public const float NameSealLifePerMana = 0.5f, NameSealMinLife = 0.30f;
+		/// <summary>名之缄: each point of mana becomes this much life; never lethal.</summary>
+		public const float NameSealLifePerMana = 0.5f;
 
 		/// <summary>射线: hits per target (the beam hits every <see cref="RayHitTicks"/> ticks while it lives) and how long it lives, by stage.</summary>
 		public const int RayHitTicks = 5;
@@ -298,39 +279,16 @@ namespace ArcaneResonance.Common.Casting
 			_ => 1f,
 		};
 
-		/// <summary>Projectiles per cast before split / chain children. Always within <see cref="MaxProjectilesPerCast"/>; never recursive.</summary>
+		/// <summary>Primary projectiles fired immediately, before on-hit effects.</summary>
 		public static int ProjectileCount(GlyphId form, int stage) => form switch {
 			GlyphId.Bolt => stage,                  // 1 / 2 / 3 bolts in a fan
 			GlyphId.Strike => stage * 2 - 1,        // 1 / 3 / 5 strikes
 			_ => 1,                                 // touch, self, foot
 		};
 
-		/// <summary>
-		/// Split shards / chain jumps each primary projectile may make, so that primaries + children never pass 12
-		/// (candidates A.4). At most 3 (chain: "at most 3 jumps").
-		/// </summary>
-		public static int ChildrenPerPrimary(SpellChain chain, int primaries)
-		{
-			if (!chain.Has(GlyphId.Split) && !chain.Has(GlyphId.Chain))
-				return 0;
-			primaries = Math.Max(1, primaries);
-			return Math.Clamp((MaxProjectilesPerCast - primaries) / primaries, 0, 3);
-		}
-
-		/// <summary>
-		/// Most projectiles a chain can make at stage 3 (shown in the book; A.4 "算出本链最大弹幕数"; also what
-		/// <see cref="Casting.GlyphPage.Check"/> rule 9 sums per release). M3-g4 (引雷): a Chain enhancement's very
-		/// first jump may land on a marked enemy and get +1 (<see cref="Content.Glyphs.GlyphArcProj.Jump"/>), once
-		/// per primary projectile — counted here too, so this estimate never undershoots what a release can actually produce.
-		/// </summary>
-		public static int MaxProjectiles(SpellChain chain)
-		{
-			int p = Math.Min(ProjectileCount(chain.Form, 3), MaxProjectilesPerCast);
-			int total = p + p * ChildrenPerPrimary(chain, p);
-			if (chain.Has(GlyphId.Chain))
-				total += p;
-			return Math.Min(total, MaxProjectilesPerCast);
-		}
+		/// <summary>每发主弹各自分裂，连锁在有目标时独立跳转。</summary>
+		public static int ChildrenPerPrimary(SpellChain chain) =>
+			chain.Has(GlyphId.Split) || chain.Has(GlyphId.Chain) ? 3 : 0;
 
 		// ---- M3-g4 (m3-glyph-combo 3.10, 10 step 4): 配伍反应 — numbers only, GlyphReactions.cs applies them ----
 		/// <summary>浸湿+冰冻=冻结: 普通敌人定身 (vanilla Frozen debuff) 的 ticks.</summary>
@@ -359,12 +317,10 @@ namespace ArcaneResonance.Common.Casting
 		public static int FreezeTiles(int stage) => 4 * stage;
 
 		// ---- effects (M2-A2) [all estimates] ----
-		/// <summary>Heal: life to the caster per landing, from a budget that refills at the 7.4 regen cap (4 / s, banks 3 s).</summary>
+		/// <summary>Life restored by each healing spell.</summary>
 		public static int HealAmount(int stage) => 3 + 2 * stage;
-		public const float HealBank = 12f;
-		/// <summary>Drain: mana per hit, from a budget that refills at the 7.4 mana-regen cap (2 / s, banks 5 s).</summary>
+		/// <summary>Mana restored per hit.</summary>
 		public static int DrainMana(int stage) => 2 * stage;
-		public const float DrainBank = 10f;
 		public static int ConfuseTicks(int stage) => 60 + 30 * stage;
 		public static int WetTicks(int stage) => 240 + 120 * stage;
 		public static int SoakChillTicks(int stage) => 30 + 20 * stage;
@@ -431,23 +387,13 @@ namespace ArcaneResonance.Common.Casting
 
 		// ---- body zone (chosen-design 7.3): research level + book core, fed into ArcaneZones.Body ----
 		// The book core numbers live in Common/Data/BookCore (M1-4: one source, same value as the crystal tooltip).
-		public const float BodyZoneCap = 1f + Common.Players.ArcaneZones.BodyCap;
 		public const float PerGlyphResearched = 0.01f;   // M1: 8 glyphs -> +8%
-		/// <summary>M2: 25 glyphs would give +25% alone; the research share stops at +15% so the core still matters.</summary>
-		public const float MaxResearchBody = 0.15f;
 		public const float CoreManaCut = 1f - Common.Data.BookCore.SameAspectManaMultiplier; // design 9: same-aspect glyph -10% mana
-		public const float MaxManaCut = Common.Players.ArcaneLimits.MaxManaCut;            // design 7.4
 
-		/// <summary>Body-zone bonus as a fraction (0.08 = +8%), before the zone cap.</summary>
+		/// <summary>Each learned glyph and the book core contribute independently.</summary>
 		/// <param name="coreBonus">From <see cref="Common.Data.BookCore.BodyBonus"/> (0 without a core).</param>
 		public static float BodyBonus(int glyphsResearched, float coreBonus) =>
-			Math.Min(Math.Max(0, glyphsResearched) * PerGlyphResearched, MaxResearchBody) + coreBonus;
-
-		/// <summary>M1 form: 1 + bonus, capped at x1.25.</summary>
-		public static float BodyZone(int glyphsResearched, float coreBonus) => Math.Min(1f + BodyBonus(glyphsResearched, coreBonus), BodyZoneCap);
-
-		/// <summary>Stage total cap of chosen-design 7.2. Lives in <see cref="Common.Players.ArcaneZones.StageCap"/> since M2-2.</summary>
-		public static float StageCap() => Common.Players.ArcaneZones.StageCap();
+			Math.Max(0, glyphsResearched) * PerGlyphResearched + coreBonus;
 
 		// ---- world cost ----
 		/// <summary>

@@ -12,7 +12,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Golem
 	/// <summary>
 	/// 古砖密令 base effect (chosen-design 5.3: "一枚古砖密令：15 秒内本人免疫陷阱伤害，周围非 Boss 机关停止"). A ring of bricks and runes stands around the caster and
 	/// follows them for 15 s. Inside it (radius 20 tiles) every trap projectile is stopped (<see cref="LihzahrdEdictTraps"/>); the caster is also safe from trap
-	/// projectiles anywhere (<see cref="LihzahrdEdictPlayer"/>). It deals no damage, so the 6% boss cap (chosen-design 4.7) has nothing to cap.
+	/// projectiles anywhere (<see cref="LihzahrdEdictPlayer"/>).
 	/// The position is read from the owner every tick on every side (nothing is sent but the spawn). Timers run on the tick; Draw only reads.
 	/// </summary>
 	public sealed class LihzahrdEdictProj : ModProjectile

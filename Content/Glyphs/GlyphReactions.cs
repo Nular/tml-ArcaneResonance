@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Casting;
+using ArcaneResonance.Content.Hammers;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -32,68 +34,54 @@ namespace ArcaneResonance.Content.Glyphs
 			// that is the one reaction that changes a *choice* (which NPC gets jumped to) rather than adding an effect.
 		}
 
-		/// <summary>蒸腾's splash: <see cref="NPC.SimpleStrikeNPC"/> syncs each hit like any other strike; the Boss 10% ledger (m3-glyph-combo 6.1) is charged the same way a trigger's sub-clause is, through the source projectile's own release tag.</summary>
+		/// <summary>蒸腾 splashes nearby enemies once per shared-life body.</summary>
 		private static void Splash(GlyphSpellProj source, NPC origin, int baseDamage, float share, float radius)
 		{
 			if (source.Projectile.owner != Main.myPlayer)
 				return;
 			int dmg = Math.Max(1, (int)(baseDamage * share));
-			bool hasTag = GlyphPayloads.TryGetReleaseTag(source.Projectile.whoAmI, out uint tag);
+			var bodies = new HashSet<int> { VigilRules.Body(origin) };
 			foreach (NPC n in Main.ActiveNPCs) {
-				if (n.whoAmI == origin.whoAmI || !n.CanBeChasedBy(source.Projectile))
+				if (!n.CanBeChasedBy(source.Projectile))
 					continue;
-				if (Vector2.DistanceSquared(n.Center, origin.Center) > radius * radius)
-					continue;
-				int allowed = dmg;
-				if (hasTag) {
-					float allowance = GlyphPayloads.BossAllowance(tag, n);
-					if (allowance < float.MaxValue)
-						allowed = Math.Min(allowed, (int)allowance);
-				}
-				if (allowed <= 0)
+				if (Vector2.DistanceSquared(n.Center, origin.Center) > radius * radius || !bodies.Add(VigilRules.Body(n)))
 					continue;
 				int hitDirection = n.Center.X >= origin.Center.X ? 1 : -1;
-				int dealt = n.SimpleStrikeNPC(allowed, hitDirection, false, 0f, DamageClass.Magic);
-				if (hasTag && dealt > 0)
-					GlyphPayloads.AddBossDamage(tag, n, dealt);
+				n.SimpleStrikeNPC(dmg, hitDirection, false, 0f, DamageClass.Magic);
 			}
 		}
 
 		/// <summary>
 		/// 雷殛 (M3-g5 / T2-G): the <see cref="SpellBalance.ThunderTargets"/> nearest other enemies within <see cref="SpellBalance.ThunderRadius"/>
-		/// of the charged enemy take <see cref="SpellBalance.ThunderShare"/> of this hit. Never the charged enemy itself, so it adds
-		/// reach, not single-target damage; goes through the source's release tag, so the Boss 10% ledger sees it like a splash.
+		/// of the charged enemy take <see cref="SpellBalance.ThunderShare"/> of this hit. A shared-life body counts as one enemy.
 		/// </summary>
 		private static void Conduct(GlyphSpellProj source, NPC origin, int baseDamage)
 		{
 			if (source.Projectile.owner != Main.myPlayer)
 				return;
 			int dmg = Math.Max(1, (int)(baseDamage * SpellBalance.ThunderShare));
-			bool hasTag = GlyphPayloads.TryGetReleaseTag(source.Projectile.whoAmI, out uint tag);
-			var near = new System.Collections.Generic.List<(float d, NPC n)>();
+			int root = VigilRules.Body(origin);
+			var near = new List<(float d, NPC n, int body)>();
 			foreach (NPC n in Main.ActiveNPCs) {
-				if (n.whoAmI == origin.whoAmI || !n.CanBeChasedBy(source.Projectile))
+				if (!n.CanBeChasedBy(source.Projectile))
 					continue;
 				float d = Vector2.DistanceSquared(n.Center, origin.Center);
-				if (d <= SpellBalance.ThunderRadius * SpellBalance.ThunderRadius)
-					near.Add((d, n));
+				if (d > SpellBalance.ThunderRadius * SpellBalance.ThunderRadius)
+					continue;
+				int body = VigilRules.Body(n);
+				if (body != root)
+					near.Add((d, n, body));
 			}
 			near.Sort((a, b) => a.d.CompareTo(b.d));
-			for (int i = 0; i < near.Count && i < SpellBalance.ThunderTargets; i++) {
-				NPC n = near[i].n;
-				int allowed = dmg;
-				if (hasTag) {
-					float allowance = GlyphPayloads.BossAllowance(tag, n);
-					if (allowance < float.MaxValue)
-						allowed = Math.Min(allowed, (int)allowance);
-				}
-				if (allowed <= 0)
+			var bodies = new HashSet<int>();
+			foreach (var (_, n, body) in near) {
+				if (!bodies.Add(body))
 					continue;
-				int dealt = n.SimpleStrikeNPC(allowed, n.Center.X >= origin.Center.X ? 1 : -1, false, 0f, DamageClass.Magic);
-				if (hasTag && dealt > 0)
-					GlyphPayloads.AddBossDamage(tag, n, dealt);
+				n.SimpleStrikeNPC(dmg, n.Center.X >= origin.Center.X ? 1 : -1, false, 0f, DamageClass.Magic);
 				if (!Main.dedServ)
 					Terraria.Dust.QuickDustLine(origin.Center, n.Center, 6f, AspectRegistry.Get(M3GIds.AspectStorm).Color);
+				if (bodies.Count >= SpellBalance.ThunderTargets)
+					break;
 			}
 		}
 

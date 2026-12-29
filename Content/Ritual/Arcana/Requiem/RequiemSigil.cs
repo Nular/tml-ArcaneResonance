@@ -49,8 +49,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Requiem
 	/// 安魂钟 base effect (chosen-design 5.3): a bell hangs over the caster and follows them for 12 s. Radius 30 tiles:
 	///   the bell tolls 3 times (0 s, 4 s, 8 s); each toll hits every enemy inside once with the sigil's damage, undead x1.5;
 	///   while it rings, undead enemies inside take +15% damage and other enemies move 30% slower (<see cref="RequiemAuraNPC"/>,
-	///   every side the same; bosses and boss parts are left out so this never stacks with a counter);
-	///   all damage to a boss group stays within 6% of its max life (<see cref="ArcanaBossCap"/>).
+	///   every side the same; bosses and boss parts are left out so this never stacks with a counter).
 	/// Owner's client decides the toll hits (client-authoritative). Drawn behind NPCs, lines only, no filled area (chosen-design 6.3);
 	/// the circle and its particles follow the caster (FxParticle.Follow, M1-8).
 	/// </summary>
@@ -63,8 +62,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Requiem
 		private const int FadeTicks = 30;
 		private const int ShockTicks = 45;
 		private static readonly Vector2 BellOffset = new(0f, -96f);
-
-		private readonly ArcanaBossCap cap = new();
 
 		private static readonly MagicCircle Aura = new MagicCircle()
 			.Ring(Radius, 2.5f)
@@ -86,7 +83,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Requiem
 		{
 			Projectile.width = 32;
 			Projectile.height = 36;
-			Projectile.friendly = false; // tolls strike by hand, through the cap
+			Projectile.friendly = false; // damage is applied by each toll
 			Projectile.DamageType = DamageClass.Magic;
 			Projectile.penetrate = -1;
 			Projectile.timeLeft = Duration;
@@ -134,10 +131,10 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Requiem
 		private void Toll(Player owner)
 		{
 			foreach (NPC n in Main.ActiveNPCs) {
-				if (!ArcanaBossCap.Target(n) || !Inside(Projectile, n.Center))
+				if (!ArcanaHit.Target(n) || !Inside(Projectile, n.Center))
 					continue;
 				int dmg = RequiemAuraNPC.IsUndead(n) ? (int)(Projectile.damage * UndeadTollBonus) : Projectile.damage;
-				cap.Strike(n, dmg, Math.Sign(n.Center.X - owner.Center.X), Projectile.DamageType);
+				ArcanaHit.Strike(n, dmg, Math.Sign(n.Center.X - owner.Center.X), Projectile.DamageType);
 			}
 		}
 
@@ -293,7 +290,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Requiem
 
 		private static bool Affected(NPC npc)
 		{
-			if (!ArcanaBossCap.Target(npc) || BossFight.Counts(npc) || npc.type == NPCID.SkeletronHand)
+			if (!ArcanaHit.Target(npc) || BossFight.Counts(npc) || npc.type == NPCID.SkeletronHand)
 				return false;
 			return npc.realLife < 0 || npc.realLife >= Main.maxNPCs || !BossFight.Counts(Main.npc[npc.realLife]);
 		}

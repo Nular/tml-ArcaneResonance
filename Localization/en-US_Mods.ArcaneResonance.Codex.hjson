@@ -106,8 +106,8 @@ Entries: {
 			What: At a work bench, bind 2 Fallen Stars, 8 of any wood and 3 torches into a Glyph Book. Hold it, tap left click, then right-click to turn the page and try again.
 			How:
 				'''
-				Craft a Research Table at a work bench with 15 of any wood and 3 torches. Place it, bring the book within 8 tiles and press the assembly key (default K).
-				Page 3 of a new book holds just Bolt. Drag Ignite and Push from Effects into the two cells after it. Valid pages save automatically.
+				With the book in your inventory, press the assembly key (default K) and click page 3.
+				Page 3 starts with Bolt. Right-click Ignite, then Push in the list above. Both appear after Bolt.
 				Close assembly. With the book in hand, right-click to page 3 and tap left click. One bolt carrying both effects completes the trial. A preset picked by right-clicking the book in your inventory counts too.
 				Margin: For new glyphs, collect points with the Observation Prism. Finish First Glyphs, then pick Glyph Forms or Glyphs of the World.
 				'''
@@ -366,24 +366,20 @@ Entries: {
 		}
 
 		zones: {
-			Title: Damage zones and caps
+			Title: How spell damage adds up
 			Hint: Craft a glyph book, or research inlay or the potions.
-			Brief: Four damage zones multiply, then the current stage cap still applies
-			Lore: Spell damage is four parts multiplied together, and the current stage cap still limits the result.
+			Brief: Each glyph you learn adds 1% base damage. A book core and gear add more
+			Lore: I learned Freeze yesterday. Today even the fireballs in my old book burn hotter.
 			What:
 				'''
-				Spell damage here is four zones multiplied:
-				· Body (cap +25%): +1% per glyph researched, up to +15%, plus the book core, up to +8%.
-				· Gear (cap +12%): inlay, every socket added up.
-				· Environment (cap +12%, may be negative): aura, dissonance, amplifying rings.
-				· Potion (cap +8%): the best of each buff, at most 3 buffs. Only the Heartguard Draught (+5%) exists now.
-				After multiplying, the stage cap applies: x1.25 at start; x1.30 after King Slime; x1.35 after the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu, or Skeletron; x1.40 in hardmode; x1.45 after Plantera; x1.50 after the Lunatic Cultist or Moon Lord.
-				Vanilla buffs are outside these zones. Non-magic weapons use only gear and potion, x1.2 at most together.
+				Each learned glyph adds 1% to base spell damage. The book core and Pact add to that same bonus.
+				Socket bonuses add to the Order Ring. Each inlay effect uses its own crystal’s strength.
+				The strongest potion applies. Aura, dissonance and amplifying rings affect the power of your spells where you stand.
+				Multiply the base, gear, potion and environment bonuses together. Non-magic weapons use the gear and potion bonuses.
 				'''
 			How:
 				'''
-				Caps unrelated to damage: mana cost cut at most 35%; life regen at most 4 per second, mana regen 2 per second; damage reduction 8% before hardmode, 12% in hardmode, 15% after the Lunatic Cultist. A sigil's short effects ignore these caps.
-				Margin: Full zones still stop at the stage cap. Past it, beating a boss pays more than stacking.
+				A spell that deals 100 damage reaches 120 after you learn 20 glyphs. Add 10% from gear and it deals 132 before enemy defense.
 				'''
 		}
 	}
@@ -718,7 +714,7 @@ Entries: {
 			Lore: The research desk is for tier 2 notes. Skip costs 1.5 times the base, and the desk cell needs at least 400 aura.
 			What:
 				'''
-				The desk is the second-tier research table, 3×2 tiles, sharing the table's panel, lock and rules; glyph pages can be assembled beside it too.
+				The Research Desk occupies 3 by 2 tiles. Right-click it to continue the notes you started at a Research Table.
 				Skip costs 1.5 times the base fee at a desk. Tier 2 notes need at least 400 aura in the desk’s cell.
 				'''
 			How:
@@ -800,7 +796,7 @@ Entries: {
 				'''
 				In hand: tap left click for one release, hold to charge, let go to cast; right click turns the page.
 				In the inventory: right-click the book to swap the current page for the next researched one-sentence preset; right-click it with a crystal on the cursor to set the book core; Shift + right-click to take the core out. The core needs the note Crystals.
-				Your own pages: carry the book within 8 tiles of a research table or desk and press the assembly key (default K). See Glyph assembly.
+				Carry your book and press the assembly key (default K) to edit any page. See Glyph assembly.
 				The glyph book cannot be inlaid; it uses a book core.
 				Margin: The right-click cycle gives one-sentence pages only. For more, assemble.
 				'''
@@ -831,7 +827,7 @@ Entries: {
 			Lore: Soak the target, then light a fire. Try swapping the two.
 			What:
 				'''
-				Start with a form such as Bolt. Add up to 3 glyphs. Bolt and Ignite make a fireball. The next form starts a new spell. Elsewhere in the codex, a spell is called a sentence.
+				Right-click Bolt, then Ignite in the list to make a fireball. Each form starts a new spell with up to 3 modifiers. This codex calls one spell a sentence.
 				Let go to cast a group. Lead through Iron cast 1 entry, Copper through Silver 2, Gold and Quintessence 3. Double Cast or Triple Cast packs several spells into one entry. Put Pause between spells that need to hit in order.
 				Each page remembers its place. Switching pages keeps your cooldown.
 				'''
@@ -839,7 +835,7 @@ Entries: {
 				'''
 				Try Bolt, Freeze, Bolt, Push in a Tin book. Tap once to chill an enemy, then tap again to break the ice. Hit the same enemy both times.
 				Glyph Assembly lists each cast's spells, damage, cost and wait in seconds. The last cast on a page waits at least 22 ticks, about 0.37 seconds.
-				The damage multiplier caps at 1.61. Above that, damage and mana costs scale down together. Try adding area for crowds or dropping a glyph to save mana.
+				Spells cast together keep their individual damage. Some combinations save mana too. Hover over a cast in the preview to see the discount.
 				'''
 		}
 
@@ -853,7 +849,7 @@ Entries: {
 				The page head is the first cells of a page, before the first form. An effect or enhancement placed there joins every sentence on the page, sub-clauses too.
 				Head cells by binding: Lead and Tin 0, Iron to Mercury 1, Silver and up 2.
 				Rules:
-				· Effects and enhancements only; no Split, no Chain, no Trigger or Timer.
+				· Effects and enhancements fit in the header. Put Split there to make both Bolt and Strike scatter shards.
 				· Merged in, a sentence still has at most 3 modifiers and must follow its own rules (Seek only on Bolt, Touch, Strike). If any sentence breaks, the page is not saved.
 				· A head glyph a sentence already has counts once.
 				The head saves cells, not mana or time: each sentence it joins pays its mana and its delay.
@@ -875,7 +871,7 @@ Entries: {
 				A form is the first glyph of a sentence, one per sentence.
 				· Bolt (Order, mana 5): a projectile. Stage 2 fires 2, stage 3 fires 3 in a fan. Known from the start.
 				· Touch (Life, mana 4): a sweep of about 100° in front, 4 / 5.5 / 7 tiles, hits even point blank, not through walls. Needs First Glyphs.
-				· Self (Void, mana 10): an aura at your feet, radius 5 / 6.5 / 8 tiles, 2 / 3 / 4 seconds, a hit every third of a second. One per person; a new one replaces the old. Needs Glyph Forms.
+				· Self (Void, mana 10): an aura at your feet, radius 5 / 6.5 / 8 tiles, 2 / 3 / 4 seconds, a hit every third of a second. Needs Glyph Forms.
 				· Strike (Chaos, mana 8): at the cursor (up to 32 tiles, snapped to ground), a warning then lightning. Stage 2 strikes 3, stage 3 strikes 5. Needs Glyph Forms.
 				Underfoot (tier 2 note) and the three circles have their own pages.
 				Damage multipliers: Bolt 1.0, Touch 1.35, Self 1.2 (spread over pulses), Underfoot 1.3, Strike 1.4.
@@ -916,7 +912,7 @@ Entries: {
 			Lore: Underfoot first draws a circle on the ground, then bursts three times a moment later.
 			What:
 				'''
-				Underfoot (Earth, mana 7) draws a ground circle under you that stays put. After 0.3 s it bursts 3 times, 0.5 s apart, hitting enemies in it and about 0.75 radius above. Radius 4 / 5.5 / 7 tiles. One per person; a new one replaces the old.
+				Underfoot (Earth, mana 7) draws a ground circle under you that stays put. After 0.3 s it bursts 3 times, 0.5 s apart, hitting enemies in it and about 0.75 radius above. Radius 4 / 5.5 / 7 tiles.
 				On the first burst, the sentence's effect world uses apply once inside; Dig digs straight below the centre.
 				As a sub-clause, it lands on the ground below the hit.
 				'''
@@ -949,7 +945,7 @@ Entries: {
 				'''
 			How:
 				'''
-				Mend and Drain are metered: at most 4 life and 2 mana per second.
+				Try Bolt with Drain and Split. The bolt restores mana on hit, and its shards restore more when they hit.
 				Set up your next hit with a status effect. See Elemental combos.
 				'''
 		}
@@ -963,18 +959,18 @@ Entries: {
 				'''
 				Eight enhancements (aspect, mana):
 				· Widen (Order, 3): radius and reach of every form x1.35; a Bolt ends in a small blast.
-				· Split (Chaos, 5): shards on landing, 40% damage each, with effects, no further split.
+				· Split (Entropy, 5). Each primary shot ends in 3 shards that carry its effects and deal 40% damage each.
 				· Seek (Air, 3): Bolts and shards home in; Touch aims at the nearest enemy within 10 tiles; Strike snaps to the nearest enemy within 8 tiles of the cursor.
 				· Delay (Void, 2): damage x1.15; a Bolt becomes a mine (stops; an enemy within 3 tiles or timeout sets it off), Strike warns longer, Underfoot starts later.
-				· Chain (Air, 5): after the first hit, jumps to the nearest other enemy within 18 tiles, 60% damage per jump, up to 3 jumps.
+				· Chain (Air, 5). The first hit sends an arc up to 3 hops between foes within 18 tiles. Each hop deals 60% damage. Hitting a marked foe on the first hop adds one more.
 				· Haste (Air, 2): Bolts fly 1.5x faster, damage x0.9, delay -4.
 				· Weight (Earth, 4): damage x1.25, Bolts fly at 0.8x, delay +6.
 				· Etch (Order, 3): leaves part of the damage on the enemy to burn, delay +2. See Etch and Detonate.
 				'''
 			How:
 				'''
-				Rules: Split and Chain never share a sentence; Seek only on Bolt, Touch, Strike; Delay only on Bolt, Strike, Underfoot.
-				Delay, Haste and Weight count toward the arrangement value, so the 1.61 top applies to them too.
+				Try Bolt, Split, Chain. The first hit sends out an arc. When the bolt vanishes it scatters shards.
+				Seek works on Bolt, Touch and Strike. Delay works on Bolt, Strike and Underfoot.
 				Margin: Haste turns a page faster, Weight hits harder. Together: about x1.125, delay +2.
 				'''
 		}
@@ -1021,7 +1017,7 @@ Entries: {
 			How:
 				'''
 				Try Double Cast, Strike, Ignite, Strike, Delay. One bolt of lightning ignites the target. The second lands a moment later. Remove Double Cast and see how many taps it takes.
-				Each cast allows up to 6 spells including follow-ups, and up to 12 projectiles at full charge. Self, Underfoot, Orbit, Summon and Eclipse each fit once per cast.
+				Try two Self spells together, one with Freeze and one with Ignite. Both auras pulse independently.
 				'''
 		}
 
@@ -1040,8 +1036,8 @@ Entries: {
 			How:
 				'''
 				Try Bolt, Trigger, Strike, Ignite, Widen. Fiery lightning falls where your projectile hits. At full charge, all three bolts can trigger lightning. Each strike gets a third of the damage.
-				Each follow-up fires a single main projectile. Mana is paid on release, even on a miss. At tier 4, a follow-up can trigger one more spell.
-				Limits are 6 triggers per cast and 20 per second per player. Follow-ups stop while you have 60 projectiles active.
+				Each follow-up fires one primary shot. You pay for the whole sequence on release, even if it misses.
+				Try Bolt, Trigger, Bolt, Timer, Strike. The second bolt flies for half a second before calling lightning. Add another trigger and a spell as long as the page has room.
 				'''
 		}
 
@@ -1060,7 +1056,7 @@ Entries: {
 				'''
 			How:
 				'''
-				Placed up to 20 tiles away, at most 3 per person; a 4th replaces the oldest. Overlapping zones or rings do not add up; the highest counts.
+				Place circles up to 20 tiles away. Line your escape route with traps. Each circle has its own lifetime. Overlapping rings or support zones give the strongest bonus.
 				Margin: Raise a ring, then cast Bolts through it. Each projectile gains once, but every one gains.
 				'''
 		}
@@ -1068,24 +1064,23 @@ Entries: {
 		assembly: {
 			Title: Glyph assembly
 			Hint: Craft a glyph book, or finish the note First Glyphs.
-			Brief: Press K beside a research table to drag glyphs into a page
-			Lore: Drag glyphs into cells as you set words into a sentence.
+			Brief: Press K with a book. Select a page, then right-click glyphs to add or remove them
+			Lore: A new spell on the road, and a fresh pack of monsters to try it on.
 			What:
 				'''
-				The assembly panel lets you write pages. Carry a glyph book within 8 tiles of a research table or desk and press the assembly key (default K, rebindable under Controls). It will not open with a boss within 50 tiles or during an invasion, blood moon, eclipse, pumpkin moon or frost moon.
+				Carry a glyph book and press the assembly key (default K). If you have several books, hold the one you want to edit.
 				The palette groups forms, effects, enhancements, chants, triggers and seals. Unresearched glyphs are grey. On a short screen, pick a group on the left. Each row is a page. Purple cells hold seals. Head glyphs to the left of the divider affect the entire page.
 				A sentence has a line under its cells, sentences in one release share a light backing, a chant draws a bracket over what it reads, and a trigger draws a curved arrow to its sub-clause.
 				'''
 			How:
 				'''
-				· Drag a glyph into a cell to insert it. On a full page it replaces the glyph there.
-				· Drag it out, or right-click the cell, to remove.
-				· Every change is checked at once. A valid page is written to the book; an invalid row turns red and marks the cell at fault. The book keeps the last valid page.
-				· Click a page number or edit that page to preview it. Blue marks the preview. The gold bar stays beside your equipped page.
+				· Click a page number or empty cell. Blue marks the page being edited. Gold marks the page you cast from.
+				· Right-click a glyph above to add it at the end. Seals fill empty purple slots. Right-click a placed glyph or seal to remove it.
+				· Drag to rearrange. A drop inserts if there is room or replaces the glyph under the pointer on a full page.
+				· Valid pages save automatically. A red cell shows where to make a change. Your last working version stays in the book.
 				· Hover a glyph to see what it does when cast. If you have not learned it, the card names the note that teaches it.
-				The preview shows single-target DPS and cost per second for the rotation. Each cast lists its spells and cost. Hover a cast for delay, projectile count and whether arrangement is capped. The question mark at the top right opens the controls.
-				It closes when you press the key again, open your inventory or a chest, die, walk 12 tiles away, or danger comes near.
-				Margin: Preview damage leaves out the four zones. A release at the top will not grow with more glyphs.
+				The preview shows uncharged damage, cost and interval. Hover over a cast to compare primary shots on a tap and at full charge.
+				Right-click the page number to make it active. Press the assembly key again to close and try your spell.
 				'''
 		}
 
@@ -1097,7 +1092,7 @@ Entries: {
 			What:
 				'''
 				A book core is a crystal of tier 2 or more inside the glyph book. It sets the spell's main colour.
-				If any sentence of a release shares an aspect with the crystal: that release costs 10% less mana, and the body zone gains quality x 10% (up to 8%). Otherwise the body zone gains quality x 4%. Tier 2 gives half, tier 3 the full amount.
+				Higher quality gives more damage. At full quality, tier 2, 3 and 4 cores add 4%, 8% and 12%. If a glyph in the cast matches the core, the cast also costs 10% less mana.
 				'''
 			How:
 				'''
@@ -1107,27 +1102,20 @@ Entries: {
 		}
 
 		limits: {
-			Title: Projectile limits
-			Brief: At most 12 projectiles per release. One release deals at most 10% of a boss's max life
+			Title: How many shots will I fire?
+			Brief: A fully charged Strike with Split sends out 5 bolts of lightning, then 15 shards
 			Hint: Craft a glyph book, or finish the note First Glyphs.
-			Lore: Projectiles, sentences and boss damage all have caps, so one cast cannot flood the screen.
+			Lore: Count the strikes first, then the shards. Last time I ducked halfway through.
 			What:
 				'''
-				· At most 12 projectiles per release, sub-clauses, shards and arcs included; server settings can lower this.
-				· At most 60 of this book's projectiles alive per person; past that, fewer or none are cast, with a "too many spells" message. Mend motes and Radiance glyphs count.
-				· At most 6 sentences per release, sub-clauses included.
-				· At most 6 triggers per release and 20 per person per second.
-				· One release deals at most 10% of a boss's max life to it; a segmented boss counts as one. Enemies under 2000 max life are exempt. Splash damage counts toward the same limit.
-				· The arrangement value tops at 1.61, see Casting order.
-				· A detonation uses the same 10%. Marks that do not fit stay on the enemy and keep burning.
-				· Debuffs together take at most 20 defense off one hit, ichor and the like included.
-				· World use per release: Dig 40 tiles, Freeze 24 water tiles, Purify 45 dissonance.
-				· Pages and cells come from the binding, see The Order of Binding.
+				A tap fires 1 Bolt or 1 Strike. Stage 3 fires 3 bolts or 5 strikes. Overload adds a fourth stage with 4 bolts or 7 strikes.
+				Each spell shares its own damage among its primary shots. Casting two spells together keeps the full damage of both.
+				Split adds 3 shards per primary shot. Strike at stage 3 gives 5 strikes and 15 shards. At stage 4 you get 7 strikes and 21 shards.
+				Chain needs nearby enemies, and follow-ups depend on what you hit. Hover over a cast in assembly to see its starting shot count.
 				'''
 			How:
 				'''
-				When a page is too long or splits too much, projectiles are cut to the cap; the cut share is not passed to the rest.
-				Margin: The 10% gate is per release. Bosses fall to frequent releases, not one stacked release.
+				Start with Strike and Split. Add Chain against a crowd. Move Split into the header to share it with the next spell.
 				'''
 		}
 
@@ -1154,8 +1142,7 @@ Entries: {
 			How:
 				'''
 				Rebind on the Qiyao Altar. Tin opens after King Slime, Iron after Skeletron, Copper in Hardmode, Mercury after all three mechanical bosses, Silver after Plantera, Gold after the Lunatic Cultist and Solar Pillar, and Quintessence after the Moon Lord.
-				Copper reads two items per release and Gold reads three. Separate sentences may now fire together. Check which pages need work before starting the rite.
-				Rebinding keeps every page. If one exceeds the limit, edit it or insert Pause between sentences. You can still cast from the other valid pages.
+				Binding preserves the page. Copper reads two entries at a time and gold reads three. The rite shows how the first cast’s cost changes. Add Pause between spells to keep them separate.
 				'''
 		}
 
@@ -1176,7 +1163,7 @@ Entries: {
 				At an anvil, pick a tier to see the cost. Skip tiers without losing your glyphs or prefix. From tier 2, slam the ground with a basic swing to send a shockwave along it.
 				At tier 3 you learn Bolt. Try throwing with Ignite and Seek. Then swap Seek for Split and take on a crowd. Hover over a locked glyph to see how to learn it.
 				From tier 4, Touch on a face gives you a giant hammer. Put Touch on the grip instead and a sweep applies its effect to every foe. Light attacks trigger combos on the first enemy only.
-				Up close, the head and the thrown hammer, seal or shockwave each deal their own hit. An enemy the head has struck takes 60% from the form attack.
+				Up close, the hammerhead and the flying hammer, ground brand or shockwave can each hit the same enemy for full damage.
 				From tier 2 the grip can hold Etch. Left-click marks, right-click detonates. See Etch and Detonate.
 				'''
 			Obtain: Craft at an iron or lead anvil with 8 Wood, 6 Iron or Lead Bars and 1 Fallen Star. The hammer teaches Ignite and Push.
@@ -1927,7 +1914,7 @@ Entries: {
 			What:
 				'''
 				An arcanum is a rite aimed at one boss; it makes a sigil. A sigil is used up on release and does not stack. Releasing it does two things:
-				· Its own spell: a small spell of its own (a domain, a mirror, a cloud...) that works on any enemy. Against a boss it deals at most 6% of its max life in total.
+				· Its own spell. Fields, mirrors and incense work even without the corresponding boss nearby.
 				· The counter: if the core's aspects match the boss's signature in 2 or more, one of its moves is thrown off for a while.
 				Rules:
 				· The boss must be within 150 tiles for a counter.
@@ -2013,7 +2000,7 @@ Entries: {
 				'''
 				Signature: Order, Fire; mirror form.
 				Counter Mirror Glare: in its second phase the Eye of Cthulhu dashes 30% slower and waits 0.4 s longer between dashes. 15 s, 12 s in Expert, 9.75 s in Master. When it ends the Eye adapts; it will not take it twice in one fight.
-				Matched or not, the veil opens: a curved mirror before the caster, facing the mouse, radius 4 tiles, about 120°, for 12 s. It swallows non-boss projectiles it touches; enemies it touches are hurt and set on fire for 3 s; its damage to a boss totals no more than 6% of max life.
+				Matched or not, the veil opens: a curved mirror before the caster, facing the mouse, radius 4 tiles, about 120°, for 12 s. It swallows non-boss projectiles it touches; enemies it touches are hurt and set on fire for 3 s.
 				'''
 			How:
 				'''
@@ -2056,7 +2043,7 @@ Entries: {
 			What:
 				'''
 				Signature: Void plus one that differs per world (Chaos, Air or Water), mirror form. Counter Seen Through, 20 s: the Brain's true body gets a gold outline, you are immune to confusion, and Expert illusions turn see-through (opacity x0.35).
-				Its own spell: the caster gets 20 s of True Sight: Hunter, Danger Sense, confusion immunity, +10% crit; plus a sight wave reaching 30 tiles in 0.75 s, one hit per enemy, 40 damage, at most 6% of a boss in total.
+				Its own spell: the caster gets 20 s of True Sight: Hunter, Danger Sense, confusion immunity, +10% crit; plus a sight wave reaching 30 tiles in 0.75 s, one hit per enemy, 40 damage.
 				'''
 			How:
 				'''
@@ -2100,7 +2087,7 @@ Entries: {
 			What:
 				'''
 				Signature: Life plus one that differs per world (Order, Void or Air), seal form. Counter Requiem, 15 s: Skeletron's hands swing 40% less often and take 10% more damage.
-				Its own spell: a bell hangs 6 tiles above the caster and follows for 12 s, radius 30 tiles; it rings at 0, 4 and 8 s, 40 damage to each enemy in range (undead x1.5); while ringing, undead take +15% damage and other enemies move 30% slower (not bosses or boss parts). At most 6% of a boss in total.
+				Its own spell: a bell hangs 6 tiles above the caster and follows for 12 s, radius 30 tiles; it rings at 0, 4 and 8 s, 40 damage to each enemy in range (undead x1.5); while ringing, undead take +15% damage and other enemies move 30% slower (not bosses or boss parts).
 				'''
 			How:
 				'''
@@ -2122,7 +2109,7 @@ Entries: {
 			What:
 				'''
 				Signature: Fire plus one that differs per world (Life, Air or Order; Fire·Life with random signatures off), domain form. Counter Hearth Campfire, 20 s (Expert 16 s, Master 13 s): while Deerclops or its target stands in any Hearth Campfire's light (radius 25 tiles), no shadow hands appear; outside, shadow hands deal half damage; ice spikes -25%.
-				Its own spell: a campfire for 20 s, radius 25 tiles; people in its light get Cozy Fire, warmth and +3 life regen per second; enemies in it burn once a second (24 magic damage) and catch fire for 3 s. At most 6% of a boss in total.
+				Its own spell: a campfire for 20 s, radius 25 tiles; people in its light get Cozy Fire, warmth and +3 life regen per second; enemies in it burn once a second (24 magic damage) and catch fire for 3 s.
 				'''
 			How:
 				'''
@@ -2208,7 +2195,7 @@ Entries: {
 			Hint: Finish the tier 2 note Second Circles.
 			Brief: Universal Burst is not aimed at any boss. It bursts 3 times in a 16-tile radius
 			Lore: Universal Burst does not counter any boss. It is a blast sigil for clearing a group of enemies.
-			What: Universal Burst has no signature and counters no boss; it is a handy explosive. Its spell: a triangle diagram at the cursor (within 30 tiles), 0.75 s wind-up, then a blast every 0.33 s, 3 in all, radius 16 tiles; 60 damage, knockback 7; at most 6% of a boss in total.
+			What: Universal Burst has no signature and counters no boss; it is a handy explosive. Its spell: a triangle diagram at the cursor (within 30 tiles), 0.75 s wind-up, then a blast every 0.33 s, 3 in all, radius 16 tiles; 60 damage, knockback 7.
 			How:
 				'''
 				Preparation:
@@ -2380,7 +2367,7 @@ Entries: {
 				'''
 				Two rebindable hotkeys, under Settings > Controls > Mod Controls:
 				· Codex (default P): open or close the codex. Hover an item, enemy or block and press it to open its page.
-				· Glyph assembly (default K): next to a research table or desk with a glyph book, open the assembly panel.
+				· Glyph assembly (default K). Carry a book to edit pages. Hold a Vigil Hammer near a research table, desk or anvil to engrave it instead.
 				'''
 			How:
 				'''
@@ -2406,7 +2393,7 @@ Entries: {
 				· Aura affects spells: Off / Weak / Standard.
 				· Random boss signatures: on, boss signatures past the fixed aspect differ per world.
 				· Share signature clues with teammates passes new clues to your team.
-				· Projectiles per cast (default 12), per player (default 60).
+				· Active projectiles per player. The default of 0 uses the game’s projectile pool.
 				· Backfill old worlds: generate aura cells and nodes in old worlds.
 				· Debug tools: needed to craft and use the Arcane Debugger.
 				'''

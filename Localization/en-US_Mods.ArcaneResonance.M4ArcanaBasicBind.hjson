@@ -7,7 +7,7 @@ Items: {
 		Tooltip:
 			'''
 			Flings a seal mark at the cursor: an enemy it hits is held still for 1.5 s (a boss is only slowed by a tenth, for 8 s)
-			A boss takes at most 6% of its max life; it knows no signature and counters nothing
+			No counter effect
 			"An enemy it hits is held still. A boss is only slowed."
 			'''
 	}

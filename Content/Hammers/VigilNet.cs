@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
 using ArcaneResonance.Common.Net;
-using ArcaneResonance.Content.Glyphs.UI;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -83,8 +82,7 @@ namespace ArcaneResonance.Content.Hammers
 		internal static bool Apply(Player p, Edit e, List<int> changed)
 		{
 			if (!p.active || p.dead || e.Slot >= 50 || e.Slot != p.selectedItem || p.itemAnimation > 0 ||
-				p.HeldItem.ModItem is not VigilHammer h || GlyphAssemblySystem.Danger(p) ||
-				!VigilUI.NearStation(p, out bool anvil) || !Valid(h, e, p, anvil))
+				p.HeldItem.ModItem is not VigilHammer h || !VigilUI.NearStation(p, out bool anvil) || !Valid(h, e, p, anvil))
 				return false;
 			if (e.Tier != h.Tier && !VigilRules.Pay(p.inventory, h.Tier, e.Tier, VigilRules.OpenTier(), changed))
 				return false;

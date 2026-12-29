@@ -195,11 +195,10 @@ namespace ArcaneResonance.Content.Ritual
 
 		private static void ShowRebind(GlyphBook book, int newTier)
 		{
-			var blocked = RebindRiteTiers.BlockedPages(book, newTier);
 			int before = SpellBalance.CastsPerReleaseFor(book.Tier), after = SpellBalance.CastsPerReleaseFor(newTier);
 			string line = before == after ? "" : Text("Rite.RebindRead").Format(after, before);
 			int active = book.ActiveSlot;
-			if (!blocked.Contains(active + 1) && !book.ActiveHasSeal(GlyphId.NameSeal)
+			if (!book.ActiveHasSeal(GlyphId.NameSeal)
 				&& book.CheckPage(active, Main.LocalPlayer) == PageProblem.None) {
 				int oldCost = RebindRiteTiers.FirstTap(book, book.Tier), newCost = RebindRiteTiers.FirstTap(book, newTier);
 				if (oldCost != newCost)
@@ -207,8 +206,6 @@ namespace ArcaneResonance.Content.Ritual
 			}
 			if (line.Length > 0)
 				Main.NewText(line, Color.LightBlue);
-			if (blocked.Count > 0)
-				Main.NewText(Text("Rite.RebindBlocked").Format(string.Join(", ", blocked)), Color.Orange);
 		}
 
 		/// <summary>One chat line with every part of the recipe (chosen-design 4.4 "法阵预览").</summary>

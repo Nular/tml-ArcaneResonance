@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using ArcaneResonance.Common.Fx;
 using ArcaneResonance.Content.Ritual.Arcana.GenericArcana;
-using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -15,7 +14,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BasicMirror
 	/// 通用镜像 base effect: an 8 s curved mirror curtain in front of the owner, facing the cursor (4 s shorter than the Mirror Veil it is modelled on, m4-systems 10.2).
 	///   absorbs the projectiles that non-boss enemies fire when they touch it (the server / single player kills them; clients only show the flash). A shot a boss fired is let through
 	///   (<see cref="VeilSourceGlobalProjectile"/>, the same marker the Mirror Veil reads);
-	///   enemies touching it take the sigil's damage; damage to a boss is at most 6% of its max life (<see cref="ArcanaBossCap"/>).
+	///   enemies touching it take the sigil's damage.
 	/// ai[0] = the facing (radians, synced when it moves), ai[1] and ai[2] = the core's two aspects + 1 (<see cref="GenericTint"/>).
 	/// shortcut: design says "reflect"; flipping a hostile projectile to friendly is not synced by vanilla, so this curtain absorbs, like the Mirror Veil (MirrorVeilProj.cs). Upgrade
 	/// both together (a friendly copy made on the owner's client, as Arcana/TwinPrism/PrismLaserGlobal.cs does for the Twins' lasers) when reflecting is wanted.
@@ -29,7 +28,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BasicMirror
 		private const float HalfArc = 1.05f; // radians, about 120 degrees of arc
 		private const int ArcPoints = 13;
 
-		private readonly ArcanaBossCap bossCap = new();
 		private readonly Vector2[] arc = new Vector2[ArcPoints];
 		private readonly Vector2[] arcInner = new Vector2[ArcPoints];
 		private float lastSentFacing = float.NaN;
@@ -144,17 +142,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BasicMirror
 		}
 
 		public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) => TouchesArc(targetHitbox);
-
-		public override bool? CanHitNPC(NPC target) => bossCap.Spent(target) ? false : null;
-
-		public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
-		{
-			int allow = bossCap.Allow(target, int.MaxValue);
-			if (allow < int.MaxValue)
-				modifiers.SetMaxDamage(Math.Max(1, allow));
-		}
-
-		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) => bossCap.Add(target, damageDone);
 
 		public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI) =>
 			behindNPCs.Add(index);

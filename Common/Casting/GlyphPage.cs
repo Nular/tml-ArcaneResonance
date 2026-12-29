@@ -16,8 +16,6 @@ namespace ArcaneResonance.Common.Casting
 		NoForm,
 		Rule,
 		HeadBad,
-		GroupBad,
-		TooManyProjectiles,
 		// ---- M3-g3 (m3-glyph-combo 3.9 rules 5-6): control glyphs (诵) and triggers (引) ----
 		/// <summary>双诵/三诵 does not have enough items left before the page ends (已定问题 3: no wraparound).</summary>
 		CastEmpty,
@@ -25,8 +23,6 @@ namespace ArcaneResonance.Common.Casting
 		TriggerBad,
 		/// <summary>触发/定时 has nothing after it to read as its sub-clause (page end, or the next item is 诵).</summary>
 		TriggerEmpty,
-		/// <summary>A sub-clause nests deeper than this book's 引深度 (<see cref="SpellBalance.PageTriggerDepthFor"/>).</summary>
-		TooDeep,
 	}
 
 	/// <summary>
@@ -137,11 +133,11 @@ namespace ArcaneResonance.Common.Casting
 			}
 		}
 
-		/// <summary>效/增 only, and never 分裂/连锁/引 (m3-glyph-combo 3.3: "页首只放效和增，不放分裂、连锁、引").</summary>
+		/// <summary>页首的效果与强化应用到每个法术，包括分裂与连锁。</summary>
 		internal static bool IsHeadEligible(GlyphId g)
 		{
 			GlyphDef def = GlyphTable.Get(g);
-			return def != null && def.Kind is GlyphKind.Effect or GlyphKind.Enhance && g != GlyphId.Split && g != GlyphId.Chain;
+			return def != null && def.Kind is GlyphKind.Effect or GlyphKind.Enhance;
 		}
 
 		/// <summary>效/增/引: anything a sentence may carry past its form (<see cref="SpellChain"/>'s own rules cap 引 at one).</summary>
@@ -238,6 +234,25 @@ namespace ArcaneResonance.Common.Casting
 			/// <summary>M4 T2-B 逆时: the release read a <see cref="GlyphId.Rewind"/>, so it is replayed from where it was cast after <see cref="SpellBalance.RewindDelayTicks"/>.</summary>
 			public readonly bool Rewind;
 
+			/// <summary>只算出手时的主弹。分裂、连锁和后续触发由实际命中决定。</summary>
+			public int PrimaryCount(int stage)
+			{
+				int count = 0;
+				foreach (SpellChain chain in Sentences)
+					count += SpellBalance.ProjectileCount(chain.Form, stage);
+				return count;
+			}
+
+			/// <summary>直接施放的法术可产生的碎片，不预判后续法术是否触发或使灵能否找到目标。</summary>
+			public int SplitShards(int stage)
+			{
+				int shards = 0;
+				foreach (SpellChain chain in Sentences)
+					if (chain.Has(GlyphId.Split) && chain.Form is not (GlyphId.CircleAmp or GlyphId.Summon))
+						shards += SpellBalance.ProjectileCount(chain.Form, stage) * SpellBalance.ChildrenPerPrimary(chain);
+				return shards;
+			}
+
 			public Release(SpellChain[] sentences, SubClause[] subs, int nextCursor, bool final, int delay, int controlMana = 0, bool rewind = false)
 			{
 				Sentences = sentences;
@@ -280,7 +295,7 @@ namespace ArcaneResonance.Common.Casting
 		/// 取一项 (m3-glyph-combo 3.2). <paramref name="mains"/>/<paramref name="subs"/> are null when only validating
 		/// (<see cref="Check"/>): nothing is collected, only <paramref name="problem"/> matters then.
 		/// </summary>
-		private static Signal TakeOne(in Parsed parsed, ref int cursor, int depthBudget,
+		private static Signal TakeOne(in Parsed parsed, ref int cursor,
 			List<SpellChain> mains, List<SubClause> subs, ref int delay, ref int ctl, ref PageProblem problem, ref int badIndex)
 		{
 			if (problem != PageProblem.None)
@@ -297,9 +312,9 @@ namespace ArcaneResonance.Common.Casting
 					case GlyphId.Pause:
 						return Signal.Pause;
 					case GlyphId.DoubleCast:
-						return ReadN(parsed, ref cursor, 2, depthBudget, mains, subs, ref delay, ref ctl, ref problem, ref badIndex, myIndex);
+						return ReadN(parsed, ref cursor, 2, mains, subs, ref delay, ref ctl, ref problem, ref badIndex, myIndex);
 					case GlyphId.TripleCast:
-						return ReadN(parsed, ref cursor, 3, depthBudget, mains, subs, ref delay, ref ctl, ref problem, ref badIndex, myIndex);
+						return ReadN(parsed, ref cursor, 3, mains, subs, ref delay, ref ctl, ref problem, ref badIndex, myIndex);
 				}
 				return Signal.Normal;
 			}
@@ -308,16 +323,16 @@ namespace ArcaneResonance.Common.Casting
 			mains?.Add(eff);
 			SubClause sub = null;
 			if (eff.HasSubClause)
-				sub = TakeSubClause(parsed, ref cursor, depthBudget, myIndex, ref delay, ref problem, ref badIndex);
+				sub = TakeSubClause(parsed, ref cursor, myIndex, ref delay, ref problem, ref badIndex);
 			subs?.Add(sub);
 			return Signal.Normal;
 		}
 
-		private static Signal ReadN(in Parsed parsed, ref int cursor, int n, int depthBudget,
+		private static Signal ReadN(in Parsed parsed, ref int cursor, int n,
 			List<SpellChain> mains, List<SubClause> subs, ref int delay, ref int ctl, ref PageProblem problem, ref int badIndex, int ownerIndex = -1)
 		{
 			for (int k = 0; k < n; k++) {
-				Signal sig = TakeOne(parsed, ref cursor, depthBudget, mains, subs, ref delay, ref ctl, ref problem, ref badIndex);
+				Signal sig = TakeOne(parsed, ref cursor, mains, subs, ref delay, ref ctl, ref problem, ref badIndex);
 				if (sig == Signal.PageEnd) {
 					// Missing input belongs to the innermost multi-cast, not its last spell.
 					if (ownerIndex >= 0)
@@ -335,15 +350,11 @@ namespace ArcaneResonance.Common.Casting
 		/// another 诵), on a form that may be a sub-clause (<see cref="SpellChain.CanBeSubClause"/>), within the book's
 		/// 引深度. <paramref name="ownerIndex"/> is the flagged sentence's own token index, used only to point <see cref="Check"/>'s badIndex somewhere useful.
 		/// </summary>
-		private static SubClause TakeSubClause(in Parsed parsed, ref int cursor, int depthBudget, int ownerIndex,
+		private static SubClause TakeSubClause(in Parsed parsed, ref int cursor, int ownerIndex,
 			ref int delay, ref PageProblem problem, ref int badIndex)
 		{
 			if (problem != PageProblem.None)
 				return null;
-			if (depthBudget <= 0) {
-				Fail(ref problem, ref badIndex, PageProblem.TooDeep, ownerIndex);
-				return null;
-			}
 			int total = parsed.Tokens.Length;
 			if (cursor >= total || parsed.Tokens[cursor].IsControl) {
 				Fail(ref problem, ref badIndex, PageProblem.TriggerEmpty, ownerIndex);
@@ -357,7 +368,7 @@ namespace ArcaneResonance.Common.Casting
 				return null;
 			}
 			delay += SentenceDelay(eff);
-			SubClause nested = eff.HasSubClause ? TakeSubClause(parsed, ref cursor, depthBudget - 1, subIndex, ref delay, ref problem, ref badIndex) : null;
+			SubClause nested = eff.HasSubClause ? TakeSubClause(parsed, ref cursor, subIndex, ref delay, ref problem, ref badIndex) : null;
 			return problem == PageProblem.None ? new SubClause(eff, nested) : null;
 		}
 
@@ -379,13 +390,12 @@ namespace ArcaneResonance.Common.Casting
 			var subsList = new List<SubClause>();
 			int delay = SpellBalance.ReleaseBaseDelayFor(tier);
 			int ctl = 0;
-			int depthBudget = SpellBalance.PageTriggerDepthFor(tier);
 			PageProblem problem = PageProblem.None;
 			int badIndex = -1;
 			// 评审必改 3: a read that came out empty (a 顿 first in the read, a 双诵 cut short by 顿) goes on reading
 			// until at least one sentence is out or the page ends, so a 顿 can never leave the cursor stuck on it.
 			do {
-				ReadN(parsed, ref cursor, s, depthBudget, mains, subsList, ref delay, ref ctl, ref problem, ref badIndex);
+				ReadN(parsed, ref cursor, s, mains, subsList, ref delay, ref ctl, ref problem, ref badIndex);
 			} while (mains.Count == 0 && cursor < total && problem == PageProblem.None);
 			// Nothing but 顿 left after this release: the rotation is over now, not one empty release later.
 			bool onlyPause = cursor < total;
@@ -437,7 +447,7 @@ namespace ArcaneResonance.Common.Casting
 		/// <summary>The wait after a release: the rotation's last one waits at least R (<see cref="SpellBalance.MinCycle"/>), any other waits D (m3-glyph-combo 3.6).</summary>
 		public static int WaitOf(int delay, bool final) => final ? Math.Max(delay, SpellBalance.MinCycle) : delay;
 
-		/// <summary>M = Σr_i × UseTime ÷ D (m3-glyph-combo 3.7). 0 for an empty release (nothing to cap). <paramref name="final"/>: the last release of a rotation divides by max(D, R), 评审必改 11.</summary>
+		/// <summary>M = Σr_i × UseTime ÷ D (m3-glyph-combo 3.7). 0 for an empty release. <paramref name="final"/>: the last release of a rotation divides by max(D, R), 评审必改 11.</summary>
 		public static float Arrange(SpellChain[] sentences, int delay, bool final = false) =>
 			delay <= 0 ? 0f : SumDamageRatio(sentences) * SpellBalance.UseTime / WaitOf(delay, final);
 
@@ -445,8 +455,8 @@ namespace ArcaneResonance.Common.Casting
 		public static float Arrange(SpellChain[] sentences, SubClause[] subs, int delay, bool final = false) =>
 			delay <= 0 ? 0f : SumDamageRatio(sentences, subs) * SpellBalance.UseTime / WaitOf(delay, final);
 
-		/// <summary>k = min(1, T / M).</summary>
-		public static float Cap(float arrange) => arrange <= 0f ? 1f : Math.Min(1f, SpellBalance.ArrangeCap / arrange);
+		/// <summary>保留原有的连放耗魔优惠，不影响任一法术的伤害。</summary>
+		public static float ManaFactor(float arrange) => arrange <= 0f ? 1f : Math.Min(1f, SpellBalance.EfficientCastRate / arrange);
 
 		private static float SubManaBase(SubClause s, float mult) => s == null ? 0f : s.Chain.FormMana * mult + s.Chain.OtherMana + SubManaBase(s.Sub, mult);
 
@@ -505,7 +515,6 @@ namespace ArcaneResonance.Common.Casting
 			return sb.ToString();
 		}
 
-		// ---------- check (m3-glyph-combo 3.9; 建议 2: simulate the whole rotation, not only the first release) ----------
 
 		/// <summary>
 		/// Structural validation of every 诵/引 on the page (m3-glyph-combo 3.9 rules 5-6), independent of the book's
@@ -514,46 +523,21 @@ namespace ArcaneResonance.Common.Casting
 		/// One linear pass (<see cref="TakeOne"/> at the outermost nest level, repeated until the stream is spent)
 		/// covers every position exactly once.
 		/// </summary>
-		private static PageProblem ValidateTokens(in Parsed parsed, int tier, out int badIndex)
+		private static PageProblem ValidateTokens(in Parsed parsed, out int badIndex)
 		{
 			badIndex = -1;
 			PageProblem problem = PageProblem.None;
-			int depthBudget = SpellBalance.PageTriggerDepthFor(tier);
 			int cursor = 0;
 			int total = parsed.Tokens.Length;
 			int dummyDelay = 0;
 			int dummyCtl = 0;
 			for (int guard = 0; cursor < total && problem == PageProblem.None && guard <= total; guard++)
-				TakeOne(parsed, ref cursor, depthBudget, null, null, ref dummyDelay, ref dummyCtl, ref problem, ref badIndex);
+				TakeOne(parsed, ref cursor, null, null, ref dummyDelay, ref dummyCtl, ref problem, ref badIndex);
 			return problem;
 		}
 
-		internal static bool ReleaseConflict(PageProblem problem) =>
-			problem is PageProblem.GroupBad or PageProblem.TooManyProjectiles;
-
-		/// <summary>
-		/// Read-only compatibility for books that have changed their grouping since the page was written.
-		/// Keep a blocked layout only if a lower binding could really have held and cast it. The player
-		/// may have upgraded several times without editing it. Never use this to authorize a cast or edit.
-		/// </summary>
-		internal static bool CanLoad(ReadOnlySpan<GlyphId> page, int tier)
-		{
-			PageProblem problem = Check(page, null, tier, out _, structureOnly: true);
-			if (!ReleaseConflict(problem))
-				return problem == PageProblem.None;
-
-			int length = LengthOf(page);
-			// The highest tier before each wider read has the most room for that grouping.
-			for (int old = tier - 1; old > 0; old--) {
-				if (SpellBalance.CastsPerReleaseFor(old) == SpellBalance.CastsPerReleaseFor(old + 1))
-					continue;
-				if (length > SpellBalance.PageCapacity[old - 1])
-					break;
-				if (Check(page, null, old, out _, structureOnly: true) == PageProblem.None)
-					return true;
-			}
-			return false;
-		}
+		internal static bool CanLoad(ReadOnlySpan<GlyphId> page, int tier) =>
+			Check(page, null, tier, out _, structureOnly: true) == PageProblem.None;
 
 		/// <param name="badIndex">A best-effort index into the raw page for the UI to point at (step 2); -1 when there is no single cell to blame.</param>
 		/// <param name="structureOnly">评审必改 1: for loading a saved / received page. Capacity is only checked against <see cref="MaxCells"/> (the tier-1 capacity depends on world flags that are not known yet while a character loads; the real capacity limit is enforced when a page is written by <see cref="Content.Glyphs.GlyphBook.SetPage"/>).</param>
@@ -631,7 +615,7 @@ namespace ArcaneResonance.Common.Casting
 					return PageProblem.HeadBad;
 				}
 			}
-			PageProblem tokenProblem = ValidateTokens(parsed, tier, out int tokenBad);
+			PageProblem tokenProblem = ValidateTokens(parsed, out int tokenBad);
 			if (tokenProblem != PageProblem.None) {
 				badIndex = parsed.CellIndex(tokenBad);
 				ReadToken token = parsed.Tokens[tokenBad];
@@ -641,46 +625,6 @@ namespace ArcaneResonance.Common.Casting
 						badIndex += spell.IndexOf(spell.Has(GlyphId.Trigger) ? GlyphId.Trigger : GlyphId.Timer);
 				}
 				return tokenProblem;
-			}
-			// 建议 2 (已采纳): simulate the whole rotation (cursor 0 to wraparound) so a later release's own
-			// sentence / projectile count is checked too, not only the first release read from cursor 0. M3-g3:
-			// also counts every attached sub-clause toward both caps (m3-glyph-combo 6.1: "含子句").
-			int cursor = 0;
-			for (int guard = 0; guard <= parsed.Tokens.Length; guard++) {
-				Release rel = PlanRelease(parsed, tier, cursor);
-				if (rel.Sentences.Length == 0)
-					return PageProblem.Empty; // 评审必改 3: a release that reads nothing would leave the book stuck
-				int items = rel.Sentences.Length;
-				int projectiles = 0;
-				int selfCount = 0;
-				int footCount = 0, orbitCount = 0, summonCount = 0, eclipseCount = 0;
-				for (int i = 0; i < rel.Sentences.Length; i++) {
-					// 评审建议 3 (m3-glyph-combo 3.9 rule 8): 自身/脚下 at most once each per release (a second would only kill the first).
-					if (rel.Sentences[i].Form == GlyphId.Self)
-						selfCount++;
-					else if (rel.Sentences[i].Form == GlyphId.Foot)
-						footCount++;
-					else if (rel.Sentences[i].Form == GlyphId.Orbit) // M3-g5: one ring and one familiar per player, a second in the same release would only replace the first
-						orbitCount++;
-					else if (rel.Sentences[i].Form == GlyphId.Summon)
-						summonCount++;
-					else if (rel.Sentences[i].Form == GlyphId.Eclipse) // M4 T2-B: one column per player, a second would only replace the first
-						eclipseCount++;
-					projectiles += SpellBalance.MaxProjectiles(rel.Sentences[i]);
-					SubClause s = i < rel.Subs.Length ? rel.Subs[i] : null;
-					while (s != null) {
-						items++;
-						projectiles += SpellBalance.MaxProjectiles(s.Chain);
-						s = s.Sub;
-					}
-				}
-				if (items > 6 || selfCount > 1 || footCount > 1 || orbitCount > 1 || summonCount > 1 || eclipseCount > 1)
-					return PageProblem.GroupBad;
-				if (projectiles > SpellBalance.MaxProjectilesPerCast)
-					return PageProblem.TooManyProjectiles;
-				if (rel.Final)
-					break;
-				cursor = rel.NextCursor;
 			}
 			return PageProblem.None;
 		}

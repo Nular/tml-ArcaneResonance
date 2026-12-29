@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Fx;
-using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -15,8 +14,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SkySeal
 {
 	/// <summary>
 	/// 天穹封印 base effect (chosen-design 5.3: "天降封印光柱，大范围伤害，10 秒内敌弹压慢 15%"). A hexagon seal stands up at the cursor (within 40 tiles),
-	/// charges for 0.67 s, and a column of light falls into it: one strike on every enemy inside, radius 14 tiles, damage to a boss at most 6% of its max life
-	/// (<see cref="ArcanaBossCap"/>). For the next 10 s every hostile projectile an enemy fires within 40 tiles of the seal leaves 15% slower
+	/// charges for 0.67 s, and a column of light falls into it: one strike on every enemy inside, radius 14 tiles. For the next 10 s every hostile projectile an enemy fires within 40 tiles of the seal leaves 15% slower
 	/// (<see cref="SealSlowGlobal"/>, decided on the server / single player in OnSpawn, so every side sees the same shot). It does not move; its world
 	/// particles stay where they are born. Timers run in AI (ticks); PreDraw only reads.
 	/// </summary>
@@ -30,8 +28,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SkySeal
 		public const float SlowFactor = 0.85f;
 		public const float SlowRadius = 40 * 16f;
 		public const float ColumnHeight = 46 * 16f;
-
-		private readonly ArcanaBossCap bossCap = new();
 
 		private static readonly MagicCircle Seal = new MagicCircle()
 			.Ring(Radius, 3f)
@@ -135,17 +131,10 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SkySeal
 			return Vector2.DistanceSquared(Projectile.Center, nearest) <= Radius * Radius;
 		}
 
-		public override bool? CanHitNPC(NPC target) => bossCap.Spent(target) ? false : null;
-
 		public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
 		{
 			modifiers.HitDirectionOverride = target.Center.X >= Projectile.Center.X ? 1 : -1;
-			int allow = bossCap.Allow(target, int.MaxValue);
-			if (allow < int.MaxValue)
-				modifiers.SetMaxDamage(Math.Max(1, allow));
 		}
-
-		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) => bossCap.Add(target, damageDone);
 
 		public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI) =>
 			behindNPCs.Add(index);

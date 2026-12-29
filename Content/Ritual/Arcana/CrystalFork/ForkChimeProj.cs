@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Fx;
-using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -25,8 +24,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.CrystalFork
 
 	/// <summary>
 	/// 碎晶音叉 base effect (chosen-design 5.4): a tuning fork stands up over the caster, rings for 0.5 s, and one struck chime goes out over a radius of 30 tiles.
-	/// Every enemy inside is hit once, crystal-type ones for double (<see cref="CrystalKind"/>); damage to a boss is capped at 6% of its max life
-	/// (chosen-design 4.7, <see cref="ArcanaBossCap"/>). It does not move, so its world particles stay where they are born.
+	/// Every enemy inside is hit once, crystal-type ones for double (<see cref="CrystalKind"/>). It does not move, so its world particles stay where they are born.
 	/// Drawn behind NPCs and every projectile: lines, sprites and particles only, no filled area (chosen-design 6.3). Timers run on the tick
 	/// (<see cref="Age"/> from timeLeft), so the speed is the same at 60 and 240 Hz.
 	/// Who counts: the owner's client (hits are client-authoritative); the other clients get the projectile through the normal spawn packet and only draw it.
@@ -39,8 +37,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.CrystalFork
 		private const int AfterTicks = 54;
 		private const int TotalTicks = ChargeTicks + AfterTicks;
 		private static readonly Vector2 Squash = new(1f, 0.32f);
-
-		private readonly ArcanaBossCap bossCap = new();
 
 		// A small ground circle the fork stands in: two triangles (burst form), a ring and a few runes. Built at its real pixel radius, drawn at scale 1.
 		private static readonly MagicCircle Ground = new MagicCircle()
@@ -163,26 +159,11 @@ namespace ArcaneResonance.Content.Ritual.Arcana.CrystalFork
 			return Vector2.DistanceSquared(Projectile.Center, nearest) <= Radius * Radius;
 		}
 
-		public override bool? CanHitNPC(NPC target)
-		{
-			if (bossCap.Spent(target))
-				return false;
-			return null;
-		}
-
 		public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
 		{
 			modifiers.HitDirectionOverride = target.Center.X >= Projectile.Center.X ? 1 : -1;
 			if (CrystalKind.Is(target))
 				modifiers.FinalDamage *= 2f;
-			int allow = bossCap.Allow(target, int.MaxValue);
-			if (allow < int.MaxValue)
-				modifiers.SetMaxDamage(Math.Max(1, allow));
-		}
-
-		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
-		{
-			bossCap.Add(target, damageDone);
 		}
 
 		public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)

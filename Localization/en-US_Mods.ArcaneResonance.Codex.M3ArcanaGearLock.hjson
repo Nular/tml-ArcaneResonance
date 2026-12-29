@@ -12,7 +12,7 @@ Entries: {
 				· That arm stops for 1.5 s in every 3 s, moves 25% slower, and attacks about half as often.
 				· If all four arms are gone, the counter lands on the body and does nothing.
 				When the counter ends it has adapted: it will not work a second time in the same fight.
-				Sigil effect: a cog rune fired toward the cursor. The first enemy it hits takes 24 base damage and is held: a normal enemy is rooted for 2 s; a boss or a part of one is slowed 15% for 3 s. Damage to a boss totals at most 6% of its max life.
+				Sigil effect: a cog rune fired toward the cursor. The first enemy it hits takes 24 base damage and is held: a normal enemy is rooted for 2 s; a boss or a part of one is slowed 15% for 3 s.
 				'''
 			How:
 				'''

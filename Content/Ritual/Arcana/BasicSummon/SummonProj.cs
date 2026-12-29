@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using ArcaneResonance.Common;
 using ArcaneResonance.Common.Fx;
 using ArcaneResonance.Content.Ritual.Arcana.GenericArcana;
-using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Graphics.CameraModifiers;
@@ -14,7 +13,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BasicSummon
 {
 	/// <summary>
 	/// 通用唤引 base effect: a summoning bell stands at the cursor (30 tiles from the caster at most). For 2 s every non-boss enemy within 40 tiles is drawn toward it, then it
-	/// bursts once, radius 8 tiles: one hit on everything inside, a boss included at most 6% of its max life (<see cref="ArcanaBossCap"/>). A boss is never drawn (chosen-design 4.7).
+	/// bursts once, radius 8 tiles, hitting every enemy inside once.
 	/// The two colours are the core's two aspects (ai[1], ai[2] = aspect + 1, see <see cref="GenericTint"/>).
 	/// Who counts: the pull runs on the server / in single player (NPC positions are the server's, <see cref="Pull"/> sets netUpdate a few times a second); the burst's hit is the owner's client
 	/// (hits are client-authoritative). The visuals run on every client. Timers run in AI; PreDraw only reads (the beams from the drawn enemies are read from their positions), so 60 and
@@ -30,8 +29,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BasicSummon
 		public const float BurstRadius = 8 * 16f;
 		private const int HitWindow = 3;
 		private const int BeamLimit = 12;
-
-		private readonly ArcanaBossCap bossCap = new();
 
 		private static readonly MagicCircle Bell = new MagicCircle()
 			.Ring(BurstRadius, 3f)
@@ -67,7 +64,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BasicSummon
 		private bool InHitWindow => Age >= PullTicks && Age < PullTicks + HitWindow;
 
 		/// <summary>The enemies the bell may draw: hostile, not critters, town NPCs or dummies, no boss, no worm body (its head moves it).</summary>
-		private static bool CanPull(NPC npc) => ArcanaBossCap.Target(npc) && !npc.boss && !BossFight.Counts(npc) && npc.realLife < 0;
+		private static bool CanPull(NPC npc) => ArcanaHit.Target(npc) && !npc.boss && !BossFight.Counts(npc) && npc.realLife < 0;
 
 		public override void AI()
 		{
@@ -151,17 +148,10 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BasicSummon
 			return Vector2.DistanceSquared(Projectile.Center, nearest) <= BurstRadius * BurstRadius;
 		}
 
-		public override bool? CanHitNPC(NPC target) => bossCap.Spent(target) ? false : null;
-
 		public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
 		{
 			modifiers.HitDirectionOverride = target.Center.X >= Projectile.Center.X ? 1 : -1;
-			int allow = bossCap.Allow(target, int.MaxValue);
-			if (allow < int.MaxValue)
-				modifiers.SetMaxDamage(Math.Max(1, allow));
 		}
-
-		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) => bossCap.Add(target, damageDone);
 
 		public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI) =>
 			behindNPCs.Add(index);

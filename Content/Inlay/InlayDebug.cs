@@ -39,7 +39,6 @@ namespace ArcaneResonance.Content.Inlay
 		/// M4 T2-E set: the world after the Moon Lord (so the third door, the aether and every effect are awake), a two-socket staff (its tooltip shows the riddle
 		/// of the third door) and a three-socket staff, two aether crystals, the three accessories, a mana pool, and the offerings of the third opening rite.
 		/// </summary>
-		private const float ClassAShares = 0.085f;
 
 		private static void KitM4(Player player)
 		{
@@ -76,20 +75,11 @@ namespace ArcaneResonance.Content.Inlay
 				+ "以太：握 3 孔法杖、镶以太晶，被打到致命时留 1 点生命。");
 		}
 
-		/// <summary>Prints the equipment zone budget of m4-systems 11.2 for H4 from the real constants, so the 18.5% claim can be read off a running game.</summary>
 		private static void BudgetReport(Player player)
 		{
 			float flat = InlayData.MaxSockets * InlayGlobalItem.MaxBonus;
 			float ring = OrderRing.GearBonus;
-			// Design shares of the three class A effects of the plan's example (U8 夜凛 3, U9 圣辉 3, U1 熔心 2.5), at strength 1 and at the class A cap.
-			float nominal = ClassAShares;
-			float cap = ClassAShares * InlayLoadout.MaxClassAStrength;
-			float stageCap = ArcaneZones.GearCapNow();
-			ArcaneDebugger.Reply(player,
-				$"装备区（H4 上限 {stageCap * 100f:0.#}%）：数值 {flat * 100f:0.#} + 律环 {ring * 100f:0.#} = {(flat + ring) * 100f:0.#}（这部分真的进 AddGear）；"
-				+ $"三个 A 类效果按设计份额 {nominal * 100f:0.#}（强度 1）合计 {(flat + ring + nominal) * 100f:0.#}，"
-				+ $"强度顶到 {InlayLoadout.MaxClassAStrength} 时 {(flat + ring + cap) * 100f:0.#}，被累加器夹到 {System.Math.Min(flat + ring + cap, ArcaneZones.GearTotalCap) * 100f:0.#}"
-				+ $"（A 类强度乘 {player.Zones().ClassAScale(cap):0.###}，上限 {ArcaneZones.GearTotalCap * 100f:0.#}%）。");
+			ArcaneDebugger.Reply(player, $"满孔加伤 {flat:P0}，律环加伤 {ring:P0}，合计 {flat + ring:P0}。镶嵌特效按晶体强度各自触发。");
 		}
 
 		private static void ToggleReductionStress(Player player)

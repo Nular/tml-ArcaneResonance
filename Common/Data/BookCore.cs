@@ -18,7 +18,7 @@ namespace ArcaneResonance.Common.Data
 	/// <summary>
 	/// 书芯 (chosen-design 9, 7.3): a glyph book holds one crystal. The crystal decides
 	///   - mana: glyphs whose aspect is in the crystal cost <see cref="SameAspectManaMultiplier"/> mana;
-	///   - body zone: up to <see cref="MaxBodyBonus"/> from tier and quality (the whole body zone is capped at x1.25 by A);
+	///   - body zone: up to <see cref="MaxBodyBonus"/> from tier and quality;
 	///   - main colour of the spells.
 	/// A calls these; B only grows the crystal. All balance numbers of the book core live here.
 	/// </summary>
@@ -47,7 +47,7 @@ namespace ArcaneResonance.Common.Data
 			1f - ManaCut(core, core.Has(glyphAspect), nearPool);
 
 		/// <summary>
-		/// Mana cut of a book core as a fraction (0.10 = -10%), before the mod-wide 35% cap (ArcaneLimits.ClampManaCut, the caller clamps).
+		/// Mana cut of a book core as a fraction (0.10 = -10%).
 		/// <paramref name="sameAspect"/>: a glyph of the sentence has an aspect the crystal has. 共鸣 makes that cut -15% (it replaces the -10%, it does not add);
 		/// 汲池 adds -5% while the caster stands at a mana pool (<paramref name="nearPool"/>), with or without a same-aspect glyph.
 		/// Not wired into SpellCaster.CoreCut here (Content/Glyphs is group G's): see docs/dev/m3/t2-e.md, "需集成".

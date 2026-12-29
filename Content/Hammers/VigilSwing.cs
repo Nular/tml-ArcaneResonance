@@ -5,6 +5,7 @@ using ArcaneResonance.Common.Casting;
 using ArcaneResonance.Content.Glyphs;
 using Microsoft.Xna.Framework;
 using Terraria;
+using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
 using static ArcaneResonance.Content.Hammers.VigilMotion;
@@ -28,7 +29,7 @@ namespace ArcaneResonance.Content.Hammers
 		private float HeadRadius => Radius * (HeadSize / 1.4f);
 		private Vector2? floor;
 		internal VigilArt Art { get; private set; }
-		private readonly Dictionary<int, int> damageByBody = new();
+		private readonly HashSet<int> damagedBodies = new();
 		private readonly record struct ContactHit(int Body, float Damage, bool Combo, bool Inscribe, Vector2 At);
 		private int age, facing, first = -1, impact = -100;
 		private float aim, reach;
@@ -72,6 +73,24 @@ namespace ArcaneResonance.Content.Hammers
 		public override bool CanHitPvp(Player target) => false;
 		// CanHitNPC already narrowed the set to the swept head, including the path between frames.
 		public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) => contacts.Count != 0;
+
+		public override void OnSpawn(IEntitySource source)
+		{
+			if (Projectile.owner == Main.myPlayer)
+				CaptureAim(Owner);
+		}
+
+		private void CaptureAim(Player player)
+		{
+			Vector2 mouse = Main.MouseWorld;
+			if (player.gravDir < 0)
+				mouse.Y = Main.screenPosition.Y + Main.screenHeight - Main.mouseY;
+			Vector2 delta = mouse - player.MountedCenter;
+			distance = delta.Length();
+			Projectile.ai[0] = delta.SafeNormalize(Vector2.UnitX * player.direction).ToRotation();
+			if (MathF.Abs(mouse.X - player.Center.X) > 3)
+				Projectile.ai[2] = mouse.X >= player.Center.X ? 1 : -1;
+		}
 
 		// Verify the equipped copy, not just its type. Late aim updates never restart a strike.
 		public override void SendExtraAI(BinaryWriter writer)
@@ -121,12 +140,13 @@ namespace ArcaneResonance.Content.Hammers
 			if (hammer == null || !float.IsFinite(Projectile.ai[0]) || !float.IsFinite(Projectile.ai[1]))
 				return false;
 			bool slam = Projectile.ai[1] < 0;
-			int ticks = Math.Clamp((int)MathF.Abs(Projectile.ai[1]), 12, 540);
+			// The signed duration comes from the item's actual animation and travels with the projectile.
+			// All peers use it so a fast swing has the same contact and release ticks everywhere.
+			int ticks = Math.Clamp((int)MathF.Abs(Projectile.ai[1]), MinDuration, 540);
 			if (Main.netMode == NetmodeID.Server) {
 				var state = p.GetModPlayer<VigilPlayer>();
 				if (state.Recovery > 4 || receivedSerial != hammer.Serial || receivedRevision != hammer.Revision)
 					return false;
-				ticks = Math.Max(ticks, hammer.Ticks(p, slam) - 1);
 				state.Recovery = ticks;
 			}
 			revision = hammer.Revision;
@@ -211,15 +231,9 @@ namespace ArcaneResonance.Content.Hammers
 				Art.Tick();
 				return;
 			}
-			if (age <= motion.Start - 4 && Projectile.owner == Main.myPlayer) {
-				Vector2 mouse = Main.MouseWorld;
-				if (p.gravDir < 0)
-					mouse.Y = Main.screenPosition.Y + Main.screenHeight - Main.mouseY;
-				distance = Vector2.Distance(mouse, p.MountedCenter);
-				Projectile.ai[0] = (mouse - p.MountedCenter).SafeNormalize(Vector2.UnitX * facing).ToRotation();
-				if (MathF.Abs(mouse.X - p.Center.X) > 3)
-					Projectile.ai[2] = mouse.X >= p.Center.X ? 1 : -1;
-				if (!motion.Slam && age == motion.Start - 4)
+			if (age <= motion.AimLockTick && Projectile.owner == Main.myPlayer) {
+				CaptureAim(p);
+				if (!motion.Slam && age == motion.AimLockTick)
 					Projectile.netUpdate = true;
 			}
 			if (age < motion.Start && float.IsFinite(Projectile.ai[0])) {
@@ -231,7 +245,7 @@ namespace ArcaneResonance.Content.Hammers
 			if (motion.Slam && (age <= motion.End + paused || !struck && echoes > 0 && Art?.Active == true)) {
 				var state = p.GetModPlayer<VigilPlayer>();
 				state.Drawing = true;
-				if (age == motion.Start - 4) {
+				if (age == motion.AimLockTick) {
 					if (WindUp(p, state))
 						return;
 					echoes = state.Stacks;
@@ -375,10 +389,14 @@ namespace ArcaneResonance.Content.Hammers
 			Owner.GetModPlayer<VigilPlayer>().Strike(hammer, motion.Slam, grip, facing, point, ground, charge);
 		}
 
-		// The form attack lands once per body, on top of the hammer head. A body the head already struck takes a
-		// reduced hit and never stops a throw or a shard. Follow-ups repeat. All of them share one boss budget.
-		internal NPC Project(Vector2 at, float radius, float damage, bool repeat = false)
+		// The form attack lands once per body, on top of the hammer head. A body the head already struck
+		// never stops a throw or a shard. A follow-up can hit the same body again.
+		internal NPC Project(Vector2 at, float radius, float damage, bool repeat = false) =>
+			Project(at, radius, damage, out _, repeat);
+
+		internal NPC Project(Vector2 at, float radius, float damage, out NPC firstContact, bool repeat = false)
 		{
+			firstContact = null;
 			near.Clear();
 			foreach (NPC n in Main.ActiveNPCs) {
 				if (DistanceSquared(at, n.Hitbox) > radius * radius ||
@@ -394,13 +412,14 @@ namespace ArcaneResonance.Content.Hammers
 			foreach (var pair in near) {
 				NPC n = Main.npc[pair.index];
 				int root = VigilRules.Body(n);
-				if ((!repeat && artHits.Contains(root)) || AlreadyHere(root) || Remaining(root) <= 0)
+				if ((!repeat && artHits.Contains(root)) || AlreadyHere(root))
 					continue;
 				bool overlap = !repeat && bodies.Contains(root);
 				if (!repeat)
 					artHits.Add(root);
 				bool primary = first < 0 && !repeat;
-				contacts.Add(n.whoAmI, new(root, overlap ? damage * VigilRules.Overlap : damage, primary, true, at));
+				contacts.Add(n.whoAmI, new(root, damage, primary, true, at));
+				firstContact ??= n;
 				if ((repeat || overlap) && Projectile.localNPCImmunity != null)
 					Projectile.localNPCImmunity[n.whoAmI] = 0;
 				if (primary)
@@ -423,8 +442,6 @@ namespace ArcaneResonance.Content.Hammers
 			return false;
 		}
 
-		private int Remaining(int root) => VigilRules.BossCap(Main.npc[root]) - damageByBody.GetValueOrDefault(root);
-
 		private void StopAt(Vector2 point)
 		{
 			impact = age;
@@ -438,7 +455,7 @@ namespace ArcaneResonance.Content.Hammers
 			if (!contacts.TryGetValue(target.whoAmI, out var hit))
 				return;
 			modifiers.SourceDamage *= hit.Damage * VigilRules.Force(charge, echoes);
-			bool react = hit.Combo || echoes > 0 && hit.Inscribe && !damageByBody.ContainsKey(hit.Body);
+			bool react = hit.Combo || echoes > 0 && hit.Inscribe && !damagedBodies.Contains(hit.Body);
 			if (react && imprint is GlyphId.Freeze or GlyphId.Soak && face == GlyphId.Push && !target.HasBuff<GlyphChill>())
 				modifiers.SourceDamage *= GlyphImpact.IceBonus;
 			if (react && imprint is GlyphId.Push or GlyphId.Pull && face is not (GlyphId.Push or GlyphId.Pull))
@@ -447,9 +464,6 @@ namespace ArcaneResonance.Content.Hammers
 				GlyphImpact.Modify(target, Chain, 1, Owner.Center, ref modifiers, react);
 			if (Etches)
 				modifiers.FinalDamage *= EtchRules.DirectShare;
-			int cap = Remaining(hit.Body);
-			if (cap != int.MaxValue)
-				modifiers.SetMaxDamage(cap);
 		}
 
 		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
@@ -458,8 +472,8 @@ namespace ArcaneResonance.Content.Hammers
 				return;
 			if (!contacts.TryGetValue(target.whoAmI, out var contact))
 				return;
-			bool react = contact.Combo || echoes > 0 && contact.Inscribe && !damageByBody.ContainsKey(contact.Body);
-			damageByBody[contact.Body] = damageByBody.GetValueOrDefault(contact.Body) + damageDone;
+			bool firstDamage = damagedBodies.Add(contact.Body);
+			bool react = contact.Combo || echoes > 0 && contact.Inscribe && firstDamage;
 			// Echoes carry the light face to the new target before the heavy glyph reacts.
 			if (react && imprint != GlyphId.None && imprint != face)
 				GlyphImpact.Apply(target, new(GlyphId.Touch, imprint), 1);
@@ -478,11 +492,7 @@ namespace ArcaneResonance.Content.Hammers
 			if (Etches)
 				EtchSystem.Add(target, EtchRules.Stored(damageDone), EtchRules.Of(face), Projectile.DamageType);
 			else if (grip == GlyphId.Etch && motion.Slam)
-				EtchSystem.Detonate(target, EtchRules.Of(face), EtchRules.Charge(charge), Projectile.DamageType, Projectile.owner,
-					n => Remaining(VigilRules.Body(n)), (n, dealt) => {
-						int body = VigilRules.Body(n);
-						damageByBody[body] = damageByBody.GetValueOrDefault(body) + dealt;
-					});
+				EtchSystem.Detonate(target, EtchRules.Of(face), EtchRules.Charge(charge), Projectile.DamageType, Projectile.owner);
 		}
 
 		private bool Etches => grip == GlyphId.Etch && !motion.Slam && EtchRules.Of(face) != EtchTone.None;
@@ -491,11 +501,13 @@ namespace ArcaneResonance.Content.Hammers
 		{
 			splash ??= new();
 			int splashDamage = Math.Max(1, (int)(damage * SpellBalance.VaporShare));
+			int source = VigilRules.Body(target);
 			foreach (NPC n in Main.ActiveNPCs) {
 				float d = Vector2.DistanceSquared(target.Center, n.Center);
-				if (d <= 64 * 64 && n.CanBeChasedBy(Projectile) &&
+				int body = VigilRules.Body(n);
+				if (body != source && d <= 64 * 64 && n.CanBeChasedBy(Projectile) &&
 					VigilGround.Exposed(target.Center, n))
-					splash.Add((d, n, VigilRules.Body(n), n.type, n.Center.X >= target.Center.X ? 1 : -1, splashDamage));
+					splash.Add((d, n, body, n.type, n.Center.X >= target.Center.X ? 1 : -1, splashDamage));
 			}
 		}
 
@@ -507,13 +519,9 @@ namespace ArcaneResonance.Content.Hammers
 				return;
 			splash.Sort((a, b) => a.distance != b.distance ? a.distance.CompareTo(b.distance) : a.npc.whoAmI.CompareTo(b.npc.whoAmI));
 			foreach (var s in splash) {
-				if (s.type != s.npc.type || !s.npc.CanBeChasedBy(Projectile) || VigilRules.Body(s.npc) != s.body || HasHit(s.npc) || !splashed.Add(s.body))
+				if (s.type != s.npc.type || !s.npc.CanBeChasedBy(Projectile) || VigilRules.Body(s.npc) != s.body || !splashed.Add(s.body))
 					continue;
-				int amount = Math.Min(s.damage, Remaining(s.body));
-				if (amount <= 0)
-					continue;
-				int dealt = s.npc.SimpleStrikeNPC(amount, s.dir, false, 0, DamageClass.Melee);
-				damageByBody[s.body] = damageByBody.GetValueOrDefault(s.body) + dealt;
+				s.npc.SimpleStrikeNPC(s.damage, s.dir, false, 0, DamageClass.Melee);
 			}
 			splash = null;
 		}

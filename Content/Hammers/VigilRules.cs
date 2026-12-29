@@ -43,8 +43,6 @@ namespace ArcaneResonance.Content.Hammers
 		internal const int EchoTicks = 180, GuardTicks = 90, Recovery = 300, DelayTicks = 30, FieldTicks = 180;
 
 		// A physical hit beats a delayed brand, or a throw plus its one follow-up.
-		// Share of the form attack a body still takes after the head has struck it: the reward for standing close.
-		internal const float Overlap = 0.6f;
 		internal static float ContactPower(int tier) => tier >= 3 ? 1.25f : tier == 2 ? 1.12f : 1f;
 		internal static float ThrowRange(int tier) => 16 * (32 + 5 * (tier - 3));
 		internal static float ThrowSpeed(int tier) => 24 + 3 * (tier - 3);
@@ -113,7 +111,7 @@ namespace ArcaneResonance.Content.Hammers
 		internal static float Weight(GlyphId grip) => grip == Haste ? 0.9f : grip == Heavy ? 1.25f : 1f;
 
 		internal static int Duration(bool slam, GlyphId grip, float speed) =>
-			Round((slam ? 54 : 36) * Weight(grip) / Math.Clamp(speed, 0.25f, 1.5f));
+			Math.Max(VigilMotion.MinDuration, Round((slam ? 54 : 36) * Weight(grip) / Math.Max(speed, 0.25f)));
 
 		internal static int Power(int damage, bool slam, GlyphId grip) =>
 			Math.Max(1, Round(damage * Weight(grip) * (slam ? 1.4f : 1f)));
@@ -123,9 +121,6 @@ namespace ArcaneResonance.Content.Hammers
 
 		internal static int Body(NPC n) => n.realLife >= 0 && n.realLife < Main.maxNPCs
 			&& Main.npc[n.realLife].active ? n.realLife : n.whoAmI;
-
-		internal static int BossCap(NPC n) => n.lifeMax >= SpellBalance.BossBurstMinLife
-			? Math.Max(1, (int)(n.lifeMax * SpellBalance.BossBurstShare)) : int.MaxValue;
 
 		internal static float Reach(int tier, GlyphId grip) => (65 + (tier - 1) * 5) * (grip == Area ? 1.15f : 1f);
 		internal static bool Behind(Vector2 origin, int facing, Vector2 other, int radius) =>

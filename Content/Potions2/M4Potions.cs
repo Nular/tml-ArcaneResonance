@@ -11,7 +11,7 @@ namespace ArcaneResonance.Content.Potions2
 	/// M4 T2-C: the two potions of the philosopher's cauldron (m4-systems 1.2, 9.2). Text lives in Localization/*_Mods.ArcaneResonance.M4C.hjson
 	/// (categories "M4C.Items" / "M4C.Buffs"). They have no crafting-table recipe: only the cauldron makes them
 	/// (<see cref="Content.Alchemy.Cauldron.CauldronRecipes"/>), after the research in <see cref="Content.Alchemy.Cauldron.CauldronResearch"/>.
-	///   天穹药剂  Celestial Draught  drunk: potion zone +10% for 8 minutes (H4 and H5 potion cap, <see cref="ArcaneZones.PotionCapNow"/>); also the offering of the sky seal (T1 swaps its placeholder in T3).
+	///   天穹药剂  Celestial Draught  drunk: potion zone +10% for 8 minutes. Also the offering of the sky seal.
 	///   清明剂    Clarity Potion     drunk: insight -25 at once; <c>InsightApi</c> keeps insight from rising for 60 s after that (T2-A).
 	/// </summary>
 	public abstract class M4PotionBase : B2PotionBase
@@ -43,8 +43,7 @@ namespace ArcaneResonance.Content.Potions2
 	}
 
 	/// <summary>
-	/// 天穹: potion zone +10% (m4-systems 9.2). The zone takes the highest potion and clamps to <see cref="ArcaneZones.PotionCapNow"/>
-	/// (8% before the Lunatic Cultist, 10% after), so the buff text shows what the player really gets.
+	/// 天穹: potion zone +10% (m4-systems 9.2).
 	/// </summary>
 	public sealed class CelestialBuff : ModBuff
 	{
@@ -59,7 +58,7 @@ namespace ArcaneResonance.Content.Potions2
 
 		public override LocalizedText Description => this.GetLocalization(nameof(Description), () => "10% increased damage");
 
-		public override void Update(Player player, ref int buffIndex) => player.Zones().AddPotion(Type, System.Math.Min(Bonus, ArcaneZones.PotionCapNow()));
+		public override void Update(Player player, ref int buffIndex) => player.Zones().AddPotion(Bonus);
 	}
 
 	public sealed class ClarityDraught : M4PotionBase

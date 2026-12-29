@@ -14,7 +14,7 @@ namespace ArcaneResonance.Content.Accessories
 	/// None of them changes a vanilla field directly: the numbers go through the shared places of M4 T0, so they obey the stage caps with every other source.
 	///   律环        Order Ring           gear zone +4% (ArcaneZones.AddGear), for this mod's spells and magic weapons (<see cref="AccessoryPlayer"/>).
 	///   池心坠      Pool Heart Pendant   pool swallow pays 25% instead of 20% (PoolSwallowPlayer.BonusShare, which reaches LimitAccumulator.AddManaCut),
-	///                                    and +2 mana a second by a pool (<see cref="AccessoryPlayer"/>, capped by ArcaneLimits.ClampManaRegen).
+	///                                    and +2 mana a second by a pool (<see cref="AccessoryPlayer"/>).
 	///   静谧护符    Stillness Amulet     insight fades twice as fast, hallucinations come half as often, the overflow life cost is 1.5% (<see cref="StillnessAmulet"/>).
 	/// </summary>
 	public abstract class ArcaneAccessory : ModItem
@@ -67,7 +67,7 @@ namespace ArcaneResonance.Content.Accessories
 		}
 	}
 
-	/// <summary>池心坠 (H4): beside a mana pool the pool swallow share rises to 25% and 2 more mana a second come in (inside the pool regen cap).</summary>
+	/// <summary>池心坠 (H4): beside a mana pool the pool swallow share rises to 25% and 2 more mana a second come in.</summary>
 	public sealed class PoolHeartPendant : ArcaneAccessory
 	{
 		/// <summary>Added to the pool swallow's 20% share (m4-systems 9.1: 25%).</summary>

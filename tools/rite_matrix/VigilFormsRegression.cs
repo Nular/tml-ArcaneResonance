@@ -91,32 +91,42 @@ internal static partial class FirstStepsRegression
 		bool recalled = false;
 		var frames = new List<int>();
 		var damage = new List<float>();
+		var actualDamage = new List<int>();
 		float lowestHead = 0;
-		List<int> Fire(byte tier, GlyphId form, GlyphId mod = None, bool slam = false, int x = 600, int y = 0, int dealt = 10, int hold = 0)
+		VigilSwing NewSwing(VigilMotion motion)
 		{
-			hammer.Tier = tier;
-			hammer.Marks = slam ? new(None, None, None, None, form, None, mod) : new(None, None, None, form, None, mod);
 			var swing = new VigilSwing();
 			var proj = new Projectile { owner = player.whoAmI, active = true };
 			typeof(ModType<Projectile>).GetProperty("Entity").SetValue(swing, proj);
 			swing.SetDefaults();
-			proj.ai[1] = slam ? -54 : 36;
+			proj.ai[1] = motion.Slam ? -motion.Duration : motion.Duration;
 			proj.ai[2] = 1;
+			return swing;
+		}
+		List<int> Fire(byte tier, GlyphId form, GlyphId mod = None, bool slam = false, int x = 600, int y = 0, int baseDamage = 10, int hold = 0,
+			float speed = 1f)
+		{
+			hammer.Tier = tier;
+			hammer.Marks = slam ? new(None, None, None, None, form, None, mod) : new(None, None, None, form, None, mod);
+			var motion = new VigilMotion(slam, VigilRules.Duration(slam, None, speed));
+			VigilSwing swing = NewSwing(motion);
+			Projectile proj = swing.Projectile;
 			Main.mouseX = (int)player.MountedCenter.X + x;
 			Main.mouseY = (int)player.MountedCenter.Y + y;
 			recalled = false;
 			frames.Clear();
 			damage.Clear();
+			actualDamage.Clear();
 			lowestHead = 0;
 			List<int> hits = new();
 			for (int tick = 0; tick < 125 + hold; tick++) {
 				player.controlUseTile = tick < hold;
-				if (tick >= (slam ? 53 + Math.Max(0, hold - 17) : 35) && swing.Art?.Active != true)
+				if (tick >= motion.Duration - 1 + Math.Max(0, hold - motion.AimLockTick) && swing.Art?.Active != true)
 					break;
 				foreach (NPC enemy in Main.ActiveNPCs)
 					enemy.position += enemy.velocity;
 				swing.AI();
-				if (slam && tick >= 21 && tick < 53)
+				if (slam && tick >= motion.Start && tick < motion.Duration - 1)
 					lowestHead = Math.Max(lowestHead, proj.Center.Y);
 				recalled |= swing.Art?.Returning == true;
 				if (swing.CanDamage() != true)
@@ -126,14 +136,73 @@ internal static partial class FirstStepsRegression
 						var modifiers = new NPC.HitModifiers();
 						swing.ModifyHitNPC(n, ref modifiers);
 						damage.Add(modifiers.SourceDamage.ApplyTo(100));
+						NPC.HitInfo hit = modifiers.ToHitInfo(baseDamage, false, 0);
+						actualDamage.Add(hit.Damage);
 						frames.Add(tick);
 						hits.Add(n.whoAmI);
-						swing.OnHitNPC(n, default, dealt);
+						swing.OnHitNPC(n, hit, hit.Damage);
 					}
 			}
 			player.controlUseTile = false;
 			player.itemAnimation = player.itemTime = 0;
 			return hits;
+		}
+
+		void CheckFastSync()
+		{
+			Clear();
+			hammer.Tier = 5;
+			hammer.Marks = new(None, None, None, Strike);
+			Enemy(1, 500, -120).type = NPCID.TargetDummy;
+			var motion = new VigilMotion(false, VigilMotion.MinDuration);
+			var previous = (Main.netMode, Main.myPlayer, Main.mouseX, Main.mouseY);
+			try {
+				Main.netMode = NetmodeID.SinglePlayer;
+				Main.myPlayer = player.whoAmI;
+				Main.mouseX = (int)player.MountedCenter.X + 500;
+				Main.mouseY = (int)player.MountedCenter.Y - 120;
+				VigilSwing owner = NewSwing(motion);
+				owner.OnSpawn(null);
+				using var stream = new MemoryStream();
+				owner.SendExtraAI(new BinaryWriter(stream));
+				int firstArtOwner = -1;
+				for (int tick = 0; tick <= motion.End; tick++) {
+					owner.AI();
+					if (owner.Art?.Active == true)
+						firstArtOwner = tick;
+				}
+
+				(int start, int hit) ReceiveAndPlay(int netMode)
+				{
+					Main.netMode = netMode;
+					Main.myPlayer = Main.maxPlayers;
+					Main.mouseX = Main.mouseY = 0;
+					state.Recovery = 0;
+					VigilSwing peer = NewSwing(motion);
+					peer.Projectile.ai[0] = owner.Projectile.ai[0];
+					peer.Projectile.ai[2] = owner.Projectile.ai[2];
+					stream.Position = 0;
+					peer.ReceiveExtraAI(new BinaryReader(stream));
+					int start = -1;
+					for (int tick = 0; tick < 30; tick++) {
+						peer.AI();
+						if (start < 0 && peer.Art?.Active == true)
+							start = tick;
+						if (peer.CanHitNPC(Main.npc[1]) != false)
+							return (start, tick);
+					}
+					return (start, -1);
+				}
+
+				var authority = ReceiveAndPlay(NetmodeID.Server);
+				var observer = ReceiveAndPlay(NetmodeID.MultiplayerClient);
+				check("最快横挥的初始网络快照同步周期和准星，服务器与旁观者在同刻落雷",
+					firstArtOwner == motion.End && authority == (motion.End, motion.End + 9) && observer == authority);
+			}
+			finally {
+				(Main.netMode, Main.myPlayer, Main.mouseX, Main.mouseY) = previous;
+				state.Recovery = 0;
+			}
 		}
 
 		try {
@@ -160,8 +229,8 @@ internal static partial class FirstStepsRegression
 			Clear();
 			Enemy(1, 50, -10);
 			Enemy(2, 390, -100);
-			check("飞锤穿过锤头刚打中的近敌，补一次六成伤害，再去追远处的敌人", Fire(3, Bolt, Seek).SequenceEqual(new[] { 1, 1, 2 })
-				&& MathF.Abs(damage[1] - 88 * VigilRules.Overlap) < 0.1f && MathF.Abs(damage[2] - 88) < 0.1f);
+			check("飞锤完整命中锤头打过的近敌一次，再去追远处的敌人", Fire(3, Bolt, Seek).SequenceEqual(new[] { 1, 1, 2 })
+				&& MathF.Abs(damage[1] - 88) < 0.1f && MathF.Abs(damage[2] - 88) < 0.1f);
 			Clear();
 			var flying = Enemy(1, 360, -10);
 			flying.velocity = new Vector2(1, -5);
@@ -184,19 +253,30 @@ internal static partial class FirstStepsRegression
 			float ranged = damage.Sum();
 			Clear();
 			Enemy(1, 47, 0);
-			check("贴身时锤头和飞锤各中一次，锤头一击就高于远投加落雷，原挥法也享受贴身加成",
-				Fire(6, Bolt, Trigger).SequenceEqual(new[] { 1, 1 }) && damage[0] > ranged && ranged > 117
-				&& MathF.Abs(damage[1] - 78 * VigilRules.Overlap) < 0.1f && Fire(6, None).Count == 1 && damage[0] == 125);
-			check("蓄力砸出脚下锤印，贴身的敌人先吃锤头再吃法阵", Fire(6, Foot, slam: true, x: 47, y: 20, hold: 75).SequenceEqual(new[] { 1, 1 })
-				&& frames[1] > frames[0] && MathF.Abs(damage[1] / damage[0] - 0.86f * VigilRules.Overlap / 1.25f) < 0.01f
-				&& Fire(3, Foot, Delay, slam: true, x: 47, y: 20).Count == 2);
-			Main.npc[1].lifeMax = 2000;
-			check("锤头打满首领预算，法阵不再追加", Fire(6, Foot, slam: true, x: 47, y: 20, dealt: 200).Count == 1);
-			Main.npc[1].lifeMax = 600;
+			check("贴身投射仍打出完整飞锤和一次落雷，锤头一击高于远投加落雷",
+				Fire(6, Bolt, Trigger).SequenceEqual(new[] { 1, 1, 1 }) && damage[0] > ranged && ranged > 117
+				&& MathF.Abs(damage[1] - 78) < 0.1f && MathF.Abs(damage[2] - 40) < 0.1f && frames[2] - frames[1] == 10);
 			Clear();
-			Enemy(1, 240, 0);
-			Main.npc[1].lifeMax = 2000;
-			check("首击打满首领预算后回响不能继续伤害该身体", Fire(6, Bolt, dealt: 200).Count == 1);
+			Enemy(1, 47, 0);
+			Enemy(2, 390, 0);
+			var piercing = Fire(6, Bolt, Trigger);
+			check("飞锤在近敌身上触发后继续贯穿，远敌仍能中锤且不会再触发",
+				piercing.Count == 4 && piercing.Count(hit => hit == 1) == 3 && piercing.Count(hit => hit == 2) == 1);
+			Clear();
+			Enemy(1, 47, 0);
+			check("原挥法享受贴身加成", Fire(6, None).Count == 1 && damage[0] == 125);
+			check("蓄力砸出脚下锤印，贴身的敌人先吃锤头再吃法阵", Fire(6, Foot, slam: true, x: 47, y: 20, hold: 75).SequenceEqual(new[] { 1, 1 })
+				&& frames[1] > frames[0] && MathF.Abs(damage[1] / damage[0] - 0.86f / 1.25f) < 0.01f
+				&& Fire(3, Foot, Delay, slam: true, x: 47, y: 20).Count == 2);
+			Main.npc[1].life = Main.npc[1].lifeMax = 2000;
+			check("首领先承受完整锤头，再承受完整锤印，两段都可超过 10% 生命",
+				Fire(6, Foot, slam: true, x: 47, y: 20, baseDamage: 1000).Count == 2 && actualDamage.All(value => value > 200));
+			Clear();
+			NPC boss = Enemy(1, 240, 0);
+			boss.life = boss.lifeMax = 2000;
+			check("首领飞锤、回响、触发落雷各按完整倍率结算",
+				Fire(6, Bolt, baseDamage: 1000).Count == 2 && actualDamage.SequenceEqual(new[] { 880, 240 })
+				&& Fire(6, Bolt, Trigger, baseDamage: 1000).Count == 2 && actualDamage.SequenceEqual(new[] { 780, 400 }));
 			Clear();
 			Enemy(1, 135, -8);
 			check("触碰巨锤扩大实际伤害范围", Fire(4, None).Count == 0 && Fire(4, Touch, Area).Count == 1);
@@ -206,6 +286,18 @@ internal static partial class FirstStepsRegression
 			check("落雷锁定准星而非只读方向，范围强化覆盖边缘目标",
 				Fire(5, Strike, x: 200, y: -48).Count == 0 && Fire(5, Strike, x: 500, y: -120).Count == 1
 				&& Fire(5, Strike, Area, true, 500, -120).Count == 2);
+			check("最快横挥仍能把落雷准确瞄到远处的准星", Fire(5, Strike, x: 500, y: -120, speed: 6f).SequenceEqual(new[] { 1 }));
+			Clear();
+			Enemy(1, 47, 0);
+			check("最快一锤保留近战接触、飞锤贯穿与一次落雷",
+				Fire(6, Bolt, Trigger, speed: 6f).SequenceEqual(new[] { 1, 1, 1 }) && frames[0] >= 3 && frames[2] - frames[1] == 10);
+			Clear();
+			Enemy(1, 47, 0);
+			Fire(6, None, speed: 6f);
+			check("最快一次重砸仍可蓄满再命中并释放余音",
+				Fire(6, None, slam: true, hold: 55, speed: 6f).SequenceEqual(new[] { 1 })
+				&& frames[0] >= 55 && state.Stacks == 0 && state.Guard == 144);
+			CheckFastSync();
 			Clear();
 			Enemy(1, -90, 0);
 			check("环绕小锤能守身后，整圈只打同一只敌人一次", Fire(7, Orbit).SequenceEqual(new[] { 1 }));

@@ -142,9 +142,7 @@ internal static class UiRegression
 		if (b.PanelWidth > w - 16 || b.PanelTop < 0 || b.PanelTop + b.PanelHeight > h - 10)
 			return "外框出屏";
 		if (b.PreviewLines < 1 || b.PreviewY + (b.PreviewLines + 1) * b.Line > b.Height ||
-			b.Pager(-1).Intersects(b.Pager(1)) || b.Pager(1).Right > b.Width ||
-			b.PauseButton.Left < b.LabelWidth || b.PauseButton.Right > b.Width || b.PauseButton.Top < b.PreviewY ||
-			b.PauseButton.Bottom > b.PreviewY + b.Line)
+			b.Pager(-1).Intersects(b.Pager(1)) || b.Pager(1).Right > b.Width)
 			return "预览或翻页按钮越界";
 		if (b.CellSize < 18 || b.PaletteStride < 22 || b.RowHeight < b.Line)
 			return "格子或页码过小";
@@ -239,7 +237,7 @@ internal static class UiRegression
 		check("减耗消退后不需要重开界面", PageRules.RefreshMana(releases, book.Core) == mana && releases[0].Mana == first.Mana);
 		focus.Paginate(releases.Count, 1);
 		focus.Turn(-1);
-		check("单行预览能回看最后一发", focus.Page == 2 && releases[focus.Page].Final);
+		check("单行预览能回看最后一发", focus.Page == 2 && releases[focus.Page].Plan.Final);
 		focus.Turn(1);
 		check("末页向后回到第一发", focus.Page == 0);
 		focus.Turn(-1);

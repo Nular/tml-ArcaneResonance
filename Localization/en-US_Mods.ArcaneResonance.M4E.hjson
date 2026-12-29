@@ -12,9 +12,8 @@ Items: {
 		DisplayName: Pool Heart Pendant
 		Tooltip:
 			'''
-			6 to 8 tiles from a mana pool, regain 2 more mana per second (within 6 tiles the pool is already at the cap, so nothing is added)
-			Pool Swallow pays 25% instead of 20%
-			"6 to 8 tiles from a mana pool, regain 2 more mana per second."
+			Regain 2 extra mana per second within 8 tiles of a pool with mana
+			Raises Pool Swallow’s share to 25%
 			'''
 	}
 

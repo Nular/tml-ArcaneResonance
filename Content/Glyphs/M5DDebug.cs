@@ -14,7 +14,7 @@ namespace ArcaneResonance.Content.Glyphs
 	/// when it ends the player gets one line: total, DPS, the stage's anchor DPS from m3-systems 5.1, the ratio, and which design band the ratio falls in
 	/// (casual / serious 0.76-0.93, Bolt at full investment 0.95-1.19, Strike at full investment 1.33-1.67, Strike with delay up to 1.92; m3-systems 5.4).
 	/// What it is: a number to put beside the design table in a hand test. What it is not: a balance measurement by itself. The dummy is one target (split, chain and circle bonuses on several enemies
-	/// are not in it) and not a Boss (the 10% / 6% Boss ledgers do not apply to it).
+	/// are not in it) and not a Boss.
 	/// Multiplayer: the hit is read from <see cref="GlobalNPC.HitEffect"/>, which the server runs too (tML says "called on local, server, and remote clients"); only the server / single player counts it.
 	/// shortcut: one recorder for the whole world (the last player to arm it owns it); two players arming at once cancel each other's window.
 	/// </summary>

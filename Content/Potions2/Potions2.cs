@@ -144,6 +144,6 @@ namespace ArcaneResonance.Content.Potions2
 
 		public override LocalizedText Description => this.GetLocalization(nameof(Description), () => "5% increased damage");
 
-		public override void Update(Player player, ref int buffIndex) => player.Zones().AddPotion(Type, Bonus);
+		public override void Update(Player player, ref int buffIndex) => player.Zones().AddPotion(Bonus);
 	}
 }

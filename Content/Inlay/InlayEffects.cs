@@ -80,7 +80,7 @@ namespace ArcaneResonance.Content.Inlay
 
 		/// <summary>
 		/// Design share of a class A effect in the gear zone at strength 1 (m3-systems 5.3.2: G6 1.5%, U1 2.5%, U6 2%, U8 and U9 3%, R1 1%, R2 2%, R3 2%).
-		/// 0 for B and C effects. M4 T3: <see cref="ArcaneZones.ClassAScale"/> holds the sum of these, with the flat gear bonus, to 20%.
+		/// Zero for B and C effects. Used for balance estimates.
 		/// </summary>
 		public static float GearShare(InlayEffect e) => e switch {
 			InlayEffect.Gnaw => 0.015f,
@@ -144,14 +144,13 @@ namespace ArcaneResonance.Content.Inlay
 	/// What one weapon's sockets add up to: per effect a strength (the "numbers" factor), a cooldown factor, and the trait extras.
 	/// Immutable; built from <see cref="InlayData"/> and cached by value. Strength reads 0 while the world is before the effect's stage.
 	/// Rules (m3-systems 4.4/4.5, 5.6.7, round3-plan 6.2): tier 2 x0.5, tier 3 x1, tier 4 x1.25; quality 0.5 + 0.5 q/100 (crystals only);
-	/// 共鸣 x1.15; 厚重 x1.3 on G3 and G7; the same effect twice counts once (the stronger); a crystal with two aspects gives each aspect's effect,
-	/// but only the stronger of two class-A effects; class A is held to x1.25 so one piece stays within its 3% share.
+	/// 共鸣 x1.15; 厚重 x1.3 on G3 and G7; the same effect twice counts once (the stronger). A crystal with two aspects gives
+	/// each aspect's effect. If both are class A, the primary aspect supplies the effect.
 	/// </summary>
 	public sealed class InlayLoadout
 	{
 		public static readonly InlayLoadout None = new();
 
-		public const float MaxClassAStrength = 1.25f;
 		private const int MaxCache = 48;
 		private static readonly Dictionary<InlayData, InlayLoadout> cache = new();
 
@@ -176,19 +175,6 @@ namespace ArcaneResonance.Content.Inlay
 		public float Cooldown(InlayEffect e) => cooldown[(int)e] > 0f ? cooldown[(int)e] : 1f;
 
 		public bool Has(InlayEffect e) => Strength(e) > 0f;
-
-		/// <summary>Sum of design share x strength over the awake class A effects of this loadout (before <see cref="ArcaneZones.ClassAScale"/>).</summary>
-		public float ClassAShare()
-		{
-			float sum = 0f;
-			for (int i = 1; i < InlayEffects.Count; i++) {
-				var e = (InlayEffect)i;
-				float share = InlayEffects.GearShare(e);
-				if (share > 0f)
-					sum += share * Strength(e);
-			}
-			return sum;
-		}
 
 		public static InlayLoadout For(in InlayData data)
 		{
@@ -246,7 +232,7 @@ namespace ArcaneResonance.Content.Inlay
 				killMana = CrystalTraits.PoolDrawInlayKillMana;
 			bright = trait == CrystalTrait.Radiance;
 			InlayEffect ea = InlayEffects.ForAspect(c.AspectA), eb = c.IsComposite ? InlayEffects.ForAspect(c.AspectB) : InlayEffect.None;
-			// Two class-A effects on one crystal: keep one, so a piece never exceeds its share.
+			// Two class-A effects on one crystal use the primary aspect.
 			if (ea != InlayEffect.None && eb != InlayEffect.None && InlayEffects.ClassOf(ea) == InlayClass.A && InlayEffects.ClassOf(eb) == InlayClass.A)
 				eb = InlayEffect.None;
 			foreach (InlayEffect e in new[] { ea, eb }) {
@@ -272,8 +258,6 @@ namespace ArcaneResonance.Content.Inlay
 		{
 			if (e == InlayEffect.None || s <= 0f)
 				return;
-			if (InlayEffects.ClassOf(e) == InlayClass.A)
-				s = Math.Min(s, MaxClassAStrength);
 			Any = true;
 			if (s > strength[(int)e]) {
 				strength[(int)e] = s;

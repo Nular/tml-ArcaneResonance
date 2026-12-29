@@ -23,7 +23,7 @@ namespace ArcaneResonance.Content.Hammers
 		private float traveled;
 		private Vector2 point, velocity, impact, from;
 		private Vector2[] shards, speeds, trail;
-		private NPC struck;
+		private NPC followTarget;
 
 		internal bool Active => !done || follow > 0 || splitLife > 0 || pulsePending;
 		internal bool Returning => returning;
@@ -162,19 +162,23 @@ namespace ArcaneResonance.Content.Hammers
 			Vector2 step = velocity / steps;
 			for (int i = 0; i < steps; i++) {
 				bool blocked = !Clear(point + step);
+				NPC stoppedBy = null;
 				if (!blocked) {
 					point += step;
 					traveled += step.Length();
-					struck = swing.Project(point, 22 * size, mod == Trigger ? 0.78f : 0.88f);
+					bool judgment = mod == Trigger;
+					stoppedBy = swing.Project(point, 22 * size, judgment ? 0.78f : 0.88f, out NPC firstContact);
+					NPC targetHit = judgment ? firstContact : tier >= 6 ? stoppedBy : null;
+					if (followTarget == null && targetHit != null) {
+						followTarget = targetHit;
+						impact = point;
+						follow = 10;
+						from = DropStart(impact);
+					}
 				}
-				if (!blocked && struck == null && traveled < VigilRules.ThrowRange(tier))
+				if (!blocked && stoppedBy == null && traveled < VigilRules.ThrowRange(tier))
 					continue;
 				returning = true;
-				impact = point;
-				if (struck != null && (tier >= 6 || mod == Trigger)) {
-					follow = 10;
-					from = DropStart(impact);
-				}
 				if (mod == Split)
 					SplitHead();
 				if (blocked)
@@ -216,8 +220,8 @@ namespace ArcaneResonance.Content.Hammers
 		private void FollowUp()
 		{
 			// Short tracking window so ordinary flight does not outrun the second strike.
-			if (struck.active && Vector2.DistanceSquared(impact, struck.Center) < 160 * 160 && Visible(impact, struck.Center))
-				impact = Vector2.Lerp(impact, struck.Center, 0.55f);
+			if (followTarget.active && Vector2.DistanceSquared(impact, followTarget.Center) < 160 * 160 && Visible(impact, followTarget.Center))
+				impact = Vector2.Lerp(impact, followTarget.Center, 0.55f);
 			if (--follow != 0)
 				return;
 			bool judgment = mod == Trigger;

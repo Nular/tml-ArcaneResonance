@@ -8,7 +8,7 @@ namespace ArcaneResonance.Content.Accessories
 {
 	/// <summary>
 	/// What the three accessories do each tick (M4 T2-E). The items only set flags (reset every tick with the rest of the player); the numbers are applied here,
-	/// on the owner's client, through the shared places: <see cref="ArcaneZones"/> for the gear zone, <see cref="ArcaneLimits"/> for the pool regen cap.
+	/// on the owner's client, through the shared places: <see cref="ArcaneZones"/> for the gear zone, <see cref="ArcaneLimits"/> for pool regeneration.
 	/// The pool swallow share goes through PoolSwallowPlayer.BonusShare (T2-B) and LimitAccumulator.AddManaCut from the item itself.
 	/// shortcut: the pendant's extra mana is not paid by the pool (the pool pays the base rate only; at most 2 a second per wearer), so no packet is needed.
 	/// Pay it from the pool the way PayRegen does if that ever matters.
@@ -54,20 +54,13 @@ namespace ArcaneResonance.Content.Accessories
 			}
 		}
 
-		/// <summary>
-		/// Mana a second the pendant adds now: inside 8 tiles of a pool that holds mana, the pool regen rate is raised by 2 and then clamped by the stage cap
-		/// (<see cref="ArcaneLimits.ClampManaRegen"/>), so only the part that still fits under the cap counts. The pool serves 6 tiles at the full cap rate,
-		/// so by a pool inside 6 tiles the pendant adds nothing at H4 and H5 (the cap is that rate), and between 6 and 8 tiles it gives the 2.
-		/// </summary>
+		/// <summary>The pendant adds its own regeneration throughout the full eight-tile radius.</summary>
 		public float PendantRegen()
 		{
-			float rate = ManaPoolTE.RegenPerSecond;
-			if (ManaPoolSystem.Serving(Player) != null)
-				return ArcaneLimits.ClampManaRegen(rate + PoolHeartPendant.RegenPerSecond) - ArcaneLimits.ClampManaRegen(rate);
 			float range = PoolHeartPendant.RegenRange * 16f;
 			foreach (ManaPoolTE pool in ManaPoolSystem.Pools) {
 				if (pool.Stored > 0 && Player.DistanceSQ(pool.Center) <= range * range)
-					return ArcaneLimits.ClampManaRegen(PoolHeartPendant.RegenPerSecond);
+					return PoolHeartPendant.RegenPerSecond;
 			}
 			return 0f;
 		}

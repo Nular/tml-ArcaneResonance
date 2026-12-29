@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Casting;
 using ArcaneResonance.Common.Fx;
-using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -14,39 +13,7 @@ using Terraria.ModLoader;
 namespace ArcaneResonance.Content.Glyphs
 {
 	/// <summary>
-	/// The 6% side of an ultimate's two Boss ceilings (M4 T2-B, review M10): one <see cref="ArcanaBossCap"/> per cast, found by the release tag the ultimate's projectiles
-	/// carry (the same tag the 10% ledger <see cref="GlyphPayloads"/> uses, so the ultimate and the release it rode on share that ledger too). Owner-local, never synced.
-	/// </summary>
-	public static class UltimateLedger
-	{
-		private static readonly Dictionary<uint, (ArcanaBossCap cap, uint born)> caps = new();
-
-		public static ArcanaBossCap CapOf(uint tag)
-		{
-			if (caps.TryGetValue(tag, out var e))
-				return e.cap;
-			uint now = Main.GameUpdateCount;
-			if (caps.Count > 16) {
-				var stale = new List<uint>();
-				foreach (var kv in caps) {
-					if (now - kv.Value.born > 1800)
-						stale.Add(kv.Key);
-				}
-				foreach (uint k in stale)
-					caps.Remove(k);
-			}
-			var cap = new ArcanaBossCap();
-			caps[tag] = (cap, now);
-			return cap;
-		}
-
-		internal static void Unload() => caps.Clear();
-	}
-
-	/// <summary>
-	/// Common part of the four ultimate shapes: friendly magic projectiles of the caster's client (client authority, like every spell), drawn behind enemy projectiles,
-	/// whose every hit is clamped to the smaller of the release's 10% ledger and the ultimate's own 6% (<see cref="SpellBalance.UltimateBossShare"/>), and never crits
-	/// (a crit would be the one thing that lets a single hit pass the number the clamp was sized against).
+	/// Common part of the four ultimate shapes: friendly magic projectiles of the caster's client, drawn behind enemy projectiles.
 	/// </summary>
 	public abstract class UltimateProj : ModProjectile
 	{
@@ -76,36 +43,6 @@ namespace ArcaneResonance.Content.Glyphs
 		}
 
 		protected abstract void Defaults();
-
-		public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
-		{
-			if (Projectile.owner != Main.myPlayer || !GlyphPayloads.TryGetReleaseTag(Projectile.whoAmI, out uint tag))
-				return;
-			modifiers.DisableCrit();
-			float estimate = Math.Max(1f, Projectile.damage);
-			float keep = 1f;
-			float allowed = GlyphPayloads.BossAllowance(tag, target);
-			if (allowed < float.MaxValue)
-				keep = allowed <= 0f ? 0f : Math.Min(1f, allowed / estimate);
-			int own = UltimateLedger.CapOf(tag).Allow(target, (int)estimate);
-			if (own < estimate)
-				keep = Math.Min(keep, own / estimate);
-			modifiers.SourceDamage *= keep;
-		}
-
-		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
-		{
-			if (Projectile.owner != Main.myPlayer || !GlyphPayloads.TryGetReleaseTag(Projectile.whoAmI, out uint tag))
-				return;
-			GlyphPayloads.AddBossDamage(tag, target, damageDone);
-			UltimateLedger.CapOf(tag).Add(target, damageDone);
-		}
-
-		public override void OnKill(int timeLeft)
-		{
-			if (Projectile.owner == Main.myPlayer)
-				GlyphPayloads.Forget(Projectile.whoAmI);
-		}
 
 		public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)
 		{

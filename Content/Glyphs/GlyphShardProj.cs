@@ -9,7 +9,7 @@ namespace ArcaneResonance.Content.Glyphs
 {
 	/// <summary>
 	/// Enhancement "分裂": a shard released when a spell lands. Shards carry the chain's effects but never split or chain again
-	/// (chosen-design 9). How many: <see cref="SpellBalance.ChildrenPerPrimary"/>, so a cast stays within 12 projectiles.
+	/// (chosen-design 9). <see cref="SpellBalance.ChildrenPerPrimary"/> sets the fan size.
 	/// </summary>
 	public sealed class GlyphShardProj : GlyphSpellProj
 	{
@@ -34,19 +34,13 @@ namespace ArcaneResonance.Content.Glyphs
 		public static void Release(GlyphSpellProj parent, Vector2 at, Vector2 dir, SpellCode code)
 		{
 			Projectile p = parent.Projectile;
-			int n = code.Children;
+			int n = Math.Min(code.Children, SpellCaster.ProjectileRoom(Main.player[p.owner]));
 			int damage = Math.Max(1, (int)(p.damage * SpellBalance.SplitDamage));
 			float baseAngle = dir.SafeNormalize(-Vector2.UnitY).ToRotation();
 			SpellCode child = code.AsChild(0);
-			// M3-g3: a shard still counts toward its release's Boss 10% ledger (m3-glyph-combo 6.1), even though it
-			// never carries a sub-clause of its own (RegisterReleaseTag only, never Register) — it is a split
-			// fragment, and 3.4's "分裂碎片...不触发" is exactly what leaving it unregistered-with-a-sub guarantees.
-			bool hasTag = GlyphPayloads.TryGetReleaseTag(p.whoAmI, out uint tag);
 			for (int i = 0; i < n; i++) {
 				float a = baseAngle + (n == 1 ? 0f : (i - (n - 1) / 2f) * Fan);
-				int who = SpawnFrom<GlyphShardProj>(p, at, a.ToRotationVector2() * Speed, damage, child);
-				if (hasTag && who >= 0)
-					GlyphPayloads.RegisterReleaseTag(who, tag);
+				SpawnFrom<GlyphShardProj>(p, at, a.ToRotationVector2() * Speed, damage, child);
 			}
 		}
 

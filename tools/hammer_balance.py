@@ -6,6 +6,7 @@ BASES = (20, 32, 52, 76, 112, 160, 220, 300)
 GRIPS = {"素柄": 100, "疾": 90, "重": 125}
 SPEEDS = (75, 100, 115, 125, 150, 200)
 PATTERNS = ("横挥", "下砸", "交替")
+MIN_TICKS = 12
 
 
 def nearest(n, d):
@@ -20,7 +21,7 @@ def attacks(base, grip, speed, *, old_floor=False):
         if old_floor:
             duration = max(ticks * 2 // 3, nearest(ticks * grip, speed))
         else:
-            duration = nearest(ticks * grip, min(speed, 150))
+            duration = max(MIN_TICKS, nearest(ticks * grip, max(speed, 25)))
         yield damage, duration
 
 
@@ -92,11 +93,16 @@ def main():
             raise SystemExit(f"第 {tier} 阶贴身命中失去优势")
         estimates = [f"{base * mult / 60:6.1f}" if mult else "     —" for mult in (contact, throw, strike)]
         print(f"{tier} 阶", " | ".join(estimates))
-    for title, old in [("成品周期保底", True), ("先限攻速", False)]:
+    for title, old in [("旧版成品周期保底", True), ("按实际攻速", False)]:
         data = list(comparisons(old))
         low, high = min(data), max(data)
         print(f"{title}，与同档同攻速素柄比，共 {len(data)} 组")
         print(f"最低 {low[0]:+.3f}% {low[1]}，最高 {high[0]:+.3f}% {high[1]}")
+    for speed, expected in [(150, (24, 36)), (200, (18, 27)), (250, (14, 22)), (600, (12, 12))]:
+        ticks = tuple(ticks for _, ticks in attacks(BASES[0], 100, speed))
+        print(f"素柄 {speed}% 攻速，横挥/下砸 {ticks[0]}/{ticks[1]} 刻")
+        if ticks != expected:
+            raise SystemExit("复查高攻速挥击周期")
     print("铭痕握柄与素柄之比，三轻一重，单体，两种音")
     ratios = []
     for charge in range(4):
@@ -105,7 +111,7 @@ def main():
         print(f"蓄 {charge} 环  引爆 {ratios[-1]:.3f}  只叠不引爆 {etch(charge, 2, detonate=False) / plain:.3f}")
     long = etch(3, 4, lights=10) / etch(3, 4, etched=False, lights=10)
     print(f"十轻一重满蓄，四种音（书先铺垫）{long:.3f}")
-    print(f"脚下贴身合计 {(1.25 + 0.86 * 0.6) / 1.25:.3f} 倍，延时 {(1.25 + 1.09 * 0.6) / 1.25:.3f} 倍")
+    print(f"脚下贴身合计 {(1.25 + 0.86) / 1.25:.3f} 倍，延时 {(1.25 + 1.09) / 1.25:.3f} 倍")
     if not 1.05 < min(ratios) <= max(ratios) < 1.35:
         raise SystemExit("铭痕握柄偏离预期收益，复查 EtchRules")
     # 假设每个有效帧的第一刻都能命中，双方站定，正反交替。

@@ -1,7 +1,6 @@
 using System;
 using ArcaneResonance.Common.Fx;
 using ArcaneResonance.Content.Ritual.Arcana.GenericArcana;
-using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -11,16 +10,14 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BasicBind
 {
 	/// <summary>
 	/// 通用封锁 base effect: a seal mark (two turning hexagons and four runes, a few chain links behind it) flung at the cursor, 45 tiles at most, through up to 3 enemies.
-	/// Each enemy it hits takes the sigil's damage once and gets <see cref="BindDebuff"/>: held still for 1.5 s, or, for a boss, slowed by a tenth for 8 s. Damage to a boss is at most 6%
-	/// of its max life (<see cref="ArcanaBossCap"/>). The two colours are the core's two aspects (ai[1], ai[2] = aspect + 1, see <see cref="GenericTint"/>).
+	/// Each enemy it hits takes the sigil's damage once and gets <see cref="BindDebuff"/>: held still for 1.5 s, or, for a boss, slowed by a tenth for 8 s.
+	/// The two colours are the core's two aspects (ai[1], ai[2] = aspect + 1, see <see cref="GenericTint"/>).
 	/// Who counts: the owner's client (hits are client-authoritative; the buff is synced by vanilla). Timers run on the tick (AI); PreDraw only reads, so 60 and 240 Hz look the same.
 	/// </summary>
 	public sealed class BindProj : ModProjectile
 	{
 		public const float Speed = 16f;
 		public const int Life = 45;
-
-		private readonly ArcanaBossCap bossCap = new();
 
 		private static readonly MagicCircle Mark = new MagicCircle()
 			.Polygon(6, 14f, 1.5f, spin: 2.2f)
@@ -75,19 +72,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BasicBind
 			}
 		}
 
-		public override bool? CanHitNPC(NPC target) => bossCap.Spent(target) ? false : null;
-
-		public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
-		{
-			int allow = bossCap.Allow(target, int.MaxValue);
-			if (allow < int.MaxValue)
-				modifiers.SetMaxDamage(Math.Max(1, allow));
-		}
-
 		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
 		{
 			target.AddBuff(ModContent.BuffType<BindDebuff>(), BindDebuff.IsBoss(target) ? BindDebuff.BossTicks : BindDebuff.EnemyTicks);
-			bossCap.Add(target, damageDone);
 			if (Main.dedServ)
 				return;
 			// The lock closes: a ring of sparks flies out of the enemy and a short burst of the two colours.

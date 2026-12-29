@@ -57,9 +57,9 @@ Entries: {
 			Lore: The Order Ring, Pool Heart Pendant, and Stillness Amulet each handle one job. Each takes one accessory slot.
 			What:
 				'''
-				Three accessories. Their numbers go through the shared limits and never pass the stage cap:
+				These three accessories improve damage, save mana or help manage insight.
 				· Order Ring (after Plantera): while a glyph book or a magic weapon is held, equipment zone +4%.
-				· Pool Heart Pendant (after the Lunatic Cultist): within 8 tiles of a mana pool, 2 more mana a second, but the total still obeys the stage cap. Within 6 tiles of a pool the pool already gives the cap, so the pendant adds nothing there; it only works in the stretch between 6 and 8 tiles, so you must step away from the pool for it to matter. The pool swallow pays 25% of a cast instead of 20%; the total mana cost cut still stops at 35%.
+				· Pool Heart Pendant (after the Lunatic Cultist). Regain 2 extra mana per second within 8 tiles of a pool with mana. Pool Swallow covers 25% of the cost instead of 20%.
 				· Stillness Amulet (after the Lunatic Cultist): insight fades twice as fast, hallucinations come half as often, and the overflow tier costs 1.5% of your life instead of 3%. The tooltip shows your insight now.
 				'''
 			How:

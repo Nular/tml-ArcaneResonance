@@ -8,7 +8,7 @@ namespace ArcaneResonance.Content.Glyphs
 {
 	/// <summary>
 	/// Effect "治疗" for teammates: a mote flies from the landing point to an ally (same team, within 25 tiles) and heals them
-	/// on their own client, from their own budget (7.4 regen cap). Like the vanilla Spectre heal. ai[1] = target player.
+	/// on their own client. Like the vanilla Spectre heal. ai[1] = target player.
 	/// </summary>
 	public sealed class GlyphHealProj : GlyphSpellProj
 	{
@@ -58,7 +58,7 @@ namespace ArcaneResonance.Content.Glyphs
 			Vector2 to = t.Center - Projectile.Center;
 			if (to.Length() < 20f) {
 				if (t.whoAmI == Main.myPlayer)
-					t.Glyphs().BudgetHeal(SpellBalance.HealAmount(Code.Stage));
+					t.Glyphs().RestoreLife(SpellBalance.HealAmount(Code.Stage));
 				Projectile.Kill();
 				return;
 			}

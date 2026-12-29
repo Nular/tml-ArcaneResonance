@@ -7,7 +7,7 @@ namespace ArcaneResonance.Content.Glyphs
 {
 	/// <summary>
 	/// What the amp ring and the zone give to allies standing in them. Several circles do not stack: the strongest wins.
-	///   Amp ring: <see cref="ArcaneZones.AddEnv"/> (environment zone, chosen-design 9 "增幅环算在环境区里"; the zone cap clamps it).
+	///   Amp ring: <see cref="ArcaneZones.AddEnv"/> (environment zone, chosen-design 9 "增幅环算在环境区里").
 	///   Zone: life regen and damage reduction, each through <see cref="ArcaneLimits"/>.
 	/// Runs for every player on every client (vanilla style); regen and endurance only matter on the owner's client.
 	/// </summary>

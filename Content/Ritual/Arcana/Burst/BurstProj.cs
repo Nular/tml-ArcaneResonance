@@ -13,8 +13,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Burst
 {
 	/// <summary>
 	/// 通用爆发 base effect: a triangle circle stands up where it was cast, charges for 0.75 s, then detonates three times
-	/// (0.33 s apart), radius 16 tiles. Each detonation hits every enemy inside once; damage to a boss is capped at 6% of its
-	/// max life over the whole effect (chosen-design 4.7). It does not move, so its world particles stay where they are born.
+	/// (0.33 s apart), radius 16 tiles. Each detonation hits every enemy inside once. It does not move, so its world particles stay where they are born.
 	/// Drawn behind NPCs and every projectile: lines, sprites and particles only, no filled area (chosen-design 6.3).
 	/// </summary>
 	public sealed class BurstProj : ModProjectile
@@ -25,9 +24,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Burst
 		public const int Waves = 3;
 		private const int HitWindow = 3;
 		private const int AfterTicks = 40;
-
-		// 6% of a boss group's life for this base effect; the Eater of Worlds shares one budget (review 3.2).
-		private readonly global::ArcaneResonance.Content.Ritual.Arcana.VeinChain.ArcanaBossCap bossCap = new();
 
 		private static readonly MagicCircle Circle = new MagicCircle()
 			.Ring(Radius, 3f)
@@ -177,24 +173,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Burst
 			return Vector2.DistanceSquared(Projectile.Center, nearest) <= Radius * Radius;
 		}
 
-		public override bool? CanHitNPC(NPC target)
-		{
-			if (bossCap.Spent(target))
-				return false;
-			return null;
-		}
-
 		public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
 		{
 			modifiers.HitDirectionOverride = target.Center.X >= Projectile.Center.X ? 1 : -1;
-			int allow = bossCap.Allow(target, int.MaxValue);
-			if (allow < int.MaxValue)
-				modifiers.SetMaxDamage(Math.Max(1, allow));
-		}
-
-		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
-		{
-			bossCap.Add(target, damageDone);
 		}
 
 		public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)

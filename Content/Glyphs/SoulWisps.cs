@@ -13,8 +13,7 @@ namespace ArcaneResonance.Content.Glyphs
 {
 	/// <summary>
 	/// 噬灵 (forbidden effect, M4 T2-B, m4-systems 2.2): the wisps an enemy leaves when a sentence with the glyph kills it. Purely local: a list on the caster's own
-	/// client (no NPC, no projectile, nothing sent), drawn as particles. A wisp lives 8 s; touching it gives <see cref="SpellBalance.SoulWispMana"/> mana through the
-	/// glyph budget that refills at the mana-regen cap (so it can never out-regenerate the cap), and at most <see cref="SpellBalance.SoulWispPerSecond"/> wisps are taken per second.
+	/// client (no NPC, no projectile, nothing sent). Each wisp lasts 8 seconds and restores mana on contact.
 	/// </summary>
 	public sealed class SoulWisps : ModSystem
 	{
@@ -26,16 +25,12 @@ namespace ArcaneResonance.Content.Glyphs
 		}
 
 		private static readonly List<Wisp> wisps = new();
-		private static uint bucket;
-		private static int takenThisSecond;
 
 		/// <summary>Owner's client: an enemy of this sentence died at <paramref name="at"/>.</summary>
 		public static void Leave(Vector2 at)
 		{
 			if (Main.dedServ)
 				return;
-			if (wisps.Count >= SpellBalance.SoulWispMax)
-				wisps.RemoveAt(0);
 			wisps.Add(new Wisp { Pos = at, Life = SpellBalance.SoulWispTicks, Phase = Main.rand.NextFloat(MathHelper.TwoPi) });
 			Color tint = AspectRegistry.Get(GlyphTable.Get(GlyphId.SoulEat).Aspect).Color;
 			FxParticles.Burst(at, (int)(10 * FxSafety.ParticleScale(Main.myPlayer)), 2.5f, tint, 0.3f, 20, glow: true, FxLayer.BehindProjectiles);
@@ -46,11 +41,6 @@ namespace ArcaneResonance.Content.Glyphs
 			if (wisps.Count == 0 || Main.dedServ)
 				return;
 			Player me = Main.LocalPlayer;
-			uint now = Main.GameUpdateCount / 60;
-			if (now != bucket) {
-				bucket = now;
-				takenThisSecond = 0;
-			}
 			Color tint = AspectRegistry.Get(GlyphTable.Get(GlyphId.SoulEat).Aspect).Color;
 			float scale = FxQuality.Particles(10) / 10f * FxSafety.ParticleScale(me.whoAmI);
 			for (int i = wisps.Count - 1; i >= 0; i--) {
@@ -64,9 +54,8 @@ namespace ArcaneResonance.Content.Glyphs
 				if (!me.dead && d < 16f * 4f && d > 1f)
 					w.Pos += toMe / d * 1.2f;
 				bool taken = false;
-				if (!me.dead && d < 22f && takenThisSecond < SpellBalance.SoulWispPerSecond) {
-					takenThisSecond++;
-					me.Glyphs().BudgetMana(SpellBalance.SoulWispMana);
+				if (!me.dead && d < 22f && me.statMana < me.statManaMax2) {
+					me.Glyphs().RestoreMana(SpellBalance.SoulWispMana);
 					SoundEngine.PlaySound(SoundID.Item4 with { Volume = 0.3f, Pitch = 0.6f }, w.Pos);
 					FxParticles.Burst(w.Pos, (int)(8 * scale), 2f, tint, 0.3f, 16, glow: true, FxLayer.BehindProjectiles);
 					taken = true;

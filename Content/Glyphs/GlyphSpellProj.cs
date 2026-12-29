@@ -64,16 +64,6 @@ namespace ArcaneResonance.Content.Glyphs
 				modifiers.SourceDamage *= 1f + SpellBalance.PurifyBonus;
 			if (EtchRules.Stores(code.Chain))
 				modifiers.FinalDamage *= EtchRules.DirectShare;
-			// M3-g3 (m3-glyph-combo 6.1, 已定问题 4): one release may deal at most 10% of a Boss's max life. Projectile.damage
-			// (its base, pre-modifier value) is the estimate the clamp is sized against — exact enough for a burst budget,
-			// not a promise that the ledger matches the final post-defense number dealt (that is only known after OnHitNPC).
-			if (Projectile.owner == Main.myPlayer && GlyphPayloads.TryGetReleaseTag(Projectile.whoAmI, out uint tag)) {
-				float allowed = GlyphPayloads.BossAllowance(tag, target);
-				if (allowed < float.MaxValue) {
-					float estimate = Math.Max(1f, Projectile.damage);
-					modifiers.SourceDamage *= allowed <= 0f ? 0f : Math.Min(1f, allowed / estimate);
-				}
-			}
 		}
 
 		/// <summary>Where Push pushes away from (and Pull pulls toward): the caster by default.</summary>
@@ -92,7 +82,7 @@ namespace ArcaneResonance.Content.Glyphs
 			if (c.Has(GlyphId.Disrupt) && !target.boss)
 				target.AddBuff(BuffID.Confused, SpellBalance.ConfuseTicks(s));
 			if (c.Has(GlyphId.Drain) && Projectile.owner == Main.myPlayer && !target.immortal && target.lifeMax > 5)
-				Owner.Glyphs().BudgetMana(SpellBalance.DrainMana(s));
+				Owner.Glyphs().RestoreMana(SpellBalance.DrainMana(s));
 			if (c.Has(GlyphId.Light))
 				target.AddBuff(ModContent.BuffType<GlyphMarked>(), SpellBalance.MarkTicks(s));
 			if (c.Has(GlyphId.Root))
@@ -130,18 +120,12 @@ namespace ArcaneResonance.Content.Glyphs
 			if (c.Has(GlyphId.SoulEat) && Projectile.owner == Main.myPlayer && target.life <= 0 && target.lifeMax > 5 && !target.immortal)
 				SoulWisps.Leave(target.Center);
 
-			// Chain: the first hit starts an arc to the next enemy; arcs pass the jumps left along (no recursion beyond 3 jumps).
+			// Chain: the first hit starts an arc to the next enemy; arcs pass on the remaining jumps, including the mark bonus.
 			if (c.Has(GlyphId.Chain) && Projectile.owner == Main.myPlayer && !chained && code.Children > 0 && (!code.Child || this is GlyphArcProj)) {
 				chained = true;
 				GlyphArcProj.Jump(this, target, code);
 			}
-			// M3-g3 (m3-glyph-combo 3.4, 6.1): the Boss ledger counts every hit of a registered projectile (main or
-			// sub-clause alike); 触发 fires its sub-clause on its own primary's first hit only (分裂碎片/连锁电弧/
-			// 已是子句的 Child 不触发 — a shard or arc was never registered with a sub-clause in the first place, so
-			// this is the belt for the registration-side suspenders).
 			if (Projectile.owner == Main.myPlayer) {
-				if (GlyphPayloads.TryGetReleaseTag(Projectile.whoAmI, out uint releaseTag))
-					GlyphPayloads.AddBossDamage(releaseTag, target, damageDone);
 				Etch(target, c, s, damageDone);
 				if (c.Has(GlyphId.Trigger) && !code.Child)
 					GlyphPayloads.FireTrigger(Owner, Projectile.whoAmI, target.Center, Projectile.velocity);
@@ -149,42 +133,31 @@ namespace ArcaneResonance.Content.Glyphs
 			GlyphFx.HitMark(target.Center, code, Projectile.owner, HitMarkSize);
 		}
 
-		// Owner side, after the hit itself is on the release's boss ledger: a detonation may only use what is left of it.
 		private void Etch(NPC target, SpellChain c, int stage, int damageDone)
 		{
 			if (EtchRules.Stores(c)) {
 				EtchSystem.Add(target, EtchRules.Stored(damageDone), EtchRules.Of(c), Projectile.DamageType);
 				return;
 			}
-			if (!c.Has(GlyphId.Detonate))
-				return;
-			bool tagged = GlyphPayloads.TryGetReleaseTag(Projectile.whoAmI, out uint tag);
-			EtchSystem.Detonate(target, EtchRules.Of(c), EtchRules.Charge(stage - 1), Projectile.DamageType, Projectile.owner,
-				n => {
-					float left = tagged ? GlyphPayloads.BossAllowance(tag, n) : float.MaxValue;
-					return left >= int.MaxValue ? Hammers.VigilRules.BossCap(n) : (int)left;
-				},
-				(n, dealt) => {
-					if (tagged)
-						GlyphPayloads.AddBossDamage(tag, n, dealt);
-				});
+			if (c.Has(GlyphId.Detonate))
+				EtchSystem.Detonate(target, EtchRules.Of(c), EtchRules.Charge(stage - 1), Projectile.DamageType, Projectile.owner);
 		}
 
 		protected virtual float HitMarkSize => 1f;
 
 		public sealed override void OnKill(int timeLeft)
 		{
-			// M3-g3: this whoAmI slot may be reused by an unrelated projectile right after; drop its ledger entry now.
-			if (Projectile.owner == Main.myPlayer) {
+			if (Projectile.owner == Main.myPlayer)
 				BeforeForget();
-				GlyphPayloads.Forget(Projectile.whoAmI);
-			}
+			// Landing effects still need the release's world-use totals.
 			OnLand(timeLeft);
+			if (Projectile.owner == Main.myPlayer)
+				GlyphPayloads.Forget(Projectile.whoAmI);
 			if (!Lands)
 				return;
 			SpellCode code = Code;
 			SpellEvents.RaiseLanded(LandPosition, code.Chain.MainAspect);
-			if (Projectile.owner == Main.myPlayer && code.Chain.Has(GlyphId.Split) && code.Children > 0 && !code.Child)
+			if (Projectile.damage > 0 && Projectile.owner == Main.myPlayer && code.Chain.Has(GlyphId.Split) && code.Children > 0 && !code.Child)
 				GlyphShardProj.Release(this, LandPosition, ShardDirection, code);
 		}
 
@@ -235,7 +208,7 @@ namespace ArcaneResonance.Content.Glyphs
 
 			// ---- M2: every landing ----
 			if (c.Has(GlyphId.Heal)) {
-				owner.Glyphs().BudgetHeal(SpellBalance.HealAmount(s));
+				owner.Glyphs().RestoreLife(SpellBalance.HealAmount(s));
 				GlyphHealProj.SendToAllies(this, at, s);
 			}
 			if (c.Has(GlyphId.Soak))

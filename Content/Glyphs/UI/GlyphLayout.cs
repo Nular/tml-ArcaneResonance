@@ -74,32 +74,21 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		public static PageProblem Check(ReadOnlySpan<GlyphId> page, Player player, out int badIndex) =>
 			GlyphPage.Check(page, player, Tier, out badIndex);
 
-		// Offer a single explicit edit only when it fixes the entire rotation. Check also
-		// verifies Pause is known, the surrounding glyphs are legal, and the page fits.
-		internal static int FindPause(ReadOnlySpan<GlyphId> page, Player player, int tier)
+		// 右键加入当前选中的那一行。满行仍可用拖放指定替换位置。
+		internal static int Append(List<GlyphId> row, int capacity, GlyphId id)
 		{
-			int n = GlyphPage.LengthOf(page);
-			if (n >= SpellBalance.PageCapacityNow(tier))
+			if (row.Count >= capacity)
 				return -1;
-			Span<GlyphId> candidate = stackalloc GlyphId[n + 1];
-			for (int i = 1; i < n; i++) {
-				// Never silence an explicit chant by putting Pause before its first item.
-				if (GlyphTable.Get(page[i - 1])?.Kind == GlyphKind.Control ||
-					GlyphTable.Get(page[i])?.Kind is not (GlyphKind.Form or GlyphKind.Control))
-					continue;
-				page[..i].CopyTo(candidate);
-				candidate[i] = GlyphId.Pause;
-				page[i..n].CopyTo(candidate[(i + 1)..]);
-				if (GlyphPage.Check(candidate, player, tier, out _) == PageProblem.None)
-					return i;
-			}
-			return -1;
+			row.Add(id);
+			return row.Count - 1;
 		}
+
+		internal static int FreeSeal(GlyphId[] seals, int unlocked) =>
+			Array.IndexOf(seals, GlyphId.None, 0, unlocked);
 
 		/// <summary>
 		/// "投射·点燃｜投射·冰冻" (m3-glyph-combo 9: the book tooltip's own format, reused here for "Saved" feedback).
-		/// M3-g3: walks the page release by release (same loop <see cref="Preview"/> and <see cref="GlyphPage.Check"/>'s
-		/// 建议 2 use) so a 触发/定时 sentence's sub-clause shows its "→" arrow, matching <see cref="GlyphBook"/>'s own tooltip format.
+		/// Sub-clauses use the same arrows as the book tooltip.
 		/// </summary>
 		public static string Text(ReadOnlySpan<GlyphId> page)
 		{
@@ -124,30 +113,10 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		}
 
 		/// <summary>One release's preview numbers (m3-glyph-combo 9's preview mock): pure read, nothing here casts anything.</summary>
-		public readonly struct ReleasePreview
-		{
-			internal GlyphPage.Release Plan { get; init; }
-			public readonly int Sentences, Delay, Wait, Mana, Projectiles;
-			public readonly float Damage, Arrange, Cap;
-			public readonly bool Final, Capped;
-
-			public ReleasePreview(int sentences, int delay, int wait, int mana, int projectiles, float damage, float arrange, float cap, bool final)
-			{
-				Sentences = sentences;
-				Delay = delay;
-				Wait = wait;
-				Mana = mana;
-				Projectiles = projectiles;
-				Damage = damage;
-				Arrange = arrange;
-				Cap = cap;
-				Final = final;
-				Capped = cap < 0.999f;
-			}
-		}
+		public readonly record struct ReleasePreview(GlyphPage.Release Plan, int Wait, int Mana, float Damage, float ManaFactor);
 
 		/// <summary>
-		/// Simulates one whole rotation (cursor 0 to wraparound, same loop as <see cref="GlyphPage.Check"/>'s "建议 2")
+		/// Simulates one whole rotation
 		/// and returns one <see cref="ReleasePreview"/> per release, plus the rotation's single-target DPS and mana / s.
 		/// Stage 1 (no charge), zone = 1 (book-only, like the book's own "Stats" tooltip line) — the same convention
 		/// the design doc's section 4 examples use.
@@ -168,17 +137,9 @@ namespace ArcaneResonance.Content.Glyphs.UI
 				if (rel.Sentences.Length == 0)
 					break;
 				float arrange = GlyphPage.Arrange(rel.Sentences, rel.Subs, rel.Delay, rel.Final);
-				float cap = GlyphPage.Cap(arrange);
-				float damage = w * GlyphPage.SumDamageRatio(rel.Sentences, rel.Subs) * cap;
-				int projectiles = 0;
-				foreach (SpellChain c in rel.Sentences)
-					projectiles += SpellBalance.MaxProjectiles(c);
-				foreach (SubClause sub in rel.Subs) {
-					for (SubClause sc = sub; sc != null; sc = sc.Sub)
-						projectiles += SpellBalance.MaxProjectiles(sc.Chain);
-				}
+				float damage = w * GlyphPage.SumDamageRatio(rel.Sentences, rel.Subs);
 				int wait = Math.Max(1, rel.Final ? Math.Max(rel.Delay, SpellBalance.MinCycle) : rel.Delay);
-				list.Add(new ReleasePreview(rel.Sentences.Length, rel.Delay, wait, 0, projectiles, damage, arrange, cap, rel.Final) { Plan = rel });
+				list.Add(new ReleasePreview(rel, wait, 0, damage, GlyphPage.ManaFactor(arrange)));
 				totalDamage += damage;
 				totalWait += wait;
 				if (rel.Final)
@@ -191,11 +152,11 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			return list;
 		}
 
-		internal static float LifePerSecond(List<ReleasePreview> list, bool nameSeal, int pact)
+		internal static float LifePerSecond(List<ReleasePreview> list, bool nameSeal, int pact, int overflow = 0)
 		{
 			int life = 0, ticks = 0;
 			foreach (ReleasePreview r in list) {
-				life += pact + (nameSeal ? SpellCaster.LifeCostOf(r.Mana) : 0);
+				life += SpellCaster.ExtraLife(r.Plan, nameSeal, pact, overflow) + (nameSeal ? SpellCaster.LifeCostOf(r.Mana) : 0);
 				ticks += r.Wait;
 			}
 			return ticks > 0 ? life * 60f / ticks : 0f;
@@ -210,7 +171,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 				ReleasePreview r = list[i];
 				int mana = SpellCaster.ManaCost(r.Plan, tier, 1, core);
 				if (r.Mana != mana)
-					list[i] = new ReleasePreview(r.Sentences, r.Delay, r.Wait, mana, r.Projectiles, r.Damage, r.Arrange, r.Cap, r.Final) { Plan = r.Plan };
+					list[i] = r with { Mana = mana };
 				total += mana;
 				ticks += r.Wait;
 			}

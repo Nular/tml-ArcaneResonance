@@ -12,7 +12,7 @@ namespace ArcaneResonance.Common.Players
 	///   <c>lifeRegen</c>) receives only the part of the sum that is new, so the result does not depend on which ModPlayer runs first;
 	///   mana cost cut: it is NOT a player field, it is worked out when a spell is priced, so the accumulator only keeps the factors and
 	///   offers the read-only <see cref="ManaCutNow"/> (the one reader is <c>SpellCaster</c>). Factors multiply (m4-systems 2.4):
-	///   paid = price x (1 - cut_1) x (1 - cut_2) ..., total cut = 1 - paid / price, clamped to 35%.
+	///   paid = price x (1 - cut_1) x (1 - cut_2) ..., total cut = 1 - paid / price.
 	/// Short sigil and ward effects (<c>AbyssBand</c>, hearth fire and so on) stay outside, as chosen-design 7.4 says.
 	/// </summary>
 	public sealed class LimitAccumulator : ModPlayer
@@ -32,11 +32,11 @@ namespace ArcaneResonance.Common.Players
 		public float LifeRegenNow => ArcaneLimits.ClampLifeRegen(regen);
 
 		/// <summary>
-		/// Mana cost cut as a fraction (0.2 = pays 80%), after the 35% cap: tick sources and the cast being priced combined by multiplication.
+		/// Mana cost cut as a fraction (0.2 = pays 80%), tick sources and the cast being priced combined by multiplication.
 		/// The only reader is <c>SpellCaster</c> (acceptance 10 of M4 T0). Local player's own cast only.
 		/// </summary>
 		// With no tick source the cast's own cut passes through untouched, so M1-M3 prices are bit-for-bit the same.
-		public float ManaCutNow => ArcaneLimits.ClampManaCut(keep == 1f ? castCut : 1f - keep * (1f - castCut));
+		public float ManaCutNow => keep == 1f ? castCut : 1f - keep * (1f - castCut);
 
 		public override void ResetEffects()
 		{
@@ -88,7 +88,7 @@ namespace ArcaneResonance.Common.Players
 		}
 
 		/// <summary>
-		/// Sets the cut of the cast being priced (book core cut or pool tuning cut: the larger of the two, as in M3), replacing the previous one.
+		/// Sets the cut of the cast being priced (book core and pool tuning combined), replacing the previous one.
 		/// Pricing is done on the local player's client only, so a plain field is enough.
 		/// </summary>
 		public void SetCastManaCut(float fraction) => castCut = Math.Clamp(fraction, 0f, 1f);

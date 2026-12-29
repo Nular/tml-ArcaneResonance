@@ -8,12 +8,12 @@ Entries: {
 			What:
 				'''
 				From the copper tier (binding 4) every page has one seal slot at the start of its row; from the gold tier (binding 7) it has two. A seal takes no glyph cell and belongs to no sentence: it acts on the whole page. A page holds each seal once.
-				- Echo (after the Wall of Flesh): each release has a 6% chance to replay itself 0.6 s later at half damage. A replay fires no trigger or timer sub-clause and cannot echo again; it still counts against the original release's 12 projectiles and the Boss 10% cap.
-				- Overload (after the mechanical bosses): allows a fourth charge stage, held 2 s in all. One hit x6.0, mana x5.0, about the same damage per second as the first three stages.
+				- Echo (after the Wall of Flesh). Each cast has a 6% chance to repeat after 0.6 seconds at half damage. The repeat includes Trigger and Timer follow-ups and cannot roll another Echo.
+				- Overload (after all three mechanical bosses). Charge for 2 seconds to reach stage 4. Spend 5 times the mana for up to 6 times the damage. Bolt fires 4 shots and Strike calls down 7 bolts.
 				- Transmute (after the mechanical bosses): adds the book core's aspect effect to every sentence of the page, taking no glyph cell. Fire and magma give Ignite, water Freeze, earth Shatter, air Updraft, life and growth Root, void Corrode, order and light Radiance, chaos Disrupt, mist Veil of Mist, crystalline Crystal Thorn, decay Decay, storm Stormstrike, spirit Spirit Bind, frost Rime. A sentence that already has three modifiers gets nothing. No core, no effect.
-				- Pact (after Plantera): each release costs 3% of max life, and below half life you cannot cast; it never kills. Damage +3% (counted in the body zone).
+				- Pact (after Plantera). Gain 3% base damage and spend 3% of maximum life per cast. You must have 1 life left afterward.
 				'''
-			How: In the assembly screen, drag a seal from the Seal column above into the seal cell at the start of a page row. Right-click the cell to take it out. After a seal change, casting starts at the beginning of the page.
+			How: Select a page, then right-click a seal above to fill an empty purple slot. Drag to replace a seal or right-click the slot to remove it. Changing seals restarts the page.
 			Obtain: Research notes Seals and the Open Hand (after the Wall of Flesh), Seals of Weight (after the mechanical bosses), The Seal of Debt (after Plantera).
 		}
 
@@ -25,10 +25,10 @@ Entries: {
 			What:
 				'''
 				- Ray (form, after the Wall of Flesh): a beam from your hand along the aim, 20 tiles long, lasting 0.3 to 0.7 s (more when charged), hitting every enemy on the line every 5 ticks. It stops at the first solid block unless Phase is on it. The charged damage is shared out over the hits.
-				- Orbit (form, after the Wall of Flesh): 3, 4 or 5 runes circle you for 3, 4 or 5 s; an enemy can be hit once per 0.25 s. One ring at a time; a new one replaces the old.
-				- Familiar (form, after Plantera): a spirit stays by your side for 6 s and every 0.67 s throws a bolt with the sentence's effects at the nearest enemy, 9 in all. The sentence's damage is shared over the 9. One at a time.
+				- Orbit (form, after the Wall of Flesh). Charge for 3, 4 or 5 runes circling you for 3, 4 or 5 seconds. Each ring hits an enemy once every 0.25 seconds.
+				- Familiar (form, after Plantera). A spirit follows you for 6 seconds, firing 9 bolts at the nearest foe. They share the spell’s damage and carry its effects.
 				- Phase (enhancement, after Plantera): only on a bolt or a ray; it passes through blocks.
-				Ray, Orbit and Familiar cannot carry Split, Chain, Trigger or Timer. A release holds one Orbit and one Familiar at most.
+				Try Familiar, Split and Chain. Each bolt the spirit fires can jump to other foes and scatter shards when it ends.
 				'''
 			How: Ray and Orbit charge like a bolt; once cast, the Familiar needs no more attention.
 			Obtain: Seals and the Open Hand opens Ray and Orbit; The Seal of Debt opens Familiar and Phase.

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Casting;
 using ArcaneResonance.Common.Data;
@@ -57,18 +56,6 @@ namespace ArcaneResonance.Content.Ritual
 				},
 				time: () => true, site: te => Craft.StarCore.StarCoreRite.InSpace(te.Position.Y), ticks: 120, note: M3cResearchIds.NoteRebindQuint,
 				kind: RiteKind.Rebind8));
-		}
-
-		// A forecast must not rebind the item, change its cursor or discard a page that needs editing.
-		internal static List<int> BlockedPages(GlyphBook book, int newTier)
-		{
-			var blocked = new List<int>();
-			for (int slot = 0; slot < SpellBalance.SlotsNow(book.Tier); slot++) {
-				PageProblem problem = GlyphPage.Check(book.PageOf(slot), null, newTier, out _);
-				if (GlyphPage.ReleaseConflict(problem))
-					blocked.Add(slot + 1);
-			}
-			return blocked;
 		}
 
 		internal static int FirstTap(GlyphBook book, int tier)

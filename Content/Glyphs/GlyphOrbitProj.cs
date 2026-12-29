@@ -14,7 +14,7 @@ namespace ArcaneResonance.Content.Glyphs
 	/// all the runes: their positions are a pure function of its age (ticks), so every client draws and hit-tests the same
 	/// ring from the vanilla-synced projectile alone (客户端权威). Each enemy can be hit once per
 	/// <see cref="SpellBalance.OrbitHitTicks"/> ticks by any rune (local immunity); the sentence's damage is spread over
-	/// life / interval hits. Area widens the ring. One per player: a new one replaces the old.
+	/// life / interval hits. Area widens the ring.
 	/// ai[0], ai[2] = spell code; localAI[0] = ticks lived.
 	/// </summary>
 	public sealed class GlyphOrbitProj : GlyphSpellProj
@@ -47,7 +47,9 @@ namespace ArcaneResonance.Content.Glyphs
 
 		private Vector2 RunePos(int i)
 		{
-			float a = Age * Spin + MathHelper.TwoPi * i / Runes;
+			// 用同步的弹幕编号错开同时召出的符文圈。
+			float phase = Projectile.identity * 0.381966f % 1f;
+			float a = Age * Spin + MathHelper.TwoPi * (i + phase) / Runes;
 			return Owner.Center + a.ToRotationVector2() * Radius;
 		}
 

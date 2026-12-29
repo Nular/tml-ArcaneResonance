@@ -13,7 +13,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Duke
 	/// <summary>
 	/// 静风咒 base effect (chosen-design 5.3: "20 秒静风领域"). A still ring stands where the sigil was used for 20 s, radius 20 tiles. A hostile projectile that an enemy
 	/// fires inside it leaves 10% slower (<see cref="StillWindZones"/>, decided on the server / single player in OnSpawn, so every side sees the same shot); a player's
-	/// own projectiles are not touched. It deals no damage, so there is nothing for the 6% boss cap (chosen-design 4.7) to cap. It does not move, so its particles stay
+	/// own projectiles are not touched. It does not move, so its particles stay
 	/// where they are born; they hang almost still, which is the picture of the spell. Timers run on the tick (<see cref="Age"/> from timeLeft); Draw only reads.
 	/// </summary>
 	public sealed class StillWindProj : ModProjectile

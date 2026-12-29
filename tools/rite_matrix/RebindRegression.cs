@@ -8,7 +8,6 @@ using ArcaneResonance.Common.Players;
 using ArcaneResonance.Content.Glyphs;
 using ArcaneResonance.Content.Glyphs.UI;
 using ArcaneResonance.Content.Ritual;
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
@@ -62,36 +61,48 @@ internal static partial class FirstStepsRegression
 			&& Enumerable.Range(0, SpellBalance.Slots).All(s =>
 				a.PageOf(s).SequenceEqual(b.PageOf(s)) && a.SealsOf(s).SequenceEqual(b.SealsOf(s)));
 
-		check("未学顿不提供修复", PageRules.FindPause(split, p, 4) == -1);
 		p.Arcane().Unlock(GlyphTable.Get(Pause).ResearchId);
-		check("分裂和重复自身冲突都能在第三格插顿修复",
-			PageRules.FindPause(split, p, 4) == 2 && PageRules.FindPause(group, p, 4) == 2);
-		var full = new[] { Bolt, Split, Bolt, Ignite, Bolt, Ignite, Bolt };
-		check("满页不建议插顿", PageRules.FindPause(full, p, 4) == -1);
-		check("七格页从未装得进铁阶，不能借旧读序放过超限数据",
-			GlyphPage.Check(full, null, 3, out _, structureOnly: true) == PageProblem.None
-			&& GlyphPage.Check(full, null, 4, out _) == PageProblem.TooManyProjectiles && !GlyphPage.CanLoad(full, 4));
-		check("一次插顿仍有冲突时不建议", PageRules.FindPause(new[] { Self, Self, Self }, p, 4) == -1);
-		check("不把顿插到双诵和它的首句之间", PageRules.FindPause(new[] { DoubleCast, Bolt, Split, Bolt }, p, 4) == -1);
+		static GlyphPage.Release Read(GlyphId[] row, int tier) =>
+			GlyphPage.PlanRelease(GlyphPage.Parse(row, SpellBalance.PageHeadSlotsFor(tier)), tier, 0);
+		var volley = Read(split, 4);
+		check("铜阶同放两道投射，蓄满六颗主弹，前三颗各分裂三片",
+			GlyphPage.Check(split, p, 4, out _) == PageProblem.None && volley.PrimaryCount(1) == 2
+			&& volley.PrimaryCount(3) == 6 && SpellBalance.ChildrenPerPrimary(volley.Sentences[0]) == 3
+			&& SpellBalance.ChildrenPerPrimary(volley.Sentences[1]) == 0);
+		var storm = new[] { Strike, Split, Chain };
+		var strike = Read(storm, 8);
+		check("分裂连锁同装，蓄满五道落雷各自分裂和跳转，超载七道",
+			GlyphPage.Check(storm, null, 8, out _) == PageProblem.None && strike.PrimaryCount(3) == 5
+			&& strike.PrimaryCount(4) == 7 && SpellBalance.ChildrenPerPrimary(strike.Sentences.Single()) == 3
+			&& strike.SplitShards(1) == 3 && strike.SplitShards(3) == 15 && strike.SplitShards(4) == 21);
+		var many = new[] { TripleCast, TripleCast, Bolt, Bolt, Bolt, TripleCast, Bolt, Bolt, Bolt, Bolt };
+		var fan = Read(many, 8);
+		check("三诵嵌套能一次放出七个法术，蓄满二十一枚主弹",
+			GlyphPage.Check(many, null, 8, out _) == PageProblem.None && fan.PrimaryCount(3) == 21 && fan.Final);
+		check("七发投射各自保留伤害，也保留连放的省魔收益",
+			Math.Abs(GlyphPage.SumDamageRatio(fan.Sentences, fan.Subs) - 7 * SpellBalance.DamageRatio(fan.Sentences[0])) < 0.001f
+			&& GlyphPage.ManaFactor(GlyphPage.Arrange(fan.Sentences, fan.Subs, fan.Delay, fan.Final)) < 1f);
+		var nested = new[] { Bolt, Trigger, Bolt, Trigger, Bolt, Trigger, Bolt, Trigger, Touch };
+		check("后续法术可以层层触发，直到书页读完",
+			GlyphPage.Check(nested, null, 8, out _) == PageProblem.None && Read(nested, 8).Subs[0].Sub.Sub.Sub.Chain.Form == Touch);
+		check("顿仍可用来主动拆分两发", Read(split, 4).Final && !Read(paused, 4).Final && Read(paused, 4).Sentences.Length == 1);
 		var costBook = new GlyphBook();
 		costBook.DebugSetTier(3);
 		check("起阵前看当前页从头轻放的实际耗魔，预览不改原书",
 			costBook.SetPage(0, new[] { Bolt, Soak, Bolt, Ignite }, p)
 			&& RebindRiteTiers.FirstTap(costBook, 3) == 16 && RebindRiteTiers.FirstTap(costBook, 4) == 42
-			&& costBook.Tier == 3 && RebindRiteTiers.BlockedPages(costBook, 4).Count == 0);
+			&& costBook.Tier == 3);
 		var iron = Make(3);
 		check("铁阶写入分裂、重复自身、顿与触发四页", iron.SetPage(0, split, p) && iron.SetPage(1, group, p)
 			&& iron.SetPage(2, paused, p) && iron.SetPage(3, triggered, p) && iron.Core.Equals(core));
-		check("起阵前找出装备页和另一超限页，不误报已有顿和触发的页",
-			RebindRiteTiers.BlockedPages(iron, 4).SequenceEqual(new[] { 1, 2 }) && iron.Tier == 3);
-		check("升铜后弹数和重复形分别超限，顿与触发仍合法", iron.TryRebind(4)
-			&& iron.CheckPage(0, p) == PageProblem.TooManyProjectiles && iron.CheckPage(1, p) == PageProblem.GroupBad
-			&& iron.CheckPage(2, p) == PageProblem.None && iron.CheckPage(3, p) == PageProblem.None);
+		check("升铜后分裂与重复自身均可同发，顿与触发仍合法", iron.TryRebind(4)
+			&& Enumerable.Range(0, 4).All(slot => iron.CheckPage(slot, p) == PageProblem.None)
+			&& Read(group, 4).Sentences.Length == 2);
 
 		var silver = Make(6, 5);
-		check("银阶带印的末页升金后合读超限", silver.ActiveSlot == 5 && silver.SetPage(5, triple, p)
+		check("银阶带印的末页升金后可同放三个法术", silver.ActiveSlot == 5 && silver.SetPage(5, triple, p)
 			&& silver.SetSeal(5, 0, Echo, p) && silver.TryRebind(7)
-			&& silver.CheckPage(5, p) == PageProblem.TooManyProjectiles);
+			&& silver.CheckPage(5, p) == PageProblem.None);
 		foreach (bool net in new[] { false, true }) {
 			string path = net ? "网络" : "存档";
 			var copper = Reload(iron, net);
@@ -102,19 +113,29 @@ internal static partial class FirstStepsRegression
 			check(path + " 升金保留末页、书芯与印，再升精粹也不丢", Same(silver, gold)
 				&& gold.TryRebind(8) && Same(gold, Reload(gold, net)));
 			p.altFunctionUse = 2;
-			check(path + " 装备超限页时仍能右键翻页，其他页仍可用", copper.CanUseItem(p)
+			check(path + " 装备分裂页时右键翻页，其他页仍可用", copper.CanUseItem(p)
 				&& copper.CheckPage(2, p) == PageProblem.None && copper.CheckPage(3, p) == PageProblem.None);
 			p.altFunctionUse = 0;
-			int mana = p.statMana;
-			check(path + " 超限页禁止施放和非法重写，插顿可恢复", copper.CheckPage(0, p) == PageProblem.TooManyProjectiles
-				&& !copper.CanUseItem(p) && !SpellCaster.CastGroup(p, copper.Item, copper, 1, copper.Core, Vector2.UnitX) && p.statMana == mana
-				&& !copper.SetPage(0, split, p) && copper.PageOf(0).SequenceEqual(iron.PageOf(0))
+			check(path + " 同放分裂页可直接使用，也可自行拆成两发",
+				copper.CheckPage(0, p) == PageProblem.None && copper.CanUseItem(p)
+				&& copper.SetPage(0, split, p) && copper.PageOf(0).SequenceEqual(iron.PageOf(0))
 				&& copper.SetPage(0, paused, p) && copper.CheckPage(0, p) == PageProblem.None && copper.CanUseItem(p)
 				&& Same(copper, Reload(copper, net)));
 		}
 
+		var twin = Make(8);
+		twin.SelectPage(4);
+		Span<GlyphId> ults = stackalloc GlyphId[SpellBalance.MaxSealSlots];
+		check("右键页码选施法页，同页双终极按位置一同蓄力，其他页也能装终极",
+			twin.ActiveSlot == 4 && twin.SetSeal(4, 0, Sunfall, null) && twin.SetSeal(4, 1, Starshatter, null)
+			&& twin.SetSeal(2, 0, Starshatter, null) && twin.ActiveUltimates(ults) == 2
+			&& ults[0] == Sunfall && ults[1] == Starshatter && Same(twin, Reload(twin, false)) && Same(twin, Reload(twin, true)));
+		var echo = new EchoReplay(Read(nested, 8), 42, twin, 180f, 3f);
+		twin.SelectPage(2);
+		check("预先支付的回响在换页后保留整条触发链与出手威力", echo.Rel.Subs[0].Sub.Sub.Sub.Chain.Form == Touch
+			&& echo.Power == 90f && echo.Knockback == 3f && echo.Core.Equals(twin.Core));
 		var rising = Make(1);
-		check("从铅到精粹逐阶存读与收发，途中不修的铁阶旧页也保留",
+		check("从铅到精粹逐阶存读与收发，保留铁阶旧页",
 			rising.SetPage(0, new[] { Bolt, Push }, p) && Enumerable.Range(2, 7).All(tier =>
 				rising.TryRebind(tier) && (tier != 3 || rising.SetPage(0, split, p))
 				&& Same(rising, Reload(Reload(rising, false), true))));
@@ -123,10 +144,10 @@ internal static partial class FirstStepsRegression
 			&& Same(gap, Make(4)));
 		var corrupt = Make(4);
 		corrupt.DebugFill(4, new[] {
-			new[] { Bolt, (GlyphId)255, Bolt }, new[] { Bolt, Trigger }, new[] { DoubleCast, Bolt, Split, Bolt },
+			new[] { Bolt, (GlyphId)255, Bolt }, new[] { Bolt, Trigger }, new[] { Bolt, Ignite, Ignite },
 			new[] { Bolt, GlyphId.None, Ignite },
 		}, Array.Empty<GlyphId[]>());
 		var clean = Make(4);
-		check("未知字形、断行、悬空触发与任何阶都超限的强制双诵仍回退", Same(clean, Reload(corrupt, false)) && Same(clean, Reload(corrupt, true)));
+		check("未知字形、断行、悬空触发与重复效果仍回退", Same(clean, Reload(corrupt, false)) && Same(clean, Reload(corrupt, true)));
 	}
 }

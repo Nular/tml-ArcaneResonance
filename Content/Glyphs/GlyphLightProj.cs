@@ -8,7 +8,7 @@ using Terraria;
 namespace ArcaneResonance.Content.Glyphs
 {
 	/// <summary>
-	/// Effect "辉光" world use: a floating light glyph where the spell landed, 15 / 20 / 25 s, one per player.
+	/// Effect "辉光" world use: a floating light glyph where the spell landed, 15 / 20 / 25 s, each lights its own landing spot.
 	/// Drawn behind NPCs; lights the area like a strong torch. No damage.
 	/// </summary>
 	public sealed class GlyphLightProj : GlyphSpellProj
@@ -33,14 +33,9 @@ namespace ArcaneResonance.Content.Glyphs
 
 		protected override bool Lands => false;
 
-		/// <summary>Owner's client: replaces the owner's previous light glyph.</summary>
+		/// <summary>Each landing leaves a light until its own duration runs out.</summary>
 		public static void Place(GlyphSpellProj parent, Vector2 at, SpellCode code)
 		{
-			int type = Terraria.ModLoader.ModContent.ProjectileType<GlyphLightProj>();
-			foreach (Projectile p in Main.ActiveProjectiles) {
-				if (p.owner == parent.Projectile.owner && p.type == type)
-					p.Kill();
-			}
 			SpawnFrom<GlyphLightProj>(parent.Projectile, at - new Vector2(0f, 24f), Vector2.Zero, 0, code.AsChild(0));
 		}
 

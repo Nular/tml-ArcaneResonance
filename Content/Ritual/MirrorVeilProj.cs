@@ -14,7 +14,7 @@ namespace ArcaneResonance.Content.Ritual
 	/// <summary>
 	/// 镜光帷幕 base effect: a 12 s curved mirror veil in front of the owner, facing the mouse.
 	///   absorbs non-boss enemy projectiles that touch it (server / single player kills them; clients only show the flash);
-	///   enemies touching it take fire damage; damage to a boss is capped at 6% of its max life (chosen-design 4.7).
+	///   enemies touching it take fire damage.
 	/// shortcut: design says "reflect"; flipping a hostile projectile's owner and team is not synced by vanilla,
 	/// so this veil absorbs instead. The reflection exists for the Twins' lasers only (M3 T5-a): the sigil owner's client makes a friendly copy,
 	/// see Arcana/TwinPrism/PrismLaserGlobal.cs. Upgrade this veil the same way if it should reflect more.
@@ -28,8 +28,6 @@ namespace ArcaneResonance.Content.Ritual
 		private const float HalfArc = 1.05f; // radians, about 120 degrees of arc
 		private const int ArcPoints = 13;
 
-		// 6% of a boss group's life for this base effect; the Eater of Worlds shares one budget (review 3.2).
-		private readonly global::ArcaneResonance.Content.Ritual.Arcana.VeinChain.ArcanaBossCap bossCap = new();
 		private readonly Vector2[] arc = new Vector2[ArcPoints];
 		private readonly Vector2[] arcInner = new Vector2[ArcPoints];
 
@@ -144,24 +142,9 @@ namespace ArcaneResonance.Content.Ritual
 
 		public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) => TouchesArc(targetHitbox);
 
-		public override bool? CanHitNPC(NPC target)
-		{
-			if (bossCap.Spent(target))
-				return false;
-			return null;
-		}
-
-		public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
-		{
-			int allow = bossCap.Allow(target, int.MaxValue);
-			if (allow < int.MaxValue)
-				modifiers.SetMaxDamage(Math.Max(1, allow));
-		}
-
 		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
 		{
 			target.AddBuff(BuffID.OnFire, 180);
-			bossCap.Add(target, damageDone);
 		}
 
 		public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)

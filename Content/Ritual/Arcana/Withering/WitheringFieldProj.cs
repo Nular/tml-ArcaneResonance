@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Fx;
-using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -27,7 +26,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Withering
 	/// 枯荣轮转 base effect (chosen-design 5.4): a field that stays where it was cast for 20 s, radius 25 tiles.
 	///   players inside: +3 life per second (<see cref="WitherPlayer"/>), the "bloom" side;
 	///   enemies inside: hit once per second for the sigil's damage, twice that for plants (<see cref="WitherPlants"/>), the "wither" side;
-	///     damage to a boss is capped at 6% of its max life (chosen-design 4.7, <see cref="ArcanaBossCap"/>);
 	///   the healing is a short sigil effect and is not part of the 7.4 regeneration cap (round3-plan 6.2).
 	/// Drawn behind NPCs and every projectile; lines, sprites and particles only, no filled area (chosen-design 6.3). Timers run on the tick
 	/// (<see cref="Age"/> from timeLeft), so the speed is the same at 60 and 240 Hz; the field does not move, so its particles stay where they are born.
@@ -40,8 +38,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Withering
 		private const int FadeTicks = 40;
 		private static readonly Vector2 Squash = new(1f, 0.24f);
 		private const int Petals = 12;
-
-		private readonly ArcanaBossCap bossCap = new();
 
 		// Built at its real pixel radius and drawn at scale 1 (MagicCircle note, M1-4). Two wheels turn against each other.
 		private static readonly MagicCircle Rim = new MagicCircle()
@@ -199,27 +195,16 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Withering
 			return Inside(Projectile, nearest);
 		}
 
-		public override bool? CanHitNPC(NPC target)
-		{
-			if (bossCap.Spent(target))
-				return false;
-			return null;
-		}
-
 		public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
 		{
 			modifiers.HitDirectionOverride = 0;
 			if (WitherPlants.Is(target))
 				modifiers.FinalDamage *= 2f;
-			int allow = bossCap.Allow(target, int.MaxValue);
-			if (allow < int.MaxValue)
-				modifiers.SetMaxDamage(Math.Max(1, allow));
 		}
 
 		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
 		{
 			target.AddBuff(BuffID.Poisoned, 120);
-			bossCap.Add(target, damageDone);
 		}
 
 		public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)

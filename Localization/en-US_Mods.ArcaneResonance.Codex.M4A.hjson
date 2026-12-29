@@ -18,7 +18,7 @@ Entries: {
 				· Still 0-29: nothing.
 				· Hearing 30-59: whispers.
 				· Seeing 60-89: whisper points x1.5, light hallucinations.
-				· Overflow 90-100: whisper points x2, heavy hallucinations; casting a forbidden glyph also costs 3% of max life, and below 30% life the shot does not leave.
+				· Overflow at 90–100. Whispers yield twice the points and hallucinations intensify. Casting a forbidden glyph costs an extra 3% of maximum life.
 				'''
 			How:
 				'''

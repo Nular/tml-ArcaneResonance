@@ -756,22 +756,11 @@ void Check(string name, bool ok, string detail = "")
 {
 	P($"| {name} | {(Expect(ok) ? "✓" : "✗")} {detail} |");
 }
-// 2: the stage tables
+// 2: pool regen by progression
 {
 	Type zones = typeof(ArcaneResonance.Common.Players.ArcaneZones);
-	float[] Arr(string n) => (float[])zones.GetField(n, BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
-	float[] oldStage = { 1.25f, 1.30f, 1.35f, 1.40f, 1.42f, 1.45f }, oldBody = { 0.25f, 0.25f, 0.25f, 0.26f, 0.30f, 0.33f }, oldGear = { 0.12f, 0.12f, 0.12f, 0.12f, 0.12f, 0.16f };
-	float[] oldPool = { 2f, 2f, 2f, 4f, 4f, 6f };
-	string[] names = { "stageCaps", "bodyCaps", "gearCaps", "potionCaps", "poolRegens" };
-	foreach (string n in names)
-		Check($"2 ArcaneZones.{n} 有 8 项", Arr(n).Length == 8, string.Join(" / ", Arr(n)));
-	Check("2 P0-H3 阶段上限与旧代码逐档相同", Arr("stageCaps").Take(6).SequenceEqual(oldStage));
-	Check("2 P0-H3 身体区上限相同", Arr("bodyCaps").Take(6).SequenceEqual(oldBody));
-	Check("2 P0-H3 装备区上限相同", Arr("gearCaps").Take(6).SequenceEqual(oldGear));
-	Check("2 P0-H3 药剂区上限相同（8%）", Arr("potionCaps").Take(6).All(v => v == 0.08f));
-	Check("2 P0-H3 池旁回魔相同", Arr("poolRegens").Take(6).SequenceEqual(oldPool));
-	Check("2 H4 = 阶段 1.50 / 身体 33% / 装备 20% / 药剂 10% / 回魔 6", Arr("stageCaps")[6] == 1.50f && Arr("bodyCaps")[6] == 0.33f && Arr("gearCaps")[6] == 0.20f && Arr("potionCaps")[6] == 0.10f && Arr("poolRegens")[6] == 6f);
-	Check("2 H5 = 阶段 1.55 / 身体 33% / 装备 20% / 药剂 10% / 回魔 8", Arr("stageCaps")[7] == 1.55f && Arr("bodyCaps")[7] == 0.33f && Arr("gearCaps")[7] == 0.20f && Arr("potionCaps")[7] == 0.10f && Arr("poolRegens")[7] == 8f);
+	float[] pools = (float[])zones.GetField("poolRegens", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
+	Check("2 各阶段池旁回魔", pools.SequenceEqual(new[] { 2f, 2f, 2f, 4f, 4f, 6f, 6f, 8f }));
 }
 // 3 / 9: the crystal
 {
@@ -985,6 +974,11 @@ P("| 项 | 结果 |");
 P("|---|---|");
 UiRegression.Run((name, ok) => Check(name, ok));
 GlyphFeedbackRegression.Run((name, ok) => Check(name, ok));
+// NPC.StrikeNPC 会尝试显示战斗文字。离线环境无字体，填满原版池让结算正常跳过显示。
+Terraria.Main.combatText = new Terraria.CombatText[Terraria.Main.maxCombatText];
+Array.Fill(Terraria.Main.combatText, new Terraria.CombatText { active = true });
+GlyphVolleyRegression.Run((name, ok) => Check(name, ok));
+RitualDamageRegression.Run((name, ok) => Check(name, ok));
 ResearchUiRegression.Run((name, ok) => Check(name, ok));
 P();
 P("### 开局与第一发");

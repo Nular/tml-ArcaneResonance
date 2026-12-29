@@ -50,7 +50,7 @@ namespace ArcaneResonance.Content.Hammers
 			}
 			if (p.dead || p.HeldItem.ModItem is not VigilHammer h || p.itemAnimation > 0 || VigilNet.Busy)
 				return;
-			if (GlyphAssemblySystem.Danger(p) || !NearStation(p, out anvil)) {
+			if (!NearStation(p, out anvil)) {
 				Main.NewText(Text("Station"), Color.Orange);
 				return;
 			}
@@ -91,7 +91,7 @@ namespace ArcaneResonance.Content.Hammers
 				return;
 			Player p = Main.LocalPlayer;
 			if (p.dead || p.HeldItem.ModItem != hammer || Main.playerInventory || p.chest != -1 || Main.keyState.IsKeyDown(Keys.Escape)
-				|| !NearStation(p, out anvil) || GlyphAssemblySystem.Danger(p)) {
+				|| !NearStation(p, out anvil)) {
 				Close();
 				return;
 			}

@@ -10,8 +10,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TrueSight
 {
 	/// <summary>
 	/// 真视之眼 sigil. Base effect (chosen-design 5.3): for 20 s the caster sees hidden enemies and traps, is immune to
-	/// Confused and crits +10% (<see cref="TrueSightBuff"/>); a sight wave rolls out to 30 tiles and hits every enemy once
-	/// (bosses at most 6% of max life). The eye sigil and wave are <see cref="TrueSightProj"/>.
+	/// Confused and crits +10% (<see cref="TrueSightBuff"/>); a sight wave rolls out to 30 tiles and hits every enemy once. The eye sigil and wave are <see cref="TrueSightProj"/>.
 	/// Use rules, codex record and save live in <see cref="SigilItemBase"/>.
 	/// </summary>
 	public sealed class TrueSightSigil : SigilItemBase

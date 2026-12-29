@@ -1,7 +1,5 @@
-using System;
 using System.Collections.Generic;
 using ArcaneResonance.Common.Fx;
-using ArcaneResonance.Common.Players;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ModLoader;
@@ -46,11 +44,7 @@ namespace ArcaneResonance.Content.Glyphs
 
 	/// <summary>
 	/// "任何魔法弹幕穿过增幅环会变强" (candidates 03 quick-cast circles): a friendly magic projectile, from any weapon, that
-	/// flies through a working amp ring of an ally hits harder, once per projectile. The bonus is part of the owner's
-	/// environment zone: it is cut so that the owner's environment zone plus the bonus stays within ArcaneZones.EnvCap.
-	/// The bonus is applied in ModifyHitNPC on top of the projectile's own damage. Since M3 T0 the environment zone sits outside
-	/// the stage cap (<see cref="ArcaneZones.Compose"/>: min(body x gear x potion, cap) x (1 + env)), so multiplying by (1 + bonus)
-	/// afterwards is the same as putting it in the env zone; the stage cap needs no re-check.
+	/// flies through a working amp ring of an ally carries the ring's damage bonus, once per projectile.
 	/// </summary>
 	public sealed class CircleAmpGlobal : GlobalProjectile
 	{
@@ -87,13 +81,8 @@ namespace ArcaneResonance.Content.Glyphs
 
 		public override void ModifyHitNPC(Projectile projectile, NPC target, ref NPC.HitModifiers modifiers)
 		{
-			if (bonus <= 0f)
-				return;
-			float env = Main.player[projectile.owner].Zones().Env;
-			float room = MathF.Max(0f, ArcaneZones.EnvCap - MathF.Max(0f, env));
-			float b = MathF.Min(bonus, room);
-			if (b > 0f)
-				modifiers.SourceDamage *= 1f + b;
+			if (bonus > 0f)
+				modifiers.SourceDamage *= 1f + bonus;
 		}
 
 		private static void PassFlash(Projectile p, CircleProj ring)

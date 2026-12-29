@@ -88,8 +88,7 @@ namespace ArcaneResonance.Content.Potions2
 
 	/// <summary>
 	/// 秘药: potion zone +8% for 8 minutes (m3-systems 5.3.1 potion row: 护心 5% ... 秘药 8% from H2). The zone takes the highest potion, so it
-	/// replaces the Heartguard draught's 5% and does not stack with it. The recipe waits for H2 (all three mechanical bosses) and both
-	/// dualism notes; <see cref="ArcaneElixirBuff"/> also falls back to 5% if the stage is lower (a carried or debug-given draught).
+	/// takes precedence over the Heartguard draught's 5%. The recipe unlocks after all three mechanical bosses and both dualism notes.
 	/// </summary>
 	public sealed class ArcaneElixir : M3PotionBase
 	{
@@ -120,9 +119,6 @@ namespace ArcaneResonance.Content.Potions2
 	public sealed class ArcaneElixirBuff : ModBuff
 	{
 		public const float Bonus = 0.08f;
-		/// <summary>The Heartguard value, used while the stage is below H2.</summary>
-		public const float EarlyBonus = HeartguardBuff.Bonus;
-		private const int StageH2 = 4;
 
 		public override string LocalizationCategory => "M3D.Buffs";
 
@@ -133,7 +129,6 @@ namespace ArcaneResonance.Content.Potions2
 
 		public override LocalizedText Description => this.GetLocalization(nameof(Description), () => "8% increased damage");
 
-		public override void Update(Player player, ref int buffIndex) =>
-			player.Zones().AddPotion(Type, ArcaneZones.Stage() >= StageH2 ? Bonus : EarlyBonus);
+		public override void Update(Player player, ref int buffIndex) => player.Zones().AddPotion(Bonus);
 	}
 }

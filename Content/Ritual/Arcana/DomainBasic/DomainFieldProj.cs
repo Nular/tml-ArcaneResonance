@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using ArcaneResonance.Common;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Fx;
-using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -14,8 +13,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.DomainBasic
 {
 	/// <summary>
 	/// 通用领域 base effect: a circle that presses down on the ground where it was cast, 20 s, radius 22 tiles. Every enemy inside takes the sigil's damage
-	/// once per <see cref="HitEvery"/> ticks and, if it is not a boss, is slowed by <see cref="DomainDebuff"/> while it stays. Damage to a boss is capped at 6%
-	/// of its max life (chosen-design 4.7, <see cref="ArcanaBossCap"/>). It does not move, so its world particles stay where they are born.
+	/// once per <see cref="HitEvery"/> ticks and, if it is not a boss, is slowed by <see cref="DomainDebuff"/> while it stays. It does not move, so its world particles stay where they are born.
 	/// The two colours are the core's two aspects (ai[1], ai[2] = aspect + 1, 0 = none: gold and white-grey without a core).
 	/// Drawn behind NPCs and every projectile: lines, sprites and particles only, no filled area (chosen-design 6.3). Timers run on the tick
 	/// (<see cref="Age"/> from timeLeft), so the speed is the same at 60 and 240 Hz.
@@ -29,8 +27,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.DomainBasic
 		private const int FadeTicks = 40;
 		private const int PressTicks = 120;
 		private static readonly Vector2 Squash = new(1f, 0.26f);
-
-		private readonly ArcanaBossCap bossCap = new();
 
 		// Built at its real pixel radius and drawn at scale 1 (MagicCircle note, M1-4). The hub turns against the rim.
 		private static readonly MagicCircle Rim = new MagicCircle()
@@ -177,26 +173,15 @@ namespace ArcaneResonance.Content.Ritual.Arcana.DomainBasic
 			return Inside(Projectile, nearest);
 		}
 
-		public override bool? CanHitNPC(NPC target)
-		{
-			if (bossCap.Spent(target))
-				return false;
-			return null;
-		}
-
 		public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
 		{
 			modifiers.HitDirectionOverride = 0;
-			int allow = bossCap.Allow(target, int.MaxValue);
-			if (allow < int.MaxValue)
-				modifiers.SetMaxDamage(Math.Max(1, allow));
 		}
 
 		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
 		{
 			if (!target.boss && !BossFight.Counts(target))
 				target.AddBuff(ModContent.BuffType<DomainDebuff>(), HitEvery * 2);
-			bossCap.Add(target, damageDone);
 		}
 
 		public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)

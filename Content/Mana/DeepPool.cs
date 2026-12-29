@@ -16,7 +16,7 @@ namespace ArcaneResonance.Content.Mana
 	/// <summary>
 	/// The tuned mana pool (M3 T2-A, m3-systems R7 and R8, section 5.5). A pool has a tuning slot (a deep pool has two) that takes a crystal of tier 2 or more.
 	///   R7  a player within <see cref="ManaPoolTE.RegenRange"/> tiles of the pool casts a glyph of the crystal's aspect for <see cref="Cut"/> less mana
-	///       (the larger of this and the book core's cut, not both; <see cref="Common.Players.ArcaneLimits.MaxManaCut"/> still caps it).
+	///       (applies after the book core discount).
 	///       Spell mana is paid on the casting client, so <see cref="LocalCut"/> answers for the local player only.
 	///   R8  while a slot crystal has the aspect that is the tendency of the pool's aura cell (a tower's tendency counts), the pool fills <see cref="Yield"/> times as fast.
 	/// A crystal tunes every aspect it carries (like a book core). Deep pool: both slots count, the cuts do not add up.
@@ -80,7 +80,7 @@ namespace ArcaneResonance.Content.Mana
 
 		internal static void Forget() => beside = null;
 
-		/// <summary>R7: the mana cost reduction (0 or <see cref="Cut"/>) for a glyph of this aspect, for the local player. The caller takes the larger of this and the core's cut and clamps with <c>ArcaneLimits.ClampManaCut</c>.</summary>
+		/// <summary>R7: the mana cost reduction (0 or <see cref="Cut"/>) for a glyph of this aspect, for the local player. Multiplies with the core discount.</summary>
 		public static float LocalCut(int aspect) => Tunes(beside, aspect) ? Cut : 0f;
 
 		/// <summary>R7: the larger <see cref="LocalCut"/> over the aspects of a spell's glyphs.</summary>

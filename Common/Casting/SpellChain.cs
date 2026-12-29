@@ -13,7 +13,6 @@ namespace ArcaneResonance.Common.Casting
 	/// like the old one-chain-per-slot model (m3-glyph-combo 10 step 1).
 	/// Rules (chosen-design 9, candidates A.4), all in <see cref="IsValid"/>:
 	///   the first glyph is a form, the others effects / enhancements, no glyph twice;
-	///   at most one splitting glyph (Split or Chain);
 	///   Seek only with Bolt / Touch / Strike; Delay only with Bolt / Strike / Foot.
 	/// The fields keep their M1 names: EffectA..EffectC are simply slots 2-4 and may hold enhancements.
 	/// </summary>
@@ -31,7 +30,7 @@ namespace ArcaneResonance.Common.Casting
 			EffectC = effectC;
 		}
 
-		internal enum Issue { None, NoForm, Rule, Duplicate, SplitChain, Seek, Delay, NoBranches, Phase, TwoTriggers, Trigger, Timer }
+		internal enum Issue { None, NoForm, Rule, Duplicate, Seek, Delay, Phase, TwoTriggers, Trigger, Timer }
 
 		public bool IsValid => Check().Reason == Issue.None;
 
@@ -46,16 +45,10 @@ namespace ArcaneResonance.Common.Casting
 				return (Issue.Duplicate, 2);
 			if (EffectC != GlyphId.None && (EffectA == EffectC || EffectB == EffectC))
 				return (Issue.Duplicate, 3);
-			if (Has(GlyphId.Split) && Has(GlyphId.Chain))
-				return (Issue.SplitChain, Math.Max(IndexOf(GlyphId.Split), IndexOf(GlyphId.Chain)));
 			if (Has(GlyphId.Seek) && Form is not (GlyphId.Bolt or GlyphId.Touch or GlyphId.Strike))
 				return (Issue.Seek, IndexOf(GlyphId.Seek));
 			if (Has(GlyphId.Delay) && Form is not (GlyphId.Bolt or GlyphId.Strike or GlyphId.Foot))
 				return (Issue.Delay, IndexOf(GlyphId.Delay));
-			if (Form is GlyphId.Ray or GlyphId.Orbit or GlyphId.Summon or GlyphId.VoidStep or GlyphId.Eclipse) {
-				if (Has(GlyphId.Split) || Has(GlyphId.Chain))
-					return (Issue.NoBranches, IndexOf(Has(GlyphId.Split) ? GlyphId.Split : GlyphId.Chain));
-			}
 			if (Has(GlyphId.Phase) && Form is not (GlyphId.Bolt or GlyphId.Ray))
 				return (Issue.Phase, IndexOf(GlyphId.Phase));
 			if (Has(GlyphId.Trigger) && Has(GlyphId.Timer))

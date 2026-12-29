@@ -64,7 +64,6 @@ Projectiles: {
 }
 
 Tooltip.Seals: "  Seals: {0}"
-Pact.TooWeak: The Pact seal cannot be cast below half life.
 
 UI: {
 	KindSeal: Seal

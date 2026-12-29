@@ -1,7 +1,6 @@
 using System;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Fx;
-using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -13,9 +12,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.FalseSun
 {
 	/// <summary>
 	/// 伪日轮 base effect (chosen-design 5.4): a false sun (a gold disc with a dark disc half over it, an eclipse of its own) hangs where the sigil was aimed for 16 s.
-	/// Whatever stands within <see cref="LightRadius"/> of it takes 18 base damage every 30 ticks and, unless it is a boss, burns (Hellfire, 2 s); damage to a boss totals at most 6% of its max life
-	/// (<see cref="ArcanaBossCap"/>). The same circle is where the counter looks for Mothron (<see cref="FalseSunRite"/>), so the ring drawn at its edge is the counter's reach too.
-	/// Who counts: the owner's client (hits and the 6% budget); the server reads the sun's centre for the counter. Timers run on the tick; Draw only reads.
+	/// Whatever stands within <see cref="LightRadius"/> of it takes 18 base damage every 30 ticks and burns (Hellfire, 2 s).
+	/// The same circle is where the counter looks for Mothron (<see cref="FalseSunRite"/>), so the ring drawn at its edge is the counter's reach too.
+	/// Who counts: the owner's client (hits); the server reads the sun's centre for the counter. Timers run on the tick; Draw only reads.
 	/// </summary>
 	public sealed class FalseSunProj : ModProjectile
 	{
@@ -24,8 +23,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.FalseSun
 		public const int HitCooldown = 30;
 		public const float LightRadius = 22 * 16f;
 		private const int FadeTicks = 40;
-
-		private readonly ArcanaBossCap bossCap = new();
 
 		private static readonly MagicCircle Corona = new MagicCircle()
 			.Ring(46f, 1.6f, 0.8f)
@@ -91,21 +88,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.FalseSun
 			return Vector2.DistanceSquared(c, new Vector2(x, y)) <= LightRadius * LightRadius;
 		}
 
-		public override bool? CanHitNPC(NPC target) => bossCap.Spent(target) ? false : null;
-
-		public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
-		{
-			int allow = bossCap.Allow(target, int.MaxValue);
-			if (allow < int.MaxValue)
-				modifiers.SetMaxDamage(Math.Max(1, allow));
-		}
-
 		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
 		{
-			// A boss does not burn: a burn is damage over time that the 6% budget cannot see.
-			if (!global::ArcaneResonance.Common.BossFight.Counts(target))
-				target.AddBuff(BuffID.OnFire3, 120);
-			bossCap.Add(target, damageDone);
+			target.AddBuff(BuffID.OnFire3, 120);
 		}
 
 		public override void DrawBehind(int index, System.Collections.Generic.List<int> behindNPCsAndTiles, System.Collections.Generic.List<int> behindNPCs,

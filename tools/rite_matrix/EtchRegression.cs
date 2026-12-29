@@ -100,11 +100,8 @@ internal static partial class FirstStepsRegression
 			check("敌人消失后槽位给了新敌人，旧痕不会跟过去", EtchSystem.On(Main.npc[1]) == null);
 
 			// ---- bursting ----
-			int Burst(NPC n, EtchTone voice, int cap = int.MaxValue, float charge = 1)
-			{
-				int left = cap;
-				return EtchSystem.Detonate(n, voice, charge, DamageClass.Melee, player.whoAmI, _ => left, (_, dealt) => left -= dealt);
-			}
+			int Burst(NPC n, EtchTone voice, float charge = 1) =>
+				EtchSystem.Detonate(n, voice, charge, DamageClass.Melee, player.whoAmI);
 			EtchSystem.Clear();
 			target = Main.npc[1];
 			EtchSystem.Add(target, 1000, EtchTone.Flame, DamageClass.Melee);
@@ -114,12 +111,6 @@ internal static partial class FirstStepsRegression
 			EtchSystem.Add(target, 1000, EtchTone.Flame, DamageClass.Melee);
 			int chord = Burst(target, EtchTone.Storm, charge: EtchRules.Charge(3));
 			check("引爆的字形带来另一种音，凑成和弦，蓄力再加成", Math.Abs(chord - 1000 * 1.02f * 1.1f * 1.36f) <= 1);
-			EtchSystem.Add(target, 1000, EtchTone.Flame, DamageClass.Melee);
-			life = target.life;
-			int capped = Burst(target, EtchTone.None, 200);
-			check("超出首领预算的部分留在身上继续烧", capped == 200 && life - target.life == 200
-				&& Math.Abs(EtchSystem.On(target).Stored - 1000 * (1 - 200 / 1020f)) < 1 && Burst(target, EtchTone.None, 0) == 0);
-
 			EtchSystem.Clear();
 			for (int i = 2; i <= 13; i++)
 				Enemy(i, 40 + i * 2);
@@ -213,12 +204,17 @@ internal static partial class FirstStepsRegression
 		const BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
 		var contactType = typeof(VigilSwing).GetNestedType("ContactHit", BindingFlags.NonPublic);
 		float direct = 0;
-		int Hit(NPC n, GlyphId face, GlyphId grip, bool slam, int charge, int dealt)
+		VigilSwing Swing()
 		{
 			var swing = new VigilSwing();
 			var proj = new Projectile { owner = player.whoAmI, active = true };
 			typeof(ModType<Projectile>).GetProperty("Entity").SetValue(swing, proj);
 			swing.SetDefaults();
+			return swing;
+		}
+		int Hit(NPC n, GlyphId face, GlyphId grip, bool slam, int charge, int dealt)
+		{
+			VigilSwing swing = Swing();
 			void Set(string name, object value) => typeof(VigilSwing).GetField(name, Any).SetValue(swing, value);
 			Set("motion", new VigilMotion(slam, slam ? 54 : 36));
 			Set("face", face);
@@ -251,6 +247,27 @@ internal static partial class FirstStepsRegression
 		EtchSystem.Clear();
 		NPC boss = enemy(1, 40, 10000, -1);
 		EtchSystem.Add(boss, 5000, EtchTone.Flame, DamageClass.Melee);
-		check("首领一锤连同引爆合计不超过生命上限的 10%", Hit(boss, Push, Etch, true, 3, 600) == 400);
+		NPC neighbour = enemy(2, 64, 5000, -1);
+		int bossBurst = Hit(boss, Push, Etch, true, 3, 600);
+		check("战锤重击全额引爆首领铭痕，邻敌也可承受超过 10% 生命的余波",
+			Math.Abs(bossBurst - 5000 * 1.02f * 1.1f * 1.36f) <= 1 && EtchSystem.On(boss) == null
+			&& neighbour.lifeMax - neighbour.life > neighbour.lifeMax / 10);
+
+		NPC vaporSource = enemy(1, 40, 5000, -1);
+		NPC vaporTarget = enemy(2, 64, 5000, -1);
+		NPC sourceSegment = enemy(3, 48, 5000, 1);
+		NPC targetSegment = enemy(4, 72, 5000, 2);
+		vaporTarget.defense = 0;
+		VigilSwing vaporSwing = Swing();
+		var contacts = (HashSet<int>)typeof(VigilSwing).GetField("bodies", Any).GetValue(vaporSwing);
+		contacts.Add(vaporSource.whoAmI);
+		contacts.Add(vaporTarget.whoAmI);
+		MethodInfo queue = typeof(VigilSwing).GetMethod("QueueSplash", Any);
+		queue.Invoke(vaporSwing, new object[] { vaporSource, 2000 });
+		queue.Invoke(vaporSwing, new object[] { vaporSource, 2000 });
+		vaporSwing.OnKill(0);
+		check("蒸发可追加在已被锤头打中的邻敌上，同身体只吃一次余波，触发源整身不吃",
+			vaporTarget.lifeMax - vaporTarget.life == 600 && targetSegment.life == targetSegment.lifeMax
+			&& vaporSource.life == vaporSource.lifeMax && sourceSegment.life == sourceSegment.lifeMax);
 	}
 }

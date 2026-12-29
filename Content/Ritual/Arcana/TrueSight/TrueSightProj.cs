@@ -12,7 +12,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TrueSight
 {
 	/// <summary>
 	/// 真视之眼 base effect: a 20 s eye sigil around the caster (follows them) and, in the first 0.75 s, a sight wave that
-	/// rolls out to 30 tiles and hits every enemy inside once. Bosses take at most 6% of their max life (chosen-design 4.7).
+	/// rolls out to 30 tiles and hits every enemy inside once.
 	/// Looks: an almond eye that opens, an iris with turning runes, an outer ring with an 8-point star, ticks and runes;
 	/// orbiting void sparks and motes drawn into the pupil (all follow the caster, FxParticle.Follow). Lines only, no fill,
 	/// drawn behind NPCs and every projectile, brightness through FxSafety.Intensity, counts through FxQuality.
@@ -27,9 +27,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TrueSight
 		private const float OuterRadius = 150f;
 		private const float EyeHalfWidth = 96f;
 		private const float EyeLid = 40f;
-
-		// 6% of a boss group's life for this base effect; the Eater of Worlds shares one budget (review 3.2).
-		private readonly global::ArcaneResonance.Content.Ritual.Arcana.VeinChain.ArcanaBossCap bossCap = new();
 
 		// Built at real pixel radii, drawn at scale 1 (MagicCircle note, M1-4).
 		private static readonly MagicCircle Outer = new MagicCircle()
@@ -156,24 +153,16 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TrueSight
 
 		public override bool? CanHitNPC(NPC target)
 		{
-			if (Age > WaveTicks)
-				return false;
-			if (bossCap.Spent(target))
-				return false;
-			return null;
+			return Age > WaveTicks ? false : null;
 		}
 
 		public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
 		{
 			modifiers.HitDirectionOverride = Math.Sign(target.Center.X - Projectile.Center.X);
-			int allow = bossCap.Allow(target, int.MaxValue);
-			if (allow < int.MaxValue)
-				modifiers.SetMaxDamage(Math.Max(1, allow));
 		}
 
 		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
 		{
-			bossCap.Add(target, damageDone);
 			if (!Main.dedServ)
 				FxParticles.Burst(target.Center, 10, 3f, Gold, 0.25f, 16, glow: true, FxLayer.BehindProjectiles, FxSafety.MaxGlowOnEnemy);
 		}

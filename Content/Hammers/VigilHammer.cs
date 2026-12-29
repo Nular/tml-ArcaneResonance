@@ -76,7 +76,9 @@ namespace ArcaneResonance.Content.Hammers
 		{
 			bool slam = player.altFunctionUse == 2;
 			GlyphId grip = Read(2, player);
-			int ticks = Math.Max(1, player.itemAnimationMax);
+			int ticks = Math.Max(VigilMotion.MinDuration, player.itemAnimationMax);
+			if (player.itemAnimationMax < ticks)
+				player.itemAnimation = player.itemAnimationMax = ticks;
 			float aim = velocity.SafeNormalize(Vector2.UnitX * player.direction).ToRotation();
 			Projectile.NewProjectile(source, player.MountedCenter, Vector2.Zero, type,
 				VigilRules.Power(damage, slam, grip), knockback * (slam ? 2.5f : 1f), player.whoAmI,

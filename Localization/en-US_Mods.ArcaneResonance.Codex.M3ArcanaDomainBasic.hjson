@@ -7,7 +7,7 @@ Entries: {
 			Lore: The universal domain does not pick a boss. After you cast it, a domain of radius 22 tiles appears at your feet for 20 s.
 			What:
 				'''
-				The universal domain has no signature and counters no boss; it is only a handy press of the ground. Sigil effect: a domain at the caster's feet, radius 22 tiles, 20 s. Enemies inside take 30 damage every 0.75 s; enemies that are not bosses also move 25% slower (up to 1.5 s more after they leave). Damage to a boss totals at most 6% of its max life, and a boss is never slowed.
+				The universal domain has no signature and counters no boss; it is only a handy press of the ground. Sigil effect: a domain at the caster's feet, radius 22 tiles, 20 s. Enemies inside take 30 damage every 0.75 s; enemies that are not bosses also move 25% slower (up to 1.5 s more after they leave).
 				The core's aspects only colour the two lights of the domain; they change nothing else.
 				'''
 			How:

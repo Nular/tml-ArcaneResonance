@@ -25,7 +25,7 @@ namespace ArcaneResonance.Content.Glyphs
 	/// <summary>
 	/// 吞池 (M4 T2-B, m4-systems 2.4): a page with the seal lets a mana pool within 8 tiles pay part of every cast.
 	/// Price: while the seal is on the held page and a pool nearby holds mana, the player's price falls by <see cref="Share"/> through the shared
-	/// accumulator (<see cref="LimitAccumulator.AddManaCut"/>, a tick source that multiplies with the book core's cut and is capped at 35% together).
+	/// accumulator (<see cref="LimitAccumulator.AddManaCut"/>, a tick source that multiplies with the book core and pool tuning discounts).
 	/// Pay: the cast adds what the pool owes to a local ledger (<see cref="Pay"/>); once a second the ledger goes to the server as one
 	/// <see cref="UltimateMsg.PoolPay"/> (the pool's tile and one number), the server takes it from the pool, within 12 tiles of the player and at most twice the
 	/// player's max mana per packet, and answers <see cref="UltimateMsg.PoolEmpty"/> when the pool held less. Single player takes it from the pool at once.

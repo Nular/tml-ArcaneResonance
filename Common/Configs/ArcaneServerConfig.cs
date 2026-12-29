@@ -103,16 +103,11 @@ namespace ArcaneResonance.Common.Configs
 		[DefaultValue(false)]
 		public bool ShareResearchWithTeam { get; set; } = false;
 
-		/// <summary>Projectiles one cast may create (design cap 12). Read by SpellCaster as min(this, the book's own count).</summary>
+		/// <summary>Optional server limit on active projectiles. Zero uses Terraria's own pool.</summary>
 		[Header("Limits")]
-		[Range(1, 12)]
-		[DefaultValue(12)]
-		public int MaxProjectilesPerCast { get; set; } = 12;
-
-		/// <summary>This mod's projectiles alive per player (design cap 60). Read by SpellCaster as min(this, 60).</summary>
-		[Range(1, 60)]
-		[DefaultValue(60)]
-		public int MaxProjectilesPerPlayer { get; set; } = 60;
+		[Range(0, 1000)]
+		[DefaultValue(0)]
+		public int MaxProjectilesPerPlayer { get; set; }
 
 		/// <summary>Arcane Debugger recipe and actions (give points, unlock research, set aura, time, weather). Off by default.</summary>
 		[Header("Debug")]

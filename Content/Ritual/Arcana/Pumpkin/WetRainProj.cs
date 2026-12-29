@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Fx;
-using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -13,9 +12,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Pumpkin
 {
 	/// <summary>
 	/// 湿木咒 base effect (chosen-design 5.2: "一场从天而降的湿雨爆发，大范围伤害，并把敌人湿溶"). A rain falls on a circle of <see cref="RainTiles"/> tiles for 4 s: whatever stands
-	/// in it takes <see cref="PulseDamage"/> (the sigil's damage) every 30 ticks and is wet (vanilla Wet, 10 s). Damage to a boss totals at most 6% of its
-	/// max life (<see cref="ArcanaBossCap"/>); a wet debuff is no damage, so it is put on bosses too.
-	/// Who counts: the owner's client (hits and the 6% budget); the server reads the rain's centre for the counter. Timers run on the tick; Draw only reads.
+	/// in it takes <see cref="PulseDamage"/> (the sigil's damage) every 30 ticks and is wet (vanilla Wet, 10 s).
+	/// Who counts: the owner's client (hits); the server reads the rain's centre for the counter. Timers run on the tick; Draw only reads.
 	/// </summary>
 	public sealed class WetRainProj : ModProjectile
 	{
@@ -26,8 +24,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Pumpkin
 		public const float Radius = RainTiles * 16f;
 		public const int WetTicks = 10 * 60;
 		private const int FadeTicks = 30;
-
-		private readonly ArcanaBossCap bossCap = new();
 
 		// Built at its real pixel radius (MagicCircle note, M1-4). The burst form is the triangle: two of them make the hexagram of the hub.
 		private static readonly MagicCircle Hub = new MagicCircle()
@@ -110,19 +106,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Pumpkin
 			return Vector2.DistanceSquared(c, new Vector2(x, y)) <= Radius * Radius;
 		}
 
-		public override bool? CanHitNPC(NPC target) => bossCap.Spent(target) ? false : null;
-
-		public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
-		{
-			int allow = bossCap.Allow(target, int.MaxValue);
-			if (allow < int.MaxValue)
-				modifiers.SetMaxDamage(Math.Max(1, allow));
-		}
-
 		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
 		{
-			target.AddBuff(BuffID.Wet, WetTicks); // not damage, so a boss gets it too (a wet boss only loses a burn)
-			bossCap.Add(target, damageDone);
+			target.AddBuff(BuffID.Wet, WetTicks);
 		}
 
 		public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)

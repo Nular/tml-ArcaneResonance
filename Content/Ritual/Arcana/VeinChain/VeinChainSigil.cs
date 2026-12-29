@@ -53,8 +53,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.VeinChain
 	/// the chain jumps to the nearest enemy every 3 ticks: up to 6 enemies, and any number of Eater of Worlds segments
 	/// (shortcut: 80, more than a full worm). The chain holds 8 s:
 	///   every 0.5 s each linked enemy takes the sigil's damage;
-	///   15% of any hit the owner lands on a linked enemy passes to its neighbours on the chain (<see cref="VeinChainPlayer"/>);
-	///   all damage to a boss group stays within 6% of its max life (<see cref="ArcanaBossCap"/>).
+	///   15% of any hit the owner lands on a linked enemy passes to its neighbours on the chain (<see cref="VeinChainPlayer"/>).
 	/// Owner's client decides links and hits (hits are client-authoritative); links are synced with the projectile.
 	/// Drawn behind NPCs, lines only (chosen-design 6.3); no world particles on the moving enemies (M1-2).
 	/// </summary>
@@ -75,7 +74,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.VeinChain
 		private readonly List<int> links = new();
 		private int heldFor = -1;
 		private int age;
-		public readonly ArcanaBossCap Cap = new();
 
 		private static readonly MagicCircle LinkCircle = new MagicCircle()
 			.Ring(28f, 2f)
@@ -98,7 +96,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.VeinChain
 		{
 			Projectile.width = 20;
 			Projectile.height = 20;
-			Projectile.friendly = false; // damage goes through the cap by hand, never by contact
+			Projectile.friendly = false; // damage is applied by pulses and hits shared through the chain
 			Projectile.DamageType = DamageClass.Magic;
 			Projectile.penetrate = -1;
 			// Long enough on every side: vanilla does not sync timeLeft, so the owner ends the chain with an explicit Kill (synced).
@@ -162,7 +160,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.VeinChain
 			Rectangle box = Projectile.Hitbox;
 			box.Inflate(12, 12);
 			foreach (NPC n in Main.ActiveNPCs) {
-				if (!ArcanaBossCap.Target(n) || !n.Hitbox.Intersects(box))
+				if (!ArcanaHit.Target(n) || !n.Hitbox.Intersects(box))
 					continue;
 				AddLink(n);
 				Projectile.netUpdate = true;
@@ -203,7 +201,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.VeinChain
 			NPC best = null;
 			float r2 = range * range;
 			foreach (NPC n in Main.ActiveNPCs) {
-				if (!ArcanaBossCap.Target(n) || links.Contains(n.whoAmI) || !ok(n))
+				if (!ArcanaHit.Target(n) || links.Contains(n.whoAmI) || !ok(n))
 					continue;
 				float d = Vector2.DistanceSquared(from, n.Center);
 				if (d < r2 && d < bestD) {
@@ -218,12 +216,12 @@ namespace ArcaneResonance.Content.Ritual.Arcana.VeinChain
 		{
 			foreach (int i in links) {
 				NPC n = Main.npc[i];
-				Cap.Strike(n, Projectile.damage, Math.Sign(n.Center.X - owner.Center.X), Projectile.DamageType);
+				ArcanaHit.Strike(n, Projectile.damage, Math.Sign(n.Center.X - owner.Center.X), Projectile.DamageType);
 			}
 			SoundEngine.PlaySound(SoundID.Item9 with { Pitch = -0.4f, Volume = 0.35f }, Projectile.Center);
 		}
 
-		/// <summary>Owner's client: 15% of a hit on a linked enemy goes to its chain neighbours (within the same cap).</summary>
+		/// <summary>Owner's client: 15% of a hit on a linked enemy goes to its chain neighbours.</summary>
 		public void Share(NPC target, int damageDone)
 		{
 			int idx = links.IndexOf(target.whoAmI);
@@ -232,8 +230,10 @@ namespace ArcaneResonance.Content.Ritual.Arcana.VeinChain
 			int part = Math.Max(1, (int)(damageDone * SharePart));
 			for (int d = -1; d <= 1; d += 2) {
 				int j = idx + d;
-				if (j >= 0 && j < links.Count)
-					Cap.Strike(Main.npc[links[j]], part, Math.Sign(Main.npc[links[j]].Center.X - target.Center.X), Projectile.DamageType);
+				if (j >= 0 && j < links.Count) {
+					NPC neighbor = Main.npc[links[j]];
+					ArcanaHit.Strike(neighbor, part, Math.Sign(neighbor.Center.X - target.Center.X), Projectile.DamageType);
+				}
 			}
 		}
 

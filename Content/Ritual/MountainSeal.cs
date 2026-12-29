@@ -115,8 +115,7 @@ namespace ArcaneResonance.Content.Ritual
 	/// <summary>
 	/// 重山印 base effect (chosen-design 5.3): a 25-tile domain that stays where it was cast for 10 s.
 	///   enemies inside (not bosses, not flying) fall with double gravity (<see cref="DomainGlobalNPC"/>, every side the same);
-	///   the cast slams everything inside once; then an enemy that lands hard inside takes the hit again (30-tick local immunity);
-	///   damage to a boss is capped at 6% of its max life (chosen-design 4.7).
+	///   the cast slams everything inside once; then an enemy that lands hard inside takes the hit again (30-tick local immunity).
 	/// Drawn behind NPCs and every projectile; lines only, no filled area, so enemies and shots stay readable (chosen-design 6.3).
 	/// </summary>
 	public sealed class MountainSealProj : ModProjectile
@@ -127,9 +126,6 @@ namespace ArcaneResonance.Content.Ritual
 		private const int SlamTicks = 6;
 		private const int LandWindow = 8;
 		private static readonly Vector2 Squash = new(1f, 0.22f);
-
-		// 6% of a boss group's life for this base effect; the Eater of Worlds shares one budget (review 3.2).
-		private readonly global::ArcaneResonance.Content.Ritual.Arcana.VeinChain.ArcanaBossCap bossCap = new();
 
 		// Built at its real pixel radius and drawn at scale 1 (MagicCircle note, M1-4).
 		private static readonly MagicCircle Circle = new MagicCircle()
@@ -219,8 +215,6 @@ namespace ArcaneResonance.Content.Ritual
 
 		public override bool? CanHitNPC(NPC target)
 		{
-			if (bossCap.Spent(target))
-				return false;
 			if (Age <= SlamTicks)
 				return null; // the cast slam hits everything inside once
 			if (target.TryGetGlobalNPC(out DomainGlobalNPC g) && Main.GameUpdateCount - g.LandedTick <= LandWindow)
@@ -231,14 +225,6 @@ namespace ArcaneResonance.Content.Ritual
 		public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
 		{
 			modifiers.HitDirectionOverride = 0;
-			int allow = bossCap.Allow(target, int.MaxValue);
-			if (allow < int.MaxValue)
-				modifiers.SetMaxDamage(Math.Max(1, allow));
-		}
-
-		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
-		{
-			bossCap.Add(target, damageDone);
 		}
 
 		public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)

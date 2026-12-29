@@ -38,7 +38,6 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		private readonly List<GlyphId>[] drafts = new List<GlyphId>[GlyphLayout.MaxSlots];
 		private readonly record struct RowArt(GlyphPage.Parsed Parsed, (int start, int count)[] Ranges, Color[] Shades);
 		private readonly RowArt[] rowArt = new RowArt[GlyphLayout.MaxSlots];
-		private readonly int[] pauseAt = new int[GlyphLayout.MaxSlots];
 		private readonly PageProblem[] problems = new PageProblem[GlyphLayout.MaxSlots];
 		private readonly int[] badIndex = new int[GlyphLayout.MaxSlots];
 
@@ -113,8 +112,6 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		{
 			ReadOnlySpan<GlyphId> span = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(drafts[s]);
 			problems[s] = GlyphPage.Check(span, Main.LocalPlayer, GlyphAssemblySystem.Book?.Tier ?? 1, out badIndex[s], out issues[s]);
-			pauseAt[s] = GlyphPage.ReleaseConflict(problems[s]) && GlyphAssemblySystem.Book is GlyphBook book
-				? PageRules.FindPause(span, Main.LocalPlayer, book.Tier) : -1;
 			// Parsing and release planning allocate arrays. Cell positions are the only part that changes on resize.
 			GlyphPage.Parsed parsed = GlyphPage.Parse(span, HeadSlots);
 			rowArt[s] = new RowArt(parsed, SentenceRanges(parsed), ReleaseShades(parsed));
@@ -131,7 +128,6 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			if (layout == null)
 				return;
 			ReadOnlySpan<GlyphId> span = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(drafts[s]);
-			// An invalid draft never replaces the saved page, even if that page itself needs adjustment after rebinding.
 			if (problems[s] != PageProblem.None) {
 				SetStatus(GlyphUIText.Format("NotSaved", s + 1), Color.LightSalmon);
 				return;
@@ -302,23 +298,94 @@ namespace ArcaneResonance.Content.Glyphs.UI
 				Press();
 			if (!left && lastLeft && Dragging)
 				Release();
-			if (right && !lastRight && inside && !Dragging && HoverCell(out int rs, out int ri) && SlotOpen(rs) && ri < drafts[rs].Count) {
-				drafts[rs].RemoveAt(ri);
-				SoundEngine.PlaySound(SoundID.MenuTick);
-				Commit(rs);
-			}
-			if (right && !lastRight && inside && !Dragging && GlyphAssemblySystem.Book is GlyphBook sealBook && HoverSeal(out int cs, out int cj)
-				&& sealBook.SealsOf(cs)[cj] != GlyphId.None && sealBook.SetSeal(cs, cj, GlyphId.None, Main.LocalPlayer)) {
-				preview.Select(cs);
-				SoundEngine.PlaySound(SoundID.MenuTick);
-				GlyphAssemblySystem.SyncBook();
-			}
+			if (right && !lastRight && inside && !Dragging)
+				RightClick();
 			lastLeft = left;
 			lastRight = right;
 			if (statusTicks > 0)
 				statusTicks--;
 			UpdateSparks();
 			RefreshPreview();
+		}
+
+		private void RightClick()
+		{
+			GlyphBook book = GlyphAssemblySystem.Book;
+			if (book == null)
+				return;
+			for (int row = 0; row < OpenSlots; row++) {
+				if (!layout.Label(row).Contains(Mouse))
+					continue;
+				SelectRow(row);
+				book.SelectPage(row);
+				GlyphAssemblySystem.SyncBook();
+				SetStatus(problems[row] == PageProblem.None ? GlyphUIText.Format("SlotActive", row + 1)
+					: GlyphUIText.Format("NotSaved", row + 1), problems[row] == PageProblem.None ? Ink.Gold : Color.LightSalmon);
+				return;
+			}
+			if (HoverLane(out int lane, out int k)) {
+				GlyphDef glyph = lanes[lane][k];
+				if (!CanPick(glyph))
+					return;
+				int s = preview.Slot;
+				if (glyph.Kind == GlyphKind.Seal) {
+					int cell = PageRules.FreeSeal(book.SealsOf(s), SealSlots);
+					if (cell >= 0)
+						PlaceSeal(book, s, cell, glyph);
+					else
+						SetStatus(GlyphUIText.Get("SealsFull").Value, Color.LightSalmon);
+					return;
+				}
+				int at = PageRules.Append(drafts[s], Capacity, glyph.Id);
+				if (at < 0) {
+					SetStatus(GlyphUIText.Format("PageFull", s + 1), Color.LightSalmon);
+					return;
+				}
+				Commit(s);
+				Burst(CellCenter(s, at), glyph);
+				SoundEngine.PlaySound(SoundID.Item4 with { Volume = 0.35f, Pitch = 0.5f });
+			}
+			else if (HoverCell(out int rs, out int ri) && SlotOpen(rs) && ri < drafts[rs].Count) {
+				drafts[rs].RemoveAt(ri);
+				SoundEngine.PlaySound(SoundID.MenuTick);
+				Commit(rs);
+			}
+			else if (HoverSeal(out int cs, out int cj) && book.SealsOf(cs)[cj] != GlyphId.None
+				&& book.SetSeal(cs, cj, GlyphId.None, Main.LocalPlayer)) {
+				SelectRow(cs);
+				GlyphAssemblySystem.SyncBook();
+			}
+		}
+
+		private void SelectRow(int slot)
+		{
+			statusTicks = 0;
+			preview.Select(slot);
+			SoundEngine.PlaySound(SoundID.MenuTick);
+		}
+
+		private bool CanPick(GlyphDef glyph)
+		{
+			if (!Researched(glyph))
+				SetStatus(GlyphUIText.Learn(glyph, Main.LocalPlayer.Arcane()), Color.LightSalmon);
+			else if (glyph.Kind == GlyphKind.Seal && SealSlots == 0)
+				SetStatus(GlyphUIText.Get("NeedSealSlot").Value, Color.LightSalmon);
+			else
+				return true;
+			return false;
+		}
+
+		private void PlaceSeal(GlyphBook book, int slot, int cell, GlyphDef glyph)
+		{
+			preview.Select(slot);
+			if (book.SetSeal(slot, cell, glyph.Id, Main.LocalPlayer)) {
+				GlyphAssemblySystem.SyncBook();
+				Burst(SealCenter(slot, cell), glyph);
+				SoundEngine.PlaySound(SoundID.Item4 with { Volume = 0.35f, Pitch = 0.5f });
+				SetStatus(M3GText.Get("UI.SealSet", "Page {0}: seal {1}").Format(slot + 1, glyph.DisplayName.Value), new Color(255, 214, 120));
+			}
+			else
+				SetStatus(M3GText.Get("UI.SealRefused", "That seal is already on this page, or not researched.").Value, Color.IndianRed);
 		}
 
 		private void Press()
@@ -333,17 +400,6 @@ namespace ArcaneResonance.Content.Glyphs.UI
 					return;
 				}
 			}
-			int slot = preview.Slot;
-			if (pauseAt[slot] >= 0 && layout.PauseButton.Contains(mouse)) {
-				int index = pauseAt[slot];
-				Recheck(slot);
-				if (pauseAt[slot] == index) {
-					drafts[slot].Insert(index, GlyphId.Pause);
-					Commit(slot);
-					SoundEngine.PlaySound(SoundID.MenuTick);
-				}
-				return;
-			}
 			if (preview.PageCount > 1 && (layout.Pager(-1).Contains(mouse) || layout.Pager(1).Contains(mouse))) {
 				preview.Turn(layout.Pager(-1).Contains(mouse) ? -1 : 1);
 				SoundEngine.PlaySound(SoundID.MenuTick);
@@ -351,22 +407,14 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			}
 			for (int row = 0; row < OpenSlots; row++) {
 				if (layout.Label(row).Contains(mouse)) {
-					statusTicks = 0;
-					preview.Select(row);
-					SoundEngine.PlaySound(SoundID.MenuTick);
+					SelectRow(row);
 					return;
 				}
 			}
 			if (HoverLane(out int lane, out int k)) {
 				GlyphDef d = lanes[lane][k];
-				if (!Researched(d)) {
-					SetStatus(GlyphUIText.Learn(d, Main.LocalPlayer.Arcane()), Color.LightSalmon);
+				if (!CanPick(d))
 					return;
-				}
-				if (d.Kind == GlyphKind.Seal && SealSlots == 0) {
-					SetStatus(GlyphUIText.Get("NeedSealSlot").Value, Color.LightSalmon);
-					return;
-				}
 				drag = d.Id;
 				dragSlot = -1;
 				SoundEngine.PlaySound(SoundID.MenuTick);
@@ -383,7 +431,11 @@ namespace ArcaneResonance.Content.Glyphs.UI
 				SoundEngine.PlaySound(SoundID.MenuTick);
 				return;
 			}
-			if (HoverCell(out int s, out int i) && SlotOpen(s) && i < drafts[s].Count) {
+			if (HoverCell(out int s, out int i) && SlotOpen(s)) {
+				if (i >= drafts[s].Count) {
+					SelectRow(s);
+					return;
+				}
 				preview.Select(s);
 				drag = drafts[s][i];
 				dragSlot = s;
@@ -402,19 +454,8 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			// M3-g5: a seal only goes into a seal cell; anywhere else it is simply put away (a lifted one stays out).
 			if (GlyphTable.Get(g)?.Kind == GlyphKind.Seal) {
 				GlyphBook book = GlyphAssemblySystem.Book;
-				if (book != null && HoverSeal(out int ts, out int tj)) {
-					preview.Select(ts);
-					if (book.SetSeal(ts, tj, g, Main.LocalPlayer)) {
-						GlyphAssemblySystem.SyncBook();
-						Burst(SealCenter(ts, tj), GlyphTable.Get(g));
-						SoundEngine.PlaySound(SoundID.Item4 with { Volume = 0.35f, Pitch = 0.5f });
-						SetStatus(M3GText.Get("UI.SealSet", "Page {0}: seal {1}").Format(ts + 1, GlyphTable.Get(g).DisplayName.Value), new Color(255, 214, 120));
-					}
-					else if (GlyphTable.Get(g).Ultimate && book.HasOtherUltimate(ts, tj))
-						SetStatus(M4BText.Get("UI.UltimateRefused", "This book already carries an ultimate glyph. A book holds only one.").Value, Color.IndianRed);
-					else
-						SetStatus(M3GText.Get("UI.SealRefused", "That seal is already on this page, or not researched.").Value, Color.IndianRed);
-				}
+				if (book != null && HoverSeal(out int ts, out int tj))
+					PlaceSeal(book, ts, tj, GlyphTable.Get(g));
 				else if (from == -2)
 					SoundEngine.PlaySound(SoundID.MenuClose with { Volume = 0.6f });
 				else if (HoverCell(out _, out _))
@@ -520,10 +561,10 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		public void DrawHeading(SpriteBatch sb, Rectangle area)
 		{
 			int live = CircleCaster.Live(Main.LocalPlayer);
-			string circles = live > 0 && !Dragging ? GlyphUIText.Format("CircleCount", live, CircleGlyphs.MaxPerPlayer) : "";
+			string circles = live > 0 && !Dragging ? GlyphUIText.Format("CircleCount", live) : "";
 			int right = area.Right - 44;
 			int room = right - (int)UiDraw.Width(circles, 1f) - area.Left - 10;
-			string caption = Dragging ? PlacementText(GlyphTable.Get(drag)) : statusTicks > 0 ? status : GlyphUIText.Get("Palette").Value;
+			string caption = Dragging ? PlacementText(GlyphTable.Get(drag)) : statusTicks > 0 ? status : GlyphUIText.Format("Palette", preview.Slot + 1);
 			if (Dragging && !GlyphTable.IsKind(drag, GlyphKind.Seal) && HoverCell(out int s, out int cell)
 				&& SlotOpen(s) && drafts[s].Count >= Capacity && cell < drafts[s].Count)
 				caption = GlyphUIText.Format("Replace", GlyphTable.Get(drafts[s][cell])?.DisplayName.Value ?? "?");
@@ -837,16 +878,6 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			UiDraw.Border(sb, page, pos, new Color(138, 209, 254));
 			List<PageRules.ReleasePreview> list = previewCache;
 			if (list == null || list.Count == 0) {
-				if (!Dragging && pauseAt[preview.Slot] >= 0) {
-					Rectangle button = layout.PauseButton;
-					button.Offset(Origin);
-					bool hot = button.Contains(Main.MouseScreen.ToPoint());
-					UiDraw.Rect(sb, button, hot ? new Color(77, 65, 105) : new Color(52, 43, 75));
-					string label = GlyphUIText.Format("InsertPause", pauseAt[preview.Slot] + 1);
-					UiDraw.Border(sb, UiDraw.Ellipsize(label, button.Width - 8, 1f), button.Center.ToVector2(), hot ? Ink.Gold : Ink.Cream, 0.5f, 0.5f);
-					if (hot)
-						HoverText(label);
-				}
 				string problem = ProblemText(preview.Slot);
 				if (!Dragging) {
 					float markX = UiDraw.Width(page, 1f) + 12;
@@ -870,10 +901,11 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			}
 			bool life = book?.HasSeal(preview.Slot, GlyphId.NameSeal) == true;
 			int pact = book?.HasSeal(preview.Slot, GlyphId.Pact) == true ? SpellCaster.PactCostOf(Main.LocalPlayer.statLifeMax2) : 0;
-			float lifeRate = life || pact > 0 ? PageRules.LifePerSecond(list, life, pact) : 0f;
+			int overflow = ForbiddenRules.OverflowCost(Main.LocalPlayer);
+			float lifeRate = PageRules.LifePerSecond(list, life, pact, overflow);
 			bool needsCore = book != null && book.Core.IsEmpty && book.HasSeal(preview.Slot, GlyphId.Convert);
 			string totals = life ? GlyphUIText.Format("LifeRotation", previewDps, lifeRate)
-				: pact > 0 ? GlyphUIText.Format("MixedRotation", previewDps, previewManaPerSecond, lifeRate)
+				: lifeRate > 0 ? GlyphUIText.Format("MixedRotation", previewDps, previewManaPerSecond, lifeRate)
 				: GlyphUIText.Format("RotationLine", previewDps, previewManaPerSecond);
 			string summary = needsCore ? GlyphUIText.Get("NoConvertCore").Value : totals;
 			string shownSummary = UiDraw.Ellipsize(summary, d.Width - left - (paged ? 132 : 0), 1f);
@@ -891,8 +923,9 @@ namespace ArcaneResonance.Content.Glyphs.UI
 				PageRules.ReleasePreview r = list[i];
 				string cast = GlyphUIText.Format("Cast", i + 1);
 				string spells = previewSpells[i];
-				string cost = life ? GlyphUIText.Format("LifeCost", SpellCaster.LifeCostOf(r.Mana) + pact)
-					: pact > 0 ? GlyphUIText.Format("MixedCost", r.Mana, pact) : GlyphUIText.Format("ManaCost", r.Mana);
+				int extraLife = SpellCaster.ExtraLife(r.Plan, life, pact, overflow);
+				string cost = life ? GlyphUIText.Format("LifeCost", SpellCaster.LifeCostOf(r.Mana) + extraLife)
+					: extraLife > 0 ? GlyphUIText.Format("MixedCost", r.Mana, extraLife) : GlyphUIText.Format("ManaCost", r.Mana);
 				string stats = GlyphUIText.Format("ReleaseLine", (int)MathF.Round(r.Damage), cost, r.Wait / 60f);
 				string warning = GlyphUIText.EtchWarning(r.Plan);
 				string info = warning != null ? GlyphUIText.Get(warning).Value : stats;
@@ -901,11 +934,15 @@ namespace ArcaneResonance.Content.Glyphs.UI
 				string visible = UiDraw.Ellipsize(info, room, 1f);
 				float infoX = d.Width - UiDraw.Width(visible, 1f);
 				UiDraw.Border(sb, UiDraw.Ellipsize(cast + "  " + spells, infoX - 10, 1f), lp, Color.White);
-				UiDraw.Border(sb, visible, lp + new Vector2(infoX, 0f), warning != null ? Color.LightSalmon : r.Capped ? gold : Ink.Cream);
+				UiDraw.Border(sb, visible, lp + new Vector2(infoX, 0f), warning != null ? Color.LightSalmon : r.ManaFactor < 0.999f ? gold : Ink.Cream);
 				if (!Dragging && new Rectangle((int)lp.X, (int)lp.Y, layout.Width, LineH).Contains(Main.MouseScreen.ToPoint())) {
-					string extra = GlyphUIText.Format("ReleaseDetails", r.Delay / 60f, r.Projectiles, SpellBalance.MaxProjectilesPerCast);
-					if (r.Capped)
-						extra += "\n" + GlyphUIText.Format("ArrangeCapped", (1f - r.Cap) * 100f);
+					int maxStage = book?.HasSeal(preview.Slot, GlyphId.Overload) == true ? 4 : 3;
+					string extra = GlyphUIText.Format("ReleaseDetails", r.Plan.PrimaryCount(1), r.Plan.PrimaryCount(maxStage));
+					int shards = r.Plan.SplitShards(maxStage);
+					if (shards > 0)
+						extra += "\n" + GlyphUIText.Format("SplitDetails", r.Plan.SplitShards(1), shards);
+					if (r.ManaFactor < 0.999f)
+						extra += "\n" + GlyphUIText.Format("ManaSaving", (1f - r.ManaFactor) * 100f);
 					UiCard.Show(Main.MouseScreen, cast, "", spells + "\n" + stats + (warning == null ? "" : "\n" + info),
 						crisp: true, footer: extra, width: CardWidth);
 				}

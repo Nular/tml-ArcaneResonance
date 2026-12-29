@@ -15,7 +15,7 @@ namespace ArcaneResonance.Content.Glyphs
 	public static class ForbiddenRules
 	{
 		/// <summary>Insight one release adds: every forbidden glyph of every sentence and sub-clause, a 逆时 read into the release, and a 名之缄 on the page. Several add up (m4-systems 1.2).</summary>
-		public static float InsightOf(in GlyphPage.Release rel, GlyphBook book)
+		public static float InsightOf(in GlyphPage.Release rel, bool nameSeal)
 		{
 			float sum = 0f;
 			Span<GlyphId> g = stackalloc GlyphId[SpellChain.MaxLength];
@@ -27,7 +27,7 @@ namespace ArcaneResonance.Content.Glyphs
 			}
 			if (rel.Rewind)
 				sum += SpellBalance.ForbiddenInsight(GlyphId.Rewind);
-			if (book != null && book.ActiveHasSeal(GlyphId.NameSeal))
+			if (nameSeal)
 				sum += SpellBalance.ForbiddenInsight(GlyphId.NameSeal);
 			return sum;
 		}
@@ -43,27 +43,15 @@ namespace ArcaneResonance.Content.Glyphs
 			return sum;
 		}
 
-		/// <summary>True when this release carries any forbidden glyph (so the overflow price and the insight apply).</summary>
-		public static bool Involves(in GlyphPage.Release rel, GlyphBook book) => InsightOf(rel, book) > 0f;
-
-		/// <summary>溢档 (insight tier 3): the price of a forbidden cast, 3% of max life, and the gate: below 30% of max life the cast does not leave the book (m4-systems 1.3).</summary>
-		public static bool OverflowRefuses(Player player) =>
-			InsightApi.Tier(player) >= InsightApi.TierOverflow && player.statLife < player.statLifeMax2 * SpellBalance.OverflowMinLife;
-
-		public static void PayOverflow(Player player)
+		public static int OverflowCost(Player player)
 		{
 			if (InsightApi.Tier(player) < InsightApi.TierOverflow)
-				return;
+				return 0;
 			// M4 T3 (t2-e 6.3): Stillness Amulet lowers the overflow price from 3% to 1.5%.
 			float rate = global::ArcaneResonance.Content.Accessories.StillnessAmulet.Worn(player)
 				? global::ArcaneResonance.Content.Accessories.StillnessAmulet.OverflowLifeCost
 				: SpellBalance.OverflowLifeCost;
-			int cost = Math.Min(Math.Max(1, (int)(player.statLifeMax2 * rate)), Math.Max(0, player.statLife - 1));
-			if (cost <= 0)
-				return;
-			player.statLife -= cost;
-			player.netLife = true;
-			CombatText.NewText(player.Hitbox, new Color(150, 90, 255), -cost);
+			return Math.Max(1, (int)(player.statLifeMax2 * rate));
 		}
 	}
 

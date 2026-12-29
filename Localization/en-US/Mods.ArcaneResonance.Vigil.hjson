@@ -14,7 +14,7 @@ History: “The night the gate fell, the paladins took down the bell’s clapper
 HistoryIron: “I’ll hold the gate. Get the wounded out. Cross when the bell rings.”
 HistoryGold: “Every recruit learns to ring the bell for the friend behind them.”
 Learned: You now know Ignite and Push. Use them on a hammer or in a glyph book.
-Station: Find a research table, desk or anvil. Wait for nearby bosses and events to clear.
+Station: Stand near a research table, research desk or anvil to engrave the hammer.
 Done: Hammer updated.
 Failed: Check the hammer and materials, then reopen the panel.
 Title: Vigil Hammer · Tier {0}

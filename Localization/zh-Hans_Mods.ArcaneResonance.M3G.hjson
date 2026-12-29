@@ -64,7 +64,6 @@ Projectiles: {
 }
 
 Tooltip.Seals: "  印：{0}"
-Pact.TooWeak: 生命低于一半时，契约印不能施放。
 
 UI: {
 	KindSeal: 印

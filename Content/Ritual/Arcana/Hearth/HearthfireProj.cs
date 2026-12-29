@@ -13,7 +13,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Hearth
 	/// <summary>
 	/// 炉心篝火 base effect (chosen-design 5.3): a hearth that stays where it was cast for 20 s, radius 25 tiles.
 	///   players inside: Cozy Fire and Warmth, +3 life per second (<see cref="HearthPlayer"/>);
-	///   enemies inside: burned once per second and set on fire; damage to a boss is capped at 6% of its max life (chosen-design 4.7);
+	///   enemies inside: burned once per second and set on fire;
 	///   its light is also what the Deerclops counter reads (<see cref="HearthLight"/>).
 	/// Drawn behind NPCs and every projectile; lines, sprites and particles only, no filled area (chosen-design 6.3).
 	/// The hearth does not move, so its world particles (embers, sparks) stay where they are born (M1-2).
@@ -24,9 +24,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Hearth
 		public const float Radius = 25 * 16f;
 		private const int FadeTicks = 40;
 		private static readonly Vector2 Squash = new(1f, 0.24f);
-
-		// 6% of a boss group's life for this base effect; the Eater of Worlds shares one budget (review 3.2).
-		private readonly global::ArcaneResonance.Content.Ritual.Arcana.VeinChain.ArcanaBossCap bossCap = new();
 
 		// Built at its real pixel radius and drawn at scale 1 (MagicCircle note, M1-4).
 		private static readonly MagicCircle Circle = new MagicCircle()
@@ -172,25 +169,14 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Hearth
 			return Inside(Projectile, nearest);
 		}
 
-		public override bool? CanHitNPC(NPC target)
-		{
-			if (bossCap.Spent(target))
-				return false;
-			return null;
-		}
-
 		public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
 		{
 			modifiers.HitDirectionOverride = 0;
-			int allow = bossCap.Allow(target, int.MaxValue);
-			if (allow < int.MaxValue)
-				modifiers.SetMaxDamage(Math.Max(1, allow));
 		}
 
 		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
 		{
 			target.AddBuff(BuffID.OnFire, 180);
-			bossCap.Add(target, damageDone);
 		}
 
 		public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)

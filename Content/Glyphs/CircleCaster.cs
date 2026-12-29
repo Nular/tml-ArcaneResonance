@@ -36,37 +36,13 @@ namespace ArcaneResonance.Content.Glyphs
 			if (kind != CircleKind.Amp)
 				at = SpellCaster.Ground(at);
 
-			KillOldest(player, CircleGlyphs.MaxPerPlayer - 1);
-
 			float dmg = totalDamage * CircleGlyphs.DamageMult(kind);
 			if (kind == CircleKind.Zone) {
 				int pulses = Math.Max(1, CircleGlyphs.LifeTicks(kind, code.Stage) / CircleGlyphs.ZonePulseTicks);
 				dmg /= pulses;
 			}
 			int damage = dmg <= 0f ? 0 : Math.Max(1, (int)dmg);
-			// ai[1] = spawn tick, so the oldest circle can be found on every client. 2^24 ticks = 77 hours.
-			float born = Main.GameUpdateCount % (1 << 24);
-			Projectile.NewProjectile(src, at, Vector2.Zero, ModContent.ProjectileType<CircleProj>(), damage, knockback, player.whoAmI, code.WithLead(true).PackChain(), born, code.PackMeta());
-		}
-
-		/// <summary>Kills this player's oldest circles until at most keep are left.</summary>
-		public static void KillOldest(Player player, int keep)
-		{
-			int type = ModContent.ProjectileType<CircleProj>();
-			while (true) {
-				int live = 0;
-				Projectile oldest = null;
-				foreach (Projectile p in Main.ActiveProjectiles) {
-					if (p.owner != player.whoAmI || p.type != type)
-						continue;
-					live++;
-					if (oldest == null || p.ai[1] < oldest.ai[1])
-						oldest = p;
-				}
-				if (live <= keep || oldest == null)
-					return;
-				oldest.Kill();
-			}
+			Projectile.NewProjectile(src, at, Vector2.Zero, ModContent.ProjectileType<CircleProj>(), damage, knockback, player.whoAmI, code.PackChain(), 0f, code.PackMeta());
 		}
 
 		/// <summary>Live circles of this player (for the UI / tooltip).</summary>

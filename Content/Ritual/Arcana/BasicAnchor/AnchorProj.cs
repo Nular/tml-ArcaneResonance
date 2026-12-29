@@ -14,7 +14,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.BasicAnchor
 	/// 通用锚定 base effect: an anchor drops out of the air onto the ground at the caster's feet and holds there for 20 s, a ring of 20 tiles round it.
 	///   enemies inside that are not bosses are slowed by a fifth (<see cref="AnchorDebuff"/>, put on once every 20 ticks on the server / in single player; vanilla syncs it);
 	///   players inside are not knocked back (<see cref="AnchorPlayer"/>, read on each client for its own player).
-	/// It does no damage, so there is nothing to cap against a boss, and a boss is not slowed either (chosen-design 4.7). The two colours are the core's two aspects
+	/// It slows ordinary enemies (chosen-design 4.7). The two colours are the core's two aspects
 	/// (ai[1], ai[2] = aspect + 1, see <see cref="GenericTint"/>); ai[0] carries the age for a client that joins in the middle (the owner writes it once a second).
 	/// Drawn behind NPCs and every projectile: lines, sprites and particles only, no filled area (chosen-design 6.3). Timers run in AI; PreDraw only reads, so the speed is the same
 	/// at 60 and 240 Hz.

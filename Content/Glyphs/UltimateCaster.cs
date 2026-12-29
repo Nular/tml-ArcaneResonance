@@ -34,13 +34,11 @@ namespace ArcaneResonance.Content.Glyphs
 	/// <summary>
 	/// Casts an ultimate (M4 T2-B, m4-systems 3.2). Called once by <see cref="SpellCaster.CastGroup"/>, after the normal release of a charge held to
 	/// <see cref="SpellBalance.UltimateMinStage"/> or more, when the held page carries an ultimate seal and the cooldown is ready; costs no mana.
-	/// Total damage = 3 s of the book's output at the arrangement ceiling = W x (3 x 60 / UseTime) x 1.61 x zones, divided by the hits its shape can make on one target.
-	/// Every projectile carries the release's tag, so the hit ledger of the same release (10% of a Boss) and the ultimate's own 6% both apply, and the smaller wins.
+	/// Its total damage scales with the book's damage and casting bonuses, divided over the shape's hits or projectiles.
 	/// </summary>
 	public static class UltimateCaster
 	{
-		/// <summary>Projectiles each shape adds (for the live cap of 60 per player).</summary>
-		public static int ProjectilesOf(GlyphId id) => id switch {
+		private static int ProjectilesOf(GlyphId id) => id switch {
 			GlyphId.Starshatter => SpellBalance.ShatterShards,
 			GlyphId.Starfall => SpellBalance.StarfallStars,
 			_ => 1,
@@ -50,7 +48,7 @@ namespace ArcaneResonance.Content.Glyphs
 		public static float Total(Player player, Item book, CrystalData core, float sealBody)
 		{
 			float seconds = SpellBalance.UltimateSeconds * 60f / SpellBalance.UseTime;
-			return player.GetWeaponDamage(book) * seconds * SpellBalance.ArrangeCap * SpellCaster.DamageZone(player, default, core, sealBody);
+			return player.GetWeaponDamage(book) * seconds * SpellBalance.UltimateDamageScale * SpellCaster.DamageZone(player, default, core, sealBody);
 		}
 
 		/// <summary>The cursor, held to 32 tiles from the caster like the strike form's.</summary>
@@ -61,20 +59,20 @@ namespace ArcaneResonance.Content.Glyphs
 			return off.Length() > range ? player.Center + off.SafeNormalize(Vector2.UnitX) * range : Main.MouseWorld;
 		}
 
-		/// <summary>Spawns the shape. False (nothing spawned, cooldown untouched) when the player has no room for it under the live cap.</summary>
-		public static bool Cast(Player player, Item book, GlyphId id, uint tag, float total, int liveCap)
+		/// <summary>Spawns the shape and returns whether it created a projectile.</summary>
+		public static bool Cast(Player player, Item book, GlyphId id, float total)
 		{
-			if (player.Casting().LiveModProjectiles() + ProjectilesOf(id) > liveCap)
+			if (SpellCaster.ProjectileRoom(player) < ProjectilesOf(id))
 				return false;
 			IEntitySource src = player.GetSource_ItemUse(book);
 			Vector2 at = Cursor(player);
 			float kb = 4f;
+			bool spawned = false;
 			switch (id) {
 				case GlyphId.Sunfall: {
 					Vector2 center = new(at.X, at.Y - SpellBalance.SunfallSkyGap + SpellBalance.SunfallHeight * 0.5f);
 					int damage = Math.Max(1, (int)(total / SpellBalance.SunfallHits));
-					Register(Projectile.NewProjectile(src, center, Vector2.Zero, ModContent.ProjectileType<UltimateSunfallProj>(), damage, kb, player.whoAmI), tag);
-					break;
+					return Spawn<UltimateSunfallProj>(src, center, Vector2.Zero, damage, kb, player.whoAmI);
 				}
 				case GlyphId.Starshatter: {
 					int damage = Math.Max(1, (int)(total / SpellBalance.ShatterShards));
@@ -82,14 +80,13 @@ namespace ArcaneResonance.Content.Glyphs
 					for (int i = 0; i < SpellBalance.ShatterShards; i++) {
 						float a = start + MathHelper.TwoPi * i / SpellBalance.ShatterShards + Main.rand.NextFloat(-0.08f, 0.08f);
 						Vector2 vel = a.ToRotationVector2() * SpellBalance.ShatterSpeed * Main.rand.NextFloat(0.85f, 1.15f);
-						Register(Projectile.NewProjectile(src, at, vel, ModContent.ProjectileType<UltimateShardProj>(), damage, kb, player.whoAmI), tag);
+						spawned |= Spawn<UltimateShardProj>(src, at, vel, damage, kb, player.whoAmI);
 					}
 					break;
 				}
 				case GlyphId.NebulaFall: {
 					int damage = Math.Max(1, (int)total);
-					Register(Projectile.NewProjectile(src, at, Vector2.Zero, ModContent.ProjectileType<UltimateNebulaProj>(), damage, kb, player.whoAmI), tag);
-					break;
+					return Spawn<UltimateNebulaProj>(src, at, Vector2.Zero, damage, kb, player.whoAmI);
 				}
 				case GlyphId.Starfall: {
 					int damage = Math.Max(1, (int)(total / SpellBalance.StarfallStars));
@@ -101,28 +98,21 @@ namespace ArcaneResonance.Content.Glyphs
 						point = SpellCaster.Ground(point);
 						Vector2 from = point + new Vector2(-16f * 14f, -16f * 44f);
 						from.Y = Math.Max(from.Y, 160f);
-						Register(Projectile.NewProjectile(src, from, Vector2.Zero, ModContent.ProjectileType<UltimateStarProj>(), damage, kb, player.whoAmI, point.X, point.Y, i * 7f), tag);
+						spawned |= Spawn<UltimateStarProj>(src, from, Vector2.Zero, damage, kb, player.whoAmI, point.X, point.Y, i * 7f);
 					}
 					break;
 				}
 				default:
 					return false;
 			}
-			return true;
+			return spawned;
 		}
 
-		private static void Register(int who, uint tag)
+		private static bool Spawn<T>(IEntitySource source, Vector2 at, Vector2 velocity, int damage, float knockback, int owner,
+			float ai0 = 0f, float ai1 = 0f, float ai2 = 0f) where T : ModProjectile
 		{
-			if (who >= 0 && who < Main.maxProjectiles)
-				GlyphPayloads.RegisterReleaseTag(who, tag);
+			int who = Projectile.NewProjectile(source, at, velocity, ModContent.ProjectileType<T>(), damage, knockback, owner, ai0, ai1, ai2);
+			return who >= 0 && who < Main.maxProjectiles;
 		}
-	}
-
-	/// <summary>Clears the 6% ledgers when the mod unloads.</summary>
-	public sealed class UltimateSystem : ModSystem
-	{
-		public override void Unload() => UltimateLedger.Unload();
-
-		public override void OnWorldUnload() => UltimateLedger.Unload();
 	}
 }

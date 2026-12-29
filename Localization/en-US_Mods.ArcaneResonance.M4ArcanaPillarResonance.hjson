@@ -19,7 +19,7 @@ Items: {
 		DisplayName: Pillar Resonance: Solar Sigil
 		Tooltip:
 			'''
-			Bursts a square in the pillar's colours at the cursor; a boss takes at most 6% of its max life
+			Bursts a square in the pillar's colours at the cursor
 			In the moon event, aim at the solar pillar: its shield is 25% lower, and a matching core earns you its ember
 			"Aim it at a celestial pillar, and that pillar's shield drops."
 			'''
@@ -29,7 +29,7 @@ Items: {
 		DisplayName: Pillar Resonance: Vortex Sigil
 		Tooltip:
 			'''
-			Bursts a square in the pillar's colours at the cursor; a boss takes at most 6% of its max life
+			Bursts a square in the pillar's colours at the cursor
 			In the moon event, aim at the vortex pillar: its shield is 25% lower, and a matching core earns you its ember
 			"Aim it at a celestial pillar, and that pillar's shield drops."
 			'''
@@ -39,7 +39,7 @@ Items: {
 		DisplayName: Pillar Resonance: Nebula Sigil
 		Tooltip:
 			'''
-			Bursts a square in the pillar's colours at the cursor; a boss takes at most 6% of its max life
+			Bursts a square in the pillar's colours at the cursor
 			In the moon event, aim at the nebula pillar: its shield is 25% lower, and a matching core earns you its ember
 			"Aim it at a celestial pillar, and that pillar's shield drops."
 			'''
@@ -49,7 +49,7 @@ Items: {
 		DisplayName: Pillar Resonance: Stardust Sigil
 		Tooltip:
 			'''
-			Bursts a square in the pillar's colours at the cursor; a boss takes at most 6% of its max life
+			Bursts a square in the pillar's colours at the cursor
 			In the moon event, aim at the stardust pillar: its shield is 25% lower, and a matching core earns you its ember
 			"Aim it at a celestial pillar, and that pillar's shield drops."
 			'''

@@ -55,9 +55,9 @@ internal static partial class FirstStepsRegression
 			culture.SetValue(LanguageManager.Instance, GameCulture.FromName("en-US"));
 			Main.gameMenu = true;
 			Main.hardMode = NPC.downedBoss1 = NPC.downedBoss2 = NPC.downedBoss3 = false;
-			Player player = Main.player[Main.myPlayer] = new Player { active = true, whoAmI = Main.myPlayer, statMana = 20 };
+			Player player = Main.player[Main.myPlayer] = new Player { active = true, whoAmI = Main.myPlayer, statMana = 20, statLife = 100, statLifeMax2 = 100 };
 			ModPlayer[] parts = { new ArcanePlayer(), new ResearchPlayer(), new CodexPlayer(), new CastingPlayer(),
-				new LimitAccumulator(), new PoolSwallowPlayer(), new VigilPlayer() };
+				new LimitAccumulator(), new PoolSwallowPlayer(), new VigilPlayer(), new ArcaneResonance.Content.Research.Insight.InsightPlayer(), new GlyphPlayer() };
 			typeof(Player).GetField("modPlayers", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).SetValue(player, parts);
 			for (ushort i = 0; i < parts.Length; i++) {
 				typeof(ModType<Player>).GetProperty("Entity").SetValue(parts[i], player);
@@ -519,11 +519,11 @@ internal static partial class FirstStepsRegression
 				&& string.Format((string)table["TryScan"], "ABC", 29).Contains("ABC"));
 			var rain = codex["Entries"]["rite"]["rain"];
 			var rite = mod["Ritual"]["Rite"];
-			check(lang + " 装订预警与插顿确认能显示页码、耗魔和格号",
+			check(lang + " 装订前显示耗魔，右键快装提示显示当前页码",
 				string.Format((string)rite["RebindRead"], 3, 2).Contains("3")
 				&& string.Format((string)rite["RebindCost"], 4, 16, 42).Contains("42")
-				&& string.Format((string)rite["RebindBlocked"], "2, 5").Contains("2, 5")
-				&& string.Format((string)mod["Glyphs"]["Assembly"]["InsertPause"], 7).Contains("7"));
+				&& string.Format((string)mod["Glyphs"]["Assembly"]["Palette"], 3).Contains("3")
+				&& string.Format((string)mod["Glyphs"]["Assembly"]["PageFull"], 6).Contains("6"));
 			string herb = lang == "zh-Hans" ? "幌菊" : "Waterleaf";
 			check(lang + " 祈雨材料、摆法和路线有译文", ((string)rain["Obtain"]).Contains(herb)
 				&& ((string)rain["Brief"]).Contains(herb) && !((string)rain["Obtain"]).Contains("Blinkroot")

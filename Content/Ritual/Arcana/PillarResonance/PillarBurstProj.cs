@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Fx;
-using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -14,7 +13,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 {
 	/// <summary>
 	/// 四柱共振 base effect (chosen-design 5.1: "对应魔素的大爆发"): a square circle in the colours of the pillar's two aspects stands up at the cursor, charges for 0.5 s,
-	/// and bursts once, radius 12 tiles. One hit on every enemy inside; damage to a boss at most 6% of its max life (<see cref="ArcanaBossCap"/>). ai[0] = the row of
+	/// and bursts once, radius 12 tiles. One hit on every enemy inside. ai[0] = the row of
 	/// <see cref="PillarResonanceRite.Rows"/> (picks the colours). It does not move, so its world particles stay where they are born. Timers run in AI; PreDraw only reads.
 	/// </summary>
 	public sealed class PillarBurstProj : ModProjectile
@@ -23,8 +22,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 		public const int ChargeTicks = 30;
 		public const int AfterTicks = 36;
 		private const int HitWindow = 3;
-
-		private readonly ArcanaBossCap bossCap = new();
 
 		private static readonly MagicCircle Circle = new MagicCircle()
 			.Ring(Radius, 3f)
@@ -124,17 +121,10 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 			return Vector2.DistanceSquared(Projectile.Center, nearest) <= Radius * Radius;
 		}
 
-		public override bool? CanHitNPC(NPC target) => bossCap.Spent(target) ? false : null;
-
 		public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
 		{
 			modifiers.HitDirectionOverride = target.Center.X >= Projectile.Center.X ? 1 : -1;
-			int allow = bossCap.Allow(target, int.MaxValue);
-			if (allow < int.MaxValue)
-				modifiers.SetMaxDamage(Math.Max(1, allow));
 		}
-
-		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) => bossCap.Add(target, damageDone);
 
 		public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI) =>
 			behindNPCs.Add(index);

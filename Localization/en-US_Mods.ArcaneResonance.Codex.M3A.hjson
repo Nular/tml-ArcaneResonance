@@ -52,7 +52,7 @@ Entries: {
 			What:
 				'''
 				· Tuning slot: a mana pool has 1 slot for a crystal of tier 2 or more. Every aspect the crystal carries counts.
-				· Cheaper spells: within 6 tiles of the pool, glyph spells of a tuned aspect cost 10% less mana. It does not add to the book core's cut of the same aspect, the larger one counts, and the total cut stays at 35%.
+				· Within 6 tiles of the deep pool, matching spells cost 10% less mana. Add a matching core and a 100 mana cast costs 81.
 				· Output: when the aspect of the slot crystal is the tendency of the pool's aura cell (a tendency a tuning tower has changed also counts), the pool fills 1.2 times as fast.
 				· Regen beside the pool: 2 per second before the Wall of Flesh, 4 after it, 6 after Plantera.
 				'''

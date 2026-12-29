@@ -22,7 +22,7 @@ namespace ArcaneResonance.Content.Glyphs
 	/// 字形书 (chosen-design 9, 11.1): up to 6 slots, open count by binding tier (<see cref="Tier"/>, M3 5.2,
 	/// <see cref="SpellBalance.SlotsNow"/>), each holding a 页 (M3-g1, m3-glyph-combo 3: a left-to-right sequence of
 	/// up to 12 glyphs, read a few sentences at a time — <see cref="GlyphPage"/>); an optional book core crystal.
-	/// Left: hold to charge 1-3 stages, release to cast the page's next release. Right (in the world): next slot.
+	/// Left: hold to charge 1-3 stages (4 with Overload), release to cast the page's next release. Right (in the world): next slot.
 	/// In the inventory: right-click = next preset single-sentence page for the active slot; with a crystal on the
 	/// cursor = set the core; Shift + right-click = take the core out. Data lives on the item (save + NetSend).
 	/// M3-g1 (design 10 step 1, 7.4): save v4, "pages" replaces "chains"; a v1-v3 book's old chains are not converted
@@ -149,28 +149,19 @@ namespace ArcaneResonance.Content.Glyphs
 
 		public bool ActiveHasSeal(GlyphId seal) => HasSeal(active, seal);
 
-		/// <summary>M4 T2-B: the ultimate seal in an open cell of the active page, or <see cref="GlyphId.None"/>. A book carries at most one ultimate in all (m4-systems 3.2).</summary>
-		public GlyphId ActiveUltimate()
+		internal int ActiveUltimates(Span<GlyphId> result)
 		{
-			GlyphId[] cells = SealsOf(active);
-			int open = Math.Min(cells.Length, SpellBalance.SealSlotsFor(tier));
-			for (int i = 0; i < open; i++) {
-				if (GlyphTable.Get(cells[i])?.Ultimate == true)
-					return cells[i];
-			}
-			return GlyphId.None;
+			int count = 0;
+			foreach (GlyphId seal in SealsOf(active).AsSpan(0, SpellBalance.SealSlotsFor(tier)))
+				if (GlyphTable.Get(seal)?.Ultimate == true)
+					result[count++] = seal;
+			return count;
 		}
 
-		/// <summary>True when any seal cell of the book, open or not, holds an ultimate other than the one in (<paramref name="slot"/>, <paramref name="cell"/>).</summary>
-		public bool HasOtherUltimate(int slot, int cell)
+		internal void SelectPage(int slot)
 		{
-			for (int s = 0; s < seals.Length; s++) {
-				for (int i = 0; i < seals[s].Length; i++) {
-					if ((s != slot || i != cell) && GlyphTable.Get(seals[s][i])?.Ultimate == true)
-						return true;
-				}
-			}
-			return false;
+			if (slot >= 0 && slot < SpellBalance.SlotsNow(tier))
+				active = (byte)slot;
 		}
 
 		/// <summary>
@@ -190,8 +181,6 @@ namespace ArcaneResonance.Content.Glyphs
 					if (i != cell && seals[slot][i] == seal)
 						return false;
 				}
-				if (def.Ultimate && HasOtherUltimate(slot, cell)) // M4 T2-B: one ultimate per book, not one per page
-					return false;
 			}
 			seals[slot][cell] = seal;
 			return true;
@@ -370,21 +359,22 @@ namespace ArcaneResonance.Content.Glyphs
 			if (rel.Sentences.Length == 0)
 				return false;
 			Item.useTime = Item.useAnimation = Math.Max(1, rel.Final ? Math.Max(rel.Delay, SpellBalance.MinCycle) : rel.Delay);
-			// M3-g5 契约: below half life the page cannot be cast (it never kills, m3-systems 5.2).
-			if (!SpellCaster.PactAllows(player, this)) {
+			int mana = SpellCaster.ManaCost(rel, Tier, 1, Core);
+			int life = SpellCaster.LifeCost(player, this, rel, mana);
+			if (!SpellCaster.LifeAllows(player, life)) {
 				if (Main.GameUpdateCount - lockedMessageTick > 60) {
 					lockedMessageTick = Main.GameUpdateCount;
-					Main.NewText(M3GText.Get("Pact.TooWeak", "The Pact seal will not answer below half life.").Value, Color.Orange);
+					Main.NewText(UI.GlyphUIText.Format("NeedLife", life), Color.Orange);
 				}
 				return false;
 			}
-			return SpellCaster.Affordable(player, this, rel, 1) || (player.manaFlower && !ActiveHasSeal(GlyphId.NameSeal));
+			return ActiveHasSeal(GlyphId.NameSeal) || player.statMana >= mana || player.manaFlower;
 		}
 
 		public override bool? UseItem(Player player)
 		{
 			if (player.altFunctionUse == 2 && player.whoAmI == Main.myPlayer && player.ItemAnimationJustStarted) {
-				active = (byte)((active + 1) % SpellBalance.SlotsNow(tier));
+				SelectPage((active + 1) % SpellBalance.SlotsNow(tier));
 				GlyphPage.Parsed parsed = ActiveParsed;
 				SpellChain preview = parsed.Sentences.Length > 0 ? parsed.Sentences[0] : SpellChain.Presets[0];
 				var look = new SpellLook(new SpellCode(preview, 1, SpellCaster.ColorAspect(preview, Core), false));
@@ -562,7 +552,7 @@ namespace ArcaneResonance.Content.Glyphs
 					_ => UI.GlyphUIText.Get("Problem." + problem).Value,
 				};
 				string text = (problem == PageProblem.NotResearched ? GlyphText.SlotLocked : GlyphText.SlotLine).Format(mark, s + 1, display);
-				Color color = GlyphPage.ReleaseConflict(problem) ? Color.Orange : Color.Gray;
+				Color color = Color.Gray;
 				if (unlocked) {
 					color = Color.LightGray;
 					if (s == active && parsed.Sentences.Length > 0) {
@@ -580,23 +570,25 @@ namespace ArcaneResonance.Content.Glyphs
 			if (canReadActive) {
 				GlyphPage.Release rel = GlyphPage.PlanRelease(ActiveParsed, tier, ActiveCursor(player));
 				bool life = ActiveHasSeal(GlyphId.NameSeal);
-				int pact = ActiveHasSeal(GlyphId.Pact) ? SpellCaster.PactCostOf(player.statLifeMax2) : 0;
+				int extraLife = SpellCaster.LifeCost(player, this, rel, 0);
 				var costs = new int[ActiveHasSeal(GlyphId.Overload) ? 4 : 3];
 				for (int stage = 1; stage <= costs.Length; stage++) {
 					int mana = SpellCaster.ManaCost(rel, tier, stage, Core);
-					costs[stage - 1] = life ? SpellCaster.LifeCostOf(mana) + pact : mana;
+					costs[stage - 1] = life ? SpellCaster.LifeCostOf(mana) + extraLife : mana;
 				}
 				string amounts = string.Join(" / ", costs);
 				string stats = life ? GlyphText.LifeStatsLine.Format(amounts)
-					: pact > 0 ? GlyphText.PactStatsLine.Format(amounts, pact) : GlyphText.StatsLine.Format(amounts);
+					: extraLife > 0 ? GlyphText.PactStatsLine.Format(amounts, extraLife) : GlyphText.StatsLine.Format(amounts);
 				tooltips.Add(new TooltipLine(Mod, "GlyphStats", stats));
 			}
 			// M4 T2-B: the ultimate on the active page and its cooldown (it lets go on the next release held to a full charge).
-			GlyphId ult = ActiveUltimate();
-			if (ult != GlyphId.None) {
+			Span<GlyphId> ultimates = stackalloc GlyphId[SpellBalance.MaxSealSlots];
+			int count = ActiveUltimates(ultimates);
+			for (int i = 0; i < count; i++) {
+				GlyphId ult = ultimates[i];
 				UltimatePlayer up = player.GetModPlayer<UltimatePlayer>();
 				string state = up.Ready ? M4BText.Get("Tooltip.UltimateReady", "ready").Value : M4BText.Get("Tooltip.UltimateWait", "{0} s").Format((up.Cooldown + 59) / 60);
-				tooltips.Add(new TooltipLine(Mod, "GlyphUltimate", M4BText.Get("Tooltip.Ultimate", "Ultimate: {0} ({1})").Format(GlyphTable.Get(ult).DisplayName.Value, state)) { OverrideColor = new Color(255, 190, 120) });
+				tooltips.Add(new TooltipLine(Mod, "GlyphUltimate" + i, M4BText.Get("Tooltip.Ultimate", "Ultimate: {0} ({1})").Format(GlyphTable.Get(ult).DisplayName.Value, state)) { OverrideColor = new Color(255, 190, 120) });
 			}
 			if (!Core.IsEmpty) {
 				string core = GlyphText.CoreLine.Format(Core.AspectText, Core.Quality, BookCore.BodyBonus(Core) * 100f);
@@ -690,8 +682,6 @@ namespace ArcaneResonance.Content.Glyphs
 					int i = p * SpellBalance.MaxSealSlots + c;
 					var g = i < flat.Length ? (GlyphId)flat[i] : GlyphId.None;
 					if (GlyphTable.Get(g)?.Kind != GlyphKind.Seal || Array.IndexOf(seals[p], g) >= 0)
-						g = GlyphId.None;
-					else if (GlyphTable.Get(g).Ultimate && HasOtherUltimate(p, c)) // M4 T2-B: a second ultimate in a save or a packet is dropped
 						g = GlyphId.None;
 					seals[p][c] = g;
 				}

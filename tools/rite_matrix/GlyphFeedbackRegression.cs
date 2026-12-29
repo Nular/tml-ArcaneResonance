@@ -41,8 +41,15 @@ internal static class GlyphFeedbackRegression
 			check(name, result == expected && cell == at && issue == reason);
 		}
 		const SpellChain.Issue none = SpellChain.Issue.None;
-		Problem("跳过多格法术、双诵后标出连锁与分裂冲突的格子", PageProblem.Rule, 7, SpellChain.Issue.SplitChain,
-			Bolt, Ignite, DoubleCast, Touch, Push, Strike, Split, Chain);
+		Problem("跳过多格法术、双诵后标出第二个分裂", PageProblem.Rule, 7, SpellChain.Issue.Duplicate,
+			Bolt, Ignite, DoubleCast, Touch, Push, Strike, Split, Split);
+		var fast = new List<GlyphId>();
+		check("右键依次添入已选行，满行保留原有顺序",
+			PageRules.Append(fast, 3, Bolt) == 0 && PageRules.Append(fast, 3, Split) == 1
+			&& PageRules.Append(fast, 3, Chain) == 2 && PageRules.Append(fast, 3, Ignite) == -1
+			&& fast.SequenceEqual(new[] { Bolt, Split, Chain }) && GlyphPage.Check(fast.ToArray(), null, 8, out _) == PageProblem.None);
+		var seals = new[] { Echo, GlyphId.None };
+		check("右键印只填已解锁的空位", PageRules.FreeSeal(seals, 1) == -1 && PageRules.FreeSeal(seals, 2) == 1);
 		Problem("重复的字形标第二格", PageProblem.Rule, 2, SpellChain.Issue.Duplicate, Bolt, Freeze, Freeze);
 		Problem("相位放在页首时指出与触碰冲突的相位", PageProblem.HeadBad, 0, SpellChain.Issue.Phase, Phase, Touch);
 		Problem("没接后续法术时标出触发", PageProblem.TriggerEmpty, 2, none, Bolt, Ignite, Trigger);
@@ -56,9 +63,14 @@ internal static class GlyphFeedbackRegression
 		check("只有本页实际使用的页首才与法术分隔", layout.Cell(0, 1, 0).X == layout.Cell(0, 0, 0).X + layout.CellStride
 			&& layout.Cell(0, 1, 1).X == layout.Cell(0, 1, 0).X + AssemblyLayout.HeadGap
 			&& layout.Cell(0, 2, 1).X == layout.Cell(0, 1, 1).X + layout.CellStride);
-		check("页首说明同时取决于书和字形，连锁、分裂不进页首",
+		check("有页首时连锁和分裂能应用到整页",
 			Place(Etch, 0) == "PlaceModifierBody" && Place(Etch) == "PlaceModifier"
-			&& Place(Chain) == "PlaceModifierBody" && Place(Split) == "PlaceModifierBody");
+			&& Place(Chain) == "PlaceModifier" && Place(Split) == "PlaceModifier");
+		var shared = new[] { Split, Chain, GlyphId.Ray, Summon, Orbit, Eclipse, VoidStep };
+		var parsed = GlyphPage.Parse(shared, 2);
+		check("两格页首让射线、召唤、环绕、星蚀与虚步都能分裂连锁",
+			GlyphPage.Check(shared, null, 8, out _) == PageProblem.None && parsed.Head.Length == 2 &&
+			Enumerable.Range(0, 5).All(i => GlyphPage.Effective(parsed, i).Has(Split) && GlyphPage.Effective(parsed, i).Has(Chain)));
 		check("触发、定时、顿和印分别说明放置位置",
 			Place(Trigger) == "PlaceTrigger" && Place(Timer) == "PlaceTimer" && Place(Pause) == "PlacePause"
 			&& Place(Echo, seals: 0) == "NeedSealSlot" && Place(Echo) == "PlaceSeal");
@@ -71,12 +83,27 @@ internal static class GlyphFeedbackRegression
 			Warning(Etch, Bolt, Ignite) == null && Warning(Bolt, Push, Etch, Detonate) == "EtchSpent");
 
 		var releases = new List<PageRules.ReleasePreview> {
-			new(1, 30, 30, 3, 1, 1, 1, 1, false), new(1, 30, 30, 5, 1, 1, 1, 1, true),
+			new(default, 30, 3, 1, 1), new(default, 30, 5, 1, 1),
 		};
 		check("名之缄的生命消耗逐发向上取整", PageRules.LifePerSecond(releases, true, 0) == 5);
 		int pact = SpellCaster.PactCostOf(400);
 		check("契约每发另付生命，与名之缄叠加时也逐发计算", pact == 12
 			&& PageRules.LifePerSecond(releases, false, pact) == 24 && PageRules.LifePerSecond(releases, true, pact) == 29);
+		var low = new Player { statLifeMax2 = 400, statLife = 13 };
+		check("剩 13 生命也可支付 12 点契约，低血量不再封锁施法",
+			SpellCaster.LifeAllows(low, pact) && !SpellCaster.LifeAllows(low, pact + 1));
+		var forbidden = GlyphPage.PlanRelease(GlyphPage.Parse(new[] { Bolt, Ignite }, 0), 8, 0);
+		check("契约与溢档合并计价，只有禁忌法术支付额外生命",
+			SpellCaster.ExtraLife(forbidden, false, pact, 12) == 12 && SpellCaster.ExtraLife(forbidden, true, pact, 12) == 24);
+		var bills = new ArcaneResonance.Common.Players.LimitAccumulator();
+		bills.SetCastManaCut(SpellCaster.CombinedManaCut(0.15f, 0.10f));
+		bills.AddManaCut(0.25f);
+		check("共鸣、调谐与吞池相乘，35% 以上继续省魔", Math.Abs(bills.ManaCutNow - 0.42625f) < 0.0001f);
+		float Damage(float gear, bool magic) => ArcaneResonance.Common.Players.ArcaneZones.Compose(0.5f, gear, 0.1f, 0.2f, magic);
+		check("研究第 40 个字形和高阶书芯均有收益", Math.Abs(SpellBalance.BodyBonus(40, 0.12f) - 0.52f) < 0.0001f);
+		check("身上已有多项加成时装备和环境仍然生效",
+			Math.Abs(Damage(0.3f, true) - 1.5f * 1.3f * 1.1f * 1.2f) < 0.0001f
+			&& Damage(0.3f, true) > Damage(0.2f, true) && Math.Abs(Damage(0.3f, false) - 1.43f) < 0.0001f);
 		var screen = new Rectangle(0, 0, 758, 426);
 		check("鼠标在四角时字形卡都能完整显示且避开鼠标", new[] {
 			new Point(15, 8), new Point(750, 416), new Point(749, 10), new Point(10, 420), screen.Center,

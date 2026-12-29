@@ -269,13 +269,16 @@ namespace ArcaneResonance.Content.Glyphs
 				sb.Draw(FxTextures.Glow, foot - Main.screenPosition, null, look.AccentGlow(k * 0.25f * pulse), 0f, FxTextures.Glow.Size() / 2f, new Vector2(7f, 7f * Squash), SpriteEffects.None, 0f);
 			}
 
-			// M4 T2-B: a full charge on a page with a ready ultimate shows its rune above the hand ("冷却好了，下一次蓄满就会放出"). Only the owner knows the cooldown.
-			if (Projectile.owner == Main.myPlayer && CastStage >= SpellBalance.UltimateMinStage && Owner.HeldItem?.ModItem is GlyphBook ultBook
-				&& ultBook.ActiveUltimate() is GlyphId ult && ult != GlyphId.None && Owner.GetModPlayer<UltimatePlayer>().Ready) {
+			if (Projectile.owner == Main.myPlayer && CastStage >= SpellBalance.UltimateMinStage
+				&& Owner.HeldItem?.ModItem is GlyphBook ultBook && Owner.GetModPlayer<UltimatePlayer>().Ready) {
+				Span<GlyphId> ultimates = stackalloc GlyphId[SpellBalance.MaxSealSlots];
+				int count = ultBook.ActiveUltimates(ultimates);
 				float beat = 0.75f + 0.25f * MathF.Sin(time * 8f);
-				Vector2 above = hand - new Vector2(0f, 34f);
-				sb.Draw(FxTextures.Glow, above - Main.screenPosition, null, look.AccentGlow(k * 0.6f * beat), 0f, FxTextures.Glow.Size() / 2f, 0.9f, SpriteEffects.None, 0f);
-				GlyphRunes.Draw(sb, ult, above - Main.screenPosition, look.Core(k), time, 1.2f);
+				for (int i = 0; i < count; i++) {
+					Vector2 above = hand + new Vector2((i - (count - 1) * 0.5f) * 30f, -34f);
+					sb.Draw(FxTextures.Glow, above - Main.screenPosition, null, look.AccentGlow(k * 0.6f * beat), 0f, FxTextures.Glow.Size() / 2f, 0.9f, SpriteEffects.None, 0f);
+					GlyphRunes.Draw(sb, ultimates[i], above - Main.screenPosition, look.Core(k), time, 1.2f);
+				}
 			}
 
 			// The chain's glyphs, standing in a row in front of the hand, light up one after another.

@@ -11,7 +11,7 @@ namespace ArcaneResonance.Content.World
 	/// Environment zone from the player's aura cell (plan.md 4.2 C1, M1 review 2.4, chosen-design 8.3):
 	/// <see cref="AuraSystem.SpellFactor"/> - 1 goes into <see cref="ArcaneZones.AddEnv"/> every tick (drained -10%,
 	/// dense up to +12%, high dissonance -10%, scaled by the AuraAffectsSpells setting). ArcaneZones adds it to the other
-	/// environment sources, clamps the zone and the stage cap, so nothing here multiplies damage directly.
+	/// environment sources, combines their bonuses, so nothing here multiplies damage directly.
 	/// shortcut: a multiplayer client skips a cell that is still all zero (aura 0, dissonance 0, no tendency): that is a cell the
 	/// server has not sent yet, and reading it as "drained" would cut damage by 10% for a moment after joining or teleporting.
 	/// A truly drained-to-0 cell with nothing else in it is skipped too until it changes; rare, and it only loses the -10%.
