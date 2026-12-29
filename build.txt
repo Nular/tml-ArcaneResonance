@@ -1,6 +1,6 @@
 displayName = Arcane Resonance
 author = ArcaneResonance Team
-version = 0.0.3
+version = 0.0.4
 side = Both
 hideCode = false
 hideResources = false

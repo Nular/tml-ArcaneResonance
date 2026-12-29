@@ -190,6 +190,7 @@ internal static partial class FirstStepsRegression
 			TimedWards(check);
 			RequiemDiagram(player, check);
 			Calling(player, check);
+			RiteOfferings(player, check);
 			OreRoute(player, check);
 			Texts(check);
 		}

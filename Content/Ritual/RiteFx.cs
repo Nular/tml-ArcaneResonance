@@ -77,7 +77,7 @@ namespace ArcaneResonance.Content.Ritual
 		private static readonly Dictionary<int, int> flicker = new();
 		private static readonly Dictionary<int, RiteEventKind> lastEvent = new();
 		private static readonly List<int> flickerKeys = new();
-		private static readonly List<(Vector2 c, float k, float progress, Color color, MagicCircle circle)> runes = new();
+		private static readonly List<(RiteCoreTE core, Vector2 c, float k, float progress, Color color, MagicCircle circle)> runes = new();
 
 		public override void Load()
 		{
@@ -343,7 +343,7 @@ namespace ArcaneResonance.Content.Ritual
 				else
 					FxPrim.Beam(r.Center, r.Center - new Vector2(0f, 40f + 260f * r.ProgressFraction), 10f, FxColor.Glow(col, k * 0.4f));
 				DrawEventLines(r, time, k);
-				runes.Add((floor, k, progress, c, circle));
+				runes.Add((r, floor, k, progress, c, circle));
 			}
 			foreach (Pillar p in pillars) {
 				float a = p.Life / 90f;
@@ -361,6 +361,7 @@ namespace ArcaneResonance.Content.Ritual
 				r.circle.DrawRunes(sb, r.c, time, 1f, r.progress, r.color, Squash);
 				sb.Draw(FxTextures.Glow, r.c - Main.screenPosition, null, r.color * 0.4f, 0f, FxTextures.Glow.Size() / 2f,
 					new Vector2(CircleRadius * 2f, CircleRadius * 2f * Squash.Y) / 64f, SpriteEffects.None, 0f);
+				RiteOfferingFx.Draw(sb, r.core, r.color, r.k);
 			}
 			sb.End();
 		}

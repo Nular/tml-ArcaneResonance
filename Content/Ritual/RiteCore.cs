@@ -94,6 +94,9 @@ namespace ArcaneResonance.Content.Ritual
 
 		internal uint SlotRevision;
 		private RiteBill paid;
+		// Network copies can display the server's receipt but never own a refundable bill.
+		private (int type, int stack)[] receivedOfferings = Array.Empty<(int, int)>();
+		internal IReadOnlyList<(int type, int stack)> Offerings => Running ? paid?.Items ?? receivedOfferings : Array.Empty<(int, int)>();
 		internal bool BillMatches((int type, int stack)[] costs) => paid != null && System.Linq.Enumerable.SequenceEqual(paid.Items, costs);
 		internal bool PendingRefund => !Running && paid != null;
 
@@ -101,7 +104,15 @@ namespace ArcaneResonance.Content.Ritual
 
 		public RiteRecipe RecipeDef => RiteRecipes.Get(Recipe);
 
-		public float ProgressFraction => Progress / (float)RecipeDef.DurationTicks;
+		private const int SyncInterval = 30;
+		private uint receivedAt;
+
+		// Between progress packets animate at most one interval, never predicting completion.
+		internal int VisibleProgress => Running && Main.netMode == NetmodeID.MultiplayerClient
+			? Math.Min(Progress + (int)Math.Min(Main.GameUpdateCount - receivedAt, SyncInterval), RecipeDef.DurationTicks - 1)
+			: Progress;
+
+		public float ProgressFraction => VisibleProgress / (float)RecipeDef.DurationTicks;
 
 		public Vector2 EventWorld => new(EventX * 16 + 8, EventY * 16 + 8);
 
@@ -129,9 +140,8 @@ namespace ArcaneResonance.Content.Ritual
 
 		/// <summary>
 		/// Every rite core in the world, so per-frame code does not walk all of TileEntity.ByID (item frames, mannequins...).
-		/// Rebuilt when the number of tile entities changes, and at least once a second; between rebuilds, cores that left
-		/// TileEntity.ByID are dropped (one dictionary lookup per core). On clients, cores arrive through tile entity sync,
-		/// where no place / load hook runs, so the count check is the one signal that works on every side.
+		/// Rebuilt when the number of tile entities changes, and at least once a second. Between rebuilds
+		/// TileEntitySharing replaces the instance under the same ID. Follow it on the very next frame.
 		/// </summary>
 		public static List<RiteCoreTE> All
 		{
@@ -144,13 +154,17 @@ namespace ArcaneResonance.Content.Ritual
 					cachedCount = TileEntity.ByID.Count;
 					cachedTick = Main.GameUpdateCount;
 				}
-				else
-					all.RemoveAll(IsGone);
+				else {
+					for (int i = all.Count - 1; i >= 0; i--) {
+						if (!TileEntity.ByID.TryGetValue(all[i].ID, out var live) || live is not RiteCoreTE current)
+							all.RemoveAt(i);
+						else if (current != all[i])
+							all[i] = current;
+					}
+				}
 				return all;
 			}
 		}
-
-		private static readonly Predicate<RiteCoreTE> IsGone = r => !TileEntity.ByID.TryGetValue(r.ID, out TileEntity live) || live != r;
 
 		/// <summary>Drops the cache (world unload, a core killed).</summary>
 		internal static void ForgetAll()
@@ -214,7 +228,7 @@ namespace ArcaneResonance.Content.Ritual
 				Finish(Residual ? RiteResult.Residual : RiteResult.Success);
 				return;
 			}
-			if (changed || Progress % 30 == 0)
+			if (changed || Progress % SyncInterval == 0)
 				Sync();
 		}
 
@@ -455,8 +469,10 @@ namespace ArcaneResonance.Content.Ritual
 		{
 			ForgetAll();
 			// Breaking the core gives the crystal back (server / single player drops it in the world).
-			if (Main.netMode == NetmodeID.MultiplayerClient)
+			if (Main.netMode == NetmodeID.MultiplayerClient) {
+				Running = false;
 				return;
+			}
 			if (!Core.IsEmpty) {
 				var item = new Item(ModContent.ItemType<ArcaneCrystal>());
 				((ArcaneCrystal)item.ModItem).SetData(Core);
@@ -517,6 +533,14 @@ namespace ArcaneResonance.Content.Ritual
 			writer.Write((ushort)Math.Clamp(EventTimer, 0, ushort.MaxValue));
 			writer.Write((short)EventX);
 			writer.Write((short)EventY);
+			if (Running) {
+				var stacks = Offerings;
+				writer.Write(checked((byte)stacks.Count)); // One kind per occupied inventory slot at most.
+				for (int i = 0; i < stacks.Count; i++) {
+					writer.Write7BitEncodedInt(stacks[i].type);
+					writer.Write7BitEncodedInt(stacks[i].stack);
+				}
+			}
 		}
 
 		public override void NetReceive(BinaryReader reader)
@@ -536,6 +560,11 @@ namespace ArcaneResonance.Content.Ritual
 			EventTimer = reader.ReadUInt16();
 			EventX = reader.ReadInt16();
 			EventY = reader.ReadInt16();
+			receivedAt = Main.GameUpdateCount;
+			int count = Running ? reader.ReadByte() : 0;
+			receivedOfferings = count == 0 ? Array.Empty<(int, int)>() : new (int, int)[count];
+			for (int i = 0; i < count; i++)
+				receivedOfferings[i] = (reader.Read7BitEncodedInt(), reader.Read7BitEncodedInt());
 		}
 	}
 
