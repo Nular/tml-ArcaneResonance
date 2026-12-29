@@ -211,7 +211,8 @@ namespace ArcaneResonance.Content.Ritual
 		public static RiteRecipe PickRecipe(Dictionary<RitePartKind, List<Point>> parts, RiteCoreTE te, Player starter)
 		{
 			var tied = Candidates(parts, RiteRecipes.All);
-			return Recommend(tied, te, starter, starter == null ? null : starter.Arcane().IsUnlocked);
+			int pairs = te == null ? 0 : Symmetry(parts, te.Position.X).CandlePairs;
+			return Recommend(tied, te, starter, starter == null ? null : starter.Arcane().IsUnlocked, pairs);
 		}
 
 		internal static List<RiteRecipe> Candidates(Dictionary<RitePartKind, List<Point>> parts, IReadOnlyList<RiteRecipe> recipes)
@@ -230,12 +231,12 @@ namespace ArcaneResonance.Content.Ritual
 		internal static RiteRecipe Select(List<RiteRecipe> tied, RiteKind? paidFor, Func<RiteRecipe> recommend) =>
 			paidFor.HasValue ? tied.Find(r => r.Kind == paidFor.Value) : recommend();
 
-		private static RiteRecipe Recommend(List<RiteRecipe> tied, RiteCoreTE te, Player starter, Func<string, bool> unlocked)
+		private static RiteRecipe Recommend(List<RiteRecipe> tied, RiteCoreTE te, Player starter, Func<string, bool> unlocked, int candlePairs)
 		{
 			if (tied.Count == 0)
 				return null; // no pedestal yet, so there is no quote to show
 			return PickAmong(tied, r => r.WorkFilter == null || (te != null && r.WorkFilter(te.Work)), te?.Core ?? default,
-				te != null ? r => r.Site == null || r.Site(te) : null,
+				te != null ? r => r.SiteReady(te, candlePairs) : null,
 				starter != null ? r => HasOfferings(starter, r) : null, unlocked);
 		}
 
@@ -310,12 +311,29 @@ namespace ArcaneResonance.Content.Ritual
 				BossOrEventNear(te.Center), paidFor, selected, cycle);
 		}
 
+		// Use the very same candle pairs for site selection, the confirmed quote and instability.
+		internal static (int Unmirrored, int CandlePairs) Symmetry(Dictionary<RitePartKind, List<Point>> parts, int left)
+		{
+			int unmirrored = 0, candlePairs = 0;
+			foreach ((RitePartKind kind, List<Point> list) in parts) {
+				var set = new HashSet<Point>(list);
+				foreach (Point p in list) {
+					if (!set.Contains(new Point(2 * left + 1 - p.X, p.Y)))
+						unmirrored++;
+					else if (kind == RitePartKind.Candle && p.X <= left)
+						candlePairs++;
+				}
+			}
+			return (unmirrored, candlePairs);
+		}
+
 		/// <summary>Shared preview and start validation using one scan and the starter's research.</summary>
 		internal static RiteCheck CheckParts(RiteCoreTE te, Player starter, Dictionary<RitePartKind, List<Point>> parts,
 			Func<string, bool> unlocked, bool threatened, RiteKind? paidFor = null, RiteKind? selected = null, bool cycle = false)
 		{
 			int left = te.Position.X, top = te.Position.Y;
-			var check = new RiteCheck { Parts = parts, Pedestals = new List<Point>() };
+			var (unmirrored, candlePairs) = Symmetry(parts, left);
+			var check = new RiteCheck { Parts = parts, Pedestals = new List<Point>(), Unmirrored = unmirrored };
 			RiteRecipe recipe;
 			if (te.Running)
 				recipe = RiteRecipes.Get(te.Recipe);
@@ -325,7 +343,7 @@ namespace ArcaneResonance.Content.Ritual
 				recipe = Select(tied, paidFor, () => {
 					var choices = tied.FindAll(r => (r.WorkFilter == null || r.WorkFilter(te.Work)) && HasOfferings(starter, r));
 					available = choices.Count;
-					return Choose(choices, Recommend(tied, te, starter, unlocked), selected, cycle);
+					return Choose(choices, Recommend(tied, te, starter, unlocked, candlePairs), selected, cycle);
 				});
 				check.Choices = available;
 				if (recipe == null) {
@@ -345,22 +363,12 @@ namespace ArcaneResonance.Content.Ritual
 			check.Chalk = parts[RitePartKind.Chalk].Count;
 			check.Candles = parts[RitePartKind.Candle].Count;
 
-			int candlePairs = 0;
-			foreach ((RitePartKind kind, List<Point> list) in parts) {
-				var set = new HashSet<Point>(list);
-				foreach (Point p in list) {
-					if (!set.Contains(new Point(2 * left + 1 - p.X, p.Y)))
-						check.Unmirrored++;
-					else if (kind == RitePartKind.Candle && p.X <= left)
-						candlePairs++;
-				}
-			}
 			Point cell = AuraGrid.CellOfTile(left, top);
 			int dissonanceExtra = AuraSystem.GetDissonance(cell.X, cell.Y) >= AuraSystem.HighDissonance ? 1 : 0;
 			check.Instability = Craft.CoreTraits.InstabilityAfter(Math.Max(0, check.Unmirrored - candlePairs) + dissonanceExtra, te.Core); // 固灵 (T2-E): -1
 
 			check.TimeOk = recipe.Time();
-			check.SiteOk = recipe.Site(te);
+			check.SiteOk = recipe.SiteReady(te, candlePairs);
 			check.EffectiveKind = te.Running ? te.Recipe : recipe.Variant?.Invoke(te) ?? recipe.Kind;
 			check.CoreOk = recipe.CoreOk == null || te.Core.IsEmpty || recipe.CoreOk(te.Core);
 			check.WorkOk = recipe.WorkFilter == null || recipe.WorkFilter(te.Work);

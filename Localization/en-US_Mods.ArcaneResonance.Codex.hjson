@@ -1707,7 +1707,7 @@ Entries: {
 			Hint: Research any diagram or Rain Calling.
 			Brief: Place candles in mirrored pairs. Each pair lowers instability by 1
 			Lore: Stable candles do not add power, but they lower a rite's instability.
-			What: The stable candle is a small ornament. Each mirrored pair lowers the diagram's instability by 1. The Requiem Bell (Skeletron) requires 4 candles in 2 mirrored pairs.
+			What: Put a stable candle on either side of the rite core at the same height and distance. Each pair lowers instability by 1. Requiem Bell needs at least 2 pairs and enough nearby dungeon bricks.
 			How:
 				'''
 				Lower instability, fewer events. If there is room, pair candles beside each pair of pedestals.
@@ -1988,7 +1988,7 @@ Entries: {
 			Brief: Spot enemies and traps and resist confusion.
 			Lore: Sweep a dark chamber before stepping inside.
 			What: Gain Hunter, Dangersense, confusion immunity and 10 percentage points of critical chance for 20 seconds. A wave reaches 30 tiles in 0.75 seconds, dealing 40 base damage once per foe.
-			How: Study True Names and Mirror. At night, use a crystal containing Void with 200 or more Crimson tiles in the 81×61 area around the core. Takes 40 seconds.
+			How: Study True Names and Mirror. At night, use a crystal containing Void with 200 or more Crimson tiles in the 82×61 area around the core. Takes 40 seconds.
 			Obtain: Craft the Bright Eye Draught at a placed bottle.
 			Witness: The real Brain of Cthulhu gained a gold outline while its phantoms faded.
 		}
@@ -1999,19 +1999,19 @@ Entries: {
 			Brief: Leave a healing cloud that slows approaching enemies.
 			Lore: Put the cloud on a platform the whole party keeps crossing.
 			What: The cloud lasts 20 seconds in a radius of 20 tiles. Players inside recover 3 life per second. Ordinary foes move 25% slower.
-			How: Scan flowering Smokedew or study Purity. Study Mountain for the Domain diagram. Use a crystal containing Life by day with at least 200 jungle tiles in the 81×61 area around the core. Takes 40 seconds.
+			How: Scan flowering Smokedew or study Purity. Study Mountain for the Domain diagram. Use a crystal containing Life by day with at least 200 jungle tiles in the 82×61 area around the core. Takes 40 seconds.
 			Obtain: Cross Emberbloom and Rainlily, harvest the plant that received pollen and plant the Smokedew seed.
 			Witness: Each bee summoned by Queen Bee had a 60% chance to vanish. Scattering pollen signaled an extra 0.3 seconds before the charge.
 		}
 
 		skeletron: {
 			Title: Requiem Bell
-			Hint: Study Purity and Sigil Making.
+			Hint: Study Purity for Requiem Bell and Sigil Making or Second Circles for the Seal diagram.
 			Brief: Carry three tolls of a bell into a crowd of undead.
 			Lore: Take the bell with you through winding passages.
-			What: The bell follows you for 12 seconds, tolling 3 times at 4-second intervals. Each toll deals 40 base damage within 30 tiles, 50% more to undead. Undead take 15% more damage and other ordinary enemies slow by 30%.
-			How: Study Purity and Sigil Making. Use a Life crystal and add 2 mirrored pairs of rite candles. Start between 6 and 9 PM within 80 tiles horizontally and 50 vertically of the dungeon entrance. Takes 40 seconds.
-			Obtain: Gather bones in the Dungeon.
+			What: The bell follows you for 12 seconds. It tolls when you cast and twice more at 4-second intervals. Each toll deals 40 base damage within 30 tiles, or 60 to undead. While the bell is present, ordinary undead in range take 15% more damage and other regular enemies move 30% slower.
+			How: Study Purity, then learn the Seal diagram from Sigil Making or Second Circles. Use a crystal containing Life. Place 2 mirrored pairs of stable candles. The 82×61 area around the rite core needs at least 60 dungeon bricks. All three colors and cracked bricks count. Start at or after 6 PM and before 9 PM. The rite takes 40 seconds.
+			Obtain: Bring 50 bones and 3 Healing Potions. Collect bones in the Dungeon. Craft each stable candle from 1 torch and 2 stone blocks at a work bench.
 			Witness: Skeletron's hands took 40% longer between swings and received 10% more damage.
 		}
 

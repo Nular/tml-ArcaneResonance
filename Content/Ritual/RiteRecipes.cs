@@ -149,6 +149,9 @@ namespace ArcaneResonance.Content.Ritual
 		public Func<int> PedestalItem;
 		public int MinPerSide;
 		public int MinChalk;
+		/// <summary>Mirrored pairs needed for the full spell, in addition to the local terrain.</summary>
+		public int MinCandlePairs;
+		internal bool SiteReady(RiteCoreTE te, int pairs) => pairs >= MinCandlePairs && Site(te);
 		public bool NeedsCore;
 		/// <summary>
 		/// Null = any core. Otherwise the core must pass, or the rite only makes a 残印 (handled like a missed time or site).

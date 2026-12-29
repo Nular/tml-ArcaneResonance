@@ -270,7 +270,8 @@ namespace ArcaneResonance.Content.Debug
 			Step(player, tied, "阵核合格", r => hasCore && r.CoreOk != null && r.CoreOk(te.Core));
 			Step(player, tied, "阵核不被拒", r => !hasCore || r.CoreOk == null || r.CoreOk(te.Core));
 			Step(player, tied, "天时", r => r.Time == null || r.Time());
-			Step(player, tied, "地利", r => r.Site == null || r.Site(te));
+			int pairs = RiteDiagram.Symmetry(parts, te.Position.X).CandlePairs;
+			Step(player, tied, "地利", r => r.SiteReady(te, pairs));
 			RiteRecipe mine = tied.Find(r => r.Preferred && !r.Fallback) ?? tied.Find(r => !r.Fallback) ?? tied[0];
 			RiteRecipe real = RiteDiagram.PickRecipe(parts, te, player);
 			Say(player, $"这里的结果：{mine.Kind}；PickRecipe 实际：{real.Kind}" + (mine.Kind == real.Kind ? "（一致）" : "（不一致！）"));

@@ -184,7 +184,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Cultist
 			starter >= 0 && starter < Main.maxPlayers && CultistRules.Enough(LitOf(Main.player[starter])) ? RiteBlock.None : RiteBlock.Invalid;
 
 		/// <summary>
-		/// Dungeon bricks (blue, green, pink and their cracked kinds) in the 81 x 61 box around the core. The dungeon's own coordinates (Main.dungeonX / Y) are not sent to clients
+		/// Dungeon bricks (blue, green, pink and their cracked kinds) in the 82 x 61 box around the core. The dungeon's own coordinates (Main.dungeonX / Y) are not sent to clients
 		/// (decompiled NetMessage message 7 and MessageBuffer carry spawn, surface and rock layer but not the dungeon), so the client's preview could not tell where it is. Only runs on rite checks.
 		/// </summary>
 		public static bool OnDungeon(int x0, int y0)

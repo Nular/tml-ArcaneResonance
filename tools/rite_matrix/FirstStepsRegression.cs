@@ -114,6 +114,8 @@ internal static partial class FirstStepsRegression
 			TileType(new RainBasinTile(), TileID.WaterCandle);
 			TileType(new MirrorPedestalTile(), TileID.Chairs);
 			TileType(new StonePedestalTile(), TileID.Candles);
+			TileType(new RiteCandleTile(), TileID.Lamps);
+			ItemType(new RiteCandleItem(), ItemID.TikiTorch);
 			Register(new TestMod(), typeof(global::ArcaneResonance.ArcaneResonance));
 			Signatures.RegisterM1(ModContent.GetInstance<global::ArcaneResonance.ArcaneResonance>());
 			CodexRegistry.Clear();
@@ -160,6 +162,7 @@ internal static partial class FirstStepsRegression
 			FirstSky(player, check);
 			PillarRun(player, check);
 			DailySigils(player, check);
+			RequiemDiagram(player, check);
 			Texts(check);
 		}
 		finally {

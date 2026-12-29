@@ -26,13 +26,15 @@ namespace ArcaneResonance.Content.Codex
 		// Round an odd minimum up to a pair. The example uses single-column pedestals.
 		internal static Piece[] Arrange(RiteRecipe recipe)
 		{
-			int side = recipe.MinPerSide + (recipe.MinChalk + 1) / 2;
+			int side = recipe.MinPerSide + recipe.MinCandlePairs + (recipe.MinChalk + 1) / 2;
 			var result = new Piece[side * 2 + 1];
 			result[side] = new Piece(side, 2, 2, ModContent.TileType<RiteCoreTile>(), ModContent.ItemType<RiteCoreItem>(), "rite.core");
 			for (int x = 0; x < side; x++) {
 				Piece piece = x < recipe.MinPerSide
 					? new Piece(x, 1, 2, recipe.PedestalTile(), recipe.PedestalItem(), recipe.Part == RitePartKind.QiyaoAltar ? "rite.rebind" : "rite.pedestal")
-					: new Piece(x, 1, 1, ModContent.TileType<ChalkTile>(), ModContent.ItemType<ChalkItem>(), "rite.chalk");
+					: x < recipe.MinPerSide + recipe.MinCandlePairs
+						? new Piece(x, 1, 1, ModContent.TileType<RiteCandleTile>(), ModContent.ItemType<RiteCandleItem>(), "rite.candle")
+						: new Piece(x, 1, 1, ModContent.TileType<ChalkTile>(), ModContent.ItemType<ChalkItem>(), "rite.chalk");
 				result[x] = piece;
 				result[side * 2 - x] = piece with { X = side * 2 + 1 - x };
 			}

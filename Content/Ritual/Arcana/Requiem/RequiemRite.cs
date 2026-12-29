@@ -1,8 +1,8 @@
 using System;
-using System.Collections.Generic;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Data;
 using ArcaneResonance.Common.Fx;
+using ArcaneResonance.Content.Ritual.Arcana.Cultist;
 using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
 using ArcaneResonance.Content.Ritual.Counters;
 using Microsoft.Xna.Framework;
@@ -21,7 +21,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Requiem
 	///   core          must contain 生 (Life, the signature's fixed aspect), else only a residual sigil;
 	///   offerings     bone x50, healing potion x3 (vanilla);
 	///   time          dusk: 18:00 - 21:00 (day time >= 48600 or night time &lt; 5400);
-	///   site          within 80 tiles across / 50 up-down of the dungeon entrance, and 4 rite candles (M1 稳定烛台) in 2 mirrored pairs;
+	///   site          60 dungeon bricks in the 82 x 61 area around the core, plus 2 mirrored pairs of stable candles;
 	///   signature     Skeletron head (NPCID 35): 生 fixed + 1 from {律, 虚, 风} (default 生·律), seal form, 15 s;
 	///   counter       hands swing 40% less often (<see cref="SkeletronHandCounter"/>, boss-specific) and take +10%
 	///                 (CounterKit.Mark on SkeletronHand; the head's debuff is copied to its hands by <see cref="RequiemHandSync"/>).
@@ -30,8 +30,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Requiem
 	{
 		public const int CounterTicks = 15 * 60;
 		public const float HandDamageTaken = 0.10f;
-		public const int DungeonRangeX = 80;
-		public const int DungeonRangeY = 50;
 		public const int CandlePairsNeeded = 2;
 		public const double DuskStartDay = 48600; // 18:00 (day starts 4:30, 13.5 h)
 		public const double DuskEndNight = 5400;  // 21:00 (night starts 19:30, 1.5 h)
@@ -50,13 +48,14 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Requiem
 				PedestalItem = ModContent.ItemType<ChainStakeItem>,
 				MinPerSide = 2,
 				MinChalk = 6,
+				MinCandlePairs = CandlePairsNeeded,
 				NeedsCore = true,
 				CoreOk = core => ArcanaAspects.HasBase(core, AspectRegistry.Life),
 				ResidualAllowed = true,
 				Output = RiteOutput.Sigil,
 				Offerings = () => new (int, int)[] { (ItemID.Bone, 50), (ItemID.HealingPotion, 3) },
 				Time = IsDusk,
-				Site = te => NearDungeon(te.Position.X, te.Position.Y) && MirroredCandlePairs(te.Position.X, te.Position.Y) >= CandlePairsNeeded,
+				Site = te => TrueNameSongRite.OnDungeon(te.Position.X, te.Position.Y),
 				DurationTicks = 40 * 60,
 				Aspect = AspectRegistry.Life,
 				Complete = Complete,
@@ -71,21 +70,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Requiem
 
 			Mod.GetLocalization("Ritual.Recipes.Requiem.Name", () => "Requiem Bell");
 			Mod.GetLocalization("Ritual.Recipes.Requiem.Success", () => "The bell is cast. A Requiem Bell sigil appears.");
-		}
-
-		public static bool NearDungeon(int x, int y) =>
-			Math.Abs(x - Main.dungeonX) <= DungeonRangeX && Math.Abs(y - Main.dungeonY) <= DungeonRangeY;
-
-		/// <summary>Rite candles in the core's diagram box that have a mirror partner (RiteDiagram's mirror rule), counted in pairs.</summary>
-		public static int MirroredCandlePairs(int left, int top)
-		{
-			List<Point> candles = RiteDiagram.ScanParts(left, top)[RitePartKind.Candle];
-			var set = new HashSet<Point>(candles);
-			int pairs = 0;
-			foreach (Point p in candles)
-				if (p.X <= left && set.Contains(new Point(2 * left + 1 - p.X, p.Y)))
-					pairs++;
-			return pairs;
 		}
 
 		private static void Complete(RiteCoreTE te, Player starter, bool residual)
@@ -112,7 +96,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Requiem
 	/// <summary>
 	/// Server / single player: while Skeletron's head has the counter, each of its hands (ai[1] = head index, read only)
 	/// gets the debuff with the head's time left, so CounterKit's Mark rule on SkeletronHand applies (+10% taken) and every
-	/// side's <see cref="SkeletronHandCounter"/> sees it. Checked every 10 ticks, only hands missing it are sent (AddBuff syncs).
+	/// side's <see cref="SkeletronHandCounter"/> sees it. Checked every 10 ticks, only hands missing it receive a new mark.
 	/// </summary>
 	public sealed class RequiemHandSync : ModSystem
 	{
@@ -130,7 +114,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Requiem
 				NPC head = Main.npc[h];
 				int idx = head.active && head.type == NPCID.SkeletronHead ? head.FindBuffIndex(buff) : -1;
 				if (idx >= 0)
-					hand.AddBuff(buff, head.buffTime[idx]);
+					SigilSystem.MarkCounter(hand, buff, head.buffTime[idx]);
 			}
 		}
 	}
