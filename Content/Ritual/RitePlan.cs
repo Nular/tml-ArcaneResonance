@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
+using ArcaneResonance.Common;
 using Terraria;
 using Terraria.ID;
+using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
 
 namespace ArcaneResonance.Content.Ritual
@@ -20,10 +22,29 @@ namespace ArcaneResonance.Content.Ritual
 			items = costs.GroupBy(o => o.type).Select(g => (g.Key, g.Sum(o => o.stack))).ToArray();
 		}
 
+		// CountItem and ConsumeItem visit slots 0..57. The real cursor is separate from all of them.
+		internal static int Count(Player player, int type, int stopAt = int.MaxValue)
+		{
+			Item cursor = HeldItems.Cursor(player);
+			return player.CountItem(type, stopAt) + (cursor?.type == type ? cursor.stack : 0);
+		}
+
+		private static bool Consume(Player player, int type)
+		{
+			Item cursor = HeldItems.Cursor(player);
+			if (cursor?.type != type || cursor.IsAir)
+				return player.ConsumeItem(type);
+			if (!ItemLoader.ConsumeItem(cursor, player))
+				return false;
+			if (--cursor.stack == 0)
+				cursor.TurnToAir();
+			return true;
+		}
+
 		internal IEnumerable<(int type, int stack)> Missing(Player player)
 		{
 			foreach (var (type, stack) in items) {
-				int need = stack - player.CountItem(type, stack);
+				int need = stack - Count(player, type, stack);
 				if (need > 0)
 					yield return (type, need);
 			}
@@ -32,7 +53,7 @@ namespace ArcaneResonance.Content.Ritual
 		internal bool CanPay(Player player) => !Missing(player).Any();
 
 		internal bool TryPay(Player player) => CanPay(player) && Take(
-			type => player.ConsumeItem(type),
+			type => Consume(player, type),
 			(type, count) => player.QuickSpawnItem(player.GetSource_Misc("ArcaneRiteRefund"), type, count));
 
 		// A consumption hook can refuse even after a successful inventory check.

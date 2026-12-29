@@ -96,7 +96,7 @@ namespace ArcaneResonance.Content.Codex
 						continue;
 				}
 				string costs = string.Join(" · ", recipe.Offerings().Select(o => focus
-					? $"{Lang.GetItemNameValue(o.type)} {player.CountItem(o.type, int.MaxValue)}/{o.stack}"
+					? $"{Lang.GetItemNameValue(o.type)} {RiteBill.Count(player, o.type)}/{o.stack}"
 					: $"{Lang.GetItemNameValue(o.type)} ×{o.stack}"));
 				yield return (CodexText.Format("UI.RebindTier.Recipe", name, AspectRegistry.Get(recipe.Aspect).DisplayName.Value,
 					costs, CodexText.Get($"UI.RebindTier.Site{tier}"), recipe.MinPerSide, recipe.MinChalk, recipe.DurationTicks / 60),

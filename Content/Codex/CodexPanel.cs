@@ -458,7 +458,7 @@ namespace ArcaneResonance.Content.Codex
 				var recipe = RiteRecipes.Get(kind);
 				string PrepPage(string page, string note) => cp.IsOpen(page) ? page : cp.IsOpen(note) ? note : "research.table";
 				foreach (var (type, count) in recipe.Offerings()) {
-					int have = player.CountItem(type, int.MaxValue); // the default stops at the first stack
+					int have = RiteBill.Count(player, type);
 					string label = $"{Lang.GetItemNameValue(type)}  {have}/{count}";
 					string link = null;
 					string page = CodexRegistry.ForItem(type)?.Id;

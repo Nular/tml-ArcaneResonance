@@ -157,7 +157,7 @@ namespace ArcaneResonance.Content.Codex
 			}
 			else {
 				foreach (var (ingredient, count) in row.Offerings())
-					body += $"\n{Lang.GetItemNameValue(ingredient)}  {Main.LocalPlayer.CountItem(ingredient, int.MaxValue)}/{count}";
+					body += $"\n{Lang.GetItemNameValue(ingredient)}  {RiteBill.Count(Main.LocalPlayer, ingredient)}/{count}";
 			}
 			string effect = CodexText.Format("UI.Spread.Counter", (int)MathF.Round(PillarShield.Fraction * 100f));
 			int type = got ? row.Ember() : row.Sigil();

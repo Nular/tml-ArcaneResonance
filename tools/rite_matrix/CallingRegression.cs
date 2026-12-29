@@ -136,6 +136,7 @@ internal static partial class FirstStepsRegression
 					fresh.Glyph?.Id == glyph && ap.IsUnlocked(GlyphTable.Get(glyph).ResearchId) && !drop.Study(ap).Any);
 			}
 			var altar = LayOut("rite.moth", 8, check);
+			CursorOfferings(altar, p, check);
 			for (int i = 0; i < cases.Length; i++)
 				p.inventory[i] = new Item(cases[i].offering, 1);
 			var tiles = RiteDiagram.ScanParts(Left, Top);

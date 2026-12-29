@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ArcaneResonance.Common;
 using ArcaneResonance.Common.Aura;
 using ArcaneResonance.Common.Data;
 using ArcaneResonance.Common.Players;
 using ArcaneResonance.Content.Alchemy;
+using ArcaneResonance.Content.Visitors;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ModLoader;
@@ -237,6 +239,11 @@ namespace ArcaneResonance.Content.Ritual
 		{
 			if (tied.Count == 0)
 				return null; // no pedestal yet, so there is no quote to show
+			// A held lamp offering names the guest even if another guest is easier to call here.
+			// Choose still applies a deliberate Ctrl selection, and Select keeps an already paid rite.
+			if (starter != null && CallingRites.Offering(HeldItems.Real(starter)) is RiteKind guest &&
+				tied.Find(r => r.Kind == guest) is RiteRecipe named && HasOfferings(starter, named))
+				return named;
 			return PickAmong(tied, r => r.WorkFilter == null || (te != null && r.WorkFilter(te.Work)), te?.Core ?? default,
 				te != null ? r => r.SiteReady(te, candlePairs) : null,
 				starter != null ? r => HasOfferings(starter, r) : null, unlocked);

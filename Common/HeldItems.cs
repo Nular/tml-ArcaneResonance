@@ -1,4 +1,5 @@
 using Terraria;
+using Terraria.ID;
 
 namespace ArcaneResonance.Common
 {
@@ -9,8 +10,10 @@ namespace ArcaneResonance.Common
 	/// </summary>
 	public static class HeldItems
 	{
-		/// <summary>The item to take from. For the local player with an item on the cursor that is <see cref="Main.mouseItem"/> itself.</summary>
-		public static Item Real(Player player) =>
-			player.whoAmI == Main.myPlayer && player.selectedItem == 58 && !Main.mouseItem.IsAir ? Main.mouseItem : player.HeldItem;
+		// After payment the real stack can already be empty while slot 58 still shows the old clone.
+		internal static Item Cursor(Player player) =>
+			Main.netMode != NetmodeID.Server && player.whoAmI == Main.myPlayer && player.selectedItem == 58 ? Main.mouseItem : null;
+
+		public static Item Real(Player player) => Cursor(player) ?? player.HeldItem;
 	}
 }
