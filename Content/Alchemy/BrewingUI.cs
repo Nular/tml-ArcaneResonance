@@ -73,7 +73,17 @@ namespace ArcaneResonance.Content.Alchemy
 		private static int potId = -1, recipePage, ingredientPage, jarPage, focusJar;
 		private static Formula chosen = new(FormulaKind.Draught, 2);
 		private static bool leftHeld, rightHeld;
-		private static int confirm, noticeTicks;
+		private static int confirm, clearRevision, noticeTicks;
+
+		// During a run of clicks the last ingredient or last jar can disappear.
+		// Keep its position empty until the cursor leaves, instead of sliding another item underneath.
+		private enum Lane { Ingredients, Jars, Pot }
+		private static (Lane Which, Rectangle Slot, int[] Types)? pinned;
+		private static void Unpin(Point point, int wheel)
+		{
+			if (pinned is { } hold && (wheel != 0 || !hold.Slot.Contains(point)))
+				pinned = null;
+		}
 		private static string notice;
 		private static bool noticeGood;
 		internal static bool IsOpen => potId >= 0;
@@ -99,14 +109,14 @@ namespace ArcaneResonance.Content.Alchemy
 		internal static void Reset(CrucibleTE pot, Player p, int jar = -1)
 		{
 			focusJar = jar;
+			pinned = null;
 			recipePage = -1;
 			ingredientPage = jarPage = confirm = noticeTicks = 0;
 			chosen = Preferred(pot, p);
 		}
 
 		internal static Formula Preferred(CrucibleTE pot, Player p) =>
-			Formula.Recipes(pot, p).OrderByDescending(f => f.Ready(pot))
-				.ThenByDescending(f => f.Needs(pot).Entries.Sum(e => Math.Min(e.Value, pot.Contents[e.Key])))
+			CrucibleNet.ShortcutBottle(pot, p) ?? Formula.Recipes(pot, p).OrderByDescending(f => f.Needs(pot).Entries.Sum(e => Math.Min(e.Value, pot.Contents[e.Key])))
 				.ThenByDescending(f => f.Key == 2).First();
 
 		internal static void Close()
@@ -152,6 +162,7 @@ namespace ArcaneResonance.Content.Alchemy
 				return;
 			}
 			int wheel = PlayerInput.ScrollWheelDeltaForUI;
+			Unpin(mouse, wheel);
 			if (left || right || wheel != 0)
 				Input(pot, p, box, mouse, left, right, wheel);
 		}
@@ -169,8 +180,11 @@ namespace ArcaneResonance.Content.Alchemy
 			}, InterfaceScaleType.UI));
 		}
 
-		internal static void Input(CrucibleTE pot, Player p, Rectangle box, Point mouse, bool left, bool right, int wheel) =>
+		internal static void Input(CrucibleTE pot, Player p, Rectangle box, Point mouse, bool left, bool right, int wheel)
+		{
+			Unpin(mouse, wheel);
 			new Bench(null, pot, p, box, mouse, left, right, wheel).Paint();
+		}
 
 		internal static void Draw(SpriteBatch sb, CrucibleTE pot, Player player, Rectangle bounds, Point mouse) =>
 			new Bench(sb, pot, player, bounds, mouse, false, false, 0).Paint();
@@ -178,6 +192,7 @@ namespace ArcaneResonance.Content.Alchemy
 		internal static void Select(Formula formula)
 		{
 			chosen = formula;
+			pinned = null;
 			recipePage = -1;
 			ingredientPage = confirm = noticeTicks = 0;
 		}

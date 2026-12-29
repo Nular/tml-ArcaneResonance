@@ -39,7 +39,7 @@ namespace ArcaneResonance.Content.Alchemy
 			private readonly List<AspectJarTE> shelf;
 			private readonly Dictionary<int, int> bag = new();
 			private readonly int grade;
-			private bool consumed;
+			private bool consumed, hoveringCost;
 			private string hint;
 			private Color helpColor = Mist;
 
@@ -315,11 +315,16 @@ namespace ArcaneResonance.Content.Alchemy
 				Aspects(box.InPot, true);
 				Aspects(box.Need, false);
 				var empty = box.EmptyButton;
-				if (Button(empty, Get(confirm > 0 ? "Confirm" : "Discard"), Peach, confirm > 0, pot.Water)) {
-					if (confirm > 0) Request(new StillOrder(StillOp.Empty));
-					else confirm = 180;
+				bool armed = confirm > 0 && clearRevision == pot.Revision;
+				if (Button(empty, Get(armed ? "Confirm" : "Discard"), Peach, armed, pot.Water)) {
+					if (armed) Request(new StillOrder(StillOp.Empty, clearRevision));
+					else {
+						if (confirm > 0) Report(Get("NewMixture"), false);
+						clearRevision = pot.Revision;
+						confirm = 180;
+					}
 				}
-				if (empty.Contains(mouse)) Hint(Get(confirm > 0 ? "ConfirmHint" : "DiscardHint"), Peach);
+				if (empty.Contains(mouse)) Hint(Get(armed ? "ConfirmHint" : "DiscardHint"), Peach);
 
 				bool water = !pot.Water;
 				int supply = Count(ItemID.WaterBucket) > 0 ? ItemID.WaterBucket : ItemID.BottledWater;
@@ -334,10 +339,12 @@ namespace ArcaneResonance.Content.Alchemy
 				if (!water && pot.Brass)
 					label += "  ·  " + Get(pool >= CrucibleNet.BrassMana ? "FromPool" : "FromPlayer");
 				bool enough = Count(cost.Type) >= cost.Count;
-				bool can = enough && (water || recipe.Ready(pot));
+				bool hasPower = water || !pot.Brass || Math.Max(pool, p.statMana) >= CrucibleNet.BrassMana;
+				bool can = enough && hasPower && (water || recipe.Ready(pot));
 				if (Button(box.MainButton, label, Mint, can, can))
 					Request(order);
-				if (box.MainButton.Contains(mouse) || hint == null) {
+				hoveringCost = box.MainButton.Contains(mouse);
+				if (hoveringCost || hint == null) {
 					if (water)
 						Hint(Get(can ? "FillHint" : "Dry", Lang.GetItemNameValue(supply)), can ? Mint : Peach);
 					else if (!recipe.Ready(pot)) {
@@ -348,12 +355,17 @@ namespace ArcaneResonance.Content.Alchemy
 					}
 					else if (!enough)
 						Hint(Get("NeedMany", Lang.GetItemNameValue(cost.Type), cost.Count - Count(cost.Type)), Peach);
+					else if (!hasPower)
+						Hint(Get("Mana", "", CrucibleNet.BrassMana), Peach);
 					else if (recipe.IsFusion)
 						Hint(Get("CostFuse", CrucibleTE.Describe(needs), recipe.Label(pot)), Mint);
 					else if (recipe.IsMetal)
 						Hint(Get("Cost", Lang.GetItemNameValue(cost.Type), cost.Count, recipe.Label(pot), recipe.Product(pot).Count), Mint);
-					else if (batches > 1) Hint(Get("BatchHint", batches, pot.Brass ? batches * CrucibleNet.BrassMana : 0), Mint);
-					else if (pot.Brass && batches == 0) Hint(Get("Mana", "", CrucibleNet.BrassMana), Peach);
+					else if (batches > 1) {
+						int costAll = batches * CrucibleNet.BrassMana;
+						string fee = pot.Brass ? Get(pool >= costAll ? "BatchPool" : "BatchPlayer", costAll) : "";
+						Hint(Get("BatchHint", batches, fee), Mint);
+					}
 					else Hint(Get("BottleCost", Lang.GetItemNameValue(ItemID.Bottle)), Mint);
 				}
 			}
@@ -368,8 +380,9 @@ namespace ArcaneResonance.Content.Alchemy
 				var button = new Rectangle(area.Right - actionW, head.Y, actionW, h);
 				bool extra = deposited ? pot.Contents.Entries.Any(e => e.Value > needs[e.Key])
 					: needs.Entries.Any(e => e.Value > pot.Contents[e.Key] && Stock(e.Key) > 0);
-				if (Button(button, Get(deposited ? "Store" : "Supply"), Mint, enabled: pot.Water && shelf.Count > 0 && extra))
-					Request(new StillOrder(deposited ? StillOp.Stash : StillOp.Supply, Recipe: recipe));
+				bool enabled = pot.Water && shelf.Count > 0 && (deposited ? pot.Total > 0 : extra);
+				if (Button(button, Get(deposited ? "Store" : "Supply"), Mint, enabled: enabled))
+					Request(new StillOrder(deposited ? right ? StillOp.StashAll : StillOp.Stash : StillOp.Supply, Recipe: recipe));
 				if (button.Contains(mouse))
 					Hint(Get(shelf.Count == 0 ? "JarHow" : deposited ? "SparesHint" : "SupplyHint"));
 
@@ -377,7 +390,9 @@ namespace ArcaneResonance.Content.Alchemy
 				int n = deposited ? pot.MaxAspects : list.Count;
 				var row = new Rectangle(area.Left, head.Bottom + 3, area.Width, area.Bottom - head.Bottom - 8);
 				int i = 0;
-				foreach (var (aspect, value) in list.Entries.OrderBy(e => e.Key)) {
+				int[] types = deposited && pinned is { Which: Lane.Pot } stable ? stable.Types : list.Entries.Select(e => e.Key).OrderBy(k => k).ToArray();
+				foreach (int aspect in types) {
+					int value = list[aspect];
 					var r = StillLayout.Cells(row, i++, n, 80);
 					bool hot = r.Contains(mouse);
 					int have = pot.Contents[aspect];
@@ -400,8 +415,12 @@ namespace ArcaneResonance.Content.Alchemy
 						string name = A.Get(aspect).DisplayName.Value;
 						Hint(deposited ? Get("PotHint", name) : Get("NeedHint", name, have, value, Stock(aspect)));
 						if (Click(r)) {
-							int count = deposited ? right ? value : 1 : Math.Max(0, value - have);
-							if (count > 0) Request(new StillOrder(deposited ? StillOp.Store : StillOp.Take, aspect, count));
+							if (deposited && value > 0) {
+								pinned = (Lane.Pot, row, types);
+								Request(new StillOrder(StillOp.Store, aspect, right ? value : 1));
+							}
+							else if (!deposited && value > have)
+								Request(new StillOrder(StillOp.SupplyOne, aspect, Recipe: recipe));
 						}
 					}
 				}
@@ -430,18 +449,26 @@ namespace ArcaneResonance.Content.Alchemy
 			{
 				Rectangle area = box.Materials;
 				bool Useful(AspectList list) => list.Entries.Any(e => needs[e.Key] > pot.Contents[e.Key]);
-				var inputs = bag.Keys.Select(id => (type: id, add: StillOrder.Ingredient(id, 1))).Where(x => x.add?.Count > 0)
-					.OrderByDescending(x => x.add.Entries.Any(e => needs[e.Key] > 0)).ToList();
-				int start = Grid(area, Get("Ingredients"), inputs.Count, ref ingredientPage);
+				int[] ids = pinned is { Which: Lane.Ingredients } stable ? stable.Types :
+					bag.Keys.Where(id => StillOrder.Ingredient(id, 1) != null)
+						.OrderByDescending(id => AspectSystem.GetItemAspects(id).Entries.Any(e => needs[e.Key] > 0)).ToArray();
+				int start = Grid(area, Get("Ingredients"), ids.Length, ref ingredientPage);
 				int limit = StillLayout.Columns(area) * StillLayout.Rows(area);
-				if (inputs.Count == 0) {
+				if (ids.Length == 0) {
 					Text(new Rectangle(area.X + 11, area.Y + 32, area.Width - 22, area.Height - 42), Get("NoMaterials"), Mist, 0.9f);
 					if (area.Contains(mouse)) Hint(Get("MaterialsHint"));
 				}
-				for (int i = 0; i < limit && start + i < inputs.Count; i++) {
-					var (type, add) = inputs[start + i];
+				for (int i = 0; i < limit && start + i < ids.Length; i++) {
+					int type = ids[start + i];
+					var add = AspectSystem.GetItemAspects(type);
 					var r = StillLayout.Slot(area, i);
 					bool hot = r.Contains(mouse);
+					if (Count(type) == 0) {
+						EdgeBox(r, Slate, Edge);
+						Icon(type, r.Center.ToVector2(), Math.Min(r.Width, r.Height) - 12, Color.White * 0.3f);
+						if (hot) { hoveringCost = true; Hint(Get("UsedUp", Lang.GetItemNameValue(type)), Mist); }
+						continue;
+					}
 					bool fits = pot.CheckIngredient(add) == IngredientResult.Added;
 					bool useful = Useful(add);
 					EdgeBox(r, hot ? new Color(76, 80, 107) : Well, hot ? Gold : useful && fits ? Mint : new Color(77, 78, 105));
@@ -449,6 +476,7 @@ namespace ArcaneResonance.Content.Alchemy
 						fits || !pot.Water ? Color.White : new Color(143, 143, 163));
 					Text(new Rectangle(r.X + 3, r.Bottom - 19, r.Width - 6, 18), Count(type).ToString(), Ink.Cream, 0.79f);
 					if (!hot) continue;
+					hoveringCost = true;
 					var name = Lang.GetItemNameValue(type);
 					int dose = Dose(pot, needs, add, Count(type));
 					if (fits)
@@ -456,7 +484,10 @@ namespace ArcaneResonance.Content.Alchemy
 					else
 						Hint(name + "    " + CrucibleTE.Describe(add) + "    " +
 							Get(new StillOrder(StillOp.Add, type).Problem(pot, p)), Peach);
-					if (Click(r)) Request(new StillOrder(StillOp.Add, type, right ? Math.Max(1, dose) : 1));
+					if (Click(r)) {
+						pinned = (Lane.Ingredients, area, ids);
+						Request(new StillOrder(StillOp.Add, type, right ? Math.Max(1, dose) : 1));
+					}
 				}
 			}
 
@@ -466,19 +497,21 @@ namespace ArcaneResonance.Content.Alchemy
 				// Group the stock by colour. Storage tops up the nearest jar of that colour first.
 				var stock = shelf.GroupBy(j => j.Fill.Amount == 0 ? A.None : j.Fill.Aspect)
 					.OrderByDescending(g => g.Any(j => j.ID == focusJar))
-					.ThenBy(g => g.Key).ToList();
-				int start = Grid(r, Get("Jars") + "  " + shelf.Count, stock.Count, ref jarPage);
-				if (stock.Count == 0) {
+					.ThenBy(g => g.Key).ToDictionary(g => g.Key);
+				int[] ids = pinned is { Which: Lane.Jars } stable ? stable.Types : stock.Keys.ToArray();
+				int start = Grid(r, Get("Jars") + "  " + shelf.Count, ids.Length, ref jarPage);
+				if (ids.Length == 0) {
 					var button = new Rectangle(r.X + 15, r.Center.Y - 5, r.Width - 30, 32);
 					if (Button(button, Get("NoJar"), Mint)) ShowCodex("alchemy.jar");
 					if (r.Contains(mouse)) Hint(Get("JarHow"));
 				}
 				int limit = StillLayout.Columns(r) * StillLayout.Rows(r);
-				for (int i = 0; i < limit && i + start < stock.Count; i++) {
-					var group = stock[i + start];
-					int id = group.Key;
-					int amount = group.Sum(j => j.Fill.Amount);
-					int capacity = group.Count() * JarFill.Capacity;
+				for (int i = 0; i < limit && i + start < ids.Length; i++) {
+					int id = ids[i + start];
+					var group = stock.GetValueOrDefault(id);
+					int amount = group?.Sum(j => j.Fill.Amount) ?? 0;
+					int count = group?.Count() ?? 0;
+					int capacity = count * JarFill.Capacity;
 					var slot = StillLayout.Slot(r, i);
 					bool hot = slot.Contains(mouse);
 					bool useful = id != A.None && needs[id] > pot.Contents[id];
@@ -492,13 +525,16 @@ namespace ArcaneResonance.Content.Alchemy
 						AspectJarItem.Liquid(sb, center, size / 32f, fill, Color.White);
 					}
 					Text(new Rectangle(slot.X + 2, slot.Bottom - 21, slot.Width - 4, 20),
-						amount == 0 ? "×" + group.Count() : amount.ToString(), amount == 0 ? Mist : Ink.Cream, 0.83f);
+						amount == 0 ? "×" + count : amount.ToString(), amount == 0 ? Mist : Ink.Cream, 0.83f);
 					if (!hot) continue;
-					if (id == A.None) Hint(Get("EmptyHint"));
+					hoveringCost = true;
+					if (amount == 0) Hint(Get("EmptyHint"));
 					else {
 						Hint(Get("JarInfo", A.Get(id).DisplayName.Value, amount, capacity));
-						if (Click(slot))
+						if (Click(slot)) {
+							pinned = (Lane.Jars, r, ids);
 							Request(new StillOrder(StillOp.Take, id, right ? Math.Min(amount, pot.Capacity) : 1));
+						}
 					}
 				}
 			}
@@ -507,8 +543,8 @@ namespace ArcaneResonance.Content.Alchemy
 			{
 				var foot = box.Foot;
 				EdgeBox(foot, new Color(41, 32, 44), new Color(124, 81, 52));
-				if (confirm > 0) Hint(Get("ConfirmHint"), Peach);
-				else if (noticeTicks > 0) Hint(notice, noticeGood ? Mint : Peach);
+				if (confirm > 0) Hint(Get(clearRevision == pot.Revision ? "ConfirmHint" : "NewMixture"), Peach);
+				else if (noticeTicks > 0 && (!noticeGood || !hoveringCost)) Hint(notice, noticeGood ? Mint : Peach);
 				Box(new Rectangle(foot.X + 6, foot.Y + 7, 3, foot.Height - 14), helpColor);
 				Text(new Rectangle(foot.X + 14, foot.Y + 3, foot.Width - 23, foot.Height - 6), hint, helpColor, 0.95f, false);
 			}

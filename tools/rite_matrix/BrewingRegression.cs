@@ -10,6 +10,7 @@ using ArcaneResonance.Content.Alchemy;
 using ArcaneResonance.Content.Alchemy.Cauldron;
 using ArcaneResonance.Content.Codex;
 using ArcaneResonance.Content.Potions2;
+using ArcaneResonance.Content.Mana;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
@@ -74,6 +75,9 @@ internal static partial class FirstStepsRegression
 			Click(board, StillLayout.Slot(board.Materials, 0).Center, right: true);
 			check("雨露药方按缺口一次放两株雨百合", p.inventory[2].IsAir && pot.Contents[A.Water] == 4 && pot.Contents[A.Life] == 2);
 			Click(board, StillLayout.Slot(board.Materials, 0).Center, right: true);
+			check("用完最后一株雨百合后，原位连点不会误投下一格凝胶", p.inventory[3].stack == 8 && pot.Total == 6);
+			BrewingUI.Input(pot, p, board.Box, board.Need.Center, false, false, 0);
+			Click(board, StillLayout.Slot(board.Materials, 0).Center, right: true);
 			check("再添两份凝胶，背包与配方预览一致", p.inventory[3].stack == 6 && pot.Total == 10 && rain.Ready(pot));
 			check("添第三种魔素时锅和火把都保留", !CrucibleNet.Request(pot, p, new(StillOp.Add, ItemID.Torch)) &&
 				p.inventory[4].stack == 5 && pot.Water && pot.Total == 10);
@@ -100,10 +104,28 @@ internal static partial class FirstStepsRegression
 			check("满架没有合适的罐子就不动锅", new StillOrder(StillOp.Store, A.Fire, 3).Move(pot, jars) == 0 && pot.Total == 3 && far.Fill == default);
 			pot.Contents.Add(A.Earth, 2);
 			check("从罐子取回第三种魔素也不会破坏现有配方", new StillOrder(StillOp.Take, A.Life, 2).Move(pot, jars) == 0 && left.Fill.Amount == 5 && pot.Total == 5);
+			var stale = new StillOrder(StillOp.Empty, pot.Revision);
 			Click(board, board.EmptyButton.Center);
 			check("倒空第一击只确认", pot.Water && pot.Total == 5);
+			pot.Contents.Add(A.Earth, 1);
+			pot.Sync(); // Another player slipped an ingredient into the shared crucible.
+			Click(board, board.EmptyButton.Center);
+			check("确认期间新添的材料留在锅里，迟到的倒空请求也无效", pot.Total == 6 &&
+				!CrucibleNet.Resolve(p.whoAmI, at, pot.ID, stale, 0, false) && pot.Water);
 			Click(board, board.EmptyButton.Center);
 			check("再次点击倒空，罐子仍原样", !pot.Water && pot.Total == 0 && left.Fill.Amount == 5);
+			pot.TryFill();
+			left.Fill = new JarFill(A.Water, 10);
+			var topUpWater = new StillOrder(StillOp.SupplyOne, A.Water, Recipe: rain);
+			check("同时点单项补料只补缺额，另一人的重复点击不会多取", CrucibleNet.Request(pot, p, topUpWater) &&
+				!CrucibleNet.Request(pot, p, topUpWater) && left.Fill.Amount == 6 && pot.Contents[A.Water] == 4);
+			pot.Contents.Add(A.Life, 4);
+			right.Fill = default;
+			Click(board, new Point(board.InPot.Right - 50, board.InPot.Top + 12), right: true);
+			check("即使整锅都能出药，右键存余量也可全存", pot.Total == 0 && left.Fill.Amount == 10 && right.Fill == new JarFill(A.Life, 4));
+			pot.Contents.Add(A.Life, 5);
+			pot.OnKill();
+			check("拆锅前自动收好能放进罐子的余料", pot.Total == 0 && right.Fill.Amount == 9);
 			Storage(p, left, check);
 
 			var brass = new BrassCrucibleTE { ID = pot.ID, Position = at, Water = true };
@@ -111,6 +133,8 @@ internal static partial class FirstStepsRegression
 			brass.Contents.Add(A.Fire, 4).Add(A.Water, 8).Add(A.Life, 8);
 			p.inventory[1] = new Item(ItemID.Bottle, 4);
 			int mana = p.statMana;
+			float multiplier = p.manaCost;
+			p.manaCost = 0.8f;
 			check("热汤和雨露都能做时，选定的雨露不会被替换", CrucibleNet.Request(brass, p, prepare) &&
 				brass.Contents[A.Fire] == 4 && brass.Contents[A.Water] == 4 && brass.Contents[A.Life] == 4 &&
 				p.statMana == mana - 20 && Drops(ModContent.ItemType<RainDraught>()) == 4);
@@ -125,10 +149,17 @@ internal static partial class FirstStepsRegression
 			check("黄铜嬗变从分散的三块铁锭取料，律与魔力只扣一次",
 				CrucibleNet.Request(brass, p, new(StillOp.Make, Recipe: new Formula(FormulaKind.Metal, ItemID.IronBar))) &&
 				Drops(ItemID.LeadBar) == 1 && brass.Total == 0 && p.statMana == mana - 60 && p.inventory[6].IsAir && p.inventory[7].IsAir);
+			p.manaCost = multiplier;
 			p.statMana = 0;
 			brass.Contents.Add(A.Water, 4).Add(A.Life, 4);
 			int count = p.inventory[1].stack;
-			check("魔力不足不扣瓶也不扣魔素", !CrucibleNet.Request(brass, p, prepare) && p.inventory[1].stack == count && brass.Total == 8);
+			var wasFlower = p.manaFlower;
+			p.manaFlower = true;
+			p.inventory[6] = new Item(ItemID.ManaPotion, 2);
+			check("魔力不足不扣瓶、不扣魔素，也不让魔力花喝药", !CrucibleNet.Request(brass, p, prepare) &&
+				p.inventory[1].stack == count && brass.Total == 8 && p.statMana == 0 && p.inventory[6].stack == 2);
+			p.manaFlower = wasFlower;
+			BenchPool(brass, check);
 			p.statMana = 100;
 			var ticket = ClientRefunds.RecordPayment(20, new[] { new Item(ItemID.Bottle) });
 			int drops = Drops(ItemID.Bottle);
@@ -167,6 +198,23 @@ internal static partial class FirstStepsRegression
 			check("点金只在贤者之釜发生，十块银锭给九块金锭", gold.Allowed(cauldron, p) &&
 				CrucibleNet.Request(cauldron, p, new(StillOp.Make, Recipe: gold)) && cauldron.Total == 0 &&
 				Drops(ItemID.GoldBar) == 9 && p.inventory[8].IsAir);
+			cauldron.Contents.Add(A.Order, 4).Add(A.Fire, 6).Add(14, 2).Add(15, 1);
+			p.inventory[3] = new Item(ItemID.Bottle);
+			p.inventory[7] = new Item(ItemID.CopperPickaxe);
+			p.selectedItem = 7;
+			int priorSlot = p.nonTorch;
+			p.nonTorch = 3;
+			try {
+				var shortcut = CrucibleNet.ShortcutBottle(cauldron, p);
+				check("Shift 暂换成镐时仍读取原空瓶，特殊药的预览和快捷路径相同",
+					CrucibleNet.ShortcutItem(p) == p.inventory[3] && shortcut?.Kind == FormulaKind.Elixir &&
+					shortcut == BrewingUI.Preferred(cauldron, p) && shortcut.Value.Variant == 1);
+				CrucibleNet.ClientInteract(cauldron, p);
+				check("天穹和火律同锅时，快捷装瓶按预览领天穹，只扣原槽空瓶", p.inventory[3].IsAir &&
+					p.inventory[7].type == ItemID.CopperPickaxe && cauldron.Contents[A.Fire] == 6 &&
+					cauldron.Contents[A.Order] == 2 && Drops(ModContent.ItemType<CelestialDraught>()) == 2);
+			}
+			finally { p.nonTorch = priorSlot; }
 			BrewGeometry(check);
 		}
 		finally {
@@ -221,6 +269,32 @@ internal static partial class FirstStepsRegression
 		bool same = item.CanStack(second) && item.CanStackInWorld(second);
 		moved.Fill = new JarFill(A.Water, full.Amount);
 		check("同种同量的罐可叠放，不同魔素不会混成一堆", same && !item.CanStack(second) && !item.CanStackInWorld(second));
+	}
+
+	private static void BenchPool(BrassCrucibleTE pot, Action<string, bool> check)
+	{
+		var previous = ManaPoolSystem.Pools.ToArray();
+		var cache = (System.Collections.Generic.List<ManaPoolTE>)ManaPoolSystem.Pools;
+		var pool = new ManaPoolTE { ID = 370, Position = new Point16(pot.Position.X + 12, pot.Position.Y), Stored = 40 };
+		try {
+			cache.Clear();
+			cache.Add(pool);
+			TileEntity.ByID[pool.ID] = pool;
+			var center = pot.Center.ToTileCoordinates();
+			check("锅心左右 12 格的水池都可借魔", ManaPoolSystem.FindPool(center, 12) == pool);
+			pool.Position = new Point16(pot.Position.X - 13, pot.Position.Y);
+			check("锅心左侧 13 格不能借用", ManaPoolSystem.FindPool(center, 12) == null);
+			var live = new ManaPoolTE { ID = pool.ID, Position = new Point16(pot.Position.X - 12, pot.Position.Y), Stored = 25 };
+			TileEntity.ByID[pool.ID] = live;
+			check("同编号的池替换后看实时余额，不读过期实体", ManaPoolSystem.FindPool(center, 12)?.Available == 25);
+			TileEntity.ByID.Remove(pool.ID);
+			check("上一刻拆走的池立刻不再供能", ManaPoolSystem.FindPool(center, 12) == null);
+		}
+		finally {
+			TileEntity.ByID.Remove(pool.ID);
+			cache.Clear();
+			cache.AddRange(previous);
+		}
 	}
 
 	private static void BrewGeometry(Action<string, bool> check)

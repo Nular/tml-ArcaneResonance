@@ -475,10 +475,12 @@ namespace ArcaneResonance.Content.Mana
 		}
 
 		/// <summary>The fullest pool whose centre tile is within range (tiles, square) of tile, or null.</summary>
-		private static IManaSource FindPool(Point tile, int range)
+		internal static IManaSource FindPool(Point tile, int range)
 		{
 			ManaPoolTE best = null;
-			foreach (ManaPoolTE p in pools) {
+			foreach (ManaPoolTE cached in pools) {
+				if (!TileEntity.ByID.TryGetValue(cached.ID, out TileEntity live) || live is not ManaPoolTE p)
+					continue;
 				if (Math.Abs(p.Position.X + 1 - tile.X) > range || Math.Abs(p.Position.Y + 1 - tile.Y) > range)
 					continue;
 				if (best == null || p.Stored > best.Stored)

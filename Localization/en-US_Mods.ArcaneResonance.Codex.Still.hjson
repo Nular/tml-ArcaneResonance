@@ -28,7 +28,7 @@ Entries: {
 				'''
 			How:
 				'''
-				Stash Extra leaves enough for one selected recipe, topping up jars of the same kind before filling empty ones. Overflow stays in the pot. Draw Missing takes only what the recipe lacks.
+				Stash Extra leaves enough for one selected recipe, topping up jars of the same kind before filling empty ones. Right-click to store all. Mining the pot also fills nearby jars. Overflow stays in the pot and is lost if the pot is mined. Draw Missing takes only what the recipe lacks.
 				Click an aspect in the pot to store 1, or right-click to store all of that kind. Click a jar to draw 1, or right-click for as much as fits. Click a recipe aspect to top up that one kind. Jars of the same color show their combined amount.
 				'''
 			Obtain: Study Mirror or Herbalism. Craft 2 jars at a work bench with 6 Glass and 4 Clay Blocks.

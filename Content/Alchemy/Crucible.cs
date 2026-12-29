@@ -161,16 +161,15 @@ namespace ArcaneResonance.Content.Alchemy
 		internal static string Describe(AspectList list) =>
 			string.Join(" ", list.Entries.OrderBy(e => e.Key).Select(e => $"{AspectRegistry.Get(e.Key).DisplayName.Value} {e.Value}"));
 
-		public string ContentsText()
+		public string ContentsText(Player player = null)
 		{
 			if (!Water)
 				return AlchemyText.Get("Crucible.NeedWater").Value;
 			if (Contents.Count == 0)
 				return AlchemyText.Get("Crucible.WaterOnly").Value;
 			string text = AlchemyText.Get("Crucible.Contents").Format(Describe(Contents));
-			int recipe = CrucibleRecipes.Find(Contents, MaxAspects);
-			if (recipe >= 0) {
-				string made = Lang.GetItemNameValue(CrucibleRecipes.All[recipe].Result());
+			if (CrucibleNet.ShortcutBottle(this, player) is Formula recipe) {
+				string made = recipe.Label(this);
 				text += "\n" + (Brass ? F1Text.Get("Crucible.CanBrewBrass", "Bottle makes: {0} ({1} mana)").Format(made, CrucibleNet.BrassMana)
 					: F1Text.Get("Crucible.CanBrew", "Bottle makes: {0}").Format(made));
 			}
@@ -230,10 +229,19 @@ namespace ArcaneResonance.Content.Alchemy
 			return result;
 		}
 
+		internal int Revision { get; private set; }
+
 		public void Sync()
 		{
+			Revision++;
 			if (Main.netMode == NetmodeID.Server)
 				NetMessage.SendData(MessageID.TileEntitySharing, -1, -1, null, ID, Position.X, Position.Y);
+		}
+
+		public override void OnKill()
+		{
+			if (Main.netMode != NetmodeID.MultiplayerClient && Water && Total > 0)
+				new StillOrder(StillOp.StashAll).Move(this, AspectJarTE.Nearby(this));
 		}
 
 		public override void SaveData(TagCompound tag)
@@ -255,12 +263,14 @@ namespace ArcaneResonance.Content.Alchemy
 
 		public override void NetSend(BinaryWriter writer)
 		{
+			writer.Write(Revision);
 			writer.Write(Water);
 			Contents.Write(writer);
 		}
 
 		public override void NetReceive(BinaryReader reader)
 		{
+			Revision = reader.ReadInt32();
 			Water = reader.ReadBoolean();
 			Contents = new AspectList();
 			Contents.Read(reader);
@@ -338,7 +348,7 @@ namespace ArcaneResonance.Content.Alchemy
 			CrucibleTE te = Find(i, j);
 			if (te == null) return true;
 			var player = Main.LocalPlayer;
-			if (Main.keyState.PressingShift() && !HeldItems.Real(player).IsAir)
+			if (Main.keyState.PressingShift() && !CrucibleNet.ShortcutItem(player).IsAir)
 				CrucibleNet.ClientInteract(te, player);
 			else
 				BrewingUI.Open(te);
@@ -366,8 +376,8 @@ namespace ArcaneResonance.Content.Alchemy
 			HoverLine.Remember();
 			CrucibleTE te = Find(i, j);
 			if (te != null) {
-				player.cursorItemIconText = te.ContentsText();
-				if (Main.keyState.PressingShift() && te.IngredientHint(HeldItems.Real(player)) is string hint)
+				player.cursorItemIconText = te.ContentsText(player);
+				if (Main.keyState.PressingShift() && te.IngredientHint(CrucibleNet.ShortcutItem(player)) is string hint)
 					player.cursorItemIconText += "\n" + hint;
 			}
 		}

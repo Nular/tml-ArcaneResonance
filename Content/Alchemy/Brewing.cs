@@ -138,12 +138,12 @@ namespace ArcaneResonance.Content.Alchemy
 		}
 	}
 
-	internal enum StillOp : byte { Fill, Add, Make, Store, Take, Stash, Supply, Empty }
+	internal enum StillOp : byte { Fill, Add, Make, Store, Take, Stash, Supply, Empty, SupplyOne, StashAll }
 
 	internal readonly record struct StillOrder(StillOp Op, int Id = 0, int Units = 1, Formula Recipe = default)
 	{
-		internal bool UsesRecipe => Op is StillOp.Make or StillOp.Supply or StillOp.Stash;
-		internal bool Transfers => Op is StillOp.Store or StillOp.Take or StillOp.Stash or StillOp.Supply;
+		internal bool UsesRecipe => Op is StillOp.Make or StillOp.Supply or StillOp.SupplyOne or StillOp.Stash;
+		internal bool Transfers => Op is StillOp.Store or StillOp.Take or StillOp.Stash or StillOp.Supply or StillOp.SupplyOne or StillOp.StashAll;
 		internal int Mana(CrucibleTE pot) => Op == StillOp.Make && pot.Brass ? CrucibleNet.BrassMana * Units : 0;
 		internal (int Type, int Count) Cost(CrucibleTE pot) => Op switch {
 			StillOp.Fill => (Id, 1),
@@ -185,9 +185,12 @@ namespace ArcaneResonance.Content.Alchemy
 				case StillOp.Take:
 				case StillOp.Store:
 					return (uint)Id >= A.Count || Units < 1 ? "Unavailable" : null;
-				case StillOp.Supply:
-				case StillOp.Stash:
 				case StillOp.Empty:
+					return Id == pot.Revision ? null : "NewMixture";
+				case StillOp.SupplyOne:
+				case StillOp.Supply:
+				case StillOp.StashAll:
+				case StillOp.Stash:
 					return null;
 				default:
 					return "Unavailable";
@@ -201,9 +204,11 @@ namespace ArcaneResonance.Content.Alchemy
 			if (!Transfers || !pot.Water) return 0;
 			if (Op == StillOp.Store || Op == StillOp.Take)
 				return Transfer(pot, shelf, Id, Units, Op == StillOp.Store);
-			var need = Recipe.Needs(pot);
+			var need = Op == StillOp.StashAll ? new AspectList() : Recipe.Needs(pot);
+			if (Op == StillOp.SupplyOne)
+				return Transfer(pot, shelf, Id, need[Id] - pot.Contents[Id], false);
 			int moved = 0;
-			if (Op == StillOp.Stash) {
+			if (Op is StillOp.Stash or StillOp.StashAll) {
 				foreach (var e in pot.Contents.Entries.OrderBy(e => e.Key).ToArray())
 					moved += Transfer(pot, shelf, e.Key, e.Value - need[e.Key], true);
 			}

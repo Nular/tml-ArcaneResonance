@@ -8,6 +8,7 @@ using ArcaneResonance.Common.Aura;
 using ArcaneResonance.Common.Data;
 using ArcaneResonance.Common.Fx;
 using ArcaneResonance.Common.Net;
+using ArcaneResonance.Common.Players;
 using ArcaneResonance.Content.Alchemy.Cauldron;
 using ArcaneResonance.Content.Codex;
 using Microsoft.Xna.Framework;
@@ -84,20 +85,38 @@ namespace ArcaneResonance.Content.Alchemy
 			jar.Sync();
 		}
 
+		// Shift may have temporarily swapped in a pickaxe or torch. The original slot
+		// still names the player's intended offering. A real cursor stack takes priority.
+		internal static Item ShortcutItem(Player player) => HeldItems.Cursor(player) ??
+			(player.nonTorch >= 0 ? player.inventory[player.nonTorch] : player.HeldItem);
+
+		internal static Formula? ShortcutBottle(CrucibleTE pot, Player p)
+		{
+			if (!pot.Water) return null;
+			if (pot is PhilosopherCauldronTE && p != null) {
+				int special = CauldronRecipes.Find(pot.Contents, p);
+				if (special >= 0)
+					return new Formula(FormulaKind.Elixir, special).BestRoute(pot);
+			}
+			int recipe = CrucibleRecipes.Find(pot.Contents, pot.MaxAspects);
+			return recipe >= 0 ? new Formula(FormulaKind.Draught, recipe) : null;
+		}
+
 		// Held items are a shortcut. A bottle follows the original priority, a menu click
 		// always uses the exact recipe the player chose, even if another also fits.
 		public static void ClientInteract(CrucibleTE te, Player player)
 		{
 			player.GetModPlayer<CodexPlayer>().UsedCrucible = true;
-			Item item = HeldItems.Real(player);
+			Item item = ShortcutItem(player);
 			if (item.IsAir) return;
 			StillOrder order;
 			if (item.type is ItemID.WaterBucket or ItemID.BottledWater)
 				order = new(StillOp.Fill, item.type);
 			else if (item.type == ItemID.Bottle) {
-				var selected = Formula.Recipes(te, player).Where(r => r.Ready(te))
-					.OrderByDescending(r => r.Kind == FormulaKind.Elixir)
-					.ThenByDescending(r => r.Needs(te).Count).FirstOrDefault();
+				if (ShortcutBottle(te, player) is not Formula selected) {
+					Notice(te.Water ? "NotReady" : "Dry", 0, 0);
+					return;
+				}
 				order = new(StillOp.Make, Recipe: selected);
 			}
 			else {
@@ -118,7 +137,7 @@ namespace ArcaneResonance.Content.Alchemy
 		}
 
 		internal static int Count(Player p, int type) => Supplies(p).Where(item => item.type == type).Sum(item => item.stack);
-		internal static int PoolMana(CrucibleTE pot) => ManaNetwork.FindNear(pot.Position.ToPoint(), ManaRange)?.Available ?? 0;
+		internal static int PoolMana(CrucibleTE pot) => ManaNetwork.FindNear(pot.Center.ToTileCoordinates(), ManaRange)?.Available ?? 0;
 
 		// Preserve per-item data on refunds, including a partial stack of a modded ingredient.
 		private static Item[] Take(Player p, Item held, int type, int amount)
@@ -149,8 +168,10 @@ namespace ArcaneResonance.Content.Alchemy
 			}
 			var cost = order.Cost(te);
 			int mana = order.Mana(te);
-			bool ownMana = mana > 0 && Main.netMode == NetmodeID.MultiplayerClient && PoolMana(te) < mana;
-			if (mana > 0 && PoolMana(te) < mana && !p.CheckMana(mana, pay: false)) {
+			// A fixed workshop fee. CheckMana is for spells and can drink a potion
+			// during a preview or apply a discount different from the refund.
+			bool ownMana = mana > 0 && PoolMana(te) < mana;
+			if (ownMana && p.statMana < mana) {
 				Notice("Mana", 0, mana);
 				return false;
 			}
@@ -159,14 +180,11 @@ namespace ArcaneResonance.Content.Alchemy
 				Notice("NeedItem", cost.Type, cost.Count);
 				return false;
 			}
-			if (ownMana && !p.CheckMana(mana, pay: true)) {
-				ClientRefunds.Settle(ClientRefunds.Record(paid), 1f);
-				Notice("Mana", 0, mana);
-				return false;
-			}
+			if (ownMana)
+				p.statMana -= mana;
 			byte ticket = paid.Length == 0 ? (byte)0 : ClientRefunds.RecordPayment(ownMana ? mana : 0, paid);
 			if (Main.netMode == NetmodeID.SinglePlayer)
-				return Resolve(p.whoAmI, te.Position, te.ID, order, ticket, false);
+				return Resolve(p.whoAmI, te.Position, te.ID, order, ticket, ownMana);
 			ModPacket packet = ArcaneNet.Start(AlchemyMsg.StillRequest);
 			packet.Write(te.ID);
 			packet.Write(te.Position.X);
@@ -202,7 +220,7 @@ namespace ArcaneResonance.Content.Alchemy
 			string message;
 			if (order.Transfers) {
 				amount = order.Move(te, AspectJarTE.Nearby(te));
-				bool deposit = order.Op is StillOp.Store or StillOp.Stash;
+				bool deposit = order.Op is StillOp.Store or StillOp.Stash or StillOp.StashAll;
 				if (amount == 0) return Refuse(deposit ? "NoSpace" : "NoStock");
 				message = deposit ? "Stored" : "Retrieved";
 				if (!deposit) color = te.BrewColor;
@@ -227,21 +245,13 @@ namespace ArcaneResonance.Content.Alchemy
 			else {
 				var chosen = order.Recipe;
 				if (chosen.IsMetal && !te.Brass && Main.netMode == NetmodeID.Server) {
-					// The philosopher's ladder also checks the server inventory mirror.
+					// The client pays its selected, non-favorited stacks. Do not remove
+					// other slots from the server mirror before vanilla inventory sync.
 					var cost = chosen.Cost(te);
 					if (p.inventory.Where(i => i.type == cost.Type).Sum(i => i.stack) < cost.Count)
 						return Refuse("Changed");
-					int needed = cost.Count;
-					foreach (Item i in p.inventory) {
-						if (i.type != cost.Type) continue;
-						int n = Math.Min(needed, i.stack);
-						i.stack -= n;
-						if (i.stack == 0) i.TurnToAir();
-						needed -= n;
-						if (needed == 0) break;
-					}
 				}
-				if (te.Brass && !ownMana && !ManaNetwork.Draw(pos.ToPoint(), ManaRange, p, order.Mana(te)))
+				if (te.Brass && !ownMana && !ManaNetwork.Draw(te.Center.ToTileCoordinates(), ManaRange, null, order.Mana(te)))
 					return Refuse("Mana");
 				chosen.Spend(te, order.Units);
 				(result, amount) = chosen.Product(te);
@@ -278,7 +288,7 @@ namespace ArcaneResonance.Content.Alchemy
 				packet.Send();
 			}
 			else Play(rim, fx, color);
-			Tell(from, message, result, amount);
+			Tell(from, message, message == "Fused" ? order.Recipe.Key : result, amount);
 			return true;
 		}
 
@@ -299,7 +309,14 @@ namespace ArcaneResonance.Content.Alchemy
 		{
 			if (Main.dedServ) return;
 			bool good = key is "Added" or "Filled" or "Made" or "Emptied" or "Fused" or "Stored" or "Retrieved";
-			string text = StillText.Get(key, item > 0 ? Lang.GetItemNameValue(item) : "", amount);
+			string name = "";
+			if (key == "Fused") {
+				Main.LocalPlayer.Arcane().DiscoverAspect(item);
+				name = AspectRegistry.Get(item).DisplayName.Value;
+			}
+			else if (item > 0)
+				name = Lang.GetItemNameValue(item);
+			string text = StillText.Get(key, name, amount);
 			if (BrewingUI.IsOpen) BrewingUI.Report(text, good);
 			else if (!good || key == "Made")
 				Main.NewText(text, good ? Color.LightGreen : Color.Orange);

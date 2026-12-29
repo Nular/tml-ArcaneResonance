@@ -47,7 +47,7 @@ MaterialsHint: Only usable ingredients are shown. Favorited items stay in your b
 AddHint: "{0}   +{1} each   Click to add 1. Right-click to add {2}."
 PotHint: "{0}   Click to store 1. Right-click to send all of this aspect to nearby jars."
 NeedHint: "{0}   In pot {1}, need {2}, in jars {3}. Click to draw the difference."
-SparesHint: Store everything beyond this recipe’s needs. Any overflow stays in the pot.
+SparesHint: Click to store excess for one recipe. Right-click to store all. Overflow stays in the pot.
 SupplyHint: Draw only the missing aspects for this recipe from nearby jars.
 DiscardHint: Empty the pot. Stored aspects stay in their jars.
 ConfirmHint: Click Empty again to discard the contents, or store them in jars first.
@@ -74,7 +74,7 @@ Mana: Requires {1} mana from you or a nearby pool.
 Added: Added {1} ingredient(s).
 Filled: Pot filled. Container returned.
 Emptied: Pot emptied.
-Fused: Fused 3 points of the new aspect.
+Fused: Fused {1} {0}.
 Stored: Stored {1} aspect points.
 Retrieved: Drew {1} aspect points.
 Made: Made {0} ×{1}
@@ -90,4 +90,9 @@ NeedMany: Short by {1} × {0}
 WaterReady: Filled
 StoredCount: "{0} pts"
 ShelfSummary: "{0} jars"
-BatchHint: Click for 1 bottle. Right-click for {0} at a total cost of {1} mana.
+BatchHint: Click for 1 bottle. Right-click for {0}. {1}
+
+BatchPool: The batch uses {0} mana from the pool.
+BatchPlayer: The batch uses {0} of your mana.
+NewMixture: The mixture changed. Check the contents again.
+UsedUp: "No {0} left."

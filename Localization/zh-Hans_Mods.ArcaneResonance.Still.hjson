@@ -47,7 +47,7 @@ MaterialsHint: 只列出能入锅的材料，已收藏的物品会留在背包�
 AddHint: "{0}   每份加 {1}   左键放 1 份，右键放 {2} 份"
 PotHint: "{0}   左键存 1 点，右键把这一种全部存入附近的罐子"
 NeedHint: "{0}   锅中 {1}，需要 {2}，罐中 {3}。点击从罐中补够这一种。"
-SparesHint: 把这张配方用不上的魔素存到附近的罐子，存不下的留在锅里。
+SparesHint: 左键先留一份配方，存下多余魔素。右键全存。存不下的留在锅里。
 SupplyHint: 按药方从附近的罐子补齐缺少的魔素。
 DiscardHint: 只倒掉锅中的水和魔素。罐里的存量不受影响。
 ConfirmHint: 再次点击「倒空」丢弃锅中余料，或先把魔素收进罐子。
@@ -74,7 +74,7 @@ Mana: 需要 {1} 点魔力，附近的魔力池也可以供给。
 Added: 已投入 {1} 份材料。
 Filled: 清水入锅，容器已归还。
 Emptied: 锅已倒空。
-Fused: 融合成功，锅中多了 3 点魔素。
+Fused: 融合成功，得到 {0} {1} 点。
 Stored: 已存入 {1} 点魔素。
 Retrieved: 已取回 {1} 点魔素。
 Made: 炼成 {0} ×{1}
@@ -90,4 +90,9 @@ NeedMany: 材料不足，缺 {0} ×{1}
 WaterReady: 有水
 StoredCount: "{0} 点"
 ShelfSummary: "{0} 罐"
-BatchHint: 左键装 1 瓶，右键装 {0} 瓶，共用 {1} 点魔力。
+BatchHint: 左键装 1 瓶。右键装 {0} 瓶。{1}
+
+BatchPool: 整批从池中取 {0} 点魔力。
+BatchPlayer: 整批消耗自身 {0} 点魔力。
+NewMixture: 锅里有了变化。请再核对一次。
+UsedUp: "{0} 已用完。"
