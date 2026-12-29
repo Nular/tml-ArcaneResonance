@@ -1,3 +1,4 @@
+using ArcaneResonance.Common;
 using System.Collections.Generic;
 using ArcaneResonance.Content.Ritual.Craft;
 using Microsoft.Xna.Framework;
@@ -83,8 +84,7 @@ namespace ArcaneResonance.Content.Alchemy.Fragments
 	///   Queen Slime 657, Skeletron Prime 127, Plantera 262 and Golem 245 register their loot on that one type;
 	///   the Destroyer registers on the head 134 only (the segments 135 and 136 have no rules, so no double drop);
 	///   the Twins register one rule on both 125 and 126 behind <see cref="Conditions.MissingTwin"/> (only the last twin's death drops).
-	/// A shard is a <see cref="DropPerPlayerOnThePlayer"/>: on a server one item per interacting player lands at that player (so each player in a fight
-	/// gets one, like a boss bag), in single player one drops. It is a plain rule, outside the "not expert" branch, so it drops in every difficulty.
+	/// On servers, each participant gets a drop at their feet. The drop is a normal shared item. In single player one drops. It is a plain rule, outside the "not expert" branch, so it drops in every difficulty.
 	/// The rule is added to the boss's own loot, so a Mechdusa kill (all three mechanical bosses) gives one shard per boss, like three separate kills.
 	/// </summary>
 	public sealed class BossShardLoot : GlobalNPC
@@ -106,7 +106,7 @@ namespace ArcaneResonance.Content.Alchemy.Fragments
 			int shard = ShardFor(npc.type);
 			if (shard <= 0)
 				return;
-			var drop = new DropPerPlayerOnThePlayer(shard, 1, 1, 1, null);
+			var drop = new ParticipantMaterial(shard);
 			if (npc.type == NPCID.Retinazer || npc.type == NPCID.Spazmatism) {
 				var last = new LeadingConditionRule(new Conditions.MissingTwin());
 				last.OnSuccess(drop);

@@ -1,3 +1,4 @@
+using ArcaneResonance.Common;
 using System;
 using ArcaneResonance.Common.Fx;
 using ArcaneResonance.Content.Alchemy;
@@ -73,7 +74,7 @@ namespace ArcaneResonance.Content.Visitors.Moth
 
 		public override void ModifyNPCLoot(NPCLoot npcLoot)
 		{
-			npcLoot.Add(new DropPerPlayerOnThePlayer(ModContent.ItemType<TwinBud>(), 1, 1, 1, null));
+			npcLoot.Add(new ParticipantMaterial(ModContent.ItemType<TwinBud>()));
 			npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<EmberbloomSeeds>(), 1, 2, 4));
 			npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<RainlilySeeds>(), 1, 2, 4));
 		}

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using ArcaneResonance.Content.Research;
+using ArcaneResonance.Content.Alchemy.Fragments;
 using ArcaneResonance.Content.Ritual;
 using ArcaneResonance.Content.Visitors.Curator;
 using Microsoft.Xna.Framework;
@@ -53,6 +54,7 @@ internal static class CuratorRegression
 			body.Center = p.Center - Vector2.UnitY * 224f;
 			body.target = p.whoAmI;
 			Register(new CarbonLeaf(), new Item(ItemID.Book));
+			Register(new QueenSlimeShard(), new Item(ItemID.Gel));
 			Register(new NoteFragment(), new Item(ItemID.PaperAirplaneA));
 			Register(new BackleafBookmark(), new Item(ItemID.BookofSkulls));
 			var desk = new ResearchDeskTile();
@@ -83,9 +85,23 @@ internal static class CuratorRegression
 		var info = new DropAttemptInfo { npc = body, player = Main.LocalPlayer, rng = Main.rand };
 		body.playerInteraction[0] = true;
 		rule.TryDroppingItem(info);
+		check("馆长单人掉落保留原本的 5 金币", body.value == Item.buyPrice(gold: 5));
 		check("馆长掉落规则为参战者各得一张复写纸，单人真实落物一张", rule.itemId == ItemID.Book &&
 			rule.chanceDenominator == 1 && rule.amountDroppedMinimum == 1 && rule.amountDroppedMaximum == 1 &&
 			Main.item.Count(i => i.active && i.type == ItemID.Book && i.stack == 1) == 1);
+
+		// Exercise the rule attached to a vanilla boss as well as a bag that has already consumed its coins.
+		var queen = new NPC { active = true, type = NPCID.QueenSlimeBoss, value = 123456f, Center = body.Center };
+		queen.playerInteraction[0] = true;
+		var vanilla = new NPCLoot(queen.type, new ItemDropDatabase());
+		new BossShardLoot().ModifyNPCLoot(queen, vanilla);
+		var shard = vanilla.Get(false).Single();
+		var attempt = new DropAttemptInfo { npc = queen, player = Main.LocalPlayer, rng = Main.rand };
+		shard.TryDroppingItem(attempt);
+		check("原版首领出残片仍掉原本的钱币", queen.value == 123456f && Main.item.Any(i => i.active && i.type == ItemID.Gel));
+		queen.value = 0f;
+		shard.TryDroppingItem(attempt);
+		check("宝袋已收走钱币时，残片不会再给一份钱", queen.value == 0f);
 
 		var clients = (RemoteClient[])Netplay.Clients.Clone();
 		var buffers = (MessageBuffer[])NetMessage.buffer.Clone();
@@ -99,7 +115,9 @@ internal static class CuratorRegression
 			body.playerInteraction[1] = true;
 			foreach (var item in Main.item)
 				item.active = false;
+			body.value = 12345;
 			rule.TryDroppingItem(info);
+			check("专服掉复写纸不吞原有的钱币", body.value == 12345);
 			var drops = Main.item.Where(i => i.active && i.type == ItemID.Book && i.stack == 1).ToArray();
 			check("专服两名参战者各自脚下实掉一张复写纸，旁观者没有", drops.Length == 2 &&
 				drops.Any(i => i.WithinRange(Main.player[0].Center, 45f)) && drops.Any(i => i.WithinRange(Main.player[1].Center, 45f)));

@@ -17,7 +17,7 @@ Entries: {
 			Lore: You carried pollen from one flower to the next. Now watch the moth do it.
 			What: Pollen flies from one bud to the other. Break one to make room. Break both and the moth dips low for 2 seconds, taking 30% more damage. Watch the blue bud after half health.
 			How: Grow Emberbloom and Rainlily together. Use Updraft to carry pollen and harvest the receiving plant for seed. Grow Smokedew. Hold the harvested herb and right-click the core between the lamps twice. The moth arrives 6 seconds later.
-			Obtain: Each participant receives a Twin Bud. Carry one to learn Chain. Add a Chain and Bottled Water at a work bench to make a Pollen Pendant. Consecutive hits release pollen, growing and pollinating herbs nearby. Brew extra buds in a filled clay pot for Rain Draughts.
+			Obtain: A Twin Bud drops at each participant’s feet. Carry one to learn Chain. Add a Chain and Bottled Water at a work bench to make a Pollen Pendant. Consecutive hits release pollen, growing and pollinating herbs nearby. Brew extra buds in a filled clay pot for Rain Draughts.
 		}
 
 		ray: {
@@ -27,7 +27,7 @@ Entries: {
 			Lore: The ray knows every drop of mana. The drops you catch know the way back.
 			What: Catch a blue drop to gain 8 mana. It flies back for 72 base damage. Each missed drop adds an orange spine to the next fan. At half health the ray dives twice. Hit back during its low glide.
 			How: Place a mana pool within 12 tiles of the core. Even an empty pool works. Hold Mana Bloom Seeds and right-click the core twice. The ray arrives 6 seconds later. Plants and stored mana stay intact.
-			Obtain: Each participant receives a Tide Bladder. Carry one to learn Drain. Add a Bottle and Fallen Star at a work bench for a Tide Flask. Equip it and hold Down within 6 tiles of a pool to store up to 24 drops. Hits spend drops on homing shots. Fuse spare bladders into Mist in a Mithril Crucible.
+			Obtain: A Tide Bladder drops at each participant’s feet. Carry one to learn Drain. Add a Bottle and Fallen Star at a work bench for a Tide Flask. Equip it and hold Down within 6 tiles of a pool to store up to 24 drops. Hits spend drops on homing shots. Fuse spare bladders into Mist in a Mithril Crucible.
 		}
 
 		curator: {
@@ -37,7 +37,7 @@ Entries: {
 			Lore: The Curator knows your route but always binds the last page first.
 			What: Keep moving as marks form underfoot. After the third, the Curator strikes them in reverse. Below half health, ink lines also connect nearby marks. The last strike exposes the golden spine, which takes 30% more damage.
 			How: Defeat any mechanical boss. Right-click a connected tuning tower with a Soul of Night. Break a Discord Tide rift for an Off-Key Shard. Hold one and right-click the core between the lamps twice. The Curator arrives in 6 seconds.
-			Obtain: Each participant receives a Carbon Leaf. Carry one to learn Trigger. Add 3 Silk and 1 Chain at a work bench for a Backleaf Bookmark that repeats three hits in reverse. A Carbon Leaf can also be copied into 3 note fragments at a research desk.
+			Obtain: A Carbon Leaf drops at each participant’s feet. Carry one to learn Trigger. Add 3 Silk and 1 Chain at a work bench for a Backleaf Bookmark that repeats three hits in reverse. A Carbon Leaf can also be copied into 3 note fragments at a research desk.
 		}
 	}
 }

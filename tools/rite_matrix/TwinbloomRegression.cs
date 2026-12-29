@@ -175,6 +175,7 @@ internal static class TwinbloomRegression
 		moth.ModifyNPCLoot(loot);
 		var drop = loot.Get(false).OfType<DropPerPlayerOnThePlayer>().Single();
 		drop.TryDroppingItem(new DropAttemptInfo { npc = boss, player = player, rng = Main.rand });
+		check("双萼灯蛾的额外材料不吞掉金币", boss.value == Item.buyPrice(gold: 1, silver: 20));
 		check("每位参战者都能拿到孪芽，首胜就够合成饰品", drop.chanceDenominator == 1 && drop.itemId == ItemID.Acorn &&
 			Main.item.Where(i => i.active && i.type == ItemID.Acorn).Sum(i => i.stack) == 1);
 		Tick(150);

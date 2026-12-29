@@ -1,3 +1,4 @@
+using ArcaneResonance.Common;
 using System;
 using ArcaneResonance.Common.Fx;
 using ArcaneResonance.Content.Research;
@@ -64,7 +65,7 @@ namespace ArcaneResonance.Content.Visitors.Curator
 			NPC.lifeMax = (int)(NPC.lifeMax * balance * bossAdjustment);
 
 		public override void ModifyNPCLoot(NPCLoot npcLoot) =>
-			npcLoot.Add(new DropPerPlayerOnThePlayer(ModContent.ItemType<CarbonLeaf>(), 1, 1, 1, null));
+			npcLoot.Add(new ParticipantMaterial(ModContent.ItemType<CarbonLeaf>()));
 
 		public override bool CheckActive() => false;
 

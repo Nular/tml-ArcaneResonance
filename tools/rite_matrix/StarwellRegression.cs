@@ -103,6 +103,7 @@ internal static class StarwellRegression
 		ray.ModifyNPCLoot(loot);
 		var rule = (DropPerPlayerOnThePlayer)loot.Get(false).Single();
 		rule.TryDroppingItem(new DropAttemptInfo { npc = ray.NPC, player = Main.LocalPlayer, rng = Main.rand });
+		check("汲星鳐的额外材料不吞掉金币", ray.NPC.value == Item.buyPrice(gold: 3));
 		check("汲星鳐每位参战者稳定掉落一个潮囊，实际结算有一件", rule is {
 			itemId: ItemID.SharkFin, chanceDenominator: 1, amountDroppedMinimum: 1, amountDroppedMaximum: 1, condition: null } &&
 			Main.item.Count(i => i.active && i.type == bladder.Type && i.stack == 1) == 1);

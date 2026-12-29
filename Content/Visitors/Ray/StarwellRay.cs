@@ -1,3 +1,4 @@
+using ArcaneResonance.Common;
 using System;
 using System.IO;
 using ArcaneResonance.Common.Fx;
@@ -73,7 +74,7 @@ namespace ArcaneResonance.Content.Visitors.Ray
 			entry.Info.Add(new FlavorTextBestiaryInfoElement("Mods.ArcaneResonance.Starwell.Bestiary"));
 
 		public override void ModifyNPCLoot(NPCLoot npcLoot) =>
-			npcLoot.Add(new DropPerPlayerOnThePlayer(ModContent.ItemType<TideBladder>(), 1, 1, 1, null));
+			npcLoot.Add(new ParticipantMaterial(ModContent.ItemType<TideBladder>()));
 
 		public override void SendExtraAI(BinaryWriter writer)
 		{
