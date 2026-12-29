@@ -215,7 +215,7 @@ Entries: {
 				'''
 				For crystals and brewing, scan a placed torch twice and study Mirror at the Research Table. For more glyphs, start with First Glyphs.
 				Finish the six basic notes at your own pace. After the Eye or an evil biome boss, research The Study at a table. Take chalk back to the battlefield to check for a new aura node.
-				Margin: One fragment uncovers one tier 2 note. Five notes, five fragments.
+				Each fragment reveals one tier 2 note. Buy fragments from the Scholar or copy three from the Curator’s Carbon Leaf in a study.
 				'''
 
 			Step: {
@@ -800,7 +800,7 @@ Entries: {
 				The glyph book is a staff: it costs mana, never items. It has pages, each a row of glyphs read left to right, see Casting order.
 				How many pages and cells depends on the binding, see The Order of Binding. A new book is Lead: 3 pages of 3 cells; after the Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu, or Skeletron, or in hardmode, 4 pages of 4.
 				Putting a book in your inventory teaches Bolt, Ignite and Push. A fresh book holds Bolt·Ignite on page 1, Bolt·Push on page 2 and Bolt alone on page 3. Page 4 alternates between the first two spells.
-				Even on a borrowed page, you must know its glyphs and seals to cast it. Rewrite a grey page at a Research Table.
+				Even on a borrowed page, you must know its glyphs and seals to cast it. Use the assembly key while carrying the book to rewrite a grey page.
 				'''
 			How:
 				'''
@@ -935,7 +935,7 @@ Entries: {
 
 		effects2: {
 			Title: Effect glyphs (2)
-			Hint: Scan a sunflower, clear or rainy sky or a firefly, or finish the tier 2 note Deep Glyphs.
+			Hint: Scan a sunflower, clear or rainy sky or a firefly, learn Drain from the Starwell Ray, or study Deep Glyphs.
 			Brief: This page lists twelve new effects. Aspect and mana are in brackets
 			Lore: The prism can teach you Mend, Updraft, Soak and Radiance out in the world. Deep Glyphs teaches the whole page.
 			What:
@@ -955,14 +955,14 @@ Entries: {
 				'''
 			How:
 				'''
-				Try Bolt with Drain and Split. The bolt restores mana on hit, and its shards restore more when they hit.
-				Set up your next hit with a status effect. See Elemental combos.
+				After learning Drain from the Starwell Ray, try Bolt and Drain to restore mana on hit. Add Split and the shards can restore mana too.
+				For a stronger follow-up, try setting up a status first. See Elemental Combos.
 				'''
 		}
 
 		enhance: {
 			Title: Enhancement glyphs
-			Hint: Scan a Demon Eye or Cave Bat to learn Seek, or finish the tier 2 note Deep Glyphs.
+			Hint: Scan a Demon Eye or Cave Bat for Seek, learn Chain from the Twinbloom Moth, or study Deep Glyphs.
 			Brief: This page lists eight enhancements. Haste cuts 4 delay, Weight adds 6
 			Lore: Enhancement glyphs do not add a new spell. They change range, speed, damage or tracking.
 			What:
@@ -979,9 +979,8 @@ Entries: {
 				'''
 			How:
 				'''
-				Try Bolt, Split, Chain. The first hit sends out an arc. When the bolt vanishes it scatters shards.
-				Seek works on Bolt, Touch and Strike. Delay works on Bolt, Strike and Underfoot.
-				Margin: Haste turns a page faster, Weight hits harder. Together: about x1.125, delay +2.
+				After learning Chain from the Twinbloom Moth, try Bolt, Ignite and Chain on a group and watch the arc jump.
+				Swap Ignite for Split and look for the shards as the bolt vanishes. Seek works on Bolt, Touch and Strike. Delay works on Bolt, Strike and Underfoot.
 				'''
 		}
 
@@ -1033,21 +1032,20 @@ Entries: {
 
 		trigger: {
 			Title: On-hit and timed spells
-			Hint: Complete Deep Glyphs.
-			Brief: Call lightning on impact or launch a spell after half a second of flight.
+			Hint: Learn Trigger from the Misbound Curator or study Deep Glyphs.
+			Brief: Cast the next spell on impact or after a quarter second of flight.
 			Lore: Trigger can fire lightning when a bolt hits. Timer can fire the next spell after the bolt has flown a while.
 			What:
 				'''
 				Give a spell Trigger or Timer. Put the follow-up spell right after it. Each uses one slot, costs 3 mana and adds 2 delay. Pick one per spell.
 				· Trigger works with Bolt, Touch and Strike. Each main projectile fires the follow-up on its first hit. Bolts hitting walls and Strikes landing count. Split and Chain cannot trigger extra casts.
-				· Timer works on Bolt. Fire the follow-up after half a second of flight, or where the projectile hits or disappears if earlier.
+				· Timer works on Bolt. Fire the follow-up after a quarter second of flight, or where the projectile hits or disappears if earlier.
 				Follow with Bolt, Touch, Strike or Underfoot. Touch still fires from you. Underfoot lands on the ground below the impact.
 				'''
 			How:
 				'''
-				Try Bolt, Trigger, Strike, Ignite, Widen. Fiery lightning falls where your projectile hits. At full charge, all three bolts can trigger lightning. Each strike gets a third of the damage.
-				Each follow-up fires one primary shot. You pay for the whole sequence on release, even if it misses.
-				Try Bolt, Trigger, Bolt, Timer, Strike. The second bolt flies for half a second before calling lightning. Add another trigger and a spell as long as the page has room.
+				After learning Trigger from the Curator, try Bolt, Trigger, Bolt, Ignite. The first hit releases a firebolt from the impact point.
+				If you know Strike, try Bolt, Trigger, Strike, Ignite. Every primary bolt can trigger once at full charge. The whole sequence is paid for on release.
 				'''
 		}
 
@@ -1734,7 +1732,7 @@ Entries: {
 		flow: {
 			Title: Doing a rite
 			Hint: Research any diagram or Rain Calling.
-			Brief: Everyday sigils take 6 seconds. Other rites draw on local aura.
+			Brief: Make everyday sigils or invite a visitor in 6 seconds without disturbing local aura.
 			Lore: Lay the diagram and bring the offerings, then start the rite and wait nearby.
 			What:
 				'''
@@ -1742,7 +1740,7 @@ Entries: {
 				2. Right-click with a crystal or work item if needed.
 				3. Carry the offerings and right-click to preview. Ctrl + right-click cycles through other ready recipes.
 				4. Right-click again within 15 seconds to pay. Stay within 30 tiles until the rite finishes.
-				5. A batch of 4 everyday sigils takes 6 seconds and leaves aura and discord unchanged. Other rites drain 100 aura and add 20 discord plus 20 per point of instability at the start. Most add another 40 when complete.
+				5. A batch of 4 everyday sigils or a summons at Calling Lamps takes 6 seconds and leaves aura and discord unchanged. Other rites drain 100 aura and add 20 discord plus 20 per point of instability at the start. Most add another 40 when complete.
 				6. Three levels of imbalance mean failure. Half the offerings return and discord rises by 150. The crystal stays in place and the work item comes back unchanged.
 				'''
 			How:

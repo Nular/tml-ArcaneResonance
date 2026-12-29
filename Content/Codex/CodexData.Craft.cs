@@ -32,14 +32,14 @@ namespace ArcaneResonance.Content.Codex
 			E("glyph.effects", "glyph").Locked(GlyphOpen).See("glyph.effects2", "glyph.enhance", "glyph.forms");
 			E("glyph.foot", "glyph").Locked(R(GlyphResearchIds.Foot)).See("glyph.forms", "research.n_deep");
 			E("glyph.effects2", "glyph").Locked(Any(R(GlyphResearchIds.Heal), R(GlyphResearchIds.Gust),
-				R(GlyphResearchIds.Light), R(GlyphResearchIds.Soak))).See("glyph.effects", "glyph.enhance", "guide.prism", "herbs.hybrid", "research.n_deep");
-			E("glyph.enhance", "glyph").Locked(Any(R(GlyphResearchIds.Area), R(GlyphResearchIds.Seek))).See("guide.prism", "glyph.etch", "glyph.limits", "glyph.assembly");
+				R(GlyphResearchIds.Light), R(GlyphResearchIds.Soak), R(GlyphResearchIds.Drain))).See("rite.ray", "glyph.effects", "glyph.enhance", "guide.prism", "herbs.hybrid", "research.n_deep");
+			E("glyph.enhance", "glyph").Locked(Any(R(GlyphResearchIds.Area), R(GlyphResearchIds.Seek), R(GlyphResearchIds.Chain))).See("rite.moth", "guide.prism", "glyph.etch", "glyph.limits", "glyph.assembly");
 			E("glyph.etch", "glyph").Locked(R(GlyphResearchIds.Etch)).See("glyph.reactions", "glyph.hammer", "glyph.limits", "glyph.head");
 			// M3 图录改写 (m3-glyph-combo 2.3, 3.2, 3.4): 诵 and 引 open with their own glyphs (both come from 字形深层).
 			E("glyph.chant", "glyph").Locked(Any(R(GlyphResearchIds.DoubleCast), R(GlyphResearchIds.TripleCast), R(GlyphResearchIds.Pause)))
 				.See("glyph.order", "glyph.trigger", "glyph.limits");
 			E("glyph.trigger", "glyph").Locked(Any(R(GlyphResearchIds.Trigger), R(GlyphResearchIds.Timer)))
-				.See("glyph.order", "glyph.chant", "glyph.forms", "glyph.limits");
+				.See("rite.curator", "glyph.order", "glyph.chant", "glyph.forms", "glyph.limits");
 			E("glyph.circles", "glyph").Locked(R(GlyphResearchIds.CircleTrap)).See("glyph.assembly", "research.n_circles");
 			E("glyph.assembly", "glyph").Locked(GlyphOpen).Item<GlyphBook>().See("glyph.enhance", "research.table", "settings.keys");
 			E("glyph.core", "glyph").Locked(R(ResearchIds.CrystalBookCore)).Item<GlyphBook>().See("alchemy.crystal_use", "aspects.zones");

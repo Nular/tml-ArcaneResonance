@@ -3,6 +3,7 @@ using System.Linq;
 using System.Reflection;
 using ArcaneResonance.Common.Aura;
 using ArcaneResonance.Common.Casting;
+using ArcaneResonance.Common.Configs;
 using ArcaneResonance.Common.Data;
 using ArcaneResonance.Common.Players;
 using ArcaneResonance.Common.Research;
@@ -29,6 +30,10 @@ internal static partial class FirstStepsRegression
 	{
 		var smoke = BiomeHerbs.Get("Smokedew");
 		var chat = Main.chatMonitor;
+		var cfg = ArcaneServerConfig.Instance;
+		var env = (AuraSystem.Grid, cfg.Dissonance, cfg.AuraDrain);
+		var cell = AuraGrid.CellOfTile(Left, Top);
+		bool GardenQuiet() => AuraSystem.GetAura(cell.X, cell.Y) == 400 && AuraSystem.GetDissonance(cell.X, cell.Y) == 0;
 		var old = (Main.npc, Main.rand, Main.netMode, Main.dedServ, Main.gameMenu, Main.invasionType, smoke.Herb,
 			p.inventory, p.Center, p.dead, NPC.downedMechBoss1, NPC.downedMechBoss2, NPC.downedMechBoss3);
 		var ap = p.Arcane();
@@ -47,6 +52,9 @@ internal static partial class FirstStepsRegression
 			Main.dedServ = true;
 			Main.gameMenu = p.dead = false;
 			Main.invasionType = 0;
+			cfg.AuraDrain = cfg.Dissonance = true;
+			typeof(AuraSystem).GetProperty("Grid").SetValue(null, AuraGrid.ForWorldSize(Main.maxTilesX, Main.maxTilesY));
+			AuraSystem.SetAura(cell.X, cell.Y, 400);
 			NPC.downedMechBoss1 = NPC.downedMechBoss2 = NPC.downedMechBoss3 = false;
 			smoke.Herb = new BiomeHerbItem(smoke);
 			typeof(ModType<Item>).GetProperty("Entity").SetValue(smoke.Herb, new Item(ItemID.Blinkroot));
@@ -104,6 +112,7 @@ internal static partial class FirstStepsRegression
 					TileEntity.ByID.Remove(pool.ID);
 					te.Begin(p.whoAmI, ck, payment);
 					var refund = te.Settle(r, p, RiteResult.Success);
+					check("拆池导致的召唤退款不让同地书斋失去 400 灵气门槛", GardenQuiet());
 					check("收阵前池被拆掉，种子原数退回，无额外不谐，不能再领一遍", refund is { Result: RiteResult.Refused, Fraction: 1f, Pollution: 0 } &&
 						refund.Value.Refund.Items.Single() == (offering, 1) && te.Settle(r, p, RiteResult.Success) == null && !NPC.AnyNPCs(guest));
 					TileEntity.ByID[pool.ID] = pool;
@@ -111,7 +120,12 @@ internal static partial class FirstStepsRegression
 				Main.netMode = NetmodeID.MultiplayerClient;
 				check(page + " 客户端不会再刷出一只", r.Resolve(te, p, false) == RiteResult.Refused && !NPC.AnyNPCs(guest));
 				Main.netMode = NetmodeID.SinglePlayer;
-				bool firstCall = r.Resolve(te, p, false) == RiteResult.Success;
+				te.Begin(p.whoAmI, ck, payment);
+				bool startQuiet = GardenQuiet();
+				var settlement = te.Settle(r, p, RiteResult.Success);
+				bool firstCall = settlement?.Result == RiteResult.Success;
+				check(page + " 从起阵到收阵不扣灵气、不增加不谐，也不显示日常四枚", startQuiet &&
+					GardenQuiet() && settlement is { Pollution: 0 } && !r.Standalone && !r.DisturbsAura);
 				bool refused = r.Resolve(te, p, false) == RiteResult.Refused;
 				var npc = Main.npc.Single(n => n.active && n.type == guest);
 				check(page + " 只来一位，锁定起阵人，保留双灯和魔力", firstCall && refused &&
@@ -135,6 +149,18 @@ internal static partial class FirstStepsRegression
 			ap.Initialize();
 			ap.LoadData(stored);
 			check("三个首领的字形和其余研究一起保存", cases.All(c => ap.IsUnlocked(GlyphTable.Get(c.glyph).ResearchId)));
+			foreach (var c in cases) {
+				ap.Initialize();
+				c.drop.Study(ap);
+				string manual = c.glyph switch {
+					GlyphId.Chain => "glyph.enhance",
+					GlyphId.Drain => "glyph.effects2",
+					_ => "glyph.trigger",
+				};
+				var entry = CodexRegistry.Get(manual);
+				check(c.page + " 单独从战利品学字即可查用法，图录双向连通", entry.Unlock(p) &&
+					entry.Related.Contains(c.page) && CodexRegistry.Get(c.page).Related.Contains(manual));
+			}
 			ap.Initialize();
 			p.Research().Initialize();
 			p.GetModPlayer<TrueNamePlayer>().Initialize();
@@ -160,6 +186,8 @@ internal static partial class FirstStepsRegression
 		}
 		finally {
 			Main.chatMonitor = chat;
+			typeof(AuraSystem).GetProperty("Grid").SetValue(null, env.Grid);
+			(cfg.Dissonance, cfg.AuraDrain) = (env.Dissonance, env.AuraDrain);
 			TrueNames.SetOnHalfLit(null);
 			p.GetModPlayer<TrueNamePlayer>().Initialize();
 			ClearSite();

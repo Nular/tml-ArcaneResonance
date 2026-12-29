@@ -6,7 +6,7 @@ using Terraria;
 
 namespace ArcaneResonance.Content.Visitors
 {
-	/// <summary>Two wings, a ray or an open book. The six diamonds light in the order of the countdown.</summary>
+	/// <summary>Two wings, a ray or an open book. The six stars light in the order of the countdown.</summary>
 	internal static class CallingLight
 	{
 		// Right halves, in pixels above the altar. Mirror each stroke to complete the constellation.
@@ -32,8 +32,8 @@ namespace ArcaneResonance.Content.Visitors
 		private static void Spark(Vector2 point, float size, Color ink)
 		{
 			Vector2 h = Vector2.UnitX * size, v = Vector2.UnitY * size * 1.5f;
-			FxPrim.Line(point - h, point + h, 1.7f, ink, ink);
-			FxPrim.Line(point - v, point + v, 2f, ink, ink);
+			FxPrim.Line(point - h, point + h, 5.5f, ink, ink);
+			FxPrim.Line(point - v, point + v, 5.5f, ink, ink);
 		}
 
 		// Runs inside the rite renderer's existing additive pass.
@@ -52,7 +52,7 @@ namespace ArcaneResonance.Content.Visitors
 			FxPrim.Beam(te.Center - new Vector2(0, 16), origin, 6f, line * 0.42f);
 			for (int side = -1; side <= 1; side += 2) {
 				float a = 0.32f * t + side * MathHelper.PiOver2;
-				FxShapes.Arc(origin, 57, a, a + 2.8f, 2f, line);
+				FxShapes.Arc(origin, 57, a, a + 2.8f, 5f, line);
 				var scale = new Vector2(side * (1f + 0.07f * MathF.Sin(t * 3.2f)), 1f);
 				Vector2 from = origin + points[0] * scale;
 				for (int i = 1; i < points.Length; i++) {
@@ -60,7 +60,7 @@ namespace ArcaneResonance.Content.Visitors
 					if (reach <= 0f)
 						break;
 					Vector2 next = Vector2.Lerp(from, origin + points[i] * scale, reach);
-					FxPrim.Line(from, next, 1.6f, line, line);
+					FxPrim.Line(from, next, 5.5f, line, line);
 					Spark(next, 1.7f, lit);
 					from = next;
 				}

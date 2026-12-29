@@ -5,7 +5,7 @@ Entries: {
 			Hint: Learn to make a rite core or bring back an offering.
 			Brief: Two lamps, four chalk marks and one core. The offering chooses the visitor.
 			Lore: The scent of a garden, starlight in a pool, a shard pressed between pages. Light a lamp and someone will answer.
-			What: Clear 8 tiles of ground. Put the core in the middle, draw two chalk marks on each side and place a Calling Lamp at each end. No crystal is needed. Leave the lamps in place for next time.
+			What: Clear 8 tiles of ground. Put the core in the middle, draw two chalk marks on each side and place a Calling Lamp at each end. No crystal is needed. Leave the lamps in place for next time. Calling a visitor leaves aura and discord unchanged.
 			How: Hold one offering and right-click the core for a preview. Ctrl + right-click cycles through prepared offerings. Right-click again and stay within 30 tiles for 6 seconds. The visitor arrives from above. Carry your Book of True Names to record its moves. Light 4 runes on one visitor’s page to learn its glyph, or learn it from the spoils without the book.
 			Obtain: Once you know how to make a rite core, craft a pair of Calling Lamps at a work bench with 6 stone blocks, 1 Torch and 1 Gel. Try Smokedew first. Later, try Mana Bloom Seeds or an Off-Key Shard.
 		}
@@ -16,7 +16,7 @@ Entries: {
 			Brief: Offer Smokedew. Break the paired buds to expose the moth’s lantern.
 			Lore: You carried pollen from one flower to the next. Now watch the moth do it.
 			What: Pollen flies from one bud to the other. Break one to make room. Break both and the moth dips low for 2 seconds, taking 30% more damage. Watch the blue bud after half health.
-			How: Grow Emberbloom and Rainlily together. Use Gust to carry pollen and harvest the receiving plant for seed. Grow Smokedew. Hold the harvested herb and right-click the core between the lamps twice. The moth arrives 6 seconds later.
+			How: Grow Emberbloom and Rainlily together. Use Updraft to carry pollen and harvest the receiving plant for seed. Grow Smokedew. Hold the harvested herb and right-click the core between the lamps twice. The moth arrives 6 seconds later.
 			Obtain: Each participant receives a Twin Bud. Carry one to learn Chain. Add a Chain and Bottled Water at a work bench to make a Pollen Pendant. Consecutive hits release pollen, growing and pollinating herbs nearby. Brew extra buds in a filled clay pot for Rain Draughts.
 		}
 

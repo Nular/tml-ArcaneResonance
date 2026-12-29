@@ -22,19 +22,19 @@ namespace ArcaneResonance.Content.Codex
 				.Locked(Any(RiteOpen, FoundCrop("Smokedew"), Owned<TwinBud>(), Owned<PollenPendant>(), Owned<CallingLampItem>()))
 				.Item<TwinBud>().Item<PollenPendant>().Npc<TwinbloomMoth>().Npc<FlowerPod>()
 				.Diagram(RiteKind.CallMoth)
-				.See("rite.calling", "herbs.hybrid", "herbs.biome", "arcana.bee", "glyph.assembly", "alchemy.recipes");
+				.See("rite.calling", "herbs.hybrid", "herbs.biome", "arcana.bee", "glyph.enhance", "glyph.assembly", "alchemy.recipes");
 
 			E("rite.ray", "rite").TextPrefix("Visitors")
 				.Locked(Any(R(B2ResearchIds.ManaPool), Owned<ManaBloomSeeds>(), Owned<ManaPoolItem>(), Owned<TideBladder>(), Owned<TideFlask>()))
 				.Item<TideBladder>().Item<TideFlask>().Npc<StarwellRay>()
 				.Diagram(RiteKind.CallRay)
-				.See("rite.calling", "alchemy.mana_pool", "alchemy.mana_bloom", "glyph.assembly", "alchemy.mithril");
+				.See("rite.calling", "alchemy.mana_pool", "alchemy.mana_bloom", "glyph.effects2", "glyph.assembly", "alchemy.mithril");
 
 			E("rite.curator", "rite").TextPrefix("Visitors")
 				.Locked(Any(CodexCond.World(() => CallingRites.AfterMachine), Owned<OffKeyShard>(), Owned<CarbonLeaf>(), Owned<BackleafBookmark>()))
 				.Item<CarbonLeaf>().Item<BackleafBookmark>().Npc<MisboundCurator>()
 				.Diagram(RiteKind.CallCurator)
-				.See("rite.calling", "world.discord_tide", "world.tuning_tower", "research.fragment", "glyph.assembly", "arcana.curtain");
+				.See("rite.calling", "world.discord_tide", "world.tuning_tower", "research.fragment", "glyph.trigger", "glyph.assembly", "arcana.curtain");
 
 			CodexRegistry.Get("guide.route_rite").See("rite.calling");
 			CodexRegistry.Get("rite.pedestal").See("rite.calling");
