@@ -35,12 +35,11 @@ namespace ArcaneResonance.Content.Inlay.Runes
 		public override void ModifyTooltips(List<TooltipLine> tooltips)
 		{
 			InlayEffect e = InlayEffects.ForRune(RuneIndex);
-			bool awake = InlayEffects.Awake(e);
-			string line = InlayEffects.Name(e) + ": " + InlayEffects.Desc(e);
-			if (!awake)
-				line += Terraria.Localization.Language.GetTextValue("Mods.ArcaneResonance.M3F.Tooltip.Asleep",
-					Terraria.Localization.Language.GetTextValue(InlayEffects.StageKey(e)));
-			tooltips.Add(new TooltipLine(Mod, "RuneEffect", line) { OverrideColor = awake ? new Color(220, 230, 255) : Color.Gray });
+			if (InlayEffects.Awake(e))
+				return;
+			string line = Terraria.Localization.Language.GetTextValue("Mods.ArcaneResonance.M3F.Tooltip.Asleep",
+				Terraria.Localization.Language.GetTextValue(InlayEffects.StageKey(e)));
+			tooltips.Add(new TooltipLine(Mod, "RuneEffect", line) { OverrideColor = Color.Gray });
 		}
 	}
 

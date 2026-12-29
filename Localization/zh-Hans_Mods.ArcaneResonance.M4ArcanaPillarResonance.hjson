@@ -8,7 +8,6 @@ Rumor: {
 Ember: {
 	None: 现在没有天界柱。这一发只放出了法术，没有得到余烬。
 	NotAimed: 没有对准和阵核配对的天界柱，这一发没有得到余烬。
-	NoMatch: 这颗阵核和四根柱都不配对，只能放出法术。
 	Wait: "{0}出现后，可以用相合的唤引印换取它的余烬。"
 	Aim: 靠近到 150 格内，对准{0}放印可得一枚余烬。
 	Recover: "{0}已倒。趁还有别的柱立着，随处放印就能补领余烬。"
@@ -26,58 +25,42 @@ Items: {
 
 	PillarSolarSigil: {
 		DisplayName: 四柱共振·日耀秘印
-		Tooltip:
-			'''
-			在准星方向引爆日耀法阵
-			正印可削去相合天界柱护盾上限的 25%，至少留 1 点
-			'''
+		Tooltip: 引爆日耀法阵
 	}
 
 	PillarVortexSigil: {
 		DisplayName: 四柱共振·星旋秘印
-		Tooltip:
-			'''
-			在准星方向引爆星旋法阵
-			正印可削去相合天界柱护盾上限的 25%，至少留 1 点
-			'''
+		Tooltip: 引爆星旋法阵
 	}
 
 	PillarNebulaSigil: {
 		DisplayName: 四柱共振·星云秘印
-		Tooltip:
-			'''
-			在准星方向引爆星云法阵
-			正印可削去相合天界柱护盾上限的 25%，至少留 1 点
-			'''
+		Tooltip: 引爆星云法阵
 	}
 
 	PillarStardustSigil: {
 		DisplayName: 四柱共振·星尘秘印
-		Tooltip:
-			'''
-			在准星方向引爆星尘法阵
-			正印可削去相合天界柱护盾上限的 25%，至少留 1 点
-			'''
+		Tooltip: 引爆星尘法阵
 	}
 
 	EmberSolar: {
 		DisplayName: 共振余烬·日耀
-		Tooltip: 做天穹封印要用四种余烬各 1 枚。多的可以交给队友
+		Tooltip: 余温隔着手套也能感觉到
 	}
 
 	EmberVortex: {
 		DisplayName: 共振余烬·星旋
-		Tooltip: 做天穹封印要用四种余烬各 1 枚。多的可以交给队友
+		Tooltip: 在口袋里越转越快
 	}
 
 	EmberNebula: {
 		DisplayName: 共振余烬·星云
-		Tooltip: 做天穹封印要用四种余烬各 1 枚。多的可以交给队友
+		Tooltip: 差一点就能看清里面的星星
 	}
 
 	EmberStardust: {
 		DisplayName: 共振余烬·星尘
-		Tooltip: 做天穹封印要用四种余烬各 1 枚。多的可以交给队友
+		Tooltip: 抖了抖袖口，又掉出几颗星点
 	}
 }
 

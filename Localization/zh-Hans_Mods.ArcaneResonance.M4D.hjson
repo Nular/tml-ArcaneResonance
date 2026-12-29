@@ -1,31 +1,17 @@
 Items: {
 	LeyPliersItem: {
 		DisplayName: 移脉钳
-		Tooltip:
-			'''
-			右键按住 3 秒，把 4 格内的节点收成晶球
-			每游戏日全世界限 2 次；地狱的节点不动
-			“右键按住 3 秒，就能把附近的节点收成晶球。”
-			'''
+		Tooltip: 把灵气节点收进晶球
 	}
 
 	NodeOrbItem: {
 		DisplayName: 节点晶球
-		Tooltip:
-			'''
-			右键空地放下节点；每移一次，强度 −10%
-			30 分钟内不放，节点自己飞回原位
-			“右键空地放下节点。每移一次，强度少 10%。”
-			'''
+		Tooltip: 装得下整座节点，装不下它的乡愁
 	}
 
 	SkyDiscItem: {
 		DisplayName: 天穹盘
-		Tooltip:
-			'''
-			天穹仪式的基座，在太空层成对摆放
-			“天穹仪式的基座，要在太空层成对摆放。”
-			'''
+		Tooltip: 天穹仪式的基座
 	}
 }
 
@@ -63,7 +49,7 @@ Pliers: {
 Orb: {
 	Spent: 空球。里面的节点已经回家。
 	AspectLine: 节点：{0}，强度 {1}
-	FromLine: 取自格 {0}，{1}。30 分钟内不放下，它会飞回那里。
+	FromLine: 原位：{0}，{1}
 }
 
 Recipes: {

@@ -429,6 +429,25 @@ namespace ArcaneResonance.Content.Codex
 			return string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 		}
 
+		// Different copies can carry different crystals. Keep their live effects and discovered
+		// matches together on the page even when the recipe is not yet known.
+		internal static IEnumerable<Block> SigilDetails(CodexEntry e, Player player)
+		{
+			var seen = new HashSet<SigilData>();
+			for (int i = 0; i < Main.InventorySlotsTotal; i++) {
+				Item item = player.inventory[i];
+				if (item.ModItem is not SigilItemBase { CanResonate: true } seal ||
+					seal.Data.Core.IsEmpty || seal.Data.Residual || CodexRegistry.ForItem(item.type) != e || !seen.Add(seal.Data))
+					continue;
+				if (seen.Count == 1)
+					yield return new Block(Kind.Heading, CodexText.Get("UI.ByUse.Bag"));
+				yield return new Block(Kind.Para, seal.Data.Core.AspectText + "  ·  " + SigilWave.Describe(seal.Data.Core), Ink.Good);
+				string targets = string.Join(" · ", SigilAdvice.OtherTargets(player, seal));
+				if (targets.Length > 0)
+					yield return new Block(Kind.Para, RitualNet.Text("Rite.KnownMatches").Format(targets), Ink.Soft);
+			}
+		}
+
 		internal static List<Block> BuildBlocks(CodexEntry e, Player player, CodexPlayer cp)
 		{
 			var list = new List<Block>();
@@ -442,6 +461,8 @@ namespace ArcaneResonance.Content.Codex
 				return list;
 			}
 			AddText(list, e, "Lore", Kind.Lore);
+			if (e.Category == "arcana")
+				list.AddRange(SigilDetails(e, player));
 			if (e.Id == "guide.route_arcana")
 				list.AddRange(CodexData.SigilChoices(player, cp));
 			if (e.IsSynthesisTree) {

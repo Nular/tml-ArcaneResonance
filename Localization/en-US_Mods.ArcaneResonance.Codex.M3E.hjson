@@ -124,21 +124,17 @@ Entries: {
 				'''
 				A seed re-reads its aspect at every tier it grows. The first rule that fits wins:
 				1. Magma crystal: in the underworld, on ash or hellstone: Magma.
-				2. Frost crystal: on snow or ice, once hardmode has begun: Frost.
-				3. Life·Void crystal: underground, on jungle grass or mud, with a corrupt or crimson block within 6 tiles: Life·Void.
+				2. Once Hardmode begins, snow and ice grow Frost crystals.
+				3. On jungle grass or mud underground, a corrupt or crimson block within 6 tiles gives Life and a second aspect that can vary by world.
 				4. Chaos·Void crystal: the block under the seed is discord land: Chaos·Void.
 				5. A tuning tower within 4 tiles: the aspect of its crystal (a tower without a crystal does not count). Otherwise an aura node within 4 tiles: its aspect.
-				6. Liquid within 4 tiles: lava is Fire, honey is Life, water is Water.
+				6. Within 4 tiles, lava gives Fire, honey gives Life, and water or Shimmer gives Water.
 				7. The tendency of the cell (a tuning tower's overlay wins over the grid's).
 				8. The aspect of the block under the seed; if there is none, Earth.
-				Second aspect: Order when the cell's aura is 400 or more; otherwise the aspect of the block under the seed, empty when it equals the main aspect. Magma, Life·Void and Chaos·Void crystals have their own rules.
-				Liquid now comes after nodes and tendencies, so a pond no longer covers a node's aspect.
+				Second aspect: Order when the cell's aura is 400 or more; otherwise the aspect of the block under the seed, empty when it equals the main aspect. The first four sites above have their own rules.
+				The tower and node take priority over liquid. A pond can override the cell’s tendency, but a node still wins.
 				'''
-			How:
-				'''
-				Plant the seed where the aspect you want is: beside a node or a tower for theirs; for Life·Void go to a place where the jungle meets the corruption or crimson; for Chaos·Void plant on a block of discord land.
-				Margin: a crystal stops growing at tier 3. Tier 4 only comes from quenching.
-				'''
+			How: Hold a seed and preview the ground near a node or tower. Compare a spot beside a pond with one farther away. Crystals grow to tier 3. Tier 4 requires quenching.
 			Obtain: Seeds are on the page "Crystals".
 		}
 	}

@@ -1,7 +1,7 @@
 Items: {
 	Haloorchid: {
 		DisplayName: 圣辉兰
-		// Tooltip: ""
+		Tooltip: 摘下来还带着几分日光
 	}
 
 	HaloorchidSeeds: {
@@ -11,7 +11,7 @@ Items: {
 
 	Redvein: {
 		DisplayName: 赤脉藤
-		// Tooltip: ""
+		Tooltip: 每根叶脉都红得分明
 	}
 
 	RedveinSeeds: {
@@ -21,7 +21,7 @@ Items: {
 
 	Dawnstar: {
 		DisplayName: 晨星花
-		Tooltip: 放进装水的贤者之釜，空手右键融出光，再添烟露草和枯荣花
+		Tooltip: 清晨只开了六瓣，傍晚数出了七瓣
 	}
 
 	DawnstarSeeds: {
@@ -31,48 +31,27 @@ Items: {
 
 	RustTonic: {
 		DisplayName: 锈药
-		Tooltip:
-			'''
-			铁碰到水和土会生锈。
-			毁灭者秘仪的祭品，不能喝
-			'''
+		Tooltip: 瓶盖已经拧不动了。不能喝
 	}
 
 	MistDraught: {
 		DisplayName: 雾气药剂
-		Tooltip:
-			'''
-			一团冷白的雾，散得很慢
-			海盗入侵镇印的祭品，不能喝
-			'''
+		Tooltip: 装了一瓶散不掉的雾。不能喝
 	}
 
 	GuardDraught: {
 		DisplayName: 护卫药剂
-		Tooltip:
-			'''
-			药汁又沉又静，像一堵墙
-			旧日军团镇印的祭品，不能喝
-			'''
+		Tooltip: 一瓶有墙那么重的药。不能喝
 	}
 
 	BoneDraught: {
 		DisplayName: 骸骨药剂
-		Tooltip:
-			'''
-			药里带着骨头的味道
-			世纪之花秘仪的祭品，不能喝
-			'''
+		Tooltip: 摇起来咔啦作响。不能喝
 	}
 
 	ArcaneElixir: {
 		DisplayName: 秘药
-		Tooltip:
-			'''
-			伤害提高 8%
-			药剂只取最高的一份，不叠加
-			“用晨星花、赤脉藤和护心药剂配成。”
-			'''
+		Tooltip: 伤害提高 8%，同类加成只取最高
 	}
 }
 

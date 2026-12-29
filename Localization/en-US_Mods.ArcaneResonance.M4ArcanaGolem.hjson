@@ -11,11 +11,7 @@ Items: {
 
 	LihzahrdEdictSigil: {
 		DisplayName: Ancient Brick Writ Sigil
-		Tooltip:
-			'''
-			Protects you from temple trap projectiles for 15 seconds
-			Stops traps within 20 tiles from firing projectiles
-			'''
+		Tooltip: Intercepts shots from temple traps
 	}
 }
 

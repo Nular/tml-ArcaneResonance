@@ -688,7 +688,6 @@ Alchemy: {
 			None: 无
 		}
 
-		TraitHelp: 丰产 +1 草药；喜月 夜里 ×2；耐荫 地下 ×1.5；旺盛 一直 ×1.5
 	}
 
 	Lens: {
@@ -723,7 +722,6 @@ Alchemy: {
 		}
 	}
 
-	Crystal.BookCoreLine: 用作书芯：{0}系字形少耗 10% 魔力，本体 +{1}%
 
 	Crucible: {
 		Empty: 空锅
@@ -765,13 +763,6 @@ Glyphs: {
 		LifeStatsLine: 下一发消耗生命（按蓄力段数）  {0}
 		PactStatsLine: 下一发消耗 {0} 魔力，另耗 {1} 生命
 		CoreLine: "{0}书芯（品质 {1}），法术伤害 +{2:0.#}%"
-		NoCore: 拿起 2 阶以上的晶体，右键这本书装入书芯
-		RemoveCore: Shift + 右键取出书芯
-		Controls:
-			'''
-			左键轻点施放，按住蓄力。手持时右键翻页
-			背包里右键会用预设覆盖当前页
-			'''
 		SlotSwitched: 第 {0} 页：{1}
 		PresetChanged: 第 {0} 页换成了{1}
 		Locked: 这一页有没学会的字形或印。打开拼装改写，或右键换页。
@@ -793,7 +784,6 @@ Glyphs: {
 		Tier6: 银阶
 		Tier7: 金阶
 		Tier8: 精粹阶
-		NextTierLine: 下一阶：{0}
 	}
 
 	Assembly: {
@@ -961,7 +951,7 @@ Glyphs: {
 		ReleaseLine: 伤害 {0}  ·  {1}  ·  间隔 {2:0.##} 秒
 		ManaSaving: 连放省魔 {0:0.#}%
 		RotationLine: 未蓄力  ·  预计每秒伤害 {0:0.#}  ·  每秒消耗 {1:0.#} 魔力
-		BookHint: 按 {0} 拼装字形，右键上方字形快速加入选中页
+		BookHint: 当前拼装键为 {0}，带上字形书就能打开。
 		BookUnbound: 在控制设置中绑定「字形拼装」键
 	}
 }
@@ -986,21 +976,18 @@ Ritual: {
 		CallMoth: {
 			Name: 召来双萼灯蛾
 			Success: 双萼灯蛾闻香而来。两侧花苞都打破，灯囊就会露出来。
-			Hint: 在两盏唤灵灯之间献 1 株，可召来双萼灯蛾
 			Warning: 再右键一次，{0} 秒后双萼灯蛾就会来。给两侧花苞留出地方。
 		}
 
 		CallRay: {
 			Name: 召来汲星鳐
 			Success: 汲星鳐跃出池面。接住青露，回魔的同时也能反击！
-			Hint: 在魔力池旁的唤灵灯阵献 1 颗，可召来汲星鳐
 			Warning: 再右键一次，{0} 秒后汲星鳐就会来。接青露，躲橙刺。
 		}
 
 		CallCurator: {
 			Name: 召来错页馆长
 			Success: 错页馆长翻开了书。它会倒着读你走过的路。
-			Hint: 击败任一机械首领后，在唤灵灯阵献 1 枚，可召来错页馆长
 			Warning: 再右键一次，{0} 秒后错页馆长就会来。记住自己踩过的三个墨印。
 		}
 
@@ -1470,44 +1457,27 @@ Ritual: {
 Items: {
 	CallingLampItem: {
 		DisplayName: 唤灵灯
-		Tooltip:
-			'''
-			左右各放一盏，中间留 6 格给粉笔印和阵心
-			手持烟露草、产能花种子或走调碎片右键阵心，预览要召来的首领
-			'''
+		Tooltip: 总有东西把这盏灯当成了请柬
 	}
 
 	FxSampleWand: {
 		DisplayName: 特效样本法杖
-		Tooltip:
-			'''
-			【调试】在脚下画一个样本法阵，持续 5 秒
-			用来测试特效库和特效档位
-			'''
+		Tooltip: 【调试】这次真的只是好看
 	}
 
 	ObservationPrism: {
 		DisplayName: 观测棱镜
-		Tooltip:
-			'''
-			对准 15 格内的东西按住左键 1 秒，读出它的魔素
-			物块、液体、地上的物品、生物和天空都能读
-			同一种东西最多给 3 次魔素点。照照向日葵，还能学到字形
-			'''
+		Tooltip: 看得见万物的魔素
 	}
 
 	ResearchTableItem: {
 		DisplayName: 研究桌
-		Tooltip: 右键打开。在笔记上连通魔素就能完成研究
+		Tooltip: 桌脚下垫着一张没解开的笔记
 	}
 
 	ArcaneCodex: {
 		DisplayName: 奥术图录
-		Tooltip:
-			'''
-			记下观察、研究和用过的法术，按用途查找秘印
-			把鼠标移到想了解的东西上，按图录键查看（默认 P）
-			'''
+		Tooltip: 你每去一个新地方，它就厚一点
 	}
 
 	VigilHammer: {
@@ -1517,32 +1487,32 @@ Items: {
 
 	GlyphBook: {
 		DisplayName: 字形书
-		Tooltip: 把字形排成法术，按书页上的顺序施放
+		Tooltip: 书脊上烫着一行小字：“严禁照本宣科”
 	}
 
 	EmberbloomSeeds: {
 		DisplayName: 夜焰花种子
-		Tooltip: 种在草、土或粘土盆里。夜里长得快一倍
+		Tooltip: 天黑以后才肯好好长
 	}
 
 	EmberbloomHerb: {
 		DisplayName: 夜焰花
-		Tooltip: 一朵暖暖的花，里面留着一点火
+		Tooltip: 花心藏着一小团火
 	}
 
 	MossbellSeeds: {
 		DisplayName: 苔铃种子
-		Tooltip: 种在石头、土或粘土盆里。在地下长得快一倍
+		Tooltip: 最喜欢阴凉的石缝
 	}
 
 	MossbellHerb: {
 		DisplayName: 苔铃
-		Tooltip: 一只潮湿的小苔藓铃铛
+		Tooltip: 摇一摇，只听得见水声
 	}
 
 	RainlilySeeds: {
 		DisplayName: 雨百合种子
-		Tooltip: 种在草、沙或粘土盆里。喜欢下雨和满月
+		Tooltip: 盼雨，也盼满月
 	}
 
 	RainlilyHerb: {
@@ -1557,12 +1527,12 @@ Items: {
 
 	FireOrderDraught: {
 		DisplayName: 火·律药剂
-		Tooltip: 研究“镜”后可用来做镜光帷幕。太烫了，不能喝
+		Tooltip: 烫得连瓶塞都熟了，不能喝
 	}
 
 	MossTonic: {
 		DisplayName: 苔铃滋补剂
-		Tooltip: 喝下获得 4 分钟铁皮。也可留给“山”，用来做重山印
+		Tooltip: 获得铁皮效果
 	}
 
 	RainDraught: {
@@ -1572,12 +1542,7 @@ Items: {
 
 	CrystalSeed: {
 		DisplayName: 晶种
-		Tooltip:
-			'''
-			放在实心方块上，随当地灵气生长
-			手持晶种，指向地面上方的空格，先看看会长成什么
-			悬停晶簇可比较现在采与再等一阶的收获
-			'''
+		Tooltip: 把根扎进石头的种子
 	}
 
 	ArcaneCrystal: {
@@ -1585,87 +1550,61 @@ Items: {
 		Tooltip: ""
 		AspectLine: 魔素：{0}
 		GradeLine: "{0} 阶，品质 {1}"
-		StarCoreLine: 星核。只能安放在阵心。
+		StarCoreLine: 星核晶
 	}
 
 	RiteCoreItem: {
 		DisplayName: 阵心
-		Tooltip:
-			'''
-			秘仪的中心
-			拿粉笔右键查看法阵，再右键支付祭品
-			手持晶体右键放入阵核，Shift + 右键取回。祈雨无须阵核
-			'''
+		Tooltip: 地上画得再圆，也得给它留个位置
 	}
 
 	MirrorPedestalItem: {
 		DisplayName: 镜面基座
-		Tooltip: 在阵心左右两侧成对镜像摆放
+		Tooltip: 上面还留着上一个人的指纹
 	}
 
 	QiyaoAltarItem: {
 		DisplayName: 七曜台
-		Tooltip:
-			'''
-			重装订和开孔仪式用的基座
-			在阵心左右两侧成对镜像摆放。装订阶越高，需要的越多
-			'''
+		Tooltip: 七种金属的名字刻在台面上
 	}
 
 	StonePedestalItem: {
 		DisplayName: 重岩基座
-		Tooltip: 领域形秘仪（重山印）的基座，左右成对镜像摆放
+		Tooltip: 搬过一次就知道为什么叫这个名字了
 	}
 
 	MountainSealSigil: {
 		DisplayName: 重山印
-		Tooltip:
-			'''
-			在脚下重砸，留下半径 25 格的领域，持续 10 秒
-			受重力影响的地面敌人加倍下坠，重重落地时再挨一下
-			'''
+		Tooltip: 让跳起的敌人重重摔回地面
 		CoreLine: 阵核：{0}
 		ResidualLine: 残印保留原法术，不会放出阵核的冲击波
 	}
 
 	RainBasinItem: {
 		DisplayName: 雨盆基座
-		Tooltip: 祈雨用。阵心左右各画 2 枚粉笔印，再在两端各放 1 座雨盆
+		Tooltip: 一只空盆，等着天来装满
 	}
 
 	ChalkItem: {
 		DisplayName: 粉笔
-		Tooltip:
-			'''
-			在地上画秘仪法阵图
-			每个粉笔印都要在阵心另一侧有镜像
-			'''
+		Tooltip: 画完一座阵，鞋尖就全白了
 	}
 
 	RiteCandleItem: {
 		DisplayName: 稳定烛台
-		Tooltip: 左右镜像成对摆放，让仪式更稳
+		Tooltip: 让法阵更稳定
 	}
 
 	MirrorVeilSigil: {
 		DisplayName: 镜光帷幕
-		Tooltip:
-			'''
-			镜幕跟着准星转动，持续 12 秒
-			把迎面飞来的箭、刺等飞弹沿原路反弹，造成原伤害的一半
-			碰到镜面的敌人会着火。无法挡住持续光束和机关
-			'''
+		Tooltip: 反弹迎面飞来的箭矢和尖刺，灼伤碰到镜面的敌人
 		CoreLine: 阵核：{0}
 		ResidualLine: 残印保留原法术，不会放出阵核的冲击波
 	}
 
 	ArcaneDebugger: {
 		DisplayName: 奥术调试器
-		Tooltip:
-			'''
-			【调试】右键打开动作菜单，左键重复选中的动作
-			需要打开服务器设置“调试工具”
-			'''
+		Tooltip: 【调试】要是向导问起来，就说是自己挖的
 		Disabled: 调试器需要打开服务器设置“调试工具”。
 		Mode: 模式：{0}
 		Done: 完成：{0}
@@ -1711,22 +1650,17 @@ Items: {
 
 	TrueNameBook: {
 		DisplayName: 真名之书
-		Tooltip:
-			'''
-			带着它走近首领，书页会记住招式
-			读懂一半来客的真名就能学会它的字形
-			使用时翻开书页
-			'''
+		Tooltip: 见过的招式，书比你记得牢
 	}
 
 	NoteFragment: {
 		DisplayName: 笔记残页
-		Tooltip: 读它，揭开一张隐藏的研究笔记
+		Tooltip: 缺的那一页，偏偏在这里
 	}
 
 	ResearchDeskItem: {
 		DisplayName: 研究书斋
-		Tooltip: 2 级研究桌。能研究高阶笔记，跳过解谜只要 1.5 倍花费
+		Tooltip: 摊得开两本书，还有地方放茶
 	}
 
 	BrassCrucibleItem: {
@@ -1746,7 +1680,7 @@ Items: {
 
 	Windbell: {
 		DisplayName: 风铃草
-		// Tooltip: ""
+		Tooltip: 没风的时候，得把耳朵凑近些
 	}
 
 	SnowpuffSeeds: {
@@ -1756,7 +1690,7 @@ Items: {
 
 	Snowpuff: {
 		DisplayName: 雪绒花
-		// Tooltip: ""
+		Tooltip: 在掌心里也不化
 	}
 
 	SandthornSeeds: {
@@ -1766,7 +1700,7 @@ Items: {
 
 	Sandthorn: {
 		DisplayName: 沙棘
-		// Tooltip: ""
+		Tooltip: 隔着手套也扎人
 	}
 
 	VineheartSeeds: {
@@ -1776,37 +1710,37 @@ Items: {
 
 	Vineheart: {
 		DisplayName: 藤心
-		// Tooltip: ""
+		Tooltip: 绕着手指又长了一圈
 	}
 
 	SmokedewSeeds: {
 		DisplayName: 烟露草种子
-		Tooltip: 夜焰花和雨百合杂交的种子。等它开花，用观测棱镜照一照
+		Tooltip: 小得像花瓣上的一点灰
 	}
 
 	Smokedew: {
 		DisplayName: 烟露草
-		Tooltip: 安眠香云和铜阶重装订各要 2 株。留些种子再种一轮
+		Tooltip: 闻起来像一场刚浇灭篝火的雨
 	}
 
 	EmbermossItem: {
 		DisplayName: 余烬苔
-		// Tooltip: ""
+		Tooltip: 捏一捏，指尖还会沾上火星
 	}
 
 	FrostfernItem: {
 		DisplayName: 霜蕨
-		// Tooltip: ""
+		Tooltip: 叶背结着一层薄霜
 	}
 
 	BloodmossItem: {
 		DisplayName: 血苔
-		// Tooltip: ""
+		Tooltip: 染红了好几只口袋
 	}
 
 	HeartyBroth: {
 		DisplayName: 热汤药剂
-		Tooltip: 让你暖和起来
+		Tooltip: 喝了暖和
 	}
 
 	BloodWater: {
@@ -1816,108 +1750,82 @@ Items: {
 
 	EmptySoulJar: {
 		DisplayName: 空魂瓶
-		Tooltip: 放在背包里。收集附近被杀怪物的魂
+		Tooltip: 收集附近死去的敌人的魂
 	}
 
 	SoulSealUndead: {
 		DisplayName: 亡灵魂印
-		// Tooltip: ""
+		Tooltip: 瓶底偶尔传来一阵敲门声
 	}
 
 	SoulSealShatter: {
 		DisplayName: 魂印·碎魂
-		// Tooltip: ""
+		Tooltip: 这道裂缝从里面摸不到
 	}
 
 	SoulSealBlood: {
 		DisplayName: 魂印·血蚀
-		// Tooltip: ""
+		Tooltip: 握久了，能摸到脉搏
 	}
 
 	SoulSealCommon: {
 		DisplayName: 魂印
-		// Tooltip: ""
+		Tooltip: 挤了这么多魂，居然还挺安静
 	}
 
 	PurifyPedestalItem: {
 		DisplayName: 净化基座
-		Tooltip:
-			'''
-			净化仪式的基座
-			阵心两侧各放至少一个
-			'''
+		Tooltip: 净化仪式的基座
 	}
 
 	DiviningRod: {
 		DisplayName: 占卜叉
-		Tooltip:
-			'''
-			使用：找最近的灵气节点
-			拿在手上时指向附近的节点
-			'''
+		Tooltip: 指向附近的灵气节点
 	}
 
 	LeySightCharm: {
 		DisplayName: 灵视护符
-		Tooltip: 戴上后能看见灵脉
+		Tooltip: 让灵脉显形
 	}
 
 	LeyStakeItem: {
 		DisplayName: 灵桩
-		Tooltip: 立在节点 12 格内，节点处灵气慢慢升高
+		Tooltip: 提高附近节点的灵气
 	}
 
 	WindPedestalItem: {
 		DisplayName: 唤风基座
-		Tooltip: 风之仪式的基座：唤风、止风、止雨
+		Tooltip: 风停了，它还在呼呼作响
 	}
 
 	DuskPedestalItem: {
 		DisplayName: 晨昏基座
-		Tooltip: 晨昏仪式的基座：跳到黎明或黄昏、结束血月；阵核放律晶体可锁月相
+		Tooltip: 一面朝着日出，一面朝着日落
 	}
 
 	AnchorPileItem: {
 		DisplayName: 镇渊铁桩
-		Tooltip: 左右成对摆放，制作稳足锚或布下镇渊钉
+		Tooltip: 连地狱的热浪都吹不动它
 	}
 
 	ManaPoolItem: {
 		DisplayName: 魔力池
-		Tooltip:
-			'''
-			10 格内的产能花为它充能
-			站在 6 格内每秒回复最多 2 点魔力
-			附近的坩埚、晶体培育架和仪式从这里取魔力
-			'''
+		Tooltip: 储存魔力，补充附近玩家的魔力
 	}
 
 	ManaBloomSeeds: {
 		DisplayName: 产能花种子
-		Tooltip:
-			'''
-			种在草、土、泥或花盆里
-			灵气越浓、在灵脉上长得越快
-			开花后给 10 格内的魔力池充能
-			'''
+		Tooltip: 开花后为附近的魔力池充能
 	}
 
 	BrightEyeDraught: {
 		DisplayName: 明眸药剂
-		Tooltip:
-			'''
-			显示敌人位置
-			克苏鲁之脑秘仪的祭品
-			'''
+		Tooltip: 让藏在暗处的敌人现形
 	}
 
 	OrderDraught: {
 		DisplayName: 律药剂
-		Tooltip:
-			'''
-			断途石圈的祭品
-			不能喝
-			'''
+		Tooltip: 晃了半天，气泡还是排得整整齐齐。不能喝
 	}
 
 	HeartguardDraught: {
@@ -1929,78 +1837,62 @@ Items: {
 		CoreLine: 阵核：{0}
 		ResidualLine: 残印保留原法术，不会放出阵核的冲击波
 		DisplayName: 脉锁链
-		Tooltip:
-			'''
-			掷出灵脉链，最多连住 6 名敌人，持续 8 秒
-			链上的敌人每半秒受伤。命中其中一个，15% 的伤害会传给相邻目标
-			'''
+		Tooltip: 用锁链把伤害传给相邻的敌人
 	}
 
 	RequiemSigil: {
 		CoreLine: 阵核：{0}
 		ResidualLine: 残印保留原法术，不会放出阵核的冲击波
 		DisplayName: 安魂钟
-		Tooltip:
-			'''
-			头顶的钟跟你走 12 秒，在 30 格内敲响三次
-			让亡灵多受 15% 伤害，拖慢其他普通敌人
-			'''
+		Tooltip: 钟声跟着你走，对亡灵格外响亮
 	}
 
 	ChainStakeItem: {
 		DisplayName: 锁链桩
-		Tooltip: 封锁形秘仪的基座
+		Tooltip: 封锁法阵的基座
 	}
 
 	HearthSigil: {
 		DisplayName: 炉心篝火秘印
-		Tooltip: 生一堆持续 20 秒的篝火。火光里的人保暖回血，敌人着火
+		Tooltip: 燃起篝火，温暖同伴，灼伤敌人
 		CoreLine: 阵核：{0}
 		ResidualLine: 残印保留原法术，不会放出阵核的冲击波
 	}
 
 	BurstSigil: {
 		DisplayName: 三鸣焰
-		Tooltip:
-			'''
-			在准星附近连爆 3 次，半径 16 格
-			不破坏地形
-			'''
+		Tooltip: 连爆三次，不伤地形
 		CoreLine: 阵核：{0}
 		ResidualLine: 残印保留原法术，不会放出阵核的冲击波
 	}
 
 	BurstPedestalItem: {
 		DisplayName: 三角基座
-		Tooltip: 爆发形秘仪的基座
+		Tooltip: 三角形的每一角都有焦痕
 	}
 
 	TrueSightSigil: {
 		CoreLine: 阵核：{0}
 		ResidualLine: 残印保留原法术，不会放出阵核的冲击波
 		DisplayName: 真视之眼
-		Tooltip: 20 秒内看见隐藏的敌人和陷阱，免疫混乱，暴击提高。同时放出一圈视界波，打击周围敌人
+		Tooltip: 看清敌人和陷阱，免疫困惑，提高暴击
 	}
 
 	SleepCloudSigil: {
 		CoreLine: 阵核：{0}
 		ResidualLine: 残印保留原法术，不会放出阵核的冲击波
 		DisplayName: 安眠香云
-		Tooltip: 留下一团 20 秒的安眠烟：云里的队友回血，云里的敌人变慢
+		Tooltip: 烟里的人慢慢回血，敌人放慢脚步
 	}
 
 	BrokenPathStoneItem: {
 		DisplayName: 断途立石
-		Tooltip: 封锁形法阵的基座
+		Tooltip: 绕着它走，总会回到原地
 	}
 
 	EnchantedMercury: {
 		DisplayName: 魔化汞液
-		Tooltip:
-			'''
-			汞阶重装订的祭品
-			这种金属会流动，装进瓶子里也不停
-			'''
+		Tooltip: 瓶子放稳了，里面的金属还在流
 	}
 }
 

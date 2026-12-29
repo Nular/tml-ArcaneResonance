@@ -83,9 +83,6 @@ namespace ArcaneResonance.Content.Potions2
 	{
 		public override LocalizedText DisplayName => this.GetLocalization(nameof(DisplayName), () => "Bright Eye Draught");
 
-		public override LocalizedText Tooltip => this.GetLocalization(nameof(Tooltip), () =>
-			"Shows the location of enemies\nAn offering for the rite against the Brain of Cthulhu");
-
 		public override void SetDefaults()
 		{
 			base.SetDefaults();
@@ -102,9 +99,6 @@ namespace ArcaneResonance.Content.Potions2
 	{
 		public override LocalizedText DisplayName => this.GetLocalization(nameof(DisplayName), () => "Order Draught");
 
-		public override LocalizedText Tooltip => this.GetLocalization(nameof(Tooltip), () =>
-			"Still, clear and heavy\nAn offering for the ward against the Goblin Army");
-
 		public override void SetDefaults()
 		{
 			base.SetDefaults();
@@ -120,8 +114,6 @@ namespace ArcaneResonance.Content.Potions2
 	public sealed class HeartguardDraught : B2PotionBase
 	{
 		public override LocalizedText DisplayName => this.GetLocalization(nameof(DisplayName), () => "Heartguard Draught");
-
-		public override LocalizedText Tooltip => this.GetLocalization(nameof(Tooltip), () => "5% increased damage");
 
 		public override void SetDefaults()
 		{

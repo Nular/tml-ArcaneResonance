@@ -3,11 +3,7 @@ Ritual.CounterLine: 镜面朝向激光眼，站在光弧后面！
 Items: {
 	TwinPrismSigil: {
 		DisplayName: 双镜棱光秘印
-		Tooltip:
-			'''
-			两面棱镜随准星转动，持续 16 秒
-			轮流向 36 格内最近的敌人射出光弹
-			'''
+		Tooltip: 两面棱镜轮流向附近的敌人开火
 		CoreLine: 阵核：{0}
 		ResidualLine: 残印只放出法术，没有晶体冲击
 	}

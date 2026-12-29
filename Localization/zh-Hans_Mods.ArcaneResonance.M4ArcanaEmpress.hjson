@@ -12,11 +12,7 @@ Items: {
 
 	DuskVeilSigil: {
 		DisplayName: 暮帘秘印
-		Tooltip:
-			'''
-			在脚下 30 格内垂下暮帘，持续 15 秒
-			光线变暗，圈内敌人射出的弹幕减速 10%
-			'''
+		Tooltip: 遮去强光，减慢敌弹
 	}
 }
 

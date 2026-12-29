@@ -1,11 +1,7 @@
 Items: {
 	GenericAnchorSigil: {
 		DisplayName: Steadfast Anchor Sigil
-		Tooltip:
-			'''
-			Drop an anchor at your feet for 20 seconds
-			Within 20 tiles, players are immune to knockback and fall damage and regular enemies move 20% slower
-			'''
+		Tooltip: Keeps allies safe from knockback and falling damage
 	}
 }
 

@@ -1,30 +1,17 @@
 Items: {
 	OrderRing: {
 		DisplayName: 律环
-		Tooltip:
-			'''
-			握着字形书或魔法武器时，装备区伤害 +4%
-			“握着字形书或魔法武器时，装备区伤害提高 4%。”
-			'''
+		Tooltip: 手持字形书或魔法武器时，伤害提高 4%
 	}
 
 	PoolHeartPendant: {
 		DisplayName: 池心坠
-		Tooltip:
-			'''
-			在有魔力的池子 8 格内，每秒额外恢复 2 点魔力
-			吞池代付的份额提高到 25%
-			'''
+		Tooltip: 靠近有魔力的池子时回魔更快，吞池也更省力
 	}
 
 	StillnessAmulet: {
 		DisplayName: 静谧护符
-		Tooltip:
-			'''
-			洞见衰减快一倍，幻觉少一半
-			洞见“溢”档的生命消耗降到 1.5%
-			“戴上后洞见掉得更快，幻觉也少一半。”
-			'''
+		Tooltip: 洞见消退得更快，幻觉更少
 		Now: 此刻洞见：{0}
 	}
 }

@@ -15,22 +15,22 @@ Glyph: {
 Items: {
 	SunfallGlyphItem: {
 		DisplayName: 终极字形：焚日
-		Tooltip: 右键学会，放进印位。蓄到第三段松手，与同页的终极字形一起施放。
+		Tooltip: 把正午的太阳写在纸上
 	}
 
 	StarshatterGlyphItem: {
 		DisplayName: 终极字形：碎星
-		Tooltip: 右键学会，放进印位。蓄到第三段松手，与同页的终极字形一起施放。
+		Tooltip: 落笔时，笔尖碎成了十六片
 	}
 
 	NebulaFallGlyphItem: {
 		DisplayName: 终极字形：星云坠
-		Tooltip: 右键学会，放进印位。蓄到第三段松手，与同页的终极字形一起施放。
+		Tooltip: 旁边的字都往它这儿挤
 	}
 
 	StarfallGlyphItem: {
 		DisplayName: 终极字形：星陨
-		Tooltip: 右键学会，放进印位。蓄到第三段松手，与同页的终极字形一起施放。
+		Tooltip: 写下它时，屋顶多了五个洞
 	}
 
 	Learned: 你学会了终极字形：{0}

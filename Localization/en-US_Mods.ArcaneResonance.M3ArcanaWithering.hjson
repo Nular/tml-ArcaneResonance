@@ -3,18 +3,14 @@ Ritual.CounterLine: Bloom and rot turn together - the vines forget their pace!
 Items: {
 	WitheringSigil: {
 		DisplayName: Wheel of Wither and Bloom Sigil
-		Tooltip:
-			'''
-			Grow a ring of flowers for 20 seconds
-			Heals allies and poisons foes inside, dealing double damage to plants
-			'''
+		Tooltip: Flowers mend allies and poison enemies
 		CoreLine: Core: {0}
 		ResidualLine: Residual sigil casts the spell without the crystal wave
 	}
 
 	Gloommoss: {
 		DisplayName: Gloommoss
-		Tooltip: ""
+		Tooltip: Sprouts where nothing ought to grow
 	}
 
 	GloommossSeeds: {
@@ -24,7 +20,7 @@ Items: {
 
 	Witherbloom: {
 		DisplayName: Witherbloom
-		Tooltip: ""
+		Tooltip: One petal opens as another fades
 	}
 
 	WitherbloomSeeds: {

@@ -8,11 +8,7 @@ Items: {
 
 	StillWindSigil: {
 		DisplayName: 静风咒秘印
-		Tooltip:
-			'''
-			在脚下 20 格内平息风势，持续 20 秒
-			圈内敌人射出的伤害弹幕初速降低 10%
-			'''
+		Tooltip: 让圈内敌人射出的飞弹放慢
 	}
 }
 

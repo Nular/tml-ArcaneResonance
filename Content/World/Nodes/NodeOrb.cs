@@ -123,7 +123,7 @@ namespace ArcaneResonance.Content.World.NodeMove
 			}
 			AspectDef a = AspectRegistry.Get(Aspect < AspectRegistry.Count ? Aspect : AspectRegistry.Earth);
 			tooltips.Add(new TooltipLine(Mod, "OrbAspect", NodeText.Get("Orb.AspectLine", "Node: {0}, strength {1}").Format(a.DisplayName.Value, Strength)) { OverrideColor = a.Color });
-			tooltips.Add(new TooltipLine(Mod, "OrbFrom", NodeText.Get("Orb.FromLine", "Taken from tile {0}, {1}. Within 30 minutes it flies back there.").Format(FromX, FromY)));
+			tooltips.Add(new TooltipLine(Mod, "OrbFrom", NodeText.Get("Orb.FromLine", "Origin: tile {0}, {1}").Format(FromX, FromY)));
 		}
 
 		public override void SaveData(TagCompound tag)

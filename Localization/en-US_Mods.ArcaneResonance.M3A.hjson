@@ -1,25 +1,12 @@
 Items: {
 	TuningTowerItem: {
 		DisplayName: Tuning Tower
-		Tooltip:
-			'''
-			Stands on a ley line
-			Towers on the same line, at most 60 tiles apart, are joined by a beam of light
-			Under a beam the aura rises, and ore slowly grows back in the stone
-			After Plantera a crystal can sit on top and change the tendency around it
-			In Hardmode, right-click a linked tower with 1 Soul of Night to call the Discord Tide
-			'''
+		Tooltip: Linked towers restore the land between them
 	}
 
 	DeepPoolUpgrade: {
 		DisplayName: Deep Pool Ring
-		Tooltip:
-			'''
-			Right-click a mana pool with it to deepen the pool
-			Capacity 3000, two tuning slots, both aspects count
-			Needs all three mechanical bosses defeated
-			"A deep pool holds more mana and can tune two aspects at once."
-			'''
+		Tooltip: Deepens a mana pool and lets it hold two attunements
 	}
 }
 

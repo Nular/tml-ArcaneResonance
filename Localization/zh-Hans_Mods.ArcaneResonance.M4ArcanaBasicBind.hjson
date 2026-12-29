@@ -3,11 +3,7 @@ Items: {
 
 	GenericBlockSigil: {
 		DisplayName: 缚足链秘印
-		Tooltip:
-			'''
-			向前掷出一串锁链，最多命中 3 个敌人
-			能被束缚的敌人定身 1.5 秒，首领减速 10%，持续 8 秒
-			'''
+		Tooltip: 锁链缠住一列敌人
 	}
 }
 

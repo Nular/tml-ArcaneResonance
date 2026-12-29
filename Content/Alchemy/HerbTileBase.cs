@@ -237,7 +237,6 @@ namespace ArcaneResonance.Content.Alchemy
 				return;
 			tooltips.Add(new TooltipLine(Mod, "Traits", AlchemyText.Get("Herb.Traits").Format(HerbTraits.Describe(Data.TraitMask))) { OverrideColor = new Color(170, 230, 140) });
 			tooltips.Add(new TooltipLine(Mod, "Generation", AlchemyText.Get("Herb.Generation").Format(Data.Generation)));
-			tooltips.Add(new TooltipLine(Mod, "TraitHelp", AlchemyText.Get("Herb.TraitHelp").Value) { OverrideColor = Color.Gray });
 		}
 
 		public override void SaveData(TagCompound tag)

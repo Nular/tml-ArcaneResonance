@@ -128,6 +128,11 @@ namespace ArcaneResonance.Content.Codex
 		{
 			if (Player.whoAmI != Main.myPlayer || CodexUISystem.Keybind?.JustPressed != true)
 				return;
+			if (Alchemy.BrewingUI.IsOpen) {
+				Alchemy.BrewingUI.Close();
+				CodexUISystem.Open("alchemy.still");
+				return;
+			}
 			if (CodexHover.Find(Player, out string id, out string name, out bool exact)) {
 				CodexUISystem.Open(id);
 				if (!exact && name != null)
@@ -233,23 +238,13 @@ namespace ArcaneResonance.Content.Codex
 		}
 	}
 
-	/// <summary>Adds a faint "press the codex key to read about this" line to tooltips of items that have a page.</summary>
+	/// <summary>A short, rebindable page marker on this mod’s items. No instructions on vanilla loot.</summary>
 	public sealed class CodexTooltipItem : GlobalItem
 	{
 		public override void ModifyTooltips(Item item, List<TooltipLine> tooltips)
 		{
-			if (!CodexRegistry.Built || Main.dedServ)
+			if (!CodexRegistry.Built || Main.dedServ || Main.gameMenu || item.ModItem?.Mod != Mod)
 				return;
-			if (item.ModItem is SigilItemBase { CanResonate: true } seal && !seal.Data.Core.IsEmpty && !seal.Data.Residual) {
-				tooltips.Add(new TooltipLine(Mod, "SigilWave", SigilWave.Describe(seal.Data.Core)) { OverrideColor = new Color(158, 220, 245) });
-				if (Main.gameMenu)
-					return;
-				string targets = string.Join(" · ", SigilAdvice.OtherTargets(Main.LocalPlayer, seal));
-				if (targets.Length > 0)
-					tooltips.Add(new TooltipLine(Mod, "KnownMatches", RitualNet.Text("Rite.KnownMatches").Format(targets)) {
-						OverrideColor = new Color(150, 235, 175)
-					});
-			}
 			if (CodexRegistry.ForItem(item.type) is not { } page
 				|| !Main.LocalPlayer.GetModPlayer<CodexPlayer>().IsVisible(page.Id))
 				return;

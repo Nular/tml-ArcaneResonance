@@ -75,15 +75,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 			tooltips.Add(new TooltipLine(Mod, "SigilCore", PillarText.Get("Items.CoreLine", "Core: {0}").Format(Data.Core.AspectText)) { OverrideColor = Data.Core.Color });
 			if (Data.Residual)
 				tooltips.Add(new TooltipLine(Mod, "SigilResidual", PillarText.Get("Items.ResidualLine", "Residual sigil: no counter effect").Value) { OverrideColor = Color.Gray });
-			bool matched = false;
-			for (int i = 0; i < PillarResonanceRite.Rows.Length; i++) {
-				if (!PillarResonanceRite.CoreOk(PillarResonanceRite.Rows[i], Data.Core))
-					continue;
-				matched = true;
-				tooltips.Add(new TooltipLine(Mod, "EmberTarget" + i, PillarText.ActionFor(i)) { OverrideColor = new Color(150, 235, 175) });
-			}
-			if (!matched)
-				tooltips.Add(new TooltipLine(Mod, "NoEmber", PillarText.Get("Ember.NoMatch", "This core matches no pillar and cannot earn an ember.").Value) { OverrideColor = Color.Orange });
 		}
 	}
 

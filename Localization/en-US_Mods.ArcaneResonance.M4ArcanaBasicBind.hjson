@@ -3,11 +3,7 @@ Items: {
 
 	GenericBlockSigil: {
 		DisplayName: Snare Chain Sigil
-		Tooltip:
-			'''
-			Throw a chain through up to 3 enemies
-			Holds susceptible enemies for 1.5 seconds and slows bosses by 10% for 8 seconds
-			'''
+		Tooltip: Binds a line of enemies
 	}
 }
 

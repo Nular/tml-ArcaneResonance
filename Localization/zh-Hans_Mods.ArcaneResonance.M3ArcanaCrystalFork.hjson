@@ -3,11 +3,7 @@ Ritual.CounterLine: 音叉响了。水晶史莱姆一出生就碎。
 Items: {
 	QueenSlimeSigil: {
 		DisplayName: 碎晶音叉秘印
-		Tooltip:
-			'''
-			在脚下蓄势半秒，震开 30 格内的敌人
-			晶体类敌人受到双倍伤害
-			'''
+		Tooltip: 音波震退近敌，对晶体生物伤害翻倍
 		CoreLine: 阵核：{0}
 		ResidualLine: 残印只放出法术，没有晶体冲击
 	}

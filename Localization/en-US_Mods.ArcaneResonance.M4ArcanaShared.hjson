@@ -1,11 +1,7 @@
 Items: {
 	SummonBellItem: {
 		DisplayName: Summon Bell Stand
-		Tooltip:
-			'''
-			Pedestal of the summon-form arcana; set in pairs on both sides of the core
-			"Pedestal of the summon-form arcana. Set them in pairs on both sides of the core."
-			'''
+		Tooltip: A bell stand for summoning circles
 	}
 }
 

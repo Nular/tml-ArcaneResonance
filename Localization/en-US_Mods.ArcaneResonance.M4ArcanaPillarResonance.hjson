@@ -8,7 +8,6 @@ Rumor: {
 Ember: {
 	None: There are no pillars standing. The sigil cast its spell but yielded no ember.
 	NotAimed: You missed the matching pillar. No ember this time.
-	NoMatch: This core matches no pillar. Only the spell will work.
 	Wait: Use a matching summon sigil to collect an ember when the {0} appears.
 	Aim: Aim at the {0} from within 150 tiles to earn an ember.
 	Recover: The {0} has fallen. Cast anywhere while another pillar stands to collect its ember.
@@ -26,58 +25,42 @@ Items: {
 
 	PillarSolarSigil: {
 		DisplayName: Pillar Resonance: Solar Sigil
-		Tooltip:
-			'''
-			Detonates a Solar circle in the direction of your cursor
-			A full sigil removes 25% of a matching pillar's maximum shield, leaving at least 1 point
-			'''
+		Tooltip: Detonates a solar circle
 	}
 
 	PillarVortexSigil: {
 		DisplayName: Pillar Resonance: Vortex Sigil
-		Tooltip:
-			'''
-			Detonates a Vortex circle in the direction of your cursor
-			A full sigil removes 25% of a matching pillar's maximum shield, leaving at least 1 point
-			'''
+		Tooltip: Detonates a vortex circle
 	}
 
 	PillarNebulaSigil: {
 		DisplayName: Pillar Resonance: Nebula Sigil
-		Tooltip:
-			'''
-			Detonates a Nebula circle in the direction of your cursor
-			A full sigil removes 25% of a matching pillar's maximum shield, leaving at least 1 point
-			'''
+		Tooltip: Detonates a nebula circle
 	}
 
 	PillarStardustSigil: {
 		DisplayName: Pillar Resonance: Stardust Sigil
-		Tooltip:
-			'''
-			Detonates a Stardust circle in the direction of your cursor
-			A full sigil removes 25% of a matching pillar's maximum shield, leaving at least 1 point
-			'''
+		Tooltip: Detonates a stardust circle
 	}
 
 	EmberSolar: {
 		DisplayName: Resonance Ember: Solar
-		Tooltip: Each Sky Seal takes one ember of each kind. Share the extras with your teammates
+		Tooltip: Warm even through your gloves
 	}
 
 	EmberVortex: {
 		DisplayName: Resonance Ember: Vortex
-		Tooltip: Each Sky Seal takes one ember of each kind. Share the extras with your teammates
+		Tooltip: Spins faster in your pocket
 	}
 
 	EmberNebula: {
 		DisplayName: Resonance Ember: Nebula
-		Tooltip: Each Sky Seal takes one ember of each kind. Share the extras with your teammates
+		Tooltip: You can almost make out the stars inside
 	}
 
 	EmberStardust: {
 		DisplayName: Resonance Ember: Stardust
-		Tooltip: Each Sky Seal takes one ember of each kind. Share the extras with your teammates
+		Tooltip: Leaves a dusting of stars on your cuffs
 	}
 }
 

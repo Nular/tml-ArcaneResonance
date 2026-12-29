@@ -1,11 +1,7 @@
 Items: {
 	GroveAltarItem: {
 		DisplayName: Grove Altar
-		Tooltip:
-			'''
-			Place on the ground to grow an Arcane Grove outward
-			"Place this altar and the land around it slowly becomes an Arcane Grove."
-			'''
+		Tooltip: Cultivates an Arcane Grove around it
 	}
 }
 

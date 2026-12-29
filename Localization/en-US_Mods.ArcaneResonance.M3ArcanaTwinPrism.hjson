@@ -3,11 +3,7 @@ Ritual.CounterLine: The mirror faces Retinazer. Get behind the arc!
 Items: {
 	TwinPrismSigil: {
 		DisplayName: Twin Prism Sigil
-		Tooltip:
-			'''
-			Steer two prisms with your cursor for 16 seconds
-			They take turns firing at the nearest enemy within 36 tiles
-			'''
+		Tooltip: Twin prisms take turns firing at nearby enemies
 		CoreLine: Core: {0}
 		ResidualLine: Residual sigil casts the spell without the crystal wave
 	}

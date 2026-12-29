@@ -26,7 +26,7 @@ namespace ArcaneResonance.Content.Codex
 				.Locked(Any(R(DualismResearch.HerbLight), FoundCrop("Dawnstar")))
 				.Item(ItemNamed("Haloorchid")).Item(ItemNamed("HaloorchidSeeds")).Item(ItemNamed("Dawnstar")).Item(ItemNamed("DawnstarSeeds"))
 				.Tile(TileNamed("HaloorchidTile")).Tile(TileNamed("DawnstarTile"))
-				.See("herbs.biome", "herbs.redvein", "research.n_lightlaw", "alchemy.m3_draughts");
+				.See("herbs.biome", "herbs.redvein", "research.n_lightlaw", "alchemy.m3_draughts", "potions.celestial");
 			E("herbs.redvein", "herbs").TextPrefix("M3D")
 				.Locked(Any(R(DualismResearch.HerbRedvein), FoundCrop("Redvein")))
 				.Item(ItemNamed("Redvein")).Item(ItemNamed("RedveinSeeds")).Tile(TileNamed("RedveinTile"))
@@ -40,7 +40,7 @@ namespace ArcaneResonance.Content.Codex
 			E("alchemy.m3_draughts", "alchemy").TextPrefix("M3D")
 				.Locked(R(B2ResearchIds.Potions))
 				.Item<RustTonic>().Item<MistDraught>().Item<GuardDraught>().Item<BoneDraught>()
-				.See("alchemy.potions", "herbs.light", "arcana.overview", "alchemy.elixir");
+				.See("alchemy.potions", "herbs.light", "arcana.destroyer", "arcana.pirate", "arcana.oldones", "arcana.plantera", "alchemy.elixir");
 			E("alchemy.elixir", "alchemy").TextPrefix("M3D")
 				.Locked(R(DualismResearch.Elixir))
 				.Item<ArcaneElixir>()

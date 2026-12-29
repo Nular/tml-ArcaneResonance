@@ -131,56 +131,32 @@ Effects: {
 Items: {
 	RuneCrystalTear: {
 		DisplayName: Crystal Tear Rune Shard
-		Tooltip:
-			'''
-			Right-click a magic weapon to set it in a socket
-			"Hits gel enemies for 10% more damage, and crystal enemies for 20% more."
-			'''
+		Tooltip: Deals extra damage to gel and crystal creatures
 	}
 
 	RuneTwinEye: {
 		DisplayName: Twin Eyes Rune Shard
-		Tooltip:
-			'''
-			Right-click a magic weapon to set it in a socket
-			"On a critical hit, 8% chance to strike again for half damage."
-			'''
+		Tooltip: Critical hits may strike twice
 	}
 
 	RuneRust: {
 		DisplayName: Rust Rune Shard
-		Tooltip:
-			'''
-			Right-click a magic weapon to set it in a socket
-			"Hits lower the enemy's defense, up to 4 stacks."
-			'''
+		Tooltip: Each hit strips away more armor
 	}
 
 	RuneTenon: {
 		DisplayName: Tenon Rune Shard
-		Tooltip:
-			'''
-			Right-click a magic weapon to set it in a socket
-			"While held, you ignore knockback, and hits do not interrupt your attacks."
-			'''
+		Tooltip: Prevents knockback and interruptions
 	}
 
 	RuneThorn: {
 		DisplayName: Thorn Rune Shard
-		Tooltip:
-			'''
-			Right-click a magic weapon to set it in a socket
-			"When hit, nearby enemies take recoil damage. At low life you regain life each second."
-			'''
+		Tooltip: Hurts nearby attackers and aids recovery at low life
 	}
 
 	RuneBrick: {
 		DisplayName: Old Brick Rune Shard
-		Tooltip:
-			'''
-			Right-click a magic weapon to set it in a socket
-			"While held, you ignore one kind of temple trap damage. Switching weapons picks again."
-			'''
+		Tooltip: Wards off one kind of trap damage
 	}
 }
 

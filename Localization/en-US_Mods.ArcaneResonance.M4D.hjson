@@ -1,31 +1,17 @@
 Items: {
 	LeyPliersItem: {
 		DisplayName: Ley Pliers
-		Tooltip:
-			'''
-			Right-click and hold 3 s: folds a node within 4 tiles into an orb
-			2 per game day for the whole world; underworld nodes stay
-			"Right-click and hold 3 s to fold a nearby node into an orb."
-			'''
+		Tooltip: Folds an aura node into an orb
 	}
 
 	NodeOrbItem: {
 		DisplayName: Node Orb
-		Tooltip:
-			'''
-			Right-click open ground to put the node down; -10% strength per move
-			Not put down within 30 minutes, the node flies home
-			"Right-click open ground to put the node down. Each move costs 10% strength."
-			'''
+		Tooltip: Holds a whole node, homesickness and all
 	}
 
 	SkyDiscItem: {
 		DisplayName: Sky Disc
-		Tooltip:
-			'''
-			Base of the sky rites; set in pairs in space
-			"Base of the sky rites. Set them in pairs in space."
-			'''
+		Tooltip: A pedestal for celestial rites
 	}
 }
 
@@ -63,7 +49,7 @@ Pliers: {
 Orb: {
 	Spent: Empty glass. The node it held has gone home.
 	AspectLine: Node: {0}, strength {1}
-	FromLine: Taken from tile {0}, {1}. Not put down within 30 minutes, it flies back there.
+	FromLine: Origin: tile {0}, {1}
 }
 
 Recipes: {

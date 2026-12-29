@@ -41,7 +41,8 @@ namespace ArcaneResonance.Content.Codex
 			E("settings.keys", "settings");
 			E("settings.server", "settings");
 			E("settings.client", "settings");
-			E("settings.debug", "settings").Locked(Owned<ArcaneDebugger>()).Item<ArcaneDebugger>().See("settings.server");
+			E("settings.debug", "settings").Locked(Any(Owned<ArcaneDebugger>(), Owned<FxSampleWand>()))
+				.Item<ArcaneDebugger>().Item<FxSampleWand>().See("settings.server", "settings.client");
 		}
 
 		private static void Records()

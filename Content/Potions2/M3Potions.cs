@@ -37,9 +37,6 @@ namespace ArcaneResonance.Content.Potions2
 	{
 		public override LocalizedText DisplayName => this.GetLocalization(nameof(DisplayName), () => "Rust Tonic");
 
-		public override LocalizedText Tooltip => this.GetLocalization(nameof(Tooltip), () =>
-			"Iron goes red where earth meets water\nAn offering for the rite against the Destroyer");
-
 		public override void AddRecipes() =>
 			Brew().AddRecipeGroup(RecipeGroupID.IronBar, 2)
 				.AddIngredient(ModContent.ItemType<MossbellHerb>())
@@ -51,9 +48,6 @@ namespace ArcaneResonance.Content.Potions2
 	{
 		public override LocalizedText DisplayName => this.GetLocalization(nameof(DisplayName), () => "Mist Draught");
 
-		public override LocalizedText Tooltip => this.GetLocalization(nameof(Tooltip), () =>
-			"Cold, pale and slow to settle\nAn offering for the ward against the Pirate Invasion");
-
 		public override void AddRecipes() =>
 			Brew().AddIngredient(BiomeHerbs.Get("Windbell").Herb.Type, 2)
 				.AddIngredient(ModContent.ItemType<RainlilyHerb>())
@@ -64,9 +58,6 @@ namespace ArcaneResonance.Content.Potions2
 	{
 		public override LocalizedText DisplayName => this.GetLocalization(nameof(DisplayName), () => "Guard Draught");
 
-		public override LocalizedText Tooltip => this.GetLocalization(nameof(Tooltip), () =>
-			"Heavy as a wall, still as a held breath\nAn offering for the ward of the Old One's Army");
-
 		public override void AddRecipes() =>
 			Brew().AddIngredient(ModContent.ItemType<MossbellHerb>(), 2)
 				.AddIngredient(ModContent.ItemType<OrderDraught>())
@@ -76,9 +67,6 @@ namespace ArcaneResonance.Content.Potions2
 	public sealed class BoneDraught : M3PotionBase
 	{
 		public override LocalizedText DisplayName => this.GetLocalization(nameof(DisplayName), () => "Bone Draught");
-
-		public override LocalizedText Tooltip => this.GetLocalization(nameof(Tooltip), () =>
-			"What the flesh forgot, the marrow remembers\nAn offering for the rite against Plantera");
 
 		public override void AddRecipes() =>
 			Brew().AddIngredient(ItemID.Bone, 10)
@@ -93,9 +81,6 @@ namespace ArcaneResonance.Content.Potions2
 	public sealed class ArcaneElixir : M3PotionBase
 	{
 		public override LocalizedText DisplayName => this.GetLocalization(nameof(DisplayName), () => "Arcane Elixir");
-
-		public override LocalizedText Tooltip => this.GetLocalization(nameof(Tooltip), () =>
-			"8% increased damage\nOnly the highest potion bonus counts");
 
 		public override void SetDefaults()
 		{

@@ -6,21 +6,12 @@ Items: {
 
 	CelestialDraught: {
 		DisplayName: Celestial Draught
-		Tooltip:
-			'''
-			10% increased damage
-			Only the highest potion bonus counts
-			"Brewed in the Philosopher's Cauldron. Also an offering for the sky seal."
-			'''
+		Tooltip: Increases damage by 10%. Only the highest such bonus applies
 	}
 
 	ClarityDraught: {
 		DisplayName: Clarity Potion
-		Tooltip:
-			'''
-			Lowers insight by 25; it cannot rise for 60 seconds
-			"Drink it and insight drops at once, then cannot rise for one minute."
-			'''
+		Tooltip: Reduces Insight and briefly keeps it from rising
 	}
 }
 

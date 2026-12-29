@@ -13,7 +13,7 @@ Items: {
 
 	TrueNameCarolSigil: {
 		DisplayName: 真名点唱秘印
-		Tooltip: 唱出记下的真名，标出附近的隐身者和分身，持续 15 秒
+		Tooltip: 标出藏身的敌人和分身
 	}
 }
 

@@ -3,11 +3,7 @@ Ritual.CounterLine: Where the false sun shines, the moth lays half as many eggs.
 Items: {
 	FalseSunSigil: {
 		DisplayName: False Sun Sigil
-		Tooltip:
-			'''
-			Hang a small sun at your cursor for 16 seconds
-			Illuminates the area and scorches enemies within 22 tiles
-			'''
+		Tooltip: Raises a little sun that scorches enemies
 		CoreLine: Core: {0}
 		ResidualLine: Residual sigil casts the spell without the crystal wave
 	}

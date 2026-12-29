@@ -1,11 +1,7 @@
 Items: {
 	GenericSummonSigil: {
 		DisplayName: 拾遗铃秘印
-		Tooltip:
-			'''
-			立铃吸引 40 格内的普通敌人，2 秒后炸开，波及 8 格
-			爆炸后的 4 秒内，你可以拾取身边 40 格内的掉落物
-			'''
+		Tooltip: 铃声引来怪群，也收拢散落的战利品
 	}
 }
 

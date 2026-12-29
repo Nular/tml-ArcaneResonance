@@ -3,11 +3,7 @@ Ritual.CounterLine: 伪日照着的地方，蛾魔产的蛋少了一半。
 Items: {
 	FalseSunSigil: {
 		DisplayName: 伪日轮秘印
-		Tooltip:
-			'''
-			在准星处升起一轮小太阳，持续 16 秒
-			照亮周围，灼烧 22 格内的敌人
-			'''
+		Tooltip: 升起一轮灼烧敌人的小太阳
 		CoreLine: 阵核：{0}
 		ResidualLine: 残印只放出法术，没有晶体冲击
 	}

@@ -3,11 +3,7 @@ Ritual.CounterLine: The fork rings. Crystal slimes break as soon as they spawn.
 Items: {
 	QueenSlimeSigil: {
 		DisplayName: Shard Chime Sigil
-		Tooltip:
-			'''
-			Charge for half a second and blast enemies within 30 tiles away
-			Deals double damage to crystalline enemies
-			'''
+		Tooltip: Knocks foes back with sound and deals double damage to crystal creatures
 		CoreLine: Core: {0}
 		ResidualLine: Residual sigil casts the spell without the crystal wave
 	}

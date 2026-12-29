@@ -11,11 +11,7 @@ Items: {
 
 	WetWoodSigil: {
 		DisplayName: Wet Wood Curse Sigil
-		Tooltip:
-			'''
-			Call 4 seconds of rain at your cursor
-			Damages enemies every half second and soaks them for 10 seconds
-			'''
+		Tooltip: Drenches enemies in a damaging downpour
 	}
 }
 

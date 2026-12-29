@@ -1,11 +1,7 @@
 Items: {
 	GenericAnchorSigil: {
 		DisplayName: 稳足锚秘印
-		Tooltip:
-			'''
-			在脚下钉下一根锚，持续 20 秒
-			20 格内的玩家免疫击退和掉落伤害，普通敌人减速 20%
-			'''
+		Tooltip: 护住落脚处，免受击退和坠落伤害
 	}
 }
 

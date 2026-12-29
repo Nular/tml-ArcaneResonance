@@ -688,7 +688,6 @@ Alchemy: {
 			None: none
 		}
 
-		TraitHelp: Bountiful +1 herb; Moon-loving x2 at night; Shade-hardy x1.5 underground; Vigorous x1.5 always
 	}
 
 	Lens: {
@@ -723,7 +722,6 @@ Alchemy: {
 		}
 	}
 
-	Crystal.BookCoreLine: As a book core: {0} glyphs cost 10% less mana, body +{1}%
 
 	Crucible: {
 		Empty: Empty pot
@@ -765,13 +763,6 @@ Glyphs: {
 		LifeStatsLine: Next cast by charge stage: {0} life
 		PactStatsLine: Next cast by charge stage: {0} mana plus {1} life
 		CoreLine: "{0} core (quality {1}), +{2:0.#}% spell damage"
-		NoCore: Right-click this book with a tier 2 or higher crystal to set a core
-		RemoveCore: Shift + right-click to remove the core
-		Controls:
-			'''
-			Tap to cast or hold to charge. Right-click in hand to turn the page
-			Right-click in inventory to overwrite the current page with a preset
-			'''
 		SlotSwitched: Page {0}: {1}
 		PresetChanged: Page {0} now holds {1}
 		Locked: This page has a glyph or seal you haven't learned. Edit it in Assembly or right-click to turn the page.
@@ -793,7 +784,6 @@ Glyphs: {
 		Tier6: Silver
 		Tier7: Gold
 		Tier8: Quintessence
-		NextTierLine: Next tier: {0}
 	}
 
 	Assembly: {
@@ -961,7 +951,7 @@ Glyphs: {
 		ReleaseLine: "{0} damage  ·  {1}  ·  {2:0.##} s interval"
 		ManaSaving: Mana saved by casting together  {0:0.#}%
 		RotationLine: Uncharged  ·  Est. damage/s {0:0.#}  ·  {1:0.#} mana/s
-		BookHint: Press {0} to edit pages. Right-click a glyph to add it
+		BookHint: Carry the book and press {0} to open Glyph Assembly.
 		BookUnbound: Bind Glyph Assembly in Controls to edit pages
 	}
 }
@@ -986,21 +976,18 @@ Ritual: {
 		CallMoth: {
 			Name: Call the Twinbloom Moth
 			Success: The Twinbloom Moth follows the scent. Break the buds on both sides to expose its lantern.
-			Hint: Offer one between two Calling Lamps to call the Twinbloom Moth
 			Warning: Right-click again to summon the Twinbloom Moth in {0} seconds. Leave room for buds on either side.
 		}
 
 		CallRay: {
 			Name: Call the Starwell Ray
 			Success: The Starwell Ray breaches. Catch its blue drops to recover mana and strike back!
-			Hint: Offer one at Calling Lamps near a mana pool to call the Starwell Ray
 			Warning: Right-click again to summon the Starwell Ray in {0} seconds. Catch blue drops and dodge orange spines.
 		}
 
 		CallCurator: {
 			Name: Call the Misbound Curator
 			Success: The Misbound Curator opens its book. It will read your steps backwards.
-			Hint: After any mechanical boss, offer one at Calling Lamps to call the Misbound Curator
 			Warning: Right-click again to summon the Misbound Curator in {0} seconds. Remember where you leave your three marks.
 		}
 
@@ -1470,44 +1457,27 @@ Ritual: {
 Items: {
 	CallingLampItem: {
 		DisplayName: Calling Lamp
-		Tooltip:
-			'''
-			Place one on each side, leaving 6 tiles between them for chalk marks and the core
-			Right-click the core with Smokedew, Mana Bloom Seeds or an Off-key Shard to preview a boss
-			'''
+		Tooltip: Something out there thinks this is an invitation
 	}
 
 	FxSampleWand: {
 		DisplayName: FX Sample Wand
-		Tooltip:
-			'''
-			[Debug] Draws a sample magic circle at your feet for 5 seconds
-			Tests the effect library and the effect quality setting
-			'''
+		Tooltip: "[Debug] All sparkle, no bite"
 	}
 
 	ObservationPrism: {
 		DisplayName: Observation Prism
-		Tooltip:
-			'''
-			Hold the use button on something within 15 tiles for 1 second to read its aspects
-			Tiles, liquids, dropped items, creatures and the open sky all work
-			Each kind grants points up to 3 times. Try a sunflower to learn a glyph
-			'''
+		Tooltip: Reveals the aspects in everyday things
 	}
 
 	ResearchTableItem: {
 		DisplayName: Research Table
-		Tooltip: Right-click to open. Link aspects on a note to finish the research
+		Tooltip: An unsolved note keeps the table from wobbling
 	}
 
 	ArcaneCodex: {
 		DisplayName: Arcane Codex
-		Tooltip:
-			'''
-			Records discoveries, research and spells you’ve tried. Find sigils by use
-			Hover over something and press the codex key to read about it (default P)
-			'''
+		Tooltip: It gets a little thicker with every trip
 	}
 
 	VigilHammer: {
@@ -1517,37 +1487,37 @@ Items: {
 
 	GlyphBook: {
 		DisplayName: Glyph Book
-		Tooltip: Arrange glyphs into spells and cast them in page order
+		Tooltip: "The spine is stamped \"Improvisation encouraged\""
 	}
 
 	EmberbloomSeeds: {
 		DisplayName: Emberbloom Seeds
-		Tooltip: Plant on grass, dirt or in a clay pot. Grows twice as fast at night
+		Tooltip: Does its best growing after dark
 	}
 
 	EmberbloomHerb: {
 		DisplayName: Emberbloom
-		Tooltip: A warm flower that keeps a little fire in it
+		Tooltip: A little flame sleeps in the heart of the flower
 	}
 
 	MossbellSeeds: {
 		DisplayName: Mossbell Seeds
-		Tooltip: Plant on stone, dirt or a clay pot. Grows twice as fast underground
+		Tooltip: Quite at home in a cool crack in the stone
 	}
 
 	MossbellHerb: {
 		DisplayName: Mossbell
-		Tooltip: A damp little bell of moss
+		Tooltip: Shake it and all you hear is water
 	}
 
 	RainlilySeeds: {
 		DisplayName: Rainlily Seeds
-		Tooltip: Plant on grass, sand or a clay pot. Loves rain and the full moon
+		Tooltip: Waits for rain and a full moon
 	}
 
 	RainlilyHerb: {
 		DisplayName: Rainlily
-		Tooltip: Petals that always hold a drop of rain
+		Tooltip: There's always one last raindrop in the petals
 	}
 
 	ClayCrucibleItem: {
@@ -1557,12 +1527,12 @@ Items: {
 
 	FireOrderDraught: {
 		DisplayName: Fire-Order Draught
-		Tooltip: Study Mirror to use this in Mirror Veil. Too hot to drink
+		Tooltip: Too hot to drink. Even the cork is cooked
 	}
 
 	MossTonic: {
 		DisplayName: Mossbell Tonic
-		Tooltip: Grants Ironskin for 4 minutes. Or study Mountain and save it for Mountain Seal
+		Tooltip: Grants Ironskin
 	}
 
 	RainDraught: {
@@ -1572,12 +1542,7 @@ Items: {
 
 	CrystalSeed: {
 		DisplayName: Crystal Seed
-		Tooltip:
-			'''
-			Place on a solid block; grows with the local aura
-			Aim just above solid ground to preview the crystal before planting
-			Hover a cluster to compare harvesting now with waiting one more tier
-			'''
+		Tooltip: A seed that takes root in stone
 	}
 
 	ArcaneCrystal: {
@@ -1585,88 +1550,61 @@ Items: {
 		Tooltip: ""
 		AspectLine: Aspects: {0}
 		GradeLine: Tier {0}, quality {1}
-		StarCoreLine: A star core. It only sits in a rite core.
+		StarCoreLine: Star core
 	}
 
 	RiteCoreItem: {
 		DisplayName: Rite Core
-		Tooltip:
-			'''
-			The heart of a rite
-			Hold chalk and right-click to check the diagram. Right-click again to pay
-			Right-click with a crystal to insert it, Shift + right-click to take it back
-			Rain Calling needs no crystal
-			'''
+		Tooltip: Even a perfect circle needs a center
 	}
 
 	MirrorPedestalItem: {
 		DisplayName: Mirror Pedestal
-		Tooltip: Place in mirrored pairs on both sides of a rite core
+		Tooltip: Someone left fingerprints on the mirror
 	}
 
 	QiyaoAltarItem: {
 		DisplayName: Seven Luminaries Altar
-		Tooltip:
-			'''
-			Pedestal for rebinding and opening rites
-			Place in mirrored pairs on both sides of a rite core. Higher binding tiers need more
-			'''
+		Tooltip: Seven metals are named on its face
 	}
 
 	StonePedestalItem: {
 		DisplayName: Heavy Stone Pedestal
-		Tooltip: Pedestal of domain-form arcana (Mountain Seal); place them in mirrored pairs
+		Tooltip: Lives up to its name on moving day
 	}
 
 	MountainSealSigil: {
 		DisplayName: Mountain Seal
-		Tooltip:
-			'''
-			Strike the ground and leave a field with a 25-tile radius for 10 s
-			Ground enemies fall twice as fast and take another hit on a hard landing
-			'''
+		Tooltip: Brings leaping enemies crashing back down
 		CoreLine: Core: {0}
 		ResidualLine: Residual sigil. Casts the spell without the crystal wave
 	}
 
 	RainBasinItem: {
 		DisplayName: Rain Basin
-		Tooltip: Draw 2 chalk marks on each side of the Rite Core and put a Rain Basin at each end
+		Tooltip: An empty bowl waiting for the sky to fill it
 	}
 
 	ChalkItem: {
 		DisplayName: Chalk
-		Tooltip:
-			'''
-			Draws a rite diagram on the floor
-			Each mark needs a mirrored partner across the rite core
-			'''
+		Tooltip: Leaves a little of every circle on your boots
 	}
 
 	RiteCandleItem: {
 		DisplayName: Steadying Candle
-		Tooltip: A mirrored pair of candles makes a rite more stable
+		Tooltip: Steadies a ritual circle
 	}
 
 	MirrorVeilSigil: {
 		DisplayName: Mirror Veil
-		Tooltip:
-			'''
-			Aim a mirror with the cursor for 12 s
-			Reflects incoming arrows, stingers and similar shots for half damage
-			Burns enemies on contact. Does not stop continuous beams or traps
-			'''
+		Tooltip: Sends incoming arrows and spikes back and burns foes that touch the mirror
 		CoreLine: Core: {0}
 		ResidualLine: Residual sigil. Casts the spell without the crystal wave
 	}
 
 	ArcaneDebugger: {
 		DisplayName: Arcane Debugger
-		Tooltip:
-			'''
-			[Debug] Right-click for the action menu, left-click to repeat the selected action
-			Needs the DebugTools server setting
-			'''
+		Tooltip: "[Debug] If the Guide asks, you mined it yourself"
 		Disabled: The debugger needs the DebugTools server setting.
 		Mode: Mode: {0}
 		Done: Done: {0}
@@ -1712,22 +1650,17 @@ Items: {
 
 	TrueNameBook: {
 		DisplayName: Book of True Names
-		Tooltip:
-			'''
-			Carry near a boss to record its moves
-			Read half a visitor’s name to learn its glyph
-			Use to open the book
-			'''
+		Tooltip: It remembers every move you meant to dodge
 	}
 
 	NoteFragment: {
 		DisplayName: Note Fragment
-		Tooltip: Read it to reveal a hidden research note
+		Tooltip: So that's where the missing page went
 	}
 
 	ResearchDeskItem: {
 		DisplayName: Research Desk
-		Tooltip: A tier 2 research table. It takes deeper notes, and Skip costs only 1.5 times
+		Tooltip: Room for two open books and a cup of tea
 	}
 
 	BrassCrucibleItem: {
@@ -1747,7 +1680,7 @@ Items: {
 
 	Windbell: {
 		DisplayName: Windbell
-		Tooltip: ""
+		Tooltip: On still days, listen closely
 	}
 
 	SnowpuffSeeds: {
@@ -1757,7 +1690,7 @@ Items: {
 
 	Snowpuff: {
 		DisplayName: Snowpuff
-		Tooltip: ""
+		Tooltip: Never melts in your palm
 	}
 
 	SandthornSeeds: {
@@ -1767,7 +1700,7 @@ Items: {
 
 	Sandthorn: {
 		DisplayName: Sandthorn
-		Tooltip: ""
+		Tooltip: Prickly even through gloves
 	}
 
 	VineheartSeeds: {
@@ -1777,148 +1710,122 @@ Items: {
 
 	Vineheart: {
 		DisplayName: Vineheart
-		Tooltip: ""
+		Tooltip: Grew another loop around your finger
 	}
 
 	SmokedewSeeds: {
 		DisplayName: Smokedew Seeds
-		Tooltip: Bred from Emberbloom and Rainlily. Scan the flowers with an Observation Prism
+		Tooltip: No bigger than a fleck of ash on a petal
 	}
 
 	Smokedew: {
 		DisplayName: Smokedew
-		Tooltip: Slumber Cloud and Copper rebinding each take 2. Keep seeds for another crop
+		Tooltip: Smells like rain on a campfire
 	}
 
 	EmbermossItem: {
 		DisplayName: Embermoss
-		Tooltip: ""
+		Tooltip: Leaves sparks on your fingertips
 	}
 
 	FrostfernItem: {
 		DisplayName: Frostfern
-		Tooltip: ""
+		Tooltip: Frost clings to the underside of each frond
 	}
 
 	BloodmossItem: {
 		DisplayName: Bloodmoss
-		Tooltip: ""
+		Tooltip: The reason you have so many red pockets
 	}
 
 	HeartyBroth: {
 		DisplayName: Hearty Broth
-		Tooltip: Keeps you warm
+		Tooltip: Warms you up
 	}
 
 	BloodWater: {
 		DisplayName: Blood Water
-		Tooltip: A rite offering. Not for drinking
+		Tooltip: A ritual offering. Not for drinking
 	}
 
 	EmptySoulJar: {
 		DisplayName: Empty Soul Jar
-		Tooltip: Keep it in your inventory. Takes the souls of monsters slain nearby
+		Tooltip: Collects souls from nearby fallen enemies
 	}
 
 	SoulSealUndead: {
 		DisplayName: Undead Soul Seal
-		Tooltip: ""
+		Tooltip: Sometimes you hear knocking from the bottom
 	}
 
 	SoulSealShatter: {
 		DisplayName: Soul Seal: Shattered
-		Tooltip: ""
+		Tooltip: The crack is only on the outside
 	}
 
 	SoulSealBlood: {
 		DisplayName: Soul Seal: Bloodrot
-		Tooltip: ""
+		Tooltip: Hold it long enough and you'll feel a pulse
 	}
 
 	SoulSealCommon: {
 		DisplayName: Soul Seal
-		Tooltip: ""
+		Tooltip: Surprisingly quiet for such a crowded jar
 	}
 
 	PurifyPedestalItem: {
 		DisplayName: Purification Pedestal
-		Tooltip:
-			'''
-			A pedestal for the purification rite
-			Place at least one on each side of the rite core
-			'''
+		Tooltip: A pedestal for purification rites
 	}
 
 	DiviningRod: {
 		DisplayName: Divining Fork
-		Tooltip:
-			'''
-			Use: find the nearest aura node
-			Points to nearby nodes while held
-			'''
+		Tooltip: Points toward nearby aura nodes
 	}
 
 	LeySightCharm: {
 		DisplayName: Ley Sight Charm
-		Tooltip: Lets you see ley lines while worn
+		Tooltip: Reveals ley lines
 	}
 
 	LeyStakeItem: {
 		DisplayName: Ley Stake
-		Tooltip: Stand it within 12 tiles of a node: the node's aura slowly rises
+		Tooltip: Raises the aura around a nearby node
 	}
 
 	WindPedestalItem: {
 		DisplayName: Wind Pedestal
-		Tooltip: Pedestal of the wind rites: call wind, calm wind, stop rain
+		Tooltip: Still whistles when the wind dies down
 	}
 
 	DuskPedestalItem: {
 		DisplayName: Twilight Pedestal
-		Tooltip: Pedestal of the twilight rites: skip to dawn or dusk, end a blood moon; an Order crystal in the core locks the moon phase
+		Tooltip: One side faces sunrise, the other sunset
 	}
 
 	AnchorPileItem: {
 		DisplayName: Abyss Pile
-		Tooltip: Place in pairs for Steadfast Anchor or Abyss Nail
+		Tooltip: Won't budge in an Underworld updraft
 	}
 
 	ManaPoolItem: {
 		DisplayName: Mana Pool
-		Tooltip:
-			'''
-			Mana blooms within 10 tiles fill it
-			Stand within 6 tiles to regain up to 2 mana per second
-			Crucibles, crystal racks and rites nearby draw from it
-			'''
+		Tooltip: Stores mana and restores it to nearby players
 	}
 
 	ManaBloomSeeds: {
 		DisplayName: Mana Bloom Seeds
-		Tooltip:
-			'''
-			Plant on grass, dirt, mud or in a pot
-			Grows faster in dense aura and on ley lines
-			In bloom it fills a mana pool within 10 tiles
-			'''
+		Tooltip: Feeds nearby mana pools when in bloom
 	}
 
 	BrightEyeDraught: {
 		DisplayName: Bright Eye Draught
-		Tooltip:
-			'''
-			Shows the location of enemies
-			An offering for the rite against the Brain of Cthulhu
-			'''
+		Tooltip: Reveals enemies in the dark
 	}
 
 	OrderDraught: {
 		DisplayName: Order Draught
-		Tooltip:
-			'''
-			An offering for the Broken Path ward
-			Not for drinking
-			'''
+		Tooltip: The bubbles stay in neat rows. Not for drinking
 	}
 
 	HeartguardDraught: {
@@ -1930,78 +1837,62 @@ Items: {
 		CoreLine: Core: {0}
 		ResidualLine: Residual sigil. Casts the spell without the crystal wave
 		DisplayName: Vein Chain
-		Tooltip:
-			'''
-			Link up to 6 enemies for 8 seconds, damaging them every half second
-			Hitting a linked enemy passes 15% of the damage to its neighbors
-			'''
+		Tooltip: Links enemies so damage travels along the chain
 	}
 
 	RequiemSigil: {
 		CoreLine: Core: {0}
 		ResidualLine: Residual sigil. Casts the spell without the crystal wave
 		DisplayName: Requiem Bell
-		Tooltip:
-			'''
-			Carry a bell for 12 s. It rings three times within 30 tiles
-			Undead take 15% more damage. Other ordinary enemies slow down
-			'''
+		Tooltip: A bell that follows you. Especially loud to the undead
 	}
 
 	ChainStakeItem: {
 		DisplayName: Chain Stake
-		Tooltip: A pedestal for seal-form arcana
+		Tooltip: A stake for seal circles
 	}
 
 	HearthSigil: {
 		DisplayName: Hearthfire Sigil
-		Tooltip: Build a campfire for 20 s to warm and heal allies and set enemies alight
+		Tooltip: Lights a campfire that warms friends and burns foes
 		CoreLine: Core: {0}
 		ResidualLine: Residual sigil. Casts the spell without the crystal wave
 	}
 
 	BurstSigil: {
 		DisplayName: Triple Flare
-		Tooltip:
-			'''
-			Detonates 3 times near the cursor in a 16-tile radius
-			Leaves terrain intact
-			'''
+		Tooltip: Three blasts. The floor survives
 		CoreLine: Core: {0}
 		ResidualLine: Residual sigil. Casts the spell without the crystal wave
 	}
 
 	BurstPedestalItem: {
 		DisplayName: Triangle Pedestal
-		Tooltip: Pedestal of burst-form rites
+		Tooltip: Scorched at all three corners
 	}
 
 	TrueSightSigil: {
 		CoreLine: Core: {0}
 		ResidualLine: Residual sigil. Casts the spell without the crystal wave
 		DisplayName: True Sight Eye
-		Tooltip: For 20 s you see hidden foes and traps, cannot be confused, and crit more. A sight wave also hits nearby enemies
+		Tooltip: Reveals enemies and traps, prevents confusion and boosts critical chance
 	}
 
 	SleepCloudSigil: {
 		CoreLine: Core: {0}
 		ResidualLine: Residual sigil. Casts the spell without the crystal wave
 		DisplayName: Slumber Cloud
-		Tooltip: Leaves a cloud of sleep smoke for 20 s: allies inside heal, enemies inside slow down
+		Tooltip: A fragrant cloud that heals allies and slows enemies
 	}
 
 	BrokenPathStoneItem: {
 		DisplayName: Broken Path Stone
-		Tooltip: Pedestal of the seal-form ring
+		Tooltip: Every path around it leads back here
 	}
 
 	EnchantedMercury: {
 		DisplayName: Enchanted Mercury
-		Tooltip:
-			'''
-			Offering for the mercury-tier rebinding rite
-			This metal flows, and it keeps moving even in a bottle
-			'''
+		Tooltip: The bottle is still. The metal keeps moving
 	}
 }
 

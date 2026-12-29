@@ -402,9 +402,6 @@ namespace ArcaneResonance.Content.Mana
 	{
 		public override LocalizedText DisplayName => this.GetLocalization(nameof(DisplayName), () => "Mana Pool");
 
-		public override LocalizedText Tooltip => this.GetLocalization(nameof(Tooltip), () =>
-			"Mana blooms within 10 tiles fill it\nStand within 6 tiles to regain up to 2 mana per second\nCrucibles, crystal racks and rites nearby draw from it");
-
 		public override void SetDefaults()
 		{
 			Item.DefaultToPlaceableTile(ModContent.TileType<ManaPoolTile>());

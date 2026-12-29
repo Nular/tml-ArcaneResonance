@@ -1,7 +1,7 @@
 Items: {
 	Haloorchid: {
 		DisplayName: Haloorchid
-		Tooltip: ""
+		Tooltip: Still holds a little daylight
 	}
 
 	HaloorchidSeeds: {
@@ -11,7 +11,7 @@ Items: {
 
 	Redvein: {
 		DisplayName: Redvein
-		Tooltip: ""
+		Tooltip: A map of scarlet veins
 	}
 
 	RedveinSeeds: {
@@ -21,7 +21,7 @@ Items: {
 
 	Dawnstar: {
 		DisplayName: Dawnstar
-		Tooltip: Fuse this flower in a water-filled Philosopher's Cauldron, then add Smokedew and Witherbloom
+		Tooltip: Six petals at sunrise. Seven by dusk
 	}
 
 	DawnstarSeeds: {
@@ -31,48 +31,27 @@ Items: {
 
 	RustTonic: {
 		DisplayName: Rust Tonic
-		Tooltip:
-			'''
-			Iron rusts when it meets water and earth.
-			An offering for the rite against the Destroyer. Cannot be drunk.
-			'''
+		Tooltip: The lid has rusted shut. Not for drinking
 	}
 
 	MistDraught: {
 		DisplayName: Mist Draught
-		Tooltip:
-			'''
-			A cold white mist that is slow to fade
-			An offering for the ward against the Pirate Invasion. Cannot be drunk.
-			'''
+		Tooltip: A fog that won't lift. Not for drinking
 	}
 
 	GuardDraught: {
 		DisplayName: Guard Draught
-		Tooltip:
-			'''
-			The draught is heavy and still, like a wall
-			An offering for the ward of the Old One's Army. Cannot be drunk.
-			'''
+		Tooltip: As heavy as a wall. Not for drinking
 	}
 
 	BoneDraught: {
 		DisplayName: Bone Draught
-		Tooltip:
-			'''
-			The draught smells of bone
-			An offering for the rite against Plantera. Cannot be drunk.
-			'''
+		Tooltip: Rattles when shaken. Not for drinking
 	}
 
 	ArcaneElixir: {
 		DisplayName: Arcane Elixir
-		Tooltip:
-			'''
-			8% increased damage
-			Only the highest potion bonus counts
-			"Made from Dawnstar, Redvein, and a Heartguard draught."
-			'''
+		Tooltip: Increases damage by 8%. Only the highest such bonus applies
 	}
 }
 

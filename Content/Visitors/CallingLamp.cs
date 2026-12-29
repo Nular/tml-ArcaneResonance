@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using ArcaneResonance.Common;
 using ArcaneResonance.Common.Research;
 using ArcaneResonance.Content.Ritual;
@@ -61,17 +60,5 @@ namespace ArcaneResonance.Content.Visitors
 			.AddTile(TileID.WorkBenches)
 			.AddCondition(ResearchConditions.UnlockedAny(RiteCoreItem.ResearchOptions))
 			.Register();
-	}
-
-	// Put the invitation on the things players actually find. Hovering the lamp leads to the full diagram.
-	public sealed class CallingHint : GlobalItem
-	{
-		public override void ModifyTooltips(Item item, List<TooltipLine> tooltips)
-		{
-			if (CallingRites.Offering(item) is RiteKind kind)
-				tooltips.Add(new TooltipLine(Mod, "CallingHint", RitualNet.Text($"Recipes.{kind}.Hint").Value) {
-					OverrideColor = new Color(255, 180, 161),
-				});
-		}
 	}
 }

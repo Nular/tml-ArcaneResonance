@@ -78,27 +78,12 @@ namespace ArcaneResonance.Content.Alchemy
 				return;
 			tooltips.Add(new TooltipLine(Mod, "CrystalAspects", Mod.GetLocalization("Items.ArcaneCrystal.AspectLine").Format(Data.AspectText)) { OverrideColor = Data.Color });
 			tooltips.Add(new TooltipLine(Mod, "CrystalGrade", Mod.GetLocalization("Items.ArcaneCrystal.GradeLine").Format(Data.Tier, Data.Quality)));
-			if (Data.IsStarCore) // M4 T0: three aspects, only for a rite core (m4-systems 4.2)
+			if (Data.IsStarCore)
 				tooltips.Add(new TooltipLine(Mod, "CrystalStarCore", Mod.GetLocalization("Items.ArcaneCrystal.StarCoreLine").Value) { OverrideColor = new Color(200, 190, 255) });
-			if (BookCore.CanUse(Main.LocalPlayer) && BookCore.TryGet(Item, out CrystalData core)) {
-				string pct = (BookCore.BodyBonus(core) * 100f).ToString("0.#");
-				tooltips.Add(new TooltipLine(Mod, "CrystalBookCore",
-					AlchemyText.Get("Crystal.BookCoreLine").Format(core.AspectText, pct)) { OverrideColor = Color.LightSkyBlue });
-			}
 			CrystalTrait trait = Data.TraitValue;
 			if (trait == CrystalTrait.None)
 				return;
 			tooltips.Add(new TooltipLine(Mod, "CrystalTrait", CraftText.Get("Tooltip.Trait", "Trait: {0}").Format(CrystalTraits.Name(trait))) { OverrideColor = new Color(255, 225, 150) });
-			AddTraitLine(tooltips, trait, "Book", "Tooltip.TraitBook", "  Book core: {0}", BookCore.CanUse(Main.LocalPlayer));
-			AddTraitLine(tooltips, trait, "Inlay", "Tooltip.TraitInlay", "  Inlay: {0}", true);
-			AddTraitLine(tooltips, trait, "Core", "Tooltip.TraitCore", "  Rite core: {0}", true);
-		}
-
-		private void AddTraitLine(List<TooltipLine> tooltips, CrystalTrait trait, string column, string key, string english, bool show)
-		{
-			string text = CrystalTraits.Line(trait, column);
-			if (show && text.Length > 0)
-				tooltips.Add(new TooltipLine(Mod, "CrystalTrait" + column, CraftText.Get(key, english).Format(text)) { OverrideColor = new Color(225, 215, 190) });
 		}
 
 		// ---------- art (M3 T2-E) ----------

@@ -42,7 +42,11 @@ Entries: {
 				Rifts open on either side of the tower and above it. The arrow points to the nearest rift, then to the Off-Key One. Glyph spells with Purify deal 25% more damage to rifts, tide monsters and the Off-Key One.
 				A tide can also start naturally at least 5 game days after the previous start. Visit at least 40 aura cells. At least 6 of those cells and at least 8% of the total must have 300 or more dissonance. The game checks every 10 seconds.
 				'''
-			Obtain: Each rift you break drops 1 to 2 Off-Key Shards, the Off-Key One drops 14 to 20, and tide monsters sometimes drop one. Save 10 shards for the Tune Toll rite to slow down spawns in the next tide.
+			Obtain:
+				'''
+				Each rift you break drops 1 to 2 Off-Key Shards, the Off-Key One drops 14 to 20, and tide monsters sometimes drop one. Save 10 shards for the Tune Toll rite to slow down spawns in the next tide.
+				After defeating any mechanical boss, save 1 Off-Key Shard. Hold it and right-click a rite core between two Calling Lamps. Check the preview and click again. The Misbound Curator comes to collect the bookmark in 6 seconds.
+				'''
 		}
 
 		tide_creatures: {

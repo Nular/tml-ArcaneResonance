@@ -11,11 +11,7 @@ Items: {
 
 	WetWoodSigil: {
 		DisplayName: 湿木咒秘印
-		Tooltip:
-			'''
-			在准星处降雨 4 秒
-			雨中的敌人每半秒受伤一次，并被淋湿 10 秒
-			'''
+		Tooltip: 降下一阵伤敌的骤雨
 	}
 }
 

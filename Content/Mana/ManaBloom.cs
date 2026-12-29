@@ -160,9 +160,6 @@ namespace ArcaneResonance.Content.Mana
 	{
 		public override LocalizedText DisplayName => this.GetLocalization(nameof(DisplayName), () => "Mana Bloom Seeds");
 
-		public override LocalizedText Tooltip => this.GetLocalization(nameof(Tooltip), () =>
-			"Plant on grass, dirt, mud or in a pot\nGrows faster in dense aura and on ley lines\nIn bloom it fills a mana pool within 10 tiles");
-
 		public override void SetDefaults()
 		{
 			Item.DefaultToPlaceableTile(ModContent.TileType<ManaBloomTile>());

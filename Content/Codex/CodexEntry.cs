@@ -251,9 +251,13 @@ namespace ArcaneResonance.Content.Codex
 		internal static void Finish()
 		{
 			foreach (CodexEntry e in Entries) {
-				foreach (Func<int> f in e.ItemTypes)
-					if (f() > 0)
-						byItem.TryAdd(f(), e);
+				// A borrowed mod item comes with its own manual. Only its first (hover) page
+				// opens this way, never later uses of the same item or recipes linked to vanilla loot.
+				foreach (Func<int> f in e.ItemTypes) {
+					int type = f();
+					if (type > 0 && byItem.TryAdd(type, e) && type >= ItemID.Count && !e.AlwaysOpen)
+						e.Locked(CodexCond.Any(e.Unlock, CodexCond.Owned(type)));
+				}
 				foreach (Func<int> f in e.TileTypes)
 					if (f() > 0)
 						byTile.TryAdd(f(), e);

@@ -130,6 +130,11 @@ internal static partial class FirstStepsRegression
 			TileType(new RiteCandleTile(), TileID.Lamps);
 			ItemType(new RiteCandleItem(), ItemID.TikiTorch);
 			ItemType(new CallingLampItem(), ItemID.ChineseLantern);
+			// Use a mod-range id to exercise the codex's ownership rule, which excludes vanilla links.
+			ItemType(new ArcaneResonance.Content.World.LeySightCharm(), ItemID.Count);
+			ItemType(new ArcaneResonance.Content.Debug.FxSampleWand(), ItemID.AmethystStaff);
+			ItemType(new ArcaneResonance.Content.Ritual.Arcana.Shared.SummonBellItem(), ItemID.Bell);
+			TileType(new ArcaneResonance.Content.Ritual.Arcana.Shared.SummonBellTile(), TileID.Chandeliers);
 			ItemType(new TwinBud(), ItemID.Moonglow);
 			ItemType(new TideBladder(), ItemID.SharkFin);
 			ItemType(new CarbonLeaf(), ItemID.Bookcase);
@@ -196,6 +201,7 @@ internal static partial class FirstStepsRegression
 			Calling(player, check);
 			RiteOfferings(player, check);
 			OreRoute(player, check);
+			ItemCopy(player, check);
 			Texts(check);
 		}
 		finally {

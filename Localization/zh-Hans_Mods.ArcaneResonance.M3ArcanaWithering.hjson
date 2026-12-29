@@ -3,18 +3,14 @@ Ritual.CounterLine: 枯荣同转——藤蔓忘了自己的步子！
 Items: {
 	WitheringSigil: {
 		DisplayName: 枯荣轮转秘印
-		Tooltip:
-			'''
-			立起一圈持续 20 秒的花阵
-			阵里的人回血，敌人中毒，植物类敌人受到双倍伤害
-			'''
+		Tooltip: 花阵里同伴回血，敌人中毒
 		CoreLine: 阵核：{0}
 		ResidualLine: 残印只放出法术，没有晶体冲击
 	}
 
 	Gloommoss: {
 		DisplayName: 蚀心苔
-		// Tooltip: ""
+		Tooltip: 从最不该长草的地方冒了出来
 	}
 
 	GloommossSeeds: {
@@ -24,7 +20,7 @@ Items: {
 
 	Witherbloom: {
 		DisplayName: 枯荣花
-		// Tooltip: ""
+		Tooltip: 一瓣刚开，一瓣已经谢了
 	}
 
 	WitherbloomSeeds: {

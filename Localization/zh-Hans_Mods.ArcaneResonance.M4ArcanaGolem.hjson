@@ -11,11 +11,7 @@ Items: {
 
 	LihzahrdEdictSigil: {
 		DisplayName: 古砖密令秘印
-		Tooltip:
-			'''
-			免受神庙机关弹幕伤害，持续 15 秒
-			截下 20 格内新发射的机关弹幕
-			'''
+		Tooltip: 拦下神庙机关射出的飞弹
 	}
 }
 

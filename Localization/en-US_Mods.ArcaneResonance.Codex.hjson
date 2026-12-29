@@ -804,11 +804,10 @@ Entries: {
 				'''
 			How:
 				'''
-				In hand: tap left click for one release, hold to charge, let go to cast; right click turns the page.
-				In the inventory: right-click the book to swap the current page for the next researched one-sentence preset; right-click it with a crystal on the cursor to set the book core; Shift + right-click to take the core out. The core needs the note Crystals.
-				Carry your book and press the assembly key (default K) to edit any page. See Glyph assembly.
-				The glyph book cannot be inlaid; it uses a book core.
-				Margin: The right-click cycle gives one-sentence pages only. For more, assemble.
+				With the book in hand, tap to cast or hold to charge and release to cast. Right-click to turn the page. The book shows the next cast on this page and its cost at each charge stage.
+				Carry the book and open Glyph Assembly to write your own spells. Right-click a glyph at the top to add it to the selected page.
+				In your inventory, right-clicking the book with an empty cursor overwrites the current page with the next one-sentence preset you know. Turn to another page first to keep a custom spell.
+				Once you finish the Crystals note, pick up a tier 2 or higher crystal and right-click the book to set its core. Shift + right-click to remove it. Glyph books have no inlay sockets.
 				'''
 			Obtain: Craft: 8 of any wood, 2 fallen stars, 3 torches at a work bench. No research.
 		}
@@ -1101,12 +1100,9 @@ Entries: {
 				'''
 				A book core is a crystal of tier 2 or more inside the glyph book. It sets the spell's main colour.
 				Higher quality gives more damage. At full quality, tier 2, 3 and 4 cores add 4%, 8% and 12%. If a glyph in the cast matches the core, the cast also costs 10% less mana.
+				Resonance raises the saving to 15%. Any aspect in the core can match. The saving applies once per cast.
 				'''
-			How:
-				'''
-				With a crystal on the cursor, right-click the book to set it; the old core goes back to your inventory. Shift + right-click the book in your inventory to take it out. The core is never used up.
-				Margin: For a page of mixed aspects, a two-aspect crystal doubles your chances of a match.
-				'''
+			How: Pick up a crystal and right-click the glyph book. The previous core returns to your inventory. Shift + right-click the book with an empty cursor to remove the core.
 		}
 
 		limits: {
@@ -1248,12 +1244,12 @@ Entries: {
 				· The second aspect is Order at aura 400 or more. Otherwise the ground supplies it. Identical aspects count only once.
 				Block below: mud, jungle grass, mushroom grass, living wood → Life; sand, sandstone, hardened sand, cloud → Air; snow, ice → Water; ash, hellstone, obsidian, meteorite → Fire; marble, glass → Order; ebonstone, crimstone, ebonsand, crimsand → Void; pearlstone, pearlsand → Chaos; stone, granite, dirt, grass, clay, silt → Earth.
 				Common targets:
-				· Fire·Order: lava gives Fire. Get Order from aura 400 or more, or plant on glass at lower aura (Mirror Veil core).
-				· Water·Earth: water within 4 tiles, on stone or dirt, aura below 400 (Mountain Seal core).
+				· Fire·Order: lava gives Fire. Get Order from aura 400 or more, or plant on glass at lower aura.
+				· Water·Earth: water within 4 tiles, on stone or dirt, aura below 400.
 				· Fire·Earth: lava within 4 tiles, on stone, aura below 400.
 				· Magma·Order: the underworld, see above (Abyss Nail core).
 				· Frost: snow in hardmode (Silver rebinding core).
-				· Life·Void: on underground jungle grass or mud with corruption or crimson blocks within 6 tiles. With random signatures enabled, the second aspect follows Plantera in this world (Wheel of Wither and Bloom core).
+				· Life·Void: on underground jungle grass or mud with corruption or crimson blocks within 6 tiles. With random signatures, the second aspect varies by world. Research reveals the question mark in the preview.
 				'''
 			How:
 				'''
@@ -1269,14 +1265,17 @@ Entries: {
 			Lore: A crystal can go in a glyph book as a book core, in a rite core, or into a magic weapon as inlay.
 			What:
 				'''
-				· Book core: a tier 2+ crystal in the glyph book cuts mana, adds body zone and sets the spell colour.
-				· Set a crystal into a rite core. Pick one to suit the spell. A full sigil releases its aspects in a wave. Rebinding and socketing have their own aspect and tier requirements.
-				· Inlay: a tier 2+ crystal set into a vanilla or other-mod magic weapon, +0.5% to 2% gear zone per socket.
+				The aspect names tell you what a crystal carries. To grow another like it, see Crystal aspects. To use it, check the tier.
+				· Book cores take tier 2 or higher. They tint spells and save 10% mana on a cast with a matching glyph, or 15% with Resonance. At full quality, tiers 2, 3 and 4 add 4%, 8% and 12% spell damage.
+				· A rite core holds the crystal for a sigil. Choose the aspects for its recipe. A full sigil releases those aspects in a wave. Rebinding and socketing have their own requirements.
+				· A socket in a magic weapon takes a regular tier 2 or higher crystal for 0.5% to 2% more damage and an aspect effect.
+				· Three-aspect crystals fit books and rite cores. Tuning towers and weapon sockets cannot hold them.
 				'''
 			How:
 				'''
-				Sigils that require crystals bind them into the spell. Everyday sigils, Calling Lamps, rebinding and socketing let you keep the crystal. Book cores and inlays come back out. See Book core, Rite core, Inlay.
-				Margin: Best crystal to the book core. A socket gives 2%, the core up to 8%.
+				After the Crystals note, pick up a crystal and right-click the book in your inventory. Once you know Inlay, right-click a socketed magic weapon instead. Shift + right-click with an empty cursor to take the crystal back.
+				Hold a crystal and right-click the rite core to place it. Sigils that require crystals bind them into the spell. Everyday sigils only borrow the colour. Calling visitors, rebinding and socketing also leave the crystal intact.
+				If a crystal has a trait, see Quenching for its effects in books, sockets and rite cores.
 				'''
 		}
 
@@ -1414,7 +1413,7 @@ Entries: {
 				'''
 			How:
 				'''
-				Carry the jar while fighting. Seals are offerings: Shatter for the Vein-Lock Chain (Eater of Worlds), common for the Vermilion Moon Tide and Star Core Rite, Undead for Iron rebinding. Blood has no rite yet.
+				Carry the jar while fighting. Seals are offerings: Shatter for the Vein-Lock Chain, common for the Vermilion Moon Tide and Star Core Rite, Undead for Iron rebinding. Blood has no rite yet.
 				Margin: Want one kind? Fight only where that kind lives.
 				'''
 			Obtain: Craft: 1 bottle, 1 fallen star, 3 bones at a placed bottle. Research Second Brewing first. Does not stack.
@@ -1449,6 +1448,7 @@ Entries: {
 				'''
 				Plant a ring by the pool and leave them flowering. Hover a mature bloom to see its cell's aura and how many mature blooms share it.
 				Margin: A broken bloom is gone. For seeds, break one and replant one.
+				Set aside 1 Mana Bloom Seed for the Starwell Ray. Place a rite core between two Calling Lamps and a mana pool within 12 tiles. Even an empty pool works. Hold the seed, right-click the core to preview, then click again and wait 6 seconds.
 				'''
 			Obtain: Craft: 1 Daybloom seed, 1 fallen star → 2 mana bloom seeds. Research Second Brewing first. The Witch sells them after that research.
 		}
@@ -1555,8 +1555,8 @@ Entries: {
 		biome: {
 			Title: Biome parents
 			Hint: Research Mirror and Herbalism (Emberbloom and Rainlily both open).
-			Brief: Five wild parents each grow in their own biome
-			Lore: Five wild parents can breed with the basic herbs. Smokedew can only be bred.
+			Brief: Four herbs grow wild. Smokedew comes from a cross
+			Lore: Listen for bells in the wind and look for tufts in the snow. For Smokedew, look in your own garden.
 			What:
 				'''
 				Five biome parents that breed like the basic herbs:
@@ -1570,8 +1570,9 @@ Entries: {
 				'''
 			How:
 				'''
-				Find them in their biomes and bring the seeds home.
+				Bring wild seeds home. Grow Emberbloom and Rainlily together, then harvest the pollinated plant for Smokedew seeds. Scan the blooming Smokedew with an Observation Prism to learn Slumber Cloud.
 				Bring 2 Smokedew to the jungle by day for Slumber Cloud. Save 2 more for Copper rebinding.
+				Save 1 Smokedew for the Twinbloom Moth. Hold it and right-click the rite core between two Calling Lamps. Check the preview and click again. The moth arrives in 6 seconds.
 				'''
 		}
 
@@ -1678,6 +1679,7 @@ Entries: {
 				· Broken path stone: 15 stone, 1 iron bar (Broken Path).
 				· Triangle pedestal: 10 stone, 1 fallen star (burst diagram).
 				· Abyss pile: 2 hellstone bars, 5 iron or lead bars at an anvil (anchor diagram).
+				· Summon Bell Stand: 10 stone, 2 Souls of Night and 3 Silk at a Mythril or Orichalcum Anvil (summon diagram).
 				· Purification pedestal: 5 stone, 5 glass, 5 purification powder (Purity).
 				· Wind pedestal: 5 stone, 5 cobwebs (wind rite).
 				· Twilight pedestal: 5 stone, 3 torches, 1 fallen star (twilight rite).
@@ -2217,9 +2219,9 @@ Entries: {
 				'''
 			How:
 				'''
-				Hover an item (inventory, chest, shop, crafting list, ground drop) and press the codex key to jump to its page; enemies and blocks work too. With no page of its own, this mod's things open their category and vanilla things open Aspects and aura. With nothing hovered, the key just opens or closes the codex.
-				Items with a page get a tooltip line "Press X to read about this in the codex".
-				Margin: If P clashes with another mod, change one. The codex does not mind.
+				Hover an item, enemy or tile and press the codex key to open its page. Items in your inventory, chests, shops, crafting list or on the ground all work. Picking up an item opens its instructions. Crafting it still requires the relevant research.
+				With no matching page, mod items open their closest category and vanilla items open Aspects and aura. Move the cursor away from things to toggle the codex.
+				If the key does nothing, check its binding in Controls and look for conflicts with other mods.
 				'''
 		}
 
@@ -2272,15 +2274,16 @@ Entries: {
 		}
 
 		debug: {
-			Title: Arcane Debugger
-			Hint: Turn on Debug tools in server settings, then craft the debugger.
-			Brief: The debugger is a shortcut for testing. Leave it off in normal play
+			Title: Debugger and FX Sample
+			Hint: Pick up the Arcane Debugger or the FX Sample Wand.
+			Brief: The debugger can change your world. The sample wand only draws a circle
 			Lore: The Arcane Debugger is only for testing. You do not need it in normal play.
 			What: The debugger is a test item. Debug tools must be on in server settings to craft it (1 dirt block) and use it. Right click opens the action menu: type to filter it, click a row to run it. Left click repeats the selected action. Actions give materials, unlock research, summon bosses, change aura or time, and more.
 			How:
 				'''
 				Use the modes to walk through content without reaching it. World modes (aura, time, rain) are checked again by the server.
 				Margin: A save touched by the debugger is no measure of progress.
+				To compare graphics settings, craft an FX Sample Wand by hand from 1 Dirt Block. Use it to draw a circle at your feet for 5 seconds. Use it again to restart the effect.
 				'''
 			Obtain: Craft: 1 dirt block, with Debug tools on in server settings.
 		}

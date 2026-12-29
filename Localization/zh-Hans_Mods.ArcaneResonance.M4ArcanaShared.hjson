@@ -1,11 +1,7 @@
 Items: {
 	SummonBellItem: {
 		DisplayName: 唤引铃座
-		Tooltip:
-			'''
-			唤引形秘仪的基座，在阵心两侧成对摆放
-			“唤引形秘仪的基座，要在阵心两侧成对摆放。”
-			'''
+		Tooltip: 唤引法阵的基座
 	}
 }
 

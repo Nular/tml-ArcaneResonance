@@ -1,11 +1,7 @@
 Items: {
 	GenericSummonSigil: {
 		DisplayName: Gathering Bell Sigil
-		Tooltip:
-			'''
-			Draws regular enemies within 40 tiles toward the bell for 2 seconds, then bursts in an 8-tile radius
-			Pick up drops within 40 tiles of you for 4 seconds after the blast
-			'''
+		Tooltip: Calls a crowd together and gathers scattered loot
 	}
 }
 

@@ -45,8 +45,6 @@ namespace ArcaneResonance.Content.Accessories
 
 		public override LocalizedText DisplayName => this.GetLocalization(nameof(DisplayName), () => "Order Ring");
 
-		public override LocalizedText Tooltip => this.GetLocalization(nameof(Tooltip), () => "4% increased spell and magic weapon damage");
-
 		protected override int Rarity => ItemRarityID.Lime;
 
 		public override void UpdateAccessory(Player player, bool hideVisual) => player.GetModPlayer<AccessoryPlayer>().HasRing = true;
@@ -78,8 +76,6 @@ namespace ArcaneResonance.Content.Accessories
 
 		public override LocalizedText DisplayName => this.GetLocalization(nameof(DisplayName), () => "Pool Heart Pendant");
 
-		public override LocalizedText Tooltip => this.GetLocalization(nameof(Tooltip), () => "Within 8 tiles of a mana pool, regain 2 more mana per second\nPool Swallow pays 25% of a cast instead of 20%");
-
 		public override void UpdateAccessory(Player player, bool hideVisual)
 		{
 			player.GetModPlayer<AccessoryPlayer>().HasPoolHeart = true;
@@ -105,9 +101,6 @@ namespace ArcaneResonance.Content.Accessories
 		public const float OverflowLifeCost = 0.015f;
 
 		public override LocalizedText DisplayName => this.GetLocalization(nameof(DisplayName), () => "Stillness Amulet");
-
-		public override LocalizedText Tooltip => this.GetLocalization(nameof(Tooltip), () =>
-			"Insight fades twice as fast\nHallucinations come half as often\nThe life cost of overflow is 1.5%");
 
 		public override void UpdateAccessory(Player player, bool hideVisual) => player.GetModPlayer<AccessoryPlayer>().HasStillness = true;
 

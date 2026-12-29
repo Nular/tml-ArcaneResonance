@@ -3,11 +3,7 @@ Ritual.CounterLine: Water and earth work into the iron - the serpent rusts!
 Items: {
 	RustRainSigil: {
 		DisplayName: Rust Rain Sigil
-		Tooltip:
-			'''
-			Call 20 seconds of rust rain at your feet
-			Reduces the defense of metal and mechanical foes within 25 tiles by 15
-			'''
+		Tooltip: Calls down rain that eats through metal armor
 		CoreLine: Core: {0}
 		ResidualLine: Residual sigil casts the spell without the crystal wave
 	}

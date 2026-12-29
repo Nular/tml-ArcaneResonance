@@ -30,9 +30,6 @@ namespace ArcaneResonance.Content.Potions2
 	{
 		public override LocalizedText DisplayName => this.GetLocalization(nameof(DisplayName), () => "Celestial Draught");
 
-		public override LocalizedText Tooltip => this.GetLocalization(nameof(Tooltip), () =>
-			"10% increased damage\nOnly the highest potion bonus counts");
-
 		public override void SetDefaults()
 		{
 			base.SetDefaults();
@@ -67,9 +64,6 @@ namespace ArcaneResonance.Content.Potions2
 		public const float Drop = 25f;
 
 		public override LocalizedText DisplayName => this.GetLocalization(nameof(DisplayName), () => "Clarity Potion");
-
-		public override LocalizedText Tooltip => this.GetLocalization(nameof(Tooltip), () =>
-			"Lowers insight by 25\nInsight cannot rise for 60 seconds");
 
 		public override void SetDefaults()
 		{

@@ -6,11 +6,7 @@ Ritual: {
 Items: {
 	GearLockSigil: {
 		DisplayName: Gear Lock Sigil
-		Tooltip:
-			'''
-			Fire a gear that stops the first foe hit for 2 seconds unless immune
-			Slows bosses and their parts by 15% for 3 seconds
-			'''
+		Tooltip: Fires a gear that stops a foe in its tracks
 		CoreLine: Core: {0}
 		ResidualLine: Residual sigil casts the spell without the crystal wave
 	}

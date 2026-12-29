@@ -15,10 +15,7 @@ namespace ArcaneResonance.Content.Glyphs
 		public static LocalizedText StatsLine { get; private set; }
 		public static LocalizedText LifeStatsLine { get; private set; }
 		public static LocalizedText PactStatsLine { get; private set; }
-		public static LocalizedText RemoveCore { get; private set; }
 		public static LocalizedText CoreLine { get; private set; }
-		public static LocalizedText NoCore { get; private set; }
-		public static LocalizedText Controls { get; private set; }
 		public static LocalizedText SlotSwitched { get; private set; }
 		public static LocalizedText PresetChanged { get; private set; }
 		public static LocalizedText Locked { get; private set; }
@@ -38,10 +35,7 @@ namespace ArcaneResonance.Content.Glyphs
 			StatsLine = Get("Book.StatsLine", "Next cast by charge stage: {0} mana");
 			LifeStatsLine = Get("Book.LifeStatsLine", "Next cast by charge stage: {0} life");
 			PactStatsLine = Get("Book.PactStatsLine", "Next cast by charge stage: {0} mana plus {1} life");
-			RemoveCore = Get("Book.RemoveCore", "Shift + right-click to remove the core");
 			CoreLine = Get("Book.CoreLine", "{0} core (quality {1}), +{2:0.#}% spell damage");
-			NoCore = Get("Book.NoCore", "Right-click this book with a tier 2 or higher crystal to set a core");
-			Controls = Get("Book.Controls", "Tap to cast or hold to charge. Right-click in hand to turn the page\nRight-click in inventory to overwrite the current page with a preset");
 			SlotSwitched = Get("Book.SlotSwitched", "Page {0}: {1}");
 			PresetChanged = Get("Book.PresetChanged", "Page {0} now holds {1}");
 			Locked = Get("Book.Locked", "This page has a glyph or seal you haven't learned. Edit it in Assembly or right-click to turn the page.");
@@ -62,8 +56,6 @@ namespace ArcaneResonance.Content.Glyphs
 			TierNames = new LocalizedText[tierFallback.Length];
 			for (int i = 0; i < TierNames.Length; i++)
 				TierNames[i] = Get($"Book.Tier{i + 1}", tierFallback[i]);
-			// M3 S3c (design 5.7.4 step 0).
-			NextTierLine = Get("Book.NextTierLine", "Next tier: {0}");
 		}
 
 		public static LocalizedText TooLong { get; private set; }
@@ -74,8 +66,6 @@ namespace ArcaneResonance.Content.Glyphs
 
 		/// <summary>M3 S1 (design 5.7.2): 装订 1-8 names, 铅阶..精粹阶 (七金属 + 第五元素). Index 0 = tier 1.</summary>
 		public static LocalizedText[] TierNames { get; private set; }
-
-		public static LocalizedText NextTierLine { get; private set; }
 
 		private LocalizedText Get(string key, string english) => Mod.GetLocalization("Glyphs." + key, () => english);
 	}

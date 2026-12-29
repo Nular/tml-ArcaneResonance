@@ -445,6 +445,9 @@ namespace ArcaneResonance.Content.Glyphs
 				Terraria.Audio.SoundEngine.PlaySound(SoundID.Item4 with { Volume = 0.5f });
 				return;
 			}
+			// Trying an unsuitable crystal must never overwrite a custom page.
+			if (!cursor.IsAir)
+				return;
 			if (PlayerInput.Triggers.Current.SmartSelect || Main.keyState.PressingShift()) {
 				if (!Core.IsEmpty) {
 					GiveCrystal(player, Core);
@@ -517,14 +520,14 @@ namespace ArcaneResonance.Content.Glyphs
 
 		// ---------- tooltip ----------
 
-		/// <summary>"回响、超载" for the seals a page carries in the slots this tier has open; empty when none.</summary>
+		/// <summary>The active page's ordinary seals. Ultimates have their own cooldown lines.</summary>
 		private string SealText(int slot)
 		{
 			var names = new List<string>();
 			GlyphId[] cells = SealsOf(slot);
 			for (int i = 0; i < Math.Min(cells.Length, SpellBalance.SealSlotsFor(tier)); i++) {
-				if (cells[i] != GlyphId.None)
-					names.Add(GlyphTable.Get(cells[i]).DisplayName.Value);
+				if (GlyphTable.Get(cells[i]) is { Ultimate: false } seal)
+					names.Add(seal.DisplayName.Value);
 			}
 			return string.Join("、", names);
 		}
@@ -532,43 +535,30 @@ namespace ArcaneResonance.Content.Glyphs
 		public override void ModifyTooltips(List<TooltipLine> tooltips)
 		{
 			Player player = Main.LocalPlayer;
-			int open = SpellBalance.SlotsNow(tier);
 			tooltips.Add(new TooltipLine(Mod, "GlyphBinding", GlyphText.BindingLine.Format(
 				GlyphText.TierNames[tier - 1].Value, tier, SpellBalance.PageCapacityNow(tier), SpellBalance.ManaMultiplierFor(tier)))
 			{ OverrideColor = new Color(220, 200, 140) });
-			if (tier < SpellBalance.BindingDamage.Length && BindingStage.NextOpen(tier))
-				tooltips.Add(new TooltipLine(Mod, "GlyphNextTier", GlyphText.NextTierLine.Format(GlyphText.TierNames[tier].Value)) { OverrideColor = new Color(180, 170, 150) });
-			bool canReadActive = false;
-			for (int s = 0; s < open; s++) {
-				string mark = s == active ? GlyphText.ActiveMark.Value : "";
-				GlyphPage.Parsed parsed = ParsedOf(s);
-				PageProblem problem = CheckPage(s, player);
-				bool unlocked = problem == PageProblem.None;
-				if (s == active)
-					canReadActive = unlocked;
-				string display = problem switch {
-					PageProblem.None or PageProblem.NotResearched => PageDisplay(parsed, tier),
-					PageProblem.TooLong => UI.GlyphUIText.Format("Problem.TooLong", SpellBalance.PageCapacityNow(tier)),
-					_ => UI.GlyphUIText.Get("Problem." + problem).Value,
-				};
-				string text = (problem == PageProblem.NotResearched ? GlyphText.SlotLocked : GlyphText.SlotLine).Format(mark, s + 1, display);
-				Color color = Color.Gray;
-				if (unlocked) {
-					color = Color.LightGray;
-					if (s == active && parsed.Sentences.Length > 0) {
-						SpellChain first = parsed.Sentences[0];
-						var look = new SpellLook(new SpellCode(first, 1, SpellCaster.ColorAspect(first, Core), false));
-						color = look.Main;
-					}
-				}
-				tooltips.Add(new TooltipLine(Mod, "GlyphSlot" + s, text) { OverrideColor = color });
-				// M3-g5: the page's seals, one short indented line, only for a tier that has seal slots and a page that carries one.
-				string sealText = SealText(s);
-				if (sealText.Length > 0)
-					tooltips.Add(new TooltipLine(Mod, "GlyphSeal" + s, M3GText.Get("Tooltip.Seals", "  Seals: {0}").Format(sealText)) { OverrideColor = new Color(190, 170, 230) });
+			// The open book in Assembly shows every page. Here show what this copy will cast next.
+			PageProblem problem = CheckPage(active, player);
+			bool ready = problem == PageProblem.None;
+			GlyphPage.Release rel = ready ? GlyphPage.PlanRelease(ActiveParsed, tier, ActiveCursor(player)) : default;
+			string display = problem switch {
+				PageProblem.None => GlyphPage.DisplayText(rel.Sentences, rel.Subs),
+				PageProblem.NotResearched => PageDisplay(ActiveParsed, tier),
+				PageProblem.TooLong => UI.GlyphUIText.Format("Problem.TooLong", SpellBalance.PageCapacityNow(tier)),
+				_ => UI.GlyphUIText.Get("Problem." + problem).Value,
+			};
+			string text = (problem == PageProblem.NotResearched ? GlyphText.SlotLocked : GlyphText.SlotLine).Format(GlyphText.ActiveMark.Value, active + 1, display);
+			Color color = Color.Gray;
+			if (ready && rel.Sentences.Length > 0) {
+				SpellChain first = rel.Sentences[0];
+				color = new SpellLook(new SpellCode(first, 1, SpellCaster.ColorAspect(first, Core), false)).Main;
 			}
-			if (canReadActive) {
-				GlyphPage.Release rel = GlyphPage.PlanRelease(ActiveParsed, tier, ActiveCursor(player));
+			tooltips.Add(new TooltipLine(Mod, "GlyphSlot" + active, text) { OverrideColor = color });
+			string sealText = SealText(active);
+			if (sealText.Length > 0)
+				tooltips.Add(new TooltipLine(Mod, "GlyphSeal" + active, M3GText.Get("Tooltip.Seals", "  Seals: {0}").Format(sealText)) { OverrideColor = new Color(190, 170, 230) });
+			if (ready) {
 				bool life = ActiveHasSeal(GlyphId.NameSeal);
 				int extraLife = SpellCaster.LifeCost(player, this, rel, 0);
 				var costs = new int[ActiveHasSeal(GlyphId.Overload) ? 4 : 3];
@@ -593,15 +583,7 @@ namespace ArcaneResonance.Content.Glyphs
 			if (!Core.IsEmpty) {
 				string core = GlyphText.CoreLine.Format(Core.AspectText, Core.Quality, BookCore.BodyBonus(Core) * 100f);
 				tooltips.Add(new TooltipLine(Mod, "GlyphCore", core) { OverrideColor = Core.Color });
-				tooltips.Add(new TooltipLine(Mod, "GlyphRemoveCore", GlyphText.RemoveCore.Value) { OverrideColor = Color.LightGray });
 			}
-			else if (BookCore.CanUse(player))
-				tooltips.Add(new TooltipLine(Mod, "GlyphCore", GlyphText.NoCore.Value) { OverrideColor = Color.LightGray });
-			tooltips.Add(new TooltipLine(Mod, "GlyphControls", GlyphText.Controls.Value) { OverrideColor = new Color(180, 180, 200) });
-			List<string> keys = UI.GlyphAssemblySystem.Keybind?.GetAssignedKeys();
-			string hint = keys is { Count: > 0 } && !string.IsNullOrEmpty(keys[0])
-				? UI.GlyphUIText.Format("BookHint", keys[0]) : UI.GlyphUIText.Get("BookUnbound").Value;
-			tooltips.Add(new TooltipLine(Mod, "GlyphAssembly", hint) { OverrideColor = new Color(180, 180, 200) });
 		}
 
 		// ---------- data ----------

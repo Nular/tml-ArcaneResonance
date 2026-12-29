@@ -239,9 +239,6 @@ namespace ArcaneResonance.Content.World.Tuning
 
 		public override LocalizedText DisplayName => this.GetLocalization(nameof(DisplayName), () => "Tuning Tower");
 
-		public override LocalizedText Tooltip => this.GetLocalization(nameof(Tooltip), () =>
-			"Stands on a ley line\nTowers within 60 tiles on the same line are joined by a beam\nUnder a beam the aura rises, and ore slowly grows back in stone\nAfter Plantera a crystal on it sets the tendency of the land around");
-
 		public override void SetDefaults()
 		{
 			Item.DefaultToPlaceableTile(ModContent.TileType<TuningTowerTile>());

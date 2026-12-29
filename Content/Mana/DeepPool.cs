@@ -121,9 +121,6 @@ namespace ArcaneResonance.Content.Mana
 
 		public override LocalizedText DisplayName => this.GetLocalization(nameof(DisplayName), () => "Deep Pool Ring");
 
-		public override LocalizedText Tooltip => this.GetLocalization(nameof(Tooltip), () =>
-			"Right-click a mana pool with it to deepen the pool\nCapacity 3000, two tuning slots, both aspects count\nNeeds the three mechanical bosses defeated");
-
 		public override void SetDefaults()
 		{
 			Item.width = 32;

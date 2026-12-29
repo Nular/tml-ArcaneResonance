@@ -3,11 +3,7 @@ Ritual.CounterLine: 水与土渗进铁甲——铁蛇生锈了！
 Items: {
 	RustRainSigil: {
 		DisplayName: 锈蚀雨秘印
-		Tooltip:
-			'''
-			在脚下落一场锈雨，持续 20 秒
-			让 25 格内的金属和机械敌人少 15 点防御
-			'''
+		Tooltip: 下起一阵侵蚀金属护甲的雨
 		CoreLine: 阵核：{0}
 		ResidualLine: 残印只放出法术，没有晶体冲击
 	}

@@ -6,21 +6,12 @@ Items: {
 
 	CelestialDraught: {
 		DisplayName: 天穹药剂
-		Tooltip:
-			'''
-			伤害提高 10%
-			药剂只取最高的一份，不叠加
-			“在贤者之釜里熬成，也能当天穹封印的祭品。”
-			'''
+		Tooltip: 伤害提高 10%，同类加成只取最高
 	}
 
 	ClarityDraught: {
 		DisplayName: 清明剂
-		Tooltip:
-			'''
-			洞见减 25，60 秒内不再上涨
-			“喝下后洞见立刻下降，一分钟内不会再涨。”
-			'''
+		Tooltip: 降低洞见，暂时阻止它上升
 	}
 }
 

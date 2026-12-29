@@ -1,70 +1,67 @@
 Items: {
 	QueenSlimeShard: {
 		DisplayName: 史莱姆皇后残片
-		Tooltip: 铸符的材料：在七曜台配一颗含晶构的晶体，铸成晶泪
+		Tooltip: 摔到地上还会弹一下
 	}
 
 	TwinsShard: {
 		DisplayName: 双子魔眼残片
-		Tooltip: 铸符的材料：在七曜台配一颗含混的晶体，铸成双瞳
+		Tooltip: 闭上一只眼，它也在看你
 	}
 
 	DestroyerShard: {
 		DisplayName: 毁灭者残片
-		Tooltip: 铸符的材料：在七曜台配一颗含腐的晶体，铸成锈蚀
+		Tooltip: 拆下来以后，它还想往土里钻
 	}
 
 	PrimeShard: {
 		DisplayName: 机械骷髅王残片
-		Tooltip: 铸符的材料：在七曜台配一颗含律的晶体，铸成卡榫
+		Tooltip: 一枚不知道该装回哪只手的螺丝
 	}
 
 	PlanteraShard: {
 		DisplayName: 世纪之花残片
-		Tooltip: 铸符的材料：在七曜台配一颗含生的晶体，铸成荆刺
+		Tooltip: 袋子里又长出了一根刺
 	}
 
 	GolemShard: {
 		DisplayName: 石巨人残片
-		Tooltip: 铸符的材料：在七曜台配一颗含土的晶体，铸成古砖
+		Tooltip: 比神庙的门好搬一点
 	}
 
 	QuenchAgentResonance: {
 		DisplayName: 淬晶剂·共鸣
-		Tooltip: 淬晶的工件：给阶 3 晶体添上“共鸣”
+		Tooltip: 敲一敲瓶口，旁边的杯子也响了
 	}
 
 	QuenchAgentFixation: {
 		DisplayName: 淬晶剂·固灵
-		Tooltip: 淬晶的工件：给阶 3 晶体添上“固灵”
+		Tooltip: 塞子牢牢粘在瓶口
 	}
 
 	QuenchAgentPoolDraw: {
 		DisplayName: 淬晶剂·汲池
-		Tooltip: 淬晶的工件：给阶 3 晶体添上“汲池”
+		Tooltip: 瓶口挂着一滴不肯落下的水
 	}
 
 	QuenchAgentLoop: {
 		DisplayName: 淬晶剂·回环
-		Tooltip: 淬晶的工件：给阶 3 晶体添上“回环”
+		Tooltip: 倒过来，气泡又回到了瓶底
 	}
 
 	QuenchAgentRadiance: {
 		DisplayName: 淬晶剂·明辉
-		Tooltip: 淬晶的工件：给阶 3 晶体添上“明辉”
+		Tooltip: 灌装那天，工坊没点灯
 	}
 
 	QuenchAgentHeft: {
 		DisplayName: 淬晶剂·厚重
-		Tooltip: 淬晶的工件：给阶 3 晶体添上“厚重”
+		Tooltip: 秤盘先认出了它
 	}
 }
 
 Tooltip: {
 	Trait: 特性：{0}
-	TraitBook: "  书芯：{0}"
-	TraitInlay: "  镶嵌：{0}"
-	TraitCore: "  阵核：{0}"
 	AgentAsleep: 要等到{0}之后才能用。
 }
 

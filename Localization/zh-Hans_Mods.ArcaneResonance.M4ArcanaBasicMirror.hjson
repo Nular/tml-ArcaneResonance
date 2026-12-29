@@ -1,11 +1,7 @@
 Items: {
 	GenericMirrorSigil: {
 		DisplayName: 折光镜幕秘印
-		Tooltip:
-			'''
-			在身前立起镜幕，跟着准星转动，持续 8 秒
-			挡住迎面飞来的箭和蜂刺等飞弹，碰到镜面的敌人也会受伤
-			'''
+		Tooltip: 在身前挡下飞来的箭和蜂刺
 	}
 }
 

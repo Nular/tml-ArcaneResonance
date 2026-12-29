@@ -131,56 +131,32 @@ Effects: {
 Items: {
 	RuneCrystalTear: {
 		DisplayName: 晶泪铭片
-		Tooltip:
-			'''
-			右键镶入魔法武器的孔
-			“对凝胶类敌人伤害提高 10%，对水晶类敌人提高 20%。”
-			'''
+		Tooltip: 对凝胶类和晶体类敌人造成额外伤害
 	}
 
 	RuneTwinEye: {
 		DisplayName: 双瞳铭片
-		Tooltip:
-			'''
-			右键镶入魔法武器的孔
-			“暴击时有 8% 概率再打一次，伤害为一半。”
-			'''
+		Tooltip: 暴击有机会再打一次
 	}
 
 	RuneRust: {
 		DisplayName: 锈蚀铭片
-		Tooltip:
-			'''
-			右键镶入魔法武器的孔
-			“命中后敌人防御降低，最多叠 4 层。”
-			'''
+		Tooltip: 命中逐层削弱敌人的护甲
 	}
 
 	RuneTenon: {
 		DisplayName: 卡榫铭片
-		Tooltip:
-			'''
-			右键镶入魔法武器的孔
-			“手持时免疫击退，受击也不会打断攻击。”
-			'''
+		Tooltip: 免疫击退，受击时仍能继续攻击
 	}
 
 	RuneThorn: {
 		DisplayName: 荆刺铭片
-		Tooltip:
-			'''
-			右键镶入魔法武器的孔
-			“受击时反伤近身敌人；生命低时每秒回血。”
-			'''
+		Tooltip: 反伤近敌，生命低时加快恢复
 	}
 
 	RuneBrick: {
 		DisplayName: 古砖铭片
-		Tooltip:
-			'''
-			右键镶入魔法武器的孔
-			“手持时免疫一类神庙机关伤害，换手后重选。”
-			'''
+		Tooltip: 抵御一种机关伤害
 	}
 }
 

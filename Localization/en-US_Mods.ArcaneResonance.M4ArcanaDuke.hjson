@@ -8,11 +8,7 @@ Items: {
 
 	StillWindSigil: {
 		DisplayName: Still-Wind Sigil
-		Tooltip:
-			'''
-			Still the wind within 20 tiles for 20 seconds
-			Enemies inside launch damaging shots 10% slower
-			'''
+		Tooltip: Slows shots fired by enemies inside the circle
 	}
 }
 

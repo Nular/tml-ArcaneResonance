@@ -1,30 +1,17 @@
 Items: {
 	OrderRing: {
 		DisplayName: Order Ring
-		Tooltip:
-			'''
-			While a glyph book or magic weapon is held, equipment zone damage +4%
-			"While a glyph book or magic weapon is held, equipment zone damage +4%."
-			'''
+		Tooltip: Increases damage by 4% while holding a Glyph Book or magic weapon
 	}
 
 	PoolHeartPendant: {
 		DisplayName: Pool Heart Pendant
-		Tooltip:
-			'''
-			Regain 2 extra mana per second within 8 tiles of a pool with mana
-			Raises Pool Swallow’s share to 25%
-			'''
+		Tooltip: Boosts mana recovery near a charged pool and lets Pool Swallow draw more
 	}
 
 	StillnessAmulet: {
 		DisplayName: Stillness Amulet
-		Tooltip:
-			'''
-			Insight fades twice as fast, hallucinations come half as often
-			The life cost of the overflow tier falls to 1.5%
-			"Insight fades faster, and hallucinations come half as often."
-			'''
+		Tooltip: Insight fades faster and hallucinations are less frequent
 		Now: Insight now: {0}
 	}
 }

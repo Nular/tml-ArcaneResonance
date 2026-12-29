@@ -12,11 +12,7 @@ Items: {
 
 	DuskVeilSigil: {
 		DisplayName: Twilight Veil Sigil
-		Tooltip:
-			'''
-			Spread dusk within 30 tiles for 15 seconds
-			Dims the light and slows shots from enemies inside by 10%
-			'''
+		Tooltip: Dims harsh light and slows enemy shots
 	}
 }
 

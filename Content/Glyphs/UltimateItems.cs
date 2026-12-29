@@ -21,7 +21,7 @@ namespace ArcaneResonance.Content.Glyphs
 
 		public override LocalizedText DisplayName => M4BText.Get("Items." + Name + ".DisplayName", GlyphTable.Get(Glyph).DisplayName.Value);
 
-		public override LocalizedText Tooltip => M4BText.Get("Items." + Name + ".Tooltip", "Right-click to learn this ultimate glyph. It goes into a seal slot; one ultimate per book.");
+		public override string LocalizationCategory => "M4B.Items";
 
 		public override void SetDefaults()
 		{

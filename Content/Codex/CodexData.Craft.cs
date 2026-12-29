@@ -1,14 +1,17 @@
 using System;
+using System.Linq;
 using ArcaneResonance.Common.Casting;
 using ArcaneResonance.Common.Players;
 using ArcaneResonance.Common.Research;
 using ArcaneResonance.Content.Alchemy;
 using ArcaneResonance.Content.Glyphs;
+using ArcaneResonance.Content.Glyphs.UI;
 using ArcaneResonance.Content.Hammers;
 using ArcaneResonance.Content.Inlay;
 using ArcaneResonance.Content.Mana;
 using ArcaneResonance.Content.Potions2;
 using ArcaneResonance.Content.Research;
+using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -24,7 +27,14 @@ namespace ArcaneResonance.Content.Codex
 			E("glyph.hammer", "glyph").Item<VigilHammer>().See("glyph.book", "glyph.reactions", "research.n_glyph1", "research.n_glyph3", "research.n_deep", "settings.keys", "glyph.vigil");
 			E("glyph.vigil", "glyph").Locked(p => p.Arcane().Scanned.Contains(ScanTargets.NpcKey(NPCID.Paladin)))
 				.See("glyph.hammer", "research.n_mirror");
-			E("glyph.book", "glyph").Item<GlyphBook>().See("glyph.hammer", "guide.route_glyph", "glyph.cast", "glyph.order", "glyph.assembly", "glyph.core", "glyph.binding", "rite.rebind");
+			E("glyph.book", "glyph").Item<GlyphBook>()
+				.See("glyph.hammer", "guide.route_glyph", "glyph.cast", "glyph.order", "glyph.assembly", "glyph.core", "glyph.binding", "rite.rebind", "settings.keys")
+				.Live(_ => {
+					var keys = GlyphAssemblySystem.Keybind?.GetAssignedKeys();
+					string hint = keys is { Count: > 0 } && !string.IsNullOrEmpty(keys[0])
+						? GlyphUIText.Format("BookHint", keys[0]) : GlyphUIText.Get("BookUnbound").Value;
+					return new[] { (hint, new Color(166, 207, 240)) };
+				});
 			E("glyph.cast", "glyph").Locked(GlyphOpen).See("glyph.order", "glyph.limits", "glyph.forms");
 			// M3 图录改写 (m3-glyph-combo 3.1-3.3): 读序 and 页首 are how every book reads, so they open with the book.
 			E("glyph.order", "glyph").Locked(GlyphOpen).See("glyph.head", "glyph.chant", "glyph.binding", "glyph.limits");
@@ -58,12 +68,13 @@ namespace ArcaneResonance.Content.Codex
 		{
 			// Anyone can use a shared pot. Reading its instructions does not unlock the crafting recipe.
 			var knowsPot = Any(R(ResearchIds.CrucibleClay), FoundCrucible);
-			E("alchemy.crystal", "alchemy").Locked(R(ResearchIds.CrystalSeed)).Item<CrystalSeed>().Tile<CrystalClusterTile>()
+			var knowsCrystals = Any(R(ResearchIds.CrystalSeed), Owned<CrystalSeed>(), Owned<ArcaneCrystal>());
+			E("alchemy.crystal", "alchemy").Locked(knowsCrystals).Item<CrystalSeed>().Tile<CrystalClusterTile>()
 				.See("alchemy.crystal_aspects", "alchemy.crystal_use", "aspects.aura");
-			E("alchemy.crystal_aspects", "alchemy").Locked(R(ResearchIds.CrystalSeed)).Item<ArcaneCrystal>()
-				.See("alchemy.crystal", "alchemy.crystal_use", "world.node");
-			E("alchemy.crystal_use", "alchemy").Locked(R(ResearchIds.CrystalSeed)).Item<ArcaneCrystal>()
-				.See("glyph.core", "rite.core", "alchemy.inlay", "arcana.signature");
+			E("alchemy.crystal_aspects", "alchemy").Locked(knowsCrystals).IconItem(ModContent.ItemType<ArcaneCrystal>)
+				.See("alchemy.crystal", "alchemy.crystal_use", "alchemy.quench", "world.node");
+			E("alchemy.crystal_use", "alchemy").Locked(knowsCrystals).Item<ArcaneCrystal>()
+				.See("alchemy.crystal_aspects", "alchemy.crystal", "glyph.core", "rite.core", "alchemy.inlay", "alchemy.quench", "alchemy.starcore", "arcana.signature");
 
 			E("alchemy.still", "alchemy").TextPrefix("Still").Locked(Any(knowsPot, Owned<AspectJarItem>()))
 				.IconItem(ModContent.ItemType<ClayCrucibleItem>)
@@ -87,9 +98,10 @@ namespace ArcaneResonance.Content.Codex
 			E("alchemy.soul_jar", "alchemy").Locked(R(B1ResearchIds.SoulJar)).Item<EmptySoulJar>()
 				.Item<SoulSealUndead>().Item<SoulSealShatter>().Item<SoulSealBlood>().Item<SoulSealCommon>()
 				.See("arcana.eow", "arcana.bloodmoon", "arcana.skeletron", "alchemy.starcore");
-			E("alchemy.mana_pool", "alchemy").Locked(R(B2ResearchIds.ManaPool)).Item<ManaPoolItem>().Tile<ManaPoolTile>()
+			var knowsPool = Any(R(B2ResearchIds.ManaPool), Owned<ManaPoolItem>(), Owned<ManaBloomSeeds>());
+			E("alchemy.mana_pool", "alchemy").Locked(knowsPool).Item<ManaPoolItem>().Tile<ManaPoolTile>()
 				.See("alchemy.mana_bloom", "alchemy.brass", "world.ley");
-			E("alchemy.mana_bloom", "alchemy").Locked(R(B2ResearchIds.ManaPool)).Item<ManaBloomSeeds>().Tile<ManaBloomTile>()
+			E("alchemy.mana_bloom", "alchemy").Locked(knowsPool).Item<ManaBloomSeeds>().Tile<ManaBloomTile>()
 				.See("alchemy.mana_pool", "herbs.basics");
 			E("alchemy.inlay", "alchemy").Locked(R(B2ResearchIds.Inlay))
 				.See("alchemy.crystal_use", "aspects.zones", "glyph.core", "rite.open");
@@ -110,7 +122,8 @@ namespace ArcaneResonance.Content.Codex
 			E("herbs.rainlily", "herbs").Locked(R(ResearchIds.HerbRainlily)).Item<RainlilyHerb>().Item<RainlilySeeds>().Tile<RainlilyTile>()
 				.See("herbs.basics", "herbs.hybrid", "alchemy.recipes", "rite.rain", "research.n_herbs");
 			E("herbs.hybrid", "herbs").Locked(Any(R(ResearchIds.HerbEmberbloom), R(ResearchIds.HerbRainlily), R(M3cResearchIds.NoteRebindCopper),
-				R(Ritual.Arcana.SleepCloud.SleepCloudRite.ArcanumId), FoundCrop("Smokedew")))
+				R(Ritual.Arcana.SleepCloud.SleepCloudRite.ArcanumId), FoundCrop("Smokedew"),
+				p => p.inventory.Any(i => i?.ModItem is HerbSeedBase seed && HerbTraits.Special(seed.Data))))
 				.See("herbs.emberbloom", "herbs.rainlily", "research.n_mirror", "research.n_herbs", "herbs.biome", "arcana.bee", "rite.rebind");
 			E("herbs.biome", "herbs").Locked(Any(All(R(ResearchIds.HerbEmberbloom), R(ResearchIds.HerbRainlily)),
 				FoundCrop("Smokedew")))

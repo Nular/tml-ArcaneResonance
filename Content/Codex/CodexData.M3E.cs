@@ -1,3 +1,5 @@
+using System.Linq;
+using ArcaneResonance.Common.Data;
 using ArcaneResonance.Common.Research;
 using ArcaneResonance.Content.Alchemy;
 using ArcaneResonance.Content.Alchemy.Fragments;
@@ -28,7 +30,7 @@ namespace ArcaneResonance.Content.Codex
 				.Item<EnchantedMercury>().Item<ArcaneCrystal>()
 				.See("alchemy.infuse", "alchemy.quench", "alchemy.mithril", "alchemy.crystal_rules");
 			E("alchemy.quench", "alchemy").TextPrefix("M3E")
-				.Locked(R(CraftResearch.Quench))
+				.Locked(Any(R(CraftResearch.Quench), p => p.inventory.Any(i => i?.ModItem is ArcaneCrystal c && c.Data.TraitValue != CrystalTrait.None)))
 				.Item<QuenchAgentResonance>().Item<QuenchAgentFixation>().Item<QuenchAgentPoolDraw>()
 				.Item<QuenchAgentLoop>().Item<QuenchAgentRadiance>().Item<QuenchAgentHeft>()
 				.See("alchemy.infuse", "alchemy.runecast", "glyph.core", "alchemy.inlay");

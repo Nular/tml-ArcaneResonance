@@ -6,11 +6,7 @@ Ritual: {
 Items: {
 	GearLockSigil: {
 		DisplayName: 齿轮卡锁秘印
-		Tooltip:
-			'''
-			射出一枚齿轮，命中的第一个普通敌人若未免疫，会停下 2 秒
-			首领及其部件减速 15%，持续 3 秒
-			'''
+		Tooltip: 飞出的齿轮能锁住一名敌人
 		CoreLine: 阵核：{0}
 		ResidualLine: 残印只放出法术，没有晶体冲击
 	}

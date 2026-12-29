@@ -1,11 +1,7 @@
 Items: {
 	GroveAltarItem: {
 		DisplayName: 林地祭坛
-		Tooltip:
-			'''
-			立在地上，向外转出奥术林地
-			“放下这座祭坛，周围会慢慢变成奥术林地。”
-			'''
+		Tooltip: 让周围长出奥术林地
 	}
 }
 
@@ -26,7 +22,7 @@ NPCs: {
 Biomes: {
 	GroveBiome: {
 		DisplayName: 奥术林地
-		// TownNPCDialogueName: the Grove Biome
+		TownNPCDialogueName: 奥术林地
 	}
 }
 

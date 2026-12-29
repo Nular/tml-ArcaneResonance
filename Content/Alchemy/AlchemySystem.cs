@@ -80,7 +80,6 @@ namespace ArcaneResonance.Content.Alchemy
 		private static readonly Dictionary<string, string> fallback = new() {
 			["Herb.Growing"] = "Stage {0}/{1}, growth x{2}",
 			["Herb.Mature"] = "Ready to pick",
-			["Crystal.BookCoreLine"] = "As a book core: {0} glyphs cost 10% less mana, body +{1}%",
 			["Crucible.Empty"] = "Empty pot",
 			["Crucible.WaterOnly"] = "Water",
 			["Crucible.Contents"] = "Water: {0}",
@@ -104,7 +103,6 @@ namespace ArcaneResonance.Content.Alchemy
 			["Herb.Trait.Shade"] = "Shade-hardy",
 			["Herb.Trait.Vigor"] = "Vigorous",
 			["Herb.Trait.None"] = "none",
-			["Herb.TraitHelp"] = "Bountiful +1 herb; Moon-loving x2 at night; Shade-hardy x1.5 underground; Vigorous x1.5 always",
 			["Lingering.Count"] = "Lingering plants in this area: {0}/{1}",
 			["SoulJar.Counts"] = "Undead {0} / Corrupt {1} / Crimson {2} / Common {3} (fills at {4})",
 			["SoulJar.Filled"] = "The soul jar is full: {0}",

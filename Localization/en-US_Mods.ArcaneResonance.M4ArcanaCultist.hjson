@@ -13,7 +13,7 @@ Items: {
 
 	TrueNameCarolSigil: {
 		DisplayName: True Name Chant Sigil
-		Tooltip: Sing the names you’ve learned to mark nearby hidden enemies and doubles for 15 seconds
+		Tooltip: Marks hidden enemies and decoys
 	}
 }
 

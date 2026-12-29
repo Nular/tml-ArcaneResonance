@@ -47,13 +47,6 @@ namespace ArcaneResonance.Content.Ritual.Craft
 		{
 			if (!Open)
 				tooltips.Add(new TooltipLine(Mod, "AgentAsleep", CraftText.Get("Tooltip.AgentAsleep", "Asleep until {0}.").Format(StageName(MinStage))) { OverrideColor = Color.Gray });
-			string book = CrystalTraits.Line(Trait, "Book"), inlay = CrystalTraits.Line(Trait, "Inlay"), core = CrystalTraits.Line(Trait, "Core");
-			if (book.Length > 0)
-				tooltips.Add(new TooltipLine(Mod, "AgentBook", CraftText.Get("Tooltip.TraitBook", "  Book core: {0}").Format(book)));
-			if (inlay.Length > 0)
-				tooltips.Add(new TooltipLine(Mod, "AgentInlay", CraftText.Get("Tooltip.TraitInlay", "  Inlay: {0}").Format(inlay)));
-			if (core.Length > 0)
-				tooltips.Add(new TooltipLine(Mod, "AgentCore", CraftText.Get("Tooltip.TraitCore", "  Rite core: {0}").Format(core)));
 		}
 
 		private static string StageName(int stage) => stage switch {

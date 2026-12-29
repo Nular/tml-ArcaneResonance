@@ -1,70 +1,67 @@
 Items: {
 	QueenSlimeShard: {
 		DisplayName: Queen Slime Shard
-		Tooltip: Rune casting material: at the seven-star altar with a crystal that holds Crystalline, it becomes a Crystal Tear
+		Tooltip: Still bounces when dropped
 	}
 
 	TwinsShard: {
 		DisplayName: Twins Shard
-		Tooltip: Rune casting material: at the seven-star altar with a crystal that holds Chaos, it becomes Twin Eyes
+		Tooltip: Winks when you do
 	}
 
 	DestroyerShard: {
 		DisplayName: Destroyer Shard
-		Tooltip: Rune casting material: at the seven-star altar with a crystal that holds Decay, it becomes Rust
+		Tooltip: Still trying to burrow out of your pocket
 	}
 
 	PrimeShard: {
 		DisplayName: Skeletron Prime Shard
-		Tooltip: Rune casting material: at the seven-star altar with a crystal that holds Order, it becomes a Tenon
+		Tooltip: A loose screw. Which arm was it from?
 	}
 
 	PlanteraShard: {
 		DisplayName: Plantera Shard
-		Tooltip: Rune casting material: at the seven-star altar with a crystal that holds Life, it becomes a Thorn
+		Tooltip: Another thorn has grown through your bag
 	}
 
 	GolemShard: {
 		DisplayName: Golem Shard
-		Tooltip: Rune casting material: at the seven-star altar with a crystal that holds Earth, it becomes Old Brick
+		Tooltip: Slightly easier to carry than the temple door
 	}
 
 	QuenchAgentResonance: {
 		DisplayName: Quenching Agent: Resonance
-		Tooltip: Work piece of quenching: gives a tier 3 crystal the trait Resonance
+		Tooltip: Tap the neck and the next glass sings
 	}
 
 	QuenchAgentFixation: {
 		DisplayName: Quenching Agent: Fixation
-		Tooltip: Work piece of quenching: gives a tier 3 crystal the trait Fixation
+		Tooltip: The cork seems quite attached
 	}
 
 	QuenchAgentPoolDraw: {
 		DisplayName: Quenching Agent: Pool Draw
-		Tooltip: Work piece of quenching: gives a tier 3 crystal the trait Pool Draw
+		Tooltip: A drop clings to the rim and refuses to fall
 	}
 
 	QuenchAgentLoop: {
 		DisplayName: Quenching Agent: Loop
-		Tooltip: Work piece of quenching: gives a tier 3 crystal the trait Loop
+		Tooltip: Turn it over and the bubbles sink again
 	}
 
 	QuenchAgentRadiance: {
 		DisplayName: Quenching Agent: Radiance
-		Tooltip: Work piece of quenching: gives a tier 3 crystal the trait Radiance
+		Tooltip: The workshop needed no lamps the day this was bottled
 	}
 
 	QuenchAgentHeft: {
 		DisplayName: Quenching Agent: Heft
-		Tooltip: Work piece of quenching: gives a tier 3 crystal the trait Heft
+		Tooltip: The scale groans in recognition
 	}
 }
 
 Tooltip: {
 	Trait: Trait: {0}
-	TraitBook: "  Book core: {0}"
-	TraitInlay: "  Inlay: {0}"
-	TraitCore: "  Rite core: {0}"
 	AgentAsleep: Asleep until {0}.
 }
 

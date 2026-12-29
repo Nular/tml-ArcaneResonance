@@ -1,11 +1,7 @@
 Items: {
 	GenericMirrorSigil: {
 		DisplayName: Glass Curtain Sigil
-		Tooltip:
-			'''
-			Raise a mirror that follows your aim for 8 seconds
-			Blocks incoming arrows, stingers and similar shots and hurts enemies on contact
-			'''
+		Tooltip: Catches incoming arrows and stingers
 	}
 }
 
