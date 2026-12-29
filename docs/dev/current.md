@@ -2,6 +2,12 @@
 
 [文档导航](../README.md) · [开局试玩](first-steps.md) · [验证指南](testing.md) · [旧版开发记录](history.md)
 
+## 0.0.4 · 药锅与余音
+
+- 右键任意药锅打开[炼药台面](../art/preview/brewing.png)。附近 12 格的魔素罐可存余量、补缺口，搬走保留存量。[天穹药剂](../art/preview/brewing-late.png)可切换配方。指向物品按 `P` 查用法。
+- 连挥中按住右键可接蓄力。[金盾抵挡首击，蓝纹保留减伤](../art/preview/vigil-ward.png)。[起阵时环绕的祭品](../art/preview/offerings.mp4)来自本次实付。四位首领在专家和大师难度给参战者各自的[宝藏袋](../art/preview/boss-rewards.png)，大师另掉一件共享遗物。
+- 1,515 项离线检查通过。本机临时专服用模拟玩家测过四位首领的三种难度、搬罐、争最后一瓶和同伴退款。尚未双端真人联机。隔离包在 `bin/still-release/Mods/ArcaneResonance.tmod`。
+
 ## 0.0.3 · 两盏唤灵灯
 
 玩法代码已推到 `origin/dev` 的 `caefdbf`。[三位来客的 40 秒演示](../art/preview/rites-and-visitors.mp4)采用实际 AI 轨迹、脚本走位和离屏场景。开头是[八格摆阵](first-steps.md#两盏唤灵灯)。同一对灯可以反复使用，手持不同祭品右键预览，再点一次确认。联机双方需要同版。隔离包在本机 `bin/guests-release/Mods/ArcaneResonance.tmod`，本机已启用，客户端日志确认已从本地加载 0.0.3。游戏占用文件，本次跳过覆盖。

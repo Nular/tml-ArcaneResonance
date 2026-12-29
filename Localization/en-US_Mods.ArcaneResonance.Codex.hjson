@@ -1306,7 +1306,7 @@ Entries: {
 				· Water 4, Life 4 → Rain Draught: heals 70, with potion sickness.
 				· Life 3, Chaos 3 → Blood Water: not drinkable, Vermilion Moon Tide (blood moon) offering.
 				· Fire 4, Water 4, Life 4 → Hearty Broth: Warmth for 8 minutes, Hearth Campfire (Deerclops) offering.
-				Mixes: 3 Emberbloom + 1 torch = Fire 7, Order 4; 2 Mossbell + 2 mushrooms = Earth 6, Life 4; 2 Rainlily + 2 gel = Water 6, Life 4. Hold an ingredient over a filled clay crucible to see what one adds. The prism shows research points.
+				Mixes: 3 Emberbloom + 1 torch = Fire 7, Order 4; 2 Mossbell + 2 mushrooms = Earth 6, Life 4; 2 Rainlily + 2 gel = Water 6, Life 4. Hover over an ingredient in the brewing panel to see what one adds. The prism shows research points.
 				'''
 			How:
 				'''
@@ -1328,7 +1328,7 @@ Entries: {
 				'''
 			How:
 				'''
-				Place the pot within 12 tiles of a mana pool. Solo or online, the pool pays when it can cover the whole cost. Otherwise you pay. The button shows the source.
+				Place the pot within 12 tiles of a mana pool. Solo or online, the pool pays when it can cover the whole cost. Otherwise you pay. The button shows the cost for one. Hover over it to see the total cost and mana source for the batch.
 				Select Swap to see the available metals.
 				'''
 			Obtain: Craft: 1 clay crucible, 10 copper or tin bars, 3 iron or lead bars at an anvil. Research Second Brewing first.

@@ -31,7 +31,7 @@ Fuse: Fuse
 Swap: Swap
 Refine: Refine
 Bottles: Bottles ×{0}
-Route: Route {0}/{1}
+Route: Route {0}/{1} · {2}
 None: Empty
 Water: Water
 DryPot: Empty pot
@@ -56,8 +56,8 @@ Cost: "{0} ×{1}   yields {2} ×{3}"
 CostFuse: Fuse {0} to make 3 {1}
 BottleCost: "{0} ×1   Excess stays in the pot"
 Account: Carried
-FromPool: Pool −20
-FromPlayer: Mana −20
+FromPool: Pool −20 each
+FromPlayer: Mana −20 each
 NeedItem: Requires {0} ×{1}.
 Dry: Add water from a Water Bucket or Bottled Water first.
 FullWater: This pot already has water.
@@ -96,3 +96,9 @@ BatchPool: The batch uses {0} mana from the pool.
 BatchPlayer: The batch uses {0} of your mana.
 NewMixture: The mixture changed. Check the contents again.
 UsedUp: "No {0} left."
+
+Path0: Aether
+Path1: Light & Spirit
+Path2: Three Flowers
+ShortJars: Jars
+ShortInputs: Items

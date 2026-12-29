@@ -68,7 +68,20 @@ namespace ArcaneResonance.Content.Alchemy
 			for (int i = 0; i < Routes; i++) {
 				var f = this with { Variant = i };
 				var needs = f.Needs(pot);
-				int missing = needs.Entries.Sum(e => Math.Max(0, e.Value - pot.Contents[e.Key]));
+				// Recommend what this world can currently supply. Imported stock in the pot
+				// still works, and the player can always select a different route by hand.
+				bool available = true;
+				int missing = 0;
+				foreach (var (id, need) in needs.Entries) {
+					int shortfall = need - pot.Contents[id];
+					if (shortfall <= 0) continue;
+					if (AspectTree.RecipeOf(A.Get(id).Name) is { } source && !AspectTree.IsLayerOpen(source.Layer)) {
+						available = false;
+						break;
+					}
+					missing += shortfall;
+				}
+				if (!available) continue;
 				if (missing < least) {
 					least = missing;
 					best = f;

@@ -296,7 +296,7 @@ namespace ArcaneResonance.Content.Alchemy
 				bool many = recipe.Routes > 1;
 				if (many) {
 					var routes = new Rectangle(x, art.Y + 1, w, line);
-					if (Button(routes, Get("Route", recipe.Variant + 1, recipe.Routes), Gold))
+					if (Button(routes, Get("Route", recipe.Variant + 1, recipe.Routes, Get("Path" + recipe.Variant)), Gold))
 						Select(recipe with { Variant = (recipe.Variant + 1) % recipe.Routes });
 					if (routes.Contains(mouse)) Hint(Get("RouteHint"));
 				}
@@ -452,7 +452,7 @@ namespace ArcaneResonance.Content.Alchemy
 				int[] ids = pinned is { Which: Lane.Ingredients } stable ? stable.Types :
 					bag.Keys.Where(id => StillOrder.Ingredient(id, 1) != null)
 						.OrderByDescending(id => AspectSystem.GetItemAspects(id).Entries.Any(e => needs[e.Key] > 0)).ToArray();
-				int start = Grid(area, Get("Ingredients"), ids.Length, ref ingredientPage);
+				int start = Grid(area, Get(area.Width < 220 ? "ShortInputs" : "Ingredients"), ids.Length, ref ingredientPage);
 				int limit = StillLayout.Columns(area) * StillLayout.Rows(area);
 				if (ids.Length == 0) {
 					Text(new Rectangle(area.X + 11, area.Y + 32, area.Width - 22, area.Height - 42), Get("NoMaterials"), Mist, 0.9f);
@@ -499,7 +499,7 @@ namespace ArcaneResonance.Content.Alchemy
 					.OrderByDescending(g => g.Any(j => j.ID == focusJar))
 					.ThenBy(g => g.Key).ToDictionary(g => g.Key);
 				int[] ids = pinned is { Which: Lane.Jars } stable ? stable.Types : stock.Keys.ToArray();
-				int start = Grid(r, Get("Jars") + "  " + shelf.Count, ids.Length, ref jarPage);
+				int start = Grid(r, Get(r.Width < 220 ? "ShortJars" : "Jars") + "  " + shelf.Count, ids.Length, ref jarPage);
 				if (ids.Length == 0) {
 					var button = new Rectangle(r.X + 15, r.Center.Y - 5, r.Width - 30, 32);
 					if (Button(button, Get("NoJar"), Mint)) ShowCodex("alchemy.jar");

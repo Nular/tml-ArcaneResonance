@@ -186,6 +186,14 @@ internal static partial class FirstStepsRegression
 			ap.Unlock(M4Ids.RecipeCelestial);
 			ap.Unlock(CauldronResearch.Transmute);
 			ap.Unlock(M4Ids.RecipeClarity);
+			NPC.downedBoss1 = Main.hardMode = true;
+			NPC.downedMoonlord = false;
+			bool firstFight = elixir.BestRoute(cauldron).Variant == 1;
+			cauldron.Contents.Add(A.Order, 2);
+			firstFight &= elixir.BestRoute(cauldron).Variant == 1;
+			cauldron.Contents.Add(17, 2);
+			check("首战前空锅和只有律都推荐光与灵，带来以太仍可优先选用", firstFight && elixir.BestRoute(cauldron).Variant == 0);
+			cauldron.Contents.Clear();
 			foreach (var pair in elixir.Needs(cauldron).Entries)
 				cauldron.Contents.Add(pair.Key, pair.Value);
 			p.inventory[1] = new Item(ItemID.Bottle);

@@ -31,7 +31,7 @@ Fuse: 融合
 Swap: 嬗变
 Refine: 点金
 Bottles: 空瓶 ×{0}
-Route: 配方 {0}/{1}
+Route: 配方 {0}/{1} · {2}
 None: 空
 Water: 清水
 DryPot: 还没加水
@@ -56,8 +56,8 @@ Cost: "{0} ×{1}   得到 {2} ×{3}"
 CostFuse: 融合 {0}，得到 {1} 3 点
 BottleCost: "{0} ×1   余料留在锅里"
 Account: 在身上
-FromPool: 魔力池 −20
-FromPlayer: 自身魔力 −20
+FromPool: 单次池水 −20
+FromPlayer: 单次魔力 −20
 NeedItem: 还需 {0} ×{1}。
 Dry: 请先用水桶或瓶装水加水。
 FullWater: 锅里已经有水了。
@@ -96,3 +96,9 @@ BatchPool: 整批从池中取 {0} 点魔力。
 BatchPlayer: 整批消耗自身 {0} 点魔力。
 NewMixture: 锅里有了变化。请再核对一次。
 UsedUp: "{0} 已用完。"
+
+Path0: 以太
+Path1: 光与灵
+Path2: 三花
+ShortJars: 存罐
+ShortInputs: 材料
