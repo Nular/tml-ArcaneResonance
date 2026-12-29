@@ -1160,10 +1160,13 @@ Entries: {
 				Uses no mana. Each light swing that hits builds one echo, up to 3. Count the sparks above your head. Hits refresh the gold bar for 3 seconds. Charging pauses the timer.
 				Tap right-click to slam or hold to aim and charge. Each lit circle adds 38% damage and 15% reach. You start with one charge level and gain another at tiers 3 and 6. Release to strike. A miss keeps your echoes.
 				Each echo adds 12% heavy damage. Echoes carry your front effect into the next heavy attack. Try Soak on the front and Freeze on the back. Even a new target gets wet before it freezes.
-				With echoes, slam a foe or the ground to ring the bell. You and teammates within 6 tiles behind you resist knockback and gain 8% damage reduction for 1.5 seconds. Charging guards allies in all directions and extends the range and duration. The blue bar shows the 5-second personal cooldown. Echo damage still works during cooldown. PvP players receive no protection.
+				With echoes, hit a foe or the ground to ring the bell. It guards you and visible teammates up to 10 tiles behind you. Charging covers every direction and adds 2 tiles per ring. Each extra echo adds 1 tile. A Widen grip adds 3 more.
+				Gold absorbs a third of the first dodgeable contact or projectile hit. After it breaks, blue runes still grant 8% damage reduction and knockback immunity. Protection lasts 3 seconds plus 0.25 seconds per charge ring and per extra echo, up to 4.25 seconds.
+				The bright blue segment shows protection and the dark segment shows the remaining cooldown. Each player can receive protection every 5 seconds. Echo damage still works during cooldown. PvP players receive no protection.
 				'''
 			How:
 				'''
+				Hold right-click during a light swing, even while keeping left-click down. Charging begins when the swing ends. A tap queues a slam. Release right-click to resume swinging.
 				Hold the hammer near a research table, desk or anvil and press Glyph Assembly. Pick a face, choose a form, effect and boost, then save. The grip affects both faces. Only the listed glyphs fit the hammer. Both hammer and book can use Soak and Seek. Write Chain and Drain in the book. A tier 5 thrown hammer can use Trigger with Strike.
 				At an anvil, pick a tier to see the cost. Skip tiers without losing your glyphs or prefix. From tier 2, slam the ground with a basic swing to send a shockwave along it.
 				At tier 3 you learn Bolt. Try throwing with Ignite and Seek. Then swap Seek for Split and take on a crowd. Hover over a locked glyph to see how to learn it.

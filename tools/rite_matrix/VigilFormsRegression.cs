@@ -215,13 +215,13 @@ internal static partial class FirstStepsRegression
 			Fire(6, None);
 			check("三层余音配满蓄力，松手后打出重击并延长护佑",
 				state.Stacks == 3 && Fire(6, None, slam: true, hold: 75).Count == 1
-				&& frames[0] >= 75 && damage[0] > 300 && state.Stacks == 0 && state.Guard == 168);
+				&& frames[0] >= 75 && damage[0] > 300 && state.Stacks == 0 && state.Guard == 255);
 			Clear();
 			Enemy(1, 448, -108);
 			check("初锤够不到的飞敌，三阶正面飞锤能命中一次并回收、积攒余音",
 				Fire(1, None, x: 448, y: -108).Count == 0 && Fire(3, Bolt, x: 448, y: -108).SequenceEqual(new[] { 1 })
 				&& recalled && state.Echo == VigilRules.EchoTicks);
-			check("背面远投能独立护佑", Fire(3, Bolt, slam: true, x: 448, y: -108).Count == 1 && state.Guard == 90 && state.Echo == 0);
+			check("背面远投能独立护佑", Fire(3, Bolt, slam: true, x: 448, y: -108).Count == 1 && state.Guard == 180 && state.Echo == 0);
 			Clear();
 			Enemy(1, 760, 0);
 			check("飞锤射程随升阶增长，月后能打到 47 格外", Fire(3, Bolt).Count == 0 && Fire(8, Bolt).Contains(1));
@@ -298,7 +298,7 @@ internal static partial class FirstStepsRegression
 			Fire(6, None, speed: 6f);
 			check("最快一次重砸仍可蓄满再命中并释放余音",
 				Fire(6, None, slam: true, hold: 55, speed: 6f).SequenceEqual(new[] { 1 })
-				&& frames[0] >= 55 && state.Stacks == 0 && state.Guard == 144);
+				&& frames[0] >= 55 && state.Stacks == 0 && state.Guard == 225);
 			CheckFastSync();
 			Clear();
 			Enemy(1, -90, 0);

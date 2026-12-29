@@ -152,8 +152,13 @@ namespace ArcaneResonance.Content.Hammers
 						FxPrim.Line(Vector2.Lerp(p.At, end, t), end, 4, core, Color.Transparent);
 					}
 				}
+				else if (p.Kind == Kind.Bell) {
+					// The bell travels as a pair of low ripples, separate from a hammer's erupting brand.
+					FxShapes.Ellipse(p.At, radius, Flat, 3 * fade + 1, core * 0.7f);
+					FxShapes.Ellipse(p.At + up * 6, radius * 0.85f, Flat, 3, FxColor.Glow(new Color(114, 223, 255), k * 0.6f));
+				}
 				else {
-					float height = p.Kind == Kind.Bell ? 60 : p.Radius;
+					float height = p.Radius;
 					FxShapes.Ellipse(p.At, radius, Flat, 6 * fade, core);
 					Halo.DrawLines(p.At, time, p.Radius / 80, Math.Min(1, t * 6), glow * 0.68f, Flat);
 					for (int i = 0; i < 12; i++) {
@@ -162,8 +167,6 @@ namespace ArcaneResonance.Content.Hammers
 						float rise = MathF.Sin(MathHelper.Pi * MathF.Sqrt(t)) * (i % 3 == 0 ? 1 : 0.65f);
 						Pillar(foot, foot + up * (height * rise), 6, glow, core);
 					}
-					if (p.Kind == Kind.Bell)
-						FxShapes.Ellipse(p.At + up * (height * t), radius * (1 - 0.25f * t), Flat, 2, glow);
 				}
 			}
 			FxPrim.Flush();
@@ -184,6 +187,14 @@ namespace ArcaneResonance.Content.Hammers
 					VigilFx.Bloom(p.At, p.Radius * 2.8f, p.Radius * 2.8f, p.Hue, k * 0.78f);
 					VigilFx.Bloom(p.At, p.Radius * 3, 10, VigilFx.Gold, k);
 					VigilFx.Glint(p.At, Color.White, p.Radius / 13 * fade, k * FxSafety.FlashScale);
+					continue;
+				}
+				if (p.Kind == Kind.Bell) {
+					float radius = p.Radius * (1 - fade * fade * fade);
+					for (int i = 0; i < 8; i++) {
+						Vector2 v = (MathHelper.PiOver4 * i).ToRotationVector2();
+						VigilFx.Glint(p.At + v * radius * Flat, VigilFx.Gold, 0.85f, k);
+					}
 					continue;
 				}
 				VigilFx.Bloom(p.At, p.Radius * 2.85f, p.Radius * 1.2f, p.Hue, k * 0.85f);

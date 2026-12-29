@@ -1512,11 +1512,7 @@ Items: {
 
 	VigilHammer: {
 		DisplayName: 守钟战锤
-		Tooltip:
-			'''
-			左键轻击，每次命中积攒一层余音，最多 3 层。
-			右键重击，按住蓄力，松开挥锤。带着余音击中敌人或地面能敲钟护人。
-			'''
+		Tooltip: ""
 	}
 
 	GlyphBook: {

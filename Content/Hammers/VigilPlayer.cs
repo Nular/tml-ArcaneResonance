@@ -1,9 +1,12 @@
 using System.IO;
+using ArcaneResonance.Common;
 using ArcaneResonance.Common.Casting;
 using ArcaneResonance.Common.Net;
 using ArcaneResonance.Common.Players;
 using Microsoft.Xna.Framework;
 using Terraria;
+using Terraria.DataStructures;
+using Terraria.GameInput;
 using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
@@ -14,7 +17,8 @@ namespace ArcaneResonance.Content.Hammers
 	{
 		internal int Echo, Stacks, Guard, Cooldown, Recovery, Delay, Field;
 		internal GlyphId EchoGlyph = GlyphId.None;
-		internal bool Drawing;
+		internal bool Drawing, Braced;
+		internal int BlockFlash;
 		private int delayedCharge, delayedStacks;
 		internal Vector2 Mark;
 		private int markFacing;
@@ -22,32 +26,74 @@ namespace ArcaneResonance.Content.Hammers
 		private VigilHammer buffered;
 		private bool bufferedSlam;
 
-		// Vanilla consumes a right-click before itemAnimation counts down. Catch a fresh tap in the
-		// last six ticks, then replay it through the normal item-use path on the first free tick.
+		internal static bool InMenu(Player p) => p.mouseInterface || Main.playerInventory || Main.mapFullscreen ||
+			Main.blockInput || Main.drawingPlayerChat || Main.editSign || Main.editChest || ArcaneUi.AnyOpen;
+
+		// CopyInto has read both buttons. Give the new right press priority over auto-swing,
+		// then let vanilla arbitrate NPC, tile and projectile interactions exactly once.
+		public override void ProcessTriggers(TriggersSet triggersSet)
+		{
+			Player p = Player;
+			if (p.HeldItem.ModItem is not VigilHammer || !p.controlUseTile || !Main.mouseRightRelease ||
+				p.altFunctionUse == 2 && p.itemAnimation > 6)
+				return;
+			p.controlUseItem = false;
+			p.releaseUseItem = true;
+			p.altFunctionUse = 0;
+		}
+
+		// ManageRightClickFeatures has approved alt=1. Preserve one tap until ItemCheck
+		// decrements animation 1 -> 0 and promotes alt 1 -> 2 on the first free tick.
 		public override bool PreItemCheck()
 		{
-			if (Player.whoAmI != Main.myPlayer)
+			Player p = Player;
+			if (p.whoAmI != Main.myPlayer)
 				return true;
-			if (Player.HeldItem.ModItem is not VigilHammer h || Player.dead || Player.CCed || Player.mouseInterface
-				|| Main.playerInventory || Main.HoveringOverAnNPC || Main.SmartInteractShowingGenuine || VigilUI.IsOpen) {
+			if (p.HeldItem.ModItem is not VigilHammer hammer) {
 				buffered = null;
 				return true;
 			}
-			if (Player.itemAnimation is > 0 and <= 6) {
-				bool right = Player.controlUseTile && Main.mouseRightRelease && !Player.tileInteractionHappened;
-				if (right || (Player.controlUseItem && Main.mouseLeftRelease && Player.altFunctionUse == 0)) {
-					buffered = h;
-					bufferedSlam = right;
-				}
+			bool right = p.altFunctionUse == 1;
+			if (right) {
+				p.altFunctionUse = 0;
+				p.controlUseItem = false;
 			}
-			if (Player.itemAnimation <= 1 && Recovery == 0 && buffered == h) {
-				Player.releaseUseItem = Player.controlUseItem = true;
-				Player.altFunctionUse = bufferedSlam ? 1 : 0;
+			if (p.dead || p.noItems || p.CCed || InMenu(p) || VigilNet.Busy || p.tileInteractionHappened) {
+				buffered = null;
+				return true;
+			}
+			if (buffered != hammer)
+				buffered = null;
+			if (right || buffered == null && p.itemAnimation is > 0 and <= 6 && p.controlUseItem && Main.mouseLeftRelease) {
+				buffered = hammer;
+				bufferedSlam = right;
+			}
+			if (buffered != null && p.itemAnimation <= 1 && Recovery == 0) {
+				p.releaseUseItem = p.controlUseItem = true;
+				p.altFunctionUse = bufferedSlam ? 1 : 0;
 				buffered = null;
 			}
-			if (buffered != h || Player.itemAnimation > 6)
-				buffered = null;
 			return true;
+		}
+
+		// A dodge skips OnHurt. Only spend the first-hit shield on damage that actually landed.
+		private bool CanBlock(PlayerDeathReason source, bool dodgeable, bool pvp) =>
+			Guard > 0 && Braced && !Player.hostile && !pvp && dodgeable &&
+			(source.SourceNPCIndex >= 0 || source.SourceProjectileType > 0);
+
+		public override void ModifyHurt(ref Player.HurtModifiers modifiers)
+		{
+			if (CanBlock(modifiers.DamageSource, modifiers.Dodgeable, modifiers.PvP))
+				modifiers.FinalDamage *= 2f / 3;
+		}
+
+		public override void OnHurt(Player.HurtInfo info)
+		{
+			if (!CanBlock(info.DamageSource, info.Dodgeable, info.PvP))
+				return;
+			Braced = false;
+			BlockFlash = 15;
+			VigilFx.Block(Player);
 		}
 
 		public override void PostUpdateEquips()
@@ -62,7 +108,8 @@ namespace ArcaneResonance.Content.Hammers
 		{
 			Echo = Stacks = Guard = Cooldown = Recovery = Delay = Field = 0;
 			EchoGlyph = GlyphId.None;
-			Drawing = false;
+			Drawing = Braced = false;
+			BlockFlash = 0;
 			source = fieldSource = delayedSource = buffered = null;
 		}
 
@@ -70,7 +117,8 @@ namespace ArcaneResonance.Content.Hammers
 		{
 			Echo = Stacks = Guard = Recovery = Delay = Field = 0;
 			EchoGlyph = GlyphId.None;
-			Drawing = false;
+			Drawing = Braced = false;
+			BlockFlash = 0;
 			source = fieldSource = delayedSource = buffered = null;
 			if (Cooldown > 0)
 				Cooldown--;
@@ -78,7 +126,8 @@ namespace ArcaneResonance.Content.Hammers
 
 		public override void PostUpdate()
 		{
-			if (Guard > 0) Guard--;
+			if (Guard > 0 && --Guard == 0) Braced = false;
+			if (BlockFlash > 0) BlockFlash--;
 			if (Cooldown > 0) Cooldown--;
 			if (Recovery > 0) Recovery--;
 			if (Field > 0 && (--Field == 0 || Player.HeldItem.ModItem != fieldSource)) {
@@ -170,6 +219,8 @@ namespace ArcaneResonance.Content.Hammers
 		internal void Protect(int duration = VigilRules.GuardTicks)
 		{
 			Guard = duration;
+			Braced = true;
+			BlockFlash = 0;
 			Cooldown = VigilRules.Recovery;
 			Sync();
 		}
@@ -181,16 +232,22 @@ namespace ArcaneResonance.Content.Hammers
 			if (Main.netMode != NetmodeID.Server)
 				return;
 			var packet = ArcaneNet.Start(VigilMsg.State);
+			WriteState(packet);
+			packet.Send(toWho);
+		}
+
+		internal void WriteState(BinaryWriter packet)
+		{
 			packet.Write((byte)Player.whoAmI);
 			packet.Write((byte)Echo);
 			packet.Write((byte)Stacks);
 			packet.Write((byte)EchoGlyph);
 			packet.Write((byte)Guard);
+			packet.Write(Braced);
 			packet.Write((short)Cooldown);
 			packet.Write((byte)Delay);
 			packet.Write((byte)Field);
 			packet.WriteVector2(Mark);
-			packet.Send(toWho);
 		}
 
 		internal static void Read(BinaryReader reader, int from)
@@ -203,7 +260,10 @@ namespace ArcaneResonance.Content.Hammers
 			v.Stacks = reader.ReadByte();
 			v.EchoGlyph = (GlyphId)reader.ReadByte();
 			v.source = v.Echo > 0 ? v.Player.HeldItem.ModItem as VigilHammer : null;
-			v.Guard = reader.ReadByte();
+			// Vanilla relays HurtInfo to every peer. An echo update in flight cannot restore a spent shield.
+			int guard = reader.ReadByte();
+			v.Braced = reader.ReadBoolean() && (v.Guard == 0 || v.Braced);
+			v.Guard = guard;
 			v.Cooldown = reader.ReadInt16();
 			v.Delay = reader.ReadByte();
 			v.Field = reader.ReadByte();

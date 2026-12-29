@@ -117,8 +117,8 @@ internal static partial class FirstStepsRegression
 			&& Surface(49, 47, g: -1) == VigilMotion.Contact.Floor);
 		check("平台上方能叩地，从下穿过或按下不会敲钟", Surface(31, 33, platform: true) == VigilMotion.Contact.Floor
 			&& Surface(34, 33, platform: true) == VigilMotion.Contact.Air && Surface(31, 33, platform: true, drop: true) == VigilMotion.Contact.Air);
-		check("背后六格含边界，前方和过远目标排除", VigilRules.Behind(Vector2.Zero, 1, new(-96, 0), 96)
-			&& !VigilRules.Behind(Vector2.Zero, 1, new(-96, 1), 96) && !VigilRules.Behind(Vector2.Zero, -1, new(-1, 0), 96));
+		check("背后十格含边界，前方和过远目标排除", VigilRules.Behind(Vector2.Zero, 1, new(-160, 0), VigilRules.GuardRange(None, 0, 1))
+			&& !VigilRules.Behind(Vector2.Zero, 1, new(-160, 1), 160) && !VigilRules.Behind(Vector2.Zero, -1, new(-1, 0), 160));
 		var ward = p.GetModPlayer<VigilPlayer>();
 		p.hostile = false;
 		p.active = true;
@@ -129,9 +129,11 @@ internal static partial class FirstStepsRegression
 		ward.PostUpdateEquips();
 		check("护佑给免击退和减伤，并锁住受护者", p.noKnockback && Math.Abs(p.Limits().DamageReductionNow - 0.08f) < 0.0001f
 			&& !VigilPlayer.Eligible(p));
-		for (int i = 0; i < 90; i++) ward.PostUpdate();
-		check("护佑结束仍有冷却", ward.Guard == 0 && ward.Cooldown == 210 && !VigilPlayer.Eligible(p));
-		for (int i = 0; i < 210; i++) ward.PostUpdate();
+		for (int i = 0; i < 179; i++) ward.PostUpdate();
+		check("基础护佑最后一刻仍保留金盾", ward.Guard == 1 && ward.Braced);
+		ward.PostUpdate();
+		check("护佑结束仍有冷却", ward.Guard == 0 && !ward.Braced && ward.Cooldown == 120 && !VigilPlayer.Eligible(p));
+		for (int i = 0; i < 120; i++) ward.PostUpdate();
 		check("受护者五秒后可再受护", VigilPlayer.Eligible(p));
 		p.hostile = true;
 		check("PvP 不参与护佑", !VigilPlayer.Eligible(p));
@@ -155,9 +157,9 @@ internal static partial class FirstStepsRegression
 				&& VigilRules.Mods.Where(id => id != None).All(id => !string.IsNullOrWhiteSpace((string)texts["Mod" + id]))
 				&& string.Format((string)texts["Loadout"], 7, "Bolt", "Touch", "Heavy").Split('\n') is [_, var left, var right]
 				&& left.Contains("Bolt") && right.Contains("Touch"));
-			check(lang + " 全部刻字有说明、键位动态显示、武器名与弹幕同名",
+			check(lang + " 刻字页有说明、物品留短引语、武器名与弹幕同名",
 				VigilRules.Grips.Concat(VigilRules.Faces).All(id => !string.IsNullOrEmpty((string)texts["Effect" + id]))
-				&& string.Format((string)texts["Edit"], "F10").Contains("F10") && !string.IsNullOrEmpty((string)texts["Unbound"])
+				&& new[] { "History", "HistoryIron", "HistoryGold" }.All(key => !string.IsNullOrWhiteSpace((string)texts[key]))
 				&& (string)mod["Items"]["VigilHammer"]["DisplayName"] == (string)mod["Projectiles"]["VigilSwing.DisplayName"]);
 		}
 	}
@@ -236,7 +238,7 @@ internal static partial class FirstStepsRegression
 			Enemy(8, 0, -49);
 			Enemy(2, 0, -57);
 			check("重砸穿过两只飞敌并立即护住本人", Strike(true, 0, -60).Order().SequenceEqual(new[] { 2, 8 })
-				&& state.Guard == 90 && state.Echo == 0);
+				&& state.Guard == 180 && state.Echo == 0);
 			Clear();
 			state.Strike(hammer, false, None, 1, p.Center, false);
 			Enemy(3, 43, 0);
@@ -253,7 +255,7 @@ internal static partial class FirstStepsRegression
 				tile.HasTile = true;
 				tile.TileType = TileID.Stone;
 			}
-			check("实际叩地护人，无目标也不破坏方块", Strike(true, 0, 60).Count == 0 && state.Guard == 90
+			check("实际叩地护人，无目标也不破坏方块", Strike(true, 0, 60).Count == 0 && state.Guard == 180
 				&& state.Echo == 0 && floor.HasTile && floor.TileType == TileID.Stone);
 			state.Guard = state.Cooldown = 0;
 			state.Strike(hammer, false, None, 1, p.Center, false);
@@ -261,7 +263,7 @@ internal static partial class FirstStepsRegression
 			for (int i = 0; i < 29; i++) state.PostUpdate();
 			check("顿握柄先消耗余音，前 29 刻不提前保护", state.Echo == 0 && state.Delay == 1 && state.Guard == 0);
 			state.PostUpdate();
-			check("顿握柄半秒后按落点发放一次护佑", state.Delay == 0 && state.Guard == 90);
+			check("顿握柄半秒后按落点发放一次护佑", state.Delay == 0 && state.Guard == 180);
 
 			// Place two teammates in the ward and a third ahead of the hammer.
 			Main.player = Enumerable.Repeat(new Player { active = false }, Main.maxPlayers + 1).ToArray();
@@ -279,31 +281,31 @@ internal static partial class FirstStepsRegression
 			}
 			p.team = 1;
 			var close = Mate(11, -48);
-			var far = Mate(12, -80);
-			var front = Mate(13, 20);
+			var far = Mate(12, -160);
+			var front = Mate(13, 218);
+			var beyond = Mate(14, 226);
+			var stranger = Mate(15, -45);
+			stranger.Player.team = 2;
+			var hostile = Mate(16, -50);
+			hostile.Player.hostile = true;
 			state.Strike(hammer, false, None, 1, p.Center, false);
 			state.Strike(hammer, true, None, 1, p.Center, false);
-			check("本人冷却中，仍能护住身后范围内的队友", close.Guard == 90 && far.Guard == 90 && front.Guard == 0 && state.Echo == 0);
+			check("本人冷却中，仍能护住身后范围内的队友", close.Guard == 180 && far.Guard == 180 && front.Guard == 0 && state.Echo == 0);
 			state.Strike(hammer, false, None, 1, p.Center, false);
 			state.Strike(hammer, true, None, 1, p.Center, false, 2);
-			check("蓄力敲钟覆盖前方队友，已有护佑不重复刷新", far.Guard == 90 && front.Guard == 126 && state.Echo == 0);
+			check("蓄力敲钟覆盖前方队友，已有护佑不重复刷新", far.Guard == 180 && front.Guard == 210 && state.Echo == 0);
+			check("14 格蓄力范围外、不同队和 PvP 玩家不受护", beyond.Guard == 0 && stranger.Guard == 0 && hostile.Guard == 0);
+			VigilBlock(far, front, check);
 			state.Strike(hammer, false, None, 1, p.Center, false);
 			p.selectedItem = 1;
 			state.PostUpdate();
 			p.selectedItem = 0;
 			check("切出手持战锤清余音，护佑冷却保持", state.Echo == 0 && state.Cooldown > 0);
-			p.itemAnimation = 5;
-			p.controlUseTile = Main.mouseRightRelease = true;
-			p.mouseInterface = false;
-			Main.playerInventory = false;
-			state.PreItemCheck();
-			p.itemAnimation = 1;
-			p.controlUseTile = false;
-			state.PreItemCheck();
-			check("收招提前点右键，下一锤仍走正常右键施放", p.altFunctionUse == 1 && p.controlUseItem && p.releaseUseItem);
-			p.altFunctionUse = 0;
-			p.itemAnimation = 0;
-
+			typeof(ModType).GetProperty("Mod").SetValue(hammer, ModContent.GetInstance<global::ArcaneResonance.ArcaneResonance>());
+			var tips = new List<TooltipLine>();
+			hammer.ModifyTooltips(tips);
+			check("动态锤面说明只保留刻字和守门人短引语", tips.Select(t => t.Name).SequenceEqual(new[] { "Carving", "History" }));
+			VigilInputs(p, hammer, check);
 			VigilForms(p, hammer, check);
 			Clear();
 			Main.hardMode = true;

@@ -4,7 +4,6 @@ using System.IO;
 using ArcaneResonance.Common.Casting;
 using ArcaneResonance.Common.Players;
 using ArcaneResonance.Common.Save;
-using ArcaneResonance.Content.Glyphs.UI;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
@@ -54,7 +53,6 @@ namespace ArcaneResonance.Content.Hammers
 
 		public override bool MeleePrefix() => true;
 		public override bool AltFunctionUse(Player player) => true;
-		public override bool? CanAutoReuseItem(Player player) => player.altFunctionUse != 2;
 
 		public override bool CanUseItem(Player player) => !VigilUI.IsOpen && !VigilNet.Busy
 			&& player.GetModPlayer<VigilPlayer>().Recovery == 0;
@@ -116,20 +114,6 @@ namespace ArcaneResonance.Content.Hammers
 			tooltips.Add(new TooltipLine(Mod, "Carving", Text("Loadout", Tier, Pattern(0), Pattern(1), Slot(2))) {
 				OverrideColor = new Color(255, 217, 148)
 			});
-			if (Tier >= 2)
-				tooltips.Add(new TooltipLine(Mod, "Forms", Text("Tier" + Tier)));
-			int baseDamage = p.GetWeaponDamage(Item);
-			GlyphId grip = Read(2, p);
-			int Contact(bool slam) => VigilRules.ContactDamage(baseDamage, Tier, slam, grip);
-			tooltips.Add(new TooltipLine(Mod, "Blows", Text("Blows",
-				Contact(false), Ticks(p, false) / 60f, Contact(true), Ticks(p, true) / 60f)));
-			tooltips.Add(new TooltipLine(Mod, "Hold", Text("Hold", VigilRules.MaxCharge(Tier))));
-			GlyphId front = Read(0, p), back = Read(1, p);
-			string echo = front == GlyphId.None || back == GlyphId.None || front == back
-				? Text("EchoPower") : Text("Carry", NameOf(front), NameOf(back));
-			tooltips.Add(new TooltipLine(Mod, "Echo", echo) { OverrideColor = new Color(255, 220, 145) });
-			var keys = GlyphAssemblySystem.Keybind?.GetAssignedKeys();
-			tooltips.Add(new TooltipLine(Mod, "CarveKey", keys?.Count > 0 ? Text("Edit", keys[0]) : Text("Unbound")));
 			tooltips.Add(new TooltipLine(Mod, "History", Text(Tier >= 5 ? "HistoryGold" : Tier >= 3 ? "HistoryIron" : "History")) {
 				OverrideColor = new Color(170, 200, 218)
 			});

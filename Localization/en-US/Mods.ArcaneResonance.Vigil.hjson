@@ -8,8 +8,6 @@ Loadout:
 	Left  {1}
 	Right  {2}
 	'''
-Edit: Hold at a research table or anvil and press {0} to change glyphs. Upgrade at an anvil
-Unbound: Bind Glyph Assembly in Controls to carve or upgrade at an anvil
 History: “The night the gate fell, the paladins took down the bell’s clapper.”
 HistoryIron: “I’ll hold the gate. Get the wounded out. Cross when the bell rings.”
 HistoryGold: “Every recruit learns to ring the bell for the friend behind them.”
@@ -61,7 +59,6 @@ Waiting: Waiting for server
 Confirm: Confirm
 Save: Save glyphs
 First: Complete First Glyphs to learn Touch.
-Blows: Close hits · Light {0} / {1:0.00}s    Uncharged heavy {2} / {3:0.00}s
 Part0: Form  {0}
 Part1: Effect  {0}
 Part2: Boost  {0}
@@ -96,7 +93,4 @@ LearnTrigger: Study Glyph Forms for Strike. Learn Trigger from the Curator or De
 NeedsBolt: Equip Bolt on this face first.
 NeedsFoot: Equip Underfoot on this face first.
 NeedsForm: Choose a form first, or equip Widen on the grip.
-Hold: Up to {0} charge levels. Each adds 38% damage and 15% reach.
-Carry: Each echo adds 12% damage. Heavy hits apply {0}, then {1}.
-EchoPower: Each echo adds 12% heavy damage. Combine different effects on the two faces.
-HeavyHint: Hold right-click to charge
+HeavyHint: Hold right-click during a sweep to charge your next swing

@@ -36,11 +36,11 @@ namespace ArcaneResonance.Content.Hammers
 		internal static int MaxCharge(int tier) => tier >= 6 ? 3 : tier >= 3 ? 2 : 1;
 		internal static float Spread(int charge, int echoes) => 1 + 0.15f * charge + 0.05f * echoes;
 		internal static float Force(int charge, int echoes) => 1 + 0.38f * charge + 0.12f * echoes;
-		internal static int GuardTime(int charge, int echoes) => GuardTicks + charge * 18 + Math.Max(0, echoes - 1) * 12;
+		internal static int GuardTime(int charge, int echoes) => GuardTicks + (charge + Math.Max(0, echoes - 1)) * 15;
 		internal static int GuardRange(GlyphId grip, int charge, int echoes) =>
-			(grip == Area ? 144 : 96) + charge * 32 + Math.Max(0, echoes - 1) * 16;
+			(10 + (grip == Area ? 3 : 0) + charge * 2 + Math.Max(0, echoes - 1)) * 16;
 
-		internal const int EchoTicks = 180, GuardTicks = 90, Recovery = 300, DelayTicks = 30, FieldTicks = 180;
+		internal const int EchoTicks = 180, GuardTicks = 180, Recovery = 300, DelayTicks = 30, FieldTicks = 180;
 
 		// A physical hit beats a delayed brand, or a throw plus its one follow-up.
 		internal static float ContactPower(int tier) => tier >= 3 ? 1.25f : tier == 2 ? 1.12f : 1f;

@@ -170,8 +170,6 @@ namespace ArcaneResonance.Content.Hammers
 		{
 			bool local = Projectile.owner == Main.myPlayer;
 			int cap = VigilRules.MaxCharge(hammer.Tier);
-			if (local)
-				committed = !(p.controlUseTile || Main.mouseRight) || Main.playerInventory || p.mouseInterface;
 			if (committed) {
 				charge = Math.Min(cap, held / VigilRules.ChargeTicks);
 				if (local)
@@ -182,13 +180,14 @@ namespace ArcaneResonance.Content.Hammers
 				held++;
 			int level = held / VigilRules.ChargeTicks;
 			if (level > charge)
-				VigilFx.Chime(p.MountedCenter + offset, level, Projectile.owner, face);
+				VigilFx.Chime(p.MountedCenter + offset, level, Projectile.owner, face, level == cap);
 			charge = level;
 			if (local && Main.GameUpdateCount % 6 == 0)
 				Projectile.netUpdate = true;
 			int remaining = motion.Duration - age;
 			p.itemTime = p.itemAnimation = remaining;
-			state.Recovery = remaining;
+			// PostUpdate has already counted this tick, before the projectile AI.
+			state.Recovery = remaining - 1;
 			Projectile.timeLeft = 1200;
 			float lift = 0.04f * MathF.Sin((float)Main.GameUpdateCount * 0.12f);
 			offset = motion.Offset(motion.Start, aim, facing, p.gravDir, reach)
@@ -231,7 +230,15 @@ namespace ArcaneResonance.Content.Hammers
 				Art.Tick();
 				return;
 			}
-			if (age <= motion.AimLockTick && Projectile.owner == Main.myPlayer) {
+			if (age <= motion.AimLockTick && Projectile.owner == Main.myPlayer && !committed) {
+				if (motion.Slam) {
+					if (VigilPlayer.InMenu(p)) {
+						Projectile.Kill();
+						return;
+					}
+					// Latch release even before the charge pose. A second press cannot turn a tap into a hold.
+					committed = !p.controlUseTile;
+				}
 				CaptureAim(p);
 				if (!motion.Slam && age == motion.AimLockTick)
 					Projectile.netUpdate = true;

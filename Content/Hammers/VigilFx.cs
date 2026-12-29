@@ -8,6 +8,7 @@ using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.ID;
+using Terraria.ModLoader;
 using Terraria.Graphics.CameraModifiers;
 
 namespace ArcaneResonance.Content.Hammers
@@ -33,11 +34,13 @@ namespace ArcaneResonance.Content.Hammers
 			.Ticks(24, 34, 41, 3, spin: -0.7f).Ring(24, 3);
 		private static float Time => (float)Main.timeForVisualEffects / 60;
 
-		internal static void Chime(Vector2 at, int level, int owner, GlyphId face)
+		internal static void Chime(Vector2 at, int level, int owner, GlyphId face, bool full)
 		{
 			if (Main.dedServ)
 				return;
 			SoundEngine.PlaySound(SoundID.Item29 with { Pitch = -0.55f + 0.32f * level, Volume = 0.55f }, at);
+			if (full)
+				SoundEngine.PlaySound(SoundID.Item35 with { Pitch = 0.34f, Volume = 0.45f }, at);
 			VigilPulse.Blow(at, 30 + level * 9, 1, face, owner);
 			FxParticles.Burst(at, (int)((9 + level * 3) * FxSafety.ParticleScale(owner)), 3, Gold, 0.42f, 15,
 				intensity: FxSafety.Intensity(owner, at, 36));
@@ -64,6 +67,8 @@ namespace ArcaneResonance.Content.Hammers
 
 		internal static void Charge(Vector2 head, Player p, int ticks, int max, GlyphId face)
 		{
+			if (ticks >= max * VigilRules.ChargeTicks)
+				ChapelBell(head - Vector2.UnitY * (58 * p.gravDir), p.gravDir, FxSafety.TeammateScale(p.whoAmI));
 			if (!FxPrim.Ready)
 				return;
 			float time = Time, k = FxSafety.Intensity(p.whoAmI, head, 64);
@@ -293,30 +298,78 @@ namespace ArcaneResonance.Content.Hammers
 				GlyphRunes.Draw(Main.spriteBatch, face, center, Color.White * brightness, proj.rotation, 0.7f * size);
 		}
 
+		private static Texture2D Ward => ModContent.Request<Texture2D>("ArcaneResonance/Content/Hammers/VigilWard").Value;
+
+		private static void ChapelBell(Vector2 at, float gravity, float alpha)
+		{
+			Bloom(at, 52, 48, Gold, 0.33f * alpha);
+			Main.EntitySpriteDraw(Ward, (at - Main.screenPosition).Floor(), new Rectangle(40, 0, 30, 30),
+				Color.White * alpha, 0, new Vector2(15), 1f, gravity < 0 ? SpriteEffects.FlipVertically : SpriteEffects.None);
+			Glint(at - Vector2.UnitY * (2 * gravity), Blue, 0.58f, alpha * (0.62f + 0.2f * MathF.Sin(Time * 5)));
+		}
+
+		internal static void Block(Player p)
+		{
+			if (!Main.dedServ)
+				SoundEngine.PlaySound(SoundID.Item37 with { Pitch = -0.32f, Volume = 0.68f * FxSafety.TeammateScale(p.whoAmI) }, p.Center);
+		}
+
+		// The halves of the gate leave the player's silhouette open. A hit knocks off the gold
+		// plating; the blue inlay stays until the knockback ward itself fades.
+		private static void Guard(Player p, VigilPlayer state, float scale)
+		{
+			Vector2 center = p.MountedCenter;
+			float age = VigilRules.Recovery - state.Cooldown;
+			float arrive = VigilMotion.Ease(age / 12);
+			float fade = VigilMotion.Ease(state.Guard / 30f);
+			float flash = state.BlockFlash / 15f;
+			float glow = FxSafety.Intensity(p.whoAmI, center, 40);
+			if (age < 28)
+				ChapelBell(center - Vector2.UnitY * (p.gravDir * ((state.Echo > 0 ? 59 : 52) + age * 0.56f)), p.gravDir,
+					scale * VigilMotion.Ease((28 - age) / 14));
+			Texture2D texture = Ward;
+			for (int side = -1; side <= 1; side += 2) {
+				float pulse = MathF.Sin(Time * 4 + side * 0.35f);
+				Vector2 at = center + new Vector2(side * (22 + 10 * (1 - arrive) + 7 * (1 - fade)), pulse * 1.75f);
+				SpriteEffects flip = side < 0 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
+				if (p.gravDir < 0)
+					flip |= SpriteEffects.FlipVertically;
+				Bloom(at, 32, 54, state.Braced ? Gold : Blue, glow * fade * (0.24f + 0.06f * pulse));
+				Main.EntitySpriteDraw(texture, (at - Main.screenPosition).Floor(), new Rectangle(20, 0, 20, 40),
+					Color.White * (scale * fade), 0, new Vector2(10, 20), 1f, flip);
+				if (state.Braced || flash > 0) {
+					float breakAway = state.Braced ? 0 : 1 - flash;
+					Vector2 plate = at + new Vector2(side * 16, -p.gravDir * 10) * breakAway;
+					Main.EntitySpriteDraw(texture, (plate - Main.screenPosition).Floor(), new Rectangle(0, 0, 20, 40),
+						Color.White * (scale * fade * (1 - breakAway)), side * breakAway * 0.65f, new Vector2(10, 20), 1f, flip);
+				}
+				Glint(at, state.Braced ? Gold : Blue, 0.55f + flash, glow * fade * (0.46f + 0.16f * pulse));
+				if (flash > 0) {
+					for (int i = -1; i <= 1; i++) {
+						Vector2 shard = at + new Vector2(side * (1 - flash) * (22 - i * i * 11), i * (25 - flash * 15));
+						Glint(shard, Gold, 0.32f + flash * 0.6f, glow * flash * FxSafety.FlashScale);
+					}
+				}
+			}
+		}
+
 		// Draw in world space, including when the player has switched away after receiving a ward.
 		internal static void Signs(Player p, VigilPlayer state)
 		{
 			float scale = FxSafety.TeammateScale(p.whoAmI);
 			Vector2 center = p.MountedCenter;
-			if (state.Guard > 0 && !p.hostile) {
-				Color c = Gold * (Math.Min(1, state.Guard / 15f) * scale);
-				for (int j = -1; j <= 1; j += 2) {
-					Vector2 at = center + new Vector2(j * 16, 4);
-					Line(at, at - new Vector2(0, 14), c, 2);
-					Line(at - new Vector2(0, 14), at - new Vector2(j * 8, 22), c, 2);
-					Line(at, at + new Vector2(-j * 6, 5), c, 2);
-				}
-			}
+			if (state.Guard > 0 && !p.hostile && scale > 0)
+				Guard(p, state, scale);
 			if (state.Delay > 0) {
 				float w = 8 + state.Delay * 0.4f;
 				Line(state.Mark - Vector2.UnitX * w, state.Mark + Vector2.UnitX * w, Gold * scale, 2f);
 				Line(state.Mark - Vector2.UnitY * 6, state.Mark + Vector2.UnitY * 6, Blue * scale, 2f);
 			}
-			if (p.whoAmI != Main.myPlayer || p.HeldItem.ModItem is not VigilHammer)
+			if (p.whoAmI != Main.myPlayer || p.HeldItem.ModItem is not VigilHammer || state.Echo == 0 && state.Cooldown == 0)
 				return;
-			Vector2 left = center + new Vector2(-12, -31 * p.gravDir);
-			if (state.Echo > 0 || state.Cooldown > 0)
-				Line(left - Vector2.UnitX, left + Vector2.UnitX * 25, new Color(22, 21, 39), 6);
+			Vector2 left = center + new Vector2(-12, -32 * p.gravDir);
+			Main.EntitySpriteDraw(Ward, (left - Main.screenPosition).Floor(), new Rectangle(40, 30, 32, 8),
+				Color.White, 0, new Vector2(4, 4), 1f, SpriteEffects.None);
 			if (state.Echo > 0) {
 				Line(left - Vector2.UnitY, left - Vector2.UnitY + Vector2.UnitX * 24 * state.Echo / VigilRules.EchoTicks, Gold, 2);
 				for (int i = 0; i < state.Stacks; i++) {
@@ -325,8 +378,12 @@ namespace ArcaneResonance.Content.Hammers
 					Glint(slot, Gold, 0.54f, 0.8f);
 				}
 			}
-			if (state.Cooldown > 0)
-				Line(left + Vector2.UnitY, left + Vector2.UnitY + Vector2.UnitX * 24 * state.Cooldown / VigilRules.Recovery, Blue, 2);
+			if (state.Cooldown > 0) {
+				Vector2 end = left + Vector2.UnitY + Vector2.UnitX * 24 * state.Cooldown / VigilRules.Recovery;
+				Line(left + Vector2.UnitY, end, new Color(76, 148, 213), 2);
+				if (state.Guard > 0)
+					Line(end - Vector2.UnitX * 24 * state.Guard / VigilRules.Recovery, end, Blue, 2);
+			}
 		}
 	}
 }

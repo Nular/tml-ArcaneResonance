@@ -1512,11 +1512,7 @@ Items: {
 
 	VigilHammer: {
 		DisplayName: Vigil Hammer
-		Tooltip:
-			'''
-			Left-click for a light sweep. Each swing that hits builds one echo, up to 3.
-			Right-click for a heavy attack. Hold to charge and release to strike. Spend echoes on a hit or ground slam to guard allies.
-			'''
+		Tooltip: ""
 	}
 
 	GlyphBook: {
