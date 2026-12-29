@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using ArcaneResonance.Common;
 using ArcaneResonance.Content.Glyphs;
 using ArcaneResonance.Content.Ritual.Arcana.GenericArcana;
@@ -13,20 +14,16 @@ using Terraria.ModLoader;
 namespace ArcaneResonance.Content.Ritual.Arcana.DomainBasic
 {
 	/// <summary>
-	/// 苔庭 base effect: a circle that presses down on the ground where it was cast, 20 s, radius 22 tiles. Every enemy inside takes the sigil's damage
-	/// once per <see cref="HitEvery"/> ticks and, if it is not a boss, is slowed by <see cref="DomainDebuff"/> while it stays. It does not move, so its world particles stay where they are born.
-	/// The two colours are the core's two aspects (ai[1], ai[2] = aspect + 1, 0 = none: gold and white-grey without a core).
-	/// Drawn behind NPCs and every projectile: lines, sprites and particles only, no filled area (chosen-design 6.3). Timers run on the tick
-	/// (<see cref="Age"/> from timeLeft), so the speed is the same at 60 and 240 Hz.
-	/// Who counts: the owner's client (hits are client-authoritative; the slow runs on every side from the synced NPC buff).
+	/// One garden per bed. More sigils add time (ai[0]), while ai[1] and ai[2] hold the dye.
+	/// Overlapping beds share the thorn cooldown. The world tends each bed on its own clock.
 	/// </summary>
 	public sealed class DomainFieldProj : ModProjectile
 	{
 		public const int Duration = 20 * 60;
 		public const float Radius = 22 * 16f;
-		public const int HitEvery = 45;
+		public const int HitEvery = 150;
 		private const int FadeTicks = 40;
-		private const int PressTicks = 120;
+		private const int PressTicks = 2 * HitEvery;
 		private static readonly Vector2 Squash = new(1f, 0.26f);
 
 		// Built at its real pixel radius and drawn at scale 1 (MagicCircle note, M1-4). The hub turns against the rim.
@@ -57,58 +54,53 @@ namespace ArcaneResonance.Content.Ritual.Arcana.DomainBasic
 			Projectile.timeLeft = Duration;
 			Projectile.tileCollide = false;
 			Projectile.ignoreWater = true;
-			Projectile.usesLocalNPCImmunity = true;
-			Projectile.localNPCHitCooldown = HitEvery;
+			Projectile.usesIDStaticNPCImmunity = true;
+			Projectile.idStaticNPCHitCooldown = HitEvery;
 			Projectile.hide = true; // drawn through DrawBehind
 			// A client that joins mid-fight gets the field only when the projectile is netImportant (MessageBuffer join sync: pets and netImportant projectiles).
 			Projectile.netImportant = true;
 		}
 
-		private float Age => Duration - Projectile.timeLeft;
+		private int age;
 
-		private float Fade => Math.Clamp(MathF.Min(Age / FadeTicks, Projectile.timeLeft / (float)FadeTicks), 0f, 1f);
+		private float Fade => Math.Clamp(MathF.Min(age / (float)FadeTicks, Projectile.timeLeft / (float)FadeTicks), 0f, 1f);
 
 		private Color TintA => GenericTint.A(Projectile);
 
 		private Color TintB => GenericTint.B(Projectile);
 
 		internal const int GrowRadius = 8;
-		internal static bool GrowthPulse(int age) => age == 1 || age == Duration / 2 + 1;
+		private const int GrowEvery = 10 * 60;
 
 		public override void AI()
 		{
 			Projectile.velocity = Vector2.Zero;
-			SyncAge();
-			if (GrowthPulse((int)Age)) {
-				if (Projectile.owner == Main.myPlayer)
-					GlyphWorldNet.Request(Main.player[Projectile.owner], GlyphWorldUse.Grow, Projectile.Center, GrowRadius, 1);
+			Projectile.timeLeft = Duration * (1 + (int)Projectile.ai[0]) - age;
+			if (age % GrowEvery == 0) {
+				GlyphWorldNet.TendGarden(Projectile.Center, GrowRadius);
 				if (!Main.dedServ)
 					FxParticles.Burst(Projectile.Center, 20, 3.5f, new Color(153, 241, 130), 0.3f, 35, glow: true, FxLayer.BehindNPCs,
 						FxSafety.Intensity(Projectile.owner, Projectile.Center, GrowRadius * 16));
 			}
+			age++;
 			if (Main.dedServ)
 				return;
-			float breath = 0.85f + 0.15f * MathF.Sin(Age * 0.08f);
+			float breath = 0.85f + 0.15f * MathF.Sin(age * 0.08f);
 			Lighting.AddLight(Projectile.Center - new Vector2(0f, 16f), TintA.ToVector3() * 0.45f * Fade * breath);
-			if (Age == 1)
+			if (age == 1)
 				CastFx();
 			AmbientFx();
 		}
 
-		/// <summary>
-		/// timeLeft is not part of the projectile packet, so a client that joins mid-field would start the visual again. The owner writes the age into ai[0]
-		/// once a second (netUpdate sends it, the server keeps it for late joiners) and every other client pulls its own timeLeft in line when it is behind.
-		/// </summary>
-		private void SyncAge()
+		// The server sends elapsed time to late joiners. Receiving a refresh from the
+		// caster must never restart the server's clock or skip a growth pulse.
+		public override void SendExtraAI(BinaryWriter writer) => writer.Write(age);
+
+		public override void ReceiveExtraAI(BinaryReader reader)
 		{
-			if (Projectile.owner == Main.myPlayer) {
-				if (Age % 60 == 1) {
-					Projectile.ai[0] = Age;
-					Projectile.netUpdate = true;
-				}
-			}
-			else if (Projectile.ai[0] > Age + 30)
-				Projectile.timeLeft = Duration - (int)Projectile.ai[0];
+			int elapsed = reader.ReadInt32();
+			if (Main.netMode == NetmodeID.MultiplayerClient)
+				age = elapsed;
 		}
 
 		private void CastFx()
@@ -186,7 +178,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.DomainBasic
 		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
 		{
 			if (!target.boss && !BossFight.Counts(target))
-				target.AddBuff(ModContent.BuffType<DomainDebuff>(), HitEvery * 2);
+				target.AddBuff(ModContent.BuffType<DomainDebuff>(), HitEvery + 1);
 		}
 
 		public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)
@@ -198,10 +190,10 @@ namespace ArcaneResonance.Content.Ritual.Arcana.DomainBasic
 		{
 			if (!FxPrim.Ready)
 				return false;
-			float time = Age / 60f;
+			float time = age / 60f;
 			Vector2 c = Projectile.Center;
 			float k = FxSafety.Intensity(Projectile.owner, c, Radius) * Fade;
-			float progress = Math.Clamp(Age / 50f, 0f, 1f);
+			float progress = Math.Clamp(age / 50f, 0f, 1f);
 			float mix = 0.5f + 0.5f * MathF.Sin(time * 0.5f);
 			// Glow layers sum to <= 1.0 of k: rim 0.35 + hub 0.25 + press rings 0.3 + runes 0.1.
 			Color rimColor = FxColor.Glow(Color.Lerp(TintA, TintB, mix), k * 0.35f);
@@ -214,7 +206,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.DomainBasic
 
 				// The press: a ring that closes from the rim to the heart, one after the other; each lands as a small flash of the second colour.
 				for (int n = 0; n < 2; n++) {
-					float t = ((Age + n * PressTicks / 2f) % PressTicks) / PressTicks;
+					float t = ((age + n * PressTicks / 2f) % PressTicks) / PressTicks;
 					float shrink = 1f - t;
 					Color pc = FxColor.Glow(Color.Lerp(TintA, TintB, t), k * 0.15f * MathF.Sin(t * MathF.PI));
 					FxShapes.Ellipse(c, Radius * (0.12f + 0.88f * shrink), Squash, 3f + 4f * t, pc);

@@ -9,6 +9,7 @@ using ArcaneResonance.Common.Data;
 using ArcaneResonance.Common.Players;
 using ArcaneResonance.Common.Research;
 using ArcaneResonance.Content.Alchemy;
+using ArcaneResonance.Content.Glyphs;
 using ArcaneResonance.Content.Research;
 using ArcaneResonance.Content.Ritual;
 using ArcaneResonance.Content.Ritual.Arcana.BasicAnchor;
@@ -193,27 +194,88 @@ internal static partial class FirstStepsRegression
 				t.HasTile = true;
 				t.TileType = id;
 			}
-			var field = new DomainFieldProj();
-			proj = new Projectile { active = true, owner = p.whoAmI };
-			typeof(ModType<Projectile>).GetProperty("Entity").SetValue(field, proj);
-			field.SetDefaults();
-			proj.Center = p.Center;
-			void Pulse(int age)
+			DomainFieldProj Plant()
 			{
-				proj.timeLeft = DomainFieldProj.Duration - age;
-				field.AI();
+				var field = new DomainFieldProj();
+				var bed = new Projectile { active = true, owner = p.whoAmI };
+				typeof(ModType<Projectile>).GetProperty("Entity").SetValue(field, bed);
+				field.SetDefaults();
+				bed.Center = p.Center;
+				return field;
 			}
 			int Stage(int dx) => HerbTileBase.Stage(Main.tile[x + dx, y]);
 			AuraSystem.Grid.Aura[index] = 100;
 			cfg.AllowWorldChanges = false;
-			Pulse(1);
+			Plant().AI();
 			bool closed = Stage(0) == 0;
 			cfg.AllowWorldChanges = true;
-			Pulse(1);
-			Pulse(600);
+			var garden = Plant();
+			for (int tick = 0; tick < 600; tick++) garden.AI();
 			bool first = Stage(0) == 1 && Stage(8) == 1 && Stage(9) == 0;
-			Pulse(601);
+			garden.AI();
 			check("苔庭在施放时和十秒后各催长一次，尊重服务器开关和范围", closed && first && Stage(0) == 2 && Stage(8) == 2 && Stage(9) == 0);
+
+			var clients = (RemoteClient[])Netplay.Clients.Clone();
+			var buffers = (MessageBuffer[])NetMessage.buffer.Clone();
+			var world = (Main.myPlayer, p.dead, p.active, Main.tileFrameImportant);
+			try {
+				Array.Fill(Netplay.Clients, new RemoteClient());
+				Array.Fill(NetMessage.buffer, new MessageBuffer());
+				Main.tileFrameImportant = Main.tileFrameImportant.ToArray();
+				Array.Resize(ref Main.tileFrameImportant, id + 1);
+				Main.tileFrameImportant[id] = true;
+				Main.tile[x, y].TileFrameX = 0;
+				Main.netMode = NetmodeID.MultiplayerClient;
+				Main.myPlayer = p.whoAmI;
+				var client = Plant();
+				client.AI();
+				bool noClientGrowth = Stage(0) == 0;
+				Main.netMode = NetmodeID.Server;
+				Main.myPlayer = 255;
+				p.active = true;
+				var host = Plant();
+				host.AI();
+				p.Center += Vector2.UnitX * 90 * 16;
+				using var stream = new MemoryStream();
+				using var reader = new BinaryReader(stream);
+				using var writer = new BinaryWriter(stream);
+				writer.Write((byte)GlyphWorldUse.Grow);
+				writer.Write((short)x);
+				writer.Write((short)y);
+				writer.Write((byte)8);
+				writer.Write((byte)1);
+				stream.Position = 0;
+				GlyphWorldNet.Handle(reader, p.whoAmI);
+				bool distantSpellDenied = Stage(0) == 1;
+				for (int tick = 1; tick < 600; tick++) host.AI();
+				stream.Position = 0;
+				client.SendExtraAI(writer);
+				stream.Position = 0;
+				host.Projectile.ai[0] = 1;
+				host.ReceiveExtraAI(reader);
+				host.AI();
+				check("远行时不能用字形隔空催长，已种下的苔庭仍由世界按时照料", noClientGrowth && distantSpellDenied && Stage(0) == 2);
+				Main.tile[x, y].TileFrameX = 0;
+				p.Center = host.Projectile.Center;
+				p.dead = true;
+				for (int tick = 601; tick < 1801; tick++) host.AI();
+				check("原地续时不重置花期，施法者死亡后也能催长下一茬", Stage(0) == 2 && host.Projectile.timeLeft == 600);
+				Main.netMode = NetmodeID.MultiplayerClient;
+				Main.myPlayer = 1;
+				var late = Plant();
+				late.Projectile.ai[0] = host.Projectile.ai[0];
+				stream.Position = 0;
+				host.SendExtraAI(writer);
+				stream.Position = 0;
+				late.ReceiveExtraAI(reader);
+				late.AI();
+				check("后加入的玩家看到续时后的花园剩余时间", late.Projectile.timeLeft == host.Projectile.timeLeft - 1);
+			}
+			finally {
+				clients.CopyTo(Netplay.Clients, 0);
+				buffers.CopyTo(NetMessage.buffer, 0);
+				(Main.myPlayer, p.dead, p.active, Main.tileFrameImportant) = world;
+			}
 		}
 		finally {
 			parts.SetValue(p, original);

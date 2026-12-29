@@ -103,6 +103,16 @@ namespace ArcaneResonance.Content.Glyphs
 			}
 		}
 
+		// A planted garden is already in the world. The owner no longer has to stand
+		// beside it or send a spell request each time the plants grow.
+		internal static void TendGarden(Vector2 center, int radius)
+		{
+			if (Main.netMode == NetmodeID.MultiplayerClient || !ArcaneServerConfig.Instance.AllowWorldChanges)
+				return;
+			Point tile = center.ToTileCoordinates();
+			Grow(tile.X, tile.Y, radius);
+		}
+
 		private static void Grow(int cx, int cy, int radius)
 		{
 			int trees = 0, herbs = 0;

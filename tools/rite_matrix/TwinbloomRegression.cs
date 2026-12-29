@@ -7,6 +7,7 @@ using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Configs;
 using ArcaneResonance.Content.Alchemy;
 using ArcaneResonance.Content.Research;
+using ArcaneResonance.Content.Ritual.Arcana.DomainBasic;
 using ArcaneResonance.Content.Visitors;
 using ArcaneResonance.Content.Visitors.Moth;
 using Microsoft.Xna.Framework;
@@ -18,7 +19,7 @@ using Terraria.ModLoader.IO;
 using Terraria.Utilities;
 using Act = ArcaneResonance.Content.Visitors.Moth.TwinbloomMoth.Move;
 
-internal static class TwinbloomRegression
+internal static partial class TwinbloomRegression
 {
 	private const BindingFlags Flags = BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
 
@@ -57,6 +58,10 @@ internal static class TwinbloomRegression
 		// are attached immediately afterwards, as the external matrix has no active mod loader.
 		try {
 			Register(new FlowerPod(), NPCID.BlueSlime);
+			Register(new DomainFieldProj(), ProjectileID.WoodenArrowFriendly);
+			var slow = new DomainDebuff();
+			typeof(ModBuff).GetProperty("Type").SetValue(slow, (int)BuffID.Slow);
+			Register(slow, BuffID.Slow);
 			Register(new CinderSeed(), ProjectileID.WoodenArrowHostile);
 			Register(new PollenBloom(), ProjectileID.MagicMissile);
 			Register(new TwinBud(), ItemID.Acorn);
@@ -72,6 +77,7 @@ internal static class TwinbloomRegression
 			Player p = Main.player[0] = new Player { active = true, whoAmI = 0, Center = new Vector2(1920, 1440) };
 			Main.item = Enumerable.Range(0, Main.maxItems + 1).Select(i => new Item { whoAmI = i }).ToArray();
 			Battle(p, check);
+			Gardens(p, check);
 			var bud = ModContent.GetInstance<TwinBud>();
 			bud.SetStaticDefaults();
 			var clay = new ClayCrucibleTE();

@@ -3,10 +3,10 @@ Entries: {
 		domain: {
 			Title: Moss Garden
 			Hint: Study Mountain or get a Moss Garden sigil.
-			Brief: Guard your garden and help nearby plants grow twice, once on casting and again 10 seconds later.
-			Lore: Cast Moss Garden beside your seedlings. Let the circle hold off enemies while you wait for the flowers to open.
-			What: The circle stays at your feet for 20 seconds. Enemies within 22 tiles take damage every 0.75 seconds. Regular enemies also move 25% slower.
-			How: The garden helps herbs and saplings within 8 tiles of its center grow on casting and again 10 seconds later. Plant a row and stand in the middle before you cast. Herbs still need enough aura. The server must allow world changes.
+			Brief: Guard your flower bed and help plants grow every 10 seconds. Cast again in place to extend the garden.
+			Lore: Cast in the middle of a freshly planted row. The thorns will keep slimes at bay while you sow the next one.
+			What: Moss Garden stays in place for 20 seconds. It helps herbs and saplings within 8 tiles of the center grow on casting and again 10 seconds later, even if you leave. Every 2.5 seconds, thorns prick enemies within 22 tiles for 15 base magic damage. Regular enemies also move 25% slower.
+			How: Cast again within 1 tile of the center of your own garden to add 20 seconds. Plants still grow every 10 seconds. Move farther away to tend another bed. Thorn damage does not stack where gardens overlap. Herbs still need enough aura. The server must allow world changes.
 			Obtain: Study Mountain. Place 2 heavy rock pedestals on each side and draw 6 chalk marks. Bring 20 stone blocks and 1 Mossbell. Start anywhere at any time. The rite makes 4 sigils in 6 seconds without a crystal. Study Herbalism to grow Mossbell yourself.
 		}
 	}

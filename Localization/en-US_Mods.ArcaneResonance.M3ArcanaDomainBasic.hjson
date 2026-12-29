@@ -3,9 +3,10 @@ Items: {
 		DisplayName: Moss Garden Sigil
 		Tooltip:
 			'''
-			Guard an area within 22 tiles for 20 seconds
-			Damages enemies every 0.75 seconds and slows regular enemies by 25%
-			Helps herbs and saplings within 8 tiles grow on casting and again 10 seconds later
+			Plant a garden at your feet for 20 seconds. Cast again in place to add 20 seconds
+			Helps herbs and saplings within 8 tiles grow on casting and every 10 seconds after
+			Pricks enemies within 22 tiles every 2.5 seconds and slows regular enemies by 25%
+			Thorn damage does not stack where gardens overlap
 			'''
 	}
 }
@@ -18,3 +19,5 @@ Buffs: {
 }
 
 Projectiles.DomainFieldProj.DisplayName: Moss Garden
+
+Remaining: Moss Garden has {0} seconds left
