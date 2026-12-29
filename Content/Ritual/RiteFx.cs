@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Fx;
+using ArcaneResonance.Content.Visitors;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -101,7 +102,8 @@ namespace ArcaneResonance.Content.Ritual
 			RiteCoreTE.ForgetAll();
 		}
 
-		private static Color RecipeColor(RiteRecipe recipe) => AspectRegistry.Get(recipe.Aspect).Color;
+		private static Color RecipeColor(RiteRecipe recipe) => recipe.Part == RitePartKind.CallingLamp
+			? CallingLight.Ink(recipe.Kind) : AspectRegistry.Get(recipe.Aspect).Color;
 
 		/// <summary>Client: called when the server reports a rite event at center.</summary>
 		public static void OnResult(Vector2 center, RiteResult result, RiteRecipe recipe)
@@ -336,8 +338,10 @@ namespace ArcaneResonance.Content.Ritual
 					float pulse = alarm ? 0.6f + 0.4f * MathF.Sin(time * 14f) : 0.5f + 0.5f * MathF.Sin(time * 4f + p.X);
 					FxPrim.Line(top, r.Center + new Vector2(0f, -12f), 2f, FxColor.Glow(tc, k * 0.35f * pulse), FxColor.Glow(tc, k * 0.15f));
 				}
-				// A rising core beam whose height follows progress.
-				FxPrim.Beam(r.Center, r.Center - new Vector2(0f, 40f + 260f * r.ProgressFraction), 10f, FxColor.Glow(col, k * 0.4f));
+				if (r.RecipeDef.Part == RitePartKind.CallingLamp)
+					CallingLight.Draw(r, time, k);
+				else
+					FxPrim.Beam(r.Center, r.Center - new Vector2(0f, 40f + 260f * r.ProgressFraction), 10f, FxColor.Glow(col, k * 0.4f));
 				DrawEventLines(r, time, k);
 				runes.Add((floor, k, progress, c, circle));
 			}

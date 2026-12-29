@@ -78,6 +78,7 @@ namespace ArcaneResonance.Content.Codex
 			M4ArcanaBasicMirror();
 			M4ArcanaBasicAnchor();
 			M4ArcanaBasicSummon();
+			Visitors();
 
 			// M4 T3: lead-ins from the first wave's pages to the other groups' pages (a locked page shows only when an open page mentions it; t2-a/b/c "需集成").
 			CodexRegistry.Get("arcana.skyseal")?.See("potions.celestial");

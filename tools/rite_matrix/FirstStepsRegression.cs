@@ -19,6 +19,12 @@ using ArcaneResonance.Content.Ritual.Arcana.SkySeal;
 using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
 using ArcaneResonance.Content.Potions2;
 using Microsoft.Xna.Framework;
+using ArcaneResonance.Content.Mana;
+using ArcaneResonance.Content.Visitors;
+using ArcaneResonance.Content.Visitors.Moth;
+using ArcaneResonance.Content.Visitors.Ray;
+using ArcaneResonance.Content.Visitors.Curator;
+using ArcaneResonance.Content.World.DiscordTide;
 using Terraria;
 using Terraria.ID;
 using Terraria.Localization;
@@ -61,7 +67,7 @@ internal static partial class FirstStepsRegression
 			Main.hardMode = NPC.downedBoss1 = NPC.downedBoss2 = NPC.downedBoss3 = false;
 			Player player = Main.player[Main.myPlayer] = new Player { active = true, whoAmI = Main.myPlayer, statMana = 20, statLife = 100, statLifeMax2 = 100 };
 			ModPlayer[] parts = { new ArcanePlayer(), new ResearchPlayer(), new CodexPlayer(), new CastingPlayer(),
-				new LimitAccumulator(), new PoolSwallowPlayer(), new VigilPlayer(), new ArcaneResonance.Content.Research.Insight.InsightPlayer(), new GlyphPlayer() };
+				new LimitAccumulator(), new PoolSwallowPlayer(), new VigilPlayer(), new ArcaneResonance.Content.Research.Insight.InsightPlayer(), new GlyphPlayer(), new TrueNamePlayer() };
 			typeof(Player).GetField("modPlayers", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).SetValue(player, parts);
 			for (ushort i = 0; i < parts.Length; i++) {
 				typeof(ModType<Player>).GetProperty("Entity").SetValue(parts[i], player);
@@ -116,6 +122,21 @@ internal static partial class FirstStepsRegression
 			TileType(new StonePedestalTile(), TileID.Candles);
 			TileType(new RiteCandleTile(), TileID.Lamps);
 			ItemType(new RiteCandleItem(), ItemID.TikiTorch);
+			ItemType(new CallingLampItem(), ItemID.ChineseLantern);
+			ItemType(new TwinBud(), ItemID.Moonglow);
+			ItemType(new TideBladder(), ItemID.SharkFin);
+			ItemType(new CarbonLeaf(), ItemID.Bookcase);
+			ItemType(new ManaBloomSeeds(), ItemID.DaybloomSeeds);
+			ItemType(new OffKeyShard(), ItemID.ShadowScale);
+			TileType(new CallingLampTile(), TileID.Pianos);
+			void Visitor(ModNPC mod, int type)
+			{
+				typeof(ModType<NPC>).GetProperty("Entity").SetValue(mod, new NPC { type = type });
+				Register(mod);
+			}
+			Visitor(new TwinbloomMoth(), NPCID.BlueSlime);
+			Visitor(new StarwellRay(), NPCID.DemonEye);
+			Visitor(new MisboundCurator(), NPCID.Zombie);
 			Register(new TestMod(), typeof(global::ArcaneResonance.ArcaneResonance));
 			Signatures.RegisterM1(ModContent.GetInstance<global::ArcaneResonance.ArcaneResonance>());
 			CodexRegistry.Clear();
@@ -164,6 +185,7 @@ internal static partial class FirstStepsRegression
 			DailySigils(player, check);
 			TimedWards(check);
 			RequiemDiagram(player, check);
+			Calling(player, check);
 			Texts(check);
 		}
 		finally {

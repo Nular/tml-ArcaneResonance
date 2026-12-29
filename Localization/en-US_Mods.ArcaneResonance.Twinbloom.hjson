@@ -1,0 +1,35 @@
+NPCs: {
+	TwinbloomMoth.DisplayName: Twinbloom Moth
+	FlowerPod.DisplayName: Twinbloom Bud
+}
+
+Bestiary: Drawn by the scent of flowering Smokedew, this moth carries pollen between pairs of buds. Break one bud on each side to bring the moth low and expose its lantern.
+
+Reverse: The blue flowers are sending pollen!
+Open: Lantern exposed!
+
+Items: {
+	TwinBud: {
+		DisplayName: Twin Bud
+		Tooltip:
+			'''
+			Combine with 1 Chain and 1 Bottled Water at a Work Bench for a Pollen Pendant
+			Or put in a water-filled Clay Crucible and collect 1 Rain Draught with an empty bottle
+			'''
+	}
+
+	PollenPendant: {
+		DisplayName: Pollen Pendant
+		Tooltip:
+			'''
+			Hitting an enemy leaves a bud. Hit again within 3 s to send pollen to the next impact
+			Both hits can strike the same enemy. The burst deals 20% of their combined damage within 4 tiles
+			The pollen also advances nearby herbs one stage and pollinates neighboring flowers
+			'''
+	}
+}
+
+Projectiles: {
+	CinderSeed.DisplayName: Cinder Seed
+	PollenBloom.DisplayName: Pollen Burst
+}

@@ -1,0 +1,32 @@
+NPCs.StarwellRay.DisplayName: Starwell Ray
+Bestiary: The Starwell Ray mistakes the surface of a mana pool for the night sky. Catch its teal drops to regain 8 mana and fire them back at the ray. Drops it drinks become orange needles.
+
+Items: {
+	TideBladder: {
+		DisplayName: Tide Bladder
+		Tooltip:
+			'''
+			Combine with 1 Bottle and 1 Fallen Star at a Work Bench to make a Tide Flask
+			Or put it in a Mithril Crucible for 2 Water and 2 Air, then right-click empty-handed to fuse Mist
+			'''
+	}
+
+	TideFlask: {
+		DisplayName: Tide Flask
+		Tooltip:
+			'''
+			While equipped, hold Down within 6 tiles of a Mana Pool to fill up to 4 drops every half second
+			Each drop takes 1 mana from the pool. Your character keeps the drops
+			Hitting an enemy spends 1 drop to fire a homing shot with 38 base damage, once every 0.75 s
+			'''
+	}
+}
+
+Charge: "Drops  {0}/{1}"
+Empty: Out of drops
+
+Projectiles: {
+	StarwellNeedle.DisplayName: Starwell Needle
+	StarwellDew.DisplayName: Stardew
+	TidePulse.DisplayName: Tide Pulse
+}

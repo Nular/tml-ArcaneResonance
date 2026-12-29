@@ -3,6 +3,7 @@ using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Net;
 using ArcaneResonance.Common.Research;
 using ArcaneResonance.Content.Ritual;
+using ArcaneResonance.Content.Visitors;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Audio;
@@ -17,7 +18,7 @@ namespace ArcaneResonance.Content.Research
 	///    10 s of fight, in addition to the distinct moves seen up close;
 	///  - <see cref="ReportMove"/> (server / single player) for real moves: sent only to players within 50 tiles,
 	///    once per move per boss per second;
-	///  - half the runes lit reveals the second signature aspect (ClueSource.TrueName).
+	///  - half the runes reveal a visitor's glyph or the next aspect of a signature.
 	/// Runes are personal (TrueNamePlayer); only the "a move happened" event comes from the server.
 	/// </summary>
 	public sealed class TrueNameNet : ModSystem
@@ -81,10 +82,12 @@ namespace ArcaneResonance.Content.Research
 		public static int PageType(NPC npc) =>
 			npc.realLife >= 0 && npc.realLife < Main.maxNPCs && npc.realLife != npc.whoAmI && Main.npc[npc.realLife].active ? Main.npc[npc.realLife].type : npc.type;
 
-		private static void OnHalfLit(Player player, int npcType)
+		internal static void OnHalfLit(Player player, int npcType)
 		{
 			Signature sig = Signatures.Get(npcType);
 			if (sig == null || sig.Aspects.Length == 0) {
+				if (VisitorMaterial.For(npcType)?.Teach(player) == true)
+					return;
 				Main.NewText(ResearchText.Format("TrueName.HalfNoSig", Lang.GetNPCNameValue(npcType)), Color.LightGray);
 				return;
 			}
@@ -147,7 +150,9 @@ namespace ArcaneResonance.Content.Research
 		internal static Color RuneColor(int npcType)
 		{
 			Signature sig = Signatures.Get(npcType);
-			return sig != null && sig.Aspects.Length > 0 ? AspectRegistry.Get(sig.Aspects[0]).Color : new Color(255, 214, 120);
+			if (sig != null && sig.Aspects.Length > 0)
+				return AspectRegistry.Get(sig.Aspects[0]).Color;
+			return VisitorMaterial.For(npcType) is { } gift ? AspectRegistry.Get(gift.Glyph.Aspect).Color : new Color(255, 214, 120);
 		}
 	}
 }

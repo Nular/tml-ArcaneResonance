@@ -56,6 +56,8 @@ dotnet msbuild ArcaneResonance.csproj -restore -t:Compile -t:CopyFilesToOutputDi
 | 祈雨条件、法阵摆法、暂停、费用与见证 | [FirstRiteRegression](../../tools/rite_matrix/FirstRiteRegression.cs) |
 | 草药生长和采收、陶锅投料、装水竞争与出药 | [FirstBrewRegression](../../tools/rite_matrix/FirstBrewRegression.cs) |
 | 晶种选址、升阶、试种卡片和同步 | [CrystalRegression](../../tools/rite_matrix/CrystalRegression.cs) |
+| 日常秘印、镜幕拦弹、移动控制、镇印计时和烛台 | [日常](../../tools/rite_matrix/DailySigilRegression.cs) · [实战](../../tools/rite_matrix/NaturalEffectsRegression.cs) · [镇印](../../tools/rite_matrix/WardRegression.cs) · [安魂钟](../../tools/rite_matrix/RequiemRegression.cs) |
+| 唤灵灯、召唤、学字形、三位来客的招式和奖励 | [公共流程](../../tools/rite_matrix/CallingRegression.cs) · [双萼灯蛾](../../tools/rite_matrix/TwinbloomRegression.cs) · [汲星鳐](../../tools/rite_matrix/StarwellRegression.cs) · [错页馆长](../../tools/rite_matrix/CuratorRegression.cs) |
 | 秘印选路、换核、天时变化、物品提示与克制归属 | [FirstSigilRegression](../../tools/rite_matrix/FirstSigilRegression.cs) |
 | 仪式账单、资源结算、旧档与跨世界记录 | [M6Regression](../../tools/rite_matrix/M6Regression.cs) |
 

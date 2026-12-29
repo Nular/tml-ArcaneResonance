@@ -1,0 +1,43 @@
+Entries: {
+	rite: {
+		calling: {
+			Title: Calling Lamps
+			Hint: Learn to make a rite core or bring back an offering.
+			Brief: Two lamps, four chalk marks and one core. The offering chooses the visitor.
+			Lore: The scent of a garden, starlight in a pool, a shard pressed between pages. Light a lamp and someone will answer.
+			What: Clear 8 tiles of ground. Put the core in the middle, draw two chalk marks on each side and place a Calling Lamp at each end. No crystal is needed. Leave the lamps in place for next time.
+			How: Hold one offering and right-click the core for a preview. Ctrl + right-click cycles through prepared offerings. Right-click again and stay within 30 tiles for 6 seconds. The visitor arrives from above. Carry your Book of True Names to record its moves. Light 4 runes on one visitor’s page to learn its glyph, or learn it from the spoils without the book.
+			Obtain: Once you know how to make a rite core, craft a pair of Calling Lamps at a work bench with 6 stone blocks, 1 Torch and 1 Gel. Try Smokedew first. Later, try Mana Bloom Seeds or an Off-Key Shard.
+		}
+
+		moth: {
+			Title: Twinbloom Moth
+			Hint: Grow Smokedew by crossing Emberbloom with Rainlily.
+			Brief: Offer Smokedew. Break the paired buds to expose the moth’s lantern.
+			Lore: You carried pollen from one flower to the next. Now watch the moth do it.
+			What: Pollen flies from one bud to the other. Break one to make room. Break both and the moth dips low for 2 seconds, taking 30% more damage. Watch the blue bud after half health.
+			How: Grow Emberbloom and Rainlily together. Use Gust to carry pollen and harvest the receiving plant for seed. Grow Smokedew. Hold the harvested herb and right-click the core between the lamps twice. The moth arrives 6 seconds later.
+			Obtain: Each participant receives a Twin Bud. Carry one to learn Chain. Add a Chain and Bottled Water at a work bench to make a Pollen Pendant. Consecutive hits release pollen, growing and pollinating herbs nearby. Brew extra buds in a filled clay pot for Rain Draughts.
+		}
+
+		ray: {
+			Title: Starwell Ray
+			Hint: Study Second Brewing and prepare a mana pool and Mana Bloom Seeds.
+			Brief: Offer a Mana Bloom Seed by a pool. Catch blue drops and dodge orange spines.
+			Lore: The ray knows every drop of mana. The drops you catch know the way back.
+			What: Catch a blue drop to gain 8 mana. It flies back for 72 base damage. Each missed drop adds an orange spine to the next fan. At half health the ray dives twice. Hit back during its low glide.
+			How: Place a mana pool within 12 tiles of the core. Even an empty pool works. Hold Mana Bloom Seeds and right-click the core twice. The ray arrives 6 seconds later. Plants and stored mana stay intact.
+			Obtain: Each participant receives a Tide Bladder. Carry one to learn Drain. Add a Bottle and Fallen Star at a work bench for a Tide Flask. Equip it and hold Down within 6 tiles of a pool to store up to 24 drops. Hits spend drops on homing shots. Fuse spare bladders into Mist in a Mithril Crucible.
+		}
+
+		curator: {
+			Title: The Misbound Curator
+			Hint: Defeat any mechanical boss and draw a Discord Tide at a tuning tower.
+			Brief: Offer an Off-Key Shard. The Curator records three steps, then reads them backwards.
+			Lore: The Curator knows your route but always binds the last page first.
+			What: Keep moving as marks form underfoot. After the third, the Curator strikes them in reverse. Below half health, ink lines also connect nearby marks. The last strike exposes the golden spine, which takes 30% more damage.
+			How: Defeat any mechanical boss. Right-click a connected tuning tower with a Soul of Night. Break a Discord Tide rift for an Off-Key Shard. Hold one and right-click the core between the lamps twice. The Curator arrives in 6 seconds.
+			Obtain: Each participant receives a Carbon Leaf. Carry one to learn Trigger. Add 3 Silk and 1 Chain at a work bench for a Backleaf Bookmark that repeats three hits in reverse. A Carbon Leaf can also be copied into 3 note fragments at a research desk.
+		}
+	}
+}

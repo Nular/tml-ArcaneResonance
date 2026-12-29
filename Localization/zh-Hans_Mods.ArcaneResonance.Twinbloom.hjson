@@ -1,0 +1,35 @@
+NPCs: {
+	TwinbloomMoth.DisplayName: 双萼灯蛾
+	FlowerPod.DisplayName: 灯蛾花苞
+}
+
+Bestiary: 烟露草开花时，灯蛾会循着香气飞来。花粉在成对的花苞之间飘动，两边各打破一朵，它就会低飞，露出灯囊。
+
+Reverse: 蓝花开始送粉了！
+Open: 灯囊露出来了！
+
+Items: {
+	TwinBud: {
+		DisplayName: 孪芽
+		Tooltip:
+			'''
+			在工作台旁配上 1 条锁链和 1 个水瓶，可制成授粉佩
+			也可以放进装水的陶锅，用空瓶取 1 瓶雨露药剂
+			'''
+	}
+
+	PollenPendant: {
+		DisplayName: 授粉佩
+		Tooltip:
+			'''
+			命中敌人留下花苞，3 秒内再次命中会让花粉飞到第二个落点
+			两下可以打同一个敌人。花粉在 4 格内炸开，基础伤害为两次命中伤害之和的 20%
+			还能让附近的药草长一阶，给开花的邻株授粉
+			'''
+	}
+}
+
+Projectiles: {
+	CinderSeed.DisplayName: 灯蛾火种
+	PollenBloom.DisplayName: 传粉
+}

@@ -760,18 +760,14 @@ Entries: {
 		truename: {
 			Title: Book of True Names
 			Hint: Finish the note True Names.
-			Brief: Carry the Book of True Names to a boss. Half lit reveals the second aspect
-			Lore: Bring the Book of True Names to a fight to light its runes. Once you know the signature, check your bag. A sigil from an earlier battle may fit.
+			Brief: Watch a foe’s moves and read a glyph or aspect in its name.
+			Lore: As pollen crosses between blooms, a rune lights on the page.
 			What:
 				'''
-				Every boss with a signature has a page: a turning circle, 8 runes, the known aspects and question marks, and the counters you have seen.
-				A rune lights every 10 seconds near a boss. Seeing Queen Bee charge, summon bees or fire a stinger for the first time also lights a rune, as does seeing Retinazer fire in each of its two phases. Four lit runes reveal the second aspect. Your character keeps separate records for each world.
+				A first clue or a move opens a page. Each page holds 8 runes. One lights every 10 seconds near a boss. The first time you see the moth pass pollen, the ray scatter dew or the Curator write, a rune lights too.
+				Light 4 runes on one page to read half a name. The three visitors teach glyphs. Foes with signatures reveal their second aspect. Runes are saved separately for each world.
 				'''
-			How:
-				'''
-				Use it to open the pages; keep it in your inventory near a boss (50 tiles) and runes light on their own.
-				Scan the boss or its summoning item to get the first aspect. Once you know enough, this book and the arcanum records point out a matching full sigil or crystal in your inventory.
-				'''
+			How: Keep the book in your inventory within 50 tiles of the fight. Use it to read the pages. Your runes stay lit even if you lose. A total of 4 across any pages is enough for True Name Chant.
 			Obtain: Craft: 1 book, 2 fallen stars, 2 lenses at a work bench. Research True Names first.
 		}
 

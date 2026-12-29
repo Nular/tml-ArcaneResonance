@@ -81,7 +81,7 @@ namespace ArcaneResonance.Content.Ritual
 		CrystalGuard = 88,  // 旧日军团 守晶叠阵（镇印）
 		TuneToll = 89,      // 不谐潮 调律长鸣（镇印）
 
-		// 96: 林地祭坛 (T2-B). 90-95, 98-101 and 104-119 are taken by M4 below, 102-103 and 120-127 stay free (M5).
+		// 96: 林地祭坛 (T2-B). 90-95, 98-101 and 104-119 are taken by M4 below, 102-103 stay free.
 		GroveAltar = 96,
 
 		// M4 T0 (plan 2.2 0-2): reserved once, groups only register recipes. Names are code names; the codex names are in the hjson.
@@ -113,7 +113,10 @@ namespace ArcaneResonance.Content.Ritual
 		BindBasic = 116,        // generic arcana: bind (chain)
 		MirrorBasic = 117,      // generic arcana: mirror
 		AnchorBasic = 118,      // generic arcana: anchor
-		SummonBasic = 119,      // generic arcana: summon
+		SummonBasic = 119,
+		CallMoth = 120,
+		CallRay = 121,
+		CallCurator = 122,
 	}
 
 	/// <summary>What a finished rite leaves: an item for the starter (sigil) or a ward kept in the world (镇印).</summary>

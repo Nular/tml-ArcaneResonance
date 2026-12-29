@@ -1,0 +1,32 @@
+NPCs.StarwellRay.DisplayName: 汲星鳐
+Bestiary: 汲星鳐把魔力池当成一片夜空。接住它洒下的青色露珠，就能恢复 8 点魔力，露珠还会飞回去反击。被它吸回的露珠会变成橙色飞刺。
+
+Items: {
+	TideBladder: {
+		DisplayName: 潮囊
+		Tooltip:
+			'''
+			在工作台旁配 1 个空瓶和 1 颗坠落之星做成回潮瓶
+			也可以投入秘银坩埚，得到水 2、风 2，再空手右键融出雾
+			'''
+	}
+
+	TideFlask: {
+		DisplayName: 回潮瓶
+		Tooltip:
+			'''
+			佩戴后在魔力池 6 格内按住下方向键，每半秒装入至多 4 滴露珠
+			每滴消耗池中 1 点魔力。露珠跟随角色保存
+			命中敌人时消耗 1 滴，发射一枚基础伤害 38 的追踪水弹，每 0.75 秒一次
+			'''
+	}
+}
+
+Charge: "露珠  {0}/{1}"
+Empty: 露珠用完了
+
+Projectiles: {
+	StarwellNeedle.DisplayName: 汲星飞刺
+	StarwellDew.DisplayName: 星露
+	TidePulse.DisplayName: 回潮水弹
+}

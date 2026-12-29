@@ -1,0 +1,33 @@
+NPCs: {
+	MisboundCurator: {
+		DisplayName: 错页馆长
+		Bestiary: 它把来客的脚步写在三页纸上，装订时却把顺序弄反了。看到墨印，走开就好。等它翻开书脊，里面的金色书芯就露出来了。
+	}
+}
+
+Items: {
+	CarbonLeaf: {
+		DisplayName: 复写纸
+		Tooltip:
+			'''
+			馆长印过的纸还记得落笔顺序
+			可做成倒读书签，也可在研究书斋抄出 3 张笔记残页
+			'''
+	}
+
+	BackleafBookmark: {
+		DisplayName: 倒读书签
+		Tooltip:
+			'''
+			记录 3 次命中的位置，随后按相反顺序落印
+			每枚印打击 4 格内的敌人，基础伤害为该次伤害的 45%，至少 24 点
+			每 0.25 秒可记录一次。重复击中同一敌人也算
+			'''
+	}
+}
+
+Projectiles: {
+	InkQuill.DisplayName: 飞墨笔尖
+	RevisionMark.DisplayName: 错页墨印
+	CarbonImprint.DisplayName: 复写印
+}

@@ -872,7 +872,7 @@ void Check(string name, bool ok, string detail = "")
 }
 // M4 T5-b / T5-c: the numbers of the four generic arcana (m4-systems 10.2) and the beginner note, no world needed
 {
-	Check("T5 缚足链：定身 1.5 秒（90 刻）、Boss 慢一成 8 秒；非 Boss 整步拉回，Boss 只拉回 10%", ArcaneResonance.Content.Ritual.Arcana.BasicBind.BindDebuff.EnemyTicks == 90 && ArcaneResonance.Content.Ritual.Arcana.BasicBind.BindDebuff.BossTicks == 480
+	Check("T5 缚足链：定身 1.5 秒（90 刻）、Boss 慢一成 8 秒；落地守位，首领减速 10%", ArcaneResonance.Content.Ritual.Arcana.BasicBind.BindDebuff.EnemyTicks == 90 && ArcaneResonance.Content.Ritual.Arcana.BasicBind.BindDebuff.BossTicks == 480
 		&& ArcaneResonance.Content.Ritual.Arcana.BasicBind.BindDebuff.PullEnemy == 1f && ArcaneResonance.Content.Ritual.Arcana.BasicBind.BindDebuff.PullBoss == 0.10f);
 	Check("T5 折光镜幕：镜幕 8 秒（镜光帷幕 12 秒，少 4 秒）", ArcaneResonance.Content.Ritual.Arcana.BasicMirror.MirrorCurtainProj.Duration == 8 * 60 && ArcaneResonance.Content.Ritual.MirrorVeilProj.Duration - ArcaneResonance.Content.Ritual.Arcana.BasicMirror.MirrorCurtainProj.Duration == 4 * 60);
 	Check("T5 稳足锚：20 秒、半径 20 格、非 Boss 慢 20%", ArcaneResonance.Content.Ritual.Arcana.BasicAnchor.AnchorProj.Duration == 20 * 60 && ArcaneResonance.Content.Ritual.Arcana.BasicAnchor.AnchorProj.Radius == 20 * 16f && ArcaneResonance.Content.Ritual.Arcana.BasicAnchor.AnchorDebuff.Pull == 0.20f);
@@ -972,6 +972,9 @@ P("### 开局与第一发");
 P("| 项 | 结果 |");
 P("|---|---|");
 FirstStepsRegression.Run((name, ok) => Check(name, ok));
+TwinbloomRegression.Run((name, ok) => Check(name, ok));
+StarwellRegression.Run((name, ok) => Check(name, ok));
+CuratorRegression.Run((name, ok) => Check(name, ok));
 P();
 P(failed == 0 ? "**游戏外检查：全部通过。**" : $"**游戏外检查：{failed} 项未通过。**");
 

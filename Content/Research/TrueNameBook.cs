@@ -5,6 +5,8 @@ using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Fx;
 using ArcaneResonance.Common.Research;
 using ArcaneResonance.Content.Ritual;
+using ArcaneResonance.Content.Visitors;
+using ArcaneResonance.Common.Players;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -19,7 +21,7 @@ namespace ArcaneResonance.Content.Research
 {
 	/// <summary>
 	/// 真名之书 (chosen-design 3.1, 4.6). Carry it in a boss fight to light the boss's true-name runes; use it to read the
-	/// pages: one per boss with a signature (and any boss you have lit a rune of), runes, known clues, counters seen.
+	/// pages grow with discoveries, from a single observed move or clue to a learned glyph.
 	/// </summary>
 	public sealed class TrueNameBook : ModItem
 	{
@@ -251,7 +253,6 @@ namespace ArcaneResonance.Content.Research
 		private InkLabel title;
 		private TrueNamePageView page;
 		private readonly List<(int type, DeskNoteSlip slip)> rows = new();
-		private int pageCount = -1;
 		private Vector2 laidFor;
 
 		/// <summary>NPC type of the open page, or 0.</summary>
@@ -312,26 +313,11 @@ namespace ArcaneResonance.Content.Research
 			Recalculate();
 		}
 
-		/// <summary>Pages: every boss with a registered signature, plus bosses with lit runes in this world. Vanilla order by type.</summary>
-		internal static List<int> Pages(Player player)
-		{
-			var set = new HashSet<int>();
-			foreach (var kv in Signatures.Registered)
-				set.Add(kv.Key);
-			foreach (string key in TrueNamePlayer.BossesSeen(player)) {
-				int type = ScanTargets.NpcType(key);
-				if (type > 0)
-					set.Add(type);
-			}
-			return set.OrderBy(t => t).ToList();
-		}
-
-		/// <summary>A page shows the boss name once the player knows anything about it; before that "???".</summary>
-		internal static bool Known(Player player, int type) =>
-			TrueNames.Lit(player, type) > 0 || SignatureClues.Known(player, type).Count > 0;
-
-		internal static string PageName(Player player, int type) =>
-			Known(player, type) ? Lang.GetNPCNameValue(type) : ResearchText.Get("Notes.Hidden").Value;
+		/// <summary>The book grows when a clue or a move is actually seen.</summary>
+		internal static List<int> Pages(Player player) =>
+			TrueNamePlayer.BossesSeen(player)
+				.Concat(player.Research().Clues.Current().Select(entry => entry.boss))
+				.Select(ScanTargets.NpcType).Where(type => type > 0).Distinct().OrderBy(type => type).ToList();
 
 		public override void Update(GameTime gameTime)
 		{
@@ -340,9 +326,7 @@ namespace ArcaneResonance.Content.Research
 				Relayout();
 			Player player = Main.LocalPlayer;
 			List<int> pages = Pages(player);
-			int hash = pages.Count * 977 + pages.Sum(t => TrueNames.Lit(player, t) + SignatureClues.Known(player, t).Count * 13);
-			if (hash != pageCount) {
-				pageCount = hash;
+			if (!pages.SequenceEqual(rows.Select(r => r.type))) {
 				list.Clear();
 				rows.Clear();
 				foreach (int type in pages) {
@@ -355,11 +339,11 @@ namespace ArcaneResonance.Content.Research
 					list.Add(slip);
 				}
 				list.Recalculate();
-				if (Open == 0 && pages.Count > 0)
-					Open = pages[0];
+				if (!pages.Contains(Open))
+					Open = pages.FirstOrDefault();
 			}
 			foreach ((int type, DeskNoteSlip slip) in rows)
-				slip.Set($"{PageName(player, type)}  {TrueNames.Lit(player, type)}/{TrueNames.RuneCount(type)}", TrueNames.Lit(player, type) >= TrueNames.RuneCount(type), true, false, Open == type);
+				slip.Set($"{Lang.GetNPCNameValue(type)}  {TrueNames.Lit(player, type)}/{TrueNames.RuneCount(type)}", TrueNames.Lit(player, type) >= TrueNames.RuneCount(type), true, false, Open == type);
 			FrameClock.HoldMouse(root.GetDimensions().ToRectangle().Contains(Main.MouseScreen.ToPoint()));
 		}
 
@@ -408,10 +392,9 @@ namespace ArcaneResonance.Content.Research
 			Color gold = AspectRegistry.Get(AspectRegistry.Order).Color;
 			int n = TrueNames.RuneCount(type);
 			int lit = TrueNames.Lit(player, type);
-			bool known = TrueNamePanel.Known(player, type);
 			Vector2 c = d.Position() + new Vector2(d.Width / 2f, 122f);
 
-			UiDraw.Border(sb, UiDraw.Ellipsize(TrueNamePanel.PageName(player, type), d.Width - 16f, 1f), d.Position() + new Vector2(d.Width / 2f, 4f), col, 0.5f, 0f);
+			UiDraw.Border(sb, UiDraw.Ellipsize(Lang.GetNPCNameValue(type), d.Width - 16f, 1f), d.Position() + new Vector2(d.Width / 2f, 4f), col, 0.5f, 0f);
 			int segs = FxQuality.Segments(100f);
 			Ring(sb, c, 104f, 2f, gold * 0.7f, segs);
 			Ring(sb, c, 96f, 1f, gold * 0.35f, segs);
@@ -435,7 +418,7 @@ namespace ArcaneResonance.Content.Research
 						ResearchPanel.DrawLine(sb, c + a.ToRotationVector2() * 58f, p - a.ToRotationVector2() * 12f, 1f, col * 0.5f);
 					}
 					Color rc = on ? Color.Lerp(col, Color.White, 0.3f) : new Color(70, 65, 90);
-					sb.Draw(FxTextures.Runes, p, FxTextures.RuneFrame(known ? TrueNames.RuneOf(type, i) : i), rc, 0f, origin, 1.6f, SpriteEffects.None, 0f);
+					sb.Draw(FxTextures.Runes, p, FxTextures.RuneFrame(TrueNames.RuneOf(type, i)), rc, 0f, origin, 1.6f, SpriteEffects.None, 0f);
 				}
 			}
 			UiDraw.Border(sb, $"{lit}/{n}", c, lit >= n ? gold : Color.White, 0.5f, 0.5f);
@@ -444,16 +427,27 @@ namespace ArcaneResonance.Content.Research
 			float y = c.Y + 118f;
 			float x = d.X + 8f;
 			Signature sig = Signatures.Get(type);
+			float lineH = UiDraw.LineHeight(1f) + 4f;
+			float room = d.Width - 16f;
+			if (sig == null) {
+				var gift = VisitorMaterial.For(type);
+				if (gift != null) {
+					bool learned = player.Arcane().IsUnlocked(gift.Glyph.ResearchId);
+					string status = ResearchText.Format(learned ? "TrueName.Studied" : "TrueName.Study", gift.Glyph.DisplayName.Value);
+					UiDraw.Border(sb, UiDraw.Ellipsize(status, room, 1f), new Vector2(x, y), col);
+					y += lineH;
+				}
+				string verse = ResearchText.Format("TrueName.NoSig", player.GetModPlayer<TrueNamePlayer>().LitInWorld(4));
+				UiDraw.Border(sb, UiDraw.Ellipsize(verse, room, 1f), new Vector2(x, y), Color.LightGray);
+				return;
+			}
 			IReadOnlyCollection<int> clues = SignatureClues.Known(player, type);
 			string shown = string.Join(" ", clues.Select(a => AspectRegistry.Get(a).DisplayName.Value));
-			int hidden = sig == null ? 1 : System.Math.Max(0, sig.Aspects.Length - clues.Count);
+			int hidden = System.Math.Max(0, sig.Aspects.Length - clues.Count);
 			string clueLine = ResearchText.Format("TrueName.Clues", (shown + string.Concat(Enumerable.Repeat(" ?", hidden))).Trim());
-			float lineH = UiDraw.LineHeight(1f) + 4f; // one line per entry, cut with "..." when it is wider than the page
-			float room = d.Width - 16f;
 			UiDraw.Border(sb, UiDraw.Ellipsize(clueLine, room, 1f), new Vector2(x, y), Color.White);
 			y += lineH;
-			string hint = sig == null ? ResearchText.Get("TrueName.NoSig").Value
-				: lit >= (n + 1) / 2 ? ResearchText.Get("TrueName.HalfDone").Value : ResearchText.Format("TrueName.HalfHint", (n + 1) / 2 - lit);
+			string hint = lit >= (n + 1) / 2 ? ResearchText.Get("TrueName.HalfDone").Value : ResearchText.Format("TrueName.HalfHint", (n + 1) / 2 - lit);
 			string match = SigilAdvice.BagHint(player, sig, clues);
 			UiDraw.Border(sb, UiDraw.Ellipsize(match ?? hint, room, 1f), new Vector2(x, y), match == null ? Color.LightGray : new Color(150, 235, 175));
 			y += lineH;

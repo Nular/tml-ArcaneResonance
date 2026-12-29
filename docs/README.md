@@ -26,7 +26,8 @@
 | 叠痕、和弦与引爆，字形系统评估 | [铭痕与引爆](design/etch.md) | [规则](../Content/Glyphs/EtchRules.cs) · [结算](../Content/Glyphs/EtchSystem.cs) |
 | 一本书怎样读出多发法术 | [字形组合与读序](design/m3-glyph-combo.md) | [书页解析](../Common/Casting/GlyphPage.cs) · [实际施放](../Content/Glyphs/SpellCaster.cs) |
 | 灵气、培育、魔力池与镶嵌 | [系统联动与装订](design/m3-systems.md) | [灵气网格](../Common/Aura/AuraSystem.cs) · [晶体生长](../Content/Alchemy/CrystalGrowth.cs) · [魔力](../Content/Mana/) |
-| 秘印如何干预首领 | [最初定稿第 4 节](design/chosen-design.md) | [仪式配方](../Content/Ritual/RiteRecipes.cs) · [签名匹配](../Content/Ritual/Signatures.cs) · [克制生效](../Content/Ritual/SigilSystem.cs) |
+| 日常秘印与仪式来客 | [先有法术](design/decisions.md#先有法术再有意外的共鸣) · [摆阵试玩](dev/first-steps.md#两盏唤灵灯) | [用途](../Content/Codex/CodexData.SigilChoices.cs) · [来客](../Content/Visitors/CallingRites.cs) · [演示](art/preview/rites-and-visitors.mp4) |
+| 早期秘印如何干预首领 | [最初定稿第 4 节](design/chosen-design.md) | [仪式配方](../Content/Ritual/RiteRecipes.cs) · [签名匹配](../Content/Ritual/Signatures.cs) · [克制生效](../Content/Ritual/SigilSystem.cs) |
 | 洞见、星核晶、四柱和天穹 | [后期系统](design/m4-systems.md) | [研究](../Content/Research/) · [星核晶](../Content/Ritual/Craft/StarCore/) · [秘仪](../Content/Ritual/Arcana/) |
 
 ## 美术

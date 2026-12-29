@@ -625,14 +625,16 @@ Research: {
 
 	TrueName: {
 		Title: Book of True Names
-		Empty: No pages yet. Carry this book while you fight a boss.
+		Empty: Carry the book near a boss to start a page.
 		Clues: Signature: {0}
-		NoSig: This name hides no signature that a rite can answer.
+		NoSig: Runes for True Name Chant {0}/4
 		HalfHint: "{0} more runes to read half the name (that shows the second aspect)."
 		HalfDone: Half the name is read.
 		Counter: Counter seen: {0} (x{1})
-		HalfNoSig: Half of the true name of {0} is read, but it answers no rite yet.
+		HalfNoSig: Half of {0}’s name is lit. These runes count toward your chant.
 		HalfKnown: Half of the true name of {0} is read. You knew that aspect already.
+		Study: Light 4 runes here to learn {0}.
+		Studied: Learned glyph — {0}
 	}
 
 	Fragment: {
@@ -643,7 +645,7 @@ Research: {
 	Scholar: {
 		Line: {
 			Any1: Even a stone can be scanned for aspects. Aim the Observation Prism at it and hold left-click for 1 second.
-			Any2: The sigil must match the boss's aspects. If it matches, one of its attacks gets weaker.
+			Any2: I take a few Steadfast Anchors when I build a tower. One long fall was enough for me.
 			Early: King Slime and the Eye of Cthulhu are good first lessons. Watch how they fight before you strike.
 			Eye: The Eye of Cthulhu is down. The Eater of Worlds and the Brain of Cthulhu below fight in stranger ways.
 			Evil: An old man stands at the dungeon door. Talk to him at night to call Skeletron.
@@ -981,6 +983,26 @@ Ritual: {
 	}
 
 	Recipes: {
+			CallMoth: {
+				Name: Call the Twinbloom Moth
+				Success: The Twinbloom Moth follows the scent. Break the buds on both sides to expose its lantern.
+				Hint: Offer one between two Calling Lamps to call the Twinbloom Moth
+				Warning: Right-click again to summon the Twinbloom Moth in {0} seconds. Leave room for buds on either side.
+			}
+
+			CallRay: {
+				Name: Call the Starwell Ray
+				Success: The Starwell Ray breaches. Catch its blue drops to recover mana and strike back!
+				Hint: Offer one at Calling Lamps near a mana pool to call the Starwell Ray
+				Warning: Right-click again to summon the Starwell Ray in {0} seconds. Catch blue drops and dodge orange spines.
+			}
+
+			CallCurator: {
+				Name: Call the Misbound Curator
+				Success: The Misbound Curator opens its book. It will read your steps backwards.
+				Hint: After any mechanical boss, offer one at Calling Lamps to call the Misbound Curator
+				Warning: Right-click again to summon the Misbound Curator in {0} seconds. Remember where you leave your three marks.
+			}
 		MirrorVeil.Name: Mirror Veil
 
 		MountainSeal: {
@@ -1035,7 +1057,7 @@ Ritual: {
 
 		AbyssNail: {
 			Name: Abyss Nail
-			Success: The nail is driven. The abyss band waits for the wall.
+			Success: The nail is in place. The runway will wake when a boss enters.
 		}
 
 		VeinChain: {
@@ -1190,7 +1212,7 @@ Ritual: {
 
 		SeaVeil: {
 			Name: Sea Veil
-			Success: The ward is left by the water. It waits for the Flying Dutchman.
+			Success: The Sea Veil is ready. Mist will rise when the first pirates draw near.
 		}
 
 		CrystalGuard: {
@@ -1379,6 +1401,9 @@ Ritual: {
 		}
 
 		Block: {
+				PoolForRay: Place a mana pool within {0} tiles of the core. Even an empty pool reflects starlight.
+				MachineForCurator: Defeat any mechanical boss before the Curator will turn this page.
+				VisitorPresent: This visitor has already arrived.
 			NotResearched: You have not researched this rite.
 			NoCore: Place a crystal in the core first (right-click while holding it).
 			NeedPedestals: Place matching pedestals on both sides of the Rite Core. Their type determines the rite.
@@ -1440,6 +1465,14 @@ Ritual: {
 }
 
 Items: {
+		CallingLampItem: {
+			DisplayName: Calling Lamp
+			Tooltip:
+				'''
+				Place one on each side, leaving 6 tiles between them for chalk marks and the core
+				Right-click the core with Smokedew, Mana Bloom Seeds or an Off-key Shard to preview a boss
+				'''
+		}
 	FxSampleWand: {
 		DisplayName: FX Sample Wand
 		Tooltip:
@@ -1468,9 +1501,8 @@ Items: {
 		DisplayName: Arcane Codex
 		Tooltip:
 			'''
-			Records what you scanned, researched and which sigils worked on whom
-			Shows the next step
-			Press the codex key (default P) over anything to read about it
+			Records discoveries, research and spells you’ve tried. Find sigils by use
+			Hover over something and press the codex key to read about it (default P)
 			'''
 	}
 
@@ -1688,8 +1720,9 @@ Items: {
 		DisplayName: Book of True Names
 		Tooltip:
 			'''
-			Carry it in boss fights to light up the runes of their true names
-			Use: open the book
+			Carry near a boss to record its moves
+			Read half a visitor’s name to learn its glyph
+			Use to open the book
 			'''
 	}
 
@@ -1905,9 +1938,8 @@ Items: {
 		DisplayName: Vein Chain
 		Tooltip:
 			'''
-			Throws a vein chain that links up to 6 enemies for 8 seconds
-			Linked enemies are hurt every half second, and 15% of your hits pass along the chain
-			A worm's segments can all be threaded
+			Link up to 6 enemies for 8 seconds, damaging them every half second
+			Hitting a linked enemy passes 15% of the damage to its neighbors
 			'''
 	}
 
@@ -1980,6 +2012,7 @@ Items: {
 }
 
 Tiles: {
+		CallingLampTile.MapEntry: Calling Lamp
 	ResearchTableTile.MapEntry: Research Table
 	EmberbloomTile.MapEntry: Emberbloom
 	MossbellTile.MapEntry: Mossbell
@@ -2047,7 +2080,7 @@ NPCs: {
 			FieldMend: Still waiting for flowers? Try your prism on a sunflower. Seedlings like what it teaches you.
 			FieldGust: Want to blow pollen onto the next plant? Point your prism at a clear daytime sky.
 			FieldPollen: Plant Emberbloom next to Rainlily. Try Updraft and see what seed the other plant bears.
-			FieldCloud: Let your Smokedew flower and scan it before you pick it. Think of me when you face Queen Bee.
+			FieldCloud: Smokedew in bloom? Scan it first. Then offer one flower between two Calling Lamps and see who follows the scent.
 			FieldDraught: I use just three flowers for a Celestial Draught. Fuse Dawnstar into Light first, then add Smokedew and Witherbloom.
 			NoCrucible: No clay crucible yet? Clay, a furnace and a little patience. Your notes will tell you the rest.
 			NoPool: You drain your own mana for every brew? Grow mana blooms around a mana pool. The pool can pay the mana for you.

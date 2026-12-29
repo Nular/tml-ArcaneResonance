@@ -4,6 +4,9 @@ Study: "{0}. Or read a Note Fragment from the Scholar and study at a Research De
 Desk: "{0}. Or complete \"{1}\" at a Research Desk."
 
 Source: {
+		Chain: Read half the Twinbloom Moth’s name or take a Twin Bud
+		Drain: Read half the Starwell Ray’s name or take a Tide Bladder
+		Trigger: Read half the Curator’s name or take a Carbon Leaf
 	Heal: Scan a sunflower or a blooming herb with the prism
 	Gust: Scan a clear daytime sky, Cloud or Rain Cloud with the prism
 	Soak: Scan the sky with the prism while it rains
@@ -12,6 +15,9 @@ Source: {
 }
 
 Learned: {
+		Chain: Pollen connects the blooms. You learned Chain. Try it after Bolt and Ignite against a crowd.
+		Drain: The scattered drops gather again. You learned Drain. Add it after Bolt to recover mana on hit.
+		Trigger: The ink lands and a second line appears. You learned Trigger. Put it after Bolt, then write another spell.
 	Heal: Learned Mend. Put it after Bolt and aim at the soil beneath a seedling.
 	Gust: Learned Updraft. Plant Emberbloom and Rainlily together. Try blowing on them when they bloom.
 	Soak: Learned Soak. Get an enemy wet, then try Ignite.

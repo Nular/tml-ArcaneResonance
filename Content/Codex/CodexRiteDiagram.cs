@@ -31,7 +31,11 @@ namespace ArcaneResonance.Content.Codex
 			result[side] = new Piece(side, 2, 2, ModContent.TileType<RiteCoreTile>(), ModContent.ItemType<RiteCoreItem>(), "rite.core");
 			for (int x = 0; x < side; x++) {
 				Piece piece = x < recipe.MinPerSide
-					? new Piece(x, 1, 2, recipe.PedestalTile(), recipe.PedestalItem(), recipe.Part == RitePartKind.QiyaoAltar ? "rite.rebind" : "rite.pedestal")
+					? new Piece(x, 1, 2, recipe.PedestalTile(), recipe.PedestalItem(), recipe.Part switch {
+						RitePartKind.QiyaoAltar => "rite.rebind",
+						RitePartKind.CallingLamp => "rite.calling",
+						_ => "rite.pedestal",
+					})
 					: x < recipe.MinPerSide + recipe.MinCandlePairs
 						? new Piece(x, 1, 1, ModContent.TileType<RiteCandleTile>(), ModContent.ItemType<RiteCandleItem>(), "rite.candle")
 						: new Piece(x, 1, 1, ModContent.TileType<ChalkTile>(), ModContent.ItemType<ChalkItem>(), "rite.chalk");

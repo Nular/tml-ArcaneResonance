@@ -57,7 +57,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Cultist
 	///   core          <see cref="CoreOk"/>: matches the signature 虚·律 in both aspects (Match 2); a different core makes a 残印;
 	///   offerings     30 blue bricks, 1 soul each of fright, might and sight;
 	///   time / site   any time / dungeon bricks around the core (<see cref="OnDungeon"/>); 60 s. A wrong site makes a 残印;
-	///   gate          the starter's true-name book must have <see cref="CultistRules.Need"/> runes of the Lunatic Cultist's page lit (half of 8). Under that the preview says so in red
+	///   gate          the starter's true-name book must have <see cref="CultistRules.Need"/> runes lit across any pages in this world. Under that the preview says so in red
 	///                 and the rite does not start (see <see cref="Refusal"/> and <see cref="ExtraBlock"/>);
 	///   output        <see cref="TrueNameCarolSigil"/>;
 	///   signature     Lunatic Cultist 439: 虚·律 fixed, summon form, 60 s at most;
@@ -76,7 +76,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Cultist
 		public const int BricksNeeded = 60;
 		public const int BoneOffer = 15;
 
-		/// <summary>Request subtype (client to server): the starter's lit count of the Cultist's page, one byte. See <see cref="TrueNameCarolPlayer"/>.</summary>
+		/// <summary>Request subtype (client to server): the starter's rune total in this world, one byte. See <see cref="TrueNameCarolPlayer"/>.</summary>
 		public const byte SubLit = 1;
 		/// <summary>Event subtype (server to the debugger's client): light the runes locally.</summary>
 		public const byte SubDebugLight = 2;
@@ -146,7 +146,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Cultist
 		{
 			CultistText.Get("Rumor.Names", "The people at the dungeon door say one name over and over. Hear it out, and the book gains a line.");
 			CultistText.Get("Refusal.Lit", "Light {1} runes across the Book of True Names in this world. You have {0}.");
-			CultistText.Get("Notice.Lit", "A rune of the Lunatic Cultist's name lights ({0} of {1} needed).");
+			CultistText.Get("Notice.Lit", "A rune lights in the book ({0} of {1} needed).");
 			CultistText.Get("Notice.Debug", "The Lunatic Cultist's page is lit to {0}.");
 		}
 

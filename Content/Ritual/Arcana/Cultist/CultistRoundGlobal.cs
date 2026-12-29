@@ -76,7 +76,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.Cultist
 	}
 
 	/// <summary>
-	/// The starter's lit count of the Lunatic Cultist's page, for the server. The true-name book is personal and lives on the player's own client (TrueNamePlayer, nothing is synced),
+	/// The starter's rune total for this world, up to four. The true-name book is personal and lives on the player's own client (TrueNamePlayer, nothing is synced),
 	/// but the rite's start check runs on the server too, so the client tells it the one number that matters (m4-systems 10.4: "起阵请求里带一个真名已满位，服务器信它", the same trust as a research unlock).
 	/// The client sends when it changes and when it enters the world; the server clamps it and keeps the last one per slot. Single player and the client's own preview read the book directly.
 	/// </summary>

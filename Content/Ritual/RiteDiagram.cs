@@ -33,6 +33,7 @@ namespace ArcaneResonance.Content.Ritual
 		NoWork,
 		/// <summary>M3 S3: the world stage gate for this recipe (a boss down, a tower broken...) is not met yet.</summary>
 		StageLocked,
+		VisitorPresent,
 	}
 
 	/// <summary>
@@ -64,6 +65,7 @@ namespace ArcaneResonance.Content.Ritual
 		SummonBell,
 		/// <summary>M4 T0 (plan 0-2): 天穹盘, the base of the sky rites (T2-D).</summary>
 		SkyDial,
+		CallingLamp,
 	}
 
 	/// <summary>

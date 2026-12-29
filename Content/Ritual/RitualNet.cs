@@ -9,6 +9,7 @@ using ArcaneResonance.Common.Research;
 using ArcaneResonance.Content.Codex;
 using ArcaneResonance.Content.Glyphs;
 using ArcaneResonance.Content.Alchemy;
+using ArcaneResonance.Content.Visitors;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using Terraria;
@@ -27,6 +28,7 @@ namespace ArcaneResonance.Content.Ritual
 	public sealed class RitualNet : ModSystem
 	{
 		private static readonly RiteConfirmation confirmation = new();
+		private static RiteKind? lastOffering;
 
 		public override void ClearWorld() => confirmation.Clear();
 
@@ -134,7 +136,13 @@ namespace ArcaneResonance.Content.Ritual
 
 			bool cycle = Main.keyState.IsKeyDown(Keys.LeftControl) || Main.keyState.IsKeyDown(Keys.RightControl);
 			uint now = Main.GameUpdateCount;
-			RiteCheck check = RiteDiagram.Evaluate(te, player, null, confirmation.Selected(te.ID, now), cycle);
+			// Switching offerings asks for a new preview. Holding the same one leaves a Ctrl selection alone.
+			RiteKind? offering = CallingRites.Offering(held);
+			RiteKind? selected = confirmation.Selected(te.ID, now);
+			if (offering != null && (selected == null || offering != lastOffering))
+				selected = offering;
+			lastOffering = offering;
+			RiteCheck check = RiteDiagram.Evaluate(te, player, null, selected, cycle);
 			if (check.Recipe == null) {
 				confirmation.Clear();
 				if (check.Block == RiteBlock.NeedPedestals && RainRiteSystem.Enabled && player.Arcane().IsUnlocked(ResearchIds.RiteRain)
@@ -227,6 +235,8 @@ namespace ArcaneResonance.Content.Ritual
 			Main.NewText(Text("Rite.Quote").Format(costs, core), new Color(200, 220, 255));
 			if (r.RebindTier > 0 && c.WorkOk && te.Work.ModItem is GlyphBook book)
 				ShowRebind(book, r.RebindTier);
+			if (r.Part == RitePartKind.CallingLamp && c.Block == RiteBlock.None)
+				Main.NewText(Text($"Recipes.{r.Key}.Warning").Format(CallingRites.Seconds), new Color(255, 158, 125));
 			if (r.Standalone)
 				Main.NewText(Text("Rite.Standalone").Value, Color.LightGreen);
 			else if (c.Residual && r.ResidualAllowed)
@@ -293,6 +303,10 @@ namespace ArcaneResonance.Content.Ritual
 					Text("Rite.Block.Cooldown", "The sky is still settling. Try again in about {0} min.").Format(System.Math.Max(1, CooldownOf(check.EffectiveKind) / 3600)),
 				RiteBlock.Invalid when check.Refusal != null => string.Empty, // the preview already said why, in red (M4 T1)
 				RiteBlock.NoChalk => Text("Rite.Block.NoChalk", "Not enough chalk marks.").Value,
+				RiteBlock.WrongConditions when recipe?.Kind == RiteKind.CallRay =>
+					Text("Rite.Block.PoolForRay").Format(CallingRites.PoolRange),
+				RiteBlock.StageLocked when recipe?.Kind == RiteKind.CallCurator =>
+					Text("Rite.Block.MachineForCurator").Value,
 				RiteBlock.WrongConditions when recipe?.Kind == RiteKind.Rain =>
 					Text(check.SiteOk ? "Rite.Block.AlreadyRaining" : "Rite.Block.RainSurface").Value,
 				RiteBlock.WrongConditions => Text("Rite.Block.WrongConditions", "Wrong time or place for this rite.").Value,

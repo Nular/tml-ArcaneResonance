@@ -1,0 +1,33 @@
+NPCs: {
+	MisboundCurator: {
+		DisplayName: The Misbound Curator
+		Bestiary: It records each visitor's steps on three pages, then binds them backwards. Step out of the ink. When the spine opens, the golden book core lies exposed.
+	}
+}
+
+Items: {
+	CarbonLeaf: {
+		DisplayName: Carbon Leaf
+		Tooltip:
+			'''
+			The Curator's paper remembers the order of every stroke
+			Craft a Backleaf Bookmark or copy 3 Note Fragments at a Research Desk
+			'''
+	}
+
+	BackleafBookmark: {
+		DisplayName: Backleaf Bookmark
+		Tooltip:
+			'''
+			Records 3 hit locations and stamps them in reverse order
+			Each stamp strikes within 4 tiles for 45% of that hit's damage, with a minimum of 24 base damage
+			Records once every 0.25 s. Repeated hits on the same enemy count
+			'''
+	}
+}
+
+Projectiles: {
+	InkQuill.DisplayName: Ink Quill
+	RevisionMark.DisplayName: Revision Mark
+	CarbonImprint.DisplayName: Carbon Imprint
+}
