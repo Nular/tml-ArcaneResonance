@@ -131,7 +131,7 @@ seal = new List<RiteRecipe> {
 	Make(RiteKind.CrystalGuard, "Chain", c => Matches(c, Order, Earth) >= 2, () => true, () => site.Contains("stand"), new[] { "GuardDraught", "Stone" }),
 	// M4 T0 (plan 3.2): the sky seal needs a star core that matches all 3 (虚·律·乱) on a new-moon night in space; the golem writ (土·火·律, day, temple); the magnetic chaos ward (乱·律);
 	// the generic bind (T5-b). Seal form. The star core is checked with the sigil match, exactly as the real CoreOk will.
-	Make(RiteKind.SkySeal, "Chain", c => c.IsStarCore && M(c, RiteForm.Seal, Void, Order, Chaos) == 3, () => !day && newMoon, () => site.Contains("space"), new[] { "SolarFragment", "VortexFragment", "NebulaFragment", "StardustFragment", "EmberSolar", "EmberVortex", "EmberNebula", "EmberStardust", "CelestialDraught" }),
+	Make(RiteKind.SkySeal, "Chain", c => c.IsStarCore && M(c, RiteForm.Seal, Void, Order, Chaos) == 3, () => true, () => site.Contains("space"), new[] { "EmberSolar", "EmberVortex", "EmberNebula", "EmberStardust", "CelestialDraught" }),
 	// M4 T4-a: the real conditions of GolemEdictRite.cs (day, the core in front of a temple wall, 30 Lihzahrd bricks / 10 sunplate blocks / 1 power cell; 熔·律 matches all three).
 	Make(RiteKind.GolemBrickWrit, "Chain", c => M(c, RiteForm.Seal, Earth, Fire, Order) >= 2, () => day, () => site.Contains("temple"), new[] { "LihzahrdBrick", "SunplateBlock", "LihzahrdPowerCell" }),
 	// M4 T5-a: the real magnetic chaos ward (MagnetChaosRite): 乱·律 matched 2, any time, the core above half of the surface depth, 50 wire / 10 meteorite bars / an order draught.
@@ -153,10 +153,10 @@ summon = new List<RiteRecipe> {
 	// M4 T4-b: the real true-name chant (TrueNameSongRite): 虚·律 matched 2, any time, dungeon bricks around the core, 30 blue bricks + three souls. Preferred = true as in the mod: where it and the
 	// stardust pillar are both fully prepared at the dungeon, the chant (the narrower one) wins whatever the registration order. The "lit half" gate is not part of the selection (Refusal / ExtraBlock).
 	Pref(Make(RiteKind.TrueNameSong, "Summon", c => M(c, RiteForm.Summon, Void, Order) >= 2, () => true, () => site.Contains("dungeon"), new[] { "BlueBrick", "SoulOfFright", "SoulOfMight", "SoulOfSight" })),
-	Make(RiteKind.PillarSolar, "Summon", c => M(c, RiteForm.Summon, Fire, Order) >= 2, () => true, () => true, new[] { "SolarFragment", "SoulOfFright", "SoulOfMight", "SoulOfSight" }),
-	Make(RiteKind.PillarVortex, "Summon", c => M(c, RiteForm.Summon, Air, Order) >= 2, () => true, () => true, new[] { "VortexFragment", "SoulOfFright", "SoulOfMight", "SoulOfSight" }),
-	Make(RiteKind.PillarNebula, "Summon", c => M(c, RiteForm.Summon, Chaos, Void) >= 2, () => true, () => true, new[] { "NebulaFragment", "SoulOfFright", "SoulOfMight", "SoulOfSight" }),
-	Make(RiteKind.PillarStardust, "Summon", c => M(c, RiteForm.Summon, Order, Void) >= 2, () => true, () => true, new[] { "StardustFragment", "SoulOfFright", "SoulOfMight", "SoulOfSight" }),
+	Make(RiteKind.PillarSolar, "Summon", c => M(c, RiteForm.Summon, Fire, Order) >= 2, () => true, () => true, new[] { "CrystalShard", "HellstoneBar" }),
+	Make(RiteKind.PillarVortex, "Summon", c => M(c, RiteForm.Summon, Air, Order) >= 2, () => true, () => true, new[] { "CrystalShard", "Cloud" }),
+	Make(RiteKind.PillarNebula, "Summon", c => M(c, RiteForm.Summon, Chaos, Void) >= 2, () => true, () => true, new[] { "CrystalShard", "GlowingMushroom" }),
+	Make(RiteKind.PillarStardust, "Summon", c => M(c, RiteForm.Summon, Order, Void) >= 2, () => true, () => true, new[] { "CrystalShard", "FallenStar" }),
 	Make(RiteKind.SummonBasic, "Summon", c => !c.IsEmpty && c.Tier >= 2 && !OtherAccepts(() => summon, c, RiteKind.SummonBasic), () => true, () => true, new[] { "SoulOfNight", "ManaFlower" }, fallback: true), // M4 T5-c: the real offerings (3 souls of night, 1 mana flower)
 };
 
@@ -219,7 +219,7 @@ var qiyao = new List<RiteRecipe> {
 	// M4 T1 (C7): the star core rite. Real rules of the mod: both crystals ordinary tier 3 (CoreOk / WorkFilter = IsPlain3), night, space, the offerings below. "星数不合" is the recipe's Refusal, checked
 	// by the game-outside checks further down (StarCoreRules.TryMake), not by this selection.
 	// M4 T3: Preferred = true as in the mod (the last tie of "both offering sets, night, space, aura 500" goes to the star core whatever the registration order).
-	Pref(Make(RiteKind.StarCore, "Qiyao", Plain3, () => !day, () => site.Contains("space"), new[] { "StardustFragment", "NebulaFragment", "SoulSealCommon" })),
+	Pref(Make(RiteKind.StarCore, "Qiyao", Plain3, () => !day, () => site.Contains("space"), new[] { "FallenStar", "SoulSealCommon" })),
 	Make(RiteKind.Quench, "Qiyao", Plain3, () => true, () => work == "agent", new[] { "MythrilBar" }),
 	Make(RiteKind.ForgeRune, "Qiyao", c => !c.IsEmpty && !c.IsStarCore && c.Tier >= 3, () => true, () => work == "shard", new[] { "MythrilBar", "EnchantedMercury" }),
 	Make(RiteKind.Fuse, "Qiyao", Plain3, () => true, () => site.Contains("aura500") && FusePair(), new[] { "MythrilBar", "EnchantedMercury" }),
@@ -385,7 +385,7 @@ P("### M4 T0 新增格（桩配方，条件是 plan 3.2 的默认）");
 P("| # | 情形 | 新顺序选中 | 旧顺序选中 | 反注册顺序选中 | 期望 |");
 P("|---|---|---|---|---|---|");
 Case2(46, "星核晶 虚·律·乱＋锁链桩＋新月夜＋太空层＋天穹封印祭品", seal, vlc, false, false, new[] { "space" }, BagOf(RiteKind.SkySeal), RiteKind.SkySeal, nm: true);
-Case2(47, "同上，但阵核只是 虚·律 双晶（对上 2 个，CoreOk 拒绝，仍选它，成残印）", seal, Core(Void, Order, 3), false, false, new[] { "space" }, BagOf(RiteKind.SkySeal), RiteKind.SkySeal, nm: true);
+Case2(47, "同上，但阵核只是 虚·律 双晶（对上 2 个，CoreOk 拒绝，仍选它，不能起阵）", seal, Core(Void, Order, 3), false, false, new[] { "space" }, BagOf(RiteKind.SkySeal), RiteKind.SkySeal, nm: true);
 Case2(48, "星核晶 虚·律·乱＋背包空（只有天穹封印接受它，通用封锁让路）", seal, vlc, false, false, new[] { "space" }, Array.Empty<string>(), RiteKind.SkySeal, nm: true);
 Case2(49, "火·水 阶2＋锁链桩＋背包空（没有别的秘仪要这颗阵核，通用封锁是唯一接受它的）", seal, Core(Fire, Water, 2), true, false, new[] { "surface" }, Array.Empty<string>(), RiteKind.BindBasic);
 Case2(50, "土·火·律 星核晶＋锁链桩＋白天＋神庙＋古砖密令祭品（星核晶对石巨人也满 3）", seal, Star(Fire, Earth, Order), true, false, new[] { "temple" }, BagOf(RiteKind.GolemBrickWrit), RiteKind.GolemBrickWrit);
@@ -427,7 +427,7 @@ CaseQ(71, "同上，但白天（星核仪式的天时不满足，融晶没有天
 CaseQ(72, "星核晶放进阵核＋工件水晶＋带星核仪式祭品（星核晶不是普通阶 3，没有谁接受它，星核仪式仍是唯一有祭品的）", Star(Void, Order, Chaos), "crystal", false, new[] { "space" }, starBag, RiteKind.StarCore);
 Case2(73, "律·虚 阶3 双晶＋锁链桩＋新月夜太空层＋天穹封印祭品（对上 2 个：CoreOk 拒绝，仍选它，预览写原因）", seal, Core(Order, Void, 3), false, false, new[] { "space" }, BagOf(RiteKind.SkySeal), RiteKind.SkySeal, nm: true);
 Case2(74, "星核晶 虚·律·乱＋唤引铃座＋地表＋星尘柱祭品（星核晶对星尘柱的 律·虚 也满，选星尘柱）", summon, Star(Void, Order, Chaos), true, false, new[] { "surface" }, BagOf(RiteKind.PillarStardust), RiteKind.PillarStardust);
-Case2(75, "星核晶 虚·律·乱＋锁链桩＋白天地表＋天穹封印祭品（天时地利都不对，仍选它，成残印）", seal, Star(Void, Order, Chaos), true, false, new[] { "surface" }, BagOf(RiteKind.SkySeal), RiteKind.SkySeal);
+Case2(75, "星核晶 虚·律·乱＋锁链桩＋白天地表＋天穹封印祭品（地利不对，仍选它，成残印）", seal, Star(Void, Order, Chaos), true, false, new[] { "surface" }, BagOf(RiteKind.SkySeal), RiteKind.SkySeal);
 
 // ---- M4 T3 (T2-D's rites 90-93 with their real conditions; the star core vs fusing cell of docs/dev/m4/t1-slice.md section 5) ----
 P();
@@ -585,7 +585,7 @@ Case2(160, "火·律 阶3＋唤引铃座＋只带日耀柱祭品", summon, Core(
 Case2(161, "风·律 阶3＋唤引铃座＋只带星旋柱祭品", summon, Core(Air, Order, 3), true, false, new[] { "surface" }, vortexBag, RiteKind.PillarVortex);
 Case2(162, "乱·虚 阶3＋唤引铃座＋只带星云柱祭品", summon, Core(Chaos, Void, 3), true, false, new[] { "surface" }, nebulaBag, RiteKind.PillarNebula);
 Case2(163, "风·律 阶3 阵核＋只带日耀柱祭品（祭品先于阵核；对不上 火·律，仍选日耀，成残印，照样留余烬）", summon, Core(Air, Order, 3), true, false, new[] { "surface" }, solarBag, RiteKind.PillarSolar);
-Case2(164, "火·律 阶3＋四根柱的碎片套都带（阵核决定：只有日耀接受 火·律 两个）", summon, Core(Fire, Order, 3), true, false, new[] { "surface" }, allPillarBags, RiteKind.PillarSolar);
+Case2(164, "火·律 阶3＋四根柱的祭品都带（阵核决定：只有日耀接受 火·律 两个）", summon, Core(Fire, Order, 3), true, false, new[] { "surface" }, allPillarBags, RiteKind.PillarSolar);
 Case2(165, "风·律 阶3＋四套都带（星旋 风·律 对上 2，日耀、星尘只对上 律 1 个）", summon, Core(Air, Order, 3), true, false, new[] { "surface" }, allPillarBags, RiteKind.PillarVortex);
 Case2(166, "乱·虚 阶3＋四套都带（星云 乱·虚 对上 2，星尘只对上 虚 1 个）", summon, Core(Chaos, Void, 3), true, false, new[] { "surface" }, allPillarBags, RiteKind.PillarNebula);
 Case2(167, "律·虚 阶3＋四套都带＋地表（星尘 律·虚 对上 2，其余只对上 1 个；真名点唱的祭品没带）", summon, Core(Order, Void, 3), true, false, new[] { "surface" }, allPillarBags, RiteKind.PillarStardust);
@@ -625,10 +625,10 @@ Case2(192, "水·火 阶2＋唤引铃座＋背包空（谁都不要，通用唤�
 Case2(193, "同阵核＋只带通用唤引祭品（暗影之魂 3、魔力花 1）", summon, Core(Water, Fire, 2), true, false, new[] { "surface" }, summonBag, RiteKind.SummonBasic);
 Case2(194, "火·律 阶3＋只带通用唤引祭品（阵核被日耀柱占着；祭品先于阵核：通用唤引，成残印，阵核不耗）", summon, Core(Fire, Order, 3), true, false, new[] { "surface" }, summonBag, RiteKind.SummonBasic);
 Case2(195, "火·律 阶3＋日耀柱和通用唤引两套祭品都带（通用唤引只在没有别的可选时才选）", summon, Core(Fire, Order, 3), true, false, new[] { "surface" }, solarBag.Concat(summonBag).ToArray(), RiteKind.PillarSolar);
-Case2(196, "水·火 阶2＋四根柱的碎片套和通用唤引祭品全带（没有柱接受这颗阵核，通用唤引接受）", summon, Core(Water, Fire, 2), true, false, new[] { "surface" }, allPillarBags.Concat(summonBag).ToArray(), RiteKind.SummonBasic);
+Case2(196, "水·火 阶2＋四根柱的祭品和通用唤引祭品全带（没有柱接受这颗阵核，通用唤引接受）", summon, Core(Water, Fire, 2), true, false, new[] { "surface" }, allPillarBags.Concat(summonBag).ToArray(), RiteKind.SummonBasic);
 Case2(197, "律·虚 阶3＋地牢＋真名点唱和通用唤引两套祭品都带", summon, Core(Order, Void, 3), true, false, new[] { "dungeon" }, chantBag.Concat(summonBag).ToArray(), RiteKind.TrueNameSong);
 Case2(198, "风·土 阶2＋唤引铃座＋背包空（没人要，通用唤引）", summon, Core(Air, Earth, 2), true, false, new[] { "surface" }, Array.Empty<string>(), RiteKind.SummonBasic);
-Case2(199, "水·火 阶2＋四根柱的碎片套都带、没有通用祭品（没有谁接受阵核，四条都有祭品，只能按登记顺序：日耀在前；四条在同一个 OnModLoad 循环里登记，顺序固定）", summon, Core(Water, Fire, 2), true, false, new[] { "surface" }, allPillarBags, RiteKind.PillarSolar, fixedOrder: true);
+Case2(199, "水·火 阶2＋四根柱的祭品都带、没有通用祭品（没有谁接受阵核，四条都有祭品，只能按登记顺序：日耀在前；四条在同一个 OnModLoad 循环里登记，顺序固定）", summon, Core(Water, Fire, 2), true, false, new[] { "surface" }, allPillarBags, RiteKind.PillarSolar, fixedOrder: true);
 
 // ---- the cell of plan-review S6 / plan 0-15: 水·风 core on the stone pedestal, no offerings, still-wind curse vs sea veil (same pedestal, same signature) ----
 P();
@@ -932,8 +932,6 @@ void Check(string name, bool ok, string detail = "")
 	bool holdZeroThrows = false;
 	try { ArcaneResonance.Content.Ritual.Counters.CounterLinkSync.RegisterHold(900003, 0); } catch (ArgumentOutOfRangeException) { holdZeroThrows = true; }
 	Check("S7 RegisterHold：上限 0 或负数抛错", holdZeroThrows);
-	var ledger = new HashSet<(string, int)>();
-	Check("S4 记账：同一人同一行第二次不给，另一行或另一个人照给；记账键是名字", ledger.Add(("甲", 0)) && !ledger.Add(("甲", 0)) && ledger.Add(("甲", 1)) && ledger.Add(("乙", 0)));
 }
 // signature stubs: a stub gives way to the real registration, whichever comes first
 {
@@ -979,6 +977,8 @@ Terraria.Main.combatText = new Terraria.CombatText[Terraria.Main.maxCombatText];
 Array.Fill(Terraria.Main.combatText, new Terraria.CombatText { active = true });
 GlyphVolleyRegression.Run((name, ok) => Check(name, ok));
 RitualDamageRegression.Run((name, ok) => Check(name, ok));
+FieldCounterRegression.Run((name, ok) => Check(name, ok));
+SkySealCounterRegression.Run((name, ok) => Check(name, ok));
 ResearchUiRegression.Run((name, ok) => Check(name, ok));
 P();
 P("### 开局与第一发");

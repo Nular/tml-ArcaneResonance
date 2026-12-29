@@ -17,6 +17,14 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 	{
 		public static LocalizedText Get(string key, string fallback) =>
 			ModContent.GetInstance<ArcaneResonance>().GetLocalization("M4ArcanaPillarResonance." + key, () => fallback);
+
+		// The spread and the item describe the same action, even with a core that fits more than one pillar.
+		internal static string ActionFor(int row)
+		{
+			string action = EmberGrant.LiveMask == 0 ? "Wait" : EmberGrant.Standing(row) ? "Aim" : "Recover";
+			return Language.GetTextValue("Mods.ArcaneResonance.M4ArcanaPillarResonance.Ember." + action,
+				Lang.GetNPCNameValue(PillarResonanceRite.Rows[row].Tower));
+		}
 	}
 
 	/// <summary>
@@ -31,6 +39,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 		{
 			Main.debuff[Type] = true;
 			Main.buffNoSave[Type] = true;
+			BuffID.Sets.IsATagBuff[Type] = true; // This target rejects ordinary debuffs, including counter indicators.
 		}
 	}
 
@@ -82,14 +91,18 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 		}
 	}
 
-	/// <summary>One pillar of the family: which tower, which two aspects counter it, which fragment is the offering, which items belong to it.</summary>
-	public sealed record PillarRow(RiteKind Kind, string Key, int Tower, int AspectA, int AspectB, int Fragment, Func<int> Sigil, Func<int> Ember);
+	/// <summary>Each pillar can be answered before it falls. A distinct offering also lets a player select one rite with a multi-purpose core.</summary>
+	public sealed record PillarRow(RiteKind Kind, string Key, int Tower, int AspectA, int AspectB,
+		int Ingredient, int Count, Func<int> Sigil, Func<int> Ember)
+	{
+		public (int type, int stack)[] Offerings() => new (int, int)[] { (ItemID.CrystalShard, 3), (Ingredient, Count) };
+	}
 
 	/// <summary>
 	/// 四柱共振 (chosen-design 5.1, m4-systems 10.1; M4 T1 step 4, T5-b): one recipe family, one row per pillar (T1 wrote the stardust row, T5-b the other three). Registers here (plan 2.1):
 	///   diagram part  唤引铃座 (<see cref="SummonBellTile"/>, the summon form's pedestal) as <see cref="RitePartKind.SummonBell"/>, at least 2 per side, 6 chalk marks;
-	///   core          <see cref="CoreOk"/>: matches the pillar's signature in 2 aspects (日耀 火·律, 星旋 风·律, 星云 乱·虚, 星尘 律·虚);
-	///   offerings     10 fragments of the pillar, one soul each of fright, might and sight; any time, any place; 30 s; a wrong core makes a 残印;
+	///   core          <see cref="CoreOk"/>: matches the pillar's signature in 2 aspects (日耀 火·律, 星旋 风·律, 星云 混·虚, 星尘 律·虚);
+	///   offerings     <see cref="PillarRow.Offerings"/>; any time, any place; a wrong core makes a 残印;
 	///   output        the pillar's sigil (<see cref="PillarSigilBase"/>); a 共振余烬 comes from aiming it at a pillar its core matches (M5 S4, <see cref="EmberGrant"/>);
 	///   signature     the pillar's tower NPC, summon form, fixed pair;
 	///   counter       not a debuff effect: the shield count of that pillar goes down by 25% of the maximum (<see cref="PillarShield"/>), once per pillar per event, through
@@ -102,19 +115,19 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 	public sealed class PillarResonanceRite : ModSystem
 	{
 		public const string ArcanumId = "C.M4r.Pillar";
-		public const int BuildTicks = 30 * 60;
+		public const int BuildTicks = 10 * 60;
 		/// <summary>How long the indicator buff stays on the tower (the effect is the shield count, which does not depend on it).</summary>
 		public const int CounterTicks = 15 * 60;
 
 		/// <summary>The four rows, in the order of <see cref="SigilSystem.PillarTypes"/> (solar, vortex, nebula, stardust). Index = the row number the sigil and the ember carry.</summary>
 		public static readonly PillarRow[] Rows = {
-			new(RiteKind.PillarSolar, "PillarSolar", NPCID.LunarTowerSolar, AspectRegistry.Fire, AspectRegistry.Order, ItemID.FragmentSolar,
+			new(RiteKind.PillarSolar, "PillarSolar", NPCID.LunarTowerSolar, AspectRegistry.Fire, AspectRegistry.Order, ItemID.HellstoneBar, 2,
 				ModContent.ItemType<PillarSolarSigil>, ModContent.ItemType<EmberSolar>),
-			new(RiteKind.PillarVortex, "PillarVortex", NPCID.LunarTowerVortex, AspectRegistry.Air, AspectRegistry.Order, ItemID.FragmentVortex,
+			new(RiteKind.PillarVortex, "PillarVortex", NPCID.LunarTowerVortex, AspectRegistry.Air, AspectRegistry.Order, ItemID.Cloud, 10,
 				ModContent.ItemType<PillarVortexSigil>, ModContent.ItemType<EmberVortex>),
-			new(RiteKind.PillarNebula, "PillarNebula", NPCID.LunarTowerNebula, AspectRegistry.Chaos, AspectRegistry.Void, ItemID.FragmentNebula,
+			new(RiteKind.PillarNebula, "PillarNebula", NPCID.LunarTowerNebula, AspectRegistry.Chaos, AspectRegistry.Void, ItemID.GlowingMushroom, 10,
 				ModContent.ItemType<PillarNebulaSigil>, ModContent.ItemType<EmberNebula>),
-			new(RiteKind.PillarStardust, "PillarStardust", NPCID.LunarTowerStardust, AspectRegistry.Order, AspectRegistry.Void, ItemID.FragmentStardust,
+			new(RiteKind.PillarStardust, "PillarStardust", NPCID.LunarTowerStardust, AspectRegistry.Order, AspectRegistry.Void, ItemID.FallenStar, 2,
 				ModContent.ItemType<PillarStardustSigil>, ModContent.ItemType<EmberStardust>),
 		};
 
@@ -124,8 +137,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 			int buff = ModContent.BuffType<PillarResonanceDebuff>();
 			foreach (PillarRow row in Rows) {
 				Signatures.Register(row.Tower, new Signature(new[] { row.AspectA, row.AspectB }, RiteForm.Summon, buff, CounterTicks,
-					PillarText.Get("Ritual.CounterLine", "One shield thinner - the pillar answers.")));
-				PillarRow r = row;
+					PillarText.Get("Ritual.CounterLine", "Pillar shield weakened!")));
 				RiteRecipes.Register(new RiteRecipe {
 					Kind = row.Kind,
 					Key = row.Key,
@@ -137,15 +149,15 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 					MinPerSide = 2,
 					MinChalk = 6,
 					NeedsCore = true,
-					CoreOk = core => CoreOk(r, core),
+					CoreOk = core => CoreOk(row, core),
 					ResidualAllowed = true,
 					Output = RiteOutput.Sigil,
-					Offerings = () => new (int, int)[] { (r.Fragment, 10), (ItemID.SoulofFright, 1), (ItemID.SoulofMight, 1), (ItemID.SoulofSight, 1) },
+					Offerings = row.Offerings,
 					Time = () => true,
 					Site = _ => true,
 					DurationTicks = BuildTicks,
 					Aspect = row.AspectA,
-					Complete = (te, p, residual) => Complete(r, te, p, residual),
+					Complete = (te, p, residual) => Complete(row, te, p, residual),
 				});
 			}
 
@@ -153,9 +165,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 			SigilSystem.RegisterPillarCast(Cast);
 			SigilSystem.PillarCounterApplied += tower => PillarShield.Reduce(tower.type);
 
-			// Scholar: two lines of the pillars' news (the registry is M4 T0's, plan 2.2 0-9).
-			ScholarRumors.Register("Mods.ArcaneResonance.M4ArcanaPillarResonance.Rumor.FirstPillar", () => AnyPillarDown && !AllPillarsDown);
-			ScholarRumors.Register("Mods.ArcaneResonance.M4ArcanaPillarResonance.Rumor.AllPillars", () => AllPillarsDown);
+			// The vanilla downed flags record past victories as well. This advice is only about today's pillars.
+			ScholarRumors.Register("Mods.ArcaneResonance.M4ArcanaPillarResonance.Rumor.FirstPillar", () => EmberGrant.LiveMask != 0);
+			ScholarRumors.Register("Mods.ArcaneResonance.M4ArcanaPillarResonance.Rumor.AllPillars", () => NPC.MoonLordCountdown > 0);
 
 			foreach (PillarRow row in Rows) {
 				string pillar = row.Key.Substring("Pillar".Length); // Solar, Vortex, Nebula, Stardust
@@ -173,16 +185,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 
 		public override void SetStaticDefaults()
 		{
-			PillarText.Get("Rumor.FirstPillar", "One pillar has gone dark and its light went somewhere. The others burn brighter for the loss.");
-			PillarText.Get("Rumor.AllPillars", "All four pillars are down. Sixty heartbeats of quiet, then something comes down from the moon.");
-			PillarText.Get("Ember.None", "The pillars are not standing. The sigil burns out and leaves no ember.");
-			PillarText.Get("Ember.NotAimed", "That cast was not aimed at a matching pillar. No ember.");
-			PillarText.Get("Ember.Already", "This pillar's ember is already in your hands.");
+			PillarText.Get("Rumor.FirstPillar", "Leave one pillar standing until the sky seal is ready. A matching summon sigil can still collect a fallen pillar's ember.");
+			PillarText.Get("Rumor.AllPillars", "The Moon Lord is coming. Take your sky seal with you.");
 		}
-
-		public static bool AnyPillarDown => NPC.downedTowerSolar || NPC.downedTowerVortex || NPC.downedTowerNebula || NPC.downedTowerStardust;
-
-		public static bool AllPillarsDown => NPC.downedTowerSolar && NPC.downedTowerVortex && NPC.downedTowerNebula && NPC.downedTowerStardust;
 
 		public static PillarRow RowOfTower(int towerType)
 		{
@@ -218,7 +223,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 			NPC tower = SigilSystem.NearestPillar(caster, SigilSystem.CastAim);
 			if (tower == null || Signatures.Get(tower.type) is not Signature sig || Signatures.Match(sig, sigil) < 2)
 				return false;
-			SigilSystem.TryApplyPillar(tower, sigil, caster.whoAmI);
+			// A bare pillar can still yield an ember. Do not announce a shield reduction that cannot happen.
+			if (PillarShield.Get(tower.type) > 1)
+				SigilSystem.TryApplyPillar(tower, sigil, caster.whoAmI);
 			return true;
 		}
 	}

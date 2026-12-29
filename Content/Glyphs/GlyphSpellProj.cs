@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ArcaneResonance.Common.Casting;
+using ArcaneResonance.Content.World.DiscordTide;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -54,7 +55,7 @@ namespace ArcaneResonance.Content.Glyphs
 			behindProjectiles.Add(index);
 		}
 
-		public static bool IsDiscord(NPC npc) => npc.ModNPC is World.DiscordWisp;
+		public static bool IsDiscord(NPC npc) => npc.ModNPC is World.DiscordWisp or DiscordRift or TideMonster or OffKeyOne;
 
 		public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
 		{
@@ -207,7 +208,8 @@ namespace ArcaneResonance.Content.Glyphs
 			}
 
 			// ---- M2: every landing ----
-			if (c.Has(GlyphId.Heal)) {
+			bool heal = c.Has(GlyphId.Heal), gust = c.Has(GlyphId.Gust);
+			if (heal) {
 				owner.Glyphs().RestoreLife(SpellBalance.HealAmount(s));
 				GlyphHealProj.SendToAllies(this, at, s);
 			}
@@ -224,8 +226,10 @@ namespace ArcaneResonance.Content.Glyphs
 			if (oneShotDone)
 				return;
 			oneShotDone = true;
-			if (c.Has(GlyphId.Heal))
-				GlyphWorldNet.Request(owner, GlyphWorldUse.Grow, at, radiusTiles + 1, s);
+			if (heal || gust) {
+				GlyphWorldUse garden = heal && gust ? GlyphWorldUse.GrowAndPollinate : heal ? GlyphWorldUse.Grow : GlyphWorldUse.Pollinate;
+				GlyphWorldNet.Request(owner, garden, at, radiusTiles + 1, s);
+			}
 			if (c.Has(GlyphId.Root))
 				GlyphWorldNet.Request(owner, GlyphWorldUse.Grass, at, radiusTiles + 1, s);
 			// shortcut: a purify that does not fit the release's remaining budget is skipped whole, not shrunk; upgrade if partial purify is wanted.
@@ -235,7 +239,7 @@ namespace ArcaneResonance.Content.Glyphs
 				GlyphWorld.FlipSwitch(owner, at, radiusTiles + 1);
 			if (c.Has(GlyphId.Pull))
 				owner.AddBuff(ModContent.BuffType<GlyphMagnet>(), SpellBalance.MagnetTicks(s));
-			if (c.Has(GlyphId.Gust))
+			if (gust)
 				owner.AddBuff(BuffID.Featherfall, SpellBalance.FeatherfallTicks(s));
 			if (c.Has(GlyphId.Light)) {
 				GlyphLightProj.Place(this, at, code);

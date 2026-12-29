@@ -28,7 +28,7 @@ namespace ArcaneResonance.Content.World.DiscordTide
 
 	/// <summary>
 	/// 裂隙: a standing rift in the ground that the tide opens (<see cref="DiscordTideSystem"/>). It cannot move or hurt by touch; it spawns tide monsters while a player is
-	/// within 120 tiles. It can be destroyed (800 life, 20 defence): that closes it and is worth <see cref="DiscordTideSystem.RiftPoints"/> points.
+	/// within 120 tiles. Destroying it (800 life, 20 defence) closes it and fills its share of the progress bar.
 	/// Spawn timer: ai[0] counts down on the server / single player, a monster every 150-240 ticks. The children are made with <see cref="NPC.GetSource_FromAI"/>,
 	/// so a summon block that names this NPC as the parent (the tuning-toll ward, CounterKit.SummonBlock) removes its share of them.
 	/// Sheet 40x264: 4 frames of 64 px with 2 px between.
@@ -57,6 +57,7 @@ namespace ArcaneResonance.Content.World.DiscordTide
 			NPC.knockBackResist = 0f;
 			NPC.noGravity = true;
 			NPC.noTileCollide = true;
+			NPC.netAlways = true; // Clients can follow the progress bar's arrow to distant rifts.
 			NPC.aiStyle = -1;
 			NPC.lavaImmune = true;
 			NPC.value = 0f;
@@ -111,11 +112,8 @@ namespace ArcaneResonance.Content.World.DiscordTide
 				return;
 			}
 			NPC.ai[0] = 150 + Main.rand.Next(90);
-			Player near = null;
-			foreach (Player p in Main.ActivePlayers)
-				if (!p.dead && p.Distance(NPC.Center) < ActiveRange && (near == null || p.Distance(NPC.Center) < near.Distance(NPC.Center)))
-					near = p;
-			if (near == null || !DiscordTideSystem.CanSpawnMonster())
+			Player near = DiscordTideSystem.NearestFighter(NPC.Center);
+			if (near == null || near.Distance(NPC.Center) >= ActiveRange || !DiscordTideSystem.CanSpawnMonster())
 				return;
 			NPC.NewNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y + 24, DiscordTideSystem.PickMonster());
 		}

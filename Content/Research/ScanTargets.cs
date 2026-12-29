@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using ArcaneResonance.Common.Aspects;
+using ArcaneResonance.Content.Alchemy;
+using ArcaneResonance.Content.Mana;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -14,7 +16,10 @@ namespace ArcaneResonance.Content.Research
 	/// "Liquid/Lava", "Sky/Night"); <see cref="Pool"/> is what the diminishing count is kept on (slimes and
 	/// banner variants share one). <see cref="Anchor"/> identifies the exact thing so the 1 s read resets when it changes.
 	/// </summary>
-	public readonly record struct ScanTarget(string Key, string Pool, (int aspect, int amount)[] Points, Vector2 Where, long Anchor, int ClueBoss, int ClueAspect, int Type = -1);
+	public readonly record struct ScanTarget(string Key, string Pool, (int aspect, int amount)[] Points, Vector2 Where, long Anchor, int ClueBoss, int ClueAspect, int Type = -1)
+	{
+		internal FieldStudy Study { get; init; }
+	}
 
 	/// <summary>Finds scan targets under the mouse and turns keys back into display names. Client only.</summary>
 	public static class ScanTargets
@@ -35,6 +40,7 @@ namespace ArcaneResonance.Content.Research
 					continue;
 				string key = NpcKey(npc.type);
 				string pool = key;
+				int banner = Item.NPCtoBanner(npc.BannerID());
 				(int, int)[] pts;
 				if (npc.aiStyle == NPCAIStyleID.Slime && !npc.boss) {
 					pool = "NPC/Pool/Slime";
@@ -43,12 +49,13 @@ namespace ArcaneResonance.Content.Research
 				else {
 					if (!ResearchData.Npcs.TryGetValue(npc.type, out pts))
 						pts = GuessNpc(npc);
-					int banner = Item.NPCtoBanner(npc.BannerID());
 					if (banner > 0 && !npc.boss)
 						pool = "NPC/Banner/" + banner;
 				}
 				int clue = ClueAspect(npc.type, ResearchData.BossClues.TryGetValue(npc.type, out int ca) ? ca : -1);
-				target = new ScanTarget(key, pool, pts, npc.Center, 1L << 40 | (uint)npc.whoAmI, clue >= 0 ? npc.type : -1, clue, npc.type); // Type: M4 T0 0-16 (first-scan callback)
+				target = new ScanTarget(key, pool, pts, npc.Center, 1L << 40 | (uint)npc.whoAmI, clue >= 0 ? npc.type : -1, clue, npc.type) {
+					Study = FieldStudy.Creature(npc.type, banner),
+				};
 				return true;
 			}
 
@@ -74,12 +81,17 @@ namespace ArcaneResonance.Content.Research
 			Vector2 tileCenter = new(i * 16 + 8, j * 16 + 8);
 			long anchor = 3L << 40 | (long)i << 20 | (uint)j;
 			if (tile.HasTile && !tile.IsActuated) {
+				ModTile mod = TileLoader.GetTile(tile.TileType);
 				if (!ResearchData.Tiles.TryGetValue(tile.TileType, out (int, int)[] pts))
-					pts = GuessTile(tile.TileType);
+					pts = mod switch {
+						HerbTileBase herb => Ingredients(herb.HarvestType, 1) ?? ResearchData.Tiles[TileID.MatureHerbs],
+						ManaBloomTile => ResearchData.Tiles[TileID.MatureHerbs],
+						_ => GuessTile(tile.TileType),
+					};
 				if (pts == null)
 					return false;
 				string key = TileKey(tile.TileType);
-				target = new ScanTarget(key, key, pts, tileCenter, anchor, -1, -1);
+				target = new ScanTarget(key, key, pts, tileCenter, anchor, -1, -1) { Study = FieldStudy.PlantOrBlock(tile, mod) };
 				return true;
 			}
 			if (tile.LiquidAmount > 0 && tile.LiquidType < ResearchData.Liquids.Length) {
@@ -92,7 +104,7 @@ namespace ArcaneResonance.Content.Research
 				for (int s = 0; s < ResearchData.Sky.Length; s++) {
 					(string name, (int, int)[] pts) = ResearchData.Sky[s];
 					if (name == sky) {
-						target = new ScanTarget("Sky/" + name, "Sky/" + name, pts, mouse, 4L << 40 | (uint)s, -1, -1);
+						target = new ScanTarget("Sky/" + name, "Sky/" + name, pts, mouse, 4L << 40 | (uint)s, -1, -1) { Study = FieldStudy.Sky(name) };
 						return true;
 					}
 				}
@@ -125,18 +137,27 @@ namespace ArcaneResonance.Content.Research
 
 		// ---------- points ----------
 
+		// In the garden the plant reveals its ingredients. A harvested item still gives the usual double yield.
+		private static (int, int)[] Ingredients(int type, int scale)
+		{
+			AspectList aspects = AspectSystem.GetItemAspects(type);
+			if (aspects == null || aspects.Count == 0)
+				return null;
+			var points = new (int, int)[aspects.Count];
+			int i = 0;
+			foreach (var pair in aspects.Entries)
+				points[i++] = (pair.Key, pair.Value * scale);
+			return points;
+		}
+
 		/// <summary>Points of a dropped item: our table, then AspectSystem's table x2, then the placed tile, then a guess.</summary>
 		public static (int aspect, int amount)[] ItemPoints(Item item)
 		{
 			if (ResearchData.Items.TryGetValue(item.type, out (int, int)[] pts))
 				return pts;
-			AspectList table = AspectSystem.GetItemAspects(item.type);
-			if (table != null && table.Count > 0) {
-				var list = new List<(int, int)>();
-				foreach ((int a, int n) in table.Entries)
-					list.Add((a, n * 2));
-				return list.ToArray();
-			}
+			pts = Ingredients(item.type, 2);
+			if (pts != null)
+				return pts;
 			if (item.createTile >= TileID.Dirt && ResearchData.Tiles.TryGetValue(item.createTile, out pts))
 				return pts;
 			return GuessItem(item);

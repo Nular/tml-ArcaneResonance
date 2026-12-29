@@ -2,8 +2,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using ArcaneResonance.Common.Data;
+using ArcaneResonance.Common.Fx;
 using ArcaneResonance.Common.Net;
 using ArcaneResonance.Common.Save;
+using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.ID;
@@ -29,6 +31,12 @@ namespace ArcaneResonance.Content.Alchemy
 		/// <summary>Species of a cross. Fixed crosses first; otherwise one of the parents at random.</summary>
 		public static byte Cross(byte a, byte b)
 		{
+			byte hybrid = Hybrid(a, b);
+			return hybrid != None ? hybrid : Main.rand.NextBool() ? a : b;
+		}
+
+		internal static byte Hybrid(byte a, byte b)
+		{
 			if ((a == Emberbloom && b == Rainlily) || (a == Rainlily && b == Emberbloom))
 				return Smokedew; // fire over water = smoke dew (plan.md 4.3: 蜂王 offering)
 			if ((a == Vineheart && b == Gloommoss) || (a == Gloommoss && b == Vineheart))
@@ -39,7 +47,7 @@ namespace ArcaneResonance.Content.Alchemy
 			// M3 T2-D: light over air = the morning star flower (the one light-side cross).
 			if ((a == Haloorchid && b == Windbell) || (a == Windbell && b == Haloorchid))
 				return Dawnstar;
-			return Main.rand.NextBool() ? a : b;
+			return None;
 		}
 
 		private static readonly Dictionary<byte, int> seedOf = new();
@@ -145,13 +153,7 @@ namespace ArcaneResonance.Content.Alchemy
 				int x = r.ReadInt16(), y = r.ReadInt16();
 				ServerPlant(from, x, y, SeedData.Read(r));
 			});
-			ArcaneNet.Register(AlchemyMsg.PlantData, NetReceiver.Client, (r, from) => {
-				var at = new Point16(r.ReadInt16(), r.ReadInt16());
-				if (r.ReadBoolean())
-					plants[at] = new PlantData(SeedData.Read(r), SeedData.Read(r));
-				else
-					plants.Remove(at);
-			});
+			ArcaneNet.Register(AlchemyMsg.PlantData, NetReceiver.Client, (r, from) => ReadChange(r));
 		}
 
 		public override void PostSetupContent() => HerbSpecies.Build();
@@ -166,13 +168,77 @@ namespace ArcaneResonance.Content.Alchemy
 
 		// ---------- server / single player ----------
 
-		public static void Set(int i, int j, PlantData data)
+		private static bool FlowerAt(int x, int y, out SeedData seed)
+		{
+			seed = default;
+			if (!WorldGen.InWorld(x, y, 1))
+				return false;
+			Tile t = Main.tile[x, y];
+			if (!t.HasTile || t.IsActuated || TileLoader.GetTile(t.TileType) is not HerbTileBase herb ||
+				herb.Species == HerbSpecies.None || HerbTileBase.Stage(t) < HerbTileBase.MatureStage)
+				return false;
+			seed = SeedAt(x, y, herb.Species);
+			return true;
+		}
+
+		private static IEnumerable<(Point16 at, SeedData seed)> Neighbours(Point16 at)
+		{
+			for (int dy = -1; dy <= 1; dy++)
+				for (int dx = -2; dx <= 2; dx++)
+					if ((dx != 0 || dy != 0) && FlowerAt(at.X + dx, at.Y + dy, out SeedData seed))
+						yield return (new Point16(at.X + dx, at.Y + dy), seed);
+		}
+
+		// Natural pollination takes one neighbour. Gust reverses this: aim at one donor to reach all neighbours.
+		internal static void NaturalPollination(int i, int j, byte species)
+		{
+			if (TryGet(i, j, out PlantData mine) && mine.Pollinated)
+				return;
+			SeedData self = SeedAt(i, j, species);
+			foreach (var donor in Neighbours(new Point16(i, j))) {
+				Set(i, j, new PlantData(self, HerbTraits.Cross(self, donor.seed)), donor.at);
+				return;
+			}
+		}
+
+		internal static void ScatterPollen(int cx, int cy, int radius)
+		{
+			Point16 donor = default;
+			SeedData seed = default;
+			int nearest = int.MaxValue;
+			for (int dx = -radius; dx <= radius; dx++) {
+				for (int dy = -radius; dy <= radius; dy++) {
+					int d = dx * dx + dy * dy;
+					if (d >= nearest || !FlowerAt(cx + dx, cy + dy, out SeedData candidate))
+						continue;
+					nearest = d;
+					donor = new Point16(cx + dx, cy + dy);
+					seed = candidate;
+				}
+			}
+			if (nearest == int.MaxValue)
+				return;
+			foreach (var (at, other) in Neighbours(donor)) {
+				// A stray natural cross shouldn't block the player from breeding a new species.
+				// Repeated casts over an established pairing keep the same inherited traits.
+				if (plants.TryGetValue(at, out PlantData plant) && plant.Pollinated) {
+					byte hybrid = HerbSpecies.Hybrid(seed.Species, other.Species);
+					if (hybrid == HerbSpecies.None || hybrid == plant.Pollen.Species)
+						continue;
+				}
+				Set(at.X, at.Y, new PlantData(other, HerbTraits.Cross(other, seed)), donor);
+			}
+		}
+
+		public static void Set(int i, int j, PlantData data) => Set(i, j, data, null);
+
+		private static void Set(int i, int j, PlantData data, Point16? donor)
 		{
 			var at = new Point16(i, j);
 			if (!plants.ContainsKey(at) && plants.Count >= MaxEntries)
 				return;
 			plants[at] = data;
-			Broadcast(at, data);
+			Broadcast(at, data, donor);
 		}
 
 		public static void Remove(int i, int j)
@@ -182,19 +248,70 @@ namespace ArcaneResonance.Content.Alchemy
 				Broadcast(at, null);
 		}
 
-		private static void Broadcast(Point16 at, PlantData? data)
+		private static void Broadcast(Point16 at, PlantData? data, Point16? donor = null)
 		{
-			if (Main.netMode != NetmodeID.Server)
+			if (Main.netMode != NetmodeID.Server) {
+				if (donor.HasValue)
+					PollenFx(donor.Value, at);
 				return;
+			}
 			ModPacket p = ArcaneNet.Start(AlchemyMsg.PlantData);
+			WriteChange(p, at, data, donor ?? at);
+			p.Send();
+		}
+
+		// Only live changes carry the short flight from the donor. Loading or joining never replays it.
+		internal static void WriteChange(BinaryWriter p, Point16 at, PlantData? data, Point16 donor)
+		{
 			p.Write(at.X);
 			p.Write(at.Y);
 			p.Write(data.HasValue);
 			if (data.HasValue) {
 				data.Value.Seed.Write(p);
 				data.Value.Pollen.Write(p);
+				if (data.Value.Pollinated) {
+					p.Write((sbyte)(donor.X - at.X));
+					p.Write((sbyte)(donor.Y - at.Y));
+				}
 			}
-			p.Send();
+		}
+
+		internal static void ReadChange(BinaryReader r)
+		{
+			var at = new Point16(r.ReadInt16(), r.ReadInt16());
+			if (!r.ReadBoolean()) {
+				plants.Remove(at);
+				return;
+			}
+			var data = new PlantData(SeedData.Read(r), SeedData.Read(r));
+			plants[at] = data;
+			if (data.Pollinated)
+				PollenFx(new Point16(at.X + r.ReadSByte(), at.Y + r.ReadSByte()), at);
+		}
+
+		private static void PollenFx(Point16 from, Point16 to)
+		{
+			if (Main.dedServ)
+				return;
+			Vector2 a = new(from.X * 16 + 8, from.Y * 16 + 3);
+			Vector2 b = new(to.X * 16 + 8, to.Y * 16 + 3);
+			Vector2 screen = a - Main.screenPosition;
+			if (screen.X < -64 || screen.X > Main.screenWidth + 64 || screen.Y < -64 || screen.Y > Main.screenHeight + 64)
+				return;
+			Vector2 middle = (a + b) * 0.5f;
+			float radius = (a - middle).Length();
+			float intensity = FxSafety.Intensity(Main.myPlayer, middle, radius + 8f);
+			int n = FxQuality.Particles(5);
+			for (int k = 0; k < n; k++) {
+				int life = 18 + k * 3;
+				FxParticles.Spawn(new FxParticle {
+					Position = a, Anchor = middle, Radius = radius, Angle = (a - middle).ToRotation(),
+					AngularSpeed = (a.X < b.X ? MathHelper.Pi : -MathHelper.Pi) / life,
+					Motion = FxMotion.Orbit, MaxLife = life, Scale = 0.16f, ScaleEnd = 0.24f,
+					Color = k % 2 == 0 ? new Color(255, 222, 90) : new Color(190, 255, 148),
+					Sprite = k % 2 == 0 ? FxSprite.Spark : FxSprite.Glow, Glow = true, Intensity = intensity,
+				});
+			}
 		}
 
 		/// <summary>Client side of planting a special seed: tells the server what the new plant grew from.</summary>

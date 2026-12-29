@@ -145,16 +145,15 @@ namespace ArcaneResonance.Content.Ritual
 
 		public override void AddRecipes()
 		{
-			// shortcut (design 5.7.4 "阶段门槛"): no research note pipeline for S3 yet (the hex board is mid-rework by
-			// another task), so this gates on the world flag directly, same effect as 装订2锡阶's own stage gate.
-			CreateRecipe()
-				.AddIngredient(ItemID.StoneBlock, 10)
-				.AddIngredient(ItemID.GoldBar, 2)
-				.AddTile(TileID.WorkBenches)
-				.AddCondition(new Condition(
-					ModContent.GetInstance<ArcaneResonance>().GetLocalization("Conditions.NeedsSlimeKing", () => "Requires: King Slime defeated"),
-					() => NPC.downedSlimeKing))
-				.Register();
+			var available = new Condition(Mod.GetLocalization("Conditions.NeedsSlimeKing"), Common.Casting.BindingStage.Gate[0]);
+			foreach (int bar in new[] { ItemID.GoldBar, ItemID.PlatinumBar }) {
+				CreateRecipe()
+					.AddIngredient(ItemID.StoneBlock, 10)
+					.AddIngredient(bar, 2)
+					.AddTile(TileID.WorkBenches)
+					.AddCondition(available)
+					.Register();
+			}
 		}
 	}
 

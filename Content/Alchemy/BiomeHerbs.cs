@@ -228,18 +228,24 @@ namespace ArcaneResonance.Content.Alchemy
 		public const int WildChance = 4000;
 		public const int Spacing = 6;
 
+		// Crimson grass hosts both Gloommoss and Redvein. Give each eligible parent the same chance.
+		internal static BiomeHerbDef WildParent(int type, int y)
+		{
+			BiomeHerbDef pick = null;
+			int count = 0;
+			foreach (BiomeHerbDef d in BiomeHerbs.Table)
+				if ((d.WildSoil == type || d.WildSoil2 == type) && d.WildDepth(y) && Main.rand.Next(++count) == 0)
+					pick = d;
+			return pick;
+		}
+
 		public override void RandomUpdate(int i, int j, int type)
 		{
 			// Placing a wild herb changes the world: obey the server setting and the protected areas (review 3.7).
 			if (!Main.rand.NextBool(WildChance) || !Common.Configs.ArcaneServerConfig.Instance.AllowWorldChanges
 				|| Common.Aura.Dissonance.Protected(new Point(i, j - 1)))
 				return;
-			BiomeHerbDef def = null;
-			foreach (BiomeHerbDef d in BiomeHerbs.Table)
-				if ((d.WildSoil == type || d.WildSoil2 == type) && d.WildDepth(j)) {
-					def = d;
-					break;
-				}
+			BiomeHerbDef def = WildParent(type, j);
 			if (def == null || !WorldGen.InWorld(i, j - 1, Spacing + 2))
 				return;
 			Tile above = Main.tile[i, j - 1];

@@ -22,7 +22,7 @@ namespace ArcaneResonance.Content.Codex
 				.Item<WitheringSigil>().Npc(NPCID.Plantera).Npc(NPCID.PlanterasHook).Npc(NPCID.PlanterasTentacle)
 				.See("research.n_dawndusk", "herbs.withering", "arcana.signature", "alchemy.crystal_aspects");
 			E("herbs.withering", "herbs").TextPrefix("M3ArcanaWithering")
-				.Locked(R(DualismResearch.HerbWitherbloom))
+				.Locked(Any(R(DualismResearch.HerbWitherbloom), FoundCrop("Witherbloom")))
 				.Item(ItemNamed("Witherbloom")).Item(ItemNamed("WitherbloomSeeds")).Item(ItemNamed("Gloommoss")).Item(ItemNamed("GloommossSeeds"))
 				.Tile(TileNamed("WitherbloomTile")).Tile(TileNamed("GloommossTile"))
 				.See("herbs.biome", "arcana.plantera", "research.n_dawndusk");

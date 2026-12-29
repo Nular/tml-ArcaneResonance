@@ -164,7 +164,7 @@ internal static partial class FirstStepsRegression
 
 	private static void ClearSite()
 	{
-		for (int x = Left - 6; x <= Left + 7; x++)
+		for (int x = Left - RiteDiagram.SearchHalfWidth; x <= Left + RiteDiagram.SearchHalfWidth + 1; x++)
 			for (int y = Top; y <= Top + 2; y++)
 				Main.tile[x, y].ClearEverything();
 	}

@@ -1,4 +1,4 @@
-Ritual.CounterLine: 棱镜一转，光回头找它的主人。
+Ritual.CounterLine: 镜面朝向激光眼，站在光弧后面！
 
 Items: {
 	TwinPrismSigil: {
@@ -6,8 +6,8 @@ Items: {
 		Tooltip:
 			'''
 			两面棱镜浮在身前 16 秒，向最近的敌人射光弹
-			激光眼的激光碰到棱镜，折回去烧它自己
-			“激光眼的激光碰到棱镜，会折回去打它自己。”
+			克制激光眼后，身前会展开一道朝向它的光弧
+			激光碰到光弧或棱镜，会折回去打它自己
 			'''
 		CoreLine: 阵核：{0}
 		ResidualLine: 残印：没有克制效果
@@ -17,7 +17,7 @@ Items: {
 Buffs: {
 	PrismBeamDebuff: {
 		DisplayName: 双镜棱光
-		Description: 它的激光碰到棱镜，就折回来
+		Description: 激光碰到光弧或棱镜就会折回
 	}
 }
 

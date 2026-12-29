@@ -1,7 +1,9 @@
+using System.Collections.Generic;
 using System.Linq;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Data;
 using ArcaneResonance.Content.Alchemy;
+using ArcaneResonance.Content.Research;
 using Terraria;
 using Terraria.ID;
 
@@ -20,6 +22,57 @@ namespace ArcaneResonance.Content.Ritual
 			if (npc == 0 || Signatures.Get(npc) is not { RandomPool: null } sig)
 				return null;
 			return new SigilAdvice(kind, npc, sig);
+		}
+
+		// A two-aspect match is enough even on a three-aspect signature. Test only the clues
+		// actually learned here, or a recommendation could give away the world's remaining roll.
+		internal static Signature Revealed(Signature sig, IReadOnlyCollection<int> clues)
+		{
+			if (sig == null || clues.Count < Signatures.CounterMinimum)
+				return null;
+			return sig with { Aspects = sig.Aspects.Intersect(clues).ToArray() };
+		}
+
+		internal static Item FindMatch(Player player, Signature revealed)
+		{
+			if (revealed == null)
+				return null;
+			Item crystal = null;
+			for (int i = 0; i < Main.InventorySlotsTotal; i++) {
+				var item = player.inventory[i];
+				if (item.IsAir)
+					continue;
+				if (item.ModItem is SigilItemBase seal && Signatures.Match(revealed, seal.Data) >= Signatures.CounterMinimum)
+					return item;
+				if (crystal == null && item.ModItem is ArcaneCrystal c &&
+					Signatures.Match(revealed, new SigilData(c.Data, revealed.Form, false)) >= Signatures.CounterMinimum)
+					crystal = item;
+			}
+			return crystal;
+		}
+
+		internal static string BagHint(Player player, Signature sig, IReadOnlyCollection<int> clues)
+		{
+			Item item = FindMatch(player, Revealed(sig, clues));
+			return item?.ModItem switch {
+				SigilItemBase seal => RitualNet.Text("Rite.BagSigil").Format(item.Name, seal.Data.Core.AspectText),
+				ArcaneCrystal c => RitualNet.Text("Rite.BagCrystal").Format(c.Data.AspectText, RitualNet.Text("Rite.Forms." + sig.Form).Value),
+				_ => null
+			};
+		}
+
+		internal static IEnumerable<string> OtherTargets(Player player, SigilItemBase seal)
+		{
+			if (seal.Data.Residual || seal.Data.Core.IsEmpty)
+				yield break;
+			foreach (var (boss, clues, sig) in player.Research().Clues.Current()) {
+				if (sig?.Form != seal.Data.Form || Signatures.Match(Revealed(sig, clues), seal.Data) < Signatures.CounterMinimum)
+					continue;
+				int type = ScanTargets.NpcType(boss);
+				if (type == NPCID.KingSlime && seal is MountainSealSigil || type == NPCID.EyeofCthulhu && seal is MirrorVeilSigil)
+					continue; // Already covered by the item's own timing advice.
+				yield return Lang.GetNPCNameValue(type);
+			}
 		}
 
 		internal string BossName => Lang.GetNPCNameValue(Boss);

@@ -13,8 +13,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SkySeal
 {
 	/// <summary>
 	/// 天穹封印 debugger actions (plan 2.3 step 7). Server / single player, DebugTools on only:
-	///   天穹：全套   sets the Lunatic Cultist as defeated and a new moon night, gives a star core 虚·律·乱 (and a 虚·律 pair crystal to see the refusal), the chain stakes,
-	///                the rite core, chalk, the offerings (4 x 10 fragments, 4 embers, 1 celestial draught), the summon bells and a ready sigil;
+	///   天穹：全套   sets the Lunatic Cultist as defeated, gives a star core 虚·律·乱 (and a 虚·律 pair crystal to see the refusal), the chain stakes,
+	///                the rite core, chalk, the offerings (4 embers, 1 celestial draught) and a ready sigil;
 	///                in single player it also opens the seal diagram and the arcanum.
 	///   天穹：传送到太空层（单人）   puts the player in the sky layer (the star core rite and the seal are made there).
 	///   天穹：补齐共振余烬   gives the embers the bag lacks (what the four pillar sigils would leave).
@@ -24,7 +24,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SkySeal
 	{
 		public override void OnModLoad()
 		{
-			ArcaneDebugger.RegisterAction("天穹：全套（新月夜、星核晶、锁链桩、祭品、四枚余烬、铃座、现成秘印）", Kit);
+			ArcaneDebugger.RegisterAction("天穹：全套（星核晶、锁链桩、祭品、四枚余烬、现成秘印）", Kit);
 			ArcaneDebugger.RegisterAction("天穹：传送到太空层（仅单人）", ToSpace);
 			ArcaneDebugger.RegisterAction("天穹：补齐共振余烬（背包里没有的才给）", Embers);
 			ArcaneDebugger.RegisterAction("天穹：报告克制冻结（核心上剩几秒、已冻结几秒）", p => ArcaneDebugger.Reply(p, Counters.CounterLinkSync.HoldReport()));
@@ -35,9 +35,6 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SkySeal
 			var src = player.GetSource_Misc("ArcaneDebugger");
 			NPC.downedAncientCultist = true;
 			Main.hardMode = true;
-			Main.moonPhase = 4;
-			Main.dayTime = false;
-			Main.time = 0;
 			if (Main.netMode == NetmodeID.Server)
 				NetMessage.SendData(MessageID.WorldData);
 
@@ -59,9 +56,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SkySeal
 				ap.Unlock(SkySealRite.ArcanumId);
 				tail = "封锁阵图和秘仪“天穹封印”已解锁。";
 			}
-			ArcaneDebugger.Reply(player, "天穹全套：已设教徒已败、新月夜，并发放物品。" + tail
-				+ "布阵：必须在太空层（先用“天穹：传送到太空层”）；锁链桩每边 2 座，粉笔 8 枚，阵核放星核晶（放 虚·律 双晶则预览红字拒绝）；仪式 120 秒。"
-				+ "对月总：用“召唤：月亮领主”，月总来后放秘印，头顶出台词；下一束死亡射线转得慢（约 70%），再下一束恢复。");
+			ArcaneDebugger.Reply(player, "天穹全套：已设教徒已败，并发放物品。" + tail
+				+ $"布阵：必须在太空层（先用“天穹：传送到太空层”）；锁链桩每边 2 座，粉笔 8 枚，阵核放星核晶（放 虚·律 双晶则预览红字拒绝）；不限时辰，仪式 {SkySealRite.BuildTicks / 60} 秒。"
+				+ "对月总：用“召唤：月亮领主”，月总来后放秘印，头顶出台词；星核封住第一束死亡射线，再下一束恢复。");
 		}
 
 		private static void ToSpace(Player player)

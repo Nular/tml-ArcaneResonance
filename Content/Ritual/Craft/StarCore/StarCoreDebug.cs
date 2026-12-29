@@ -11,7 +11,7 @@ namespace ArcaneResonance.Content.Ritual.Craft.StarCore
 	/// <summary>
 	/// 星核仪式 debugger action (plan 2.3 step 7), registered through <see cref="ArcaneDebugger.RegisterAction"/>. Server / single player, DebugTools on only:
 	///   星核仪式：全套   sets the Lunatic Cultist as defeated and the time to night, gives the altars, chalk, the rite core, the offerings for three runs and three pairs
-	///                    of crystals (one makes 虚·律·乱, one 火·土·律, one is refused with "星数不合"); in single player it also opens the note and the rite.
+	///                    of crystals (one makes 虚·律·混, one 火·土·律, one is refused with "星数不合"); in single player it also opens the note and the rite.
 	/// Space is not reachable by a command here; fly up (or use the "天穹：全套" action's teleport) before starting.
 	/// </summary>
 	public sealed class StarCoreDebug : ModSystem
@@ -32,7 +32,7 @@ namespace ArcaneResonance.Content.Ritual.Craft.StarCore
 				NetMessage.SendData(MessageID.WorldData);
 
 			int magma = CrystalCraft.IdOf("Magma");
-			// Pair 1: 虚 + 律·乱 = 虚·律·乱 (the Moon Lord). Pair 2: 熔 (火·土) + 律 = 火·土·律 (the Golem). Pair 3: 虚 + 虚 = only 1 aspect: refused.
+			// Pair 1: 虚 + 律·混 = 虚·律·混 (the Moon Lord). Pair 2: 熔 (火·土) + 律 = 火·土·律 (the Golem). Pair 3: 虚 + 虚 = only 1 aspect: refused.
 			player.QuickSpawnItem(src, Crystal(AspectRegistry.Void, AspectRegistry.None));
 			player.QuickSpawnItem(src, Crystal(AspectRegistry.Order, AspectRegistry.Chaos));
 			player.QuickSpawnItem(src, Crystal(magma, AspectRegistry.None));
@@ -42,8 +42,7 @@ namespace ArcaneResonance.Content.Ritual.Craft.StarCore
 			player.QuickSpawnItem(src, ModContent.ItemType<QiyaoAltarItem>(), 8);
 			player.QuickSpawnItem(src, ModContent.ItemType<RiteCoreItem>());
 			player.QuickSpawnItem(src, ModContent.ItemType<ChalkItem>(), 20);
-			player.QuickSpawnItem(src, ItemID.FragmentStardust, 15);
-			player.QuickSpawnItem(src, ItemID.FragmentNebula, 15);
+			player.QuickSpawnItem(src, ItemID.FallenStar, 15);
 			player.QuickSpawnItem(src, ModContent.ItemType<SoulSealCommon>(), 3);
 
 			string tail = "研究需自己做（多人时研究在你自己的客户端，服务器改不了）。";
@@ -54,8 +53,8 @@ namespace ArcaneResonance.Content.Ritual.Craft.StarCore
 				tail = "笔记「三星同照」和星核仪式已解锁。";
 			}
 			ArcaneDebugger.Reply(player, "星核仪式全套：已设教徒已败、夜晚，并发放物品。" + tail
-				+ "布阵：七曜台每边 3 座，粉笔 16 枚，阵心放 虚晶（或 熔晶），右键阵心；工件格放另一颗（律·乱双晶，或 律晶），再点一次开始。必须在太空层；仪式 120 秒。"
-				+ "三对晶体：虚＋律·乱 → 虚·律·乱；熔＋律 → 火·土·律；虚＋虚 → 预览红字“星数不合”，不能开始。");
+				+ $"布阵：七曜台每边 3 座，粉笔 16 枚，阵心放 虚晶（或 熔晶），右键阵心；工件格放另一颗（律·混双晶，或 律晶），再点一次开始。必须在太空层；仪式 {StarCoreRite.Seconds} 秒。"
+				+ "三对晶体：虚＋律·混 → 虚·律·混；熔＋律 → 火·土·律；虚＋虚 → 预览红字“星数不合”，不能开始。");
 		}
 	}
 }

@@ -21,7 +21,7 @@ Items: {
 
 	Dawnstar: {
 		DisplayName: 晨星花
-		// Tooltip: ""
+		Tooltip: 放进装水的贤者之釜，空手右键融出光，再添烟露草和枯荣花
 	}
 
 	DawnstarSeeds: {

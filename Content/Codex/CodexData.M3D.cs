@@ -23,12 +23,12 @@ namespace ArcaneResonance.Content.Codex
 		private static void M3D()
 		{
 			E("herbs.light", "herbs").TextPrefix("M3D")
-				.Locked(R(DualismResearch.HerbLight))
+				.Locked(Any(R(DualismResearch.HerbLight), FoundCrop("Dawnstar")))
 				.Item(ItemNamed("Haloorchid")).Item(ItemNamed("HaloorchidSeeds")).Item(ItemNamed("Dawnstar")).Item(ItemNamed("DawnstarSeeds"))
 				.Tile(TileNamed("HaloorchidTile")).Tile(TileNamed("DawnstarTile"))
 				.See("herbs.biome", "herbs.redvein", "research.n_lightlaw", "alchemy.m3_draughts");
 			E("herbs.redvein", "herbs").TextPrefix("M3D")
-				.Locked(R(DualismResearch.HerbRedvein))
+				.Locked(Any(R(DualismResearch.HerbRedvein), FoundCrop("Redvein")))
 				.Item(ItemNamed("Redvein")).Item(ItemNamed("RedveinSeeds")).Tile(TileNamed("RedveinTile"))
 				.See("herbs.biome", "herbs.withering", "research.n_shadowdecay", "alchemy.elixir");
 			E("research.n_lightlaw", "research").TextPrefix("M3D")

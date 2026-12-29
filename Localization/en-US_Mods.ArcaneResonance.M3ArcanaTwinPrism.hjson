@@ -1,4 +1,4 @@
-Ritual.CounterLine: The prism turns - and the light goes back to its maker.
+Ritual.CounterLine: The mirror faces Retinazer. Get behind the arc!
 
 Items: {
 	TwinPrismSigil: {
@@ -6,8 +6,8 @@ Items: {
 		Tooltip:
 			'''
 			Two prisms float before you for 16 s and throw light bolts at the nearest enemies
-			A laser eye beam that touches a prism turns back and burns its maker
-			"A laser eye beam that hits a prism turns back and hits the eye."
+			Counter Retinazer to form an arc facing it
+			The arc and both prisms reflect lasers back at Retinazer
 			'''
 		CoreLine: Core: {0}
 		ResidualLine: Residual sigil: no counter effect
@@ -17,7 +17,7 @@ Items: {
 Buffs: {
 	PrismBeamDebuff: {
 		DisplayName: Twin Prism
-		Description: Its lasers turn back when they touch a prism
+		Description: The arc and both prisms reflect lasers
 	}
 }
 

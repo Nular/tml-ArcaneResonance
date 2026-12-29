@@ -54,7 +54,7 @@ Common.ConfigHostOnly: Only the host can change Arcane Resonance world settings.
 Conditions: {
 	NeedsResearch: Requires research: {0}
 	DebugTools: Requires the DebugTools server setting
-	NeedsSlimeKing: Requires King Slime defeated
+	NeedsSlimeKing: Defeat King Slime, Eye of Cthulhu, Eater of Worlds, Brain of Cthulhu or Skeletron, or enter Hardmode
 }
 
 Research: {
@@ -451,7 +451,7 @@ Research: {
 		RebindTin: {
 			Name: Rite of the Tin Tier
 			Body: Research this note to rebind a book to the tin tier. Start the rite on the surface in daytime. The core must contain Order, and the offerings include a Fire-Order Draught.
-			Gate: defeat the Slime King
+			Gate: defeat King Slime, Eye of Cthulhu, Eater of Worlds, Brain of Cthulhu or Skeletron, or enter Hardmode
 		}
 
 		RebindIron: {
@@ -462,7 +462,7 @@ Research: {
 
 		RebindCopper: {
 			Name: Rite of the Copper Tier
-			Body: After hardmode begins, you can rebind a glyph book to the copper tier. Start the rite on the surface at dawn or dusk.
+			Body: Copper lets you cast two spells at once and equip seals. Save 2 Smokedew and start the rite on the surface at dawn or dusk.
 			Gate: enter hardmode
 		}
 
@@ -712,10 +712,10 @@ Alchemy: {
 			Discord: Discord land
 			Tower: Tower ({0})
 			Node: Node ({0})
-			Lava: Lava
-			Water: Water
+			Lava: Lava ({0})
+			Water: Water ({0})
 			Shimmer: Shimmer (Water)
-			Honey: Honey
+			Honey: Honey ({0})
 			Tendency: Tendency ({0})
 			Soil: Ground ({0})
 			Earth: Earth by default
@@ -773,7 +773,7 @@ Glyphs: {
 			'''
 		SlotSwitched: Page {0}: {1}
 		PresetChanged: Page {0} now holds {1}
-		Locked: This page needs research. Rewrite it at a Research Table or switch pages.
+		Locked: This page has a glyph or seal you haven't learned. Edit it in Assembly or right-click to turn the page.
 		TooMany: This server’s projectile limit is full.
 		StarterLearned: You learn the first glyphs: {0}
 		CoreInserted: Book core set: {0}
@@ -880,7 +880,7 @@ Glyphs: {
 			Dig: Mines blocks where the spell hits and follows connected veins of ore
 			Push: Knocks enemies away and clears grass and cobwebs
 			Foot: Leaves a circle at your feet that strikes nearby enemies 3 times
-			Heal: Restores your life when the spell lands and heals teammates near the landing spot
+			Heal: Heals you and nearby teammates on landing. Helps saplings and herbs grow
 			Disrupt: Confuses regular enemies and can flip a switch or lever near where the spell lands
 			Soak: Soaks and briefly slows enemies. Turns the surface of lava into obsidian
 			Drain: Restores mana on enemy hits and drains liquid near where the spell lands
@@ -888,9 +888,9 @@ Glyphs: {
 			Light: Marks enemies to take more damage, lights up the landing spot and reveals ore
 			Corrode: Poisons enemies and lowers their defense, and clears thorns and cobwebs
 			Root: Slows enemies and grows grass on exposed dirt and mud near where the spell lands
-			Gust: Tosses regular enemies susceptible to knockback into the air and briefly grants Featherfall
+			Gust: Lifts regular enemies prone to knockback, grants brief Featherfall and blows pollen to nearby herbs
 			Shatter: Lowers enemy defense and breaks ice blocks near where the spell lands
-			Purify: Cleanses some Dissonance where the spell lands and deals extra damage to discord creatures
+			Purify: Cleanses Dissonance on impact. Deals 25% more damage to discord creatures, tide monsters, rifts and the Off-Key One
 			Area: Widens the spell's reach and makes bolts explode when they disappear
 			Split: Each primary shot ends in 3 shards. Each carries the spell’s effects and deals 40% damage
 			Seek: Bolts home in on enemies. Touch and Strike aim at nearby enemies
@@ -1355,6 +1355,17 @@ Ritual: {
 		SigilMatch: This will make a full sigil. The crystal matches the signature of {0}.
 		SigilMismatch: This will make a full sigil, but it cannot counter {0}. Shift + right-click to take the crystal back. Use one with {1}.
 		SigilUnmatched: Cannot counter {0}. The core needs {1}
+		BagSigil: "Matching sigil  {0} ({1})"
+		BagCrystal: "{0} crystal matches. Try a full {1} sigil"
+		KnownMatches: "Matches known signatures  {0}"
+		Forms: {
+			Burst: Burst
+			Domain: Domain
+			Seal: Seal
+			Mirror: Mirror
+			Anchor: Anchor
+			Summon: Summon
+		}
 		UseMirror: Aim at {0} in phase two and cast within {1} tiles
 		UseMountain: Aim at {0} and cast within {1} tiles
 		Confirm: Right-click again within {0} seconds to pay and begin.
@@ -1449,7 +1460,7 @@ Items: {
 			'''
 			Hold the use button on something within 15 tiles for 1 second to read its aspects
 			Tiles, liquids, dropped items, creatures and the open sky all work
-			Each kind gives less every time you read it
+			Each kind grants points up to 3 times. Try a sunflower to learn a glyph
 			'''
 	}
 
@@ -1750,12 +1761,12 @@ Items: {
 
 	SmokedewSeeds: {
 		DisplayName: Smokedew Seeds
-		Tooltip: ""
+		Tooltip: Bred from Emberbloom and Rainlily. Scan the flowers with an Observation Prism
 	}
 
 	Smokedew: {
 		DisplayName: Smokedew
-		Tooltip: ""
+		Tooltip: Slumber Cloud and Copper rebinding each take 2. Keep seeds for another crop
 	}
 
 	EmbermossItem: {
@@ -2016,8 +2027,8 @@ Tiles: {
 	ChainStakeTile.MapEntry: Chain Stake
 	BurstPedestalTile.MapEntry: Triangle Pedestal
 	BrokenPathStoneTile.MapEntry: Broken Path Stone
-	QiyaoAltarTile.MapEntry: Qiyao Altar Tile
-	DeepPoolTile.MapEntry: Deep Pool Tile
+	QiyaoAltarTile.MapEntry: Seven Luminaries Altar
+	DeepPoolTile.MapEntry: Deep Pool
 }
 
 NPCs: {
@@ -2027,23 +2038,28 @@ NPCs: {
 		DisplayName: Scholar
 
 		TownNPCMood: {
-			Content: I am content.
-			NoHome: I hate having no home.
-			FarFromHome: I am too far from home.
-			LoveSpace: I love having this much space.
-			DislikeCrowded: I don't like being this crowded.
-			HateCrowded: I hate being this crowded.
-			LikeNPC_Princess: I like {NPCName}.
-			Princess_LovesNPC: I like {NPCName}.
+			Content: It's quiet here. I can finish another chapter.
+			NoHome: Find me a room with space for a desk, would you?
+			FarFromHome: I left my notes at home. That's a long walk back.
+			LoveSpace: I can finally spread my maps out on the floor.
+			DislikeCrowded: I can hear every word they say next door.
+			HateCrowded: One more neighbor and I'll have to read on the roof.
+			LikeNPC_Princess: "{NPCName} always asks questions I never thought of."
+			Princess_LovesNPC: I love hearing about {NPCName}'s expeditions.
 		}
 
-		Census.SpawnCondition: Conditions unknown
+		Census.SpawnCondition: Have a player complete a research note.
 	}
 
 	WitchNpc: {
 		Dialogue: {
 			Greeting: Mind that pot. Anything that bubbles in this house is either supper or a curse.
 			Herbs: Herbs listen to the moon and the aura more than to the gardener. Night and dense aura change how they grow.
+			FieldMend: Still waiting for flowers? Try your prism on a sunflower. Seedlings like what it teaches you.
+			FieldGust: Want to blow pollen onto the next plant? Point your prism at a clear daytime sky.
+			FieldPollen: Plant Emberbloom next to Rainlily. Try Updraft and see what seed the other plant bears.
+			FieldCloud: Let your Smokedew flower and scan it before you pick it. Think of me when you face Queen Bee.
+			FieldDraught: I use just three flowers for a Celestial Draught. Fuse Dawnstar into Light first, then add Smokedew and Witherbloom.
 			NoCrucible: No clay crucible yet? Clay, a furnace and a little patience. Your notes will tell you the rest.
 			NoPool: You drain your own mana for every brew? Grow mana blooms around a mana pool. The pool can pay the mana for you.
 			Pool: Mana blooms on a ley line fill a mana pool twice as fast. Dense aura helps too.
@@ -2057,21 +2073,21 @@ NPCs: {
 		DisplayName: Witch
 
 		TownNPCMood: {
-			Content: I am content.
-			NoHome: I hate having no home.
-			FarFromHome: I am too far from home.
-			LoveSpace: I love having this much space.
-			DislikeCrowded: I don't like being this crowded.
-			HateCrowded: I hate being this crowded.
-			LikeBiome: I like the {BiomeName}.
-			DislikeBiome: I dislike the {BiomeName}.
-			LikeNPC: I like {NPCName}.
-			DislikeNPC: I dislike {NPCName}.
-			LikeNPC_Princess: I like {NPCName}.
-			Princess_LovesNPC: I like {NPCName}.
+			Content: The pot is bubbling and the flowers are out. I like it here.
+			NoHome: I can't very well brew by the side of the road.
+			FarFromHome: This far from home, I won't smell the pot boiling dry.
+			LoveSpace: Room for two more rows of herbs next spring!
+			DislikeCrowded: Someone stepped on my planters again.
+			HateCrowded: It's so crowded that even the flowers can't get any sun.
+			LikeBiome: I like the {BiomeName}. Cuttings take root in no time.
+			DislikeBiome: I spend all morning thawing the water in my pot in the {BiomeName}.
+			LikeNPC: My garden is in good hands with {NPCName} around.
+			DislikeNPC: "{NPCName} keeps asking if I can turn copper into gold."
+			LikeNPC_Princess: "{NPCName} brings me flowers every time she visits."
+			Princess_LovesNPC: "{NPCName} showed me how to dye a dress with flower petals!"
 		}
 
-		Census.SpawnCondition: Conditions unknown
+		Census.SpawnCondition: Defeat the Eye of Cthulhu or have a player learn to make a Clay Crucible.
 	}
 }
 
@@ -2172,13 +2188,13 @@ Buffs: {
 	}
 
 	GlyphReactionCorrode: {
-		DisplayName: Glyph Reaction Corrode
-		Description: Mods.ArcaneResonance.Buffs.GlyphReactionCorrode.Description
+		DisplayName: Corroded Armor
+		Description: Shatter lowers defense by an extra 4
 	}
 
 	GlyphReactionSlow: {
-		DisplayName: Glyph Reaction Slow
-		Description: Mods.ArcaneResonance.Buffs.GlyphReactionSlow.Description
+		DisplayName: Deep Chill
+		Description: The cold slows its movement
 	}
 }
 
@@ -2205,12 +2221,12 @@ Projectiles: {
 	BurstProj.DisplayName: Arcane Burst
 	TrueSightProj.DisplayName: True Sight Eye
 	SleepCloudProj.DisplayName: Slumber Cloud
-	GlyphEclipseProj.DisplayName: Glyph Eclipse Proj
-	GlyphVoidProj.DisplayName: Glyph Void Proj
-	UltimateNebulaProj.DisplayName: Ultimate Nebula Proj
-	UltimateShardProj.DisplayName: Ultimate Shard Proj
-	UltimateStarProj.DisplayName: Ultimate Star Proj
-	UltimateSunfallProj.DisplayName: Ultimate Sunfall Proj
+	GlyphEclipseProj.DisplayName: Eclipse
+	GlyphVoidProj.DisplayName: Void Step
+	UltimateNebulaProj.DisplayName: Nebula Fall
+	UltimateShardProj.DisplayName: Starshatter
+	UltimateStarProj.DisplayName: Starfall
+	UltimateSunfallProj.DisplayName: Sunfall
 	EtchBurst.DisplayName: Etch Burst
 }
 
@@ -2321,7 +2337,7 @@ Configs: {
 
 		DiscordTide: {
 			Label: Discord tide event (M3)
-			Tooltip: Invasion triggered by high world dissonance, at most once per 5 days.
+			Tooltip: High dissonance can trigger an invasion once every 5 days. In Hardmode, call a tide at a linked Tuning Tower without waiting.
 		}
 
 		OreRegrowth: {

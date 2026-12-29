@@ -44,7 +44,7 @@ namespace ArcaneResonance.Content.Glyphs
 			Controls = Get("Book.Controls", "Tap to cast or hold to charge. Right-click in hand to turn the page\nRight-click in inventory to overwrite the current page with a preset");
 			SlotSwitched = Get("Book.SlotSwitched", "Page {0}: {1}");
 			PresetChanged = Get("Book.PresetChanged", "Page {0} now holds {1}");
-			Locked = Get("Book.Locked", "This page needs research. Rewrite it at a Research Table or switch pages.");
+			Locked = Get("Book.Locked", "This page has a glyph or seal you haven't learned. Edit it in Assembly or right-click to turn the page.");
 			TooMany = Get("Book.TooMany", "Too many of your spells are in the air.");
 			StarterLearned = Get("Book.StarterLearned", "You learn the first glyphs: {0}");
 			CoreInserted = Get("Book.CoreInserted", "Book core set: {0}");

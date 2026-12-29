@@ -30,6 +30,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.RustRain
 		{
 			Main.debuff[Type] = true;
 			Main.buffNoSave[Type] = true;
+			BuffID.Sets.IsATagBuff[Type] = true; // This target rejects ordinary debuffs, including counter indicators.
 		}
 	}
 

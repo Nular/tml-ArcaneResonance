@@ -24,30 +24,33 @@ namespace ArcaneResonance.Content.World.DiscordTide
 		}
 
 		/// <summary>Opens one more rift. Tries discord ground in cells near the players first; after 10 s without a first rift, any ground near a player.</summary>
-		private static void OpenRift()
+		private static bool OpenRift()
 		{
-			if (riftsOpened >= riftsWanted || !FindSite(phaseTicks >= 600 || riftsOpened > 0 && phaseTicks >= 300, out Point ground))
-				return;
+			if (riftsOpened >= RiftsWanted || !FindSite(phaseTicks >= 600 || riftsOpened > 0 && phaseTicks >= 300, out Point ground))
+				return false;
 			int i = NPC.NewNPC(new EntitySource_Misc("ArcaneResonance:DiscordTide"), ground.X * 16 + 8, ground.Y * 16, RiftType);
 			if (i < 0 || i >= Main.maxNPCs)
-				return;
+				return false;
 			riftsOpened++;
 			SendRiftFx(Main.npc[i].Center, closing: false);
+			return true;
 		}
 
 		private static bool FindSite(bool anyGround, out Point ground)
 		{
 			ground = default;
+			var existing = new List<Vector2>();
+			foreach (NPC n in Main.ActiveNPCs)
+				if (n.type == RiftType)
+					existing.Add(n.Center);
+			if (Tower is Point tower)
+				return TowerSite(tower, riftsOpened, existing, out ground);
 			var players = new List<Player>();
 			foreach (Player p in Main.ActivePlayers)
 				if (!p.dead)
 					players.Add(p);
 			if (players.Count == 0)
 				return false;
-			var existing = new List<Vector2>();
-			foreach (NPC n in Main.ActiveNPCs)
-				if (n.type == RiftType)
-					existing.Add(n.Center);
 			AuraGrid g = AuraSystem.Grid;
 			for (int attempt = 0; attempt < 80; attempt++) {
 				Player pl = players[Main.rand.Next(players.Count)];
@@ -80,7 +83,50 @@ namespace ArcaneResonance.Content.World.DiscordTide
 				ground = new Point(x, gy);
 				return true;
 			}
-			return false;
+			// A sky bridge or a low cavern may have no solid ground with the usual headroom.
+			return anyGround && existing.Count == 0 &&
+				TowerSite(players[Main.rand.Next(players.Count)].Center.ToTileCoordinates(), riftsOpened, existing, out ground);
+		}
+
+		// Attack from both flanks, then above the tower, then further out. A builder can prepare
+		// platforms under the rifts; in open air they can also hover. Never require a particular biome.
+		internal static bool TowerSite(Point tower, int opened, List<Vector2> existing, out Point ground)
+		{
+			ground = default;
+			int offset = opened switch { 0 => -22, 1 => 22, 2 => 0, 3 => -42, _ => 42 };
+			int x0 = tower.X + offset, y0 = tower.Y + (offset == 0 ? -9 : 2);
+			int best = int.MaxValue;
+			for (int x = tower.X - 48; x <= tower.X + 48; x++) {
+				for (int y = tower.Y - 18; y <= tower.Y + 18; y++) {
+					int score = (x - x0) * (x - x0) + (y - y0) * (y - y0);
+					if (score >= best || !WorldGen.InWorld(x, y, 10) || !ClearSpace(x, y, 4))
+						continue;
+					if (offset != 0 && !WorldGen.SolidTile(x, y) && !(Main.tile[x, y].HasTile && TileID.Sets.Platforms[Main.tile[x, y].TileType]))
+						score += 36;
+					Vector2 center = new(x * 16 + 8, y * 16 - 31);
+					if (score >= best || Vector2.DistanceSquared(center, tower.ToWorldCoordinates()) < 6 * 16 * 6 * 16)
+						continue;
+					bool apart = true;
+					foreach (Vector2 at in existing)
+						if (Vector2.DistanceSquared(at, center) < 10 * 16 * 10 * 16)
+							apart = false;
+					if (!apart)
+						continue;
+					ground = new Point(x, y);
+					if ((best = score) == 0)
+						return true;
+				}
+			}
+			return best != int.MaxValue;
+		}
+
+		private static bool ClearSpace(int x, int y, int height)
+		{
+			for (int k = 1; k <= height; k++)
+				for (int dx = -1; dx <= 1; dx++)
+					if (WorldGen.SolidTile(x + dx, y - k) || Main.tile[x + dx, y - k].LiquidAmount > 0)
+						return false;
+			return true;
 		}
 
 		/// <summary>The first solid tile in column x between y0 and y1 with a 3-wide, 6-high clear space above it.</summary>
@@ -88,14 +134,7 @@ namespace ArcaneResonance.Content.World.DiscordTide
 		{
 			groundY = 0;
 			for (int y = y0; y < y1; y++) {
-				if (!WorldGen.SolidTile(x, y))
-					continue;
-				bool clear = true;
-				for (int k = 1; k <= 6 && clear; k++)
-					for (int dx = -1; dx <= 1 && clear; dx++)
-						if (WorldGen.SolidTile(x + dx, y - k) || Main.tile[x + dx, y - k].LiquidAmount > 0)
-							clear = false;
-				if (clear) {
+				if (WorldGen.SolidTile(x, y) && ClearSpace(x, y, 6)) {
 					groundY = y;
 					return true;
 				}

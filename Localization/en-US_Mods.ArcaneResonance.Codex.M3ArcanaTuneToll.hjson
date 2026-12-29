@@ -2,7 +2,7 @@ Entries: {
 	arcana: {
 		tide: {
 			Title: Discord Tide - Tune Toll
-			Hint: Finish the tier 2 note "Purity", then bring a Chaos-Void crystal, and put a tuning tower within 20 tiles of the circle.
+			Hint: Complete the tier 2 Purity note and the Mountain note. Bring 10 Off-Key Shards and 20 Purification Powder to a Tuning Tower.
 			Brief: Rifts wait about 1.67 times longer between monsters
 			Lore: When the discord tide starts and the first rift opens within 80 tiles, Tune Toll wakes. After it wakes, nearby rifts wait longer between monsters.
 			What:
@@ -17,12 +17,13 @@ Entries: {
 				'''
 				Preparation:
 				· Research: the tier 2 note "Purity", plus the domain diagram.
-				· Diagram: at least 2 stone pedestals per side and 6 chalk marks. The core is a Chaos-Void crystal, which only grows on discord blocks; if this world's second aspect is Order, a Chaos-Order crystal.
-				· Offerings: 10 Off-Key Shards, 20 Purification Powder.
+				· Set up at least 2 stone pedestals per side and 6 chalk marks.
+				· Match this world's rift signature with a Chaos-Void or Chaos-Order crystal. Grow a Chaos-Void crystal on discord blocks or craft it at a Tuning Tower with 4 Off-Key Shards and 1 Crystal Seed.
+				· Set aside a further 10 Off-Key Shards and 20 Purification Powder for the offerings.
 				· Hour: any. Site: a tuning tower within 20 tiles of the core. With no tower, or a wrong core, the ward is residual: it stays, with the toll only and no counter. The rite takes 45 s.
-				Margin: The ward watches the rifts. When the Off-Key One steps out, the rifts are already shut.
+				Once the ward is in place, right-click a linked Tuning Tower with a Soul of Night to call the Discord Tide nearby. Use the extra time between spawns to break rifts.
 				'''
-			Obtain: The ward is left in the world by the rite. It never enters your bag and cannot be crafted. Off-Key Shards come from the tide: 1-2 from a rift, 14-20 from the Off-Key One, now and then from a tide monster. Purification Powder is a vanilla item sold by the Dryad.
+			Obtain: Rifts drop 1 to 2 Off-Key Shards, the Off-Key One drops 14 to 20, and tide monsters occasionally drop one. The Dryad sells Purification Powder.
 		}
 	}
 }

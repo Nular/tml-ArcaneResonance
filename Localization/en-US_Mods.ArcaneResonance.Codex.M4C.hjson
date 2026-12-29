@@ -18,7 +18,7 @@ Entries: {
 				'''
 				Preparation:
 				· Research: the note "The Great Work", after the Lunatic Cultist is defeated. It opens the cauldron recipe, transmuting metal and the celestial draught.
-				· Recipe: 1 mithril crucible, 5 each of solar, vortex, nebula and stardust fragments, 10 hallowed bars. Crafted at an ancient manipulator.
+				· At an Ancient Manipulator, combine 1 Mythril Crucible, 4 Ectoplasm dropped by Dungeon Spirits and 10 Hallowed Bars.
 				· Placing: on the ground or a platform, like the other crucibles: right-click to add water, then throw in things that hold aspects.
 				Margin: a pair that would leave more than 5 kinds is not fused.
 				'''
@@ -76,15 +76,17 @@ Entries: {
 			Lore: The celestial draught raises potion-zone damage, and it is also an offering of the sky seal.
 			What:
 				'''
-				Drink: the potion zone gives +10% damage for 8 min. The zone takes the highest potion only and does not stack with the arcane elixir.
-				Brew: in the philosopher's cauldron, 2 points of order, 2 of aether and 1 of spirit; right-click with a bottle to get 1. Before the Moon Lord has fallen there is no aether, so 2 points of light stand in; when both are enough, aether goes first. Each bottle adds 5 dissonance.
-				It has one more use: an offering of the sky seal.
+				Drink for a 10% potion damage bonus for 8 minutes. Only the highest bonus of this kind applies.
+				Add water to a Philosopher's Cauldron and right-click with an empty bottle to collect the brew. Each bottle adds 5 Dissonance.
+				Save one bottle for Sky Seal. You can brew it before your first Moon Lord fight with all four pillars still standing.
 				'''
 			How:
 				'''
-				· Research: the note "The Great Work" opens the recipe.
-				· Make the spirit first: decay + mist. Decay is life + void, mist is water + air.
-				Margin: spirit is made from decay and mist, fused step by step. The pot holds at most 5 kinds of aspect.
+				Complete The Great Work. Either method below makes one bottle.
+				· Cross Haloorchid with Windbell for Dawnstar, Emberbloom with Rainlily for Smokedew, and Vineheart with Gloommoss or Redvein for Witherbloom.
+				· Place 1 Dawnstar in fresh water and right-click empty-handed to fuse Fire and Order into 3 Light. Add 1 Smokedew and 1 Witherbloom. This gives exactly 3 Light, 2 Air, 1 Water, 2 Life and 1 Void. Collect with an empty bottle.
+				· Fuse Dawnstar before adding either of the other herbs. Putting all three in together exceeds the five-aspect limit and ruins the batch.
+				· Alternatively, bring 2 Order, 2 Light and 1 Spirit. Fuse Decay and Mist for Spirit. Decay comes from Life and Void, Mist from Water and Air. After defeating the Moon Lord, 2 Aether can replace the Light. The cauldron uses Aether first when both are available.
 				'''
 			Obtain: Only the philosopher's cauldron brews it.
 		}

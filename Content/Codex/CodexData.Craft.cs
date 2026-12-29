@@ -23,7 +23,7 @@ namespace ArcaneResonance.Content.Codex
 			E("glyph.hammer", "glyph").Item<VigilHammer>().See("glyph.book", "glyph.reactions", "research.n_glyph1", "research.n_glyph3", "research.n_deep", "settings.keys", "glyph.vigil");
 			E("glyph.vigil", "glyph").Locked(p => p.Arcane().Scanned.Contains(ScanTargets.NpcKey(NPCID.Paladin)))
 				.See("glyph.hammer", "research.n_mirror");
-			E("glyph.book", "glyph").Item<GlyphBook>().See("glyph.hammer", "guide.route_glyph", "glyph.cast", "glyph.order", "glyph.assembly", "glyph.core", "glyph.binding");
+			E("glyph.book", "glyph").Item<GlyphBook>().See("glyph.hammer", "guide.route_glyph", "glyph.cast", "glyph.order", "glyph.assembly", "glyph.core", "glyph.binding", "rite.rebind");
 			E("glyph.cast", "glyph").Locked(GlyphOpen).See("glyph.order", "glyph.limits", "glyph.forms");
 			// M3 图录改写 (m3-glyph-combo 3.1-3.3): 读序 and 页首 are how every book reads, so they open with the book.
 			E("glyph.order", "glyph").Locked(GlyphOpen).See("glyph.head", "glyph.chant", "glyph.binding", "glyph.limits");
@@ -31,8 +31,9 @@ namespace ArcaneResonance.Content.Codex
 			E("glyph.forms", "glyph").Locked(GlyphOpen).See("glyph.foot", "glyph.circles", "glyph.effects");
 			E("glyph.effects", "glyph").Locked(GlyphOpen).See("glyph.effects2", "glyph.enhance", "glyph.forms");
 			E("glyph.foot", "glyph").Locked(R(GlyphResearchIds.Foot)).See("glyph.forms", "research.n_deep");
-			E("glyph.effects2", "glyph").Locked(R(GlyphResearchIds.Heal)).See("glyph.effects", "glyph.enhance", "research.n_deep");
-			E("glyph.enhance", "glyph").Locked(R(GlyphResearchIds.Area)).See("glyph.etch", "glyph.limits", "glyph.assembly");
+			E("glyph.effects2", "glyph").Locked(Any(R(GlyphResearchIds.Heal), R(GlyphResearchIds.Gust),
+				R(GlyphResearchIds.Light), R(GlyphResearchIds.Soak))).See("glyph.effects", "glyph.enhance", "guide.prism", "herbs.hybrid", "research.n_deep");
+			E("glyph.enhance", "glyph").Locked(Any(R(GlyphResearchIds.Area), R(GlyphResearchIds.Seek))).See("guide.prism", "glyph.etch", "glyph.limits", "glyph.assembly");
 			E("glyph.etch", "glyph").Locked(R(GlyphResearchIds.Etch)).See("glyph.reactions", "glyph.hammer", "glyph.limits", "glyph.head");
 			// M3 图录改写 (m3-glyph-combo 2.3, 3.2, 3.4): 诵 and 引 open with their own glyphs (both come from 字形深层).
 			E("glyph.chant", "glyph").Locked(Any(R(GlyphResearchIds.DoubleCast), R(GlyphResearchIds.TripleCast), R(GlyphResearchIds.Pause)))
@@ -79,7 +80,7 @@ namespace ArcaneResonance.Content.Codex
 				.See("alchemy.recipes", "npc.witch", "aspects.zones", "arcana.overview");
 			E("alchemy.soul_jar", "alchemy").Locked(R(B1ResearchIds.SoulJar)).Item<EmptySoulJar>()
 				.Item<SoulSealUndead>().Item<SoulSealShatter>().Item<SoulSealBlood>().Item<SoulSealCommon>()
-				.See("arcana.eow", "arcana.bloodmoon", "arcana.skeletron");
+				.See("arcana.eow", "arcana.bloodmoon", "arcana.skeletron", "alchemy.starcore");
 			E("alchemy.mana_pool", "alchemy").Locked(R(B2ResearchIds.ManaPool)).Item<ManaPoolItem>().Tile<ManaPoolTile>()
 				.See("alchemy.mana_bloom", "alchemy.brass", "world.ley");
 			E("alchemy.mana_bloom", "alchemy").Locked(R(B2ResearchIds.ManaPool)).Item<ManaBloomSeeds>().Tile<ManaBloomTile>()
@@ -88,19 +89,25 @@ namespace ArcaneResonance.Content.Codex
 				.See("alchemy.crystal_use", "aspects.zones", "glyph.core", "rite.open");
 		}
 
+		// People can learn a cross from their harvest or the recipe that calls for it.
+		private static Func<Player, bool> FoundCrop(string name) =>
+			Any(R(M4Ids.RecipeCelestial), CodexCond.Owned(ItemNamed(name)), CodexCond.Owned(ItemNamed(name + "Seeds")));
+
 		private static void Herbs()
 		{
 			E("herbs.basics", "herbs").Locked(Any(R(ResearchIds.HerbEmberbloom), R(ResearchIds.HerbMossbell), R(ResearchIds.HerbRainlily)))
-				.See("herbs.emberbloom", "herbs.mossbell", "herbs.rainlily", "aspects.aura");
+				.See("herbs.emberbloom", "herbs.mossbell", "herbs.rainlily", "herbs.hybrid", "aspects.aura");
 			E("herbs.emberbloom", "herbs").Locked(R(ResearchIds.HerbEmberbloom)).Item<EmberbloomHerb>().Item<EmberbloomSeeds>().Tile<EmberbloomTile>()
-				.See("herbs.basics", "alchemy.recipes", "research.n_mirror");
+				.See("herbs.basics", "herbs.hybrid", "alchemy.recipes", "research.n_mirror");
 			E("herbs.mossbell", "herbs").Locked(R(ResearchIds.HerbMossbell)).Item<MossbellHerb>().Item<MossbellSeeds>().Tile<MossbellTile>()
 				.See("herbs.basics", "alchemy.recipes", "research.n_herbs");
 			E("herbs.rainlily", "herbs").Locked(R(ResearchIds.HerbRainlily)).Item<RainlilyHerb>().Item<RainlilySeeds>().Tile<RainlilyTile>()
-				.See("herbs.basics", "alchemy.recipes", "rite.rain", "research.n_herbs");
-			E("herbs.hybrid", "herbs").Locked(All(R(ResearchIds.HerbEmberbloom), R(ResearchIds.HerbRainlily)))
-				.See("herbs.biome", "herbs.basics");
-			E("herbs.biome", "herbs").Locked(All(R(ResearchIds.HerbEmberbloom), R(ResearchIds.HerbRainlily)))
+				.See("herbs.basics", "herbs.hybrid", "alchemy.recipes", "rite.rain", "research.n_herbs");
+			E("herbs.hybrid", "herbs").Locked(Any(R(ResearchIds.HerbEmberbloom), R(ResearchIds.HerbRainlily), R(M3cResearchIds.NoteRebindCopper),
+				R(Ritual.Arcana.SleepCloud.SleepCloudRite.ArcanumId), FoundCrop("Smokedew")))
+				.See("herbs.emberbloom", "herbs.rainlily", "research.n_mirror", "research.n_herbs", "herbs.biome", "arcana.bee", "rite.rebind");
+			E("herbs.biome", "herbs").Locked(Any(All(R(ResearchIds.HerbEmberbloom), R(ResearchIds.HerbRainlily)),
+				FoundCrop("Smokedew")))
 				.Item(ItemNamed("Windbell")).Item(ItemNamed("Snowpuff")).Item(ItemNamed("Sandthorn")).Item(ItemNamed("Vineheart")).Item(ItemNamed("Smokedew"))
 				.Item(ItemNamed("WindbellSeeds")).Item(ItemNamed("SnowpuffSeeds")).Item(ItemNamed("SandthornSeeds")).Item(ItemNamed("VineheartSeeds")).Item(ItemNamed("SmokedewSeeds"))
 				.Tile(TileNamed("WindbellTile")).Tile(TileNamed("SnowpuffTile")).Tile(TileNamed("SandthornTile")).Tile(TileNamed("VineheartTile")).Tile(TileNamed("SmokedewTile"))

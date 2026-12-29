@@ -1,3 +1,4 @@
+using ArcaneResonance.Content.Ritual;
 using ArcaneResonance.Content.Ritual.Arcana.TwinPrism;
 using Terraria.ID;
 
@@ -15,7 +16,7 @@ namespace ArcaneResonance.Content.Codex
 			E("arcana.twins", "arcana").TextPrefix("M3ArcanaTwinPrism")
 				.Locked(Any(R(TwinPrismRite.ArcanumId), Owned<TwinPrismSigil>()))
 				.Item<TwinPrismSigil>().Npc(NPCID.Retinazer).Npc(NPCID.Spazmatism)
-				.See("arcana.signature", "arcana.eye");
+				.Diagram(RiteKind.TwinPrism).See("arcana.signature", "arcana.eye", "research.n_truename", "records.arcana");
 
 			// Lead-in from the older pages (the three-state codex shows a locked page only when an open page mentions it).
 			CodexRegistry.Get("arcana.overview")?.See("arcana.twins");

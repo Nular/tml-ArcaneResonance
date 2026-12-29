@@ -459,8 +459,17 @@ namespace ArcaneResonance.Content.Codex
 					int have = player.CountItem(type, int.MaxValue); // the default stops at the first stack
 					string label = $"{Lang.GetItemNameValue(type)}  {have}/{count}";
 					string link = null;
-					if (CodexRegistry.ForItem(type)?.Id == "alchemy.recipes") {
+					string page = CodexRegistry.ForItem(type)?.Id;
+					if (page == "alchemy.recipes") {
 						link = PrepPage("alchemy.recipes", "research.n_herbs");
+						label += "  ·  " + CodexText.Title(link);
+					}
+					else if (page == "herbs.biome") {
+						link = "herbs.hybrid";
+						label += "  ·  " + CodexText.Title(link);
+					}
+					else if (page != null && page != e.Id && cp.IsVisible(page)) {
+						link = page;
 						label += "  ·  " + CodexText.Title(link);
 					}
 					list.Add(new Block(link == null ? Kind.Para : Kind.Link, label, have >= count ? Ink.Good : Ink.Red, link));

@@ -156,22 +156,12 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SkySeal
 			FxDraw.BeginPrimsInProjectileDraw();
 			{
 				Seal.DrawLines(c, spinTime, 1f, charge, line, Vector2.One);
-				if (since >= 0) {
-					// The column: wide at the strike, thinning as it fades; a hot core inside the broad one.
-					float t = Math.Clamp(since / 26f, 0f, 1f);
-					float width = (1f - t) * 70f + 8f;
-					Vector2 top = c + new Vector2(0f, -ColumnHeight);
-					FxPrim.Beam(top, c, width, FxColor.Glow(Color.Lerp(Void, Color.White, 0.2f), k * 0.35f));
-					FxPrim.Beam(top, c, width * 0.4f, FxColor.Glow(Color.White, k * 0.2f));
-					// Expanding rings.
-					Color ring = FxColor.Glow(Color.Lerp(Order, Color.White, 0.4f), k * 0.15f * (1f - t));
-					FxShapes.Ellipse(c, Radius * (0.2f + 0.85f * t), Vector2.One, 6f * (1f - t) + 1f, ring);
-					FxShapes.Ellipse(c, Radius * (0.1f + 0.6f * t), Vector2.One, 3f * (1f - t) + 1f, ring * 0.6f, phase: 0.3f);
-				}
+				if (since >= 0)
+					DrawColumn(c, since, k);
 				else if (age > ChargeTicks / 2) {
 					// A thin line of light already hangs over the seal before it falls.
 					float m = (age - ChargeTicks / 2) / (ChargeTicks / 2f);
-					FxPrim.Beam(c + new Vector2(0f, -ColumnHeight * m), c, 3f, FxColor.Glow(Color.White, k * 0.2f * m));
+					FxPrim.Beam(c, c - Vector2.UnitY * (ColumnHeight * m), 3f, FxColor.Glow(Color.White, k * 0.2f * m));
 				}
 			}
 			FxDraw.EndPrimsInProjectileDraw();
@@ -182,6 +172,21 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SkySeal
 					FxTextures.Glow.Size() / 2f, 0.4f + 1.0f * charge, SpriteEffects.None, 0f);
 			}
 			return false;
+		}
+
+		// Keep the brightest end at the point of impact, even when the top of the shaft is off screen.
+		internal static void DrawColumn(Vector2 c, int since, float k)
+		{
+			float t = Math.Clamp(since / 26f, 0f, 1f);
+			float width = (1f - t) * 70f + 8f;
+			Vector2 top = c - Vector2.UnitY * ColumnHeight;
+			Color shaft = FxColor.Glow(Color.Lerp(Void, Color.White, 0.2f), k * 0.2f);
+			Color core = FxColor.Glow(Color.White, k * 0.15f);
+			FxPrim.Line(top, c, width, shaft * 0.5f, shaft);
+			FxPrim.Line(top, c, width * 0.3f, core * 0.5f, core);
+			Color ring = FxColor.Glow(Color.Lerp(Order, Color.White, 0.4f), k * 0.15f * (1f - t));
+			FxShapes.Ellipse(c, Radius * (0.2f + 0.85f * t), Vector2.One, 6f * (1f - t) + 1f, ring);
+			FxShapes.Ellipse(c, Radius * (0.1f + 0.6f * t), Vector2.One, 3f * (1f - t) + 1f, ring * 0.6f, phase: 0.3f);
 		}
 	}
 

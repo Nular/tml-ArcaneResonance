@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using ArcaneResonance.Common.Npcs;
+using ArcaneResonance.Common.Casting;
+using ArcaneResonance.Content.Ritual.Arcana.SleepCloud;
 using ArcaneResonance.Common.Players;
 using ArcaneResonance.Common.Research;
 using ArcaneResonance.Content.Alchemy;
@@ -58,6 +60,15 @@ namespace ArcaneResonance.Content.Npcs
 				Line("Herbs", "Herbs listen to the moon and the aura more than to the gardener.").Value,
 			};
 			var arcane = player.Arcane();
+			if (arcane.IsUnlocked(M4Ids.RecipeCelestial))
+				lines.Add(this.GetLocalization("Dialogue.FieldDraught").Value);
+			else if (!arcane.IsUnlocked(GlyphResearchIds.Heal))
+				lines.Add(this.GetLocalization("Dialogue.FieldMend").Value);
+			else if (!arcane.IsUnlocked(GlyphResearchIds.Gust))
+				lines.Add(this.GetLocalization("Dialogue.FieldGust").Value);
+			else if (!arcane.IsUnlocked(SleepCloudRite.ArcanumId))
+				lines.Add(this.GetLocalization(player.HasItem(BiomeHerbs.Get("Smokedew").Seeds.Type)
+					? "Dialogue.FieldCloud" : "Dialogue.FieldPollen").Value);
 			if (!arcane.IsUnlocked(ResearchIds.CrucibleClay))
 				lines.Add(Line("NoCrucible", "No crucible yet? Clay, a furnace and a little patience. Your notes will tell you the rest.").Value);
 			if (!arcane.IsUnlocked(B2ResearchIds.ManaPool))

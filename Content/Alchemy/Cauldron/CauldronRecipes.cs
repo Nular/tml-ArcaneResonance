@@ -48,7 +48,7 @@ namespace ArcaneResonance.Content.Alchemy.Cauldron
 	/// <summary>
 	/// The cauldron's brews. The index is sent over the network, so append only. The clay / brass recipes of <see cref="CrucibleRecipes"/> stay valid
 	/// in the cauldron through the base pot (that table has no registration port and is not this group's file); these two are the cauldron's own.
-	///   天穹药剂  律 2, 以太 2 or (before the Moon Lord, no aether) 光 2, 灵 1.   Drunk: potion zone +10% for 8 minutes (m4-systems 9.2).
+	///   天穹药剂  Order + Light/Aether + Spirit, or the three hybrids (see Celestial).
 	///   清明剂    律 3, 水 2, 光 1 [估算, the design names the potion but no recipe].   Drunk: insight -25 and no rise for 60 s (m4-systems 1.2).
 	/// </summary>
 	public static class CauldronRecipes
@@ -57,13 +57,7 @@ namespace ArcaneResonance.Content.Alchemy.Cauldron
 			new() {
 				Research = M4Ids.RecipeCelestial,
 				Result = () => ModContent.ItemType<CelestialDraught>(),
-				Plan = c => {
-					int aether = Id("Aether"), light = Id("Light"), spirit = Id("Spirit");
-					int bright = aether >= 0 && c[aether] >= 2 ? aether : light;
-					if (c[AspectRegistry.Order] < 2 || bright < 0 || c[bright] < 2 || spirit < 0 || c[spirit] < 1)
-						return null;
-					return new[] { (AspectRegistry.Order, 2), (bright, 2), (spirit, 1) };
-				},
+				Plan = Celestial,
 			},
 			new() {
 				Research = M4Ids.RecipeClarity,
@@ -76,6 +70,21 @@ namespace ArcaneResonance.Content.Alchemy.Cauldron
 				},
 			},
 		};
+
+		private static (int aspect, int amount)[] Celestial(AspectList c)
+		{
+			int aether = Id("Aether"), light = Id("Light"), spirit = Id("Spirit");
+			int bright = aether >= 0 && c[aether] >= 2 ? aether : light;
+			if (c[AspectRegistry.Order] >= 2 && bright >= 0 && c[bright] >= 2 && spirit >= 0 && c[spirit] >= 1)
+				return new[] { (AspectRegistry.Order, 2), (bright, 2), (spirit, 1) };
+
+			// One of each hybrid: fuse Dawnstar first, then add Smokedew and Witherbloom.
+			// Light and the four unfused parents of Spirit fill all five kinds exactly.
+			if (light < 0 || c[light] < 3 || c[AspectRegistry.Air] < 2 || c[AspectRegistry.Water] < 1 ||
+				c[AspectRegistry.Life] < 2 || c[AspectRegistry.Void] < 1)
+				return null;
+			return new[] { (light, 3), (AspectRegistry.Air, 2), (AspectRegistry.Water, 1), (AspectRegistry.Life, 2), (AspectRegistry.Void, 1) };
+		}
 
 		private static int Id(string name) => AspectRegistry.TryGet(name, out AspectDef d) ? d.Id : -1;
 

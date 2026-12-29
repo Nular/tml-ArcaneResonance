@@ -28,29 +28,35 @@ namespace ArcaneResonance.Content.Ritual
 	/// </summary>
 	public sealed class RebindRiteTiers : ModSystem
 	{
+		// Evaluate these when the rite is inspected. A character can visit a different ore world without reloading the mod.
+		internal static int CommonBar => WorldGen.SavedOreTiers.Copper == TileID.Tin ? ItemID.TinBar : ItemID.CopperBar;
+		internal static int IronBar => WorldGen.SavedOreTiers.Iron == TileID.Lead ? ItemID.LeadBar : ItemID.IronBar;
+		internal static int SilverBar => WorldGen.SavedOreTiers.Silver == TileID.Tungsten ? ItemID.TungstenBar : ItemID.SilverBar;
+		internal static int GoldBar => WorldGen.SavedOreTiers.Gold == TileID.Platinum ? ItemID.PlatinumBar : ItemID.GoldBar;
+
 		public override void OnModLoad()
 		{
 			// design 5.7.4 的祭品表；design 5.7.2 的星曜魔素；design 5.7.4 的天时/地利；design 5.7.3 的时长.
 			RiteRecipes.Register(Build(3, "Magma",
-				new (int, int)[] { (ItemID.IronBar, 15), (ItemID.Bone, 40), (ModContent.ItemType<SoulSealUndead>(), 1) },
+				() => new (int, int)[] { (IronBar, 15), (ItemID.Bone, 40), (ModContent.ItemType<SoulSealUndead>(), 1) },
 				time: () => !Main.dayTime, site: Underground, ticks: 60, note: M3cResearchIds.NoteRebindIron));
 			RiteRecipes.Register(Build(4, "Growth",
-				new (int, int)[] { (ItemID.CopperBar, 20), (ItemID.SoulofLight, 5), (ItemID.SoulofNight, 5), (ItemID.ManaFlower, 8) },
+				() => new (int, int)[] { (CommonBar, 20), (ItemID.SoulofLight, 5), (ItemID.SoulofNight, 5), (BiomeHerbs.Get("Smokedew").Herb.Type, 2) },
 				time: DawnOrDusk, site: te => te.Position.Y < Main.worldSurface, ticks: 75, note: M3cResearchIds.NoteRebindCopper));
 			RiteRecipes.Register(Build(5, "Mist",
-				new (int, int)[] { (ModContent.ItemType<EnchantedMercury>(), 3), (ItemID.SoulofMight, 5), (ItemID.SoulofSight, 5), (ItemID.SoulofFright, 5) },
+				() => new (int, int)[] { (ModContent.ItemType<EnchantedMercury>(), 3), (ItemID.SoulofMight, 5), (ItemID.SoulofSight, 5), (ItemID.SoulofFright, 5) },
 				time: () => true, site: NearWater, ticks: 90, note: M3cResearchIds.NoteRebindMercury));
 			RiteRecipes.Register(Build(6, "Frost",
-				new (int, int)[] { (ItemID.SilverBar, 25), (ItemID.ChlorophyteBar, 15), (ItemID.Glass, 20) },
+				() => new (int, int)[] { (SilverBar, 25), (ItemID.ChlorophyteBar, 15), (ItemID.Glass, 20) },
 				time: NightFullMoon, site: te => te.Position.Y < Main.worldSurface, ticks: 105, note: M3cResearchIds.NoteRebindSilver));
 			RiteRecipes.Register(Build(7, "Light",
-				new (int, int)[] { (ItemID.GoldBar, 30), (ItemID.FragmentSolar, 12), (ItemID.HallowedBar, 10) },
+				() => new (int, int)[] { (GoldBar, 30), (ItemID.FragmentSolar, 12), (ItemID.HallowedBar, 10) },
 				// design 5.7.4 金阶: 正午 (noon, read as a ~50s window around Main.time 27000 on a 54000-tick day).
 				time: () => Main.dayTime && Main.time > 24300 && Main.time < 27300,
 				site: te => te.Position.Y < Main.worldSurface, ticks: 120, note: M3cResearchIds.NoteRebindGold));
 			// M4 T2-F (design 5.7.4 精粹阶): 七金属各一份＝"合七为一"; 汞 is the 魔化汞液, the other six are the vanilla bars of the cauldron's ladder.
 			RiteRecipes.Register(Build(8, "Aether",
-				new (int, int)[] {
+				() => new (int, int)[] {
 					(ItemID.LeadBar, 1), (ItemID.TinBar, 1), (ItemID.IronBar, 1), (ItemID.CopperBar, 1), (ItemID.SilverBar, 1), (ItemID.GoldBar, 1),
 					(ModContent.ItemType<EnchantedMercury>(), 1), (ItemID.LunarBar, 20),
 				},
@@ -78,7 +84,7 @@ namespace ArcaneResonance.Content.Ritual
 			return liquid >= 20 * 255; // LiquidAmount is 0-255 per tile; "20 格" read as 20 full tiles
 		}
 
-		private static bool DawnOrDusk() => Main.dayTime && (Main.time < 1800 || Main.time > 52200);
+		private static bool DawnOrDusk() => Main.dayTime && (Main.time < 7200 || Main.time >= Main.dayLength - 7200);
 
 		private static bool NightFullMoon() => !Main.dayTime && Main.moonPhase == 0;
 
@@ -86,7 +92,7 @@ namespace ArcaneResonance.Content.Ritual
 		/// One tier's recipe. <paramref name="aspectName"/> is the星曜魔素 the core must <see cref="CrystalData.Satisfies"/>
 		/// at tier >= 3 (design 5.7.3).
 		/// </summary>
-		private static RiteRecipe Build(int newTier, string aspectName, (int type, int stack)[] offerings,
+		private static RiteRecipe Build(int newTier, string aspectName, Func<(int type, int stack)[]> offerings,
 			Func<bool> time, Func<RiteCoreTE, bool> site, int ticks, string note, RiteKind? kind = null)
 		{
 			if (!AspectRegistry.TryGet(aspectName, out AspectDef aspect))
@@ -115,7 +121,7 @@ namespace ArcaneResonance.Content.Ritual
 				ResidualAllowed = false, // 5.7.3: 开始条件不满足就不能开始，不做"残封书"
 				Output = RiteOutput.Craft,
 				ReturnCore = true,
-				Offerings = () => offerings,
+				Offerings = offerings,
 				Time = time,
 				Site = site,
 				DurationTicks = ticks * 60,

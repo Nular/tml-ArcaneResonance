@@ -1,5 +1,6 @@
 using ArcaneResonance.Content.World.DiscordTide;
 using Terraria;
+using Terraria.ID;
 
 namespace ArcaneResonance.Content.Codex
 {
@@ -10,8 +11,8 @@ namespace ArcaneResonance.Content.Codex
 		/// Where each page is led out of (round3-plan 2.1, three states; the older pages' See links are added here with CodexEntry.See, because
 		/// CodexData.Rites / World are shared files and this runs after them in <see cref="Register"/>; the integrator may move them there):
 		///   world.discord_spread   by world.discord_land and rite.purify (the purification reaches twice as far after Plantera); open after the Wall of Flesh;
-		///   world.discord_tide     by world.dissonance and world.discord_land; open once a tide has run in this world or an Off-Key Shard was held;
-		///   world.tide_creatures   by world.discord_tide; same rule.
+		///   world.discord_tide     open in Hardmode, before the first tower challenge;
+		///   world.tide_creatures   by world.discord_tide; open once a tide has run or an Off-Key Shard was held.
 		/// </summary>
 		private static void M3C()
 		{
@@ -20,9 +21,11 @@ namespace ArcaneResonance.Content.Codex
 				.Locked(CodexCond.World(() => Main.hardMode))
 				.See("world.discord_land", "rite.purify", "world.dissonance", "world.tuning_tower", "world.grove", "settings.server");
 			E("world.discord_tide", "world").TextPrefix("M3C")
-				.Locked(tideSeen)
-				.Npc<DiscordRift>().Item<OffKeyShard>()
-				.See("world.tide_creatures", "world.discord_land", "world.discord_spread", "world.dissonance", "rite.purify");
+				.Locked(Any(tideSeen, CodexCond.World(() => Main.hardMode)))
+				.Npc<DiscordRift>().Item<OffKeyShard>().Item(ItemID.SoulofNight)
+				.See("world.tuning_tower", "alchemy.crystal", "glyph.core", "arcana.pillar", "alchemy.starcore",
+					"world.tide_creatures", "world.discord_land", "world.discord_spread", "world.dissonance", "rite.purify");
+			CodexIndex.RegisterAlias("world.discord_tide", "走调碎片", "裂隙");
 			E("world.tide_creatures", "world").TextPrefix("M3C")
 				.Locked(tideSeen)
 				.Npc<DiscordGhost>().Npc<DiscordGolem>().Npc<DiscordBat>().Npc<DiscordShard>().Npc<OffKeyOne>()

@@ -7,10 +7,13 @@ using ArcaneResonance.Common.Players;
 using ArcaneResonance.Content.Alchemy;
 using ArcaneResonance.Content.Mana;
 using ArcaneResonance.Content.Ritual;
+using ArcaneResonance.Content.World.DiscordTide;
 using Microsoft.Xna.Framework;
 using Terraria;
+using Terraria.Chat;
 using Terraria.DataStructures;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 
 namespace ArcaneResonance.Content.World.Tuning
@@ -28,7 +31,8 @@ namespace ArcaneResonance.Content.World.Tuning
 		SlotTake = 197,
 		/// <summary>Client -> server: x i16, y i16 (of a mana pool), ticket u8. Upgrades the pool to a deep pool with the item the client paid.</summary>
 		DeepUpgrade = 198,
-		// 199 is kept free for the group.
+		/// <summary>Client -> server: x i16, y i16 of the tower, ticket u8 for one Soul of Night.</summary>
+		CallTide = 199,
 	}
 
 	/// <summary>
@@ -52,6 +56,7 @@ namespace ArcaneResonance.Content.World.Tuning
 			ArcaneNet.Register(TuningMsg.SlotSet, NetReceiver.Server, (r, from) => ServerSet(from, r.ReadByte(), r.ReadInt16(), r.ReadInt16(), CrystalData.Read(r), r.ReadByte()));
 			ArcaneNet.Register(TuningMsg.SlotTake, NetReceiver.Server, (r, from) => ServerTake(from, r.ReadByte(), r.ReadInt16(), r.ReadInt16()));
 			ArcaneNet.Register(TuningMsg.DeepUpgrade, NetReceiver.Server, (r, from) => ServerUpgrade(from, r.ReadInt16(), r.ReadInt16(), r.ReadByte()));
+			ArcaneNet.Register(TuningMsg.CallTide, NetReceiver.Server, (r, from) => ServerTide(from, r.ReadInt16(), r.ReadInt16(), r.ReadByte()));
 		}
 
 		// ---------- client ----------
@@ -93,6 +98,15 @@ namespace ArcaneResonance.Content.World.Tuning
 				return true;
 			}
 			Item held = HeldItems.Real(player);
+			if (held.type == ItemID.SoulofNight && !held.IsAir) {
+				if (TideBlock(te) is string reason) {
+					ExplainTide(player.whoAmI, reason);
+					return true;
+				}
+				byte soul = Pay(held);
+				Send(TuningMsg.CallTide, w => { w.Write(x); w.Write(y); w.Write(soul); }, () => ServerTide(player.whoAmI, x, y, soul));
+				return true;
+			}
 			if (held.IsAir || held.ModItem is not ArcaneCrystal crystal || crystal.Data.IsEmpty || crystal.Data.IsStarCore) // M4: a star core only goes in a rite core
 				return false;
 			if (ArcaneZones.Stage() < CrystalStage) {
@@ -161,6 +175,36 @@ namespace ArcaneResonance.Content.World.Tuning
 		private static bool InReach(Player p, int x, int y) => p.Center.Distance(new Vector2(x * 16 + 16, y * 16 + 16)) <= Reach * 16f;
 
 		private static T EntityAt<T>(int x, int y) where T : TileEntity => TileEntity.ByPosition.TryGetValue(new Point16(x, y), out TileEntity te) ? te as T : null;
+
+		internal static string TideBlock(TuningTowerTE te) =>
+			DiscordTideSystem.BlockReason() ?? (TuningNetwork.BeamCountOf(te) == 0 ? "NeedBeam" : null);
+
+		private static void ExplainTide(int player, string reason)
+		{
+			string key = DiscordTideSystem.TidePrefix + reason;
+			if (Main.netMode == NetmodeID.Server)
+				ChatHelper.SendChatMessageToClient(NetworkText.FromKey(key), Color.LightSalmon, player);
+			else if (!Main.dedServ)
+				Main.NewText(Language.GetTextValue(key), Color.LightSalmon);
+		}
+
+		internal static void ServerTide(int from, int x, int y, byte ticket)
+		{
+			Player p = SenderOrNull(from);
+			var tower = p != null && InReach(p, x, y) ? EntityAt<TuningTowerTE>(x, y) : null;
+			string issue = "TooFar";
+			if (tower != null) {
+				// A teammate might have removed the far end of this beam since the last network update.
+				TuningNetwork.Rebuild();
+				issue = TuningNetwork.BeamCountOf(tower) == 0 ? "NeedBeam" :
+					DiscordTideSystem.CallAtTower(tower.CenterTile.ToPoint());
+			}
+			if (issue == null)
+				return;
+			ClientRefunds.SendRefund(from, ticket);
+			if (p != null)
+				ExplainTide(from, issue);
+		}
 
 		private static void ServerSet(int from, byte kind, int x, int y, CrystalData data, byte ticket)
 		{

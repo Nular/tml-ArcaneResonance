@@ -42,13 +42,13 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SkySeal
 	///   diagram part  锁链桩 (the seal form's pedestal, read only), 2 per side, 8 chalk marks (double ring), left and right mirrored;
 	///   core          <see cref="CoreOk"/>: a star core whose three aspects are all the signature's (虚·律·乱, <see cref="Signatures.Match"/> = 3). Anything else is refused
 	///                 with a reason (<see cref="RiteRecipe.Refusal"/>): this rite does not make a lesser sigil for a wrong core;
-	///   offerings     10 fragments of each of the four pillars, the four resonance embers (one each), and one celestial draught;
-	///   time / site   a new moon night (Main.moonPhase == 4) / space (Player.ZoneSkyHeight's line); the Lunatic Cultist is down; 120 s;
-	///                 a wrong time or site makes a 残印 (no counter);
+	///   offerings     the four resonance embers (one each) and one celestial draught;
+	///   time / site   any time in space, once the Lunatic Cultist is down;
+	///                 a wrong site makes a 残印 (no counter);
 	///   output        <see cref="SkySealSigil"/>;
 	///   signature     Moon Lord core (398): 虚·律·乱 fixed, seal form, <see cref="CounterTicks"/> ticks;
-	///   counter       path A (m4-systems 10.3): K1 links the head, hands and free eyes to the core; K3 multiplies the death ray's per-tick turn
-	///                 (Projectile.ai[0]) by <see cref="RaySlow"/> at the spawn of the first ray, and that one ray ends the counter on the whole group (K10).
+	///   counter       the next ray from the head or a free eye shatters on a matching star core. Other matching seal sigils
+	///                 multiply the turn per tick by <see cref="RaySlow"/>. Either consumes the counter for the whole group.
 	///
 	/// Basis (decompiled tML 1.4.4.9 Terraria.NPC and Terraria.Projectile, docs/dev/m4/t1-slice.md section 1):
 	///   Moon Lord core 398 (aiStyle 77) spawns the head 396 (aiStyle 79) and the two hands 397 (aiStyle 78) with NewNPC(GetSpawnSourceForNPCFromNPCAI(), ..., whoAmI),
@@ -72,7 +72,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SkySeal
 		/// shortcut: the 3 minutes are a round number, not measured; upgrade when a hand test shows the head or the free eyes take longer than that to fire the first ray.
 		/// </summary>
 		public const int HoldCapTicks = 180 * 60;
-		public const int BuildTicks = 120 * 60;
+		public const int BuildTicks = 30 * 60;
 		/// <summary>Factor on the ray's turn per tick: 70% (m4-systems 10.3 path A).</summary>
 		public const float RaySlow = 0.7f;
 		public const int DeathRay = ProjectileID.PhantasmalDeathray;
@@ -102,7 +102,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SkySeal
 				ResidualAllowed = true,
 				Output = RiteOutput.Sigil,
 				Offerings = Offerings,
-				Time = () => !Main.dayTime && Main.moonPhase == 4,
+				Time = () => true,
 				Site = te => StarCoreRite.InSpace(te.Position.Y),
 				DurationTicks = BuildTicks,
 				Aspect = AspectRegistry.Void,
@@ -115,15 +115,12 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SkySeal
 			int buff = ModContent.BuffType<SkySealDebuff>();
 			Signatures.Register(NPCID.MoonLordCore, new Signature(
 				SignatureAspects, RiteForm.Seal, buff, CounterTicks,
-				SkyText.Get("Ritual.CounterLine", "The seal falls - the next ray cannot hurry.")));
+				SkyText.Get("Ritual.CounterLine", "The seal is ready for the next deathray!")));
 
 			// K1: the parts belong to the core by ai[3] (a free eye is spawned by the dying head or hand, so the spawn source alone would not say whose it is).
 			CounterLinks.Register(NPCID.MoonLordCore, Parts, OwnedByCore);
-			// M5 S7: the clock stands still until the first ray takes the debuff off (SlowOneRay), at most HoldCapTicks.
+			// The clock stands still until the first ray consumes the counter, at most HoldCapTicks.
 			CounterLinkSync.RegisterHold(NPCID.MoonLordCore, HoldCapTicks);
-			// K3: only the two NPCs that fire the ray, and only the ray. The tweak runs once, in OnSpawn on the server / single player (CounterKitProjectiles).
-			CounterKit.ProjectileTweak(NPCID.MoonLordHead, buff, DeathRay, 0f, SlowOneRay);
-			CounterKit.ProjectileTweak(NPCID.MoonLordFreeEye, buff, DeathRay, 0f, SlowOneRay);
 
 			// Discovery: scanning the Moon Lord reads its fixed aspect (虚), the celestial sigil too.
 			if (!ResearchData.BossClues.ContainsKey(NPCID.MoonLordCore))
@@ -136,9 +133,8 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SkySeal
 			Mod.GetLocalization("Research.Names." + ArcanumId.Replace('.', '_'), () => "Arcanum: Sky Seal");
 		}
 
-		/// <summary>The four fragments, the four embers and one celestial draught (T2-C; M4 T3 replaced the 10 souls of light placeholder).</summary>
+		/// <summary>Each pillar has already been visited. No pillar has to die for the seal.</summary>
 		public static (int type, int stack)[] Offerings() => new (int, int)[] {
-			(ItemID.FragmentSolar, 10), (ItemID.FragmentVortex, 10), (ItemID.FragmentNebula, 10), (ItemID.FragmentStardust, 10),
 			(ModContent.ItemType<EmberSolar>(), 1), (ModContent.ItemType<EmberVortex>(), 1), (ModContent.ItemType<EmberNebula>(), 1), (ModContent.ItemType<EmberStardust>(), 1),
 			(ModContent.ItemType<CelestialDraught>(), PotionCount),
 		};
@@ -148,23 +144,26 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SkySeal
 			core.IsStarCore && Signatures.Get(NPCID.MoonLordCore) is Signature sig && Signatures.Match(sig, new SigilData(core, RiteForm.Seal, false)) == sig.Aspects.Length;
 
 		/// <summary>Part test of the K1 link: the part's ai[3] is the core's NPC index (vanilla writes it for the head, the hands and, by copying, the free eyes).</summary>
-		private static bool OwnedByCore(NPC core, NPC part) => core.type == NPCID.MoonLordCore && part.ai[3] == core.whoAmI;
+		internal static bool OwnedByCore(NPC core, NPC part) => core.type == NPCID.MoonLordCore && part.ai[3] == core.whoAmI;
 
 		/// <summary>
-		/// K3 + K10, server / single player, inside Projectile.NewProjectile's OnSpawn (after ai[] is set, before the spawn is sent, so every side gets the slower ray):
-		/// the ray turns <see cref="RaySlow"/> as fast, and the counter ends on the core and every part at once, so no second ray is changed.
-		/// Nothing here writes an NPC's ai[]; only the new projectile's own ai[0] (the ray's turn per tick, a spawn argument).
+		/// The core owns the counter. A newly released eye can fire before the next 10-tick transfer to parts.
+		/// Consume the entire group at spawn, even if a second eye is about to fire in this very tick.
 		/// </summary>
-		private static void SlowOneRay(Projectile ray)
+		internal static bool TrySpend(NPC shooter, out int shatterOwner)
 		{
-			ray.ai[0] *= RaySlow;
-			int shooter = (int)ray.ai[1];
-			if (shooter < 0 || shooter >= Main.maxNPCs || !CounterLinks.TryGetParent(Main.npc[shooter], out NPC core, out _))
-				return;
+			shatterOwner = -1;
+			if (shooter.type is not (NPCID.MoonLordHead or NPCID.MoonLordFreeEye)
+				|| !CounterLinks.TryGetParent(shooter, out NPC core, out _))
+				return false;
 			int buff = ModContent.BuffType<SkySealDebuff>();
 			int i = core.FindBuffIndex(buff);
-			if (i >= 0)
-				core.DelBuff(i);
+			if (i < 0)
+				return false;
+			shatterOwner = core.GetGlobalNPC<SkySealCharge>().ShatterOwner;
+			// The first ray can arrive before PostAI has seen the buff even once.
+			core.GetGlobalNPC<CounterGlobalNPC>().Adapted.Add(buff);
+			core.DelBuff(i);
 			foreach (NPC n in Main.ActiveNPCs) {
 				if (!CounterLinks.IsPartType(n.type) || !CounterLinks.IsPartOf(core, n))
 					continue;
@@ -172,6 +171,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SkySeal
 				if (i >= 0)
 					n.DelBuff(i);
 			}
+			return true;
 		}
 
 		private static void Complete(RiteCoreTE te, Player starter, bool residual)

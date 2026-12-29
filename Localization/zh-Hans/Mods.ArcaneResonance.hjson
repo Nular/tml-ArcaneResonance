@@ -54,7 +54,7 @@ Common.ConfigHostOnly: 只有房主可以修改奥术共鸣的世界设置。
 Conditions: {
 	NeedsResearch: 需要研究：{0}
 	DebugTools: 需要打开服务器设置“调试工具”
-	NeedsSlimeKing: 需要先打败史莱姆王
+	NeedsSlimeKing: 打败史莱姆王、克苏鲁之眼、世界吞噬怪、克苏鲁之脑或骷髅王，或进入困难模式
 }
 
 Research: {
@@ -451,7 +451,7 @@ Research: {
 		RebindTin: {
 			Name: 锡阶之礼
 			Body: 研究后可以做锡阶重装订。白天在地表起阵，阵核要含律，祭品里有火·律药剂。
-			Gate: 打败史莱姆王
+			Gate: 打败史莱姆王、克苏鲁之眼、世界吞噬怪、克苏鲁之脑或骷髅王，或进入困难模式
 		}
 
 		RebindIron: {
@@ -462,7 +462,7 @@ Research: {
 
 		RebindCopper: {
 			Name: 铜阶之礼
-			Body: 进入困难模式后，可以把字形书装订到铜阶。黎明或黄昏时在地表起阵。
+			Body: 铜阶能一口气放出两道法术，还能装印。留 2 株烟露草，在黎明或黄昏去地表起阵。
 			Gate: 进入困难模式
 		}
 
@@ -773,7 +773,7 @@ Glyphs: {
 			'''
 		SlotSwitched: 第 {0} 页：{1}
 		PresetChanged: 第 {0} 页换成了{1}
-		Locked: 这一页还有没学会的字形或印。到研究桌改写，或右键换页。
+		Locked: 这一页有没学会的字形或印。打开拼装改写，或右键换页。
 		TooMany: 已达到服务器设置的弹幕数量。
 		StarterLearned: 你学会了最初的字形：{0}
 		CoreInserted: 书芯已放入：{0}
@@ -880,7 +880,7 @@ Glyphs: {
 			Dig: 挖开命中的方块，遇到矿石会沿着矿脉挖掘
 			Push: 击退敌人，也能清掉草丛和蛛网
 			Foot: 在脚下留下法阵，连续攻击周围的敌人 3 次
-			Heal: 法术落地时为你恢复生命，并治疗落点附近的同队玩家
+			Heal: 落地时治疗你和附近队友，还能催长落点附近的树苗和药草
 			Disrupt: 使普通敌人陷入困惑，也能拨动落点附近的一个开关或拉杆
 			Soak: 打湿敌人并使其短暂减速，还能让熔岩表面结成黑曜石
 			Drain: 命中敌人时恢复魔力，也能抽走落点附近的液体
@@ -888,9 +888,9 @@ Glyphs: {
 			Light: 标记敌人，使其受到更多伤害，还能照亮落点并找出矿石
 			Corrode: 让敌人中毒并降低防御，也能清掉荆棘和蛛网
 			Root: 使敌人减速，也能让落点附近裸露的泥土和淤泥长草
-			Gust: 把能被击退的普通敌人抛起，并让你短暂缓降
+			Gust: 抛起能击退的普通敌人，让你短暂缓降。还能把花粉吹到邻株上
 			Shatter: 降低命中敌人的防御，也能打碎落点附近的冰块
-			Purify: 清除落点一带的部分不谐，并对不谐生物造成更多伤害
+			Purify: 清除落点附近的部分不谐，对不谐生物、潮怪、裂隙和走调者多造成 25% 伤害
 			Area: 扩大法术范围，还能让投射的飞弹在消失时爆炸
 			Split: 每发主弹结束时散出 3 枚碎片，各造成原伤害的 40%，并带上原法术的效果
 			Seek: 飞弹会追踪附近的敌人，触碰和落雷会自动瞄准
@@ -1290,48 +1290,48 @@ Ritual: {
 		}
 
 		Rebind8: {
-			// Name: Rebinding - Quintessence
-			// Success: The circle steadies. The book is bound to the quintessence tier.
+			Name: 重装订·精粹阶
+			Success: 法阵稳住，字形书已经装订到精粹阶。
 		}
 
 		ForgeUltSolar: {
-			// Name: Final Cast - Sunfall
-			// Success: The solar fragments burn down. An ultimate glyph remains: Sunfall.
+			Name: 铸终·焚日
+			Success: 日耀碎片燃尽，你得到了终极字形「焚日」。
 		}
 
 		ForgeUltVortex: {
-			// Name: Final Cast - Starshatter
-			// Success: The vortex fragments spin down. An ultimate glyph remains: Starshatter.
+			Name: 铸终·碎星
+			Success: 星旋碎片落定，你得到了终极字形「碎星」。
 		}
 
 		ForgeUltNebula: {
-			// Name: Final Cast - Nebula Fall
-			// Success: The nebula fragments settle. An ultimate glyph remains: Nebula Fall.
+			Name: 铸终·星云坠
+			Success: 星云碎片沉入阵心，你得到了终极字形「星云坠」。
 		}
 
 		ForgeUltStardust: {
-			// Name: Final Cast - Starfall
-			// Success: The stardust fragments fall. An ultimate glyph remains: Starfall.
+			Name: 铸终·星陨
+			Success: 星尘碎片落定，你得到了终极字形「星陨」。
 		}
 
 		CallMeteor: {
-			// Name: Call Meteor
-			// Success: A stone falls from the sky.
+			Name: 唤陨
+			Success: 天上掉下一块陨石。
 		}
 
 		StarShower: {
-			// Name: Star Shower
-			// Success: Stars fall from overhead.
+			Name: 星雨
+			Success: 星星开始往下落。
 		}
 
 		FinalMoon: {
-			// Name: Final Moon
-			// Success: The moon lets go early.
+			Name: 终月
+			Success: 南瓜月或霜月提前结束了。
 		}
 
 		NodeCreate: {
-			// Name: Found a Node
-			// Success: The crystal breaks, and a new node lights above the rite core.
+			Name: 立枢
+			Success: 晶体碎开，阵心上方亮起一个新节点。
 		}
 	}
 
@@ -1355,6 +1355,17 @@ Ritual: {
 		SigilMatch: 预计铸成正印。阵核与{0}的签名对上了。
 		SigilMismatch: 预计铸成正印，但它无法克制{0}。按住 Shift 右键取回阵核，换一颗含{1}的晶体。
 		SigilUnmatched: 无法克制{0}，需要含{1}的阵核
+		BagSigil: "可用正印  {0}（{1}）"
+		BagCrystal: "{0}晶体与签名相合，可试{1}正印"
+		KnownMatches: "与已知签名相合  {0}"
+		Forms: {
+			Burst: 爆发
+			Domain: 领域
+			Seal: 封锁
+			Mirror: 镜像
+			Anchor: 锚定
+			Summon: 唤引
+		}
 		UseMirror: 等{0}进入二阶段，在 {1} 格内瞄准它施放
 		UseMountain: 等{0}靠近到 {1} 格内，瞄准它施放
 		Confirm: "{0} 秒内再次右键，支付祭品并开始仪式。"
@@ -1449,7 +1460,7 @@ Items: {
 			'''
 			对准 15 格内的东西按住左键 1 秒，读出它的魔素
 			物块、液体、地上的物品、生物和天空都能读
-			同一种东西每次读到的都更少
+			同一种东西最多给 3 次魔素点。照照向日葵，还能学到字形
 			'''
 	}
 
@@ -1749,12 +1760,12 @@ Items: {
 
 	SmokedewSeeds: {
 		DisplayName: 烟露草种子
-		// Tooltip: ""
+		Tooltip: 夜焰花和雨百合杂交的种子。等它开花，用观测棱镜照一照
 	}
 
 	Smokedew: {
 		DisplayName: 烟露草
-		// Tooltip: ""
+		Tooltip: 安眠香云和铜阶重装订各要 2 株。留些种子再种一轮
 	}
 
 	EmbermossItem: {
@@ -2015,8 +2026,8 @@ Tiles: {
 	ChainStakeTile.MapEntry: 锁链桩
 	BurstPedestalTile.MapEntry: 三角基座
 	BrokenPathStoneTile.MapEntry: 断途立石
-	// QiyaoAltarTile.MapEntry: Qiyao Altar Tile
-	// DeepPoolTile.MapEntry: Deep Pool Tile
+	QiyaoAltarTile.MapEntry: 七曜台
+	DeepPoolTile.MapEntry: 深池
 }
 
 NPCs: {
@@ -2026,23 +2037,28 @@ NPCs: {
 		DisplayName: 学者
 
 		TownNPCMood: {
-			// Content: I am content.
-			// NoHome: I hate having no home.
-			// FarFromHome: I am too far from home.
-			// LoveSpace: I love having this much space.
-			// DislikeCrowded: I don't like being this crowded.
-			// HateCrowded: I hate being this crowded.
-			// LikeNPC_Princess: I like {NPCName}.
-			// Princess_LovesNPC: I like {NPCName}.
+			Content: 这里安静，今天能多读几页。
+			NoHome: 给我找间能放下书桌的屋子吧。
+			FarFromHome: 我把笔记落在家里了。走回去可真远。
+			LoveSpace: 这么宽敞，连摊开的地图都有地方放了。
+			DislikeCrowded: 隔壁说的每句话我都听得见。
+			HateCrowded: 再来一个人，我就只能到屋顶上看书了。
+			LikeNPC_Princess: "{NPCName}总能问出我没想过的问题。"
+			Princess_LovesNPC: 我喜欢听{NPCName}讲那些探险故事。
 		}
 
-		// Census.SpawnCondition: Conditions unknown
+		Census.SpawnCondition: 有一人完成一张研究笔记。
 	}
 
 	WitchNpc: {
 		Dialogue: {
 			Greeting: 小心那口锅。这屋里冒泡的东西，不是晚饭就是诅咒。
 			Herbs: 草药更听月亮和灵气的，园丁说了不算。夜里和灵气浓的地方，它们长得不一样。
+			FieldMend: 花还没开？拿棱镜去照照向日葵。你学会的那一招，幼苗也喜欢。
+			FieldGust: 想把花粉吹到隔壁那株上？去照照晴空，风就在那儿。
+			FieldPollen: 把夜焰花和雨百合种在一起。用「浮空」吹一吹，看看另一株结了什么种子。
+			FieldCloud: 等烟露草开花，先别急着摘。拿棱镜照一照，打蜂王时你会想起我的。
+			FieldDraught: 熬天穹药剂我只用三株花。晨星花先下锅，融出光，再放烟露草和枯荣花。
 			NoCrucible: 还没有陶锅？先准备粘土和熔炉，再花一点耐心。剩下的看你的笔记。
 			NoPool: 每熬一锅都抽自己的魔力？在魔力池旁边种产能花。池子会替你出魔力。
 			Pool: 种在灵脉上的产能花，给魔力池充能快一倍。灵气浓也有帮助。
@@ -2056,21 +2072,21 @@ NPCs: {
 		DisplayName: 女巫
 
 		TownNPCMood: {
-			// Content: I am content.
-			// NoHome: I hate having no home.
-			// FarFromHome: I am too far from home.
-			// LoveSpace: I love having this much space.
-			// DislikeCrowded: I don't like being this crowded.
-			// HateCrowded: I hate being this crowded.
-			// LikeBiome: I like the {BiomeName}.
-			// DislikeBiome: I dislike the {BiomeName}.
-			// LikeNPC: I like {NPCName}.
-			// DislikeNPC: I dislike {NPCName}.
-			// LikeNPC_Princess: I like {NPCName}.
-			// Princess_LovesNPC: I like {NPCName}.
+			Content: 锅在冒泡，花也开了。这里挺好。
+			NoHome: 我总不能在路边熬药吧？
+			FarFromHome: 离家这么远，我可闻不到锅烧干的味道。
+			LoveSpace: 地方真大，明年再多种两排药草。
+			DislikeCrowded: 又有人踩着我的花盆了。
+			HateCrowded: 挤成这样，连药草都晒不到太阳了。
+			LikeBiome: 我喜欢{BiomeName}。扦插一根枝条，转眼就能生根。
+			DislikeBiome: 在{BiomeName}，我光给锅里的水解冻就得忙一早上。
+			LikeNPC: 有{NPCName}帮忙，我的花园可省心了。
+			DislikeNPC: "{NPCName}又来问我能不能把铜变成金子。"
+			LikeNPC_Princess: "{NPCName}每次来，都会给我带一束花。"
+			Princess_LovesNPC: "{NPCName}教过我用花瓣染裙子！"
 		}
 
-		// Census.SpawnCondition: Conditions unknown
+		Census.SpawnCondition: 打败克苏鲁之眼，或有人学会制作陶锅。
 	}
 }
 
@@ -2171,13 +2187,13 @@ Buffs: {
 	}
 
 	GlyphReactionCorrode: {
-		// DisplayName: Glyph Reaction Corrode
-		// Description: Mods.ArcaneResonance.Buffs.GlyphReactionCorrode.Description
+		DisplayName: 溃甲
+		Description: 碎甲的减防效果额外提高 4 点
 	}
 
 	GlyphReactionSlow: {
-		// DisplayName: Glyph Reaction Slow
-		// Description: Mods.ArcaneResonance.Buffs.GlyphReactionSlow.Description
+		DisplayName: 冻结
+		Description: 寒气让它的动作变慢了
 	}
 }
 
@@ -2204,13 +2220,13 @@ Projectiles: {
 	BurstProj.DisplayName: 奥术爆发
 	TrueSightProj.DisplayName: 真视之眼
 	SleepCloudProj.DisplayName: 安眠香云
-	// GlyphEclipseProj.DisplayName: Glyph Eclipse Proj
-	// GlyphVoidProj.DisplayName: Glyph Void Proj
-	// UltimateNebulaProj.DisplayName: Ultimate Nebula Proj
-	// UltimateShardProj.DisplayName: Ultimate Shard Proj
-	// UltimateStarProj.DisplayName: Ultimate Star Proj
-	// UltimateSunfallProj.DisplayName: Ultimate Sunfall Proj
-	// EtchBurst.DisplayName: Etch Burst
+	GlyphEclipseProj.DisplayName: 星蚀
+	GlyphVoidProj.DisplayName: 虚步
+	UltimateNebulaProj.DisplayName: 星云坠
+	UltimateShardProj.DisplayName: 碎星
+	UltimateStarProj.DisplayName: 星陨
+	UltimateSunfallProj.DisplayName: 焚日
+	EtchBurst.DisplayName: 铭痕引爆
 }
 
 Configs: {
@@ -2320,7 +2336,7 @@ Configs: {
 
 		DiscordTide: {
 			Label: 不谐潮事件 (M3)
-			Tooltip: 世界不谐过高时触发的入侵，每 5 个游戏日最多一次。
+			Tooltip: 不谐过高时自然引发入侵，间隔至少 5 个游戏日。困难模式下还能在连线的调律塔主动引潮，无需等候。
 		}
 
 		OreRegrowth: {

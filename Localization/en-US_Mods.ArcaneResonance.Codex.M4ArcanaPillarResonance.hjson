@@ -2,28 +2,31 @@ Entries: {
 	arcana: {
 		pillar: {
 			Title: Pillar Resonance
-			Hint: Open the summon diagram, gather a two-aspect crystal and 10 fragments of one pillar, and wait for the moon event.
-			Brief: Aim at a celestial pillar: shield -25%, and you earn an ember
-			Lore: Aim a sigil at one celestial pillar: that pillar's shield drops by 25%, and you can earn an ember.
+			Hint: Study Three Stars as One after defeating the Lunatic Cultist. Scanning a celestial pillar also reveals this page.
+			Brief: Leave one pillar standing. You can still collect embers from fallen pillars.
+			Lore: The Moon Lord arrives one minute after the last pillar falls. Leave one standing, make the Sky Seal in space with all four embers, then finish the fight.
 			What:
 				'''
-				Signature: one pair of aspects per pillar, summon form. Solar Pillar Fire-Order, Vortex Pillar Air-Order, Nebula Pillar Chaos-Void, Stardust Pillar Order-Void. A core matching two aspects is enough to counter.
-				Counter "resonance": the sigil lands on a pillar and that pillar's shield count drops by 25% of the shield maximum (rounded down, at least 1 is left, so it never breaks the shield outright). The maximum is 100, or 50 once the Moon Lord has fallen.
-				Each pillar is its own target: it can be struck once per moon event, by anyone. It does not use the team counter slots of a boss fight, so one player can counter all four in a row.
-				Sigil effect: a square in the pillar's colours stands up at the cursor, charges for 0.5 s and bursts once, radius 12 tiles, 70 base damage.
-				Resonance ember: while the moon event is running, release a sigil aimed at a pillar whose signature the core matches in two aspects, and you get that pillar's ember. Residual sigils count, and it does not matter whether the pillar was countered before. The ember follows the pillar you aimed at, not the row of the sigil: four sigils of one row aimed at one pillar give one ember. One per player per pillar per event, counted anew when the event ends. One of each of the four is an offering of the sky seal.
+				Stand within 150 tiles of a celestial pillar and aim a summon sigil at it. If the core matches both of its aspects, you earn its resonance ember. Other summon sigils work too, including residual ones.
+				You can still claim fallen pillars' embers while another pillar stands. A matching live target takes priority, so move away from it first. If several fallen pillars match, missing embers come first. Each matching cast earns one ember, so you can share extras. A lit line on the spread means you have that ember in your inventory.
+				A full sigil also removes 25% of the maximum shield, leaving at least 1 point. Each pillar can lose shield this way once per event. Teammates can still earn embers. A Pillar Resonance sigil also bursts in the direction of your cursor after 0.5 s, with a radius of 12 tiles and 70 base damage.
 				'''
 			How:
 				'''
-				Preparation:
-				· Research: the note "Three Stars as One" opens the summon diagram and this arcanum.
-				· Diagram: at least 2 summon bell stands per side, at least 6 chalk marks; the core matches the pillar's signature in two aspects: a Fire-Order crystal for the solar pillar, Air-Order for vortex, Chaos-Void for nebula, Order-Void for stardust.
-				· Offerings: 10 fragments of that pillar (solar, vortex, nebula or stardust fragments) and 1 each of the souls of fright, might and sight. The offerings come first when the diagram picks a recipe, then the core.
-				· Time and place: any. The rite takes 30 s. A core that does not match makes a residual sigil: no counter; a residual sigil whose core matches the pillar still earns an ember.
-				Use: while the moon event runs, point the cursor at a pillar and use the sigil. The pillar within 150 tiles of you and nearest your cursor takes it.
-				Margin: aimed at empty ground, a core that does not match the pillar you aimed at, or a pillar whose ember is already in your hands: no ember, and a grey line says so. If a pillar has already been felled and you never took its ember, a matching sigil released anywhere earns it once.
+				Study Three Stars as One. On 12 tiles of level ground, place 2 Summon Bell Stands, 3 chalk marks, the rite core, 3 chalk marks and 2 more stands. Reuse this setup for all four sigils at any time. Each takes 10 seconds.
+				Bring 3 Crystal Shards per sigil. Choose the core and the other offering for each pillar.
+				· Solar needs a Fire-Order crystal and 2 Hellstone Bars.
+				· Vortex needs an Air-Order crystal and 10 Cloud blocks.
+				· Nebula needs a Chaos-Void crystal and 10 Glowing Mushrooms.
+				· Stardust needs an Order-Void crystal and 2 Fallen Stars.
+				Carry all four sets together. Right-click the rite core to preview. If the wrong rite is selected, hold Ctrl and right-click again to switch. A mismatched core makes a residual sigil. Its actual aspects still decide which ember you can claim.
 				'''
-			Obtain: The sigil is made by the rite, not crafted. The summon bell stand is crafted at a mythril or orichalcum anvil: 10 stone, 2 souls of night, 3 silk.
+			Obtain:
+				'''
+				Make each Summon Bell Stand with 10 Stone Blocks, 2 Souls of Night and 3 Silk at a Mythril or Orichalcum Anvil. Crystal Shards grow in the Underground Hallow.
+				Hold a Crystal Seed to check the site. At 400 aura or more, try Obsidian for Fire-Order, Cloud for Air-Order, or Ebonstone or Crimstone for Void-Order. Other tendencies may change the result.
+				For Chaos-Void, plant on a block of discord land or combine 4 Off-Key Shards with 1 Crystal Seed at a Tuning Tower.
+				'''
 		}
 	}
 }

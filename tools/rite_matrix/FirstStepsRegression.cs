@@ -14,6 +14,10 @@ using ArcaneResonance.Content.Glyphs;
 using ArcaneResonance.Content.Hammers;
 using ArcaneResonance.Content.Research;
 using ArcaneResonance.Content.Ritual;
+using ArcaneResonance.Content.Ritual.Arcana.PillarResonance;
+using ArcaneResonance.Content.Ritual.Arcana.SkySeal;
+using ArcaneResonance.Content.Ritual.Arcana.VeinChain;
+using ArcaneResonance.Content.Potions2;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -74,6 +78,21 @@ internal static partial class FirstStepsRegression
 			ItemType(new ArcaneCrystal(), ItemID.CrystalShard);
 			ItemType(new MirrorVeilSigil(), ItemID.MagicMirror);
 			ItemType(new MountainSealSigil(), ItemID.IceMirror);
+			ItemType(new ArcaneResonance.Content.Ritual.Arcana.SleepCloud.SleepCloudSigil(), ItemID.BeeGun);
+			ItemType(new QiyaoAltarItem(), ItemID.Furnace);
+			ItemType(new SoulSealUndead(), ItemID.BoneGlove);
+			ItemType(new SoulSealCommon(), ItemID.Bone);
+			ItemType(new ChainStakeItem(), ItemID.Chain);
+			TileType(new ChainStakeTile(), TileID.Statues);
+			TileType(new QiyaoAltarTile(), TileID.Bookcases);
+			ItemType(new MithrilCrucibleItem(), ItemID.MythrilAnvil);
+			ItemType(new PhilosopherCauldronItem(), ItemID.AlchemyTable);
+			ItemType(new CelestialDraught(), ItemID.MagicPowerPotion);
+			ItemType(new EmberSolar(), ItemID.Ruby);
+			ItemType(new EmberVortex(), ItemID.Emerald);
+			ItemType(new EmberNebula(), ItemID.Diamond);
+			ItemType(new EmberStardust(), ItemID.Sapphire);
+			ItemType(new SkySealSigil(), ItemID.CelestialSigil);
 			ItemType(new ChalkItem(), ItemID.WhiteTorch);
 			ItemType(new RiteCoreItem(), ItemID.Campfire);
 			ItemType(new RainBasinItem(), ItemID.WaterCandle);
@@ -101,11 +120,12 @@ internal static partial class FirstStepsRegression
 			CodexRegistry.Finish();
 			// Keep the opening pages. Other chapters require unrelated world systems to run their unlock rules.
 			CodexRegistry.Entries.RemoveAll(e => e.Category != "guide" && e.Id is not ("glyph.book" or "glyph.hammer" or "glyph.vigil" or "glyph.reactions" or "glyph.cast"
-				or "glyph.assembly" or "research.table" or "research.notes" or "research.n_mirror" or "research.n_glyph1"
+				or "glyph.assembly" or "glyph.effects2" or "glyph.enhance" or "herbs.light" or "herbs.redvein" or "herbs.withering"
+				or "herbs.biome" or "research.table" or "research.notes" or "research.n_mirror" or "research.n_glyph1"
 				or "research.n_glyph2" or "research.n_glyph3" or "alchemy.crystal" or "alchemy.crystal_aspects" or "herbs.basics" or "rite.chalk"
 				or "herbs.rainlily" or "research.n_herbs" or "alchemy.crucible" or "alchemy.recipes"
 				or "research.n_mountain" or "research.n_crystals" or "arcana.overview" or "rite.flow"
-				or "rite.core" or "rite.rain" or "rite.pedestal" or "research.n_rain" or "arcana.slime" or "arcana.eye"
+				or "arcana.bee" or "herbs.hybrid" or "rite.rebind" or "rite.core" or "rite.rain" or "rite.pedestal" or "research.n_rain" or "arcana.slime" or "arcana.eye"
 				or "research.n_desk" or "research.desk" or "research.fragment" or "research.n_deep" or "research.n_ley"
 				or "research.n_brewing" or "research.n_circles" or "research.n_purity"));
 			Guide(player, check);
@@ -115,6 +135,8 @@ internal static partial class FirstStepsRegression
 			Branches(player, check);
 			FirstRite(player, check);
 			FirstBrew(player, check);
+			GardenMagic(player, check);
+			Tide(player, check);
 			FirstSigil(player, check);
 			Rebind(player, check);
 			HandStudy(player, check);
@@ -129,7 +151,12 @@ internal static partial class FirstStepsRegression
 				Register(status);
 			}
 			ComboNet(player, check);
+			CounterPacket(check);
 			Etching(player, check);
+			FieldStudies(player, check);
+			GardenRoute(player, check);
+			FirstSky(player, check);
+			PillarRun(player, check);
 			Texts(check);
 		}
 		finally {

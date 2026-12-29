@@ -123,6 +123,11 @@ namespace ArcaneResonance.Content.Alchemy.Cauldron
 		public static string HoverHint(PhilosopherCauldronTE te, Player player)
 		{
 			Item held = HeldItems.Real(player);
+			if ((held.IsAir || held.type == ItemID.Bottle) && te.Water) {
+				int recipe = CauldronRecipes.Find(te.Contents, player);
+				if (recipe >= 0)
+					return CauldronText.Get("CanBrew", "Bottle makes: {0}").Format(Lang.GetItemNameValue(CauldronRecipes.All[recipe].Result()));
+			}
 			if (held.IsAir) {
 				var pair = te.FindFusable();
 				if (pair == null)
@@ -131,10 +136,6 @@ namespace ArcaneResonance.Content.Alchemy.Cauldron
 				string product = AspectRegistry.TryGet(r.Product, out AspectDef def) ? def.DisplayName.Value : r.Product;
 				return CauldronText.Get("CanFuse", "Empty hand, right-click: fuse {0} and {1} into {2}").Format(
 					AspectRegistry.Get(a).DisplayName.Value, AspectRegistry.Get(b).DisplayName.Value, product);
-			}
-			if (held.type == ItemID.Bottle && te.Water) {
-				int recipe = CauldronRecipes.Find(te.Contents, player);
-				return recipe < 0 ? "" : CauldronText.Get("CanBrew", "Bottle makes: {0}").Format(Lang.GetItemNameValue(CauldronRecipes.All[recipe].Result()));
 			}
 			if (held.stack >= CauldronLadder.In && CauldronLadder.TryNext(held.type, out int next) && player.Arcane().IsUnlocked(CauldronResearch.Transmute))
 				return CauldronText.Get("CanTransmute", "Right-click: {0} {1} become {2} {3} (uses {4} order)").Format(
@@ -261,13 +262,8 @@ namespace ArcaneResonance.Content.Alchemy.Cauldron
 		private static void ServerFuse(int from, int x, int y)
 		{
 			PhilosopherCauldronTE te = Check(from, x, y, out _);
-			var pair = te?.FindFusable();
-			if (pair == null || !AspectRegistry.TryGet(pair.Value.recipe.Product, out AspectDef product))
+			if (te?.Fuse() is not AspectDef product)
 				return;
-			(int a, int b, _) = pair.Value;
-			te.Contents.TrySpend(a, 2);
-			te.Contents.TrySpend(b, 2);
-			te.Contents.Add(product.Id, 3);
 			te.Sync();
 			Fx(te, FxKind.Fuse, product.Color);
 		}
@@ -309,22 +305,14 @@ namespace ArcaneResonance.Content.Alchemy.Cauldron
 		private static void ServerBrew(int from, int x, int y, int recipe, byte ticket)
 		{
 			PhilosopherCauldronTE te = Check(from, x, y, out Player p);
-			if (te == null || recipe < 0 || recipe >= CauldronRecipes.All.Length || !te.Water) {
-				ClientRefunds.SendRefund(from, ticket);
-				return;
-			}
-			CauldronRecipe r = CauldronRecipes.All[recipe];
-			var plan = r.Plan(te.Contents);
-			if (plan == null) {
+			Color color = te?.BrewColor ?? default;
+			if (te == null || !te.Brew(recipe)) {
 				ClientRefunds.SendRefund(from, ticket);
 				Tell(from, "NoRecipe");
 				return;
 			}
-			Color color = te.BrewColor;
-			foreach ((int aspect, int amount) in plan)
-				te.Contents.TrySpend(aspect, amount);
 			te.Sync();
-			int result = r.Result();
+			int result = CauldronRecipes.All[recipe].Result();
 			Give(p, result, 1);
 			Fx(te, FxKind.Brew, color);
 			Dissonance.Pollute(te.Center, DissonanceSource.Alchemy, PolluteBrew);

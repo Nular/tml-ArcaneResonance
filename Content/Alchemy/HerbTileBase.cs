@@ -3,11 +3,11 @@ using System.IO;
 using ArcaneResonance.Common;
 using ArcaneResonance.Common.Aura;
 using ArcaneResonance.Common.Data;
-using ArcaneResonance.Common.Fx;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
 using Terraria.ObjectData;
@@ -40,6 +40,9 @@ namespace ArcaneResonance.Content.Alchemy
 
 		/// <summary>Seed item type, for the species table.</summary>
 		public int Seed => SeedType;
+
+		/// <summary>The prism reads the same aspects as the harvested herb.</summary>
+		internal int HarvestType => HerbType;
 
 		/// <summary>Growth multiplier from this species' liking at (i, j); 1 = neutral.</summary>
 		public abstract float Liking(int i, int j);
@@ -95,7 +98,8 @@ namespace ArcaneResonance.Content.Alchemy
 			Tile t = Main.tile[i, j];
 			int stage = Stage(t);
 			if (stage >= MatureStage) {
-				TryPollinate(i, j);
+				if (Species != HerbSpecies.None && Main.rand.NextBool(PollinateChance))
+					HerbGardenSystem.NaturalPollination(i, j, Species);
 				return;
 			}
 			float rate = GrowthRate(i, j);
@@ -106,35 +110,6 @@ namespace ArcaneResonance.Content.Alchemy
 			if (Main.netMode == NetmodeID.Server)
 				NetMessage.SendTileSquare(-1, i, j, 1);
 		}
-
-		/// <summary>Server: a flowering plant next to another flowering herb may be pollinated by it.</summary>
-		private void TryPollinate(int i, int j)
-		{
-			if (Species == HerbSpecies.None || !Main.rand.NextBool(PollinateChance))
-				return;
-			if (HerbGardenSystem.TryGet(i, j, out PlantData mine) && mine.Pollinated)
-				return;
-			SeedData self = HerbGardenSystem.SeedAt(i, j, Species);
-			for (int dy = -1; dy <= 1; dy++) {
-				for (int dx = -2; dx <= 2; dx++) {
-					int x = i + dx, y = j + dy;
-					if ((dx == 0 && dy == 0) || !WorldGen.InWorld(x, y, 1))
-						continue;
-					Tile o = Main.tile[x, y];
-					if (!o.HasTile || TileLoader.GetTile(o.TileType) is not HerbTileBase other || other.Species == HerbSpecies.None || Stage(o) < MatureStage)
-						continue;
-					SeedData child = HerbTraits.Cross(self, HerbGardenSystem.SeedAt(x, y, other.Species));
-					HerbGardenSystem.Set(i, j, new PlantData(self, child));
-					if (Main.netMode != NetmodeID.Server)
-						PollenFx(i, j); // shortcut: single player only; multiplayer clients see the hover line instead
-					return;
-				}
-			}
-		}
-
-		/// <summary>Single player: a few drifting motes so a newly pollinated plant can be noticed.</summary>
-		private static void PollenFx(int i, int j) =>
-			FxParticles.Burst(new Vector2(i * 16 + 8, j * 16), 6, 0.8f, new Color(255, 240, 160), 0.35f, 50, glow: true);
 
 		public override IEnumerable<Item> GetItemDrops(int i, int j)
 		{
@@ -215,8 +190,10 @@ namespace ArcaneResonance.Content.Alchemy
 				if (HerbTraits.Special(data.Seed))
 					player.cursorItemIconText += "\n" + AlchemyText.Get("Herb.Traits").Format(HerbTraits.Describe(data.Seed.TraitMask))
 						+ "  " + AlchemyText.Get("Herb.Generation").Format(data.Seed.Generation);
-				if (data.Pollinated)
-					player.cursorItemIconText += "\n" + AlchemyText.Get("Herb.Pollinated").Value;
+				if (data.Pollinated && HerbSpecies.SeedType(data.Pollen.Species) is int cross && cross > 0) {
+					player.cursorItemIconID = cross;
+					player.cursorItemIconText += "\n" + Language.GetTextValue("Mods.ArcaneResonance.Garden.HarvestSeed", Lang.GetItemNameValue(cross));
+				}
 			}
 			if (HoverExtra(i, j) is string extra)
 				player.cursorItemIconText += "\n" + extra;

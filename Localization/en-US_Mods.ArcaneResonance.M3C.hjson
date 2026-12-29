@@ -3,8 +3,8 @@ Items: {
 		DisplayName: Off-Key Shard
 		Tooltip:
 			'''
-			Residue of the discord tide, still leaking a little sour light from its cracks
-			"This is a shard left by the discord tide."
+			Combine 4 shards with 1 Crystal Seed at a Tuning Tower for a tier 3 Chaos-Void crystal
+			Save 10 shards for Tune Toll
 			'''
 	}
 }
@@ -21,10 +21,22 @@ NPCs: {
 Projectiles.OffKeyNote.DisplayName: Off-Key Note
 
 Tide: {
-	Start: A low, sour note rises from the ground. The discord tide is coming in!
+	Start: The Discord Tide is rising! Follow the arrow to close rifts or fight the tide monsters to fill the bar.
+	Challenge: Rifts are opening around the Tuning Tower! Close them all or fight the tide monsters to fill the bar.
+	Call: Right-click to spend 1 Soul of Night and call the Discord Tide here
+	NeedBeam: Build a second Tuning Tower on the same ley line, within 60 tiles.
+	Hardmode: You can call the Discord Tide in Hardmode.
+	Disabled: This server has disabled dissonance or the Discord Tide.
+	Running: The Discord Tide has already started.
+	Busy: Wait for the invasion, eclipse or boss fight to end.
+	NotReady: The aura is settling. Try again in a moment.
+	TooFar: Move closer to the Tuning Tower and try again.
+	NoRoom: A rift needs an opening at least 3 tiles wide and 4 tiles high near the tower.
 	Boss: The rifts snap shut. The Off-Key One has stepped out of the noise.
 	Victory: The Off-Key One falls silent. The tide ebbs, and the land is a little quieter.
-	Defeat: The discord tide draws back, unfinished.
+	Defeat: The tide receded. Right-click a linked Tuning Tower with a Soul of Night when you're ready to try again.
 	BarTitle: Discord Tide
 	BarBoss: The Off-Key One
+	Closed: "Closed {0}/{1}"
+	Distance: "{0} tiles"
 }

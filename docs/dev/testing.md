@@ -46,6 +46,10 @@ dotnet msbuild ArcaneResonance.csproj -restore -t:Compile -t:CopyFilesToOutputDi
 | 秘印多段伤害与原版无敌状态 | [RitualDamageRegression](../../tools/rite_matrix/RitualDamageRegression.cs) |
 | 连锁首帧、快装、伤害与扣费、字形卡和双语解锁提示 | [GlyphFeedbackRegression](../../tools/rite_matrix/GlyphFeedbackRegression.cs) |
 | 研究桌布局、两排魔素、点击范围和查看笔记时保留棋盘 | [ResearchUiRegression](../../tools/rite_matrix/ResearchUiRegression.cs) |
+| 棱镜学字、催长授粉、杂交种子、安眠香云与装订材料 | [野外观察](../../tools/rite_matrix/FieldStudyRegression.cs) · [魔法花园](../../tools/rite_matrix/GardenMagicRegression.cs) · [收成与图录](../../tools/rite_matrix/GardenRouteRegression.cs) |
+| 蜂王冲刺、真名观察、镜弧折射、首领免疫与首次状态包 | [招式与免疫](../../tools/rite_matrix/FieldCounterRegression.cs) · [状态收发](../../tools/rite_matrix/ComboNetRegression.cs) |
+| 调律塔引潮、断线退款、关隙和击杀两种打法、远方队友 | [不谐潮](../../tools/rite_matrix/TideRegression.cs) |
+| 三种杂交花熬药、星核、四柱、首束死亡射线 | [备料与阵图](../../tools/rite_matrix/FirstSkyRegression.cs) · [共振与余烬](../../tools/rite_matrix/PillarResonanceRegression.cs) · [封印与射线](../../tools/rite_matrix/SkySealCounterRegression.cs) |
 | 首次试射、组合记账、研究扣点、水面结冰 | [FirstStepsRegression](../../tools/rite_matrix/FirstStepsRegression.cs) |
 | 重装订后合读、主动插顿、双终极、存读与收发 | [RebindRegression](../../tools/rite_matrix/RebindRegression.cs) |
 | 战后推荐、共用书斋、残页与选址灵气 | [AfterBossRegression](../../tools/rite_matrix/AfterBossRegression.cs) |
@@ -62,5 +66,6 @@ dotnet msbuild ArcaneResonance.csproj -restore -t:Compile -t:CopyFilesToOutputDi
 - 战锤先按[开局试玩](first-steps.md#先挥锤)试初锤，再按[战锤试玩清单](../design/vigil-hammer.md#试玩时优先回答的问题)复查地形和联机。对照[半速特效演示](../art/preview/vigil-hammer.mp4)检查动作衔接，实际命中和亮度需在世界里观察。
 - 叠痕与引爆用奥术调试器的“铭痕全套”取装备，按[试玩表](../design/etch.md#试玩时看什么)复查。
 - 新角色和双人开局按[试玩步骤](first-steps.md)走。小屏点击、并发仪式、魔力池、旧档和跨世界线索见[实机复查](m6/a.md)。
+- [从授粉到蜂王](first-steps.md#从授粉到蜂王)核对落点、采收哪一株、读档与真名观察。困难模式走[守塔](first-steps.md#守塔和战利品)和[四柱与天穹](first-steps.md#四柱与天穹)。[演示](../art/preview/field-to-sky.mp4)使用实际贴图和特效代码离屏绘制，花园分步，战斗半速。完整客户端中还要观察场景光照、视角与网络延迟。
 - 验证中后期内容时，从[分进度手测清单](m5/handtest.md)选对应首领或事件。它保留了早期预期，涉及开局、界面或结算时用上面两份新记录复核。
 - 收尾运行只读检查 `pwsh -File tools/check_mods_folder.ps1`。分开说明编译、离线检查、打包和实际进入游戏的结果。

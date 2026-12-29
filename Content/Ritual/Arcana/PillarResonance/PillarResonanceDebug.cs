@@ -11,7 +11,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 {
 	/// <summary>
 	/// 四柱共振 debugger actions (plan 2.3 step 7). Server / single player, DebugTools on only:
-	///   四柱共振：全套        sets the Lunatic Cultist as defeated, gives the summon bells, chalk, the rite core, one two-aspect crystal and 10 fragments for each pillar, the souls and a ready
+	///   四柱共振：全套        sets the Lunatic Cultist as defeated, gives the summon bells, chalk, the rite core, one two-aspect crystal, the offerings and a ready
 	///                         sigil of each of the four pillars (the sigils work on the pillars of the T0 action "事件：月亮事件", which puts four pillars over the player's head);
 	///                         in single player it also opens the summon diagram and the arcanum.
 	///   柱：护盾值              reads the four shield counts and the maximum (for the 25% check, and for a joiner to compare with the server).
@@ -22,7 +22,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 		public override void OnModLoad()
 		{
 			ArcaneDebugger.RegisterAction("四柱共振：全套（唤引铃座、四柱各一颗阵核晶与祭品、四枚现成秘印）", Kit);
-			ArcaneDebugger.RegisterAction("余烬：报告领取记账、本事件已倒的柱、本机已领", p => ArcaneDebugger.Reply(p, EmberGrant.Report()));
+			ArcaneDebugger.RegisterAction("余烬：查看天界柱和背包里的余烬", p => ArcaneDebugger.Reply(p, EmberGrant.Report(p)));
 			ArcaneDebugger.RegisterAction("余烬：给四枚残印（阵核配对，用来验“残印也给余烬”）", ResidualSigils);
 			ArcaneDebugger.RegisterAction("柱：报告四根柱的护盾值", Report);
 			ArcaneDebugger.RegisterAction("柱：四根柱护盾清零 / 复原（开关）", Shields);
@@ -36,17 +36,15 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 			if (Main.netMode == NetmodeID.Server)
 				NetMessage.SendData(MessageID.WorldData);
 
-			// One pair of aspects per pillar (an ordinary two-aspect crystal each) and one set of offerings per pillar: the souls are paid once per rite, so four sets.
+			// Read the actual offering table so a first-event rehearsal needs no previous pillar kills.
 			foreach (PillarRow row in PillarResonanceRite.Rows) {
 				player.QuickSpawnItem(src, ArcaneCrystal.Make(new CrystalData(row.AspectA, row.AspectB, 80, CrystalData.MaxGrowTier)));
-				player.QuickSpawnItem(src, row.Fragment, 10);
+				foreach (var (type, stack) in row.Offerings())
+					player.QuickSpawnItem(src, type, stack);
 			}
 			player.QuickSpawnItem(src, ModContent.ItemType<SummonBellItem>(), 6);
 			player.QuickSpawnItem(src, ModContent.ItemType<RiteCoreItem>());
 			player.QuickSpawnItem(src, ModContent.ItemType<ChalkItem>(), 12);
-			player.QuickSpawnItem(src, ItemID.SoulofFright, 4);
-			player.QuickSpawnItem(src, ItemID.SoulofMight, 4);
-			player.QuickSpawnItem(src, ItemID.SoulofSight, 4);
 			for (int i = 0; i < PillarResonanceRite.Rows.Length; i++) {
 				var sigil = new Item(PillarResonanceRite.Rows[i].Sigil());
 				((SigilItemBase)sigil.ModItem).SetData(PillarSigilBase.Perfect(i));
@@ -60,9 +58,9 @@ namespace ArcaneResonance.Content.Ritual.Arcana.PillarResonance
 				ap.Unlock(PillarResonanceRite.ArcanumId);
 				tail = "唤引阵图和秘仪“四柱共振”已解锁。";
 			}
-			ArcaneDebugger.Reply(player, "四柱共振全套：已设教徒已败并发放物品（四柱各一颗双晶：日耀 火·律、星旋 风·律、星云 乱·虚、星尘 律·虚；各 10 个碎片；三种魂各 4 个）。" + tail
-				+ "布阵：唤引铃座每边 2 座，粉笔 6 枚，阵核放哪颗晶就做哪根柱的秘印（选配方先看祭品再看阵核，四套碎片都带着时由阵核定）；仪式 30 秒，任何时间地点。"
-				+ "先用“事件：月亮事件”开四根柱，再把鼠标指向某一根柱放秘印：那根柱的护盾少 25%，背包里多一枚余烬。四枚现成秘印各对一根柱。");
+			ArcaneDebugger.Reply(player, "已发四柱共振全套和四枚现成秘印，进度设为已击败拜月教邪教徒。" + tail
+				+ "唤引铃座每边 2 座，粉笔 6 枚。祭品全带，用阵核选秘印。日耀 火·律、星旋 风·律、星云 混·虚、星尘 律·虚。"
+				+ "开月亮事件，对准相合的天界柱放印，再看合页。留一根，试试补领其他三根的余烬。");
 		}
 
 		/// <summary>M5 S4: four residual sigils whose cores match their pillars (the rite itself only makes a residual one from a wrong core, so this is the only way to try the rule).</summary>

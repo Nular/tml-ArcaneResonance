@@ -24,26 +24,25 @@ Entries: {
 
 		discord_tide: {
 			Title: The Discord Tide
-			Hint: Witness one discord tide, or pick up an Off-Key Shard.
-			Brief: When dissonance is high the tide comes in: rifts open, fill the bar, the Off-Key One steps out
-			Lore: When dissonance builds too high, a discord tide starts. Rifts open on the ground, and the Off-Key One steps out once the bar is full.
+			Hint: Check a pair of linked Tuning Towers in Hardmode.
+			Brief: Use a Soul of Night at a Tuning Tower. Break rifts for shards to craft a Chaos-Void crystal
+			Lore: Rifts drop Off-Key Shards when you break them. Combine 4 shards and 1 Crystal Seed at a Tuning Tower to make a tier 3 Chaos-Void crystal.
 			What:
 				'''
-				The discord tide is a hardmode event.
-				· When it comes: the server setting "Discord Tide" is on; the Wall of Flesh is down; at least 5 game days since the last start; among the cells you have been near, 8% or more have dissonance 300 or higher (at least 6 cells, with at least 40 cells visited); no other boss or invasion is running. Checked every 10 seconds.
-				· Rifts: 3 to 5 open near you on discord land (on plain ground nearby if there is none). While a player is within 120 tiles, each rift lets a monster out every 2.5 to 4 seconds. At most 6 + 3 x players tide monsters at once, 18 at most. A rift can be destroyed: 800 life, 20 defence.
-				· The bar fills to 100: Dissonant Ghost and Flat Bat 3 points, Noise Crystal 5, Shattered Golem 6, a closed rift 10.
-				· The Off-Key One: when the bar is full all rifts close and it steps out. Defeating it wins the tide.
-				· Loss: 20 minutes without finishing, or everyone down for more than 10 seconds. The rifts and monsters vanish, no reward.
-				· Win: every cell in the world at dissonance 300 or higher loses 150. Off-Key Shards drop from monsters, rifts and the Off-Key One.
+				· A Chaos-Void crystal can be a rite core. Once you finish the Crystals note, hold the crystal and right-click a Glyph Book in your inventory to install it as a book core.
+				· The tide requires Hardmode and both the Dissonance and Discord Tide server settings. Wait for any boss fight, invasion or eclipse to end.
+				· A tide opens 3 to 5 rifts in succession. Each has 800 life and 20 defense. With a player within 120 tiles, a rift usually spawns a monster every 2.5 to 4 seconds.
+				· Rifts share the 100 points of the progress bar equally. Defeating a Dissonant Ghost or Flat Bat adds 3 points, a Noise Crystal 5 and a Shattered Golem 6. Closing every rift always fills the bar.
+				· At full progress the remaining rifts close. Defeat the Off-Key One to win. Every aura cell in the world with at least 300 dissonance loses 150.
+				· The tide recedes if the bar hasn't filled in 20 minutes or no one remains alive on the battlefield for 10 seconds. When you call a tide, only players within 120 tiles of the tower count.
 				'''
 			How:
 				'''
-				Closing rifts is fastest: 10 points each, and it cuts off the monsters. If there are too many, back into a walled place; Noise Crystals throw notes from afar.
-				Off-Key Shards are material for rites such as the Tuning Toll; see "Tide Creatures" and the rite pages.
-				Margin: to slow the tide, purify more. To bring it, let dissonance build a while.
+				Place two Tuning Towers on the same ley line, at most 60 tiles apart. When the beam lights up, right-click either tower with a Soul of Night. Each challenge costs 1 soul. You can call another tide as soon as the last one ends, without building up dissonance.
+				Rifts open on either side of the tower and above it. The arrow points to the nearest rift, then to the Off-Key One. Glyph spells with Purify deal 25% more damage to rifts, tide monsters and the Off-Key One.
+				A tide can also start naturally at least 5 game days after the previous start. Visit at least 40 aura cells. At least 6 of those cells and at least 8% of the total must have 300 or more dissonance. The game checks every 10 seconds.
 				'''
-			Obtain: Off-Key Shard: dropped by monsters and rifts at a chance; the Off-Key One always drops 14 to 20.
+			Obtain: Each rift you break drops 1 to 2 Off-Key Shards, the Off-Key One drops 14 to 20, and tide monsters sometimes drop one. Save 10 shards for the Tune Toll rite to slow down spawns in the next tide.
 		}
 
 		tide_creatures: {

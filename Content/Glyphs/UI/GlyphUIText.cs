@@ -37,7 +37,10 @@ namespace ArcaneResonance.Content.Glyphs.UI
 			ResearchNote note = UnlockNote(glyph);
 			if (note == null)
 				return Format("HoverLocked", glyph.DisplayName.Value);
-			if (!note.IsDiscovered(player))
+			bool visible = note.IsDiscovered(player);
+			if (FieldStudy.Source(glyph.Id, visible ? note.Name : null) is string source)
+				return source;
+			if (!visible)
 				return ResearchText.Get("Notes.NeedFragment").Value;
 			return Format(note.Tier > 1 ? "LearnDesk" : "LearnTable", note.Name);
 		}

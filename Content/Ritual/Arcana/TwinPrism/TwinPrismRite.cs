@@ -1,5 +1,6 @@
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Data;
+using ArcaneResonance.Common.Fx;
 using ArcaneResonance.Common.Research;
 using ArcaneResonance.Content.Alchemy;
 using ArcaneResonance.Content.Research;
@@ -17,7 +18,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TwinPrism
 			ModContent.GetInstance<ArcaneResonance>().GetLocalization("M3ArcanaTwinPrism." + key, () => fallback);
 	}
 
-	/// <summary>双镜棱光 counter on the laser eye (Retinazer). Put on by the server (SigilSystem.TryApplyCounter); vanilla syncs NPC buffs. While it is on, a laser that touches a prism is turned back (<see cref="PrismLaserGlobal"/>).</summary>
+	/// <summary>Retinazer's lasers turn back at the caster's guard or a prism while the counter is active.</summary>
 	public sealed class PrismBeamDebuff : ModBuff
 	{
 		public override string LocalizationCategory => "M3ArcanaTwinPrism.Buffs";
@@ -39,8 +40,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TwinPrism
 	///   output        <see cref="TwinPrismSigil"/>;
 	///   signature     Retinazer (125, the laser eye): 火 fixed + 律 or 风 (per world, random pool of 2), mirror form, 15 s. The fire eye (126) has none:
 	///                 only the laser eye's shots are turned, and a sigil cast at the fire eye simply tries the next candidate (SigilSystem.CastOnNearest).
-	///   counter       no CounterKit rule: <see cref="PrismLaserGlobal"/> turns the laser eye's shots (83, 100) that touch a prism of the caster's sigil into friendly
-	///                 copies (half the damage) while the laser eye carries <see cref="PrismBeamDebuff"/>.
+	///   counter       any matching mirror raises an arc facing Retinazer. Its shots (83, 100) striking that arc or one of the twin prisms turn back at half damage.
 	///
 	/// Basis (decompiled tML 1.4.4.9 Terraria.NPC and Projectile, docs/dev/m3/t5-a.md section 1): Retinazer 125 is aiStyle 30 and shoots EyeLaser 83 (phase 1) and
 	/// DeathLaser 100 (phase 2, two places); Spazmatism 126 is aiStyle 31 and shoots CursedFlameHostile 96 and, in phase 2, EyeFire 101. Both are boss = true. The shots are
@@ -54,6 +54,14 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TwinPrism
 
 		/// <summary>Random part of the signature (chosen-design 4.6): the second aspect is 律 or 风 in this world.</summary>
 		private static readonly int[] Pool = { AspectRegistry.Order, AspectRegistry.Air };
+
+		public override void Load()
+		{
+			if (!Main.dedServ)
+				FxSystem.DrawWorldBehindNPCs += RetinazerPrismFx.DrawGuards;
+		}
+
+		public override void Unload() => FxSystem.DrawWorldBehindNPCs -= RetinazerPrismFx.DrawGuards;
 
 		public override void OnModLoad()
 		{
@@ -83,7 +91,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TwinPrism
 			int buff = ModContent.BuffType<PrismBeamDebuff>();
 			Signatures.Register(NPCID.Retinazer, new Signature(
 				new[] { AspectRegistry.Fire, AspectRegistry.Order }, RiteForm.Mirror, buff, CounterTicks,
-				Mod.GetLocalization("M3ArcanaTwinPrism.Ritual.CounterLine", () => "The prism turns the beam - it burns its own maker!"), Pool));
+				Mod.GetLocalization("M3ArcanaTwinPrism.Ritual.CounterLine", () => "The mirror turns Retinazer's lasers back!"), Pool));
 
 			// Discovery (chosen-design 5.3): scanning the Mechanical Eye, or the laser eye itself, reads the fixed aspect (火). Each entry is only added when nobody did.
 			if (!ResearchData.BossClues.ContainsKey(NPCID.Retinazer))

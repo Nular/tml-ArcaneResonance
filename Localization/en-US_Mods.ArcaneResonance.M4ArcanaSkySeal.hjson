@@ -1,4 +1,4 @@
-Ritual.CounterLine: The seal falls - the next ray cannot hurry.
+Ritual.CounterLine: The seal is in place. Watch for the next deathray!
 Refusal.Core: The sky seal takes a star core that holds Void, Order, and Chaos. What lies in the core now: {0}.
 
 Items: {
@@ -9,9 +9,9 @@ Items: {
 		DisplayName: Sky Seal Sigil
 		Tooltip:
 			'''
-			Drops a column of sealing light at the cursor; for the next 10 s, shots fired near it are 15% slower
-			On the Moon Lord: the next death ray turns slower, the one after is as before
-			"The core must be a star core that holds Void, Order, and Chaos."
+			Calls down a column of light, then slows ordinary shots from nearby enemies by 15% for 10 s
+			Counter the Moon Lord to stop the next deathray with the star core
+			Only one ray is sealed. Dodge the next one
 			'''
 	}
 }
@@ -19,7 +19,7 @@ Items: {
 Buffs: {
 	SkySealDebuff: {
 		DisplayName: Sky Seal
-		Description: The next death ray turns slowly
+		Description: The next deathray turns slower. Match all three aspects to stop it completely
 	}
 }
 

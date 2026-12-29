@@ -454,7 +454,8 @@ namespace ArcaneResonance.Content.Research
 			y += lineH;
 			string hint = sig == null ? ResearchText.Get("TrueName.NoSig").Value
 				: lit >= (n + 1) / 2 ? ResearchText.Get("TrueName.HalfDone").Value : ResearchText.Format("TrueName.HalfHint", (n + 1) / 2 - lit);
-			UiDraw.Border(sb, UiDraw.Ellipsize(hint, room, 1f), new Vector2(x, y), Color.LightGray);
+			string match = SigilAdvice.BagHint(player, sig, clues);
+			UiDraw.Border(sb, UiDraw.Ellipsize(match ?? hint, room, 1f), new Vector2(x, y), match == null ? Color.LightGray : new Color(150, 235, 175));
 			y += lineH;
 			ResearchPlayer rp = player.Research();
 			string key = ScanTargets.NpcKey(type);

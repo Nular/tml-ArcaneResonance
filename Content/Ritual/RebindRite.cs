@@ -9,16 +9,7 @@ using Terraria.ModLoader;
 
 namespace ArcaneResonance.Content.Ritual
 {
-	/// <summary>
-	/// 重装订 (M3 S3b, design 5.7): a craft rite that raises a glyph book's binding tier by exactly one, on the shared
-	/// 七曜台 pedestal (<see cref="QiyaoAltarTile"/>). S3 registers only 装订2 (锡阶, the teaching tier, design 5.7.4);
-	/// the other 7 rebinding tiers (and the 3 opening rites, S3b/S4+) share the same pedestal and are each "one more
-	/// RiteRecipes.Register call" once their own aspect/material/site requirements are written (design 5.7.7).
-	/// M3 R3: gated by <see cref="M3cResearchIds.NoteRebindTin"/> through <see cref="RiteRecipe.Research"/> (checked
-	/// generically by RiteDiagram.CheckStart before ExtraBlock, design 5.7.4's "完成后...下一阶"); the world-stage
-	/// check (<see cref="NPC.downedSlimeKing"/>) stays in ExtraBlock as a second, independent gate (the note itself
-	/// is already only offered once the stage is met, ResearchData.cs's WorldGate, so this is belt and suspenders).
-	/// </summary>
+	/// <summary>The first rebinding. The tin tier takes the world's common metal, just like copper tier.</summary>
 	public sealed class RebindRite : ModSystem
 	{
 		public override void OnModLoad() => RiteRecipes.Register(BuildTier2());
@@ -42,12 +33,12 @@ namespace ArcaneResonance.Content.Ritual
 			ResidualAllowed = false,
 			Output = RiteOutput.Craft,
 			ReturnCore = true, // 5.7.2: 阵核不消耗，仪式结束退还
-			Offerings = () => new (int, int)[] { (ItemID.TinBar, 12), (ItemID.Gel, 30), (ModContent.ItemType<FireOrderDraught>(), 1) },
+			Offerings = () => new (int, int)[] { (RebindRiteTiers.CommonBar, 12), (ItemID.Gel, 30), (ModContent.ItemType<FireOrderDraught>(), 1) },
 			Time = () => Main.dayTime, // design 5.7.4: 木星是日间行星
 			Site = te => te.Position.Y < Main.worldSurface, // 地表
 			DurationTicks = 45 * 60,
 			Aspect = AspectRegistry.Order,
-			ExtraBlock = starter => NPC.downedSlimeKing ? RiteBlock.None : RiteBlock.StageLocked,
+			ExtraBlock = starter => Common.Casting.BindingStage.NextOpen(1) ? RiteBlock.None : RiteBlock.StageLocked,
 			Produce = (te, p, residual) => {
 				if (te.Work.ModItem is GlyphBook book && book.TryRebind(2))
 					return new[] { te.Work };

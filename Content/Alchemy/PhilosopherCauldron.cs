@@ -66,6 +66,25 @@ namespace ArcaneResonance.Content.Alchemy
 			}
 			return null;
 		}
+
+		internal AspectDef Fuse()
+		{
+			if (FindFusable() is not { } pair || !AspectRegistry.TryGet(pair.recipe.Product, out AspectDef product))
+				return null;
+			Contents.TrySpend(pair.a, 2);
+			Contents.TrySpend(pair.b, 2);
+			Contents.Add(product.Id, 3);
+			return product;
+		}
+
+		internal bool Brew(int recipe)
+		{
+			if (!Water || recipe < 0 || recipe >= CauldronRecipes.All.Length || CauldronRecipes.All[recipe].Plan(Contents) is not { } plan)
+				return false;
+			foreach ((int aspect, int amount) in plan)
+				Contents.TrySpend(aspect, amount);
+			return true;
+		}
 	}
 
 	/// <summary>贤者之釜 (3x2). Right-click: empty hand = fuse; a ladder bar x10 = transmute; a bottle that matches a cauldron brew = brew; everything else is the base pot.</summary>
@@ -112,7 +131,7 @@ namespace ArcaneResonance.Content.Alchemy
 		public override void MouseOver(int i, int j)
 		{
 			base.MouseOver(i, j);
-			if (Find(i, j) is PhilosopherCauldronTE te) {
+			if (Find(i, j) is PhilosopherCauldronTE te && !Main.keyState.PressingShift()) {
 				string hint = CauldronNet.HoverHint(te, Main.LocalPlayer);
 				if (hint.Length > 0)
 					Main.LocalPlayer.cursorItemIconText += "\n" + hint;
@@ -136,10 +155,7 @@ namespace ArcaneResonance.Content.Alchemy
 		public override void AddRecipes() =>
 			CreateRecipe()
 				.AddIngredient(ModContent.ItemType<MithrilCrucibleItem>())
-				.AddIngredient(ItemID.FragmentSolar, 5)
-				.AddIngredient(ItemID.FragmentVortex, 5)
-				.AddIngredient(ItemID.FragmentNebula, 5)
-				.AddIngredient(ItemID.FragmentStardust, 5)
+				.AddIngredient(ItemID.Ectoplasm, 4)
 				.AddIngredient(ItemID.HallowedBar, 10)
 				.AddTile(TileID.LunarCraftingStation)
 				.AddCondition(ResearchConditions.Unlocked(CauldronResearch.NoteCauldron))

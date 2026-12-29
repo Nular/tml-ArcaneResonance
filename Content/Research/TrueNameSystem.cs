@@ -13,8 +13,8 @@ namespace ArcaneResonance.Content.Research
 {
 	/// <summary>
 	/// True name observation (plan.md 2.2 #10, 4.2 A1):
-	///  - fallback watcher (client): a boss within 50 tiles of a player carrying the True Name Book lights one rune per
-	///    10 s of fight, until R4 / R5 report real moves;
+	///  - sustained observation (client): a boss within 50 tiles of a player carrying the True Name Book lights one rune per
+	///    10 s of fight, in addition to the distinct moves seen up close;
 	///  - <see cref="ReportMove"/> (server / single player) for real moves: sent only to players within 50 tiles,
 	///    once per move per boss per second;
 	///  - half the runes lit reveals the second signature aspect (ClueSource.TrueName).
@@ -72,7 +72,7 @@ namespace ArcaneResonance.Content.Research
 
 		private static void ClientSaw(NPC npc, int moveId)
 		{
-			if (Main.dedServ || !HasBook(Main.LocalPlayer))
+			if (Main.dedServ || Main.LocalPlayer.dead || !HasBook(Main.LocalPlayer))
 				return;
 			TrueNames.Observe(PageType(npc), moveId);
 		}

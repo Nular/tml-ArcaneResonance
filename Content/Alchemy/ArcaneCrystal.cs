@@ -4,6 +4,8 @@ using System.IO;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Data;
 using ArcaneResonance.Content.Ritual.Craft;
+using ArcaneResonance.Content.World.DiscordTide;
+using ArcaneResonance.Content.World.Tuning;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -32,6 +34,21 @@ namespace ArcaneResonance.Content.Alchemy
 			Item.maxStack = Item.CommonMaxStack;
 			Item.rare = ItemRarityID.Green;
 			Item.value = Item.sellPrice(silver: 10);
+		}
+
+		// A second use for the shards besides calling the ward in another tide. It can go straight
+		// into a book or the Nebula rite, or supply two of the three aspects of the Sky Seal.
+		internal static CrystalData RiftCrystal => new(AspectRegistry.Chaos, AspectRegistry.Void, 70, CrystalData.MaxGrowTier);
+
+		public override void AddRecipes()
+		{
+			Recipe recipe = CreateRecipe()
+				.AddIngredient<CrystalSeed>()
+				.AddIngredient<OffKeyShard>(4)
+				.AddTile<TuningTowerTile>()
+				.DisableDecraft(); // Shimmer uses item type alone. A garden crystal never cost four shards.
+			((ArcaneCrystal)recipe.createItem.ModItem).SetData(RiftCrystal);
+			recipe.Register();
 		}
 
 		public void SetData(CrystalData data)

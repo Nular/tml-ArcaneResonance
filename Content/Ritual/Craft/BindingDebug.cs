@@ -60,29 +60,11 @@ namespace ArcaneResonance.Content.Ritual.Craft
 			foreach (string name in new[] { "Order", "Magma", "Growth", "Mist", "Frost", "Light", "Aether", "Spirit" })
 				Give(player, Crystal(name));
 
-			// Offerings of the tiers 2-8 (RebindRite.cs, RebindRiteTiers.cs). The six bars of tier 8 are inside the larger counts of the lower tiers.
-			Give(player, ItemID.TinBar, 13);
-			Give(player, ItemID.Gel, 30);
-			Give(player, ModContent.ItemType<FireOrderDraught>());
-			Give(player, ItemID.IronBar, 16);
-			Give(player, ItemID.Bone, 40);
-			Give(player, ModContent.ItemType<SoulSealUndead>());
-			Give(player, ItemID.CopperBar, 21);
-			Give(player, ItemID.SoulofLight, 5);
-			Give(player, ItemID.SoulofNight, 5);
-			Give(player, ItemID.ManaFlower, 8);
-			Give(player, ModContent.ItemType<EnchantedMercury>(), 4);
-			Give(player, ItemID.SoulofMight, 5);
-			Give(player, ItemID.SoulofSight, 5);
-			Give(player, ItemID.SoulofFright, 5);
-			Give(player, ItemID.SilverBar, 26);
-			Give(player, ItemID.ChlorophyteBar, 15);
-			Give(player, ItemID.Glass, 20);
-			Give(player, ItemID.GoldBar, 31);
-			Give(player, ItemID.FragmentSolar, 12);
-			Give(player, ItemID.HallowedBar, 10);
-			Give(player, ItemID.LeadBar, 1);
-			Give(player, ItemID.LunarBar, 20);
+			// Include the exact bars this world uses, plus the distinct metals for the final binding.
+			foreach (RiteRecipe recipe in RiteRecipes.All)
+				if (recipe.RebindTier > 0)
+					foreach ((int type, int stack) in recipe.Offerings())
+						Give(player, type, stack);
 
 			string tail = "研究要自己做（多人时研究在你自己的客户端，服务器改不了）。";
 			if (player.whoAmI == Main.myPlayer && Main.netMode == NetmodeID.SinglePlayer) {

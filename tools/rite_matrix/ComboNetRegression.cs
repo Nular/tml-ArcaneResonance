@@ -31,6 +31,38 @@ internal static partial class FirstStepsRegression
 		public RemoteAddress GetRemoteAddress() => null;
 	}
 
+	// Read the first NPCBuffs packet exactly as another player would. The counter must be in it
+	// already, even if nobody else hits the boss or applies a second status.
+	private static void CounterPacket(Action<string, bool> check)
+	{
+		var state = (Main.netMode, Main.dedServ, Main.npc);
+		var clients = (RemoteClient[])Netplay.Clients.Clone();
+		var buffers = (MessageBuffer[])NetMessage.buffer.Clone();
+		var wire = new Wire();
+		try {
+			Main.netMode = NetmodeID.Server;
+			Main.dedServ = true;
+			Array.Fill(NetMessage.buffer, new MessageBuffer());
+			Array.Fill(Netplay.Clients, new RemoteClient());
+			NetMessage.buffer[0] = new MessageBuffer { broadcast = true };
+			Netplay.Clients[0] = new RemoteClient { Socket = wire, State = 10 };
+			Main.npc = new NPC[Main.maxNPCs + 1];
+			var npc = Main.npc[3] = new NPC { whoAmI = 3, active = true };
+			npc.SetDefaults(NPCID.QueenBee);
+			int buff = BuffID.Count - 1;
+			bool applied = ArcaneResonance.Content.Ritual.SigilSystem.MarkCounter(npc, buff, 1200);
+			var updates = wire.Sent.Where(bytes => bytes[2] == MessageID.NPCBuffs).ToArray();
+			var packet = updates.FirstOrDefault();
+			check("专服第一次克制发出的唯一状态包已包含新减益和完整时长", applied && updates.Length == 1
+				&& BitConverter.ToInt16(packet, 3) == 3 && BitConverter.ToUInt16(packet, 5) == buff && BitConverter.ToInt16(packet, 7) == 1200);
+		}
+		finally {
+			(Main.netMode, Main.dedServ, Main.npc) = state;
+			clients.CopyTo(Netplay.Clients, 0);
+			buffers.CopyTo(NetMessage.buffer, 0);
+		}
+	}
+
 	// Hits resolve on the attacker, statuses live on the server. The server answers every buff packet
 	// (53 add, 137 remove) with its full list (54), so a status removed only locally comes straight back.
 	private static void ComboNet(Player player, Action<string, bool> check)

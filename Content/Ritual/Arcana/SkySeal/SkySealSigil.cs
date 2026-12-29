@@ -11,7 +11,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SkySeal
 {
 	/// <summary>
 	/// 天穹封印 sigil. Base effect = a seal at the cursor and a column of light into it (<see cref="SkySealProj"/>), then 10 s of slower enemy shots around it.
-	/// Counter: only when released near the Moon Lord with a perfect star core (<see cref="SkySealRite.CoreOk"/>, Match = 3): the next death ray turns 30% slower.
+	/// A perfect star core (<see cref="SkySealRite.CoreOk"/>) shatters the next deathray from the Moon Lord.
 	/// Use rules, codex record and save live in <see cref="SigilItemBase"/> (the star core is saved by CrystalData v3).
 	/// </summary>
 	public sealed class SkySealSigil : SigilItemBase

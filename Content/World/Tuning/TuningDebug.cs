@@ -54,6 +54,7 @@ namespace ArcaneResonance.Content.World.Tuning
 			player.QuickSpawnItem(src, ItemID.ClayPot, 6);
 			player.QuickSpawnItem(src, ItemID.DirtBlock, 30);
 			player.QuickSpawnItem(src, ItemID.StoneBlock, 100);
+			player.QuickSpawnItem(src, ItemID.SoulofNight, 3);
 			player.QuickSpawnItem(src, ModContent.ItemType<DiviningRod>());
 			// Crystals: Life + Void (a pair that makes a composite), Fire alone, both tier 3.
 			player.QuickSpawnItem(src, ArcaneCrystal.Make(new CrystalData(AspectRegistry.Life, AspectRegistry.Void, 80, 3), 2));
@@ -69,7 +70,7 @@ namespace ArcaneResonance.Content.World.Tuning
 			}
 			int bad = AuraNodeSystem.RoundTripMismatches(out int composite);
 			ArcaneDebugger.Reply(player, "调律全套：已设世纪花后进度并发放物品。" + nodeText + tail + $"节点存读档自检：{AuraNodeSystem.Nodes.Count} 个节点，其中复合 {composite} 个，读回不一致 {bad} 个。"
-				+ "把塔立在节点 8 格内（或灵脉 12 格内），两座相距 ≤ 60 格；塔上右键放晶体；魔力池右键放晶体或深池环。");
+				+ "把两座塔立在同一节点 8 格内，拿暗影之魂右键其中一座引来不谐潮。右键塔或魔力池能放入晶体。");
 		}
 
 		private static void StepNow(Player player)

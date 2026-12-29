@@ -1,27 +1,35 @@
-Ritual.CounterLine: One shield thinner - the pillar answers.
+Ritual.CounterLine: Pillar shield weakened!
 
 Rumor: {
-	FirstPillar: One pillar is down. Aim the matching Pillar Resonance sigil at a pillar that is still standing, and its shield drops.
-	AllPillars: All four pillars are down. The Moon Lord comes in one minute. To face it, the seal must be ready before the last pillar falls.
+	FirstPillar: Leave one pillar standing until the Sky Seal is ready. You can still collect a fallen pillar's ember by casting a matching summon sigil anywhere.
+	AllPillars: The Moon Lord is coming. Remember to bring your Sky Seal!
 }
 
 Ember: {
-	None: The pillars are not standing. The sigil burns out and leaves no ember.
-	NotAimed: That cast was not aimed at a matching pillar. No ember.
-	Already: This pillar's ember is already in your hands.
+	None: There are no pillars standing. The sigil cast its spell but yielded no ember.
+	NotAimed: You missed the matching pillar. No ember this time.
+	NoMatch: This core matches no pillar. Only the spell will work.
+	Wait: Use a matching summon sigil to collect an ember when the {0} appears.
+	Aim: Aim at the {0} from within 150 tiles to earn an ember.
+	Recover: The {0} has fallen. Cast anywhere while another pillar stands to collect its ember.
+}
+
+Spread: {
+	Count: "Embers  {0} / 4"
+	Sigil: "Ready to use: {0}."
+	Residual: "Your {0} is a residual sigil. It can still earn an ember."
 }
 
 Items: {
 	CoreLine: Core: {0}
-	ResidualLine: Residual sigil: no counter effect
+	ResidualLine: A residual sigil can earn an ember with a matching core but cannot weaken shields
 
 	PillarSolarSigil: {
 		DisplayName: Pillar Resonance: Solar Sigil
 		Tooltip:
 			'''
-			Bursts a square in the pillar's colours at the cursor
-			In the moon event, aim at the solar pillar: its shield is 25% lower, and a matching core earns you its ember
-			"Aim it at a celestial pillar, and that pillar's shield drops."
+			Detonates a Solar circle in the direction of your cursor
+			A full sigil removes 25% of a matching pillar's maximum shield, leaving at least 1 point
 			'''
 	}
 
@@ -29,9 +37,8 @@ Items: {
 		DisplayName: Pillar Resonance: Vortex Sigil
 		Tooltip:
 			'''
-			Bursts a square in the pillar's colours at the cursor
-			In the moon event, aim at the vortex pillar: its shield is 25% lower, and a matching core earns you its ember
-			"Aim it at a celestial pillar, and that pillar's shield drops."
+			Detonates a Vortex circle in the direction of your cursor
+			A full sigil removes 25% of a matching pillar's maximum shield, leaving at least 1 point
 			'''
 	}
 
@@ -39,9 +46,8 @@ Items: {
 		DisplayName: Pillar Resonance: Nebula Sigil
 		Tooltip:
 			'''
-			Bursts a square in the pillar's colours at the cursor
-			In the moon event, aim at the nebula pillar: its shield is 25% lower, and a matching core earns you its ember
-			"Aim it at a celestial pillar, and that pillar's shield drops."
+			Detonates a Nebula circle in the direction of your cursor
+			A full sigil removes 25% of a matching pillar's maximum shield, leaving at least 1 point
 			'''
 	}
 
@@ -49,53 +55,36 @@ Items: {
 		DisplayName: Pillar Resonance: Stardust Sigil
 		Tooltip:
 			'''
-			Bursts a square in the pillar's colours at the cursor
-			In the moon event, aim at the stardust pillar: its shield is 25% lower, and a matching core earns you its ember
-			"Aim it at a celestial pillar, and that pillar's shield drops."
+			Detonates a Stardust circle in the direction of your cursor
+			A full sigil removes 25% of a matching pillar's maximum shield, leaving at least 1 point
 			'''
 	}
 
 	EmberSolar: {
 		DisplayName: Resonance Ember: Solar
-		Tooltip:
-			'''
-			An offering of the sky seal; cannot be used
-			"This ember is still hot. It is only an offering for the sky seal."
-			'''
+		Tooltip: Each Sky Seal takes one ember of each kind. Share the extras with your teammates
 	}
 
 	EmberVortex: {
 		DisplayName: Resonance Ember: Vortex
-		Tooltip:
-			'''
-			An offering of the sky seal; cannot be used
-			"This ember is still hot. It is only an offering for the sky seal."
-			'''
+		Tooltip: Each Sky Seal takes one ember of each kind. Share the extras with your teammates
 	}
 
 	EmberNebula: {
 		DisplayName: Resonance Ember: Nebula
-		Tooltip:
-			'''
-			An offering of the sky seal; cannot be used
-			"This ember is still hot. It is only an offering for the sky seal."
-			'''
+		Tooltip: Each Sky Seal takes one ember of each kind. Share the extras with your teammates
 	}
 
 	EmberStardust: {
 		DisplayName: Resonance Ember: Stardust
-		Tooltip:
-			'''
-			An offering of the sky seal; cannot be used
-			"This ember is still hot. It is only an offering for the sky seal."
-			'''
+		Tooltip: Each Sky Seal takes one ember of each kind. Share the extras with your teammates
 	}
 }
 
 Buffs: {
 	PillarResonanceDebuff: {
 		DisplayName: Resonance
-		Description: This pillar's shield is one layer thinner
+		Description: This pillar has already been affected by resonance
 	}
 }
 

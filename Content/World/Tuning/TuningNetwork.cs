@@ -186,7 +186,7 @@ namespace ArcaneResonance.Content.World.Tuning
 		private static readonly Dictionary<TuningTowerTE, HashSet<int>> lines = new();
 		private static readonly List<(float d, int i, int j)> pairs = new();
 
-		private static void Rebuild()
+		internal static void Rebuild()
 		{
 			dirty = false;
 			towers.Clear();

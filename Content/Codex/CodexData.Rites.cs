@@ -4,9 +4,10 @@ using System.Linq;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Casting;
 using ArcaneResonance.Common.Research;
-using ArcaneResonance.Content.Debug;
+using ArcaneResonance.Common.Players;
+using ArcaneResonance.Content.Glyphs;
+using ArcaneResonance.Content.Glyphs.UI;
 using ArcaneResonance.Content.Mana;
-using ArcaneResonance.Content.Npcs;
 using ArcaneResonance.Content.Research;
 using ArcaneResonance.Content.Ritual;
 using ArcaneResonance.Content.Ritual.Anchor;
@@ -60,54 +61,51 @@ namespace ArcaneResonance.Content.Codex
 			E("rite.moonlock", "rite").Locked(R(LeyResearchIds.MoonLock)).See("rite.weather_time", "arcana.eow");
 			E("rite.purify", "rite").Locked(R(PurifyResearchIds.RitePurify)).Item<PurifyPedestalItem>().Tile<PurifyPedestalTile>()
 				.See("world.discord_land", "world.dissonance", "research.n_purity");
-			// M3 S3b/S3c (design 5.6, 5.7): 重装订, the craft rite for all 7 built tiers (锡-金). Shortcut: shown once
-			// the stage gate (King Slime) is met, same as the rite's own requirement; a proper research-note reveal
-			// is left to when the hex board settles. Tiers 3-7's own requirements reveal one at a time through
-			// .Live (design 5.7.4 step 2: "门槛达成出提示->阵型页点亮"), read live so they need no extra unlock id.
-			E("rite.rebind", "rite").Locked(CodexCond.World(() => NPC.downedSlimeKing)).Item<QiyaoAltarItem>().Tile<QiyaoAltarTile>()
-				.See("rite.core", "rite.diagram", "glyph.binding", "rite.open")
+			E("rite.rebind", "rite").Locked(CodexCond.World(BindingStage.Gate[0])).Item<QiyaoAltarItem>().Tile<QiyaoAltarTile>()
+				.See("rite.core", "rite.diagram", "glyph.binding", "herbs.hybrid", "rite.open", "alchemy.mithril")
 				.Live(RebindDiscovery);
 			// M3 S5 (design 4.7): 开孔·壹/贰/叁, the other craft rites on the shared 七曜台. Shown once Inlay is researched.
 			E("rite.open", "rite").Locked(R(B2ResearchIds.Inlay)).Item<QiyaoAltarItem>().Tile<QiyaoAltarTile>()
 				.See("rite.core", "rite.diagram", "alchemy.inlay", "rite.rebind");
 		}
 
-		/// <summary>
-		/// M3 S3c (design 5.7.4 步骤 2): one line per tier 3-7, revealed once that tier's stage gate is met.
-		/// M3 R3: <c>note</c> is the M3cResearchIds note the rite itself now also requires (RebindRiteTiers.cs's
-		/// <see cref="RiteRecipe.Research"/>); 7 (金阶) has its note since M4 T2-F. Reaching the stage without having
-		/// researched the note yet shows a line pointing at the note instead of the full recipe (design 5.7.4
-		/// step 2: "研究桌笔记池里出现该档的研究笔记"). The line of tier 8 is added by M4F() (its texts are in the M4F group file).
-		/// </summary>
-		// Text lives under UI.RebindTier.* (Locked / NeedNote / Recipe, Offer{tier} / Site{tier}).
-		private static readonly (int tier, string aspectName, string note)[] RebindTierInfo = {
-			(3, "Magma", M3cResearchIds.NoteRebindIron),
-			(4, "Growth", M3cResearchIds.NoteRebindCopper),
-			(5, "Mist", M3cResearchIds.NoteRebindMercury),
-			(6, "Frost", M3cResearchIds.NoteRebindSilver),
-			(7, "Light", M3cResearchIds.NoteRebindGold),
-		};
-
+		// Use the same book as Assembly. Put its next tier first and count actual offerings,
+		// including the native bars of the world the player is in right now.
 		private static IEnumerable<(string, Color)> RebindDiscovery(Player player)
 		{
-			foreach ((int tier, string aspectName, string note) in RebindTierInfo) {
-				string name = Content.Glyphs.GlyphText.TierNames[tier - 1].Value;
-				if (!BindingStage.NextOpen(tier - 1)) {
-					yield return (CodexText.Format("UI.RebindTier.Locked", name), new Color(140, 120, 100));
+			int slot = GlyphAssemblySystem.FindBook(player);
+			int next = slot >= 0 && player.inventory[slot].ModItem is GlyphBook book ? book.Tier + 1 : 0;
+			var tiers = RiteRecipes.All.Where(r => r.RebindTier > 0).OrderBy(r => r.RebindTier == next ? 0 : r.RebindTier);
+			foreach (var recipe in tiers) {
+				int tier = recipe.RebindTier;
+				bool focus = tier == next;
+				bool available = BindingStage.NextOpen(tier - 1);
+				if (!focus && !available)
+					continue;
+				string name = GlyphText.TierNames[tier - 1].Value;
+				if (focus)
+					name = CodexText.Format("UI.RebindTier.Next", name);
+				var note = ResearchData.Notes[ResearchData.NoteIndex(recipe.Research[0])];
+				if (!available) {
+					yield return (CodexText.Format("UI.RebindTier.Locked", name, note.MissingText(player.Arcane())), Color.LightGray);
+					continue;
 				}
-				else if (note != null && !R(note)(player)) {
-					yield return (CodexText.Format("UI.RebindTier.NeedNote", name), new Color(180, 170, 140));
+				if (!recipe.KnownBy(player.Arcane().IsUnlocked)) {
+					yield return (CodexText.Format("UI.RebindTier.NeedNote", name, note.Name), Color.LightGray);
+					if (tier > 2)
+						continue;
 				}
-				else {
-					string aspect = AspectRegistry.TryGet(aspectName, out AspectDef def) ? def.DisplayName.Value : aspectName;
-					yield return (CodexText.Format("UI.RebindTier.Recipe", name, aspect,
-						CodexText.Get($"UI.RebindTier.Offer{tier}"), CodexText.Get($"UI.RebindTier.Site{tier}")), new Color(222, 208, 164));
-				}
+				string costs = string.Join(" · ", recipe.Offerings().Select(o => focus
+					? $"{Lang.GetItemNameValue(o.type)} {player.CountItem(o.type, int.MaxValue)}/{o.stack}"
+					: $"{Lang.GetItemNameValue(o.type)} ×{o.stack}"));
+				yield return (CodexText.Format("UI.RebindTier.Recipe", name, AspectRegistry.Get(recipe.Aspect).DisplayName.Value,
+					costs, CodexText.Get($"UI.RebindTier.Site{tier}"), recipe.MinPerSide, recipe.MinChalk, recipe.DurationTicks / 60),
+					focus ? new Color(120, 230, 160) : new Color(222, 208, 164));
 			}
 		}
 
 		private static readonly Func<Player, bool> ArcanumOpen = Any(R(ResearchIds.ArcanumMirrorVeil), R(ResearchIds.ArcanumMountainSeal),
-			Owned<MirrorVeilSigil>(), Owned<MountainSealSigil>());
+			R(SleepCloudRite.ArcanumId), Owned<SleepCloudSigil>(), Owned<MirrorVeilSigil>(), Owned<MountainSealSigil>());
 
 		private static void Arcana()
 		{
@@ -125,8 +123,8 @@ namespace ArcaneResonance.Content.Codex
 				.See("research.n_ley", "alchemy.soul_jar", "arcana.signature");
 			E("arcana.brain", "arcana").Locked(R(TrueSightRite.ArcanumId)).Item<TrueSightSigil>().Npc(NPCID.BrainofCthulhu)
 				.See("research.n_truename", "alchemy.potions", "arcana.signature");
-			E("arcana.bee", "arcana").Locked(R(SleepCloudRite.ArcanumId)).Item<SleepCloudSigil>().Npc(NPCID.QueenBee)
-				.See("research.n_purity", "herbs.biome", "arcana.signature");
+			E("arcana.bee", "arcana").Locked(Any(R(SleepCloudRite.ArcanumId), Owned<SleepCloudSigil>())).Item<SleepCloudSigil>().Npc(NPCID.QueenBee)
+				.Diagram(RiteKind.SleepCloud).See("research.n_mountain", "herbs.hybrid", "herbs.biome", "records.arcana", "research.n_truename", "arcana.signature", "research.n_purity");
 			E("arcana.skeletron", "arcana").Locked(R(R4aResearchIds.ArcanumRequiem)).Item<RequiemSigil>().Npc(NPCID.SkeletronHead).Npc(NPCID.SkeletronHand)
 				.See("research.n_purity", "rite.candle", "arcana.signature");
 			E("arcana.deerclops", "arcana").Locked(R(HearthResearchIds.ArcanumHearth)).Item<HearthSigil>().Npc(NPCID.Deerclops)

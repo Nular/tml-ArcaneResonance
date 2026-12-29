@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Fx;
 using ArcaneResonance.Content.Alchemy;
+using ArcaneResonance.Content.World.DiscordTide;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
@@ -44,8 +45,13 @@ namespace ArcaneResonance.Content.World.Tuning
 
 		private static Rectangle ScreenWorld => new((int)Main.screenPosition.X - 300, (int)Main.screenPosition.Y - 300, Main.screenWidth + 600, Main.screenHeight + 600);
 
-		/// <summary>The colour a tower shows: its crystal, else pale blue-white.</summary>
-		public static Color ColorOf(TuningTowerTE t) => t.Crystal.IsEmpty ? Pale : t.Crystal.Color;
+		/// <summary>A challenged tower tints its own end of the beam until the tide ends.</summary>
+		public static Color ColorOf(TuningTowerTE t)
+		{
+			if (DiscordTideSystem.Tower == t.CenterTile.ToPoint())
+				return Color.Lerp(new Color(190, 96, 255), new Color(202, 242, 87), 0.5f + 0.5f * MathF.Sin(Main.GameUpdateCount * 0.07f));
+			return t.Crystal.IsEmpty ? Pale : t.Crystal.Color;
+		}
 
 		public override void PostUpdateEverything()
 		{

@@ -3,9 +3,11 @@ using System.IO;
 using ArcaneResonance.Common;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Aura;
+using ArcaneResonance.Common.Configs;
 using ArcaneResonance.Common.Data;
 using ArcaneResonance.Common.Research;
 using ArcaneResonance.Content.Alchemy;
+using ArcaneResonance.Content.World.DiscordTide;
 using ArcaneResonance.Common.Save;
 using Microsoft.Xna.Framework;
 using Terraria;
@@ -183,8 +185,16 @@ namespace ArcaneResonance.Content.World.Tuning
 			return te != null && TuningNet.ClientTowerInteract(te, Main.LocalPlayer);
 		}
 
+		// The vanilla drop check runs before RightClick and sees the previous tick's noThrow.
+		public override void MouseOverFar(int i, int j)
+		{
+			if (Main.mouseItem.type == ItemID.SoulofNight || Main.mouseItem.ModItem is ArcaneCrystal)
+				Main.LocalPlayer.noThrow = 2;
+		}
+
 		public override void MouseOver(int i, int j)
 		{
+			MouseOverFar(i, j);
 			Player player = Main.LocalPlayer;
 			player.cursorItemIconEnabled = true;
 			player.cursorItemIconID = ModContent.ItemType<TuningTowerItem>();
@@ -193,9 +203,18 @@ namespace ArcaneResonance.Content.World.Tuning
 			if (te == null)
 				return;
 			string tower = te.Crystal.IsEmpty ? TuningText.Get("Tower.Empty", "no crystal").Value : te.Crystal.AspectText;
-			string line = TuningText.Get("Tower.Line", "Tuning tower  |  beams {0}  |  crystal {1}").Format(TuningNetwork.BeamCountOf(te), tower);
-			if (te.Crystal.IsEmpty && Common.Players.ArcaneZones.Stage() >= TuningNet.CrystalStage)
-				line += "\n" + TuningText.Get("Tower.Hint", "Right-click with a crystal to set the tendency of the land around").Value;
+			int beams = TuningNetwork.BeamCountOf(te);
+			string line = TuningText.Get("Tower.Line", "Tuning tower  |  beams {0}  |  crystal {1}").Format(beams, tower);
+			if (HeldItems.Real(player).type == ItemID.SoulofNight) {
+				player.cursorItemIconID = ItemID.SoulofNight;
+				line += "\n" + Language.GetTextValue(DiscordTideSystem.TidePrefix + (TuningNet.TideBlock(te) ?? "Call"));
+			}
+			else {
+				if (Main.hardMode && beams > 0 && !DiscordTideSystem.Active && ArcaneServerConfig.Instance.DiscordTide && AuraSystem.DissonanceEnabled)
+					line += "\n" + TuningText.Get("Tower.Tide", "Right-click with a Soul of Night to call the Discord Tide").Value;
+				if (te.Crystal.IsEmpty && Common.Players.ArcaneZones.Stage() >= TuningNet.CrystalStage)
+					line += "\n" + TuningText.Get("Tower.Hint", "Right-click with a crystal to set the tendency of the land around").Value;
+			}
 			player.cursorItemIconText = line;
 		}
 

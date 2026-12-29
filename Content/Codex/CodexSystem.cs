@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using ArcaneResonance.Content.Glyphs.UI;
 using ArcaneResonance.Content.Research;
+using ArcaneResonance.Content.Ritual;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Audio;
@@ -237,7 +238,16 @@ namespace ArcaneResonance.Content.Codex
 	{
 		public override void ModifyTooltips(Item item, List<TooltipLine> tooltips)
 		{
-			if (!CodexRegistry.Built || Main.dedServ || CodexRegistry.ForItem(item.type) is not { } page
+			if (!CodexRegistry.Built || Main.dedServ)
+				return;
+			if (item.ModItem is SigilItemBase seal && !Main.gameMenu) {
+				string targets = string.Join(" · ", SigilAdvice.OtherTargets(Main.LocalPlayer, seal));
+				if (targets.Length > 0)
+					tooltips.Add(new TooltipLine(Mod, "KnownMatches", RitualNet.Text("Rite.KnownMatches").Format(targets)) {
+						OverrideColor = new Color(150, 235, 175)
+					});
+			}
+			if (CodexRegistry.ForItem(item.type) is not { } page
 				|| !Main.LocalPlayer.GetModPlayer<CodexPlayer>().IsVisible(page.Id))
 				return;
 			string key = CodexUISystem.Keybind?.GetAssignedKeys().FirstOrDefault();

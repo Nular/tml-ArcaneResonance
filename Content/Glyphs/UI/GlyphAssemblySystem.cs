@@ -96,7 +96,7 @@ namespace ArcaneResonance.Content.Glyphs.UI
 		}
 
 		/// <summary>The held glyph book, else the first one in the inventory; -1 if none.</summary>
-		private static int FindBook(Player player)
+		internal static int FindBook(Player player)
 		{
 			if (player.HeldItem?.ModItem is GlyphBook)
 				return player.selectedItem;

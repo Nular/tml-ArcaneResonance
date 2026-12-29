@@ -77,9 +77,8 @@ namespace ArcaneResonance.Content.World.DiscordTide
 
 		public override void AI()
 		{
-			NPC.TargetClosest(true);
-			Player t = Main.player[NPC.target];
-			if (!t.active || t.dead) {
+			Player t = DiscordTideSystem.TargetFor(NPC);
+			if (t == null) {
 				NPC.velocity.Y -= 0.12f;
 				NPC.EncourageDespawn(120);
 				return;

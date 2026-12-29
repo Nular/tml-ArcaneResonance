@@ -1,5 +1,6 @@
 using ArcaneResonance.Content.Mana;
 using ArcaneResonance.Content.World.Tuning;
+using Terraria;
 
 namespace ArcaneResonance.Content.Codex
 {
@@ -18,12 +19,12 @@ namespace ArcaneResonance.Content.Codex
 		private static void M3A()
 		{
 			E("world.tuning_tower", "world").TextPrefix("M3A")
-				.Locked(Any(R(TuningResearch.Tower), Owned<TuningTowerItem>()))
+				.Locked(Any(R(TuningResearch.Tower), Owned<TuningTowerItem>(), CodexCond.World(() => Main.hardMode)))
 				.Item<TuningTowerItem>().Tile<TuningTowerTile>()
-				.See("world.tuning_net", "world.ley", "world.rod", "alchemy.crystal_aspects");
+				.See("world.tuning_net", "world.discord_tide", "world.ley", "world.rod", "alchemy.crystal_aspects");
 			E("world.tuning_net", "world").TextPrefix("M3A")
 				.Locked(Any(R(TuningResearch.Tower), Owned<TuningTowerItem>()))
-				.See("world.tuning_tower", "aspects.aura", "alchemy.pool_tuning", "settings.server");
+				.See("world.tuning_tower", "world.discord_tide", "aspects.aura", "alchemy.pool_tuning", "settings.server");
 			E("alchemy.pool_tuning", "alchemy").TextPrefix("M3A")
 				.Locked(R(TuningResearch.PoolTune))
 				.See("alchemy.mana_pool", "alchemy.deep_pool", "world.tuning_tower", "alchemy.crystal_use");

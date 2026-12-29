@@ -56,7 +56,7 @@ namespace ArcaneResonance.Content.Ritual
 		private static readonly List<Func<Player, SigilData, bool>> eventCasts = new();
 
 		// M4 T0 0-10 (plan-review M1): the four celestial pillars are four independent counter targets of one moon event. They do not use the team cap
-		// (a single player has a cap of 1, so only the first pillar could be countered). pillarDone = towers (by NPC slot) that already got their counter
+		// (a single player has a cap of 1, so only the first pillar could be countered). pillarDone = towers (by pillar type) that already got their counter
 		// in this event; cleared when the event ends. pillarCasts = the pillar arcana's handlers (T1 registers the first one).
 		private static readonly HashSet<int> pillarDone = new();
 		private static readonly List<Func<Player, SigilData, bool>> pillarCasts = new();
@@ -241,13 +241,13 @@ namespace ArcaneResonance.Content.Ritual
 		{
 			if (Main.netMode == NetmodeID.MultiplayerClient || tower == null || !tower.active || Array.IndexOf(PillarTypes, tower.type) < 0)
 				return false;
-			if (!NPC.LunarApocalypseIsUp || pillarDone.Contains(tower.whoAmI))
+			if (!NPC.LunarApocalypseIsUp || pillarDone.Contains(tower.type))
 				return false;
 			Signature sig = Signatures.Get(tower.type);
 			int matches = Signatures.Match(sig, sigil);
 			if (matches < Signatures.CounterMinimum || !TryApply(tower, tower, sig, matches, sigil.Core, owner))
 				return false;
-			pillarDone.Add(tower.whoAmI);
+			pillarDone.Add(tower.type);
 			PillarCounterApplied?.Invoke(tower);
 			return true;
 		}
@@ -277,7 +277,7 @@ namespace ArcaneResonance.Content.Ritual
 		public static Vector2 CastAim { get; private set; }
 
 		/// <summary>True when this pillar already got its counter in the running moon event (for the debugger and tests).</summary>
-		public static bool PillarCountered(NPC tower) => tower != null && pillarDone.Contains(tower.whoAmI);
+		public static bool PillarCountered(NPC tower) => tower != null && pillarDone.Contains(tower.type);
 
 		private static void ServerCast(int from, SigilData sigil, Vector2 aim)
 		{
@@ -320,7 +320,8 @@ namespace ArcaneResonance.Content.Ritual
 			var found = new List<(NPC npc, float dist)>();
 			HashSet<int> hasParts = null;
 			foreach (NPC npc in Main.ActiveNPCs) {
-				if (npc.Distance(player.Center) > CounterRange)
+				// An off-target cast must not retry a different pillar as an ordinary boss.
+				if (Array.IndexOf(PillarTypes, npc.type) >= 0 || npc.Distance(player.Center) > CounterRange)
 					continue;
 				if (CounterLinks.TryGetParent(npc, out NPC owner, out bool single)) {
 					found.Add((npc, Vector2.DistanceSquared(npc.Center, aim)));
@@ -384,6 +385,18 @@ namespace ArcaneResonance.Content.Ritual
 			return true;
 		}
 
+		internal static bool MarkCounter(NPC target, int buff, int duration)
+		{
+			// On the server NPC.AddBuff sends the old list before writing the new status.
+			// Publish the result instead, so clients can draw the counter on the first hit.
+			target.AddBuff(buff, duration, quiet: true);
+			if (!target.HasBuff(buff))
+				return false;
+			if (Main.netMode == NetmodeID.Server)
+				NetMessage.SendData(MessageID.NPCBuffs, number: target.whoAmI);
+			return true;
+		}
+
 		private static bool TryApply(NPC target, NPC boss, Signature sig, int matches, CrystalData core, int caster)
 		{
 			if (!boss.TryGetGlobalNPC(out CounterGlobalNPC g))
@@ -401,9 +414,13 @@ namespace ArcaneResonance.Content.Ritual
 				ticks *= 0.5f;
 			ticks *= Craft.CoreTraits.CounterDurationMult(core); // 共鸣 (T2-E): +10%
 			int duration = Math.Max(60, (int)ticks);
-			target.AddBuff(sig.CounterBuff, duration); // the server's AddBuff syncs the NPC's buffs
-			if (!target.HasBuff(sig.CounterBuff))
+			if (!MarkCounter(target, sig.CounterBuff, duration))
 				return false;
+			// A matching veil or false sun earns the same counter as a Twin Prism.
+			if (target.type == NPCID.Retinazer && target.TryGetGlobalNPC(out Arcana.TwinPrism.RetinazerPrismFx mirror))
+				mirror.Guard(target, caster);
+			if (target.type == NPCID.MoonLordCore && target.TryGetGlobalNPC(out Arcana.SkySeal.SkySealCharge seal))
+				seal.ShatterOwner = core.IsStarCore && matches == 3 ? caster : -1;
 			AnnounceCounter(target, boss.type, duration, caster);
 			return true;
 		}
@@ -457,8 +474,7 @@ namespace ArcaneResonance.Content.Ritual
 			foreach (NPC n in Main.ActiveNPCs) {
 				if (n.HasBuff(area.Buff) || Array.IndexOf(area.Types, n.type) < 0 || n.Distance(area.Center) > area.Radius)
 					continue;
-				n.AddBuff(area.Buff, Math.Max(1, ticksLeft));
-				if (!area.Announced && n.HasBuff(area.Buff)) {
+				if (MarkCounter(n, area.Buff, Math.Max(1, ticksLeft)) && !area.Announced) {
 					area.Announced = true;
 					AnnounceCounter(n, area.Rep, ticksLeft, area.Caster);
 				}

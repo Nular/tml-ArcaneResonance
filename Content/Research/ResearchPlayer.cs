@@ -45,7 +45,9 @@ namespace ArcaneResonance.Content.Research
 		}
 
 		/// <summary>Local player: records one scan and returns the points given (already added to the player's aspect points).</summary>
-		public (int aspect, int amount)[] RecordScan(in ScanTarget t, out int timesBefore)
+		public (int aspect, int amount)[] RecordScan(in ScanTarget t, out int timesBefore) => RecordScan(t, out timesBefore, out _);
+
+		internal (int aspect, int amount)[] RecordScan(in ScanTarget t, out int timesBefore, out FieldStudy learned)
 		{
 			timesBefore = TimesScanned(t.Pool, t.Key);
 			PoolScans[t.Pool] = timesBefore + 1;
@@ -54,6 +56,7 @@ namespace ArcaneResonance.Content.Research
 			if (t.Pool != t.Key)
 				KeyPools[t.Key] = t.Pool;
 			Player.Arcane().Scanned.Add(t.Key);
+			learned = t.Study.Learn(Player.Arcane());
 			var given = new List<(int, int)>();
 			foreach ((int aspect, int amount) in t.Points) {
 				int n = ResearchData.ScanGain(amount, timesBefore);

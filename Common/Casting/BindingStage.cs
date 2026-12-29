@@ -15,7 +15,7 @@ namespace ArcaneResonance.Common.Casting
 	public static class BindingStage
 	{
 		public static readonly Func<bool>[] Gate = {
-			() => NPC.downedSlimeKing,                                                           // -> 2 锡阶
+			() => NPC.downedSlimeKing || SpellBalance.PreHardmodeTier,                            // -> 2 锡阶
 			() => NPC.downedBoss3,                                                                // -> 3 铁阶 (骷髅王)
 			() => Main.hardMode,                                                                  // -> 4 铜阶
 			() => NPC.downedMechBoss1 && NPC.downedMechBoss2 && NPC.downedMechBoss3,               // -> 5 汞阶

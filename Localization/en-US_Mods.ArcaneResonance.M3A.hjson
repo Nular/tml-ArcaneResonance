@@ -7,7 +7,7 @@ Items: {
 			Towers on the same line, at most 60 tiles apart, are joined by a beam of light
 			Under a beam the aura rises, and ore slowly grows back in the stone
 			After Plantera a crystal can sit on top and change the tendency around it
-			"Put a crystal on the tower to change the tendency around it."
+			In Hardmode, right-click a linked tower with 1 Soul of Night to call the Discord Tide
 			'''
 	}
 
@@ -33,6 +33,7 @@ Tower: {
 	Empty: no crystal
 	Line: Tuning tower  |  beams {0}  |  tower crystal {1}
 	Hint: Right-click with a crystal to change the tendency around it
+	Tide: Right-click with a Soul of Night to call the Discord Tide
 	NotOnLine: A tuning tower has to stand on a ley line: within 8 tiles of a node, or within 12 tiles of the line between two nodes. A divining rod finds them.
 	NeedPlantera: Defeat Plantera first. Then the tower can hold a crystal.
 	Full: The tower already holds a crystal. Shift + right-click takes it out.

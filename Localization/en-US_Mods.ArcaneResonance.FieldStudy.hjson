@@ -1,0 +1,21 @@
+HoverGlyph: Hold left mouse to learn a glyph
+HoverRite: Hold left mouse to learn a rite
+Study: "{0}. Or read a Note Fragment from the Scholar and study at a Research Desk."
+Desk: "{0}. Or complete \"{1}\" at a Research Desk."
+
+Source: {
+	Heal: Scan a sunflower or a blooming herb with the prism
+	Gust: Scan a clear daytime sky, Cloud or Rain Cloud with the prism
+	Soak: Scan the sky with the prism while it rains
+	Light: Scan a firefly or glowing mushroom grass with the prism
+	Seek: Scan a Demon Eye or Cave Bat with the prism
+}
+
+Learned: {
+	Heal: Learned Mend. Put it after Bolt and aim at the soil beneath a seedling.
+	Gust: Learned Updraft. Plant Emberbloom and Rainlily together. Try blowing on them when they bloom.
+	Soak: Learned Soak. Get an enemy wet, then try Ignite.
+	Light: Learned Radiance. Cast at a cave wall to spot nearby ore.
+	Seek: Learned Seek. Put it after Bolt and try aiming just past a flying enemy.
+	Slumber: Learned Slumber Cloud. Study Mountain for the domain diagram. Save 2 Smokedew and start the rite in the jungle by day.
+}

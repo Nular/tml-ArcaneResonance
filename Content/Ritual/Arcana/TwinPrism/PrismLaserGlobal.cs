@@ -8,12 +8,13 @@ using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
+using Terraria.ModLoader.IO;
 
 namespace ArcaneResonance.Content.Ritual.Arcana.TwinPrism
 {
 	/// <summary>
-	/// The counter of 双镜棱光: a laser of the laser eye (Retinazer; EyeLaser 83 in phase 1, DeathLaser 100 in phase 2) that touches a prism of a cast
-	/// sigil is removed by the server and answered by a friendly copy of the owner of that sigil, in the same place, flying back at the laser eye, with half the laser's damage.
+	/// A laser from Retinazer (EyeLaser 83 in phase 1, DeathLaser 100 in phase 2) that touches the counter arc or a prism
+	/// is removed by the server and answered by a friendly copy from the caster, flying back at the laser eye with half the laser's damage.
 	/// The fire eye's shots (96, 101) are not touched.
 	///
 	/// Why a copy and not a flipped laser (M1 shortcut, MirrorVeilProj, now answered here): vanilla does not sync a change of owner or team of a projectile, and the laser
@@ -22,8 +23,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TwinPrism
 	///
 	/// Server / single player only (clients do nothing here but receive <see cref="EventRefract"/>):
 	///   OnSpawn      notes which laser eye made the shot (EntitySource_Parent of the NPC, set by vanilla's GetSource_FromAI);
-	///   PostAI       runs once per update, extra updates included (the lasers have extraUpdates 2, so about 9 pixels per call): a point test against the two prisms of every
-	///                cast, 30 pixels wide each, cannot be skipped over. It acts only while the laser eye has <see cref="PrismBeamDebuff"/>.
+	///   PostAI       checks the arc, then the caster's two movable prisms, on each update including extra updates.
 	/// Single player spawns the copy at once. A dedicated server removes the laser (KillProjectile) and tells the owner's client with one
 	/// ArcanaMsg.Event (kind TwinPrism, subtype <see cref="EventRefract"/>; payload: owner u8, position, velocity, damage i32). The message goes to that client only.
 	/// </summary>
@@ -57,11 +57,18 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TwinPrism
 			if (origin < 0 || Main.netMode == NetmodeID.MultiplayerClient || !projectile.active || !projectile.hostile)
 				return;
 			NPC eye = Main.npc[origin];
-			if (!eye.active || eye.type != NPCID.Retinazer || (!DebugAlways && !eye.HasBuff(ModContent.BuffType<PrismBeamDebuff>())))
+			if (!eye.active || eye.type != NPCID.Retinazer)
+				return;
+			Player caster = RetinazerPrismFx.CasterFor(eye);
+			if (caster != null && new PrismGuard(caster, eye).Intercepts(projectile)) {
+				Turn(projectile, eye, caster.whoAmI);
+				return;
+			}
+			if (caster == null && !DebugAlways)
 				return;
 			int director = ModContent.ProjectileType<TwinPrismProj>();
 			foreach (Projectile cast in Main.ActiveProjectiles) {
-				if (cast.type != director)
+				if (cast.type != director || (!DebugAlways && cast.owner != caster.whoAmI))
 					continue;
 				for (int i = 0; i < 2; i++) {
 					if (Vector2.DistanceSquared(TwinPrismProj.PrismPos(cast, i), projectile.Center) <= TwinPrismProj.HitRadius * TwinPrismProj.HitRadius) {
@@ -126,15 +133,40 @@ namespace ArcaneResonance.Content.Ritual.Arcana.TwinPrism
 		}
 	}
 
-	/// <summary>
-	/// Counter look on the laser eye: a ring of split colours turning round it and a rune over its head, drawn with the NPC (no world particles on a moving boss;
-	/// M1-2). Drawing only: the counter itself is <see cref="PrismLaserGlobal"/>. The turn follows real time and nothing is advanced in Draw.
-	/// </summary>
+	/// <summary>Only the caster slot needs syncing. Both the server and the renderer can see the eye and the player.</summary>
 	public sealed class RetinazerPrismFx : GlobalNPC
 	{
 		private const int Sparks = 6;
+		private int caster = -1;
+
+		public override bool InstancePerEntity => true;
 
 		public override bool AppliesToEntity(NPC npc, bool lateInstantiation) => npc.type == NPCID.Retinazer;
+
+		internal void Guard(NPC eye, int owner)
+		{
+			caster = owner;
+			eye.netUpdate = true;
+		}
+
+		public override void SendExtraAI(NPC npc, BitWriter bits, BinaryWriter writer) => writer.Write((byte)(caster + 1));
+
+		public override void ReceiveExtraAI(NPC npc, BitReader bits, BinaryReader reader) => caster = reader.ReadByte() - 1;
+
+		internal static Player CasterFor(NPC eye) =>
+			eye.TryGetGlobalNPC(out RetinazerPrismFx counter) && counter.caster >= 0
+			&& Main.player[counter.caster] is { active: true, dead: false } player
+			&& eye.HasBuff<PrismBeamDebuff>() ? player : null;
+
+		// The eye can be off screen. Draw at the player even when PreDraw on the boss is culled.
+		internal static void DrawGuards()
+		{
+			if (!FxPrim.Ready || !Main.CurrentFrameFlags.AnyActiveBossNPC)
+				return;
+			foreach (NPC eye in Main.ActiveNPCs)
+				if (eye.type == NPCID.Retinazer && CasterFor(eye) is Player player)
+					new PrismGuard(player, eye).Draw(player.whoAmI);
+		}
 
 		public override bool PreDraw(NPC npc, SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
 		{

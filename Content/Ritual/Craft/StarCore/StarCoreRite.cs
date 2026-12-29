@@ -99,7 +99,7 @@ namespace ArcaneResonance.Content.Ritual.Craft.StarCore
 	///   diagram       七曜台 3 per side, 16 chalk marks;
 	///   core / work   a tier 3 crystal A in the core, another tier 3 crystal B as the work item (ordinary ones: no trait, no star core);
 	///   rule          the union of their base aspects must be exactly 3 (<see cref="StarCoreRules"/>), else the preview says "星数不合" and the rite will not start;
-	///   offerings     5 fragments of the stardust pillar, 5 of the nebula pillar, 1 soul seal; night, in space (not met: no start, no lesser product); 120 s;
+	///   offerings     5 fallen stars and 1 common soul seal, at night in space;
 	///   gate          the Lunatic Cultist is down; the research is the note 「三星同照」 (B.M4x.Note.StarCore, anchors Order, Void, Chaos);
 	///   product       a star core of the three aspects, tier 3, quality = the mean - 10; both crystals are used up.
 	/// The note also opens, in one go, what the rest of this slice needs: the summon diagram (the bell), the pillar arcanum and the sky seal arcanum.
@@ -111,7 +111,7 @@ namespace ArcaneResonance.Content.Ritual.Craft.StarCore
 		public const string RiteResearch = "B.M4x.StarCore";
 
 		/// <summary>Seconds of the rite.</summary>
-		public const int Seconds = 120;
+		public const int Seconds = 45;
 
 		private static int C(int q, int r) => HexBoard.Index(q, r);
 
@@ -149,7 +149,7 @@ namespace ArcaneResonance.Content.Ritual.Craft.StarCore
 				Output = RiteOutput.Craft,
 				ReturnCore = false,
 				Preferred = true, // M4 T3: wins the one cell where fusing is just as ready (both offering sets, night, space, aura 500), whatever OnModLoad order
-				Offerings = () => new (int, int)[] { (ItemID.FragmentStardust, 5), (ItemID.FragmentNebula, 5), (ModContent.ItemType<SoulSealCommon>(), 1) },
+				Offerings = () => new (int, int)[] { (ItemID.FallenStar, 5), (ModContent.ItemType<SoulSealCommon>(), 1) },
 				Time = () => !Main.dayTime,
 				Site = te => InSpace(te.Position.Y),
 				DurationTicks = Seconds * 60,

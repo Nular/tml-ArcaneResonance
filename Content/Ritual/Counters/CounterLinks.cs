@@ -241,7 +241,7 @@ namespace ArcaneResonance.Content.Ritual.Counters
 					int left = boss.buffTime[idx];
 					foreach (NPC part in Main.ActiveNPCs)
 						if (!part.HasBuff(buff) && CounterLinks.IsPartType(part.type) && CounterLinks.IsPartOf(boss, part))
-							part.AddBuff(buff, left); // AddBuff on the server syncs the NPC's buffs
+							SigilSystem.MarkCounter(part, buff, left);
 				}
 				bool now = idx >= 0 || CounterLinks.GroupHasBuff(boss, buff); // a few bosses at most, so a full scan each tick is cheap
 				if (now)

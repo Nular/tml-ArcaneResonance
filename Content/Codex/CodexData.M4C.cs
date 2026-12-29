@@ -35,7 +35,7 @@ namespace ArcaneResonance.Content.Codex
 			E("potions.celestial", "alchemy").TextPrefix("M4C")
 				.Locked(Any(R(M4Ids.RecipeCelestial), Owned<CelestialDraught>()))
 				.Item<CelestialDraught>()
-				.See("alchemy.cauldron", "alchemy.potions", "aspects.zones");
+				.See("alchemy.cauldron", "herbs.hybrid", "herbs.light", "herbs.withering", "arcana.skyseal", "aspects.zones");
 
 			// Names the text may use as links: the page opens from a click on these words.
 			CodexIndex.RegisterAlias("alchemy.cauldron", "贤者之釜", "贤者之釜的融合", "大业");

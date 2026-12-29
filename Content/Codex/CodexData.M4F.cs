@@ -1,14 +1,9 @@
-using System.Collections.Generic;
-using System.Linq;
 using ArcaneResonance.Common.Aspects;
-using ArcaneResonance.Common.Casting;
 using ArcaneResonance.Content.Alchemy;
 using ArcaneResonance.Content.Glyphs;
 using ArcaneResonance.Content.Research;
 using ArcaneResonance.Content.Ritual;
-using Microsoft.Xna.Framework;
 using Terraria;
-using Terraria.Localization;
 
 namespace ArcaneResonance.Content.Codex
 {
@@ -23,7 +18,6 @@ namespace ArcaneResonance.Content.Codex
 		///   aspects.aether       以太; led by aspects.tree; open once layer 4 of the synthesis tree is (the Moon Lord is down);
 		///   alchemy.aethercrystal 以太晶; led by alchemy.fuse and aspects.aether; same condition;
 		///   alchemy.ultforge     铸终; led by glyph.ultimate, alchemy.fuse and arcana.pillar; open once any pillar has fallen.
-		/// The lines of tier 8 of the binding page (rite.rebind) and the See links on the older pages are added here; the integrator may move them.
 		/// </summary>
 		private static void M4F()
 		{
@@ -62,31 +56,6 @@ namespace ArcaneResonance.Content.Codex
 			// M4 T3 (t2-e 6.4): the aether pages lead to the aether inlay page.
 			CodexRegistry.Get("aspects.aether")?.See("inlay.aether");
 			CodexRegistry.Get("alchemy.aethercrystal")?.See("inlay.aether");
-
-			// Tier 8 line on the binding page (the older lines are RebindDiscovery's, tiers 3-7).
-			CodexEntry rebind = CodexRegistry.Get("rite.rebind");
-			if (rebind != null) {
-				var older = rebind.Dynamic;
-				rebind.Live(p => older == null ? Tier8Line(p) : older(p).Concat(Tier8Line(p)));
-			}
-		}
-
-		private static string M4FUi(string key) => "Mods.ArcaneResonance.Codex.M4F.UI.Rebind8." + key;
-
-		/// <summary>The line of the quintessence tier, shaped like the older ones (RebindDiscovery): locked, needs the note, or the recipe.</summary>
-		private static IEnumerable<(string, Color)> Tier8Line(Player player)
-		{
-			string name = GlyphText.TierNames[7].Value;
-			if (!BindingStage.NextOpen(7)) {
-				yield return (Language.GetText(M4FUi("Locked")).Format(name), new Color(140, 120, 100));
-			}
-			else if (!R(M3cResearchIds.NoteRebindQuint)(player)) {
-				yield return (Language.GetText(M4FUi("NeedNote")).Format(name), new Color(180, 170, 140));
-			}
-			else {
-				string aspect = AspectRegistry.TryGet("Aether", out AspectDef def) ? def.DisplayName.Value : "Aether";
-				yield return (Language.GetText(M4FUi("Recipe")).Format(name, aspect, Language.GetTextValue(M4FUi("Offer")), Language.GetTextValue(M4FUi("Site"))), new Color(222, 208, 164));
-			}
 		}
 	}
 }

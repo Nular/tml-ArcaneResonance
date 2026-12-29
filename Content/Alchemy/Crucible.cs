@@ -150,6 +150,22 @@ namespace ArcaneResonance.Content.Alchemy
 			return text;
 		}
 
+		internal string IngredientHint(Item held)
+		{
+			if (!Water || held.IsAir || held.type is ItemID.Bottle or ItemID.WaterBucket ||
+				(Brass && held.stack >= CrucibleNet.TransmuteCount && Contents[AspectRegistry.Order] >= CrucibleNet.TransmuteOrder && TransmuteTable.TryGet(held.type, out _)) ||
+				(this is PhilosopherCauldronTE && held.stack >= Cauldron.CauldronLadder.In && Cauldron.CauldronLadder.TryNext(held.type, out _)))
+				return null;
+			AspectList add = AspectSystem.GetItemAspects(held.type);
+			return CheckIngredient(add) switch {
+				IngredientResult.Added => AlchemyText.Get("Crucible.PerItem").Format(Describe(add)),
+				IngredientResult.NoAspects when held.material => AlchemyText.Get("Crucible.NoAspects").Value,
+				IngredientResult.Full => AlchemyText.Get("Crucible.Full").Format(Capacity),
+				IngredientResult.Spoiled => AlchemyText.Get("Crucible.WillSpoil").Format(Describe(add)),
+				_ => null
+			};
+		}
+
 		internal bool TryFill()
 		{
 			if (Water)
@@ -259,19 +275,7 @@ namespace ArcaneResonance.Content.Alchemy
 			return AlchemyText.Get("Crucible.Missing").Format(Lang.GetItemNameValue(r.Result()), missing);
 		}
 
-		internal string IngredientHint(Item held)
-		{
-			if (!Water || held.IsAir || held.type is ItemID.Bottle or ItemID.WaterBucket)
-				return null;
-			AspectList add = AspectSystem.GetItemAspects(held.type);
-			return CheckIngredient(add) switch {
-				IngredientResult.Added => AlchemyText.Get("Crucible.PerItem").Format(Describe(add)),
-				IngredientResult.NoAspects when held.material => AlchemyText.Get("Crucible.NoAspects").Value,
-				IngredientResult.Full => AlchemyText.Get("Crucible.Full").Format(Capacity),
-				IngredientResult.Spoiled => AlchemyText.Get("Crucible.WillSpoil").Format(Describe(add)),
-				_ => null
-			};
-		}
+
 	}
 
 	/// <summary>
@@ -336,7 +340,7 @@ namespace ArcaneResonance.Content.Alchemy
 			CrucibleTE te = Find(i, j);
 			if (te != null) {
 				player.cursorItemIconText = te.ContentsText();
-				if (te is ClayCrucibleTE clay && !Main.keyState.PressingShift() && clay.IngredientHint(HeldItems.Real(player)) is string hint)
+				if (!Main.keyState.PressingShift() && te.IngredientHint(HeldItems.Real(player)) is string hint)
 					player.cursorItemIconText += "\n" + hint;
 			}
 		}

@@ -71,6 +71,8 @@ namespace ArcaneResonance.Content.Codex
 				string shown = string.Join(" ", aspects.Select(a => AspectRegistry.Get(a).DisplayName.Value));
 				int hidden = sig == null ? 1 : System.Math.Max(0, sig.Aspects.Length - aspects.Count);
 				yield return ($"  {ScanTargets.DisplayName(boss)}: {shown}{string.Concat(Enumerable.Repeat(" ?", hidden))}", Color.White);
+				if (SigilAdvice.BagHint(player, sig, aspects) is string match)
+					yield return ("    " + match, new Color(125, 225, 160));
 			}
 
 			foreach (var (boss, aspect) in rp.Clues.Legacy()) {

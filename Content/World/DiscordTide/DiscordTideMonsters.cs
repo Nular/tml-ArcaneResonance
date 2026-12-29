@@ -37,7 +37,7 @@ namespace ArcaneResonance.Content.World.DiscordTide
 				return;
 			Point c = AuraGrid.CellOfWorld(NPC.Center);
 			AuraSystem.AddDissonance(c.X, c.Y, -CalmOnKill);
-			DiscordTideSystem.OnMonsterKilled(Points);
+			DiscordTideSystem.OnMonsterKilled(Points, NPC.Center);
 		}
 
 		public override void ModifyNPCLoot(NPCLoot npcLoot) =>
@@ -70,9 +70,8 @@ namespace ArcaneResonance.Content.World.DiscordTide
 		/// <summary>The target to chase, or null (and a gentle despawn) when nobody is left.</summary>
 		protected Player Target()
 		{
-			NPC.TargetClosest(true);
-			Player t = Main.player[NPC.target];
-			if (t.active && !t.dead)
+			Player t = DiscordTideSystem.TargetFor(NPC);
+			if (t != null)
 				return t;
 			NPC.velocity.Y -= 0.05f;
 			NPC.EncourageDespawn(60);
