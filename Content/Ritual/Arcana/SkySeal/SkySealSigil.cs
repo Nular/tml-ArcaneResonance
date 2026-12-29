@@ -29,7 +29,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SkySeal
 		public override void SetStaticDefaults()
 		{
 			SkyText.Get("Items.CoreLine", "Core: {0}");
-			SkyText.Get("Items.ResidualLine", "Residual sigil: no counter effect");
+			SkyText.Get("Items.ResidualLine", "Residual sigil casts the spell without the crystal wave");
 		}
 
 		public override void SetDefaults()
@@ -48,6 +48,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SkySeal
 			if (to.Length() > MaxCastRange)
 				to = to.SafeNormalize(Vector2.UnitX) * MaxCastRange;
 			Projectile.NewProjectile(source, player.Center + to, Vector2.Zero, type, damage, knockback, player.whoAmI);
+			player.GetModPlayer<SkyEmbers>().Kindle(damage);
 		}
 
 		public override void ModifyTooltips(List<TooltipLine> tooltips)
@@ -56,7 +57,7 @@ namespace ArcaneResonance.Content.Ritual.Arcana.SkySeal
 				return;
 			tooltips.Add(new TooltipLine(Mod, "SigilCore", SkyText.Get("Items.CoreLine", "Core: {0}").Format(Data.Core.AspectText)) { OverrideColor = Data.Core.Color });
 			if (Data.Residual)
-				tooltips.Add(new TooltipLine(Mod, "SigilResidual", SkyText.Get("Items.ResidualLine", "Residual sigil: no counter effect").Value) { OverrideColor = Color.Gray });
+				tooltips.Add(new TooltipLine(Mod, "SigilResidual", SkyText.Get("Items.ResidualLine", "Residual sigil casts the spell without the crystal wave").Value) { OverrideColor = Color.Gray });
 		}
 	}
 }

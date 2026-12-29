@@ -9,9 +9,9 @@ Items: {
 		DisplayName: Sky Seal Sigil
 		Tooltip:
 			'''
-			Calls down a column of light, then slows ordinary shots from nearby enemies by 15% for 10 s
-			Counter the Moon Lord to stop the next deathray with the star core
-			Only one ray is sealed. Dodge the next one
+			Call a column of light and slow nearby shots by 15% for 10 seconds
+			For 10 seconds, hits release Sunfall, Starshatter, Nebula Fall and Starfall in order, 1.5 seconds apart
+			A full star-core seal can also block one deathray
 			'''
 	}
 }

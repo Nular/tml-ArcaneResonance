@@ -24,7 +24,7 @@ namespace ArcaneResonance.Content.Codex
 					All(Owned<EmberSolar>(), Owned<EmberVortex>(), Owned<EmberNebula>(), Owned<EmberStardust>())))
 				.Item<SkySealSigil>()
 				.Npc(NPCID.MoonLordCore).Npc(NPCID.MoonLordHead).Npc(NPCID.MoonLordHand).Npc(NPCID.MoonLordFreeEye)
-				.Diagram(RiteKind.SkySeal).See("arcana.pillar", "alchemy.starcore", "potions.celestial", "research.n_circles", "rite.pedestal", "arcana.signature")
+				.Diagram(RiteKind.SkySeal).See("arcana.pillar", "alchemy.starcore", "potions.celestial", "arcana.basics", "research.n_circles", "glyph.ultimate", "rite.pedestal", "arcana.signature")
 				.PillarSpread(); // M5 T2: the spread also shows the seal circle (it turns gold when all four embers are taken)
 
 			E("alchemy.starcore", "alchemy").TextPrefix("M4ArcanaSkySeal")

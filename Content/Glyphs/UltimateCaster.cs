@@ -60,12 +60,13 @@ namespace ArcaneResonance.Content.Glyphs
 		}
 
 		/// <summary>Spawns the shape and returns whether it created a projectile.</summary>
-		public static bool Cast(Player player, Item book, GlyphId id, float total)
+		public static bool Cast(Player player, Item book, GlyphId id, float total) =>
+			CastAt(player, player.GetSource_ItemUse(book), Cursor(player), id, total);
+
+		internal static bool CastAt(Player player, IEntitySource src, Vector2 at, GlyphId id, float total)
 		{
 			if (SpellCaster.ProjectileRoom(player) < ProjectilesOf(id))
 				return false;
-			IEntitySource src = player.GetSource_ItemUse(book);
-			Vector2 at = Cursor(player);
 			float kb = 4f;
 			bool spawned = false;
 			switch (id) {

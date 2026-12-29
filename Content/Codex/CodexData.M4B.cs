@@ -25,10 +25,10 @@ namespace ArcaneResonance.Content.Codex
 				.See("glyph.seal", "glyph.effects3", "glyph.forms3", "glyph.limits");
 
 			E("glyph.ultimate", "glyph").TextPrefix("M4B")
-				.Locked(Any(CodexCond.World(() => NPC.downedTowerSolar || NPC.downedTowerVortex || NPC.downedTowerNebula || NPC.downedTowerStardust),
+				.Locked(Any(Owned<Ritual.Arcana.SkySeal.SkySealSigil>(), CodexCond.World(() => NPC.downedTowerSolar || NPC.downedTowerVortex || NPC.downedTowerNebula || NPC.downedTowerStardust),
 					R(M4Ids.GlyphSunfall), R(M4Ids.GlyphStarshatter), R(M4Ids.GlyphNebulaFall), R(M4Ids.GlyphStarfall)))
 				.Item<SunfallGlyphItem>().Item<StarshatterGlyphItem>().Item<NebulaFallGlyphItem>().Item<StarfallGlyphItem>()
-				.See("glyph.seal", "glyph.limits", "glyph.assembly")
+				.See("glyph.seal", "glyph.limits", "glyph.assembly", "arcana.skyseal")
 				.Live(p => UltimateLines(p));
 
 			E("glyph.poolswallow", "glyph").TextPrefix("M4B")

@@ -975,6 +975,7 @@ FirstStepsRegression.Run((name, ok) => Check(name, ok));
 TwinbloomRegression.Run((name, ok) => Check(name, ok));
 StarwellRegression.Run((name, ok) => Check(name, ok));
 CuratorRegression.Run((name, ok) => Check(name, ok));
+SkyEmberRegression.Run((name, ok) => Check(name, ok));
 P();
 P(failed == 0 ? "**游戏外检查：全部通过。**" : $"**游戏外检查：{failed} 项未通过。**");
 

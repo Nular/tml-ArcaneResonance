@@ -2,13 +2,18 @@ Entries: {
 	arcana: {
 		skyseal: {
 			Title: Sky Seal
-			Hint: Study Triple Conjunction, Second Circles and the Great Work.
-			Brief: Strike from above and slow enemy shots around the column.
+			Hint: Study Three Stars as One and the Great Work. Learn the seal diagram from Sigil Making or Second Circles.
+			Brief: Call down a column, then release four celestial spells with your attacks.
 			Lore: You can gather a piece of the sky while all four pillars still stand.
-			What: Call a column within 40 tiles for 90 base damage in a 14-tile radius. For 10 seconds, enemies within 40 tiles of it launch ordinary shots 15% slower. Aim at the Moon Lord to break one entire deathray per fight with the star core.
-			How: Study Triple Conjunction, Second Circles and the Great Work. Keep a pillar standing and use a Void, Order and Chaos star core in Space. Takes 30 seconds.
+			What:
+				'''
+				Strike within 40 tiles for 90 base damage in a 14-tile radius. For 10 seconds, enemies within 40 tiles of the column launch ordinary shots 15% slower.
+				Four embers circle you for 10 seconds. When one glows, land a hit to release its spell at the impact point. Sunfall, Starshatter, Nebula Fall and Starfall fire in order, at least 1.5 seconds apart. Each spell divides eight times the column’s damage among its hits.
+				Any weapon works. The embers cost no mana and leave the book’s ultimate cooldown untouched. Aim a full star-core sigil at the Moon Lord to break the next deathray.
+				'''
+			How: Study Three Stars as One and the Great Work. Learn the seal diagram from Sigil Making or Second Circles. Keep one pillar standing and use a Void, Order and Chaos star core in Space. Takes 30 seconds.
 			Obtain: Cast matching summoning sigils at the pillars for all four embers. During the event you can still claim embers from fallen pillars. Check the pillar page for progress.
-			Witness: The star core shattered a deathray at its source. Dodge the next one.
+			Witness: Two matching aspects on a full seal slow the next deathray’s rotation by 30%. Match Void, Order and Chaos with a star core to shatter it at the source.
 		}
 	}
 

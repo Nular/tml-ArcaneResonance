@@ -21,7 +21,7 @@ Entries: {
 
 		ultimate: {
 			Title: Ultimate Glyphs
-			Hint: Break a celestial pillar, then forge one.
+			Hint: Break a celestial pillar or collect a Sky Seal.
 			Brief: Once per 30 s, an extra cast when you release a full charge
 			Lore: An ultimate glyph goes in a seal slot. When you release a full charge, it fires once more besides that shot.
 			What:
@@ -34,7 +34,11 @@ Entries: {
 				· Nebula Fall (Nebula Pillar): a nebula at the cursor draws every non-Boss enemy within 20 tiles that can be pushed toward its centre for 2 seconds, then bursts, 8 tiles in radius, all at once.
 				· Starfall (Stardust Pillar): 5 stars fall slantwise from the sky onto points within 12 tiles of the cursor and burst, 4 tiles in radius each.
 				'''
-			How: Right-click the glyph item to learn it, then drag it into a seal slot in the assembly screen. When the charge is full, its rune floats over your hand.
+			How:
+				'''
+				Right-click the glyph item to learn it, then drag it into a seal slot in the assembly screen. When the charge is full, its rune floats over your hand.
+				You can try all four spells with a Sky Seal. For 10 seconds after casting, strike when an ember lights to release its spell. Forge the glyphs to keep them in your book.
+				'''
 			Obtain: After the matching pillar is broken, make the glyph item with the forging rite (Qiyao altar).
 		}
 
