@@ -1,11 +1,14 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using ArcaneResonance.Common;
 using ArcaneResonance.Common.Aspects;
 using ArcaneResonance.Common.Aura;
 using ArcaneResonance.Common.Data;
 using ArcaneResonance.Common.Fx;
 using ArcaneResonance.Common.Net;
+using ArcaneResonance.Content.Alchemy.Cauldron;
 using ArcaneResonance.Content.Codex;
 using Microsoft.Xna.Framework;
 using Terraria;
@@ -13,364 +16,314 @@ using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
+using Terraria.ModLoader.IO;
 
 namespace ArcaneResonance.Content.Alchemy
 {
-	/// <summary>
-	/// Crucible requests (clay pot and brass crucible). The client pays from its own inventory (vanilla style) and sends a request;
-	/// the server re-checks, applies and broadcasts. On refusal it does not spawn anything: it sends the request's refund ticket back
-	/// and the client returns what its own ledger says it paid (Common.Net.ClientRefunds, M1 review 1.5). Single player calls the
-	/// server functions directly.
-	/// Brass crucible (M2 B1): every brew and transmutation costs <see cref="BrassMana"/> mana through ManaNetwork (pool first, then
-	/// the player); brews, spoils and transmutations add dissonance to the cell (plan.md 2.2 Pollute call sites).
-	/// shortcut: in multiplayer the client pays the brass mana itself before sending, pools are not used, and the mana is not
-	/// refunded when the server refuses. Upgrade in R3 with B2's pools: the server asks the client to pay only when no pool has enough.
-	/// </summary>
+	/// <summary>One payment path for the four vessels and the held-item shortcut. The client owns its
+	/// inventory. The world owns the pots, a common shelf of jars and any mana drawn from a pool.</summary>
 	public sealed class CrucibleNet : ModSystem
 	{
 		public const float Reach = 20 * 16;
 		public const int BrassMana = 20;
 		public const int ManaRange = 12;
-		public const int TransmuteCount = 3;
-		public const int TransmuteOrder = 2;
-		public const int PolluteBrew = 5, PolluteTransmute = 10, PolluteSpoil = 30;
+		public const int TransmuteCount = 3, TransmuteOrder = 2;
+		public const int PolluteBrew = 5, PolluteTransmute = 10;
 
-		public enum FxKind : byte { Splash, Spoil, Brew, BrassBrew, Transmute }
-
-		private static readonly string[] tellKeys = { "TooFar", "NoAspects", "NeedWater", "Full", "Spoiled", "Brewed", "NoMana", "Transmuted" };
+		private enum Fx : byte { Splash, Brew, Brass, Trade, Fuse }
 
 		public override void OnModLoad()
 		{
-			ArcaneNet.Register(AlchemyMsg.CrucibleFill, NetReceiver.Server, (r, from) => {
-				int x = r.ReadInt16(), y = r.ReadInt16();
-				ServerFill(from, x, y, r.ReadByte());
+			ArcaneNet.Register(AlchemyMsg.StillRequest, NetReceiver.Server, (r, from) => {
+				int id = r.ReadInt32();
+				var pos = new Point16(r.ReadInt16(), r.ReadInt16());
+				Resolve(from, pos, id, ReadOrder(r), r.ReadByte(), r.ReadBoolean());
 			});
-			ArcaneNet.Register(AlchemyMsg.CrucibleAdd, NetReceiver.Server, (r, from) => {
-				int x = r.ReadInt16(), y = r.ReadInt16();
-				int type = r.ReadInt32();
-				ServerAdd(from, x, y, type, r.ReadByte());
-			});
-			ArcaneNet.Register(AlchemyMsg.CrucibleBrew, NetReceiver.Server, (r, from) => {
-				int x = r.ReadInt16(), y = r.ReadInt16();
-				int recipe = r.ReadByte();
-				ServerBrew(from, x, y, recipe, r.ReadByte());
-			});
-			ArcaneNet.Register(AlchemyMsg.CrucibleEmpty, NetReceiver.Server, (r, from) => ServerEmpty(from, r.ReadInt16(), r.ReadInt16()));
-			ArcaneNet.Register(AlchemyMsg.CrucibleTransmute, NetReceiver.Server, (r, from) => {
-				int x = r.ReadInt16(), y = r.ReadInt16();
-				int type = r.ReadInt32();
-				ServerTransmute(from, x, y, type, r.ReadByte());
-			});
-			ArcaneNet.Register(AlchemyMsg.CrucibleFx, NetReceiver.Client, (r, from) => {
-				int x = r.ReadInt16(), y = r.ReadInt16();
-				var kind = (FxKind)Math.Min(r.ReadByte(), (byte)FxKind.Transmute);
-				PlayFx(new Vector2(x * 16 + 16, y * 16 + 8), kind, new Color(r.ReadByte(), r.ReadByte(), r.ReadByte()));
-			});
-			ArcaneNet.Register(AlchemyMsg.CrucibleRefused, NetReceiver.Client, (r, from) => {
-				string key = r.ReadString(), arg = r.ReadString();
-				ShowTell(key, arg, r.ReadBoolean());
-			});
+			ArcaneNet.Register(AlchemyMsg.StillReply, NetReceiver.Client, (r, _) =>
+				Notice(r.ReadString(), r.ReadInt32(), r.ReadInt32()));
+			ArcaneNet.Register(AlchemyMsg.CrucibleFx, NetReceiver.Client, (r, _) =>
+				Play(r.ReadVector2(), (Fx)r.ReadByte(), new Color { PackedValue = r.ReadUInt32() }));
+			ArcaneNet.Register(AlchemyMsg.PlaceAspectJar, NetReceiver.Server, (r, from) =>
+				RestoreJar(from, new Point16(r.ReadInt16(), r.ReadInt16()), JarFill.Read(r)));
 		}
 
-		// ---------- client ----------
+		internal static void WriteOrder(BinaryWriter writer, StillOrder order)
+		{
+			writer.Write((byte)order.Op);
+			writer.Write(order.Id);
+			writer.Write((byte)order.Units);
+			writer.Write((byte)order.Recipe.Kind);
+			writer.Write(order.Recipe.Key);
+			writer.Write((byte)order.Recipe.Variant);
+		}
 
+		internal static StillOrder ReadOrder(BinaryReader reader) =>
+			new((StillOp)reader.ReadByte(), reader.ReadInt32(), reader.ReadByte(),
+				new Formula((FormulaKind)reader.ReadByte(), reader.ReadInt32(), reader.ReadByte()));
+
+		internal static void PlaceJar(Point16 where, JarFill fill)
+		{
+			if (Main.netMode == NetmodeID.SinglePlayer) {
+				RestoreJar(Main.myPlayer, where, fill);
+				return;
+			}
+			// The vanilla placement and tile entity creation have already been sent on this connection.
+			ModPacket packet = ArcaneNet.Start(AlchemyMsg.PlaceAspectJar);
+			packet.Write(where.X);
+			packet.Write(where.Y);
+			fill.Write(packet);
+			packet.Send();
+		}
+
+		internal static void RestoreJar(int from, Point16 at, JarFill fill)
+		{
+			if ((uint)from >= Main.maxPlayers || Main.player[from] is not { active: true } p || fill.Amount == 0 ||
+				AspectJarTE.At(at) is not { Fill.Amount: 0 } jar || p.Distance(jar.Center) > Reach)
+				return;
+			jar.Fill = fill;
+			jar.Sync();
+		}
+
+		// Held items are a shortcut. A bottle follows the original priority, a menu click
+		// always uses the exact recipe the player chose, even if another also fits.
 		public static void ClientInteract(CrucibleTE te, Player player)
 		{
 			player.GetModPlayer<CodexPlayer>().UsedCrucible = true;
-			int x = te.Position.X, y = te.Position.Y;
-			Item held = HeldItems.Real(player); // F1: the cursor item itself when one is on the cursor (HeldItem is a clone then)
-
-			if (Main.keyState.PressingShift()) {
-				if (te.Water)
-					Send(AlchemyMsg.CrucibleEmpty, x, y, null, () => ServerEmpty(player.whoAmI, x, y));
-				return;
+			Item item = HeldItems.Real(player);
+			if (item.IsAir) return;
+			StillOrder order;
+			if (item.type is ItemID.WaterBucket or ItemID.BottledWater)
+				order = new(StillOp.Fill, item.type);
+			else if (item.type == ItemID.Bottle) {
+				var selected = Formula.Recipes(te, player).Where(r => r.Ready(te))
+					.OrderByDescending(r => r.Kind == FormulaKind.Elixir)
+					.ThenByDescending(r => r.Needs(te).Count).FirstOrDefault();
+				order = new(StillOp.Make, Recipe: selected);
 			}
-
-			if (held.type == ItemID.WaterBucket) {
-				if (te.Water) {
-					Say(AlchemyText.Get("Crucible.HasWater").Value, Color.Gray);
-					return;
-				}
-				Pay(held, 1);
-				byte ticket = ClientRefunds.Record(new Item(ItemID.WaterBucket));
-				Send(AlchemyMsg.CrucibleFill, x, y, w => w.Write(ticket), () => ServerFill(player.whoAmI, x, y, ticket));
-				return;
+			else {
+				var recipe = new Formula(FormulaKind.Metal, item.type);
+				order = recipe.Allowed(te, player) && item.stack >= recipe.Cost(te).Count && recipe.Ready(te)
+					? new StillOrder(StillOp.Make, Recipe: recipe) : new StillOrder(StillOp.Add, item.type);
 			}
-
-			if (held.type == ItemID.Bottle) {
-				int recipe = CrucibleRecipes.Find(te.Contents, te.MaxAspects);
-				if (!te.Water || recipe < 0) {
-					string hint = !te.Water ? AlchemyText.Get("Crucible.NeedWater").Value : (te as ClayCrucibleTE)?.Shortage();
-					Say(hint ?? F1Text.Get("Crucible.NoBrew", "Nothing in the pot makes a brew yet.").Value, Color.Gray);
-					return;
-				}
-				if (te.Brass && !ClientPayMana(player))
-					return;
-				Pay(held, 1);
-				byte ticket = ClientRefunds.Record(new Item(ItemID.Bottle));
-				Send(AlchemyMsg.CrucibleBrew, x, y, w => { w.Write((byte)recipe); w.Write(ticket); }, () => ServerBrew(player.whoAmI, x, y, recipe, ticket));
-				return;
-			}
-
-			// Brass only: 3 of an ore or bar while the pot holds 律 = transmute into its same-tier partner (3 in, 1 out).
-			if (te.Brass && te.Water && held.stack >= TransmuteCount && te.Contents[AspectRegistry.Order] >= TransmuteOrder && TransmuteTable.TryGet(held.type, out _)) {
-				if (!ClientPayMana(player))
-					return;
-				int type = held.type;
-				Item paid = held.Clone();
-				paid.stack = TransmuteCount;
-				Pay(held, TransmuteCount);
-				byte ticket = ClientRefunds.Record(paid);
-				Send(AlchemyMsg.CrucibleTransmute, x, y, w => { w.Write(type); w.Write(ticket); }, () => ServerTransmute(player.whoAmI, x, y, type, ticket));
-				return;
-			}
-
-			if (!held.IsAir && AspectSystem.GetItemAspects(held.type) is AspectList aspects && aspects.Count > 0) {
-				if (!te.Water) {
-					Say(AlchemyText.Get("Crucible.NeedWater").Value, Color.Gray);
-					return;
-				}
-				int type = held.type;
-				Item paid = held.Clone();
-				paid.stack = 1;
-				Pay(held, 1);
-				byte ticket = ClientRefunds.Record(paid);
-				Send(AlchemyMsg.CrucibleAdd, x, y, w => { w.Write(type); w.Write(ticket); }, () => ServerAdd(player.whoAmI, x, y, type, ticket));
-				return;
-			}
-
-			// F1: nothing to do with this item. The contents are shown by the hover text, not repeated in chat.
+			Request(te, player, order, item);
 		}
 
-		/// <summary>Multiplayer client: pays the brass mana before sending. Single player pays on the server side through ManaNetwork.</summary>
-		private static bool ClientPayMana(Player player)
+		internal static IEnumerable<Item> Supplies(Player p)
 		{
-			if (Main.netMode != NetmodeID.MultiplayerClient)
-				return true;
-			if (player.CheckMana(BrassMana, pay: true))
-				return true;
-			Say(AlchemyText.Get("Crucible.NoMana").Format(BrassMana), Color.IndianRed);
-			return false;
+			if (HeldItems.Cursor(p) is { IsAir: false } cursor)
+				yield return cursor;
+			for (int i = 0; i < Main.InventorySlotsTotal; i++)
+				if (p.inventory[i] is { IsAir: false, favorited: false } item)
+					yield return item;
 		}
 
-		private static void Pay(Item held, int count)
+		internal static int Count(Player p, int type) => Supplies(p).Where(item => item.type == type).Sum(item => item.stack);
+		internal static int PoolMana(CrucibleTE pot) => ManaNetwork.FindNear(pot.Position.ToPoint(), ManaRange)?.Available ?? 0;
+
+		// Preserve per-item data on refunds, including a partial stack of a modded ingredient.
+		private static Item[] Take(Player p, Item held, int type, int amount)
 		{
-			held.stack -= count;
-			if (held.stack <= 0)
-				held.TurnToAir();
+			if (amount == 0) return Array.Empty<Item>();
+			var sources = Supplies(p).Where(i => i.type == type && i != held).ToList();
+			if (held?.type == type) sources.Insert(0, held);
+			if (sources.Sum(i => i.stack) < amount) return null;
+			var paid = new List<Item>();
+			foreach (var item in sources) {
+				var copy = item.Clone();
+				int n = Math.Min(item.stack, amount);
+				copy.stack = n;
+				paid.Add(copy);
+				item.stack -= n;
+				if (item.stack == 0) item.TurnToAir();
+				amount -= n;
+				if (amount == 0) break;
+			}
+			return paid.ToArray();
 		}
 
-		private static void Send(AlchemyMsg msg, int x, int y, Action<BinaryWriter> payload, Action local)
+		internal static bool Request(CrucibleTE te, Player p, StillOrder order, Item held = null)
+		{
+			if (order.Problem(te, p) is string problem) {
+				Notice(problem, 0, 0);
+				return false;
+			}
+			var cost = order.Cost(te);
+			int mana = order.Mana(te);
+			bool ownMana = mana > 0 && Main.netMode == NetmodeID.MultiplayerClient && PoolMana(te) < mana;
+			if (mana > 0 && PoolMana(te) < mana && !p.CheckMana(mana, pay: false)) {
+				Notice("Mana", 0, mana);
+				return false;
+			}
+			Item[] paid = Take(p, held, cost.Type, cost.Count);
+			if (paid == null) {
+				Notice("NeedItem", cost.Type, cost.Count);
+				return false;
+			}
+			if (ownMana && !p.CheckMana(mana, pay: true)) {
+				ClientRefunds.Settle(ClientRefunds.Record(paid), 1f);
+				Notice("Mana", 0, mana);
+				return false;
+			}
+			byte ticket = paid.Length == 0 ? (byte)0 : ClientRefunds.RecordPayment(ownMana ? mana : 0, paid);
+			if (Main.netMode == NetmodeID.SinglePlayer)
+				return Resolve(p.whoAmI, te.Position, te.ID, order, ticket, false);
+			ModPacket packet = ArcaneNet.Start(AlchemyMsg.StillRequest);
+			packet.Write(te.ID);
+			packet.Write(te.Position.X);
+			packet.Write(te.Position.Y);
+			WriteOrder(packet, order);
+			packet.Write(ticket);
+			packet.Write(ownMana);
+			packet.Send();
+			return true;
+		}
+
+		/// <summary>All costs and amounts are checked against the actual vessel at the instant of settlement.</summary>
+		internal static bool Resolve(int from, Point16 pos, int id, StillOrder order, byte ticket, bool ownMana)
+		{
+			if ((uint)from >= Main.maxPlayers) return false;
+			bool Refuse(string why)
+			{
+				ClientRefunds.SendRefund(from, ticket);
+				Tell(from, why, 0, why == "Mana" ? order.Units * BrassMana : 0);
+				return false;
+			}
+			Player p = Main.player[from];
+			if (!p.active || p.dead || !TileEntity.ByPosition.TryGetValue(pos, out var entity) ||
+				entity is not CrucibleTE te || te.ID != id || p.Distance(te.Center) > Reach)
+				return Refuse("Gone");
+			if (order.Problem(te, p) is string problem) return Refuse(problem);
+			if (Main.netMode == NetmodeID.Server && order.Cost(te).Count > 0 && ticket == 0)
+				return Refuse("Unavailable");
+
+			Color color = te.BrewColor;
+			var fx = Fx.Splash;
+			int result = 0, amount = 0, pollution = 0;
+			string message;
+			if (order.Transfers) {
+				amount = order.Move(te, AspectJarTE.Nearby(te));
+				bool deposit = order.Op is StillOp.Store or StillOp.Stash;
+				if (amount == 0) return Refuse(deposit ? "NoSpace" : "NoStock");
+				message = deposit ? "Stored" : "Retrieved";
+				if (!deposit) color = te.BrewColor;
+			}
+			else if (order.Op == StillOp.Empty) {
+				te.Water = false;
+				te.Contents.Clear();
+				message = "Emptied";
+			}
+			else if (order.Op == StillOp.Fill) {
+				te.TryFill();
+				result = order.Id == ItemID.WaterBucket ? ItemID.EmptyBucket : ItemID.Bottle;
+				amount = 1;
+				message = "Filled";
+			}
+			else if (order.Op == StillOp.Add) {
+				te.AddIngredient(StillOrder.Ingredient(order.Id, order.Units));
+				color = te.BrewColor;
+				amount = order.Units;
+				message = "Added";
+			}
+			else {
+				var chosen = order.Recipe;
+				if (chosen.IsMetal && !te.Brass && Main.netMode == NetmodeID.Server) {
+					// The philosopher's ladder also checks the server inventory mirror.
+					var cost = chosen.Cost(te);
+					if (p.inventory.Where(i => i.type == cost.Type).Sum(i => i.stack) < cost.Count)
+						return Refuse("Changed");
+					int needed = cost.Count;
+					foreach (Item i in p.inventory) {
+						if (i.type != cost.Type) continue;
+						int n = Math.Min(needed, i.stack);
+						i.stack -= n;
+						if (i.stack == 0) i.TurnToAir();
+						needed -= n;
+						if (needed == 0) break;
+					}
+				}
+				if (te.Brass && !ownMana && !ManaNetwork.Draw(pos.ToPoint(), ManaRange, p, order.Mana(te)))
+					return Refuse("Mana");
+				chosen.Spend(te, order.Units);
+				(result, amount) = chosen.Product(te);
+				amount *= order.Units;
+				if (chosen.IsFusion) {
+					fx = Fx.Fuse;
+					color = AspectRegistry.Get(chosen.Key).Color;
+					message = "Fused";
+				}
+				else if (chosen.IsMetal) {
+					fx = Fx.Trade;
+					color = AspectRegistry.Get(AspectRegistry.Order).Color;
+					pollution = te.Brass ? PolluteTransmute : CauldronLadder.Pollute;
+					message = "Made";
+				}
+				else {
+					fx = te.Brass || chosen.Kind == FormulaKind.Elixir ? Fx.Brass : Fx.Brew;
+					if (fx == Fx.Brass) pollution = PolluteBrew * order.Units;
+					message = "Made";
+				}
+			}
+			if (result > 0)
+				p.QuickSpawnItem(p.GetSource_Misc("ArcaneCrucible"), result, amount);
+			if (pollution > 0)
+				Dissonance.Pollute(te.Center, DissonanceSource.Alchemy, pollution);
+			ClientRefunds.SendRefund(from, ticket, 0f);
+			te.Sync();
+			Vector2 rim = te.Center - new Vector2(0, 8);
+			if (Main.netMode == NetmodeID.Server) {
+				ModPacket packet = ArcaneNet.Start(AlchemyMsg.CrucibleFx);
+				packet.WriteVector2(rim);
+				packet.Write((byte)fx);
+				packet.Write(color.PackedValue);
+				packet.Send();
+			}
+			else Play(rim, fx, color);
+			Tell(from, message, result, amount);
+			return true;
+		}
+
+		private static void Tell(int to, string key, int item = 0, int amount = 0)
 		{
 			if (Main.netMode == NetmodeID.SinglePlayer) {
-				local();
+				Notice(key, item, amount);
 				return;
 			}
-			ModPacket p = ArcaneNet.Start(msg);
-			p.Write((short)x);
-			p.Write((short)y);
-			payload?.Invoke(p);
-			p.Send();
+			ModPacket packet = ArcaneNet.Start(AlchemyMsg.StillReply);
+			packet.Write(key);
+			packet.Write(item);
+			packet.Write(amount);
+			packet.Send(toClient: to);
 		}
 
-		private static void Say(string text, Color color)
+		private static void Notice(string key, int item, int amount)
 		{
-			if (!Main.dedServ)
-				Main.NewText(text, color);
+			if (Main.dedServ) return;
+			bool good = key is "Added" or "Filled" or "Made" or "Emptied" or "Fused" or "Stored" or "Retrieved";
+			string text = StillText.Get(key, item > 0 ? Lang.GetItemNameValue(item) : "", amount);
+			if (BrewingUI.IsOpen) BrewingUI.Report(text, good);
+			else if (!good || key == "Made")
+				Main.NewText(text, good ? Color.LightGreen : Color.Orange);
+			if (good)
+				Recipe.FindRecipes();
 		}
 
-		private static void PlayFx(Vector2 at, FxKind kind, Color color)
+		private static void Play(Vector2 at, Fx kind, Color color)
 		{
-			if (Main.dedServ)
-				return;
+			if (Main.dedServ) return;
 			switch (kind) {
-				case FxKind.Splash:
-					FxParticles.Burst(at, 8, 1.5f, color, 0.6f, 25, glow: false);
+				case Fx.Brass:
+				case Fx.Trade:
+					BrassFx.Play(at, color, kind == Fx.Trade);
+					break;
+				case Fx.Splash:
+					FxParticles.Burst(at, 9, 1.5f, color, 0.6f, 25, glow: false);
 					SoundEngine.PlaySound(SoundID.Splash, at);
 					break;
-				case FxKind.Spoil:
-					FxParticles.Burst(at, 30, 3f, new Color(90, 90, 90), 0.9f, 45, glow: false);
-					SoundEngine.PlaySound(SoundID.Item14 with { Volume = 0.5f }, at);
-					break;
-				case FxKind.Brew:
-					FxParticles.Burst(at, 24, 2.5f, color, 0.8f, 40, glow: true);
-					SoundEngine.PlaySound(SoundID.Item3, at);
-					break;
-				case FxKind.BrassBrew:
-				case FxKind.Transmute:
-					BrassFx.Play(at, color, kind == FxKind.Transmute);
+				default:
+					FxParticles.Burst(at, 22, 2.5f, color, 0.65f, 35, glow: true);
+					SoundEngine.PlaySound(kind == Fx.Fuse ? SoundID.Item29 : SoundID.Item3, at);
 					break;
 			}
-		}
-
-		// ---------- server / single player ----------
-
-		private static CrucibleTE TEAt(int x, int y) =>
-			WorldGen.InWorld(x, y) && TileEntity.ByPosition.TryGetValue(new Point16(x, y), out TileEntity te) ? te as CrucibleTE : null;
-
-		/// <summary>Checks the sender and the pot; null when the request must be dropped.</summary>
-		private static CrucibleTE Check(int from, int x, int y, out Player p)
-		{
-			p = from >= 0 && from < Main.maxPlayers ? Main.player[from] : null;
-			if (p == null || !p.active || p.dead)
-				return null;
-			CrucibleTE te = TEAt(x, y);
-			if (te == null)
-				return null;
-			if (p.Distance(te.Center) > Reach) {
-				Tell(from, "TooFar");
-				return null;
-			}
-			return te;
-		}
-
-		/// <summary>Single player: brass mana from a pool or the player. Multiplayer: the client already paid.</summary>
-		private static bool ServerPayMana(CrucibleTE te, Player p)
-		{
-			if (!te.Brass || Main.netMode == NetmodeID.Server)
-				return true;
-			return ManaNetwork.Draw(new Point(te.Position.X, te.Position.Y), ManaRange, p, BrassMana);
-		}
-
-		private static void Give(Player p, int type)
-		{
-			if (type > ItemID.None && type < ItemLoader.ItemCount)
-				p.QuickSpawnItem(p.GetSource_Misc("ArcaneCrucible"), type);
-		}
-
-		private static void ServerFill(int from, int x, int y, byte ticket)
-		{
-			CrucibleTE te = Check(from, x, y, out Player p);
-			if (te == null || !te.TryFill()) {
-				ClientRefunds.SendRefund(from, ticket); // the client gives itself the water bucket back from its own ledger
-				return;
-			}
-			// Do not also award an empty bucket to the losing request when two players fill at once.
-			Give(p, ItemID.EmptyBucket);
-			te.Sync();
-			Fx(te, FxKind.Splash, new Color(80, 140, 230));
-		}
-
-		private static void ServerAdd(int from, int x, int y, int type, byte ticket)
-		{
-			CrucibleTE te = Check(from, x, y, out _);
-			bool validType = type > ItemID.None && type < ItemLoader.ItemCount;
-			AspectList add = validType ? AspectSystem.GetItemAspects(type) : null;
-			if (te == null) {
-				ClientRefunds.SendRefund(from, ticket);
-				return;
-			}
-			IngredientResult result = te.AddIngredient(add);
-			if (result == IngredientResult.Spoiled) {
-				te.Sync();
-				Fx(te, FxKind.Spoil, Color.Gray);
-				if (te.Brass)
-					Dissonance.Pollute(te.Center, DissonanceSource.Alchemy, PolluteSpoil);
-				Tell(from, "Spoiled");
-				return;
-			}
-			if (result != IngredientResult.Added) {
-				ClientRefunds.SendRefund(from, ticket);
-				Tell(from, result.ToString(), result == IngredientResult.Full ? te.Capacity.ToString() : "");
-				return;
-			}
-			te.Sync();
-			Fx(te, FxKind.Splash, te.BrewColor);
-		}
-
-		private static void ServerBrew(int from, int x, int y, int recipe, byte ticket)
-		{
-			CrucibleTE te = Check(from, x, y, out Player p);
-			if (te == null || recipe < 0 || recipe >= CrucibleRecipes.All.Length || !te.Water
-				|| CrucibleRecipes.All[recipe].Kinds > te.MaxAspects || !CrucibleRecipes.All[recipe].Matches(te.Contents)) {
-				ClientRefunds.SendRefund(from, ticket);
-				return;
-			}
-			if (!ServerPayMana(te, p)) {
-				ClientRefunds.SendRefund(from, ticket);
-				Tell(from, "NoMana", BrassMana.ToString());
-				return;
-			}
-			CrucibleRecipe r = CrucibleRecipes.All[recipe];
-			Color color = te.BrewColor;
-			r.Spend(te.Contents);
-			te.Sync();
-			int result = r.Result();
-			Give(p, result);
-			Fx(te, te.Brass ? FxKind.BrassBrew : FxKind.Brew, color);
-			if (te.Brass)
-				Dissonance.Pollute(te.Center, DissonanceSource.Alchemy, PolluteBrew);
-			Tell(from, "Brewed", result.ToString(), good: true);
-		}
-
-		private static void ServerTransmute(int from, int x, int y, int type, byte ticket)
-		{
-			CrucibleTE te = Check(from, x, y, out Player p);
-			if (te == null || !te.Brass || !te.Water || te.Contents[AspectRegistry.Order] < TransmuteOrder || !TransmuteTable.TryGet(type, out int result)) {
-				ClientRefunds.SendRefund(from, ticket);
-				return;
-			}
-			if (!ServerPayMana(te, p)) {
-				ClientRefunds.SendRefund(from, ticket);
-				Tell(from, "NoMana", BrassMana.ToString());
-				return;
-			}
-			te.Contents.TrySpend(AspectRegistry.Order, TransmuteOrder);
-			te.Sync();
-			Give(p, result);
-			Fx(te, FxKind.Transmute, AspectRegistry.Get(AspectRegistry.Order).Color);
-			Dissonance.Pollute(te.Center, DissonanceSource.Alchemy, PolluteTransmute);
-			Tell(from, "Transmuted", result.ToString(), good: true);
-		}
-
-		private static void ServerEmpty(int from, int x, int y)
-		{
-			CrucibleTE te = Check(from, x, y, out _);
-			if (te == null || !te.Water)
-				return;
-			te.Water = false;
-			te.Contents.Clear();
-			te.Sync();
-			Fx(te, FxKind.Splash, new Color(80, 140, 230));
-		}
-
-		private static void Fx(CrucibleTE te, FxKind kind, Color color)
-		{
-			if (Main.netMode == NetmodeID.Server) {
-				ModPacket p = ArcaneNet.Start(AlchemyMsg.CrucibleFx);
-				p.Write((short)te.Position.X);
-				p.Write((short)te.Position.Y);
-				p.Write((byte)kind);
-				p.Write(color.R);
-				p.Write(color.G);
-				p.Write(color.B);
-				p.Send();
-			}
-			else
-				PlayFx(te.Center + new Vector2(0, -8), kind, color);
-		}
-
-		/// <summary>Server / single player: a chat line for one player. key is under Alchemy.Crucible; "Brewed" / "Transmuted" take an item type.</summary>
-		private static void Tell(int from, string key, string arg = "", bool good = false)
-		{
-			if (Main.netMode == NetmodeID.Server) {
-				ModPacket p = ArcaneNet.Start(AlchemyMsg.CrucibleRefused);
-				p.Write(key);
-				p.Write(arg);
-				p.Write(good);
-				p.Send(toClient: from);
-			}
-			else
-				ShowTell(key, arg, good);
-		}
-
-		private static void ShowTell(string key, string arg, bool good)
-		{
-			if (Array.IndexOf(tellKeys, key) < 0)
-				return; // untrusted key from the network
-			if ((key == "Brewed" || key == "Transmuted") && int.TryParse(arg, out int type) && type > ItemID.None && type < ItemLoader.ItemCount)
-				arg = Lang.GetItemNameValue(type);
-			Say(AlchemyText.Get("Crucible." + key).Format(arg), good ? Color.LightGreen : Color.IndianRed);
 		}
 	}
 }

@@ -110,6 +110,9 @@ internal static partial class FirstStepsRegression
 			ItemType(new MirrorPedestalItem(), ItemID.BlueTorch);
 			ItemType(new StonePedestalItem(), ItemID.Candle);
 			ItemType(new ClayCrucibleItem(), ItemID.CookingPot);
+			ItemType(new AspectJarItem(), ItemID.Bottle);
+			TileType(new AspectJarTile(), TileID.Bottles);
+			ItemType(new HeartyBroth(), ItemID.Bowl);
 			ItemType(new EmberbloomHerb(), ItemID.Pumpkin);
 			ItemType(new RainlilyHerb(), ItemID.Apple);
 			ItemType(new RainlilySeeds(), ItemID.GrassSeeds);
@@ -163,6 +166,7 @@ internal static partial class FirstStepsRegression
 			Branches(player, check);
 			FirstRite(player, check);
 			FirstBrew(player, check);
+			WithDrops(() => Brewing(player, check));
 			GardenMagic(player, check);
 			Tide(player, check);
 			FirstSigil(player, check);

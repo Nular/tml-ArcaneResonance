@@ -89,6 +89,8 @@ namespace ArcaneResonance.Content.Alchemy
 			Pair(ItemID.ShadowScale, ItemID.TissueSample);
 		}
 
+		internal static IEnumerable<int> Inputs { get { Ensure(); return pairs.Keys; } }
+
 		public static bool TryGet(int type, out int result)
 		{
 			Ensure();

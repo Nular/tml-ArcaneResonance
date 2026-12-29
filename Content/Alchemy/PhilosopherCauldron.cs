@@ -11,18 +11,7 @@ using Terraria.ObjectData;
 
 namespace ArcaneResonance.Content.Alchemy
 {
-	/// <summary>
-	/// 贤者之釜 (m4-systems.md 6, plan 2.4 T2-C): the fourth crucible. A 3x2 tile, five aspect kinds, 100 points. It is a
-	/// <see cref="CrucibleTE"/>, so water, throwing ingredients in and pouring out (and the clay / brass brews with a bottle) are
-	/// the same free flow as the other pots through <see cref="CrucibleNet"/>. On top of that it has three things of its own,
-	/// all in <see cref="CauldronNet"/> (messages 218 / 219):
-	///   融合  empty hand: any pair of aspects with a tree recipe, 2 + 2 points -> 3 of the product (the mithril crucible's rule; layer 4 open
-	///         after the Moon Lord, so light + spirit gives aether);
-	///   点金  10 bars of one metal + 5 points of 律 -> 9 bars of the next metal of the seven-metal order (<see cref="CauldronLadder"/>);
-	///   熬药  a bottle: the celestial draught and the clarity potion (<see cref="CauldronRecipes"/>).
-	/// shortcut: no animation frames on the tile (a static picture plus the base class bubbles); upgrade when the art session draws them.
-	/// shortcut: "连锁反应" is the mithril crucible's: one pair per right-click, repeat to chain. No automatic loop.
-	/// </summary>
+	/// <summary>The three-tile cauldron adds the metal ladder and its own elixir recipes.</summary>
 	public sealed class PhilosopherCauldronTE : CrucibleTE
 	{
 		/// <summary>Width of the tile in tiles (the frame stride is 18 px per tile).</summary>
@@ -36,35 +25,6 @@ namespace ArcaneResonance.Content.Alchemy
 		{
 			Tile t = Main.tile[x, y];
 			return t.HasTile && t.TileType == TileType && t.TileFrameX % (TileWidth * 18) == 0 && t.TileFrameY == 0;
-		}
-
-		/// <summary>How many aspect kinds the pot would hold after fusing a + b (2 + 2 points spent, 3 of the product added).</summary>
-		private int KindsAfterFuse(int a, int b, int product)
-		{
-			int kinds = 0;
-			for (int i = 0; i < AspectRegistry.Count; i++) {
-				int left = Contents[i] - (i == a || i == b ? 2 : 0) + (i == product ? 3 : 0);
-				if (left > 0)
-					kinds++;
-			}
-			return kinds;
-		}
-
-		/// <summary>The first (by ascending id) pair this pot can fuse right now, or null. Same rule as the mithril crucible, with five kinds allowed.</summary>
-		public (int a, int b, AspectRecipe recipe)? FindFusable()
-		{
-			for (int a = 0; a < AspectRegistry.Count; a++) {
-				if (Contents[a] < 2)
-					continue;
-				for (int b = a + 1; b < AspectRegistry.Count; b++) {
-					if (Contents[b] < 2)
-						continue;
-					AspectRecipe r = AspectTree.RecipeFor(a, b);
-					if (r != null && AspectTree.IsLayerOpen(r.Layer) && AspectRegistry.TryGet(r.Product, out AspectDef product) && KindsAfterFuse(a, b, product.Id) <= MaxAspects)
-						return (a, b, r);
-				}
-			}
-			return null;
 		}
 
 		internal AspectDef Fuse()
@@ -87,7 +47,7 @@ namespace ArcaneResonance.Content.Alchemy
 		}
 	}
 
-	/// <summary>贤者之釜 (3x2). Right-click: empty hand = fuse; a ladder bar x10 = transmute; a bottle that matches a cauldron brew = brew; everything else is the base pot.</summary>
+	/// <summary>贤者之釜 (3x2). Uses the same controls as the other pots.</summary>
 	public sealed class PhilosopherCauldronTile : CrucibleTileBase
 	{
 		public override string LocalizationCategory => "M4C.Tiles";
@@ -118,23 +78,6 @@ namespace ArcaneResonance.Content.Alchemy
 			if (++frameCounter >= 12) {
 				frameCounter = 0;
 				frame = (frame + 1) % 4;
-			}
-		}
-
-		public override bool RightClick(int i, int j)
-		{
-			if (Find(i, j) is PhilosopherCauldronTE te && !Main.keyState.PressingShift() && CauldronNet.ClientInteract(te, Main.LocalPlayer))
-				return true;
-			return base.RightClick(i, j);
-		}
-
-		public override void MouseOver(int i, int j)
-		{
-			base.MouseOver(i, j);
-			if (Find(i, j) is PhilosopherCauldronTE te && !Main.keyState.PressingShift()) {
-				string hint = CauldronNet.HoverHint(te, Main.LocalPlayer);
-				if (hint.Length > 0)
-					Main.LocalPlayer.cursorItemIconText += "\n" + hint;
 			}
 		}
 	}

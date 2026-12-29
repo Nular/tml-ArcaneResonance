@@ -29,6 +29,9 @@ namespace ArcaneResonance.Content.Alchemy
 
 		public int Kinds => AspectC < 0 ? 2 : 3;
 
+		// Mercury needs a crucible capable of fusion, even if a jar already holds Mist.
+		internal bool Fits(int maxKinds) => NeedB == 0 ? maxKinds >= 4 : Kinds <= maxKinds;
+
 		// Called after the server has checked this recipe and collected any mana.
 		internal void Spend(AspectList contents)
 		{
@@ -69,23 +72,23 @@ namespace ArcaneResonance.Content.Alchemy
 		{
 			for (int kinds = maxKinds; kinds >= 2; kinds--)
 				for (int i = 0; i < All.Length; i++)
-					if (All[i].Kinds == kinds && All[i].Matches(contents))
+					if (All[i].Kinds == kinds && All[i].Fits(maxKinds) && All[i].Matches(contents))
 						return i;
 			return -1;
 		}
 
 		/// <summary>"火 6 + 律 4, ..." for the "no recipe" hint.</summary>
-		public static string Describe(int maxKinds = 2) => string.Join(", ", All.Where(r => r.Kinds <= maxKinds).Select(r => r.Describe()));
+		public static string Describe(int maxKinds = 2) => string.Join(", ", All.Where(r => r.Fits(maxKinds)).Select(r => r.Describe()));
 	}
 
-	internal enum IngredientResult { Added, NoAspects, NeedWater, Full, Spoiled }
+	internal enum IngredientResult { Added, NoAspects, NeedWater, Full, TooManyKinds }
 
 	/// <summary>
 	/// Crucible state shared by the clay pot (M1) and the brass crucible (M2 B1). Server / single player owns it;
 	/// clients get it through TileEntitySharing.
-	///   Water      filled by a water bucket; Shift + right-click pours everything out.
+	///   Water      a water bucket or bottled water fills the pot. Emptying is confirmed at the bench.
 	///   Contents   aspects drawn out of the ingredients thrown in, at most <see cref="MaxAspects"/> kinds and
-	///              <see cref="Capacity"/> points. One kind more spoils the pot (contents and water lost).
+	///              <see cref="Capacity"/> points. An extra kind stays in the inventory.
 	/// </summary>
 	public abstract class CrucibleTE : ModTileEntity
 	{
@@ -103,7 +106,35 @@ namespace ArcaneResonance.Content.Alchemy
 
 		public int Total => Contents.Entries.Sum(e => e.Value);
 
-		public Vector2 Center => new(Position.X * 16 + 16, Position.Y * 16 + 16);
+		public Vector2 Center => new(Position.X * 16 + (this is PhilosopherCauldronTE ? 24 : 16), Position.Y * 16 + 16);
+		internal int Tile => TileType;
+
+		internal bool Fuses => this is MithrilCrucibleTE or PhilosopherCauldronTE;
+
+		internal bool CanFuse(int product)
+		{
+			if (!Water || !Fuses || (uint)product >= AspectRegistry.Count ||
+				AspectTree.RecipeOf(AspectRegistry.Get(product).Name) is not { } pair ||
+				!AspectTree.IsLayerOpen(pair.Layer))
+				return false;
+			int a = Contents[pair.ParentA], b = Contents[pair.ParentB];
+			if (a < 2 || b < 2) return false;
+			return Contents.Count < MaxAspects || Contents[product] > 0 || a == 2 || b == 2;
+		}
+
+		public (int a, int b, AspectRecipe recipe)? FindFusable()
+		{
+			for (int a = 0; a < AspectRegistry.Count; a++) {
+				if (Contents[a] < 2) continue;
+				for (int b = a + 1; b < AspectRegistry.Count; b++) {
+					if (Contents[b] < 2) continue;
+					var pair = AspectTree.RecipeFor(a, b);
+					if (pair != null && AspectRegistry.TryGet(pair.Product, out var result) && CanFuse(result.Id))
+						return (a, b, pair);
+				}
+			}
+			return null;
+		}
 
 		public override bool IsTileValidForEntity(int x, int y)
 		{
@@ -161,7 +192,7 @@ namespace ArcaneResonance.Content.Alchemy
 				IngredientResult.Added => AlchemyText.Get("Crucible.PerItem").Format(Describe(add)),
 				IngredientResult.NoAspects when held.material => AlchemyText.Get("Crucible.NoAspects").Value,
 				IngredientResult.Full => AlchemyText.Get("Crucible.Full").Format(Capacity),
-				IngredientResult.Spoiled => AlchemyText.Get("Crucible.WillSpoil").Format(Describe(add)),
+				IngredientResult.TooManyKinds => AlchemyText.Get("Crucible.WillSpoil").Format(Describe(add)),
 				_ => null
 			};
 		}
@@ -186,7 +217,7 @@ namespace ArcaneResonance.Content.Alchemy
 				return IngredientResult.NeedWater;
 			if (Total + add.Entries.Sum(e => e.Value) > Capacity)
 				return IngredientResult.Full;
-			return WouldSpoil(add) ? IngredientResult.Spoiled : IngredientResult.Added;
+			return WouldSpoil(add) ? IngredientResult.TooManyKinds : IngredientResult.Added;
 		}
 
 		internal IngredientResult AddIngredient(AspectList add)
@@ -195,10 +226,6 @@ namespace ArcaneResonance.Content.Alchemy
 			if (result == IngredientResult.Added) {
 				foreach (var e in add.Entries)
 					Contents.Add(e.Key, e.Value);
-			}
-			else if (result == IngredientResult.Spoiled) {
-				Water = false;
-				Contents.Clear();
 			}
 			return result;
 		}
@@ -254,7 +281,7 @@ namespace ArcaneResonance.Content.Alchemy
 				return null;
 			CrucibleRecipe? possible = null;
 			foreach (var recipe in CrucibleRecipes.All) {
-				if (recipe.Kinds > MaxAspects)
+				if (!recipe.Fits(MaxAspects))
 					continue;
 				int matched = (Contents[recipe.AspectA] > 0 ? 1 : 0) + (recipe.NeedB > 0 && Contents[recipe.AspectB] > 0 ? 1 : 0);
 				if (matched != Contents.Count)
@@ -278,11 +305,7 @@ namespace ArcaneResonance.Content.Alchemy
 
 	}
 
-	/// <summary>
-	/// A 2x2 crucible tile. Right-click with: a water bucket = fill; a bottle = brew; any item with aspects = throw one in;
-	/// (brass only) 3 of a transmutable ore or bar while the pot holds 律 = transmute; anything else = show the contents.
-	/// Shift + right-click = pour out.
-	/// </summary>
+	/// <summary>Right-click opens the shared bench. Shift offers the held item directly.</summary>
 	public abstract class CrucibleTileBase : ModTile
 	{
 		protected abstract CrucibleTE Entity { get; }
@@ -313,8 +336,12 @@ namespace ArcaneResonance.Content.Alchemy
 		public override bool RightClick(int i, int j)
 		{
 			CrucibleTE te = Find(i, j);
-			if (te != null)
-				CrucibleNet.ClientInteract(te, Main.LocalPlayer);
+			if (te == null) return true;
+			var player = Main.LocalPlayer;
+			if (Main.keyState.PressingShift() && !HeldItems.Real(player).IsAir)
+				CrucibleNet.ClientInteract(te, player);
+			else
+				BrewingUI.Open(te);
 			return true;
 		}
 
@@ -340,7 +367,7 @@ namespace ArcaneResonance.Content.Alchemy
 			CrucibleTE te = Find(i, j);
 			if (te != null) {
 				player.cursorItemIconText = te.ContentsText();
-				if (!Main.keyState.PressingShift() && te.IngredientHint(HeldItems.Real(player)) is string hint)
+				if (Main.keyState.PressingShift() && te.IngredientHint(HeldItems.Real(player)) is string hint)
 					player.cursorItemIconText += "\n" + hint;
 			}
 		}

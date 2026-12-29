@@ -11,6 +11,7 @@ using ArcaneResonance.Content.Potions2;
 using ArcaneResonance.Content.Research;
 using Terraria;
 using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace ArcaneResonance.Content.Codex
 {
@@ -64,16 +65,21 @@ namespace ArcaneResonance.Content.Codex
 			E("alchemy.crystal_use", "alchemy").Locked(R(ResearchIds.CrystalSeed)).Item<ArcaneCrystal>()
 				.See("glyph.core", "rite.core", "alchemy.inlay", "arcana.signature");
 
+			E("alchemy.still", "alchemy").TextPrefix("Still").Locked(Any(knowsPot, Owned<AspectJarItem>()))
+				.IconItem(ModContent.ItemType<ClayCrucibleItem>)
+				.See("alchemy.recipes", "alchemy.jar", "alchemy.crucible", "alchemy.brass", "alchemy.mithril", "alchemy.cauldron", "alchemy.transmute");
+			E("alchemy.jar", "alchemy").TextPrefix("Still").Locked(Any(knowsPot, Owned<AspectJarItem>()))
+				.Item<AspectJarItem>().Tile<AspectJarTile>().See("alchemy.still", "alchemy.recipes", "alchemy.crucible", "research.n_herbs", "research.n_mirror");
 			E("alchemy.crucible", "alchemy").Locked(knowsPot).Item<ClayCrucibleItem>().Tile<ClayCrucibleTile>()
-				.See("alchemy.recipes", "alchemy.brass", "alchemy.potions");
+				.See("alchemy.still", "alchemy.jar", "alchemy.recipes", "alchemy.brass", "alchemy.potions");
 			E("alchemy.recipes", "alchemy").Locked(knowsPot)
 				.Item<FireOrderDraught>().Item<MossTonic>().Item<RainDraught>().Item<BloodWater>().Item<HeartyBroth>()
-				.See("alchemy.crucible", "herbs.rainlily", "herbs.mossbell", "herbs.emberbloom", "guide.route_rite", "arcana.slime", "arcana.eye", "alchemy.potions", "alchemy.brass");
+				.See("alchemy.still", "alchemy.jar", "alchemy.crucible", "herbs.rainlily", "herbs.mossbell", "herbs.emberbloom", "guide.route_rite", "arcana.slime", "arcana.eye", "alchemy.potions", "alchemy.brass");
 			E("alchemy.brass", "alchemy").Locked(R(B1ResearchIds.BrassCrucible)).Item<BrassCrucibleItem>().Tile<BrassCrucibleTile>()
-				.See("alchemy.transmute", "alchemy.recipes", "world.dissonance");
+				.See("alchemy.still", "alchemy.jar", "alchemy.transmute", "alchemy.recipes", "world.dissonance");
 			// M3 图录改写 (m3-systems 3.3): 秘银坩埚's recipe needs the brass crucible research, so the page opens with it.
 			E("alchemy.mithril", "alchemy").Locked(R(B1ResearchIds.BrassCrucible)).Item<MithrilCrucibleItem>().Tile<MithrilCrucibleTile>()
-				.See("alchemy.brass", "aspects.tree", "alchemy.recipes");
+				.See("alchemy.still", "alchemy.jar", "alchemy.brass", "aspects.tree", "alchemy.recipes");
 			E("alchemy.transmute", "alchemy").Locked(R(B1ResearchIds.BrassCrucible)).See("alchemy.brass", "aspects.points");
 			E("alchemy.potions", "alchemy").Locked(R(ResearchIds.CrucibleClay))
 				.Item<BrightEyeDraught>().Item<OrderDraught>().Item<HeartguardDraught>()

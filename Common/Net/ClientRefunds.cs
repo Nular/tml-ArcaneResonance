@@ -24,6 +24,7 @@ namespace ArcaneResonance.Common.Net
 		{
 			public uint Tick;
 			public Item[] Items;
+			public int Mana;
 		}
 
 		private static readonly Dictionary<byte, Entry> ledger = new();
@@ -37,14 +38,17 @@ namespace ArcaneResonance.Common.Net
 		public override void ClearWorld() => ledger.Clear();
 
 		/// <summary>Client (or single player): remember what was just paid. Copies the items. Returns the ticket (1-255).</summary>
-		public static byte Record(params Item[] paid)
+		public static byte Record(params Item[] paid) => RecordPayment(0, paid);
+
+		// A brass brew can reserve the local player's mana along with its bottle.
+		internal static byte RecordPayment(int mana, Item[] paid)
 		{
 			Expire();
 			next = (byte)(next % 255 + 1);
 			var copies = new Item[paid.Length];
 			for (int i = 0; i < paid.Length; i++)
 				copies[i] = paid[i].Clone();
-			ledger[next] = new Entry { Tick = Main.GameUpdateCount, Items = copies };
+			ledger[next] = new Entry { Tick = Main.GameUpdateCount, Items = copies, Mana = mana };
 			return next;
 		}
 
@@ -63,6 +67,8 @@ namespace ArcaneResonance.Common.Net
 			if (ticket == 0 || !ledger.Remove(ticket, out Entry e) || fraction <= 0f)
 				return;
 			Player p = Main.LocalPlayer;
+			if (e.Mana > 0)
+				p.statMana += Math.Min(Math.Max(0, p.statManaMax2 - p.statMana), (int)(e.Mana * fraction));
 			var src = p.GetSource_Misc("ArcaneRefund");
 			foreach (Item item in e.Items) {
 				int stack = Math.Min(item.stack, (int)(item.stack * Math.Min(fraction, 1f)));

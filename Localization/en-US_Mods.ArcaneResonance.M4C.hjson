@@ -1,12 +1,7 @@
 Items: {
 	PhilosopherCauldronItem: {
 		DisplayName: Philosopher's Cauldron
-		Tooltip:
-			'''
-			Holds 5 aspects, 100 points
-			Right-click: fuse (empty hand), transmute (bars), brew (bottle)
-			For a Celestial Draught, fuse Dawnstar into Light before adding Smokedew and Witherbloom
-			'''
+		Tooltip: “Gold survives the fire. The accounts seldom do.”
 	}
 
 	CelestialDraught: {

@@ -45,6 +45,7 @@ namespace ArcaneResonance.Content.Codex
 
 			// Leads in from the older pages (the three-state codex shows a locked page only when an open page mentions it).
 			CodexRegistry.Get("alchemy.mithril")?.See("alchemy.cauldron");
+			CodexRegistry.Get("alchemy.cauldron")?.See("alchemy.still", "alchemy.jar");
 			CodexRegistry.Get("alchemy.transmute")?.See("alchemy.goldmaking");
 			CodexRegistry.Get("alchemy.potions")?.See("potions.celestial", "alchemy.clarity");
 		}

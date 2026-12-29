@@ -51,7 +51,7 @@ internal static partial class FirstStepsRegression
 			var wither = Herb("Witherbloom");
 			pot.AddIngredient(dawn);
 			pot.AddIngredient(smoke);
-			check("三株直接入锅会出现第六种魔素，投料前已有提示", pot.CheckIngredient(wither) == IngredientResult.Spoiled && pot.Contents.Count == 4);
+			check("三株直接入锅会出现第六种魔素，投料前已有提示", pot.CheckIngredient(wither) == IngredientResult.TooManyKinds && pot.Contents.Count == 4);
 			pot.Contents.Clear();
 			pot.AddIngredient(dawn);
 			var fusion = pot.FindFusable();

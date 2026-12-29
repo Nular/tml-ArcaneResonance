@@ -9,6 +9,7 @@ namespace ArcaneResonance.Content.Alchemy
 	/// <summary>B's message ids (range 80-127, conventions 6.2). Shipped numbers never change.</summary>
 	public enum AlchemyMsg : byte
 	{
+		// Dispatch 80–83 and 85–86 is retired. All pots now use StillRequest/StillReply.
 		CrucibleFill = 80,
 		CrucibleAdd = 81,
 		CrucibleBrew = 82,
@@ -30,6 +31,9 @@ namespace ArcaneResonance.Content.Alchemy
 		// 90 and 91 belong to MithrilMsg.
 		/// <summary>Client -> server: refresh just the growing cluster being inspected.</summary>
 		InspectCrystal = 92,
+		StillRequest = 93,
+		StillReply = 94,
+		PlaceAspectJar = 95,
 	}
 
 	/// <summary>
@@ -80,11 +84,11 @@ namespace ArcaneResonance.Content.Alchemy
 			["Crucible.Empty"] = "Empty pot",
 			["Crucible.WaterOnly"] = "Water",
 			["Crucible.Contents"] = "Water: {0}",
-			["Crucible.NeedWater"] = "Fill the pot with a water bucket first.",
+			["Crucible.NeedWater"] = "Add water with a Water Bucket or Bottled Water.",
 			["Crucible.Full"] = "The pot is full ({0} aspect points at most).",
 			["Crucible.NoAspects"] = "That holds no aspects the pot can draw out.",
 			["Crucible.NoRecipe"] = "Nothing in the pot makes a brew yet. Recipes: {0}",
-			["Crucible.Spoiled"] = "A third aspect! The brew boils over and is lost.",
+			["Crucible.Spoiled"] = "Too many kinds. Nothing was spent.",
 			["Crucible.Brewed"] = "Brewed: {0}",
 			["Crucible.HasWater"] = "The pot already has water.",
 			["Crucible.TooFar"] = "Too far from the pot.",

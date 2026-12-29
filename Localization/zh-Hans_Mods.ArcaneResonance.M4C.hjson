@@ -1,12 +1,7 @@
 Items: {
 	PhilosopherCauldronItem: {
 		DisplayName: 贤者之釜
-		Tooltip:
-			'''
-			盛 5 种魔素，容 100 点
-			右键：空手融合，持锭点金，持瓶熬药
-			熬天穹药剂时，先把晨星花融成光，再放烟露草和枯荣花
-			'''
+		Tooltip: 「真金不怕火炼，账本怕。」
 	}
 
 	CelestialDraught: {

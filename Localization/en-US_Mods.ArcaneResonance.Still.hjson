@@ -1,0 +1,93 @@
+Items.AspectJarItem: {
+	DisplayName: Aspect Jar
+	Tooltip: “For that last drop you’ll want tomorrow.”
+}
+
+Tiles.AspectJarTile.MapEntry: Aspect Jar
+
+Title: Alchemy
+Help: Codex
+Pot0: Clay Pot
+Pot1: Brass Crucible
+Pot2: Mithril Crucible
+Pot3: Philosopher’s Cauldron
+BrewTab: Brew
+FuseTab: Fuse
+SwapTab: Swap
+GoldTab: Refine
+Recipes: Recipes
+Results: Results
+Ingredients: Ingredients
+Jars: Nearby jars
+Pot: In pot
+Needed: Recipe
+Store: Stash extra
+Supply: Draw missing
+Discard: Empty
+Confirm: Confirm
+Brew: Bottle
+Fill: Fill
+Fuse: Fuse
+Swap: Swap
+Refine: Refine
+Bottles: Bottles ×{0}
+Route: Route {0}/{1}
+None: Empty
+Water: Water
+DryPot: Empty pot
+Space: "{0}/{1} kinds   {2}/{3} pts"
+JarInfo: "{0}   {1}/{2}   Click to draw 1. Right-click to draw as much as fits."
+EmptyJar: Empty jar
+EmptyHint: An empty jar stores 100 of one aspect. Click an aspect in the pot to store it.
+NoJar: Make an aspect jar
+JarHow: Craft 2 jars at a work bench with 6 Glass and 4 Clay Blocks.
+NearPot: Place jars within {0} tiles of a pot to trade aspects with it.
+NoMaterials: No usable ingredients
+MaterialsHint: Only usable ingredients are shown. Favorited items stay in your bag.
+AddHint: "{0}   +{1} each   Click to add 1. Right-click to add {2}."
+PotHint: "{0}   Click to store 1. Right-click to send all of this aspect to nearby jars."
+NeedHint: "{0}   In pot {1}, need {2}, in jars {3}. Click to draw the difference."
+SparesHint: Store everything beyond this recipe’s needs. Any overflow stays in the pot.
+SupplyHint: Draw only the missing aspects for this recipe from nearby jars.
+DiscardHint: Empty the pot. Stored aspects stay in their jars.
+ConfirmHint: Click Empty again to discard the contents, or store them in jars first.
+See: Read recipes, ingredient sources and jar instructions.
+Cost: "{0} ×{1}   yields {2} ×{3}"
+CostFuse: Fuse {0} to make 3 {1}
+BottleCost: "{0} ×1   Excess stays in the pot"
+Account: Carried
+FromPool: Pool −20
+FromPlayer: Mana −20
+NeedItem: Requires {0} ×{1}.
+Dry: Add water from a Water Bucket or Bottled Water first.
+FullWater: This pot already has water.
+Full: Not enough space. Store excess in nearby jars first.
+Kinds: Too many kinds. Store one aspect first. Nothing was spent.
+NoEssence: This item has no usable aspects.
+Unavailable: This vessel or your research does not support this recipe.
+NotReady: The mixture is not ready yet.
+NoSpace: No nearby jar has room for the excess.
+NoStock: No usable stock, or the pot has no room.
+Gone: You are too far from the pot.
+Changed: Ingredients changed. Payment returned.
+Mana: Requires {1} mana from you or a nearby pool.
+Added: Added {1} ingredient(s).
+Filled: Pot filled. Container returned.
+Emptied: Pot emptied.
+Fused: Fused 3 points of the new aspect.
+Stored: Stored {1} aspect points.
+Retrieved: Drew {1} aspect points.
+Made: Made {0} ×{1}
+Missing: Missing {0}
+Ready: Ready. Excess stays in the pot.
+ReadyFuse: Ready. The new aspect stays in the pot.
+FillHint: Use 1 {0} and keep the empty container.
+RouteHint: Click to switch ingredient routes for this brew.
+NoBars: Bring ores or bars to see available exchanges.
+Pour: Transfer
+BrewAdded: Ready
+NeedMany: Short by {1} × {0}
+WaterReady: Filled
+StoredCount: "{0} pts"
+ShelfSummary: "{0} jars"
+BatchHint: Click for 1 bottle. Right-click for {0} at a total cost of {1} mana.

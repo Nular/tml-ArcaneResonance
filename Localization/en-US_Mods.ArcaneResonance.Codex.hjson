@@ -80,7 +80,7 @@ UI: {
 	IntroUnbound: Make the Arcane Codex at a work bench with 5 wood and 1 torch, or bind the codex key in Controls.
 	NewPages: Codex: {0} new page(s): {1}
 	NoPage: The codex has no page of its own for "{0}". Showing the closest category.
-	TooltipHint: Press {0} to read about this in the codex
+	TooltipHint: "{0} · Codex"
 	AspectTag: Aspect
 	AspectHover: You hold {0}. Click to pick it, then click a cell to place it.
 
@@ -242,14 +242,14 @@ Entries: {
 			What: Grow herbs for your potions and plant crystals to add aspects to a spell. Some sigils take only common supplies.
 			How:
 				'''
-				After Mirror or Crystals, craft crystal seeds at a furnace. After Herbalism, grow Mossbell and Rainlily. Try a Rain Draught first. Fill the clay crucible with a water bucket, add 2 Rainlilies and 2 Gel, then right-click with an empty bottle. Keep the Rain Draught for healing. Save a Mossbell Tonic for Mountain Seal or a Fire-Order Draught for Mirror Veil. Each takes a crystal. The brass crucible, mana pool and inlay are in the tier 2 note Second Brewing.
-				Margin: Crystals grow slowly. Plant the seed first, then go brew.
+				Study Mirror or Crystals for crystal seeds at a furnace, and Herbalism for Mossbell and Rainlily. Right-click a clay pot, choose Rain Draught, fill it and add 2 Rainlilies and 2 Gel. Bottle it and save the extra Water in a jar.
+				Keep a Mossbell Tonic for Mountain Seal or a Fire-Order Draught for Mirror Veil. Second Brewing teaches brass crucibles, mana pools and inlay.
 				'''
 
 			Step: {
 				s1: Research the note Herbalism
 				s2: Grow and harvest a herb
-				s3: Craft a clay crucible or right-click a shared one empty-handed
+				s3: Make a clay pot or open a shared one
 				s4: Get a Rain Draught, Mossbell Tonic or Fire-Order Draught
 				s5: Craft crystal seeds at a furnace
 				s6: Get an arcane crystal
@@ -1283,19 +1283,13 @@ Entries: {
 		crucible: {
 			Title: Clay crucible
 			Hint: Research Mirror or Herbalism, get a crucible or right-click a shared one empty-handed.
-			Brief: The clay crucible holds 2 aspects and 20 points. A third aspect blows it up
+			Brief: A clay pot holds 2 kinds and 20 points. Try a Rain Draught first.
 			Lore: The clay crucible boils aspects out of items, then bottles them as potions.
-			What: The clay crucible (2×2) boils aspects out of items and bottles them. It holds at most 2 aspects, 20 points in all. A 3rd aspect blows it up, losing water and contents; past 20 points the item is handed back.
+			What: Right-click for the bench. A 2×2 clay pot holds 2 kinds and 20 points. Ingredients that exceed either limit stay in your bag. Water and contents stay in the pot.
 			How:
 				'''
-				Right-click the crucible:
-				· With a water bucket: fill (you get the bucket back).
-				· With an item that has aspects: drop 1 in; its aspects go into the pot.
-				· With an empty bottle: if the pot holds a recipe, get 1 potion; the recipe's aspects are taken.
-				· Shift + right-click: empty.
-				Hold an ingredient over the pot to see how much one adds. This works with items on the cursor too. When only one recipe fits, the pot shows how much more it needs. Switch to a bottle when ready. Water and unused aspects stay in the pot. Check them before changing recipes.
-				Try 2 Rainlilies. You have Water 4 and Life 2, so you need 2 more Life. Add 2 Gel and bottle a Rain Draught. Water 2 remains.
-				Margin: Water first, then ingredients. A dry pot brews nothing.
+				Choose Rain Draught. Add water from a bucket or Bottled Water. Add 2 Rainlilies for 4 Water and 2 Life. Add 2 Gel and click Bottle. You will have 2 Water left for a jar or your next brew.
+				A brass crucible holds one more kind and swaps ores and bars.
 				'''
 			Obtain: Craft: 20 clay blocks, 2 torches at a furnace. Research Mirror or Herbalism first. The Witch does not sell pots.
 		}
@@ -1303,11 +1297,11 @@ Entries: {
 		recipes: {
 			Title: Crucible recipes
 			Hint: Research Mirror or Herbalism, get a crucible or right-click a shared one empty-handed.
-			Brief: Fire 6 and Order 4 make the Fire-Order Draught. This page lists every pot recipe
-			Lore: If the pot has water and enough aspects, it brews. What you put in decides which bottle you get.
+			Brief: Check what each bottle needs and which ingredients supply it.
+			Lore: With enough Fire, Water and Life you may choose either broth or a Rain Draught.
 			What:
 				'''
-				With water in the pot and enough aspects, it brews. Three-aspect recipes need the brass or mithril crucible; those try three-aspect recipes first, so Fire, Water and Life together make Hearty Broth, not Rain Draught.
+				Clay holds two kinds. Brass, Mithril and the Philosopher’s Cauldron can also brew three-aspect broth. If several results are possible, select the one you want.
 				· Fire 6, Order 4 → Fire-Order Draught: Mirror Veil offering, not drinkable, glows faintly on the ground.
 				· Earth 4, Life 4 → Mossbell Tonic. Drink it for 4 minutes of Ironskin or study Mountain and save one for Mountain Seal.
 				· Water 4, Life 4 → Rain Draught: heals 70, with potion sickness.
@@ -1317,9 +1311,8 @@ Entries: {
 				'''
 			How:
 				'''
-				Water first, then ingredients one by one, then an empty bottle. In the clay pot add only one recipe's ingredients; a third aspect blows it up.
-				Blood Water also works without a pot: 2 Bloodmoss and 1 bottled water at a placed bottle.
-				Margin: Gel carries Water. Short on water for a Rain Draught, add one more.
+				Right-click the pot, fill it and select a recipe. Click ingredients one at a time or right-click to add a suggested amount. Bottle makes just the selected brew.
+				You can also craft Blood Water at a placed bottle with 2 Bloodmoss and Bottled Water. For Enchanted Mercury, fuse Water and Air, then bottle 3 Mist in a Mithril Crucible or Philosopher’s Cauldron.
 				'''
 			Obtain: Potions all come from pots. The Witch also sells Bright Eye and Order draughts, see Potions overview.
 		}
@@ -1331,13 +1324,13 @@ Entries: {
 			Lore: The brass crucible is bigger than the clay pot. It can brew three-aspect recipes and swap ores and bars for their partners.
 			What:
 				'''
-				The brass crucible (2×2) upgrades the clay pot: 3 aspects, 30 points, three-aspect recipes (Hearty Broth) and transmutation. Each brew and each transmutation costs 20 mana: in single player from a mana pool within 12 tiles first, then your own; in multiplayer your own only.
-				It adds dissonance to its cell: brew +5, transmute +10, blow-up +30. The clay pot adds none.
+				Brass holds 3 kinds and 30 points, enough for Hearty Broth. It also swaps paired ores and bars. Each brew or swap costs 20 mana.
+				Brewing adds 5 dissonance per bottle. Each swap adds 10.
 				'''
 			How:
 				'''
-				Use it like the clay pot: right-click, bucket, bottle, Shift to empty. Transmutation: see Transmutation table. A 4th aspect blows it up.
-				Margin: Set the pot by a mana pool. In single player the mana comes from the pool.
+				Place the pot within 12 tiles of a mana pool. Solo or online, the pool pays when it can cover the whole cost. Otherwise you pay. The button shows the source.
+				Select Swap to see the available metals.
 				'''
 			Obtain: Craft: 1 clay crucible, 10 copper or tin bars, 3 iron or lead bars at an anvil. Research Second Brewing first.
 		}
@@ -1345,7 +1338,7 @@ Entries: {
 		mithril: {
 			Title: Mithril Crucible
 			Hint: Finish the tier 2 note Second Brewing.
-			Brief: The mithril crucible holds 4 aspects and 60 points. Empty-hand right-click combines two aspects
+			Brief: Holds 4 kinds and 60 points. Choose the aspect you want to make.
 			Lore: The mithril crucible can combine two matching aspects in the pot into one new aspect.
 			What:
 				'''
@@ -1354,9 +1347,8 @@ Entries: {
 				'''
 			How:
 				'''
-				Right-click with an empty hand to combine once. When combining is possible, hovering the pot adds a line naming the two aspects and what they make. With several possible pairs, the one with the lowest aspect numbers goes first.
-				Shift + right-click still empties it.
-				Margin: To combine one pair only, put in only those two.
+				Select Fuse and pick the result. The center shows both ingredients. Spend 2 of each for 3 of the product. Store it in a jar if you like.
+				For example, one Tide Bladder gives enough Water and Air for Mist. Switch to Brew to bottle 3 Mist as Enchanted Mercury.
 				'''
 			Obtain: Craft: 1 brass crucible, 6 mythril or orichalcum bars at a mythril or orichalcum anvil. Research the brass crucible first.
 		}
@@ -1368,7 +1360,7 @@ Entries: {
 			Lore: Copper and tin can swap. With water and Order in the crucible, 3 of the same ore or bar become 1 of the partner.
 			What:
 				'''
-				The brass crucible needs water and at least 2 Order. Hold 3 or more of the same ore or bar and right-click: 3 become 1 of its partner, and the pot loses 2 Order.
+				Fill a brass crucible and open Swap. Trade 3 of the same ore or bar for 1 of its partner, spending 2 Order.
 				Partners, ore with ore and bar with bar:
 				· Copper ↔ Tin
 				· Iron ↔ Lead
@@ -1380,9 +1372,8 @@ Entries: {
 				'''
 			How:
 				'''
-				Missing one? Dig its partner and bring 3.
-				Each transmutation costs 20 mana: in single player from a mana pool within 12 tiles first, then yours; in multiplayer yours only. The crucible's cell gains 10 dissonance.
-				Margin: Copper to tin and tin back to copper: nine become one.
+				Open a brass crucible, choose Swap, then pick the metal you want. Check the source material and quantity below before swapping. Each use costs 20 mana and 2 Order, adding 10 dissonance.
+				Swapping copper to tin and back leaves just 1 out of 9 bars.
 				'''
 		}
 
@@ -2076,7 +2067,7 @@ Entries: {
 				Dissonance increases from:
 				· Starting a rite +20 + 20 x instability; success +40 more (not purification); failure +150.
 				· Glyph spells: base mana ÷ 4 (at least 1) in your cell, not raised by the binding multiplier.
-				· Brass crucible: brew +5, transmute +10, blow-up +30.
+				· The brass crucible adds 5 dissonance per bottle and 10 per swap.
 				Dissonance decreases from: natural fading; killing a discord wisp -25; purification rite -500; the Purify glyph -15 / -30 / -45 per cast.
 				Effects:
 				· 300 or more: rite instability +1, discord wisps spawn nearby (5% spawn weight at 300, 30% at 1000), glyph spells -10%.

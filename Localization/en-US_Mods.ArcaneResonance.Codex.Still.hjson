@@ -1,0 +1,37 @@
+Entries: {
+	alchemy: {
+		still: {
+			Title: At the Crucible
+			Hint: Study Herbalism or Mirror, or right-click a shared pot.
+			Brief: Choose a recipe, add ingredients and draw the missing aspects from nearby jars.
+			Lore: Two points of Water left over? That’s half your next Rain Draught.
+			What: Right-click a pot to open the bench. Pick the result on the left. Compare the pot and the recipe in the middle. Your ingredients and nearby jars are on the right. Green outlines mark useful supplies. Hover over a slot for details at the bottom. Use the arrows or scroll to turn a page.
+			How:
+				'''
+				Start with Fill. A Water Bucket takes priority over Bottled Water. The empty container comes back and you can reuse the water.
+				Click an ingredient to add one. Right-click for the quantity suggested by the current shortage. Hover to preview it. Favorited items stay in your bag.
+				Click Bottle for one, or right-click to use the available mixture, bottles and mana for a batch. Only the selected recipe is paid. Before switching brews, use Stash Extra or click an aspect in the top row to put it away.
+				Click Empty twice to pour out the pot. Shift + right-click the pot with water, a herb, a Bottle or metal for a quick action. Open the bench to pick a particular result when several fit.
+				'''
+			Obtain: All four vessels share this bench. Brass allows swaps. Mithril and the Philosopher’s Cauldron let you select a fusion. The Great Work also unlocks metal refining.
+		}
+
+		jar: {
+			Title: Aspect Jar
+			Hint: Learn to make a clay pot and look at the work bench.
+			Brief: Each jar stores 100 of one aspect. Mine it to take the contents along.
+			Lore: The color and level tell you what is left for the next brew.
+			What:
+				'''
+				Place jars within 12 tiles of the pot, measured center to center. Multiple pots can share the same jars. Each holds a single kind until emptied. Jars store extracted ingredients. Personal research points stay with you.
+				Right-click a jar to use the nearest pot. A mined jar keeps its contents when placed again.
+				'''
+			How:
+				'''
+				Stash Extra leaves enough for one selected recipe, topping up jars of the same kind before filling empty ones. Overflow stays in the pot. Draw Missing takes only what the recipe lacks.
+				Click an aspect in the pot to store 1, or right-click to store all of that kind. Click a jar to draw 1, or right-click for as much as fits. Click a recipe aspect to top up that one kind. Jars of the same color show their combined amount.
+				'''
+			Obtain: Study Mirror or Herbalism. Craft 2 jars at a work bench with 6 Glass and 4 Clay Blocks.
+		}
+	}
+}

@@ -1,0 +1,93 @@
+Items.AspectJarItem: {
+	DisplayName: 魔素罐
+	Tooltip: 「明天用得上的那一滴。」
+}
+
+Tiles.AspectJarTile.MapEntry: 魔素罐
+
+Title: 炼金
+Help: 图录
+Pot0: 陶锅
+Pot1: 黄铜坩埚
+Pot2: 秘银坩埚
+Pot3: 贤者之釜
+BrewTab: 熬药
+FuseTab: 融合
+SwapTab: 嬗变
+GoldTab: 点金
+Recipes: 药方
+Results: 产物
+Ingredients: 随身材料
+Jars: 附近的罐子
+Pot: 锅中
+Needed: 所需
+Store: 存余量
+Supply: 补缺口
+Discard: 倒空
+Confirm: 再点倒空
+Brew: 装瓶
+Fill: 加水
+Fuse: 融合
+Swap: 嬗变
+Refine: 点金
+Bottles: 空瓶 ×{0}
+Route: 配方 {0}/{1}
+None: 空
+Water: 清水
+DryPot: 还没加水
+Space: "{0}/{1} 种   {2}/{3} 点"
+JarInfo: "{0}   {1}/{2}   左键取 1 点，右键尽量取回"
+EmptyJar: 空罐
+EmptyHint: 空罐能收下 100 点同种魔素。点锅中的魔素存入。
+NoJar: 制作魔素罐
+JarHow: 在工作台旁用 6 块玻璃和 4 块粘土做 2 个魔素罐。
+NearPot: 把魔素罐放在药锅 {0} 格内，就能来回取用。
+NoMaterials: 背包里没有合适的材料
+MaterialsHint: 只列出能入锅的材料，已收藏的物品会留在背包。
+AddHint: "{0}   每份加 {1}   左键放 1 份，右键放 {2} 份"
+PotHint: "{0}   左键存 1 点，右键把这一种全部存入附近的罐子"
+NeedHint: "{0}   锅中 {1}，需要 {2}，罐中 {3}。点击从罐中补够这一种。"
+SparesHint: 把这张配方用不上的魔素存到附近的罐子，存不下的留在锅里。
+SupplyHint: 按药方从附近的罐子补齐缺少的魔素。
+DiscardHint: 只倒掉锅中的水和魔素。罐里的存量不受影响。
+ConfirmHint: 再次点击「倒空」丢弃锅中余料，或先把魔素收进罐子。
+See: 查看药方、材料来源和魔素罐的用法。
+Cost: "{0} ×{1}   得到 {2} ×{3}"
+CostFuse: 融合 {0}，得到 {1} 3 点
+BottleCost: "{0} ×1   余料留在锅里"
+Account: 在身上
+FromPool: 魔力池 −20
+FromPlayer: 自身魔力 −20
+NeedItem: 还需 {0} ×{1}。
+Dry: 请先用水桶或瓶装水加水。
+FullWater: 锅里已经有水了。
+Full: 锅装不下，先把余量存进罐子。
+Kinds: 种类太多，材料已保留。先存出一种魔素。
+NoEssence: 这件物品无法提炼魔素。
+Unavailable: 当前的药锅或研究还不支持这张配方。
+NotReady: 魔素还没配齐。
+NoSpace: 附近没有能装下余料的空位。
+NoStock: 罐中没有可补的魔素，或锅里没有空位。
+Gone: 已经离开了药锅。
+Changed: 材料有变化，已退回。
+Mana: 需要 {1} 点魔力，附近的魔力池也可以供给。
+Added: 已投入 {1} 份材料。
+Filled: 清水入锅，容器已归还。
+Emptied: 锅已倒空。
+Fused: 融合成功，锅中多了 3 点魔素。
+Stored: 已存入 {1} 点魔素。
+Retrieved: 已取回 {1} 点魔素。
+Made: 炼成 {0} ×{1}
+Missing: 还缺 {0}
+Ready: 配好了，余料会留在锅里。
+ReadyFuse: 魔素已齐，融合后产物留在锅里。
+FillHint: 消耗 1 个{0}，归还空容器。
+RouteHint: 同一种药可以有几种配法。点击切换所需魔素。
+NoBars: 带上矿石或锭，再来看有哪些可以转换。
+Pour: 转移
+BrewAdded: 药方已齐
+NeedMany: 材料不足，缺 {0} ×{1}
+WaterReady: 有水
+StoredCount: "{0} 点"
+ShelfSummary: "{0} 罐"
+BatchHint: 左键装 1 瓶，右键装 {0} 瓶，共用 {1} 点魔力。

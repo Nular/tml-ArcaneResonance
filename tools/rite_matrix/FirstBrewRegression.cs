@@ -156,7 +156,7 @@ internal static partial class FirstStepsRegression
 			check(lang + " 两株雨百合只缺生 2，悬停不改锅", shortage.Contains(zh ? "生 2" : "Life 2")
 				&& !shortage.Contains(zh ? "水 4" : "Water 4") && pot.ContentsText().Contains(shortage)
 				&& pot.Total == 6 && CrucibleRecipes.Find(pot.Contents) < 0 && pot.IngredientHint(new Item(ItemID.Bottle)) == null);
-			check(lang + " 火把会炸锅，凝胶合适，提示与结算一致", pot.IngredientHint(new Item(ItemID.Torch)).Contains(zh ? "炸锅" : "spoil")
+			check(lang + " 火把超种类上限，凝胶合适，提示与结算一致", pot.IngredientHint(new Item(ItemID.Torch)).Contains(zh ? "种类" : "kinds")
 				&& pot.IngredientHint(new Item(ItemID.Gel)).Contains(zh ? "水 1 生 1" : "Water 1 Life 1")
 				&& pot.AddIngredient(gel) == IngredientResult.Added && pot.Shortage().Contains(zh ? "生 1" : "Life 1")
 				&& pot.AddIngredient(gel) == IngredientResult.Added && pot.Shortage() == null);
@@ -165,19 +165,19 @@ internal static partial class FirstStepsRegression
 			check(lang + " 出一瓶雨露药剂，余水 2，不能再出第二瓶", recipe.Result() == ModContent.ItemType<RainDraught>()
 				&& !recipe.Matches(pot.Contents) && pot.Water && pot.Total == 2 && pot.Contents[A.Water] == 2);
 			pot.Contents.Add(A.Earth, 1);
-			check(lang + " 土水混在陶锅中无方可配，提示倒空", pot.Shortage().Contains("Shift"));
+			check(lang + " 土水混在陶锅中无方可配，提示存罐", pot.Shortage().Contains(zh ? "罐" : "jar"));
 			pot.Contents.Clear();
 			pot.Contents.Add(A.Life, 1);
 			check(lang + " 只有生时多张方子可用，不猜药名", pot.Shortage() == null);
 			pot.Contents.Add(A.Water, 18);
-			check(lang + " 剩余容量不够时不再建议添料，也不误报炸锅", pot.Shortage().Contains("Shift")
+			check(lang + " 剩余容量不够时不再建议添料，也不误报种类超限", pot.Shortage().Contains(zh ? "罐" : "jar")
 				&& pot.IngredientHint(new Item(ItemID.Torch)).Contains("20")
 				&& pot.AddIngredient(AspectSystem.GetItemAspects(ItemID.Torch)) == IngredientResult.Full && pot.Water && pot.Total == 19);
 		}
 		pot.Contents.Clear();
 		pot.AddIngredient(gel);
-		check("执意加入第三种魔素仍炸锅，水与原料都清空", pot.AddIngredient(AspectSystem.GetItemAspects(ItemID.Torch)) == IngredientResult.Spoiled
-			&& !pot.Water && pot.Total == 0);
+		check("第三种魔素留在包中，水与已投原料都在", pot.AddIngredient(AspectSystem.GetItemAspects(ItemID.Torch)) == IngredientResult.TooManyKinds
+			&& pot.Water && pot.Total == 2 && pot.Contents[A.Life] == 1);
 		pot.TryFill();
 		foreach (var (herb, count, extra, amount, result, left, n) in new[] {
 			(ModContent.ItemType<MossbellHerb>(), 2, ItemID.Mushroom, 2, ModContent.ItemType<MossTonic>(), A.Earth, 2),

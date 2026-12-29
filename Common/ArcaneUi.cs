@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ArcaneResonance.Content.Glyphs.UI;
+using ArcaneResonance.Content.Alchemy;
 using ArcaneResonance.Content.Codex;
 using ArcaneResonance.Content.Debug;
 using ArcaneResonance.Content.Research;
@@ -32,12 +33,12 @@ namespace ArcaneResonance.Common
 		public static bool CodexOpen => CodexUISystem.IsOpen;
 
 		/// <summary>True while any large panel of this mod is on screen.</summary>
-		public static bool AnyOpen => ResearchUISystem.IsOpen || GlyphAssemblySystem.IsOpen || TrueNameUISystem.IsOpen || CodexOpen || VigilUI.IsOpen || DebugMenu.IsOpen;
+		public static bool AnyOpen => ResearchUISystem.IsOpen || GlyphAssemblySystem.IsOpen || TrueNameUISystem.IsOpen || CodexOpen || VigilUI.IsOpen || DebugMenu.IsOpen || BrewingUI.IsOpen;
 
 		private static int lastMask;
 
 		private static int OpenMask() =>
-			(ResearchUISystem.IsOpen ? 1 : 0) | (GlyphAssemblySystem.IsOpen ? 2 : 0) | (TrueNameUISystem.IsOpen ? 4 : 0) | (CodexOpen ? 8 : 0) | (VigilUI.IsOpen ? 16 : 0) | (DebugMenu.IsOpen ? 32 : 0);
+			(ResearchUISystem.IsOpen ? 1 : 0) | (GlyphAssemblySystem.IsOpen ? 2 : 0) | (TrueNameUISystem.IsOpen ? 4 : 0) | (CodexOpen ? 8 : 0) | (VigilUI.IsOpen ? 16 : 0) | (DebugMenu.IsOpen ? 32 : 0) | (BrewingUI.IsOpen ? 64 : 0);
 
 		/// <summary>
 		/// Two panels must never be open together. The one that opened last stays; the others close.
@@ -61,6 +62,8 @@ namespace ArcaneResonance.Common
 					VigilUI.Close();
 				if ((mask & 32) != 0 && keep != 32)
 					DebugMenu.Close();
+				if ((mask & 64) != 0 && keep != 64)
+					BrewingUI.Close();
 				mask = keep;
 			}
 			lastMask = mask;

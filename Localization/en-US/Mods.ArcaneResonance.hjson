@@ -729,23 +729,23 @@ Alchemy: {
 		Empty: Empty pot
 		WaterOnly: Water
 		Contents: Water: {0}
-		NeedWater: Fill the pot with a water bucket first.
+		NeedWater: Needs a Water Bucket or Bottled Water
 		Full: The pot is full ({0} aspect points at most).
 		NoAspects: That holds no aspects the pot can draw out.
 		NoRecipe: Nothing in the pot makes a brew yet. Recipes: {0}
 		PerItem: Each adds {0}
 		Missing: "{0} needs {1} more"
-		WillSpoil: Adding {0} will spoil the brew!
-		NoMix: No recipe fits. Shift + right-click to empty
-		NoRoom: Too little room to finish. Shift + right-click to empty
-		Spoiled: Too many aspects! The water and ingredients boiled away.
+		WillSpoil: Adding {0} would exceed the limit on aspect kinds. Ingredient kept.
+		NoMix: No recipe fits yet. Store extra aspects in a jar.
+		NoRoom: Not enough room to finish. Store some in a jar first.
+		Spoiled: Too many kinds. Both the ingredient and the mixture are safe.
 		Brewed: Brewed: {0}
 		HasWater: The pot already has water.
 		TooFar: Too far from the pot.
 		NoMana: The brass crucible needs {0} mana (from a mana pool nearby, or from you).
 		Transmuted: Transmuted: {0}
 		TransmuteHint: Brass: hold 3 ores or bars of one kind with Order {0} in the pot to transmute them into their partner.
-		CanFuse: Can fuse: {0} + {1} -> {2} (right-click empty-handed)
+		CanFuse: Fuse {0} and {1} into {2}
 	}
 
 	Lingering.Count: Lingering plants in this area: {0}/{1}
@@ -1552,13 +1552,7 @@ Items: {
 
 	ClayCrucibleItem: {
 		DisplayName: Clay Crucible
-		Tooltip:
-			'''
-			Right-click with a water bucket to fill, with herbs to add, with a bottle to brew
-			Hover with an ingredient to see what one adds
-			Holds up to two aspects. A third spoils the brew
-			Shift + right-click to pour it out
-			'''
+		Tooltip: “Everyone thought it was a soup pot.”
 	}
 
 	FireOrderDraught: {
@@ -1738,12 +1732,12 @@ Items: {
 
 	BrassCrucibleItem: {
 		DisplayName: Brass Crucible
-		Tooltip: Holds three aspects. Brews and transmutes for 20 mana
+		Tooltip: A tiny inscription reads “Borrow one, repay three.”
 	}
 
 	MithrilCrucibleItem: {
 		DisplayName: Mithril Crucible
-		Tooltip: Holds four aspects. Right-click empty-handed to fuse a matching pair into a higher aspect
+		Tooltip: Two scents go in. A third drifts out.
 	}
 
 	WindbellSeeds: {
