@@ -4,7 +4,7 @@
 
 ## 0.0.3 · 两盏唤灵灯
 
-玩法代码已推到 `origin/dev` 的 `caefdbf`。[三位来客的 40 秒演示](../art/preview/rites-and-visitors.mp4)采用实际 AI 轨迹、脚本走位和离屏场景。开头是[八格摆阵](first-steps.md#两盏唤灵灯)。同一对灯可以反复使用，手持不同祭品右键预览，再点一次确认。联机双方需要同版。隔离包在本机 `bin/guests-release/Mods/ArcaneResonance.tmod`，没有替换玩家安装的版本。
+玩法代码已推到 `origin/dev` 的 `caefdbf`。[三位来客的 40 秒演示](../art/preview/rites-and-visitors.mp4)采用实际 AI 轨迹、脚本走位和离屏场景。开头是[八格摆阵](first-steps.md#两盏唤灵灯)。同一对灯可以反复使用，手持不同祭品右键预览，再点一次确认。联机双方需要同版。隔离包在本机 `bin/guests-release/Mods/ArcaneResonance.tmod`，本机已启用，客户端日志确认已从本地加载 0.0.3。游戏占用文件，本次跳过覆盖。
 
 - [先试一批三鸣焰](first-steps.md#第一枚秘印)。六种日常秘印一次制成四枚。进阶正印有[晶体冲击](../../Content/Ritual/SigilWave.cs)，反制从战斗记录里发现。日常制印和双灯不耗灵气。[苔庭](first-steps.md#照料苔庭)原地补印会续时，挪开可多照料一片花圃。
 - 用烟露草、池边的产能花种子和潮里的走调碎片请来灯蛾、鳐和馆长。真名之书只列见过的对象。来客一页亮四枚就能学会字形，已学过则提示招式。战利品也能教同一个字形。见[设计决定](../design/decisions.md#让一场战斗教会玩家一件回家能用的事)。
